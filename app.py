@@ -9,6 +9,7 @@ class Application(tornado.web.Application):
     def __init__(self, config):
         routes = [
             (r"/", handlers.homepage.HomePage),
+			(r"/e", handlers.ecatalog.ECatalog),
             (r"/q", handlers.quit.Quit)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
