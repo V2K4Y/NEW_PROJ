@@ -1,13 +1,25 @@
 from dotenv import load_dotenv
 from os.path import dirname, join
+from os import getenv
 import sys
+import asyncpg
 
 dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
 
-def get():
+PG_CONFIG = {
+    'user': getenv('DB_USER'),
+    'pass': getenv('DB_PASS'),
+    'host': getenv('DB_HOST'),
+    'database': getenv('DB_NAME'),
+    'port': getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+async def get():
     return {
         'debug': True,
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
+        'pool': await asyncpg.create_pool(PG_CONFIG['dsn'])
     }
