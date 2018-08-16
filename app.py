@@ -1,5 +1,6 @@
 import settings
-import os, traceback
+import os
+import traceback
 import tornado.web
 import tornado.ioloop
 import handlers
@@ -9,7 +10,9 @@ class Application(tornado.web.Application):
     def __init__(self, config):
         routes = [
             (r"/", handlers.homepage.HomePage),
-			(r"/e", handlers.ecatalog.ECatalog),
+            (r"/ecatalog/([0-9]+)/(\w+)", handlers.ecatalog.ECatalog),
+            (r"/api/v1/ecatalog/L2/([0-9]+)/(\w+)", handlers.api.EC_L2),
+            (r"/api/v1/ecatalog/L3/([0-9]+)", handlers.api.EC_L3),
             (r"/q", handlers.quit.Quit)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
