@@ -94,14 +94,15 @@ h3.tst_banner_text {
   background-color: #fff;
   font-family: 'Raleway-semibold';
   border-radius: 6px;
-  padding: 10px 0;
+  padding: 10px 10px;
   transition: all .3s ease-in;
   margin: 18px 10px;
-}
-.tst_series_exam h4 {
+  height: 124px;
+ }
+ .tst_series_exam h4 {
   color: #555555;
-  font-size: 20px;
-}
+  font-size: 18px;
+ }
 .tst_series_exam p {
   color: #96a4b6;
   font-size: 16px;
