@@ -1,6 +1,6 @@
 from tornado.web import RequestHandler
-import sys
+import tornado.ioloop
 
 class Quit(RequestHandler):
     def get(self):
-        sys.exit()
+        tornado.ioloop.IOLoop.current().stop()
