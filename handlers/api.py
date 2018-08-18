@@ -1,10 +1,11 @@
 from tornado.web import RequestHandler
 from tornado import escape
 
+
 async def L2Details(pool, L1_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=%s'%L1_id
+            q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=%s' % L1_id
             L2_res = await connection.fetch(q)
             L2_ids = [str(x['id']) for x in L2_res]
             q = '''
@@ -35,7 +36,7 @@ async def L2Details(pool, L1_id):
                         L4.exam_id
                     ) AS L3 ON eg_exams.ID = L3.exam_id
                 WHERE level=2;
-                    '''%','.join(L2_ids)
+                    ''' % ','.join(L2_ids)
             res = await connection.fetch(q)
 
     # Preparing data in standard L2 format
@@ -44,7 +45,7 @@ async def L2Details(pool, L1_id):
         for x in res:
             L2.append({
                 'name': x['exam_name'],
-                'url': '/ecatalog/%s/%s'%(x['id'], x['exam_name']),
+                'url': '/ecatalog/%s/%s' % (x['id'], x['exam_name']),
                 'total': int(x['total'])
             })
     else:
@@ -64,7 +65,7 @@ async def L2Details(pool, L1_id):
         if x['url']:
             t1 = x['name']
             # Keeping only alphabets, numbers and space
-            t2  = ''.join([i for i in t1 if i.isalnum() or i == ' '])
+            t2 = ''.join([i for i in t1 if i.isalnum() or i == ' '])
             # Remove consecutive space
             t3 = ' '.join(t2.split())
             # Converting space to '-' and converting to lowercase
@@ -92,7 +93,8 @@ async def L4Details(pool, L3_id):
 async def L5Details(pool, L4_ids):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, section_id, test_name, sect_data, duration FROM eg_tests WHERE section_id IN (%s)" % ','.join(L4_ids)
+            q = "SELECT ID, section_id, test_name, sect_data, duration FROM eg_tests WHERE section_id IN (%s)" % ','.join(
+                L4_ids)
             res = await connection.fetch(q)
 
     # Preparing data in standard L5 format
@@ -105,10 +107,10 @@ async def L5Details(pool, L4_ids):
             marks += val['q_mark']
         if x['section_id'] in L5:
             L5[x['section_id']].append(
-                (x['test_name'], questions, marks, x['duration'], ''))
+                [x['test_name'], questions, marks, x['duration'], ''])
         else:
             L5[x['section_id']] = [
-                (x['test_name'], questions, marks, x['duration'], '')]
+                [x['test_name'], questions, marks, x['duration'], '']]
     return L5
 
 
@@ -175,3 +177,8 @@ class EC_L4(RequestHandler):
         data = await L4Details(self.settings['pool'], L3_id)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
+
+
+class Test(RequestHandler):
+    async def get(self):
+        self.render('testApplication.html')
