@@ -107,10 +107,10 @@ async def L5Details(pool, L4_ids):
             marks += val['q_mark']
         if x['section_id'] in L5:
             L5[x['section_id']].append(
-                [x['test_name'], questions, marks, x['duration'], ''])
+                (x['test_name'], questions, marks, x['duration'], '/testapp/%s' % x['id']))
         else:
             L5[x['section_id']] = [
-                [x['test_name'], questions, marks, x['duration'], '']]
+                (x['test_name'], questions, marks, x['duration'], '/testapp/%s' % x['id'])]
     return L5
 
 
@@ -179,6 +179,16 @@ class EC_L4(RequestHandler):
         self.write(escape.json_encode(data))
 
 
-class Test(RequestHandler):
-    async def get(self):
-        self.render('testApplication.html')
+###########################################################################################
+###########################################################################################
+
+
+class TestApp(RequestHandler):
+    async def get(self, test_id):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=%s" % test_id
+                res = await connection.fetch(q)
+        data = [escape.json_decode(res[0][0])]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))

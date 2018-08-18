@@ -10,12 +10,13 @@ class Application(tornado.web.Application):
     def __init__(self, config):
         routes = [
             (r"/", handlers.common.HomePage),
-            (r"/ecatalog/([0-9]+)/([a-zA-Z-]+)", handlers.common.ECatalog),
+            (r"/ecatalog/[0-9]+/[a-zA-Z-]+", handlers.common.ECatalog),
+            (r"/testapp/[0-9]+", handlers.common.TestApp),
             (r"/api/v1/ecatalog/L1", handlers.api.EC_L1),
             (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)", handlers.api.EC_L4),
-            (r"/t", handlers.api.Test),
+            (r"/api/v1/testapp/gettest/([0-9]+)", handlers.api.TestApp),
             (r"/q", handlers.common.Quit)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
