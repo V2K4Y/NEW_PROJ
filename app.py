@@ -12,7 +12,7 @@ class Application(tornado.web.Application):
             (r"/", handlers.homepage.HomePage),
             (r"/ecatalog/([0-9]+)/([a-zA-Z-]+)", handlers.ecatalog.ECatalog),
             (r"/api/v1/ecatalog/L1", handlers.api.EC_L1),
-             (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
+            (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)", handlers.api.EC_L4),
             (r"/q", handlers.quit.Quit)

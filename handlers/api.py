@@ -1,7 +1,5 @@
 from tornado.web import RequestHandler
-import json
 from tornado import escape
-
 
 async def L2Details(pool, L1_id):
     async with pool.acquire() as connection:
@@ -100,7 +98,7 @@ async def L5Details(pool, L4_ids):
     # Preparing data in standard L5 format
     L5 = dict()
     for x in res:
-        sect_data = json.loads(x['sect_data'])
+        sect_data = escape.json_decode(x['sect_data'])
         questions, marks = 0, 0
         for val in sect_data.values():
             questions += val['q_count']
@@ -144,13 +142,15 @@ class EC_L1(RequestHandler):
 
 class EC_L2(RequestHandler):
     async def get(self, L1_id):
-        L2 = await L2Details(self.settings['pool'], L1_id)
-        self.write(json.dumps(L2))
-        
+        data = await L2Details(self.settings['pool'], L1_id)
+        # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
+
 
 class EC_L3(RequestHandler):
     async def get(self, L2_id):
-        DS = {
+        data = {
             'tests_taken': 500,
             'tests_available': 1000140,
             'L3': []
@@ -161,16 +161,17 @@ class EC_L3(RequestHandler):
                 res = await connection.fetch(q)
         # Preparing Data for standard L3 format
         for x in res:
-            DS['L3'].append({
+            data['L3'].append({
                 'L4': [],
                 'url': '/api/v1/ecatalog/L4/' + str(x['id']),
                 'name': x['section_name'],
             })
-        DS['L3'][0]['L4'] = await L4Details(self.settings['pool'], DS['L3'][0]['url'].split('/')[-1])
-        self.write(DS)
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], data['L3'][0]['url'].split('/')[-1])
+        self.write(data)
 
 
 class EC_L4(RequestHandler):
     async def get(self, L3_id):
-        L4 = await L4Details(self.settings['pool'], L3_id)
-        self.write(json.dumps(L4))
+        data = await L4Details(self.settings['pool'], L3_id)
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
