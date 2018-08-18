@@ -20,7 +20,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	}
 
 	$window.onload = function() {
-		$scope.get_test_details("GET", "/api/v1/ecatalog/L2" + location.pathname.split('/ecatalog')[1], "all");
+		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
 	}
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
