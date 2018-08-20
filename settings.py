@@ -21,5 +21,7 @@ async def get():
         'debug': True,
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
-        'pool': await asyncpg.create_pool(PG_CONFIG['dsn'])
+        'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
+        'cookie_secret': getenv('COOKIE_SECRET'),
+        'login_url': "/login"
     }

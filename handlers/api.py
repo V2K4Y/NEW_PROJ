@@ -1,5 +1,5 @@
-from tornado.web import RequestHandler
 from tornado import escape
+from .base import BaseHandler
 
 
 async def L2Details(pool, L1_id):
@@ -116,7 +116,7 @@ async def L5Details(pool, L4_ids):
 ###########################################################################################
 
 
-class EC_L1(RequestHandler):
+class EC_L1(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -143,7 +143,7 @@ class EC_L1(RequestHandler):
         self.write(data)
 
 
-class EC_L2(RequestHandler):
+class EC_L2(BaseHandler):
     async def get(self, L1_id):
         data = await L2Details(self.settings['pool'], L1_id)
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
@@ -151,7 +151,7 @@ class EC_L2(RequestHandler):
         self.write(escape.json_encode(data))
 
 
-class EC_L3(RequestHandler):
+class EC_L3(BaseHandler):
     async def get(self, L2_id):
         data = {
             'tests_taken': 0,
@@ -197,7 +197,7 @@ class EC_L3(RequestHandler):
         self.write(data)
 
 
-class EC_L4(RequestHandler):
+class EC_L4(BaseHandler):
     async def get(self, L3_id):
         data = await L4Details(self.settings['pool'], L3_id)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
@@ -206,9 +206,9 @@ class EC_L4(RequestHandler):
 
 ###########################################################################################
 ###########################################################################################
+# TEST APPLICATION API
 
-
-class TestApp(RequestHandler):
+class TestApp(BaseHandler):
     async def get(self, test_id):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -217,3 +217,32 @@ class TestApp(RequestHandler):
         data = [escape.json_decode(res[0][0])]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
+
+
+###########################################################################################
+###########################################################################################
+# LOGIN API
+
+class LoginHandler(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        username = data['username']
+        password = data['password']
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT id FROM eg_users WHERE user_login='%s' AND user_pass='%s';" % (
+                    username, password)
+                user_id = await connection.fetchval(q)
+        if user_id:
+            await self.set_current_user(user_id)
+            self.write('1')
+        else:
+            self.write('0')
+
+
+class LogoutHandler(BaseHandler):
+    async def post(self):
+        await self.logout_current_user()
+        self.redirect("/")
+
+###########################################################################################
