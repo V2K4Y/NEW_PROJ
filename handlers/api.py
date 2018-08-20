@@ -57,10 +57,9 @@ async def L2Details(pool, L1_id):
                 'url': None,
                 'total': 0
             })
-
-    # Seo friendly conversion of url
-    # Not exporting this as a function call is to keep the functional overhead minimal,
-    # as they are expensive in python
+    # Seo friendly conversion of url.
+    # Not exporting this as a function call in-order to keep the functional overhead minimal.
+    # Function call is expensive in python.
     for x in L2:
         if x['url']:
             t1 = x['name']
@@ -96,7 +95,6 @@ async def L5Details(pool, L4_ids):
             q = "SELECT ID, section_id, test_name, sect_data, duration FROM eg_tests WHERE section_id IN (%s)" % ','.join(
                 L4_ids)
             res = await connection.fetch(q)
-
     # Preparing data in standard L5 format
     L5 = dict()
     for x in res:
@@ -124,12 +122,15 @@ class EC_L1(RequestHandler):
             async with connection.transaction():
                 q = 'SELECT ID, exam_name FROM eg_exams WHERE level=1'
                 res = await connection.fetch(q)
+                stat = [0, 0]           # [exams_covered, tests_available]
+                stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams WHERE level=2;")
+                stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests;")
         # Preparing data from standard L1 format
         data = {
-            'users_month': 100,
-            'exams_covered': 200,
-            'tests_available': 300,
-            'questions_attempted': 900,
+            'users_month': 0,
+            'exams_covered': stat[0],
+            'tests_available': stat[1],
+            'questions_attempted': 0,
             'L1': []
         }
         for x in res:
@@ -153,15 +154,39 @@ class EC_L2(RequestHandler):
 class EC_L3(RequestHandler):
     async def get(self, L2_id):
         data = {
-            'tests_taken': 500,
-            'tests_available': 1000140,
+            'tests_taken': 0,
+            'tests_available': 0,
+            'students': 0,
             'L3': []
         }
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=%s AND level=3;" % L2_id
                 res = await connection.fetch(q)
+                q = '''
+                SELECT
+                    SUM(L5.total) AS total 
+                FROM 
+                    eg_sections AS L4 
+                INNER JOIN(
+                        SELECT 
+                        section_id, 
+                        COUNT(*) AS total 
+                        FROM 
+                        eg_tests 
+                        GROUP BY 
+                        section_id
+                    ) AS L5
+                ON L4.ID = L5.section_id 
+                WHERE 
+                    L4.exam_id =  %s
+                GROUP BY
+                    L4.exam_id
+                ''' % L2_id
+                stat = [0]              # [tests_available]
+                stat[0] = int(await connection.fetchval(q))
         # Preparing Data for standard L3 format
+        data['tests_available'] = stat[0]
         for x in res:
             data['L3'].append({
                 'L4': [],
