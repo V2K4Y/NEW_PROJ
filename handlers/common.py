@@ -16,7 +16,7 @@ class ECatalog(BaseHandler):
 
 class TestApp(BaseHandler):
     async def get(self):
-        self.render('testApplication.html')
+        self.render('test_application.html')
 
 
 class Quit(BaseHandler):

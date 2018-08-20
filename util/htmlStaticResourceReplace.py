@@ -1,6 +1,6 @@
 import re
 
-fname = 'template/homepage.html'
+fname = 'template/test_report.html'
 with open(fname, 'r') as f:
     data = f.read()
 
@@ -14,5 +14,5 @@ while True:
     else:
         break
 
-with open('template/a.html', 'w') as f:
+with open(fname, 'w') as f:
     f.write(data)
