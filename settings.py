@@ -3,6 +3,13 @@ from os.path import dirname, join
 from os import getenv
 import sys
 import asyncpg
+import logging
+
+# Configuring logging to show timestamps
+logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
+                    datefmt='%H:%M:%S',
+                    level=logging.DEBUG
+                    )
 
 dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
@@ -23,5 +30,6 @@ async def get():
         'static_path': join(dirname(__file__), 'static'),
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
-        'login_url': "/login"
+        'login_url': "/login",
+        'log': logging.getLogger()
     }

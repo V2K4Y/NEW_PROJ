@@ -1,4 +1,7 @@
 from tornado import escape
+from tornado.web import authenticated
+from tornado.ioloop import IOLoop
+from uuid import uuid4
 from .base import BaseHandler
 
 
@@ -9,29 +12,29 @@ async def L2Details(pool, L1_id):
             L2_res = await connection.fetch(q)
             L2_ids = [str(x['id']) for x in L2_res]
             q = '''
-                SELECT 
+                SELECT
                     ID,
                     exam_name,
                     L3.total AS total
-                    FROM 
-                    eg_exams 
+                    FROM
+                    eg_exams
                     INNER JOIN (
-                        SELECT 
-                        L4.exam_id, 
-                        SUM(L5.total) AS total 
-                        FROM 
-                        eg_sections AS L4 
+                        SELECT
+                        L4.exam_id,
+                        SUM(L5.total) AS total
+                        FROM
+                        eg_sections AS L4
                         INNER JOIN(
-                            SELECT 
-                            section_id, 
-                            COUNT(*) AS total 
-                            FROM 
-                            eg_tests 
-                            GROUP BY 
+                            SELECT
+                            section_id,
+                            COUNT(*) AS total
+                            FROM
+                            eg_tests
+                            GROUP BY
                             section_id
-                        ) AS L5 ON L4.ID = L5.section_id 
-                        WHERE 
-                        L4.exam_id IN (%s) 
+                        ) AS L5 ON L4.ID = L5.section_id
+                        WHERE
+                        L4.exam_id IN (%s)
                         GROUP BY
                         L4.exam_id
                     ) AS L3 ON eg_exams.ID = L3.exam_id
@@ -165,20 +168,20 @@ class EC_L3(BaseHandler):
                 res = await connection.fetch(q)
                 q = '''
                 SELECT
-                    SUM(L5.total) AS total 
-                FROM 
-                    eg_sections AS L4 
+                    SUM(L5.total) AS total
+                FROM
+                    eg_sections AS L4
                 INNER JOIN(
-                        SELECT 
-                        section_id, 
-                        COUNT(*) AS total 
-                        FROM 
-                        eg_tests 
-                        GROUP BY 
+                        SELECT
+                        section_id,
+                        COUNT(*) AS total
+                        FROM
+                        eg_tests
+                        GROUP BY
                         section_id
                     ) AS L5
-                ON L4.ID = L5.section_id 
-                WHERE 
+                ON L4.ID = L5.section_id
+                WHERE
                     L4.exam_id =  %s
                 GROUP BY
                     L4.exam_id
@@ -209,15 +212,146 @@ class EC_L4(BaseHandler):
 # TEST APPLICATION API
 
 class TestApp(BaseHandler):
+    @authenticated
     async def get(self, test_id):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                # Check if a previous test exists in test session of same user
+                token = await connection.fetchval('SELECT test_token FROM eg_test_session WHERE user_id=%s AND test_id=%s' %
+                                                  (self.current_user, test_id))
+                ############################################
+                # If an already started test exists, decide what has to be done.
+                # Currently just removing that token.
+                if token:
+                    q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (
+                        self.current_user, test_id)
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
+                ############################################
+
+                # Set the test session token in eg-test_session
+                token = await IOLoop.current().run_in_executor(None, uuid4)
+                token = token.hex
+                q = "INSERT INTO eg_test_session (user_id, test_id, test_token) VALUES (%s, %s, '%s')" % (
+                    self.current_user, test_id, token)
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s"%(self.current_user, test_id))
+
+                # Get data
                 q = "SELECT qdata FROM eg_tests WHERE ID=%s" % test_id
-                res = await connection.fetch(q)
-        data = [escape.json_decode(res[0][0])]
+                res = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Got test question data for test_id = %s" % test_id)
+
+        # Preparing data for dispatch
+        data = [escape.json_decode(res[0])]
+        # In tcy_questions this test_id corresponds to the js_filename from where it was picked.
+        # Its only used for internal purpose and should never be exposed.
+        data[0]['test_id'] = test_id
         self.set_header("Content-Type", "application/json; charset=UTF-8")
+        # Setting cookie
+        cookie_data = "%s;%s" % (self.current_user, token)
+        self.set_secure_cookie(
+            "eg_test_session", cookie_data, expires_days=0.25)
+        self.settings['log'].info(" >> Test session cookie set for user_id = %s and test_id = %s"%(self.current_user, test_id))
         self.write(escape.json_encode(data))
 
+
+class TestEvaluation(BaseHandler):
+    @authenticated
+    async def post(self):
+        submitted_data = escape.json_decode(self.request.body)
+        ###########################
+        # authentication
+        cookie_data = self.get_secure_cookie(
+            "eg_test_session", max_age_days=0.25)
+        # Return if cookie data not set
+        if not cookie_data:
+            msg = 'cannot submit. test session cookie expired'
+            self.settings['log'].info(msg)
+            return self.write(msg)
+
+        # Ensuring whether test_session cookie matches with authenticated values
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                token = await connection.fetchval('SELECT test_token FROM eg_test_session WHERE user_id=%s AND test_id=%s' %
+                                                  (self.current_user, submitted_data['test_id']))
+                self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
+
+        user_id, c_token = cookie_data.decode().split(";")
+        if token != c_token or user_id != self.current_user:
+            msg = 'cannot submit. test session / user_id not matching in cookie'
+            self.settings['log'].info(msg)
+            return self.write(msg)
+        ##########################
+
+        ##########################
+        # 1. test evaluation : db call
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = 'SELECT qdata, answer FROM eg_tests WHERE ID=%s' % int(
+                    submitted_data['test_id'])
+                res = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
+        ##########################
+        # 2. test evaluation: date reshaping for quick evaluation
+        org_answers = escape.json_decode(res['answer'])
+        marking_details = {x['sec_name']: [x['neg_mark'], x['q_mark']]
+                           for x in escape.json_decode(res['qdata'])['sec_details']}
+        submitted_data_reformed = {x['sec_name']: {y['qid']: y for y in x['sec_data']}
+                                   for x in submitted_data['user_input']}
+        ##########################
+        # 3. test evaluation: started
+        insight = dict()
+        for sec_name in org_answers.keys():
+            # Sectional Loop
+            insight[sec_name] = {
+                'not_attempted': 0,
+                'not_answered': 0,
+                'solve_later': 0,
+                'correct': 0,
+                'wrong': 0,
+                'marks_scored': 0,
+                'total_marks': 0
+            }
+            # Question Loop
+            for qid, orig_arr_arr in org_answers[sec_name].items():
+                user_input = submitted_data_reformed.get(
+                    sec_name, dict()).get(qid)
+                if user_input is None:
+                    insight[sec_name]['not_attempted'] += 1
+                else:
+                    if 'ans_arr' in user_input:
+                        for idx in user_input['ans_arr']:
+                            idx = int(idx)
+                            if idx < len(orig_arr_arr) and orig_arr_arr[idx]:
+                                insight[sec_name]['correct'] += 1
+                            else:
+                                insight[sec_name]['wrong'] += 1
+                    else:
+                        if user_input['q_state'] == 1:
+                            insight[sec_name]['solve_later'] += 1
+                        elif user_input['q_state'] == 0:
+                            insight[sec_name]['not_answered'] += 1
+            insight[sec_name]['marks_scored'] = marking_details[sec_name][1] * insight[sec_name]['correct'] - \
+                marking_details[sec_name][0] * insight[sec_name]['wrong']
+            insight[sec_name]['total_marks'] = marking_details[sec_name][1] * \
+                len(org_answers[sec_name].keys())
+        ##########################
+
+        ##########################
+        # Delete active test token from eg_test_token & submit report in eg_user_report table
+        insight = escape.json_encode(insight)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (
+                    self.current_user, submitted_data['test_id'])
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Deleted test_session from database after successfull submission.")
+                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight) VALUES (%s, %s, '%s')" % (
+                    self.current_user, submitted_data['test_id'], insight)
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Added test report in database.")
+        ##########################
 
 ###########################################################################################
 ###########################################################################################
@@ -233,6 +367,7 @@ class LoginHandler(BaseHandler):
                 q = "SELECT id FROM eg_users WHERE user_login='%s' AND user_pass='%s';" % (
                     username, password)
                 user_id = await connection.fetchval(q)
+                self.settings['log'].info(" ## DB_CALL: To verify username & password")
         if user_id:
             await self.set_current_user(user_id)
             self.write('1')

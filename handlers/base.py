@@ -7,7 +7,6 @@ from datetime import datetime, timedelta
 class BaseHandler(RequestHandler):
     # Over-riding the default behaviour as our authentication requires async call
     async def prepare(self):
-        print('here')
         cookie_data = self.get_secure_cookie("eg_user", max_age_days=0.25)
         if cookie_data:
             user_id, c_token = cookie_data.decode().split(";")
@@ -15,6 +14,7 @@ class BaseHandler(RequestHandler):
                 async with connection.transaction():
                     q = "SELECT token FROM eg_login_session WHERE user_id=%s;" % user_id
                     token = await connection.fetchval(q)
+                    self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
             if token == c_token:
                 self.current_user = user_id
 

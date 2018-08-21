@@ -58,6 +58,7 @@ QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '
 		if (result.status == 200) {
 			var data = JSON.stringify(result.data);
 			var json_data = JSON.parse(data);
+			console.log(json_data);
 			$scope.test_data['test_id'] = json_data[0]['test_id'];
 			$scope.test_data['test_time'] = json_data[0]['test_time'];
 			$scope.test_data['sec_details'] = json_data[0]['sec_details'];
@@ -259,8 +260,8 @@ QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '
 		if ($scope.s == 0) {
 			var req = {
 				method: 'POST',
-				url: '/api/v1/save_answer',
-				data: angular.toJson($scope.user_input_arr),
+				url: '/api/v1/testapp/subtest',
+				data: angular.toJson(data),
 				headers: {
 					'Content-Type': 'application/json'
 				}
