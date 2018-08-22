@@ -48,7 +48,7 @@ QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '
 	$scope.test_summ = [{"id":1, "name":"test1"}];
 	var req = {
 		method: 'GET',
-		url: '/api/v1/testapp/gettest/' + location.pathname.split('/')[2],
+		url: '/api/v1/testapp/testget/' + location.pathname.split('/')[2],
 		data: angular.toJson($scope.test_summ),
 		headers: {
 			'Content-Type': 'application/json'
@@ -260,7 +260,7 @@ QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '
 		if ($scope.s == 0) {
 			var req = {
 				method: 'POST',
-				url: '/api/v1/testapp/subtest',
+				url: '/api/v1/testapp/testsubmit',
 				data: angular.toJson(data),
 				headers: {
 					'Content-Type': 'application/json'
