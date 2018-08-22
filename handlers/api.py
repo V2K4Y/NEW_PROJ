@@ -3,6 +3,7 @@ from tornado.web import authenticated
 from tornado.ioloop import IOLoop
 from uuid import uuid4
 from .base import BaseHandler
+import os
 
 
 async def L2Details(pool, L1_id):
@@ -226,21 +227,24 @@ class TestApp(BaseHandler):
                     q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (
                         self.current_user, test_id)
                     await connection.execute(q)
-                    self.settings['log'].info(" ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
+                    self.settings['log'].info(
+                        " ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
                 ############################################
 
                 # Set the test session token in eg-test_session
                 token = await IOLoop.current().run_in_executor(None, uuid4)
                 token = token.hex
-                q = "INSERT INTO eg_test_session (user_id, test_id, test_token) VALUES (%s, %s, '%s')" % (
-                    self.current_user, test_id, token)
+                q = "INSERT INTO eg_test_session (user_id, user_name, test_id, test_token) VALUES (%s, '%s', %s, '%s')" % (
+                    self.current_user, self.current_user_name, test_id, token)
                 await connection.execute(q)
-                self.settings['log'].info(" ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s"%(self.current_user, test_id))
+                self.settings['log'].info(
+                    " ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
                 q = "SELECT qdata FROM eg_tests WHERE ID=%s" % test_id
                 res = await connection.fetchrow(q)
-                self.settings['log'].info(" ## DB_CALL: Got test question data for test_id = %s" % test_id)
+                self.settings['log'].info(
+                    " ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
         # Preparing data for dispatch
         data = [escape.json_decode(res[0])]
@@ -250,15 +254,26 @@ class TestApp(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         # Setting cookie
         cookie_data = "%s;%s" % (self.current_user, token)
-        self.set_secure_cookie(
-            "eg_test_session", cookie_data, expires_days=0.25)
-        self.settings['log'].info(" >> Test session cookie set for user_id = %s and test_id = %s"%(self.current_user, test_id))
+        self.set_secure_cookie("eg_test_session", cookie_data, expires_days=0.25)
+        self.settings['log'].info(
+            " >> Test session cookie set for user_id = %s and test_id = %s" % (self.current_user, test_id))
         self.write(escape.json_encode(data))
 
 
 class TestEvaluation(BaseHandler):
-    @authenticated
+    '''
+    This function doesn't checks for authentication because it might happen that the cookie got
+    expireddue to the long test duration. Instread it verifies by the eg_test_session cookie and its
+    token value present in the database.
+    '''
     async def post(self):
+        ##########################
+        # Response body for this coroutine
+        response_body = {
+            'status': None,
+            'error_msg': ''
+        }
+        ###########################
         submitted_data = escape.json_decode(self.request.body)
         ###########################
         # authentication
@@ -268,28 +283,44 @@ class TestEvaluation(BaseHandler):
         if not cookie_data:
             msg = 'cannot submit. test session cookie expired'
             self.settings['log'].info(msg)
-            return self.write(msg)
+            response_body['status'] = 0
+            response_body['error_msg'] = msg
+            return self.write(response_body)
 
         # Ensuring whether test_session cookie matches with authenticated values
+        ################
+        token, user_id, user_name, test_id = None, None, None, None
+        ################
+        c_user_id, c_token = cookie_data.decode().split(";")
+        c_user_id = int(c_user_id)
+        ################
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                token = await connection.fetchval('SELECT test_token FROM eg_test_session WHERE user_id=%s AND test_id=%s' %
-                                                  (self.current_user, submitted_data['test_id']))
-                self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
-
-        user_id, c_token = cookie_data.decode().split(";")
-        if token != c_token or user_id != self.current_user:
-            msg = 'cannot submit. test session / user_id not matching in cookie'
+                res = await connection.fetchrow("SELECT test_token, user_id, user_name, test_id FROM eg_test_session WHERE user_id=%s AND test_token='%s'" %
+                                                (c_user_id, c_token))
+                self.settings['log'].info(
+                    " ## DB_CALL: For test submit authentication, getting test session cookie from database.")
+        if res:
+            token, user_id, user_name, test_id = res['test_token'], res['user_id'], res['user_name'], res['test_id']
+            if token != c_token or user_id != c_user_id:
+                msg = 'cannot submit. test session / user_id not matching in cookie'
+                self.settings['log'].info(msg)
+                response_body['status'] = 0
+                response_body['error_msg'] = msg
+                return self.write(response_body)
+        else:
+            msg = 'cannot submit. no valid test session exists in database'
             self.settings['log'].info(msg)
-            return self.write(msg)
-        ##########################
+            response_body['status'] = 0
+            response_body['error_msg'] = msg
+            return self.write(response_body)
+            ##########################
 
         ##########################
-        # 1. test evaluation : db call
+        # 1. test evaluation : db call to get qdata & answers
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT qdata, answer FROM eg_tests WHERE ID=%s' % int(
-                    submitted_data['test_id'])
+                q = 'SELECT qdata, answer FROM eg_tests WHERE ID=%s' % test_id
                 res = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
         ##########################
@@ -301,7 +332,7 @@ class TestEvaluation(BaseHandler):
                                    for x in submitted_data['user_input']}
         ##########################
         # 3. test evaluation: started
-        insight = dict()
+        insight, total_score = dict(), 0
         for sec_name in org_answers.keys():
             # Sectional Loop
             insight[sec_name] = {
@@ -336,6 +367,7 @@ class TestEvaluation(BaseHandler):
                 marking_details[sec_name][0] * insight[sec_name]['wrong']
             insight[sec_name]['total_marks'] = marking_details[sec_name][1] * \
                 len(org_answers[sec_name].keys())
+            total_score += insight[sec_name]['marks_scored']
         ##########################
 
         ##########################
@@ -344,18 +376,69 @@ class TestEvaluation(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (
-                    self.current_user, submitted_data['test_id'])
+                    user_id, test_id)
                 await connection.execute(q)
-                self.settings['log'].info(" ## DB_CALL: Deleted test_session from database after successfull submission.")
-                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight) VALUES (%s, %s, '%s')" % (
-                    self.current_user, submitted_data['test_id'], insight)
+                self.settings['log'].info(
+                    " ## DB_CALL: Deleted test_session from database after successfull submission.")
+                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, total_score) VALUES (%s, %s, '%s', %s)" % (
+                    user_id, test_id, insight, total_score)
                 await connection.execute(q)
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
+        
+        self.clear_cookie("eg_test_session")
+        self.settings['log'].info(" >> Test session cookie clear header set.")
         ##########################
+
+        ##########################
+        # Update test-meta for leaderboard
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, leaderboard, test_submitted_count FROM eg_test_meta WHERE test_id=%s;" % test_id
+                res = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Getting leaderboard data from eg_test_meta.")
+                if res:
+                    # Update the test submitted count and see if leaderboard needs update
+                    leaderboard = escape.json_decode(res['leaderboard'])
+                    test_submitted_count = res['test_submitted_count'] + 1
+                    insert_idx = None
+                    print(leaderboard, total_score)
+                    for idx, lead in enumerate(leaderboard):
+                        if lead[2] >= total_score:
+                            insert_idx = idx
+                            break
+                    if insert_idx is not None:
+                        self.settings['log'].info(" >> Old leaderboard: " + str(leaderboard))
+                        # [(user_id, user_name, total_score)]
+                        leaderboard.insert(insert_idx, (user_id, user_name, total_score))
+                        self.settings['log'].info(" >> New leaderboard: " + str(leaderboard))
+                        # Ensuring the count of entries in leaderboard are not more than defined in environment variable
+                        leaderboard = leaderboard[:int(os.getenv('LEADERBOARD_SIZE'))]
+                        leaderboard = escape.json_encode(leaderboard)
+                        q = "UPDATE eg_test_meta SET leaderboard='%s', test_submitted_count=%s WHERE ID=%s" % (
+                            leaderboard, test_submitted_count, res['id'])
+                        await connection.execute(q)
+                        self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta. We have a new leader entry.")
+                    else:
+                        q = "UPDATE eg_test_meta SET test_submitted_count=%s WHERE ID=%s" % (
+                            test_submitted_count, res['id'])
+                        await connection.execute(q)
+                        self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta. Only test submit count increased.")
+                else:
+                    leaderboard = escape.json_encode([(user_id, user_name, total_score)])
+                    q = "INSERT INTO eg_test_meta (test_id, leaderboard, test_submitted_count) VALUES (%s, '%s', %s)" % (
+                        test_id, leaderboard, 1)
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta. Newly row created for first submission.")
+        ##########################
+
+        response_body['status'] = 1
+        return self.write(response_body)
+
 
 ###########################################################################################
 ###########################################################################################
 # LOGIN API
+
 
 class LoginHandler(BaseHandler):
     async def post(self):
@@ -364,12 +447,16 @@ class LoginHandler(BaseHandler):
         password = data['password']
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT id FROM eg_users WHERE user_login='%s' AND user_pass='%s';" % (
-                    username, password)
-                user_id = await connection.fetchval(q)
+                if username.isdigit():
+                    q = "SELECT ID, user_name FROM eg_users WHERE user_phone='%s' AND user_pass='%s';" % (username, password)
+                    self.settings['log'].info(" >> Using phone as username.")
+                else:
+                    q = "SELECT ID, user_name FROM eg_users WHERE user_email='%s' AND user_pass='%s';" % (username, password)
+                    self.settings['log'].info(" >> Using email as username.")
+                res = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: To verify username & password")
-        if user_id:
-            await self.set_current_user(user_id)
+        if res:
+            await self.set_current_user(res['id'], res['user_name'])
             self.write('1')
         else:
             self.write('0')

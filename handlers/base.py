@@ -12,14 +12,16 @@ class BaseHandler(RequestHandler):
             user_id, c_token = cookie_data.decode().split(";")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT token FROM eg_login_session WHERE user_id=%s;" % user_id
-                    token = await connection.fetchval(q)
+                    q = "SELECT token, user_name FROM eg_login_session WHERE user_id=%s;" % user_id
+                    res = await connection.fetchrow(q)
                     self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
-            if token == c_token:
+            if res and res['token'] == c_token:
                 self.current_user = user_id
+                self.current_user_name = res['user_name']
 
-    async def set_current_user(self, user_id):
+    async def set_current_user(self, user_id, user_name):
         # This sets the session in database, and also sets cookie in user's browser
+        # Username is kept in table to prevent a query lookup of name from user_id
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Delete any pre-existing token for that user
@@ -29,8 +31,8 @@ class BaseHandler(RequestHandler):
                 # Asynchronicity unverified, hence running in executor
                 token = await IOLoop.current().run_in_executor(None, uuid4)
                 token = token.hex
-                q = "INSERT INTO eg_login_session (user_id, token) VALUES(%s, '%s');" % (
-                    user_id, token)
+                q = "INSERT INTO eg_login_session (user_id, user_name, token) VALUES(%s, '%s', '%s');" % (
+                    user_id, user_name, token)
                 await connection.execute(q)
         cookie_data = "%s;%s" % (user_id, token)
         self.set_secure_cookie("eg_user", cookie_data, expires_days=0.25)
