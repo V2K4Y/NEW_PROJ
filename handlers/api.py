@@ -381,16 +381,24 @@ class TestEvaluation(BaseHandler):
                 await connection.execute(q)
                 self.settings['log'].info(
                     " ## DB_CALL: Deleted test_session from database after successfull submission.")
-                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken) VALUES (%s, %s, '%s', %s, %s) RETURNING ID;" % (
+                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken) VALUES (%s, %s, '%s', %s, %s) RETURNING ID, date_submitted;" % (
                     user_id, test_id, insight, marks_scored_total, submitted_data['test_time'])
-                report_id = await connection.fetchval(q)
+                res = await connection.fetchrow(q)
+                report_id, date_submitted = res['id'], res['date_submitted']
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
         self.clear_cookie("eg_test_session")
         self.settings['log'].info(" >> Test session cookie clear header set.")
         ##########################
 
         ##########################
-        # Update the eg_ranker if the current test is best than the previous give test
+        '''
+        Here we can 2 things
+            1. Either use the best test score by a user to calculate the rank.
+            2. Use the lastest to calculate the rank.
+        We are going by the 2nd because a user wants to evaluate himself on the current given test.
+        Also this will make the AIR more dynamic, because even a 1 time topper if scores badly can reduce his rank.
+        '''
+        # Update the eg_ranker if the current test is best than the previous best of same test
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # First check if it requires update
@@ -399,19 +407,16 @@ class TestEvaluation(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting best score from eg_ranker for update check.")
                 if res is None:
                     # This means it is the first time this user has given the test
-                    q = "INSERT INTO eg_ranker (user_id, test_id, report_id, marks_scored, time_taken) VALUES(%s, %s, %s, %s, %s);" % (
-                        user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'])
+                    q = "INSERT INTO eg_ranker (user_id, test_id, report_id, marks_scored, time_taken, date_submitted) VALUES(%s, %s, %s, %s, %s, '%s');" % (
+                        user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'], date_submitted)
                     print(q)
                     await connection.execute(q)
                     self.settings['log'].info(" ## DB_CALL: First time the test was given. Updated in eg_ranker.")
-                elif marks_scored_total > res:
-                    # The user has a new best score for the given test
+                else:
                     q = "UPDATE eg_ranker SET report_id=%s, marks_scored=%s, time_taken=%s, date_submitted=now() AT TIME ZONE 'UTC' WHERE user_id=%s AND test_id=%s;" % (
                         report_id, marks_scored_total, submitted_data['test_time'], user_id, test_id)
                     await connection.execute(q)
-                    self.settings['log'].info(" ## DB_CALL: This user has a new best for this test. Updated in eg_ranker.")
-                else:
-                    self.settings['log'].info(" >> No update to eg_ranker.")
+                    self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
         ##########################
 
         ##########################
@@ -423,21 +428,23 @@ class TestEvaluation(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting leaderboard data from eg_test_meta.")
                 if res:
                     # Update the test submitted count and see if leaderboard needs update
+                    # To be updated in leaderboard its max score should be more than existing leaders
                     leaderboard = escape.json_decode(res['leaderboard'])
                     test_submitted_count = res['test_submitted_count'] + 1
-                    insert_idx = None
-                    print(leaderboard, marks_scored_total)
+                    insert_idx = 0
                     for idx, lead in enumerate(leaderboard):
-                        if marks_scored_total >= lead[2]:
-                            insert_idx = idx
+                        if marks_scored_total > lead[2]:
                             break
-                    if insert_idx is not None:
-                        self.settings['log'].info(" >> Old leaderboard: " + str(leaderboard))
+                        insert_idx = idx
+                    print('idx', insert_idx, leaderboard)
+                    if insert_idx < int(os.getenv('LEADERBOARD_SIZE'))-1:
+                        # This means current score is more / less than some leaders and we stll have room for more
                         # [(user_id, user_name, marks_scored)]
+                        if insert_idx == len(leaderboard) - 1:
+                            # This means that an insertion should happen on the last position
+                            # Thus to work with `insert` instead of append, we need to increment by one
+                            insert_idx += 1
                         leaderboard.insert(insert_idx, (user_id, user_name, marks_scored_total))
-                        self.settings['log'].info(" >> New leaderboard: " + str(leaderboard))
-                        # Ensuring the count of entries in leaderboard are not more than defined in environment variable
-                        leaderboard = leaderboard[:int(os.getenv('LEADERBOARD_SIZE'))]
                         leaderboard = escape.json_encode(leaderboard)
                         q = "UPDATE eg_test_meta SET leaderboard='%s', test_submitted_count=%s WHERE ID=%s" % (
                             leaderboard, test_submitted_count, res['id'])
