@@ -3,6 +3,17 @@ import tornado.ioloop
 from tornado.web import authenticated
 
 
+##############################################
+# Login & Logout
+
+class Login(BaseHandler):
+    def get(self):
+        self.render("loginpage.html")
+
+
+##############################################
+# Navigation from landing to e-catalog
+
 class HomePage(BaseHandler):
     async def get(self):
         return self.render('homepage.html')
@@ -14,18 +25,25 @@ class ECatalog(BaseHandler):
         self.render('ecatalog.html')
 
 
+##############################################
+# Test Application
+
 class TestApp(BaseHandler):
     @authenticated
     async def get(self):
         self.render('test_application.html')
 
 
-class Quit(BaseHandler):
+##############################################
+# Submitted Tests & Reports
+
+class MyTests(BaseHandler):
     @authenticated
     def get(self):
-        tornado.ioloop.IOLoop().current().stop()
+        self.render("my_tests.html")
 
 
-class Login(BaseHandler):
+class MyReport(BaseHandler):
+    @authenticated
     def get(self):
-        self.render("loginpage.html")
+        self.render("test_report.html")

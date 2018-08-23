@@ -384,7 +384,7 @@ class TestEvaluation(BaseHandler):
                 q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (user_id, test_id)
                 await connection.execute(q)
                 self.settings['log'].info(" ## DB_CALL: Deleted test_session from database after successfull submission.")
-                q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=%s" % (res['id'])
+                q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=%s" % (test_id)
                 await connection.execute(q)
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
                 q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken) VALUES (%s, %s, '%s', %s, %s) RETURNING ID, date_submitted;" % (
@@ -544,5 +544,38 @@ class LogoutHandler(BaseHandler):
     async def post(self):
         await self.logout_current_user()
         self.redirect("/")
+
+
+class MyTestsAttempted(BaseHandler):
+    @authenticated
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT test.test_name, test.sect_data, test.duration, report.ID FROM eg_tests AS test
+                    INNER JOIN (
+                        SELECT ID, test_id FROM eg_user_report WHERE user_id=%s ORDER BY date_submitted DESC
+                    ) AS report
+                    ON test.ID = report.test_id
+                    ''' % self.current_user
+                res = await connection.fetch(q)
+        DS = {
+            'attempted': [],            # [Test Paper-1, questions_count, total_marks, total_time]
+            'recommended': []
+        }
+        for x in res:
+            sect_data = escape.json_decode(x['sect_data'])
+            questions, marks = 0, 0
+            for val in sect_data.values():
+                questions += val['q_count']
+                marks += val['q_mark']
+            DS['attempted'].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
+        self.write(DS)
+
+
+class MyTestProfileCard(BaseHandler):
+    def get(self):
+        a = '{"user_id":123,"name":"Abhishek Bajpai","qualification":"BCA","address":"Lucknow, Uttar Pradesh","profile_image":"/images/3.png","fav_exams":["Engineering","Govt.Exams"]}'
+        self.write(a)
 
 ###########################################################################################
