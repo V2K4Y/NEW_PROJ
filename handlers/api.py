@@ -212,7 +212,7 @@ class EC_L4(BaseHandler):
 ###########################################################################################
 # TEST APPLICATION API
 
-class TestApp(BaseHandler):
+class TestLoad(BaseHandler):
     @authenticated
     async def get(self, test_id):
         async with self.settings['pool'].acquire() as connection:
@@ -332,29 +332,29 @@ class TestEvaluation(BaseHandler):
                                    for x in submitted_data['user_input']}
         ##########################
         # 3. test evaluation: started
-        insight, total_score = dict(), 0
+        insight, marks_scored_total = dict(), 0
         for sec_name in org_answers.keys():
             # Sectional Loop
             insight[sec_name] = {
-                'not_attempted': 0,
+                'not_visited': 0,
                 'not_answered': 0,
                 'solve_later': 0,
                 'correct': 0,
                 'wrong': 0,
                 'marks_scored': 0,
-                'total_marks': 0
+                'total_marks': 0,
+                'total_questions': 0
             }
             # Question Loop
-            for qid, orig_arr_arr in org_answers[sec_name].items():
-                user_input = submitted_data_reformed.get(
-                    sec_name, dict()).get(qid)
+            for qid, orig_ans_arr in org_answers[sec_name].items():
+                user_input = submitted_data_reformed.get(sec_name, dict()).get(qid)
                 if user_input is None:
-                    insight[sec_name]['not_attempted'] += 1
+                    insight[sec_name]['not_visited'] += 1
                 else:
                     if 'ans_arr' in user_input:
                         for idx in user_input['ans_arr']:
                             idx = int(idx)
-                            if idx < len(orig_arr_arr) and orig_arr_arr[idx]:
+                            if idx < len(orig_ans_arr) and orig_ans_arr[idx]:
                                 insight[sec_name]['correct'] += 1
                             else:
                                 insight[sec_name]['wrong'] += 1
@@ -367,7 +367,8 @@ class TestEvaluation(BaseHandler):
                 marking_details[sec_name][0] * insight[sec_name]['wrong']
             insight[sec_name]['total_marks'] = marking_details[sec_name][1] * \
                 len(org_answers[sec_name].keys())
-            total_score += insight[sec_name]['marks_scored']
+            insight[sec_name]['total_questions'] = len(org_answers[sec_name].keys())
+            marks_scored_total += insight[sec_name]['marks_scored']
         ##########################
 
         ##########################
@@ -380,13 +381,37 @@ class TestEvaluation(BaseHandler):
                 await connection.execute(q)
                 self.settings['log'].info(
                     " ## DB_CALL: Deleted test_session from database after successfull submission.")
-                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, total_score) VALUES (%s, %s, '%s', %s)" % (
-                    user_id, test_id, insight, total_score)
-                await connection.execute(q)
+                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken) VALUES (%s, %s, '%s', %s, %s) RETURNING ID;" % (
+                    user_id, test_id, insight, marks_scored_total, submitted_data['test_time'])
+                report_id = await connection.fetchval(q)
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
-        
         self.clear_cookie("eg_test_session")
         self.settings['log'].info(" >> Test session cookie clear header set.")
+        ##########################
+
+        ##########################
+        # Update the eg_ranker if the current test is best than the previous give test
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # First check if it requires update
+                q = "SELECT marks_scored FROM eg_ranker WHERE user_id=%s AND test_id=%s" % (user_id, test_id)
+                res = await connection.fetchval(q)
+                self.settings['log'].info(" ## DB_CALL: Getting best score from eg_ranker for update check.")
+                if res is None:
+                    # This means it is the first time this user has given the test
+                    q = "INSERT INTO eg_ranker (user_id, test_id, report_id, marks_scored, time_taken) VALUES(%s, %s, %s, %s, %s);" % (
+                        user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'])
+                    print(q)
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: First time the test was given. Updated in eg_ranker.")
+                elif marks_scored_total > res:
+                    # The user has a new best score for the given test
+                    q = "UPDATE eg_ranker SET report_id=%s, marks_scored=%s, time_taken=%s, date_submitted=now() AT TIME ZONE 'UTC' WHERE user_id=%s AND test_id=%s;" % (
+                        report_id, marks_scored_total, submitted_data['test_time'], user_id, test_id)
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: This user has a new best for this test. Updated in eg_ranker.")
+                else:
+                    self.settings['log'].info(" >> No update to eg_ranker.")
         ##########################
 
         ##########################
@@ -401,15 +426,15 @@ class TestEvaluation(BaseHandler):
                     leaderboard = escape.json_decode(res['leaderboard'])
                     test_submitted_count = res['test_submitted_count'] + 1
                     insert_idx = None
-                    print(leaderboard, total_score)
+                    print(leaderboard, marks_scored_total)
                     for idx, lead in enumerate(leaderboard):
-                        if lead[2] >= total_score:
+                        if marks_scored_total >= lead[2]:
                             insert_idx = idx
                             break
                     if insert_idx is not None:
                         self.settings['log'].info(" >> Old leaderboard: " + str(leaderboard))
-                        # [(user_id, user_name, total_score)]
-                        leaderboard.insert(insert_idx, (user_id, user_name, total_score))
+                        # [(user_id, user_name, marks_scored)]
+                        leaderboard.insert(insert_idx, (user_id, user_name, marks_scored_total))
                         self.settings['log'].info(" >> New leaderboard: " + str(leaderboard))
                         # Ensuring the count of entries in leaderboard are not more than defined in environment variable
                         leaderboard = leaderboard[:int(os.getenv('LEADERBOARD_SIZE'))]
@@ -424,7 +449,7 @@ class TestEvaluation(BaseHandler):
                         await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta. Only test submit count increased.")
                 else:
-                    leaderboard = escape.json_encode([(user_id, user_name, total_score)])
+                    leaderboard = escape.json_encode([(user_id, user_name, marks_scored_total)])
                     q = "INSERT INTO eg_test_meta (test_id, leaderboard, test_submitted_count) VALUES (%s, '%s', %s)" % (
                         test_id, leaderboard, 1)
                     await connection.execute(q)
