@@ -1,0 +1,188 @@
+create_database = '''
+CREATE USER "edugorilla_user" WITH PASSWORD '1234';
+##
+CREATE DATABASE edugorilla_db
+    WITH ENCODING='UTF8'
+    OWNER='edugorilla_user'
+    CONNECTION LIMIT=-1;
+'''
+
+############################
+# For basic taxonomy
+
+eg_exams = '''
+CREATE TABLE eg_exams (
+    ID SERIAL NOT NULL,
+    exam_name VARCHAR(255) NOT NULL,
+    level smallint NOT NULL,
+    parent_id integer,
+    popularity integer DEFAULT 0,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
+);
+'''
+
+eg_sections = '''
+CREATE TABLE eg_sections (
+    ID SERIAL NOT NULL,
+    section_name VARCHAR(255) NOT NULL,
+    parent_id integer,
+    exam_id integer,
+    popularity integer DEFAULT 0,
+    level smallint NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+);
+'''
+
+eg_tests = '''
+CREATE TABLE eg_tests (
+    ID SERIAL NOT NULL,
+    test_name VARCHAR(255) NOT NULL,
+    qdata TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    sect_data TEXT NOT NULL,
+    duration VARCHAR(10) NOT NULL,
+    section_id integer,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
+);
+'''
+
+############################
+# For user-management
+
+eg_users = '''
+CREATE TABLE eg_users (
+	ID SERIAL NOT NULL,
+	user_name VARCHAR(255) NOT NULL,
+	user_pass VARCHAR(255) NOT NULL,
+	user_email VARCHAR(255) NOT NULL,
+    user_phone VARCHAR(10) NOT NULL,
+	PRIMARY KEY (ID)
+);
+'''
+
+eg_usermeta = '''
+CREATE TABLE eg_usermeta (
+	ID SERIAL NOT NULL,
+	user_id integer,
+	meta_key VARCHAR(255) NOT NULL,
+	meta_value TEXT NOT NULL,
+	PRIMARY KEY (ID),
+	FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+);
+'''
+
+eg_login_session = '''
+CREATE TABLE eg_login_session (
+	ID SERIAL NOT NULL,
+	user_id integer,
+    user_name VARCHAR(255) NOT NULL,
+	token VARCHAR(255) NOT NULL,
+	PRIMARY KEY (ID),
+	FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+);
+'''
+
+############################
+# For test / report management and related metrics
+
+eg_test_meta = '''
+CREATE TABLE eg_test_meta (
+    ID SERIAL NOT NULL,
+    test_id INTEGER NOT NULL,
+    test_submitted_count INTEGER DEFAULT 0,
+    test_rating NUMERIC(2) DEFAULT 0,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+);
+'''
+
+# Whenenver a test is started, a corrspomding test token is set in database as well as cookie, which is verified when the test
+# is submitted later on, and then removed subsequently
+
+eg_test_session = '''
+CREATE TABLE eg_test_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    test_id INTEGER NOT NULL,
+    test_token VARCHAR(255) NOT NULL,
+    date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+);
+'''
+
+eg_user_report = '''
+CREATE TABLE eg_user_report (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    report_insight TEXT NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken NUMERIC(5) NOT NULL,
+    date_submitted TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+)
+'''
+
+
+# The only point of this table is to maintain the maximum marks obtaiened by a user for a given test
+# This helps to calculate accurate rank, and not take into account multipla submission of same test by a user
+
+eg_ranker = '''
+CREATE TABLE eg_ranker (
+    user_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    report_id INTEGER NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken NUMERIC(5) NOT NULL,
+    date_submitted TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY(user_id, test_id),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (report_id) REFERENCES eg_user_report(ID)
+)
+'''
+
+############################
+
+
+async def main(PG_CONFIG):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            await connection.execute(eg_exams)
+            await connection.execute(eg_sections)
+            await connection.execute(eg_tests)
+            await connection.execute(eg_users)
+            await connection.execute(eg_usermeta)
+            await connection.execute(eg_login_session)
+            await connection.execute(eg_test_meta)
+            await connection.execute(eg_test_session)
+            await connection.execute(eg_user_report)
+            await connection.execute(eg_ranker)
+
+
+if __name__ == '__main__':
+    import asyncio
+    import asyncpg
+
+    PG_CONFIG = {
+        'user': 'edugorilla_user',
+        'pass': 1234,
+        'host': 'localhost',
+        'database': 'edugorilla_db',
+        'port': 5432,
+    }
+    PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                    PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main(PG_CONFIG))
