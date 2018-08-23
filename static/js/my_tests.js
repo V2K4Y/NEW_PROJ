@@ -1,47 +1,47 @@
-(function() {
+(function () {
 
     var UserProfile = angular.module('UserProfileApp', ['ngAnimate']);
-    
-    UserProfile.config(['$locationProvider',function($locationProvider) {
+
+    UserProfile.config(['$locationProvider', function ($locationProvider) {
         $locationProvider.html5Mode(true);
     }]);
-    
-    UserProfile.run(['$rootScope', '$sce', function($rootScope, $sce) {
-        $rootScope.toTrustedHTML = function(html) {
+
+    UserProfile.run(['$rootScope', '$sce', function ($rootScope, $sce) {
+        $rootScope.toTrustedHTML = function (html) {
             return $sce.trustAsHtml(html);
         }
-    
-        $rootScope.min_converter = function(sec_) {
-            var min = Math.floor(sec_/60);
-            var sec = Math.floor(sec_ - (min*60));
-            return min + " Min " + ((sec>0) ? sec + " Sec": "");
+
+        $rootScope.min_converter = function (sec_) {
+            var min = Math.floor(sec_ / 60);
+            var sec = Math.floor(sec_ - (min * 60));
+            return min + " Min " + ((sec > 0) ? sec + " Sec" : "");
         }
     }]);
-    
+
     UserProfile.filter("ucwords", function () {
-        return function (input){
-            if(input) {
+        return function (input) {
+            if (input) {
                 input = input.replace("_", " ");
-                input = input.toLowerCase().replace(/\b[a-z]/g, function(letter) {
+                input = input.toLowerCase().replace(/\b[a-z]/g, function (letter) {
                     return letter.toUpperCase();
                 });
             }
-            return input; 
-        }    
+            return input;
+        }
     });
-    
-    UserProfile.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', function($scope, $sce, $http, $window){
-    
+
+    UserProfile.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', function ($scope, $sce, $http, $window) {
+
         $scope.user_data = $scope.test_details = {};
         $scope.show_test_data = [];
         $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = false;
         $scope.active_data = "attempted";
-    
-        $window.onload = function() {
-            $scope.get_user_details("GET", "/get_user_details");
+
+        $window.onload = function () {
+            $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
         }
-    
-        $scope.get_user_details = function(req_method, req_url) {
+
+        $scope.get_user_details = function (req_method, req_url) {
             var req = {
                 method: req_method,
                 url: req_url,
@@ -49,15 +49,15 @@
                     'Content-Type': 'application/json'
                 }
             };
-    
-            $http(req).then(function(response) {
+
+            $http(req).then(function (response) {
                 if (response.status == 200) {
                     $scope.user_data = JSON.parse(JSON.stringify(response.data));
-                    $scope.get_test_details($scope.user_data.user_id, 'attempted', '/get_data_all');
+                    $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted');
                 }
             });
         }
-    
+
         $scope.get_test_details = function (user_id, type, req_url) {
             var req = {
                 method: 'GET',
@@ -70,8 +70,8 @@
                     'Content-Type': 'application/json'
                 }
             };
-    
-            $http(req).then(function(response) {
+
+            $http(req).then(function (response) {
                 if (response.status == 200) {
                     if (type == 'attempted') {
                         $scope.test_details = JSON.parse(JSON.stringify(response.data));
@@ -85,12 +85,12 @@
                 }
             });
         }
-    
+
         $scope.get_the_tets = function (test_type) {
             if (test_type == 'attempted') {
                 $scope.show_test_data = $scope.test_details.attempted;
             }
-            else { 
+            else {
                 if ($scope.test_details[test_type].length > 0) {
                     $scope.show_test_data = $scope.test_details[test_type];
                 }
@@ -102,9 +102,9 @@
             $scope.moreValue = false;
             $scope.active_data = test_type;
         }
-    
-        $scope.show_all_data =function() {
+
+        $scope.show_all_data = function () {
             $scope.moreValue = true;
         }
     }]);
-    })(angular);
+})(angular);
