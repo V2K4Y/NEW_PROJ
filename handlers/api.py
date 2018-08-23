@@ -467,6 +467,86 @@ class TestEvaluation(BaseHandler):
         return self.write(response_body)
 
 
+class TestReport(BaseHandler):
+    @authenticated
+    async def get(self, rid):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Get current report insight from eg_user_report
+                q = "SELECT test_id, report_insight, marks_scored, time_taken, date_submitted FROM eg_user_report WHERE ID=%s;" % rid
+                res_user_report = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
+                # Get leaderboard data from eg_test_meta
+                q = "SELECT leaderboard FROM eg_test_meta WHERE test_id=%s" % res_user_report['test_id']
+                leaderboard = await connection.fetchval(q)
+                leaderboard = escape.json_decode(leaderboard)
+                self.settings['log'].info(" ## DB_CALL: Get leaderboard data from eg_test_meta.")
+                # Get topperdata from eg_user_report
+                q = "SELECT report_insight, time_taken FROM eg_user_report WHERE user_id=%s AND test_id=%s;" % (leaderboard[0][0], res_user_report['test_id'])
+                topper_report = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
+                '''
+                Calculate rank for current user for the given test.
+                For users with same score, higher rank is given to the one that submitted lastest
+                This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+                '''
+                q = "SELECT count(1)+1 AS rank FROM eg_ranker WHERE (marks_scored > %s OR (marks_scored = %s AND date_submitted > '%s')) AND test_id = %s;" % (
+                    res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
+                rank = await connection.fetchval(q)
+                self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
+                q = "SELECT count(1) FROM eg_ranker WHERE test_id = %s;" % res_user_report['test_id']
+                total_unique_aspirants = await connection.fetchval(q)
+        DS = {
+            'test_details' : {
+                'tid': '',
+                'L4': '',
+                'L5': '',
+                'avg_score': '',
+                'rating': ''
+            },
+            'overall_performance': {
+                'air': None,            # [1, 100]
+                'total_time': None
+            },
+            'comparison': {
+                'topper_timing': '',
+                'topper': []            # [['Physics', 80, 100, 10, 10, 5], ... ]
+            },
+            'leaderboard': [],          # [['Shashwat Vikram', 100], ... ]
+            'scorecard': [],            # [['Physics', 50, 100, 11, 10, 5, 1]. ... ]
+            'remarks': {
+                'fastest_area': [],
+                'slowest_area': [],
+                'weakness': [],
+                'strength': []
+            }
+        }
+        # Updating scorecard
+        insight = escape.json_decode(res_user_report['report_insight'])
+        for sec_name, sec_data in insight.items():
+            attempted = sec_data['correct'] + sec_data['wrong']
+            DS['scorecard'].append(
+                [sec_name, sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
+                 attempted, sec_data['correct'], sec_data['not_visited'], 0.1 ]
+            )
+        # Updating leaderboard
+        for lead in leaderboard:
+            DS['leaderboard'].append([lead[1], lead[2]])
+        # Updating comparison
+        topper_insight = escape.json_decode(topper_report['report_insight'])
+        DS['comparison']['topper_timing'] = int(topper_report['time_taken'])                # Because its datatype in schema in numeric
+        for sec_name, sec_data in topper_insight.items():
+            attempted = sec_data['correct'] + sec_data['wrong']
+            DS['comparison']['topper'].append(
+                [sec_name, sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
+                 attempted, sec_data['correct'], sec_data['not_visited'], 0.1 ]
+            )
+        # Updating overall performance
+        DS['overall_performance']['air'] = [rank, total_unique_aspirants]
+        DS['overall_performance']['total_time'] = int(res_user_report['time_taken'])        # Because its datatype in schema in numeric
+        self.write(DS)
+
+
 ###########################################################################################
 ###########################################################################################
 # LOGIN API
