@@ -372,15 +372,21 @@ class TestEvaluation(BaseHandler):
         ##########################
 
         ##########################
-        # Delete active test token from eg_test_token & submit report in eg_user_report table
+        '''
+        Tasks:
+            1. Delete active test token from eg_test_token
+            2. Update the test submitted count in eg_test_meta
+            3. Submit report in eg_user_report
+        '''
         insight = escape.json_encode(insight)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (
-                    user_id, test_id)
+                q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (user_id, test_id)
                 await connection.execute(q)
-                self.settings['log'].info(
-                    " ## DB_CALL: Deleted test_session from database after successfull submission.")
+                self.settings['log'].info(" ## DB_CALL: Deleted test_session from database after successfull submission.")
+                q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=%s" % (res['id'])
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
                 q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken) VALUES (%s, %s, '%s', %s, %s) RETURNING ID, date_submitted;" % (
                     user_id, test_id, insight, marks_scored_total, submitted_data['test_time'])
                 res = await connection.fetchrow(q)
@@ -392,11 +398,12 @@ class TestEvaluation(BaseHandler):
 
         ##########################
         '''
+        >> Updating eg_ranker to later help in rank calculation.
         Here we can 2 things
-            1. Either use the best test score by a user to calculate the rank.
-            2. Use the lastest to calculate the rank.
-        We are going by the 2nd because a user wants to evaluate himself on the current given test.
-        Also this will make the AIR more dynamic, because even a 1 time topper if scores badly can reduce his rank.
+            1. Either use the best score for a test by that user to calculate the rank.
+            2. Use the lastest score for that test to calculate the rank.
+        We are going by the 2nd because a user wants to evaluate himself on the current given version of a test.
+        Also this will make the AIR more dynamic, because even a 1 time topper if scores badly for that test will reduce his rank.
         '''
         # Update the eg_ranker if the current test is best than the previous best of same test
         async with self.settings['pool'].acquire() as connection:
@@ -419,50 +426,6 @@ class TestEvaluation(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
         ##########################
 
-        ##########################
-        # Update test-meta for leaderboard
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT ID, leaderboard, test_submitted_count FROM eg_test_meta WHERE test_id=%s;" % test_id
-                res = await connection.fetchrow(q)
-                self.settings['log'].info(" ## DB_CALL: Getting leaderboard data from eg_test_meta.")
-                if res:
-                    # Update the test submitted count and see if leaderboard needs update
-                    # To be updated in leaderboard its max score should be more than existing leaders
-                    leaderboard = escape.json_decode(res['leaderboard'])
-                    test_submitted_count = res['test_submitted_count'] + 1
-                    insert_idx = 0
-                    for idx, lead in enumerate(leaderboard):
-                        if marks_scored_total > lead[2]:
-                            break
-                        insert_idx = idx
-                    print('idx', insert_idx, leaderboard)
-                    if insert_idx < int(os.getenv('LEADERBOARD_SIZE'))-1:
-                        # This means current score is more / less than some leaders and we stll have room for more
-                        # [(user_id, user_name, marks_scored)]
-                        if insert_idx == len(leaderboard) - 1:
-                            # This means that an insertion should happen on the last position
-                            # Thus to work with `insert` instead of append, we need to increment by one
-                            insert_idx += 1
-                        leaderboard.insert(insert_idx, (user_id, user_name, marks_scored_total))
-                        leaderboard = escape.json_encode(leaderboard)
-                        q = "UPDATE eg_test_meta SET leaderboard='%s', test_submitted_count=%s WHERE ID=%s" % (
-                            leaderboard, test_submitted_count, res['id'])
-                        await connection.execute(q)
-                        self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta. We have a new leader entry.")
-                    else:
-                        q = "UPDATE eg_test_meta SET test_submitted_count=%s WHERE ID=%s" % (
-                            test_submitted_count, res['id'])
-                        await connection.execute(q)
-                        self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta. Only test submit count increased.")
-                else:
-                    leaderboard = escape.json_encode([(user_id, user_name, marks_scored_total)])
-                    q = "INSERT INTO eg_test_meta (test_id, leaderboard, test_submitted_count) VALUES (%s, '%s', %s)" % (
-                        test_id, leaderboard, 1)
-                    await connection.execute(q)
-                    self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta. Newly row created for first submission.")
-        ##########################
-
         response_body['status'] = 1
         return self.write(response_body)
 
@@ -476,15 +439,6 @@ class TestReport(BaseHandler):
                 q = "SELECT test_id, report_insight, marks_scored, time_taken, date_submitted FROM eg_user_report WHERE ID=%s;" % rid
                 res_user_report = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
-                # Get leaderboard data from eg_test_meta
-                q = "SELECT leaderboard FROM eg_test_meta WHERE test_id=%s" % res_user_report['test_id']
-                leaderboard = await connection.fetchval(q)
-                leaderboard = escape.json_decode(leaderboard)
-                self.settings['log'].info(" ## DB_CALL: Get leaderboard data from eg_test_meta.")
-                # Get topperdata from eg_user_report
-                q = "SELECT report_insight, time_taken FROM eg_user_report WHERE user_id=%s AND test_id=%s;" % (leaderboard[0][0], res_user_report['test_id'])
-                topper_report = await connection.fetchrow(q)
-                self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
                 '''
                 Calculate rank for current user for the given test.
                 For users with same score, higher rank is given to the one that submitted lastest
@@ -496,6 +450,18 @@ class TestReport(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
                 q = "SELECT count(1) FROM eg_ranker WHERE test_id = %s;" % res_user_report['test_id']
                 total_unique_aspirants = await connection.fetchval(q)
+                # Calculating leaderboard data
+                q = '''SELECT ID, user_name, sc.marks_scored 
+                    FROM eg_users
+                    INNER JOIN (
+                    SELECT user_id, marks_scored FROM eg_ranker WHERE test_id = %s ORDER BY marks_scored DESC LIMIT 15
+                    ) AS sc ON
+                    ID = sc.user_id''' % res_user_report['test_id']
+                leaderboard = await connection.fetch(q)
+                # Get topperdata from eg_user_report
+                q = "SELECT report_insight, time_taken FROM eg_user_report WHERE user_id=%s AND test_id=%s;" % (leaderboard[0][0], res_user_report['test_id'])
+                topper_report = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
         DS = {
             'test_details' : {
                 'tid': '',
@@ -531,7 +497,7 @@ class TestReport(BaseHandler):
             )
         # Updating leaderboard
         for lead in leaderboard:
-            DS['leaderboard'].append([lead[1], lead[2]])
+            DS['leaderboard'].append([lead['user_name'], float(lead['marks_scored'])])
         # Updating comparison
         topper_insight = escape.json_decode(topper_report['report_insight'])
         DS['comparison']['topper_timing'] = int(topper_report['time_taken'])                # Because its datatype in schema in numeric
