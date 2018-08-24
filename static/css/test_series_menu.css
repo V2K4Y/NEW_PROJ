@@ -1,0 +1,157 @@
+@font-face {
+  font-family: 'Raleway-semibold';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Regular';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Medium';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+body{
+ font-family: 'Raleway-Regular';
+}
+.tset_series_header {
+  background: #060814;
+}
+.exam_course_menu {
+    padding: 11px 0;
+}
+.test_series_menu{
+   padding: 0;
+   list-style: none;
+   margin-bottom: 0px;
+}
+.test_series_menu li {
+	display: inline-block;
+	position: relative;
+	line-height: 21px;
+	text-align: left;
+	background: #10c695;
+	border-radius: 5px;
+	margin-right: 10px;
+}
+.test_series_menu li > a {
+	display: block;
+	padding: 8px 25px;
+	text-decoration: none;
+	color: #fff;
+	font-family: 'Raleway-semibold';
+	font-size: 18px;
+}
+.test_series_menu li ul.tS_exam_menu li > a> .fa {
+	margin-right: 20px;
+	float: right;
+	font-size: 18px;
+	transform: translateY(4px);
+	display: none;
+} 
+.test_series_menu li > a .fa {
+	font-size: 21px;
+	transform: translateY(2px);
+}
+.test_series_menu li a:hover {
+	color: #fff;
+	background: #2da786;
+	border-radius: 5px;
+}
+.test_series_menu li ul.tS_exam_menu::after {
+    bottom: 100%;
+    left: 13%;
+    border: solid transparent;
+    content: " ";
+    height: 0;
+    width: 0;
+    position: absolute;
+    pointer-events: none;
+    border-color: rgba(136, 183, 213, 0);
+    border-bottom-color: #fff;
+    border-width: 10px;
+    margin-left: -10px;
+}
+.test_series_menu li ul.tS_exam_menu,.tS_exam_menu li ul.tS_exam_menu-1 {
+	display: none;
+	position: absolute;
+	z-index: 999;	
+}
+.test_series_menu li ul.tS_exam_menu{
+	left: 0;
+	padding-left: 0px;
+	width: 181px;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
+	background: #fff;
+	margin-top: 3px;
+}
+.tS_exam_menu li ul.tS_exam_menu-1 {
+	margin-left: 166px;
+	padding-left: 0px;
+	top: 0;
+	width: 186px;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
+}
+.test_series_menu li:hover ul.tS_exam_menu,.tS_exam_menu li:hover ul.tS_exam_menu-1,
+.test_series_menu li ul.tS_exam_menu li:hover > a .fa {
+   display: block;
+}
+.test_series_menu li ul.tS_exam_menu,.tS_exam_menu li ul.tS_exam_menu-1{
+	height: 500px;
+}
+.test_series_menu li ul.tS_exam_menu li:hover {
+    color: #b6261e;
+    background: #fafafa;
+}
+.test_series_menu li ul.tS_exam_menu li {
+	background-color: #fff;
+	padding: 9px 0px 9px 15px;
+	width: 100%;
+}
+.test_series_menu li ul.tS_exam_menu li a {
+	color: #7a7a7a;
+}
+.hidden-content .exam_course_test_paper {
+	padding: 8px 15px 7px 38px;
+}
+.exam_course_test_paper_name h3 {
+	font-size: 20px;
+}
+
+.tS_exam_menu li ul.tS_exam_menu-1 > li {
+   background-color: #f9f9f9;
+   border-radius: 0px;
+   display: block;
+}
+.test_series_menu li ul.tS_exam_menu li > a {
+	font-size: 16px;
+	padding: 3px 4px;
+}
+.test_series_menu li ul.tS_exam_menu li > a:hover {
+	background: none;
+	color: #b4231e;
+}
+.test_series_menu li ul.tS_exam_menu li > a .fa {
+	margin-left: 11px;
+	display: none;
+}
+.exam_course_refer {
+	text-align: right;
+}
+.exam_course_refer a {
+	color: #fff;
+	font-size: 20px;
+	font-family: 'Raleway-semibold';
+	text-decoration: none;
+	outline: none;
+	margin: 5px 0 0 0;
+	display: block;
+}

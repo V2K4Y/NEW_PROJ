@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <base href="/">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+        <link rel="stylesheet" href="{{ static_url('css/menu_desktop.css') }}">
+        <link rel="stylesheet" href="{{ static_url('css/test_series_menu.css') }}">
+        <script src="{{ static_url('js/menu_desktop.js') }}"></script>
+        {% block head %}{% end %}
+    </head>
+<body>
+    <header>
+        {% block header %}
+        <div class="hm_page_header">
+            <div class="container">
+                <nav class="navbar navbar-inverse hm_new_menu">
+                    <div class="navbar-header">
+                        <a class="navbar-brand" href="#"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
+                    </div>
+                    <ul class="nav navbar-nav navbar-right hm_menu_right">
+                        <li><a href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
+                        <li><a href="#"><i class="fa fa-shopping-cart"></i></a></li>
+                        <li id="loginbtn"><a href="/loginpage">Login</a></li>
+                        <li id="signupbtn" class="nw_menu_signUp"><a href="/signuppage">Sign Up</a></li>
+                        <li id="myaccountbtn"><a href="#"><i class="fa fa-user"></i></a></li>
+                    </ul>
+                </nav> 
+                </div>
+            </div>
+        </div>
+        <div class="tset_series_header">
+                <div class="container">
+                    <div class="row exam_course_menu">
+                        <div class="col-xs-12 col-sm-6 col-md-6">
+                            <ul class="test_series_menu">
+                              <li><a href="#">Exam <i class="fa fa-angle-down"></i></a>
+                                 <ul class="tS_exam_menu">
+                                    <li><a href="">Engineering <i class="fa fa-angle-right"></i> </a>
+                                            <ul class="tS_exam_menu-1">
+                                              <li><a href="">IIT-JEE</a></li>	
+                                              <li><a href="">GATE</a></li>	
+                                              <li><a href="">JIPMER</a></li>	
+                                            </ul>
+                                    </li>
+                                    <li><a href="">Medical <i class="fa fa-angle-right"></i> </a></li>
+                                    <li><a href="">Banking <i class="fa fa-angle-right"></i> </a></li>
+                                 </ul>
+                              </li>
+                              <li><a href="#">My Test</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-md-6 exam_course_refer">
+                            <a href="">REFER & EARN</a>
+                        </div>
+                    </div>
+                </div>
+        </div>
+        {% end %}
+    </header>
+    <content>
+        {% block body %}{% end %}
+    </content>
+    <script src="{{ static_url('js/multislider.js') }}"></script>
+    <footer>
+        {% block footer %}{% end %}
+    </footer>
+</body>
+
+</html>
