@@ -8,13 +8,32 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/test_series_common.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/menu_desktop.css') }}">
 	<link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
 	<script src="{{ static_url('js/ecatalog.js') }}"></script>
+	<script src="{{ static_url('js/header.js') }}"></script>
 </head>
 <body>
+	<div class="hm_page_header">
+		<div class="container">
+			<nav class="navbar navbar-inverse hm_new_menu">
+			   <div class="navbar-header">
+			      <a class="navbar-brand" href="#"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
+			   </div>
+			   <ul class="nav navbar-nav navbar-right hm_menu_right">
+			      <li><a href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
+			      <li><a href="#"><i class="fa fa-shopping-cart"></i></a></li>
+			      <li id="loginbtn"><a href="/loginpage">Login</a></li>
+			      <li id="signupbtn" class="nw_menu_signUp"><a href="/signuppage">Sign Up</a></li>
+			      <li id="myaccountbtn"><a href="#"><i class="fa fa-user"></i></a></li>
+			   </ul>
+			</nav> 
+			</div>
+		</div>
+	</div>
 	<div class="IIT_JEELanding page" ng-app="TestDetailsApp" ng-controller="TestDetailsCtrl">
 		<div class="container">
 		</div>

@@ -1,3 +1,4 @@
+(function () {
 var testdetailsapp = angular.module('TestDetailsApp', []);
 
 testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', function($scope, $sce, $http, $window){
@@ -59,4 +60,4 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 		}
 	}
 }]);
-
+})(angular);

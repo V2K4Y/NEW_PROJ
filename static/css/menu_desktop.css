@@ -1,0 +1,354 @@
+
+@font-face {
+  font-family: 'Raleway-semibold';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Regular';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Medium';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+body{
+ font-family: 'Raleway-Regular';
+}
+.hm_new_menu {                                                                    
+	background-color: #fff;
+	border: none;
+}
+.hm_new_menu .nw_menu{
+   padding: 0;
+   list-style: none;
+   margin-bottom: 0px;
+   margin-top: 33px;
+}
+.hm_new_menu .nw_menu .nw_menu_1 {
+	display: inline-block;
+	position: relative;
+	line-height: 21px;
+	text-align: left;
+	border-radius: 5px;
+	font-family: 'Raleway-semibold';
+}
+.hm_new_menu .nw_menu .nw_menu_1 a ,.hm_new_menu .hm_menu_right li a{
+	display: block;
+	padding: 8px 15px;
+	text-decoration: none;
+	color: #282828;
+	font-family: 'Raleway-semibold';
+	font-size: 17px;
+}
+.hm_new_menu .nw_menu .nw_menu_1 a sup {
+	color: #ff2221;
+	margin-left: -14px;
+	top: -13px;
+}
+.nw_menu .nw_menu_1 a .fa {
+	font-size: 19px;
+	transform: translateY(2px);
+	margin-right: 14px;
+}
+.hm_menu_right .fa {
+	background: #f5f5f5;
+	padding: 14px 15px;
+	border-radius: 50%;
+	transform: translateY(-10px);
+}
+.hm_new_menu .nw_menu .nw_menu_1 a:hover {
+	background: #f5fafe;
+	border-radius: 5px;
+	color: #b6261e;
+}
+.hm_new_menu .hm_menu_right li a:hover{
+color: #b6261e;
+}
+.nw_menu li ul.nw_menu_dropdown{
+	left: 0;
+	padding-left: 0px;
+	width: 194px;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
+	/*margin-top: 5px;*/
+	background: #fff;
+}
+.nw_menu_dropdown li ul.nw_menu_dropdown_2 {
+	left: 194px;
+	padding-left: 0px;
+	width: 199px;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
+	background: #fff;
+	top: 0;
+}
+.nw_menu_dropdown_3 .nw_menu_dropdown_4,.nw_menu_dropdown_2 li .nw_menu_dropdown_Study{
+	left: 194px;
+	width: 515px;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
+	top: 0;
+	padding: 12px 15px;
+	background: #eeeeee;
+}
+.nw_menu li ul.nw_menu_dropdown,.nw_menu_dropdown li ul.nw_menu_dropdown_2,
+.nw_menu_dropdown_3 .nw_menu_dropdown_4,.nw_menu_dropdown_2 li .nw_menu_dropdown_Study
+{
+	display: none;
+	position: absolute;
+	z-index: 999;
+}
+.nw_menu li ul.nw_menu_dropdown:after {
+	bottom: 100%;
+	left: 13%;
+	border: solid transparent;
+	content: " ";
+	height: 0;
+	width: 0;
+	position: absolute;
+	pointer-events: none;
+	border-color: rgba(136, 183, 213, 0);
+	border-bottom-color: #fff;
+	border-width: 10px;
+	margin-left: -10px;
+}
+.nw_menu li:hover ul.nw_menu_dropdown,.nw_menu_dropdown li:hover ul.nw_menu_dropdown_2,
+.nw_menu_dropdown_2 li:hover ul.nw_menu_dropdown_3,.nw_menu_dropdown_3 li:hover .nw_menu_dropdown_4,
+.nw_menu_dropdown_2 li:hover .nw_menu_dropdown_Study,.nw_menu li ul.nw_menu_dropdown li:hover .fa,
+.hm_new_menu .nw_menu_dropdown li ul.nw_menu_dropdown_2 li a:hover .fa{
+   display: block;
+}
+.nw_menu_dropdown_2 li ul.nw_menu_dropdown_3{
+	display: none;
+}
+.nw_menu li ul.nw_menu_dropdown li {
+	list-style-type: none;
+}
+.nw_menu li ul.nw_menu_dropdown li {
+	width: 100%;
+	background-color: #fff;
+	padding: 9px 0px 9px 15px;
+	cursor: pointer;
+}
+.nw_menu li ul.nw_menu_dropdown li:hover {
+	color: #b6261e;
+	background: #fafafa;
+}
+/*.active{
+  color: #b6261e;
+}*/
+.hm_new_menu .nw_menu_dropdown li ul.nw_menu_dropdown_2 li.nw_M_active > a,
+.hm_new_menu .nw_menu_dropdown li ul.nw_menu_dropdown_2 li.nw_M_active a .fa
+ {
+	color: #b6261e;
+}
+.hm_new_menu .hm_menu_right {
+	margin-top: 33px;
+}
+.hm_new_menu .nw_menu_dropdown li ul.nw_menu_dropdown_2 li a {
+	padding: 0 0;
+	font-size: 15px;
+}
+.hm_new_menu .nw_menu_dropdown li ul.nw_menu_dropdown_2 li a:hover {
+	background-color: transparent;
+}
+.nw_menu_dropdown_2 li ul.nw_menu_dropdown_3 {
+	padding-left: 0px;
+}
+.menu_coaching_search .form-control {
+	border: none;
+	border-radius: 0;
+	border-bottom: 1px solid #cacaca;
+	background: #eeeeee;
+	box-shadow: unset;
+}
+.menu_coaching_search .btn-primary {
+	background: transparent;
+	border: none;
+	color: #6c6c6c;
+	box-shadow: unset;
+	border-bottom: 1px solid #cacaca;
+	border-radius: 0px;
+	padding: 7px 12px;
+}
+.nw_menu_dropdown_3 .nw_menu_dropdown_4 .nw_menu_coaching_list a {
+	display: inline-block;
+	width: 32%;
+	padding: 10px 18px !important;
+}
+.menu_study_tab {
+	border: none;
+	margin-top: 20px;
+	margin-bottom: 20px;
+}
+.menu_study_tab > li {
+	display: inline-block !important;
+	width: auto !important;
+	padding: 1px 0px !important;
+	background: transparent !important;
+	margin-right: 4px;
+}
+.menu_study_tab > li > a,.nw_menu .nw_menu_dropdown_4 .menu_study_tab > li > a {
+	background: transparent;
+	border: 1px solid #dad8d9;
+	border-radius: 50px;
+	padding: 5px 12px !important;
+	color: #969495 !important;
+	font-family: 'Raleway-Medium';
+	outline: none;
+}
+.menu_study_tab > li.active > a, .menu_study_tab > li > a:hover,
+.menu_study_tab > li.active > a:hover,
+.nw_menu .nw_menu_dropdown_4 .menu_study_tab > li> a:hover,
+.nw_menu .nw_menu_dropdown_4 .menu_study_tab > li.active > a {
+	background: #fff !important;
+	color: #b6221e !important;
+	border-radius: 50px !important;
+	cursor: pointer;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
+}
+.hm_new_menu .nw_menu_material_list a {
+	display: inline-block !important;
+	width: 48%;
+	padding: 10px 18px !important;
+}
+.hm_new_menu .nw_menu_course_list a {
+	width: 100% !important;
+}
+.nw_menu_dropdown_2 li .nw_menu_dropdown_Discussions {
+	width: 223px;
+}
+.hm_new_menu .nw_menu_disc_tag a {
+	background: #e8f2fb !important;
+	border: 1px solid #91c2e3;
+	margin: 10px 6px 0 0;
+	font-size: 13px !important;
+	font-family: 'Raleway-Medium' !important;
+	color: #789ec3 !important;
+	width: auto;
+	padding: 2px 6px !important;
+	border-radius: 5px;
+	text-transform: uppercase;
+}
+.nw_menu_seeAll_link a {
+	text-align: right;
+	color: #449ed0 !important;
+}
+.nw_menu_dropdown_2 li ul.nw_menu_dropdown_3 .nw_news_tab li a {
+	width: auto !important;
+	padding: 5px 12px !important;
+}
+.nw_menu_newsCatg_title {
+	position: relative;
+	left: 0;
+	background-color: #333;
+	color: #fff !important;
+	padding: 0 5px;
+	max-width: 100px;
+	font-size: 14px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	bottom: 26px;
+}
+.nw_menu_news_div {
+	padding-left: 0px;
+}
+.nw_menu_news_div .nw_menu_news_list {
+	width: 31% !important;
+	background: transparent !important;
+	display: inline-block;
+	margin: 0 0 10px 5px;
+}
+.nw_menu_news_div .nw_menu_news_list .nw_menu_news_image a,
+.hm_new_menu .nw_menu_news_div .nw_menu_news_list .nw_menu_news_name {
+	width: 100% !important;
+	padding: 0px !important;
+}
+.hm_new_menu .nw_menu_news_div .nw_menu_news_list .nw_menu_news_name {
+	color: #999999 !important;
+	font-family: 'Raleway-Medium';
+}
+.nw_menu li ul.nw_menu_dropdown li .fa,
+.hm_new_menu .nw_menu_dropdown li ul.nw_menu_dropdown_2 li a .fa {
+	margin-right: 20px;
+	float: right;
+	font-size: 18px;
+	transform: translateY(4px);
+	display: none;
+} 
+.nw_menu_dropdown li ul.nw_menu_dropdown_2 li:hover {
+	background: #f5f5f5;
+}
+.menu_test_series_name {
+	display: inline-block;
+	width: 48%;
+	text-align: center;
+	background: #fff;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.03), 0 6px 20px 0 rgba(0, 0, 0, 0.06);
+	margin: 0 0 15px 3px;
+}
+.menu_testS_heading {
+	background: #eff2fb;
+	border-bottom: 1px solid #efefef;
+}
+.menu_testS_heading h4 {
+	margin: 0px;
+	padding: 10px 10px;
+	color: #495273;
+}
+.menu_testS_marks {
+	padding: 0 6px;
+}
+.menu_testS_marks p {
+	color: #999999;
+	margin: 0px;
+	font-family: 'Raleway-Regular';
+	padding: 7px 9px;
+}
+.menu_testS_marks .menu_testS_bdrline {
+	border-bottom: 1px solid #f3f3f3;
+}
+.hm_new_menu .nw_menu_course_list .menu_testS_marks > a {
+	background: #5fc178;
+	color: #fff;
+	width: 80% !important;
+	border-radius: 4px;
+	margin: 0 0 17px 0;
+	padding: 5px 0 !important;
+	font-size: 14px !important;
+	border: 1px solid #5fc178;
+}
+.hm_new_menu .nw_menu_course_list .menu_testS_marks > a:hover {
+	color: #5fc178 !important;
+}
+.nw_menu li ul.nw_menu_dropdown,.nw_menu_dropdown li ul.nw_menu_dropdown_2,
+.nw_menu_dropdown_3 .nw_menu_dropdown_4, .nw_menu_dropdown_2 li .nw_menu_dropdown_Study{
+	height: 500px;
+}
+.nw_menu_dropdown_3 .nw_menu_dropdown_4, .nw_menu_dropdown_2 li .nw_menu_dropdown_Study{
+	overflow-y: auto;
+}
+.nw_menu_coaching_list.nw_menu_course_list,.nw_menu_coaching_list {
+	height: 452px;
+	overflow-y: auto;
+}
+.nw_menu_dropdown_2 li ul.nw_menu_dropdown_3 li {
+	background: #f3f3f3 !important;
+}
+.nw_menu_signUp {
+	background-color: #10c695;
+	border-radius: 4px;
+}
+.nw_menu_signUp a {
+	color: #fff !important;
+}
+.menu_coaching_search .btn-primary .fa {
+	transform: translateY(-2px) !important;
+}
