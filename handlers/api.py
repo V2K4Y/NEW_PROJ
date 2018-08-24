@@ -167,7 +167,8 @@ class EC_L3(BaseHandler):
             async with connection.transaction():
                 q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=%s AND level=3;" % L2_id
                 res = await connection.fetch(q)
-                q = '''
+                stat = [0, 0]                           # [tests_available, tests_taken]
+                q1 = '''
                 SELECT
                     SUM(L5.total) AS total
                 FROM
@@ -187,10 +188,28 @@ class EC_L3(BaseHandler):
                 GROUP BY
                     L4.exam_id
                 ''' % L2_id
-                stat = [0]              # [tests_available]
-                stat[0] = int(await connection.fetchval(q))
+                q2 = '''
+                SELECT
+                    SUM(test_submitted_count)
+                FROM
+                    eg_test_meta
+                WHERE 
+                    test_id in (
+                        SELECT ET.ID
+                        FROM
+                            eg_tests AS ET
+                        INNER JOIN (
+                            SELECT ID FROM eg_sections WHERE exam_id = %s AND level=4
+                        ) AS ES
+                        ON ET.section_id = ES.ID
+                    );
+                ''' % L2_id
+
+                stat[0] = int(await connection.fetchval(q1))
+                stat[1] = int(await connection.fetchval(q2))
         # Preparing Data for standard L3 format
         data['tests_available'] = stat[0]
+        data['tests_taken'] = stat[1]
         for x in res:
             data['L3'].append({
                 'L4': [],
@@ -262,8 +281,8 @@ class TestLoad(BaseHandler):
 
 class TestEvaluation(BaseHandler):
     '''
-    This function doesn't checks for authentication because it might happen that the cookie got
-    expireddue to the long test duration. Instread it verifies by the eg_test_session cookie and its
+    This function doesn't checks for authentication because it might happen that the login cookie got
+    expired due to the long test duration. Instread it verifies by the eg_test_session cookie and its
     token value present in the database.
     '''
     async def post(self):
@@ -574,6 +593,7 @@ class MyTestsAttempted(BaseHandler):
 
 
 class MyTestProfileCard(BaseHandler):
+    @authenticated
     def get(self):
         a = '{"user_id":123,"name":"Abhishek Bajpai","qualification":"BCA","address":"Lucknow, Uttar Pradesh","profile_image":"/images/3.png","fav_exams":["Engineering","Govt.Exams"]}'
         self.write(a)
