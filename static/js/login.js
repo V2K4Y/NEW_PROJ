@@ -1,21 +1,25 @@
 (function() {
     var login = angular.module("loginApp", ['ngAnimate']);
-    login.controller('loginCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
-        $scope.logedin = 0;
+    login.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', function($scope, $http, $window, $interval){
+        $window.onload = function () {
+            $scope.loadder();
+        }
+        $scope.loadder = function () {
+            $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
+            $scope.timer = '(60)';
+            $scope.s = $scope.wrong_otp = '';
+            var phone = 0;
+            if ($scope.interval_count) {
+                $interval.cancel($scope.interval_count);
+            }
+        }
         $scope.signin = function() {
-            var f_data = {
-                "username": $scope.username,
-                "password": $scope.password
-            };
-            var req = {
-                method: 'POST',
-                url: "/api/v1/auth/login",
-                data: f_data,
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                }
-            };
+            $scope.sl = 1;
+            $scope.logedin = 0;
+            var f_data = {"username": $scope.username,"password": $scope.password};
+            var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function(response){
+                $scope.sl = 0;
                 if (response.status == 200) {
                     if (response.data == 1) {
                         $scope.logedin = 1;
@@ -24,6 +28,58 @@
                     else {
                         $scope.logedin = 2;
                     }
+                }
+            });
+        }
+        $scope.send_otp = function (){
+            phone = $scope.phone_no;
+            $scope.rot = 1;
+            $scope.s = '';
+            var req = {method:'POST',url:'/<change>',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            $http(req).then(function (response) {
+                if (response.status == 200) {
+                    if (response.data == 1) {
+                        $scope.ph = 1;
+                        set_timer(60);
+                    }
+                    $scope.rot = 0;
+                }
+            });
+        }
+        var set_timer = function(net_time) {
+            $scope.interval_count = $interval(function() {
+                if (net_time < 1) {
+                    $interval.cancel($scope.interval_count);
+                }
+                $scope.timer = "("+net_time+")";
+                net_time --;
+            }, 1000);
+        }
+        $scope.verify_otp = function (){
+            $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
+            var req = {method:'POST',url:'/<change>',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            $http(req).then(function (response) {
+                if (response.status == 200) {
+                    if (response.data == 1) {
+                        $scope.ph = 2;
+                    }
+                    else {
+                        $scope.wrong_otp = "Invalid OTP!!";
+                    }
+                    $scope.rot_v = 0;
+                }
+            });
+        }
+        $scope.resend_otp = function (){
+            $scope.rot_r = 1; $scope.s = $scope.wrong_otp = '';
+            var req = {method:'POST',url:'/<change>',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            $http(req).then(function (response) {
+                if (response.status == 200) {
+                    if (response.data == 1) {
+                        $scope.s = "Success";
+                        set_timer(60);
+                    }
+                    $scope.rot_r = 0;
                 }
             });
         }
