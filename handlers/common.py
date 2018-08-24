@@ -8,7 +8,7 @@ from tornado.web import authenticated
 
 class Login(BaseHandler):
     def get(self):
-        self.render("loginpage.html")
+        self.render("login.html")
 
 
 ##############################################
