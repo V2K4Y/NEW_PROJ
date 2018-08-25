@@ -39,26 +39,16 @@
 						<button class="quest_topictablinks" ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)"></button>
 					</div>
 				</div>
-				<div class="row exam_course_pattern_start">
-					<div class="col-xs-12 col-sm-3 col-md-3">
-						<div class="quest_paper_tab">
-							<button class="quest_topictablinks" ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)"></button>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-6 exam_course_test_section">
-						<div ng-if="ajaxLoading">
-							<center style="margin-top:5em;"><img src="{{ static_url('images/gif/loading_gif.gif') }}"></center>
-						</div>
-						<div id="physics" class="quest_topictabcontent" ng-if="!ajaxLoading">
-							<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="showValue=false" ng-show="(($index > 1) ? moreValue : true)">
-								<div class="exam_course_test_paper tst_exam_topic_name">
-									<div class="tst_exam_topic_name_lft">
-										<h3><b ng-bind="sub.name"></b></h3>
-										<p><span ng-bind="sub.L5.length"></span> Test Papers</p>
-									</div>
-									<div class="tst_exam_topic_name_right" ng-click="((showValue == false) ? showValue=true : showValue=false)">
-										<p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
-									</div>
+				<div class="col-xs-12 col-sm-6 col-md-6 exam_course_test_section">
+					<div id="physics" class="quest_topictabcontent">
+						<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="showValue=false" ng-show="(($index > 1) ? moreValue : true)">
+							<div class="exam_course_test_paper tst_exam_topic_name">
+								<div class="tst_exam_topic_name_lft">
+									<h3><b ng-bind="sub.name"></b></h3>
+									<p><span ng-bind="sub.L5.length"></span> Test Papers</p>
+								</div>
+								<div class="tst_exam_topic_name_right" ng-click="((showValue == false) ? showValue=true : showValue=false)">
+									<p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
 								</div>
 							</div>
 							<div class="quest_paper_nobtabcontent" ng-show="showValue">
