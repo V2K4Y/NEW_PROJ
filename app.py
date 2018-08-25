@@ -18,7 +18,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L1", handlers.api.EC_L1),
             (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
-            (r"/api/v1/ecatalog/L4/(\d+)", handlers.api.EC_L4),
+            (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
             (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),

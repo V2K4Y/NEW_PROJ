@@ -77,14 +77,14 @@ async def L2Details(pool, L1_id):
     return L2
 
 
-async def L4Details(pool, L3_id):
+async def L4Details(pool, L3_id, exam_available):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=%s AND level=4;" % L3_id
             res = await connection.fetch(q)
     L4 = []
     L4_ids = [str(x['id']) for x in res]
-    L5 = await L5Details(pool, L4_ids)
+    L5 = await L5Details(pool, L4_ids, exam_available)
     for x in res:
         L4.append({
             'L5': L5.get(x['id'], []),
@@ -93,7 +93,7 @@ async def L4Details(pool, L3_id):
     return L4
 
 
-async def L5Details(pool, L4_ids, tests_available=False):
+async def L5Details(pool, L4_ids, exam_available):
     '''
     Following are the cases
         1. User logged in
@@ -130,7 +130,7 @@ async def L5Details(pool, L4_ids, tests_available=False):
         # Find if the test is available
         #   > 0: not available
         #   > 1: available
-        if tests_available or x['test_free']:
+        if exam_available or x['test_free']:
             # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123')
             tdata = (x['test_name'], questions, marks, x['duration'], 1, '/testapp/%s' % x['id'])
         else:
@@ -192,6 +192,7 @@ class EC_L3(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                # Getting stats data for tests_available & tests_taken
                 q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=%s AND level=3;" % L2_id
                 res = await connection.fetch(q)
                 stat = [0, 0]                           # [tests_available, tests_taken]
@@ -231,25 +232,63 @@ class EC_L3(BaseHandler):
                         ON ET.section_id = ES.ID
                     );
                 ''' % L2_id
-
                 stat[0] = int(await connection.fetchval(q1))
                 stat[1] = int(await connection.fetchval(q2))
+
+                exam_available = False
+                # If the user if logged in we check if he has bought the package so that tests are available
+                if self.current_user:
+                    q3 = '''
+                    SELECT
+                        COUNT(1)
+                    FROM
+                        eg_user_id_package_map AS UIPM
+                    INNER JOIN
+                        eg_examid_package_map AS EPM
+                    ON
+                        UIPM.package_id = EPM.package_id
+                    WHERE
+                        UIPM.user_id = %s AND EPM.exam_id = %s
+                    ''' % (self.current_user, L2_id)
+                    exam_available = await connection.fetchval(q3)
+                    self.settings['log'].info(" ## DB_CALL: Current user exam availibility status: %s" % exam_available)
+
         # Preparing Data for standard L3 format
         data['tests_available'] = stat[0]
         data['tests_taken'] = stat[1]
         for x in res:
             data['L3'].append({
                 'L4': [],
-                'url': '/api/v1/ecatalog/L4/' + str(x['id']),
+                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, x['id']),
                 'name': x['section_name'],
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], data['L3'][0]['url'].split('/')[-1])
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], data['L3'][0]['url'].split('/')[-1], exam_available)
         self.write(data)
 
 
 class EC_L4(BaseHandler):
-    async def get(self, L3_id):
-        data = await L4Details(self.settings['pool'], L3_id)
+    async def get(self, L2_id, L3_id):
+        # If the user if logged in we check if he has bought the package so that tests are available
+        # which are in general locked. Which is why we are catching L2_id in EC_L4.
+        exam_available = False
+        if self.current_user:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q3 = '''
+                    SELECT
+                        COUNT(1)
+                    FROM
+                        eg_user_id_package_map AS UIPM
+                    INNER JOIN
+                        eg_examid_package_map AS EPM
+                    ON
+                        UIPM.package_id = EPM.package_id
+                    WHERE
+                        UIPM.user_id = %s AND EPM.exam_id = %s
+                    ''' % (self.current_user, L2_id)
+                    exam_available = await connection.fetchval(q3)
+                self.settings['log'].info(" ## DB_CALL: Current user exam availibility status: %s" % exam_available)
+        data = await L4Details(self.settings['pool'], L3_id, exam_available)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 

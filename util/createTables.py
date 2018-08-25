@@ -172,6 +172,52 @@ CREATE TABLE eg_ranker (
 ############################
 
 
+############################
+# For testpackages that will be offered
+#   > validity is in days
+eg_exam_packages = '''
+CREATE TABLE eg_exam_packages (
+    ID SERIAL NOT NULL,
+    pack_name VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    price NUMERIC(5, 2) NOT NULL,
+    validity NUMERIC(4) NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+# For mapping ids in eg_exams & eg_exam_package.
+# This isn't stored as meta is because that wouldn't allow for a foreign key mapping
+# Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
+eg_examid_package_map = '''
+CREATE TABLE eg_examid_package_map (
+    ID SERIAL NOT NULL,
+    exam_id INTEGER,
+    package_id INTEGER,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
+
+# Again a user can have multiple packs
+# As the primary key is unique, this can allow same package to be bought by the user multiple times
+eg_user_id_package_map = '''
+CREATE TABLE eg_user_id_package_map (
+    ID SERIAL NOT NULL,
+    user_id INTEGER,
+    package_id INTEGER,
+    date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
+
+############################
+
+
+
 async def main(PG_CONFIG):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
