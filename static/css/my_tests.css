@@ -213,3 +213,353 @@ ul.report_breadcrumb li a:hover {
 .test_series_users {
 	margin-top: 17px;
 }
+.test_series_input .form-control {
+	z-index: 0;
+}
+.exam_course_test_paper_start p .fa {
+	background-color: #f8f8f8;
+	padding: 7px 11px;
+	color: #989898;
+	border: 1px solid #dddddd;
+	border-radius: 50%;
+	font-size: 23px;
+	transform: translateY(5px);
+	cursor: pointer;
+}
+.TS_package_hidden_div {
+	padding: 8px 15px 7px 38px;
+}
+.package_amount_details {
+	border: 1px solid #ebebeb;
+	padding: 15px 15px;
+	position: relative;
+	overflow: hidden;
+}
+.package_recipt_btn {
+	width: 19%;
+	padding: 6px 4px;
+	float: right;
+	margin-bottom: 0px;
+}
+
+.TS_student_modal {
+    position: fixed; /* Stay in place */
+    z-index: 1; /* Sit on top */
+    padding-top: 100px; /* Location of the box */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+.TS_student-content {
+    position: relative;
+    background-color: #fefefe;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #888;
+    width: 41%;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+    -webkit-animation-name: animatetop;
+    -webkit-animation-duration: 0.4s;
+    animation-name: animatetop;
+    animation-duration: 0.4s
+}
+@-webkit-keyframes animatetop {
+    from {top:-300px; opacity:0} 
+    to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+    from {top:-300px; opacity:0}
+    to {top:0; opacity:1}
+}
+.TS_student_close {
+    color:#000;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+.TS_student_close:hover,
+.TS_student_close:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+.TS_student-header {
+	padding: 2px 16px;
+	color: #3d3c41;
+	text-align: center;
+}
+.TS_student-header h2 {
+	font-family: 'Raleway-semibold';
+	font-size: 26px;
+}
+.TS_student-body {
+	padding: 2px 16px;
+}
+.TS_student-body form {
+	padding: 0 45px;
+}
+.TS_form_group { 
+  position:relative; 
+  margin-bottom: 45px;
+}
+.TS_form_group label{
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  transition: 0.2s ease all;
+}
+.TS_form_group input{
+  font-size:18px;
+  padding:10px 10px 10px 5px;
+  display:block;
+  width:96%;
+  border:none;
+  border-bottom:1px solid #757575;
+}
+.TS_form_group input:focus{ 
+  outline:none; 
+}
+/*input:valid 
+{ 
+  border-bottom: 1px solid #4fc24f;
+}*/
+/* BOTTOM BARS ================================= */
+.sign_up_bar  { 
+  position:relative; 
+  display:block; 
+  width: 96%;
+}
+.sign_up_bar:before, .sign_up_bar:after   {
+  content:'';
+  height:1px;
+  width:0;
+  bottom:0px; 
+  position:absolute;
+  background:#4285f4; 
+  transition:0.2s ease all;
+}
+.sign_up_bar:before {
+  left:50%;
+}
+.sign_up_bar:after {
+  right:50%; 
+}
+
+.TS_form_group input:valid ~ .sign_up_bar:before, .TS_form_group input:valid ~ .sign_up_bar:after{
+  background: #4285f4 !important;
+}
+.TS_form_group input:invalid {
+  box-shadow: none;
+}
+
+/* HIGHLIGHTER ================================== */
+/*.sign_up_highlight {
+  position:absolute;
+  height:60%; 
+  width:100px; 
+  top:25%; 
+  left:0;
+  pointer-events:none;
+  transition:0.2s ease all;
+  opacity:0.5;
+}*/
+
+/* active state -------------------------------------------- */
+.TS_form_group input:focus ~ label, .TS_form_group input:valid ~ label    {
+  top:-15px;
+  font-size:12px;
+  color:#4285f4;
+}
+.TS_form_group input:focus ~ .sign_up_bar:before {
+  width:50%;
+}
+.TS_form_group input:focus ~ .sign_up_bar:after {
+  width:50%;
+}
+.TS_form_group input:focus ~ .sign_up_highlight {
+  -webkit-animation:inputHighlighter 0.3s ease;
+}
+.TS_form_group input:valid ~ .sign_up_highlight {
+    -webkit-animation:validHighlighter 0.3s ease;
+}
+.TS_form_group_btn {
+	background-color: #4ecdc4;
+	border: none;
+	padding: 6px 22px;
+	color: #fff;
+	font-size: 17px;
+	border-radius: 6px;
+	cursor: pointer;
+	margin-top: 39px !important;
+	box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
+	transition: 0.7s;
+	display: table;
+	margin: 0 auto 34px;
+	font-family: 'Raleway-semibold';
+}
+.TS_form_group_btn:hover {
+    background-color: #33a29a;
+}
+.TS_student-body form img{
+  max-width:90px;
+}
+.TS_form_upload_img {
+	width: 100%;
+	margin-bottom: 20px;
+}
+.TS_form_upload_img .TS_form_upload_btn {
+	width: 23%;
+	display: inline-block;
+}
+.TS_form_upload_img .TS_form_upload_pic {
+	width: 69%;
+	display: inline-block;
+	text-align: left;
+}
+.update_user_link button {
+	background: none;
+	border: none;
+	font-family: 'Raleway-semibold';
+	color: #8f8f8f;
+	font-size: 16px;
+}
+.tS_package_amount h3 {
+	color: #616161;
+	font-size: 20px;
+	margin-top: 6px;
+}
+.package_amount_table {
+	margin-top: 13px;
+	margin-bottom: 10px;
+}
+.package_amount_table {
+	margin-top: 13px;
+	margin-bottom: 10px;
+}
+.package_amount_table > tbody > tr > th {
+	font-family: 'Raleway-Medium';
+	color: #616161;
+	font-weight: normal;
+}
+@media (min-width: 300px) and (max-width: 767px){
+	.exam_course_test_paper {
+	padding: 8px 15px 7px 15px;
+}
+.exam_course_test_paper_name {
+	width: 61%;
+}
+.exam_course_test_paper_start {
+	width: 36%;
+}
+.profile_tabs li {
+	margin-bottom: 10px;
+}
+.TS_student-content {
+	width: 93%;
+}
+.TS_student-body form img {
+	max-width: 51px;
+}
+.TS_student-body form {
+	padding: 0 15px;
+}
+.TS_form_upload_img .TS_form_upload_pic {
+	width: 70%;
+	display: inline-block;
+	text-align: left;
+}
+.TS_form_upload_img .TS_form_upload_btn {
+	width: 28%;
+	display: inline-block;
+}
+.package_recipt_btn {
+	width: 38%;
+}
+}
+.TS_student_modal button[disabled] {
+	background-color: lightgray;
+	cursor: not-allowed;
+}
+
+.select_box label{
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  transition: 0.2s ease all;
+  font-family: Roboto;
+}
+.select_box {
+   margin-bottom: 45px;
+    position: relative;
+}
+.select_box select:focus ~ label, .select_box select:valid ~ label {
+  top: -25px;
+  font-size: 12px;
+  color: #4285f4;
+  left: 0px;
+}
+.select_box .select2.select2-container.select2-container--default {
+    max-width: 100%;
+    min-width: 98%;
+}
+.select_box .select2-search__field {
+  width: 100% !important;
+  color: #454545 !important;
+  font-size: 14px !important;
+  font-family: Roboto;
+}
+/*.select_box .select2-selection__rendered {
+    position: absolute;
+    margin-top: 47px !important;
+}*/
+.select_box .select2-selection__choice {
+  background-color: #dbf1ff !important;
+  border: none !important;
+  color: #4b93ce;
+  padding: 5px 8px !important;
+  margin-right: 14px !important;
+  border-radius: 50px !important;
+}
+.select_box .select2-selection__choice__remove {
+  color: #3693ce !important;
+  float: right;
+  margin-left: 5px;
+}
+.select2-selection.select2-selection--multiple {
+  border: none !important;
+  border-bottom: 1px solid #757575 !important;
+  border-radius: 0px !important;
+}
+.select_box .select2-selection.select2-selection--single {
+  border: none;
+  border-bottom: 1px solid #757575;
+  border-radius: 0px;
+}
+.select-label {
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  left: 25px;
+  transition: 0.2s ease all;
+}
+.select-text:focus ~ .select-label, .select-text:valid ~ .select-label {
+ top:-11px;
+  font-size:12px;
+  color:#4285f4;
+}
+.select_box .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-width: 8px 6px 0 6px;
+}

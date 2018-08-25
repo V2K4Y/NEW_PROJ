@@ -11,7 +11,7 @@
 <div class="testSeries" ng-app="AllTestApp" ng-controller="AllTestCtrl" ng-cloak>
 	<div class="testSeies_head">
 		<div class="container">
-			<h3 class="tst_banner_text">don't pay for text series</h3>
+			<h3 class="tst_banner_text">don't pay for test series</h3>
 			<div class="row tst_explore_text">
 				<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
 					<p>Perform</p>
@@ -65,7 +65,10 @@
 				</div>
 				<div class="col-sm-9 col-md-9">
 					<div id="test_engg" class="exam_nametabcontent">
-						<div class="test_series_exam_tab">
+						<div ng-if="ajaxLoading">
+								<center style="margin-top:5em;"><img src="{{ static_url('images/gif/loading_gif.gif') }}"></center>
+						</div>
+						<div class="test_series_exam_tab" ng-if="!ajaxLoading">
 							<a class="animation" ng-href="{{!y.url}}" ng-repeat="y in show_data.L2">
 								<span class="tst_series_exam">
 								<h4 ng-bind="y.name"></h4>

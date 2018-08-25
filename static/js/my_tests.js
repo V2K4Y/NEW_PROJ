@@ -32,10 +32,13 @@
 
     UserProfile.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', function ($scope, $sce, $http, $window) {
 
+        $scope.updated_image = "";
+        $scope.bought_test = 0;
         $scope.user_data = $scope.test_details = {};
         $scope.show_test_data = [];
         $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = false;
         $scope.active_data = "attempted";
+        $scope.allStates = $scope.allCities = $scope.showCities = [];
 
         $window.onload = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
@@ -53,8 +56,12 @@
             $http(req).then(function (response) {
                 if (response.status == 200) {
                     $scope.user_data = JSON.parse(JSON.stringify(response.data));
+                    $scope.updated_image = $scope.user_data.profile_image;
                     $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted');
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
 
@@ -83,10 +90,15 @@
                     }
                     $scope.ajaxLoading = false;
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
 
         $scope.get_the_tets = function (test_type) {
+            $scope.ajaxLoading = false;
+            $scope.bought_test = (test_type == 'bought') ? 1 : 0;
             if (test_type == 'attempted') {
                 $scope.show_test_data = $scope.test_details.attempted;
             }
@@ -105,6 +117,69 @@
 
         $scope.show_all_data = function () {
             $scope.moreValue = true;
+        }
+
+        $scope.upload_image = function (event) {
+            var file = event.target.files[0];
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $scope.$apply(function() {
+                    $scope.updated_image = e.target.result;
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+        $scope.update_data = function (event) {
+            var data = {
+                "pfofile_pic" : event.target.files[0],
+                "name" : $scope.u_name,
+                "address" : $scope.city + ", " + $scope.state,
+                "coi": $scope.COI,
+                "pass": $scope.u_password,
+                "c_pass": $scope.u_c_password
+            };
+            $http({method:'POST',url:'/<change>',data:data,headers:{'Content-Type': 'application/json'}}).then(function (response) {
+                if (response.status == 200) {
+                    $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+                    console.log("profile updated!");
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+
+        $scope.show_test_model = function () {
+            var loc = $scope.user_data.address.split(",");
+            $scope.state = loc[0];
+            $scope.city = loc[1];
+            $scope.get_states_cities('states');
+        }
+        $scope.get_states_cities = function (arg) {
+            var req = {method:"GET",url:"/"+((arg == 'states') ? "states": "cities"),headers:{'Content-Type':'application/json'}};
+            $http(req).then(function(response) {
+                if (response.status == 200) {
+                    if (arg == "states") {
+                        $scope.allStates = JSON.parse(JSON.stringify(response.data));
+                        $scope.get_states_cities('cities');
+                    }
+                    else {
+                        $scope.allCities = JSON.parse(JSON.stringify(response.data));   
+                    }
+                    $scope.ep = 1;
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        $scope.loadCities = function(state){
+            $scope.showCities = [];
+            for (var i = 0; i < $scope.allCities.length; i++) {
+                if (state.id == $scope.allCities[i].state_id) {
+                    $scope.showCities.push($scope.allCities[i]);
+                }
+            }
         }
     }]);
 })(angular);

@@ -91,7 +91,10 @@
 					$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
 				}, 1000);
 			}
-		});
+		},
+        function(error) {
+            console.log("Something went wrong! Please try again later!");
+        });
 	
 		$scope.change_counter = function(args) {
 			if (args == "inc") {
@@ -266,14 +269,12 @@
 						'Content-Type': 'application/json'
 					}
 				}
-				$http(req).then(
-					function(response) {
-						console.log(response);
-					}, 
-					function(response){
-						console.log(response);	
-					}
-				);	
+				$http(req).then(function(response) {
+					console.log(response);
+				},
+	            function(error) {
+	                console.log("Something went wrong! Please try again later!");
+	            });	
 			}
 			$scope.s = 1;
 		}

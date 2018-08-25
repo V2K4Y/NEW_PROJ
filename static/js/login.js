@@ -29,6 +29,9 @@
                         $scope.logedin = 2;
                     }
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
         $scope.send_otp = function (){
@@ -44,6 +47,9 @@
                     }
                     $scope.rot = 0;
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
         var set_timer = function(net_time) {
@@ -68,6 +74,9 @@
                     }
                     $scope.rot_v = 0;
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
         $scope.resend_otp = function (){
@@ -81,6 +90,9 @@
                     }
                     $scope.rot_r = 0;
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
     }]);

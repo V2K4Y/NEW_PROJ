@@ -43,7 +43,9 @@
         $window.onload = function() {
             $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
         }
-    
+        $scope.nu_ex = function (arg) {
+            return isNaN(arg) ? 0 : arg;
+        }
         $scope.get_test_details = function(req_method, req_url) {
             var req = {
                 method: req_method,
@@ -68,11 +70,11 @@
                         hh += $scope.report_data.comparison.topper[i][5];
                         hhh += $scope.report_data.comparison.topper[i][2];
     
-                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1],"total_score":$scope.report_data.scorecard[i][2],"accuracy":($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4],"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
-                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1],"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4],"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
+                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1],"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
+                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1],"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
                     }
-                    $scope.your_data['Overall'] = {"your_score":a,"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":((e*100)/d).toFixed(2)};
-                    $scope.topper_data['Overall'] = {"score":g,"total_score":hhh,"attempted":h,"correct":hh,"accuracy":(hh*100)/h,"incorrect":h - hh};
+                    $scope.your_data['Overall'] = {"your_score":a,"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
+                    $scope.topper_data['Overall'] = {"score":g,"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex((hh*100)/h),"incorrect":h - hh};
     
                     $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
     
@@ -80,6 +82,9 @@
                         $scope.reviewed = false;
                     }
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
     
@@ -113,6 +118,9 @@
                 if (response.status == 200) {
                     $scope.reviewed = false;
                 }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
             });
         }
     }]);

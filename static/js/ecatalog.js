@@ -15,7 +15,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 
 	$scope.all_test = {};
 	$scope.sub_data = [];
-	$scope.moreValue = false;
+	$scope.moreValue = $scope.ajaxLoading = false;
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -45,17 +45,22 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 					$scope.all_test.L3[index_id].L4 = data;
 					$scope.sub_data = $scope.all_test.L3[index_id];
 				}
+				$scope.ajaxLoading = false;
 			}
-		});
+		},
+        function(error) {
+            console.log("Something went wrong! Please try again later!");
+        });
 	}
 
 	$scope.load_another_data = function(sub_name, next_url) {
-		$scope.moreValue = false;
+		$scope.moreValue = $scope.ajaxLoading = false;
 		var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
 		if ($scope.all_test.L3[index_id].L4.length > 0) {
 			$scope.sub_data = $scope.all_test.L3[index_id];
 		}
 		else {
+			$scope.ajaxLoading = true;
 			$scope.get_test_details("GET", next_url, sub_name);
 		}
 	}

@@ -646,6 +646,7 @@ class MyTestsAttempted(BaseHandler):
                 res = await connection.fetch(q)
         DS = {
             'attempted': [],            # [Test Paper-1, questions_count, total_marks, total_time]
+            'bought': [],
             'recommended': []
         }
         for x in res:
@@ -661,7 +662,7 @@ class MyTestsAttempted(BaseHandler):
 class MyTestProfileCard(BaseHandler):
     @authenticated
     def get(self):
-        a = '{"user_id":123,"name":"Abhishek Bajpai","qualification":"BCA","address":"Lucknow, Uttar Pradesh","profile_image":"/images/3.png","fav_exams":["Engineering","Govt.Exams"]}'
+        a = '{"user_id":123,"name":"Abhishek Bajpai","qualification":"BCA","address":"Lucknow, Uttar Pradesh","profile_image":"/static/images/3.png","fav_exams":["Engineering","Govt.Exams"]}'
         self.write(a)
 
 ###########################################################################################
