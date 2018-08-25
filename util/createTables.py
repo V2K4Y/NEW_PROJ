@@ -7,6 +7,7 @@ CREATE DATABASE edugorilla_db
     CONNECTION LIMIT=-1;
 '''
 
+
 ############################
 # For basic taxonomy
 
@@ -50,6 +51,7 @@ CREATE TABLE eg_tests (
 );
 '''
 
+
 ############################
 # For user-management
 
@@ -86,17 +88,30 @@ CREATE TABLE eg_login_session (
 );
 '''
 
-############################
-# For test / report management and related metrics
 
+############################
+'''
+ For test / report management and related metrics
+    > Rating can be 1 - 10
+    > test_free is kept exclusively in test_meta after certain thoughts:
+        1. User logged in
+            > Free tests
+            > Unavailable Tests / All available test (Either is possible, not both)
+            (Above is based on the discussion after pricing model)
+        2. User not logged in
+            > Free tests
+            > Unavailable Test
+        To simpify the query & improve performance free test is kept outside the package offered cases.
+        Otherwise it would have to referred from the package information & weather the user owns that package or not.
+'''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
-    ID SERIAL NOT NULL,
-    test_id INTEGER NOT NULL,
+    ID INTEGER NOT NULL,
     test_submitted_count INTEGER DEFAULT 0,
     test_rating NUMERIC(2) DEFAULT 0,
+    test_free BOOLEAN DEFAULT TRUE,
     PRIMARY KEY (ID),
-    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
 '''
 
@@ -129,9 +144,12 @@ CREATE TABLE eg_user_report (
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
-)
+);
 '''
 
+
+############################
+# For calculating rank
 
 # The only point of this table is to maintain the maximum marks obtaiened by a user for a given test
 # This helps to calculate accurate rank, and not take into account multipla submission of same test by a user
@@ -148,7 +166,7 @@ CREATE TABLE eg_ranker (
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (report_id) REFERENCES eg_user_report(ID)
-)
+);
 '''
 
 ############################
@@ -158,6 +176,7 @@ async def main(PG_CONFIG):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
+            # Create new tables
             await connection.execute(eg_exams)
             await connection.execute(eg_sections)
             await connection.execute(eg_tests)
@@ -168,6 +187,9 @@ async def main(PG_CONFIG):
             await connection.execute(eg_test_session)
             await connection.execute(eg_user_report)
             await connection.execute(eg_ranker)
+            await connection.execute(eg_exam_packages)
+            await connection.execute(eg_examid_package_map)
+            await connection.execute(eg_user_id_package_map)
 
 
 if __name__ == '__main__':

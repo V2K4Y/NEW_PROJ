@@ -93,26 +93,53 @@ async def L4Details(pool, L3_id):
     return L4
 
 
-async def L5Details(pool, L4_ids):
+async def L5Details(pool, L4_ids, tests_available=False):
+    '''
+    Following are the cases
+        1. User logged in
+            > Free tests
+            > Unavailable Tests / All available test (Either is possible, not both)
+            (Above is based on the discussion after pricing model)
+        2. User not logged in
+            > Free tests
+            > Unavailable Test
+    '''
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, section_id, test_name, sect_data, duration FROM eg_tests WHERE section_id IN (%s)" % ','.join(
-                L4_ids)
+            q = '''SELECT
+                    ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free
+                FROM
+                    eg_tests AS ET
+                INNER JOIN
+                    eg_test_meta AS ETM
+                ON
+                    ET.ID = ETM.ID
+                WHERE
+                    section_id IN (%s)
+                ''' % ','.join(L4_ids)
             res = await connection.fetch(q)
     # Preparing data in standard L5 format
     L5 = dict()
     for x in res:
         sect_data = escape.json_decode(x['sect_data'])
         questions, marks = 0, 0
+        # Caluctate total questions & marks
         for val in sect_data.values():
             questions += val['q_count']
             marks += val['q_mark']
-        if x['section_id'] in L5:
-            L5[x['section_id']].append(
-                (x['test_name'], questions, marks, x['duration'], '/testapp/%s' % x['id']))
+        # Find if the test is available
+        #   > 0: not available
+        #   > 1: available
+        if tests_available or x['test_free']:
+            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123')
+            tdata = (x['test_name'], questions, marks, x['duration'], 1, '/testapp/%s' % x['id'])
         else:
-            L5[x['section_id']] = [
-                (x['test_name'], questions, marks, x['duration'], '/testapp/%s' % x['id'])]
+            # (test_name, questions_count, full_marks, test_duration, 0, '')
+            tdata = (x['test_name'], questions, marks, x['duration'], 0, '')
+        if x['section_id'] in L5:
+            L5[x['section_id']].append(tdata)
+        else:
+            L5[x['section_id']] = [tdata]
     return L5
 
 
@@ -194,7 +221,7 @@ class EC_L3(BaseHandler):
                 FROM
                     eg_test_meta
                 WHERE 
-                    test_id in (
+                    ID in (
                         SELECT ET.ID
                         FROM
                             eg_tests AS ET
