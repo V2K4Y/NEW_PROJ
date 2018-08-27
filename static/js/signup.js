@@ -1,0 +1,116 @@
+(function() {
+	var signup = angular.module("signupApp", ['ngAnimate','ngCookies']);
+	signup.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', function($scope, $http, $interval, $window){
+		$scope.signup_process = 0;
+		$scope.rr = $scope.r_diss = $scope.otp_ = $scope.signup_ = $scope.signupfinal_ = 0;
+		$scope.timer = 60;
+		$scope.otp_data = {};
+		$scope.verified_data = {};
+		var phone_no = "";
+		$scope.wrong_otp = $scope.resend_msg = "";
+		$scope.showCities = $scope.allStates = $scope.allCities = [];
+
+		$window.onload = function(){
+			$scope.get_states_cities('states');
+		}
+		$scope.get_states_cities = function (arg) {
+			var req = {method:"GET",url:"/"+((arg == 'states') ? "states": "cities"),headers:{'Content-Type':'application/json'}};
+			$http(req).then(function(response) {
+				if (arg == "states") {
+					$scope.allStates = JSON.parse(JSON.stringify(response.data));
+					$scope.get_states_cities('cities');
+				}
+				else {
+					$scope.allCities = JSON.parse(JSON.stringify(response.data));	
+				}
+			});
+		}
+		var set_timer = function(net_time) {
+			var interval_count = $interval(function() {
+				if (net_time < 1) {
+					$interval.cancel(interval_count);
+					$scope.r_diss = 0;
+				}
+				$scope.timer = net_time;
+				net_time --;
+			}, 1000);
+		}
+		$scope.signup = function () {
+			$scope.signup_ = 1;
+			phone_no = $scope.phone_no;
+			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
+			if ($scope.password == $scope.confirm_password) {
+				var req = {method: 'POST',url: "/signup",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+				$http(req).then(function(response){
+					$scope.signup_ = 0;
+					if (response.status == 200) {
+						$scope.otp_data = JSON.parse(JSON.stringify(response.data));
+						if ($scope.otp_data.status == true) {
+							$scope.signup_process = 1;
+							set_timer(60);
+						}
+					}
+				});
+			}
+		}
+
+		$scope.verify_otp = function() {
+			$scope.otp_ = 1;
+			var req = {method: 'POST',url: "/verifyotp",data: {"otp": $scope.otp,"phone": phone_no},headers: {'Content-Type': 'application/x-www-form-urlencoded'}};
+			$http(req).then(function(response){
+				if (response.status == 200) {
+					$scope.otp_ = 0;
+					if (response.data == 1) {
+						$scope.signup_process = 2;
+					}
+					else {
+						$scope.wrong_otp = "Invalid OTP!";
+					}
+				}
+			});
+		}
+
+		$scope.resend_otp = function () {
+			$scope.rr = $scope.r_diss = 1;
+			$scope.resend_msg = "";
+			var req = {method:'POST',url:"/resendotp",data:{"phone":phone_no},headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+			$http(req).then(function(response){
+				$scope.rr = 0;
+				if (response.status == 200) {
+					if (response.data == 1) {
+						$scope.resend_msg = "Success.";
+						set_timer(60);
+					}
+					else {
+						$scope.resend_msg = "Something went wrong!";
+					}
+				}
+			});
+		}
+
+		$scope.signup_last = function () {
+			$scope.signupfinal_ = 1;
+			var signup_data = {'phone': phone_no, 'city':$scope.city.name,'qualification':$scope.qualification,'coi':$scope.COI};
+			if ($scope.terms_condition == true) {
+				var req = {method: 'POST',url: "/signup_final",data:signup_data,headers:{'Content-Type':'application/json'}};
+				$http(req).then(function(response){
+					$scope.signupfinal_ = 0;
+					if (response.status == 200) {
+						if (response.data == 1) {
+							$window.location.href = '/landing_page';
+						}
+					}
+				});
+			}
+		}
+
+		$scope.loadCities = function(state){
+			$scope.showCities = [];
+			for (var i = 0; i < $scope.allCities.length; i++) {
+				if (state.id == $scope.allCities[i].state_id) {
+					$scope.showCities.push($scope.allCities[i]);
+				}
+			}
+		}
+	}]);
+})(angular);

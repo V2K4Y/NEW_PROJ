@@ -10,6 +10,9 @@ class Login(BaseHandler):
     def get(self):
         self.render("login.html")
 
+class Signup(BaseHandler):
+    def get(self):
+        self.render("signup.html")
 
 ##############################################
 # Navigation from landing to e-catalog
