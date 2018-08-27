@@ -1,8 +1,11 @@
 from tornado import escape
 from tornado.web import authenticated
 from tornado.ioloop import IOLoop
-from uuid import uuid4
 from .base import BaseHandler
+import aiohttp
+from uuid import uuid4
+import bleach
+import random
 import os
 
 
@@ -598,10 +601,38 @@ class TestReport(BaseHandler):
         self.write(DS)
 
 
-###########################################################################################
-###########################################################################################
-# LOGIN API
+class MyTestsAttempted(BaseHandler):
+    @authenticated
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT test.test_name, test.sect_data, test.duration, report.ID FROM eg_tests AS test
+                    INNER JOIN (
+                        SELECT ID, test_id FROM eg_user_report WHERE user_id=%s ORDER BY date_submitted DESC
+                    ) AS report
+                    ON test.ID = report.test_id
+                    ''' % self.current_user
+                res = await connection.fetch(q)
+        DS = {
+            'attempted': [],            # [Test Paper-1, questions_count, total_marks, total_time]
+            'bought': [],
+            'recommended': []
+        }
+        for x in res:
+            sect_data = escape.json_decode(x['sect_data'])
+            questions, marks = 0, 0
+            for val in sect_data.values():
+                questions += val['q_count']
+                marks += val['q_mark']
+            DS['attempted'].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
+        self.write(DS)
 
+###########################################################################################
+
+
+###########################################################################################
+# LOGIN / LOGOUT
 
 class LoginHandler(BaseHandler):
     async def post(self):
@@ -631,38 +662,154 @@ class LogoutHandler(BaseHandler):
         self.redirect("/")
 
 
-class MyTestsAttempted(BaseHandler):
-    @authenticated
-    async def get(self):
+###########################################################################################
+# SIGNUP
+
+async def sanitize_input(x):
+    return await IOLoop.current().run_in_executor(None, bleach.clean, x)
+
+
+async def sendOTP(otp, mobile_no):
+    user_id = 'Edugorilla'
+    password = 'fp0Y15PNz'
+    msg = "Your OTP for verification is: %s" % otp
+
+    params = dict()
+    params['method'] = "sendMessage"
+    params['send_to'] = "91" + mobile_no
+    params['msg'] = msg
+    # Can be "FLASH”/"UNICODE_TEXT"/”BINARY”
+    params['msg_type'] = "TEXT"
+    params['loginid'] = user_id               # user id
+    params['auth_scheme'] = "PLAIN"
+    params['password'] = password             # pwd
+    params['v'] = "1.1"
+    params['format'] = "text"
+    await aiohttp.ClientSession().get('http://amrestechnologies.msg4all.com/GatewayAPI/rest', params=params)
+
+
+class Signup_ST1(BaseHandler):
+    async def post(self):
+        resp_body = {
+            'status': False,
+            'error': dict()
+        }
+        # Gather input
+        data = escape.json_decode(self.request.body)
+
+        # Sanitizing Input
+        full_name = await sanitize_input(data["full_name"])
+        user_pass = await sanitize_input(data["password"])
+        mobile_no = await sanitize_input(data["phone"])
+        email = await sanitize_input(data["email"])
+        password = await sanitize_input(data["password"])
+
+        # Phone number sanitization
+        #   1. keep only numbers
+        #   2. remove beginning 0
+        #   3. phone length has to be 10
+        mobile_no = ''.join(filter(lambda x: x.isdigit(), mobile_no))
+        mobile_no = mobile_no.lstrip('0')
+        if len(mobile_no) != 10:
+            resp_body['error'] = 'Invalide phone number.'
+            return self.write(resp_body)
+
+        email = await sanitize_input(email)
+        password = await sanitize_input(password)
+
+        # Checking if email / phone already exist with any user
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = '''
-                    SELECT test.test_name, test.sect_data, test.duration, report.ID FROM eg_tests AS test
-                    INNER JOIN (
-                        SELECT ID, test_id FROM eg_user_report WHERE user_id=%s ORDER BY date_submitted DESC
-                    ) AS report
-                    ON test.ID = report.test_id
-                    ''' % self.current_user
-                res = await connection.fetch(q)
-        DS = {
-            'attempted': [],            # [Test Paper-1, questions_count, total_marks, total_time]
-            'bought': [],
-            'recommended': []
-        }
-        for x in res:
-            sect_data = escape.json_decode(x['sect_data'])
-            questions, marks = 0, 0
-            for val in sect_data.values():
-                questions += val['q_count']
-                marks += val['q_mark']
-            DS['attempted'].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
-        self.write(DS)
+                q = "SELECT COUNT(1) FROM eg_users WHERE user_phone='%s';" % mobile_no
+                flag = await connection.fetchval(q)
+                if flag:
+                    resp_body['error'] = 'Phone number already registered with user.'
+                    self.settings['log'].info(" >> Phone number already registered with user.")
+                    return self.write(resp_body)
+
+                q = "SELECT COUNT(1) FROM eg_users WHERE user_email='%s';" % email
+                flag = await connection.fetchval(q)
+                if flag:
+                    resp_body['error'] = 'Email already registered with user.'
+                    self.settings['log'].info(" >> Email already registered with user.")
+                    return self.write(resp_body)
+
+        # Generating token that will be associated with OTP & email
+        token = await IOLoop.current().run_in_executor(None, uuid4)
+        token = token.hex
+        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "INSERT INTO eg_signup_temp_sessions (token, otp, user_name, user_pass, user_email, user_phone) VALUES ('%s', %s, '%s', '%s', '%s', '%s');" % (token, otp, full_name, user_pass, email, mobile_no)
+                self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_sessions.")
+                await connection.execute(q)
+
+        # Sending OTP / verification link to phone & email
+        await sendOTP(otp, mobile_no)
+
+        # Send email confirmation
+        pass
+
+        cookie_data = "%s" % (token)
+        # Set a cookie that is valid for ~ 5 mins
+        # Not setting cookie by name 'eg_user' as its used explicitly by the prepare statement
+        # And as its formatting is different ("user_id;token") than this ("token"), it can create error
+        self.set_secure_cookie("eg_temp_user", cookie_data, expires_days=0.00347)
+        resp_body['status'] = True
+        return self.write(resp_body)
 
 
-class MyTestProfileCard(BaseHandler):
-    @authenticated
-    def get(self):
-        a = '{"user_id":123,"name":"Abhishek Bajpai","qualification":"BCA","address":"Lucknow, Uttar Pradesh","profile_image":"/static/images/3.png","fav_exams":["Engineering","Govt.Exams"]}'
-        self.write(a)
+class Signup_RsendOTP(BaseHandler):
+    async def post(self):
+        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
+        if cookie_data:
+            token = cookie_data.decode()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT user_phone, otp FROM eg_signup_temp_sessions WHERE token='%s';" % token
+                    res = connection.fetchrow(q)
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_sessions.")
+                    if res:
+                        sendOTP(res['otp'], res['user_phone'])
+                    else:
+                        self.settings['log'].info(" >> The cookie data didn't match. Please signup again.")
+                        self.write("The cookie data didn't match. Please signup again.")
+        else:
+            self.settings['log'].info(" >> No cookie exists in browser. Please signup again.")
+            self.write("No cookie exists in browser. Please signup again.")
 
-###########################################################################################
+
+class Signup_ST2(BaseHandler):
+    async def post(self):
+        # Get otp submitted in the form
+        data = escape.json_decode(self.request.body)
+        user_otp = await sanitize_input(data["otp"])
+        # Get token data from cookie, and obtain corresponding OTP 
+        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
+        if cookie_data:
+            token = cookie_data.decode()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT otp FROM eg_signup_temp_sessions WHERE token='%s';" % token
+                    print(q)
+                    res = await connection.fetchval(q)
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_sessions.")
+                    print(res, repr(res), type(res))
+                    print(user_otp, repr(user_otp), type(user_otp))
+                    # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
+                    # user_otp will be string
+                    if res and str(int(res)) == user_otp:
+                        self.settings['log'].info(" >> OTP successfully verified")
+                        self.write("1")
+                    else:
+                        self.settings['log'].info(" >> OTP didn't match")
+                        self.write("0")
+        else:
+            self.settings['log'].info(" >> No cookie data available in the browser.")
+            self.write("0")
+
+
+class Signup_ST3(BaseHandler):
+    def post(self):
+        data = escape.json_decode(self.request.body)
+        print(data)

@@ -43,8 +43,8 @@
 			phone_no = $scope.phone_no;
 			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
 			if ($scope.password == $scope.confirm_password) {
-				var req = {method: 'POST',url: "/signup",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
-				$http(req).then(function(response){
+				var req = {method: 'POST',url: "/api/v1/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+				$http(req).then(function(response) {
 					$scope.signup_ = 0;
 					if (response.status == 200) {
 						$scope.otp_data = JSON.parse(JSON.stringify(response.data));
@@ -62,7 +62,7 @@
 
 		$scope.verify_otp = function() {
 			$scope.otp_ = 1;
-			var req = {method: 'POST',url: "/verifyotp",data: {"otp": $scope.otp,"phone": phone_no},headers: {'Content-Type': 'application/x-www-form-urlencoded'}};
+			var req = {method: 'POST',url: "/api/v1/auth/signup/st2",data: {"otp": $scope.otp,"phone": phone_no},headers: {'Content-Type': 'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
 				if (response.status == 200) {
 					$scope.otp_ = 0;
@@ -82,7 +82,7 @@
 		$scope.resend_otp = function () {
 			$scope.rr = $scope.r_diss = 1;
 			$scope.resend_msg = "";
-			var req = {method:'POST',url:"/resendotp",data:{"phone":phone_no},headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+			var req = {method:'POST',url:"/api/v1/auth/signup/resendotp",data:{"phone":phone_no},headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
 				$scope.rr = 0;
 				if (response.status == 200) {
@@ -104,7 +104,7 @@
 			$scope.signupfinal_ = 1;
 			var signup_data = {'phone': phone_no, 'city':$scope.city.name,'qualification':$scope.qualification,'coi':$scope.COI};
 			if ($scope.terms_condition == true) {
-				var req = {method: 'POST',url: "/signup_final",data:signup_data,headers:{'Content-Type':'application/json'}};
+				var req = {method: 'POST',url: "/api/v1/auth/signup/st3",data:signup_data,headers:{'Content-Type':'application/json'}};
 				$http(req).then(function(response){
 					$scope.signupfinal_ = 0;
 					if (response.status == 200) {

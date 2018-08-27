@@ -195,18 +195,17 @@ class PackageEdit(BaseHandler):
         self.redirect("/admin/package_view")
 
 
-class DeleteExisting(BaseHandler):
+class PackageDelete(BaseHandler):
     async def get(self):
         package_id = self.get_argument("package_id")
-        if 1:
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "DELETE FROM eg_examid_package_map WHERE package_id=%s;" % package_id
-                    await connection.execute(q)
-                    self.settings['log'].info(" ## DB_CALL: Deleting package mapping from eg_examid_package_map.")
-                    q = "DELETE FROM eg_exam_packages WHERE ID=%s;" % package_id
-                    await connection.execute(q)
-                    self.settings['log'].info(" ## DB_CALL: Deleting package from eg_exam_packages.")
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "DELETE FROM eg_examid_package_map WHERE package_id=%s;" % package_id
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Deleting package mapping from eg_examid_package_map.")
+                q = "DELETE FROM eg_exam_packages WHERE ID=%s;" % package_id
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Deleting package from eg_exam_packages.")
         self.redirect("/admin/package_view")
 
 #################################################

@@ -24,14 +24,22 @@ class Application(tornado.web.Application):
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
-            (r"/api/v1/mytests/profilecard", handlers.api.MyTestProfileCard),
+            #(r"/api/v1/mytests/profilecard", handlers.api.MyTestProfileCard),
+            ##################
+            # LOGIN / LOGOUT / SIGNUP
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/logout", handlers.api.LogoutHandler),
+            (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),
+            (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_RsendOTP),
+            (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
+            (r"/api/v1/auth/signup/st3", handlers.api.Signup_ST3),
+            ##################
+            # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/package_create", handlers.admin.PackageCreate),
             (r"/admin/package_view", handlers.admin.PackageView),
             (r"/admin/package_edit", handlers.admin.PackageEdit),
-            (r"/admin/package_delete", handlers.admin.DeleteExisting),
+            (r"/admin/package_delete", handlers.admin.PackageDelete),
             (r"/admin/updateL1", handlers.admin.UpdateL1),
             (r"/admin/updateL2", handlers.admin.UpdateL2)
         ]

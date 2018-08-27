@@ -57,34 +57,34 @@ CREATE TABLE eg_tests (
 
 eg_users = '''
 CREATE TABLE eg_users (
-	ID SERIAL NOT NULL,
-	user_name VARCHAR(255) NOT NULL,
-	user_pass VARCHAR(255) NOT NULL,
-	user_email VARCHAR(255) NOT NULL,
+    ID SERIAL NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    user_pass VARCHAR(255) NOT NULL,
+    user_email VARCHAR(255) NOT NULL,
     user_phone VARCHAR(10) NOT NULL,
-	PRIMARY KEY (ID)
+    PRIMARY KEY (ID)
 );
 '''
 
 eg_usermeta = '''
 CREATE TABLE eg_usermeta (
-	ID SERIAL NOT NULL,
-	user_id integer,
-	meta_key VARCHAR(255) NOT NULL,
-	meta_value TEXT NOT NULL,
-	PRIMARY KEY (ID),
-	FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+    ID SERIAL NOT NULL,
+    user_id integer,
+    meta_key VARCHAR(255) NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
 );
 '''
 
 eg_login_session = '''
 CREATE TABLE eg_login_session (
-	ID SERIAL NOT NULL,
-	user_id integer,
+    ID SERIAL NOT NULL,
+    user_id integer,
     user_name VARCHAR(255) NOT NULL,
-	token VARCHAR(255) NOT NULL,
-	PRIMARY KEY (ID),
-	FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+    token VARCHAR(255) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
 );
 '''
 
@@ -214,6 +214,24 @@ CREATE TABLE eg_user_id_package_map (
 );
 '''
 
+
+############################
+# For temporary token generated during signups
+
+eg_signup_temp_sessions = '''
+CREATE TABLE eg_signup_temp_sessions (
+    ID SERIAL NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    otp NUMERIC(6) NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    user_pass VARCHAR(16) NOT NULL,
+    user_email VARCHAR(255) NOT NULL,
+    user_phone VARCHAR(10) NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID)
+)
+'''
+
 ############################
 
 
@@ -236,6 +254,7 @@ async def main(PG_CONFIG):
             await connection.execute(eg_exam_packages)
             await connection.execute(eg_examid_package_map)
             await connection.execute(eg_user_id_package_map)
+            await connection.execute(eg_signup_temp_sessions)
 
 
 if __name__ == '__main__':
