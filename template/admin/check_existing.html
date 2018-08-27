@@ -1,0 +1,32 @@
+<html>
+
+<head>
+    <style>
+        body {
+            padding-top: 100px;
+        }
+    </style>
+</head>
+
+<body>
+    <table border="1" width="1000" align="center">
+        <tr>
+            <th>Package Name</th>
+            <th>Description</th>
+            <th>Price</th>
+            <th>Validity</th>
+            <th></th>
+        </tr>
+        {% for pack in packages %}
+        <tr>
+            <td>{{ pack['pack_name'] }}</td>
+            <td>{{ pack['description'] }}</td>
+            <td>{{ pack['price'] }}</td>
+            <td>{{ pack['validity'] }}</td>
+            <td style="text-align: center;"><a href="/admin/edit_existing?edit_id={{ pack['id'] }}">edit</a></td>
+        </tr>
+        {% end %}
+    </table>
+</body>
+
+</html>

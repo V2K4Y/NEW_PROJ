@@ -99,7 +99,7 @@ async def L5Details(pool, L4_ids, exam_available):
         1. User logged in
             > Free tests
             > Unavailable Tests / All available test (Either is possible, not both)
-            (Above is based on the discussion after pricing model)
+            (Above is based on the discussion after pricing model which limits it to L1 & L2)
         2. User not logged in
             > Free tests
             > Unavailable Test

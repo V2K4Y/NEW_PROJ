@@ -1,0 +1,121 @@
+<html>
+
+<head>
+    <style>
+        body {
+            padding-top: 150px;
+        }
+        .opt_cat {
+            text-align: center;
+            padding-bottom: 25px;
+        }
+    </style>
+</head>
+
+<body>
+    <form action="/admin/edit_existing" method="POST">
+        <div class="package_name opt_cat">
+            Package Name:
+            <input type="text" name="package_name" value="{{ package['pack_name'] }}" required>
+            <br>
+        </div>
+        <div class="desciption opt_cat">
+            Package Description:
+            <textarea style="vertical-align: middle;" name="description" rows="4" cols="100" class="option" required>
+                    {{ package['description'] }}
+            </textarea> &nbsp;&nbsp;&nbsp;&nbsp;
+        </div>
+        <div class="opt_cat">
+            <span class="price">
+                <span>
+                    Price:
+                    <input type="number" name="price" min="1" max="1000" step="0.01" value="{{ package['price'] }}" required>
+                </span>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <span class="validity">
+                    Validity (days):
+                    <input type="number" name="validity" min="1" max="1000" value="{{ package['validity'] }}" required>
+                </span>
+        </div>
+        <div class="applicable_courses opt_cat">
+            <br>
+            <div class="L1" onchange="updateL2();">
+                <select name="L1" id="L1">
+                    <option value="{{ L1['id'] }}">{{ L1['exam_name'] }}</option>
+                </select>
+            </div>
+            <br>
+            <div class="L2">
+                <select name="L2" id="L2">
+                    {% if L2 is None %}
+                    <option value="all">ALL</option>
+                    {% else %}
+                    <option value="{{ L2['id'] }}">{{ L2['exam_name'] }}</option>
+                    {% end %}
+                </select>
+            </div>
+            <br>
+        </div>
+        <div class="opt_cat" id="enableEditing">
+            <button type="button" onclick="enableEditing()">Enable taxonomy edit
+                <br> (use at your own risk!)</button>
+        </div>
+        <div class="submit opt_cat">
+            <input type="submit">
+        </div>
+    </form>
+</body>
+
+<script>
+    function enableEditing() {
+        obj = document.getElementById("enableEditing");
+        obj.style.display = "none";                         // Hide the button
+        updateL1();                                         // Update L1   
+        document.getElementById("L2").selectedIndex = -1;   // Empty L2
+    }
+    function updateL1() {
+        var xmlhttp = new XMLHttpRequest();
+        var url = "/admin/updateL1";
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                var options = "";
+                for (var idx = 0; idx < myArr.length; ++idx) {
+                    child = myArr[idx];
+                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+                }
+                sobj = document.getElementById("L1");
+                sobj.innerHTML = options;
+                sobj.selectedIndex = -1;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+    function updateL2(L1_id) {
+        sobj = document.getElementById("L1");
+        L1_id = sobj.options[sobj.selectedIndex].value
+        L1_name = sobj.options[sobj.selectedIndex].text
+        var xmlhttp = new XMLHttpRequest();
+        var url = "/admin/updateL2?L1_id=" + L1_id;
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                var options = "";
+                for (var idx = 0; idx < myArr.length; ++idx) {
+                    child = myArr[idx];
+                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+                }
+                sobj = document.getElementById("L2");
+                sobj.innerHTML = options;
+                sobj.selectedIndex = -1;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+</script>
+
+</html>

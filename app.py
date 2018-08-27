@@ -26,7 +26,12 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestProfileCard),
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
-            (r"/api/v1/auth/logout", handlers.api.LogoutHandler)
+            (r"/api/v1/auth/logout", handlers.api.LogoutHandler),
+            (r"/admin/create_package", handlers.admin.CreatePackage),
+            (r"/admin/check_existing", handlers.admin.CheckExistingPackage),
+            (r"/admin/edit_existing", handlers.admin.EditExisting),
+            (r"/admin/updateL1", handlers.admin.UpdateL1),
+            (r"/admin/updateL2", handlers.admin.UpdateL2)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         self.listen(os.getenv('APP_PORT'))
