@@ -66,6 +66,11 @@ CREATE TABLE eg_users (
 );
 '''
 
+# Currently defined meta_keys
+#   > city
+#   > state
+#   > qualification     - Highest Qualification
+#   > coi               - Ids of L1 which user choose
 eg_usermeta = '''
 CREATE TABLE eg_usermeta (
     ID SERIAL NOT NULL,

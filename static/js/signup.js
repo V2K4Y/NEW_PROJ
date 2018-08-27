@@ -102,14 +102,14 @@
 
 		$scope.signup_last = function () {
 			$scope.signupfinal_ = 1;
-			var signup_data = {'phone': phone_no, 'city':$scope.city.name,'qualification':$scope.qualification,'coi':$scope.COI};
+			var signup_data = {'state':$scope.state.name, 'city':$scope.city.name, 'state':$scope.state.name, 'qualification':$scope.qualification, 'coi':$scope.COI};
 			if ($scope.terms_condition == true) {
 				var req = {method: 'POST',url: "/api/v1/auth/signup/st3",data:signup_data,headers:{'Content-Type':'application/json'}};
 				$http(req).then(function(response){
 					$scope.signupfinal_ = 0;
 					if (response.status == 200) {
 						if (response.data == 1) {
-							$window.location.href = '/landing_page';
+							$window.location.href = '/';
 						}
 					}
 				},

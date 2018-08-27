@@ -98,11 +98,7 @@
 						<label class="select-label">Your Qualification *</label>
 					</div>
 					<div class="select_box">
-						<select class="slct" name="COI" ng-model="COI" multiple>
-							<option>Engineering</option>
-							<option>Design</option>
-							<option>Arts</option>
-							<option>Agriculture</option>
+						<select class="slct" name="COI" ng-model="COI" id="COI_J" multiple>
 						</select>
 						<span class="select-highlight"></span>
 						<span class="select-bar"></span>
@@ -168,5 +164,26 @@
 			maximumSelectionLength: 5
 		});
 	});
+
+	function updateCOI() {
+        var xmlhttp = new XMLHttpRequest();
+        var url = "/api/v1/auth/signup/getL1";
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                var options = "";
+                for (var idx = 0; idx < myArr.length; ++idx) {
+                    child = myArr[idx];
+                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+                }
+                sobj = document.getElementById("COI_J");
+                sobj.innerHTML = options;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+	}
+	window.onload = updateCOI();
 </script>
 {% end %}

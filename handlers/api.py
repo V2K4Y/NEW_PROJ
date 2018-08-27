@@ -651,9 +651,9 @@ class LoginHandler(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: To verify username & password")
         if res:
             await self.set_current_user(res['id'], res['user_name'])
-            self.write('1')
+            return self.write('1')
         else:
-            self.write('0')
+            return self.write('0')
 
 
 class LogoutHandler(BaseHandler):
@@ -685,8 +685,9 @@ async def sendOTP(otp, mobile_no):
     params['password'] = password             # pwd
     params['v'] = "1.1"
     params['format'] = "text"
-    await aiohttp.ClientSession().get('http://amrestechnologies.msg4all.com/GatewayAPI/rest', params=params)
 
+    async with aiohttp.ClientSession() as session:
+        await session.get('http://amrestechnologies.msg4all.com/GatewayAPI/rest', params=params)
 
 class Signup_ST1(BaseHandler):
     async def post(self):
@@ -773,10 +774,10 @@ class Signup_RsendOTP(BaseHandler):
                         sendOTP(res['otp'], res['user_phone'])
                     else:
                         self.settings['log'].info(" >> The cookie data didn't match. Please signup again.")
-                        self.write("The cookie data didn't match. Please signup again.")
+                        return self.write("The cookie data didn't match. Please signup again.")
         else:
             self.settings['log'].info(" >> No cookie exists in browser. Please signup again.")
-            self.write("No cookie exists in browser. Please signup again.")
+            return self.write("No cookie exists in browser. Please signup again.")
 
 
 class Signup_ST2(BaseHandler):
@@ -791,25 +792,95 @@ class Signup_ST2(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT otp FROM eg_signup_temp_sessions WHERE token='%s';" % token
-                    print(q)
                     res = await connection.fetchval(q)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_sessions.")
-                    print(res, repr(res), type(res))
-                    print(user_otp, repr(user_otp), type(user_otp))
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
                     # user_otp will be string
                     if res and str(int(res)) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
-                        self.write("1")
+                        return self.write("1")
                     else:
                         self.settings['log'].info(" >> OTP didn't match")
-                        self.write("0")
+                        return self.write("0")
         else:
             self.settings['log'].info(" >> No cookie data available in the browser.")
-            self.write("0")
+            return self.write("0")
+
+
+class Signup_GetL1(BaseHandler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 ORDER BY exam_name;"
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Getting L1 data for signup.")
+        data = [(x['id'], x['exam_name']) for x in res]
+        self.write(escape.json_encode(data))
 
 
 class Signup_ST3(BaseHandler):
-    def post(self):
+    '''
+    As here are multiple exit points, it is highly possible that junk would remain, in the eg_signup_temp_sessions.
+    The current plan is to run a general cron, that will clear the junk data based on the column `date_created`
+    '''
+    async def post(self):
         data = escape.json_decode(self.request.body)
-        print(data)
+        city = await sanitize_input(data["city"])
+        state = await sanitize_input(data["state"])
+        qualification = await sanitize_input(data["qualification"])
+        L1_ids = escape.json_encode(data["coi"])
+
+        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
+        if cookie_data:
+            token = cookie_data.decode()
+            # Following steps would be done to create user
+            #   > From token in cookie, get the relevant information from eg_signup_temp_sessions
+            #   > Update data in eg_user
+            #   > Update data in eg_user_meta
+            #   > Clear the eg_temp_user cookie
+            #   > Set new use as the current user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Get session data
+                    q = "SELECT * FROM eg_signup_temp_sessions WHERE token='%s';" % token
+                    res = await connection.fetchrow(q)
+                    if res:
+                        # Insert into eg_user
+                        self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_sessions.")
+                        q = '''
+                        INSERT INTO
+                            eg_users (
+                                user_name, user_pass, user_email, user_phone
+                            )
+                        VALUES (
+                            '%s', '%s', '%s', '%s'
+                        )
+                        RETURNING
+                            ID;
+                        ''' % (res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
+                        uid = await connection.fetchval(q)
+                        self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
+                        # Insert remaining data into eg_user_meta
+                        q = '''
+                        INSERT INTO
+                            eg_usermeta (user_id, meta_key, meta_value)
+                        VALUES
+                            ({0}, 'city', '{1}'),
+                            ({0}, 'state', '{2}'),
+                            ({0}, 'qualification', {3}),
+                            ({0}, 'coi', '{4}');
+                        '''.format(uid, city, state, qualification, L1_ids)
+                        await connection.execute(q)
+                        self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
+                    else:
+                        self.settings['log'].info(" >> No valid token exists in eg_signup_temp_sessions.")
+                        return self.write("0")
+            # Below block is kept outside the previous transaction, because the auto-commit wouldn't be visible
+            # to the connection pool that would be opened in set_current_user as it would be nested inside the above one
+            # This will create the foreign key constraint error, as user_id wouldn't exist for setting the current user.
+            self.clear_cookie("eg_temp_user")
+            await self.set_current_user(uid, res['user_name'])
+            return self.write("1")
+        else:
+            self.settings['log'].info(" >> No cookie data available in the browser.")
+            return self.write("0")

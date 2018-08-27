@@ -153,8 +153,6 @@ class PackageEdit(BaseHandler):
         print(exam_ids)
         L1 = parent_exam[0]
         L2 = exam_ids[0] if len(exam_ids) == 1 else None
-        print(L1)
-        print(L2)
         self.render("admin/package_edit.html", package=package, L1=L1, L2=L2)
 
 
