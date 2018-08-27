@@ -2,7 +2,7 @@
 
 <head>
     <style>
-        body {
+        body{
             padding-top: 150px;
         }
         .opt_cat {
@@ -12,53 +12,42 @@
     </style>
 </head>
 
-<body>
-    <form action="/admin/edit_existing" method="POST">
+<body onload="updateL1()">
+    <form action="/admin/package_create" method="POST">
         <div class="package_name opt_cat">
             Package Name:
-            <input type="text" name="package_name" value="{{ package['pack_name'] }}" required>
+            <input type="text" name="package_name" required>
             <br>
         </div>
         <div class="desciption opt_cat">
             Package Description:
-            <textarea style="vertical-align: middle;" name="description" rows="4" cols="100" class="option" required>
-                    {{ package['description'] }}
-            </textarea> &nbsp;&nbsp;&nbsp;&nbsp;
+            <textarea style="vertical-align: middle;" name="description" rows="4" cols="100" class="option" required></textarea>
+            &nbsp;&nbsp;&nbsp;&nbsp;
         </div>
         <div class="opt_cat">
             <span class="price">
                 <span>
-                    Price:
-                    <input type="number" name="price" min="1" max="1000" step="0.01" value="{{ package['price'] }}" required>
+                Price:
+                <input type="number" name="price" min="1" max="1000" step="0.01" required>
                 </span>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <span class="validity">
                     Validity (days):
-                    <input type="number" name="validity" min="1" max="1000" value="{{ package['validity'] }}" required>
+                    <input type="number" name="validity" min="1" max="1000" required>
                 </span>
         </div>
         <div class="applicable_courses opt_cat">
             <br>
             <div class="L1" onchange="updateL2();">
                 <select name="L1" id="L1">
-                    <option value="{{ L1['id'] }}">{{ L1['exam_name'] }}</option>
                 </select>
             </div>
             <br>
             <div class="L2">
                 <select name="L2" id="L2">
-                    {% if L2 is None %}
-                    <option value="all">ALL</option>
-                    {% else %}
-                    <option value="{{ L2['id'] }}">{{ L2['exam_name'] }}</option>
-                    {% end %}
                 </select>
             </div>
             <br>
-        </div>
-        <div class="opt_cat" id="enableEditing">
-            <button type="button" onclick="enableEditing()">Enable taxonomy edit
-                <br> (use at your own risk!)</button>
         </div>
         <div class="submit opt_cat">
             <input type="submit">
@@ -67,12 +56,6 @@
 </body>
 
 <script>
-    function enableEditing() {
-        obj = document.getElementById("enableEditing");
-        obj.style.display = "none";                         // Hide the button
-        updateL1();                                         // Update L1   
-        document.getElementById("L2").selectedIndex = -1;   // Empty L2
-    }
     function updateL1() {
         var xmlhttp = new XMLHttpRequest();
         var url = "/admin/updateL1";

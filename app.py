@@ -27,9 +27,11 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestProfileCard),
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/logout", handlers.api.LogoutHandler),
-            (r"/admin/create_package", handlers.admin.CreatePackage),
-            (r"/admin/check_existing", handlers.admin.CheckExistingPackage),
-            (r"/admin/edit_existing", handlers.admin.EditExisting),
+            (r"/admin", handlers.admin.HomePage),
+            (r"/admin/package_create", handlers.admin.PackageCreate),
+            (r"/admin/package_view", handlers.admin.PackageView),
+            (r"/admin/package_edit", handlers.admin.PackageEdit),
+            (r"/admin/package_delete", handlers.admin.DeleteExisting),
             (r"/admin/updateL1", handlers.admin.UpdateL1),
             (r"/admin/updateL2", handlers.admin.UpdateL2)
         ]

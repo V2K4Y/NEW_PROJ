@@ -13,6 +13,7 @@
         <tr>
             <th>Package Name</th>
             <th>Description</th>
+            <th>Applicable Exams</th>
             <th>Price</th>
             <th>Validity</th>
             <th></th>
@@ -21,9 +22,20 @@
         <tr>
             <td>{{ pack['pack_name'] }}</td>
             <td>{{ pack['description'] }}</td>
+            <td>
+                <ul>
+                    {% for ex in package_map[pack['id']] %}
+                    <li>{{ ex }}</li>
+                    {% end %}
+                </ul>
+            </td>
             <td>{{ pack['price'] }}</td>
             <td>{{ pack['validity'] }}</td>
-            <td style="text-align: center;"><a href="/admin/edit_existing?edit_id={{ pack['id'] }}">edit</a></td>
+            <td style="text-align: center;">
+                <a href="/admin/package_edit?package_id={{ pack['id'] }}">edit</a>
+                <br>
+                <a href="/admin/package_delete?package_id={{ pack['id'] }}" onclick="return confirm('Are you sure?')">delete</a>
+            </td>
         </tr>
         {% end %}
     </table>
