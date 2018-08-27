@@ -14,7 +14,7 @@
 			$scope.get_states_cities('states');
 		}
 		$scope.get_states_cities = function (arg) {
-			var req = {method:"GET",url:"/"+((arg == 'states') ? "states": "cities"),headers:{'Content-Type':'application/json'}};
+			var req = {method:"GET",url:"/static/json/" + ((arg == 'states') ? "states": "cities") + '.json',headers:{'Content-Type':'application/json'}};
 			$http(req).then(function(response) {
 				if (arg == "states") {
 					$scope.allStates = JSON.parse(JSON.stringify(response.data));
