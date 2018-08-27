@@ -23,7 +23,10 @@
 				else {
 					$scope.allCities = JSON.parse(JSON.stringify(response.data));	
 				}
-			});
+			},
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
 		}
 		var set_timer = function(net_time) {
 			var interval_count = $interval(function() {
@@ -50,7 +53,10 @@
 							set_timer(60);
 						}
 					}
-				});
+				},
+	            function(error) {
+	                console.log("Something went wrong! Please try again later!");
+	            });
 			}
 		}
 
@@ -67,7 +73,10 @@
 						$scope.wrong_otp = "Invalid OTP!";
 					}
 				}
-			});
+			},
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
 		}
 
 		$scope.resend_otp = function () {
@@ -85,7 +94,10 @@
 						$scope.resend_msg = "Something went wrong!";
 					}
 				}
-			});
+			},
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
 		}
 
 		$scope.signup_last = function () {
@@ -100,7 +112,10 @@
 							$window.location.href = '/landing_page';
 						}
 					}
-				});
+				},
+	            function(error) {
+	                console.log("Something went wrong! Please try again later!");
+	            });
 			}
 		}
 

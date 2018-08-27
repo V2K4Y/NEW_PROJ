@@ -12,107 +12,9 @@
 {% end %}
 
 {% block body %}
-<div class="container-fluid" id="signup_banner" ng-app="signupApp" ng-controller="signupCtrl">
+<div class="container-fluid" id="signup_banner">
 	<nav class="navbar navbar-default nav2">
-		<div class="container">
-			<div class="navbar-header">
-				<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
-					<span class="icon-bar"></span>
-					<span class="icon-bar"></span>
-					<span class="icon-bar"></span>
-				</button>
-				<a href="" rel="home">
-					<img src="{{ static_url('images/logo-full.png') }}" alt="EduGorilla" class="logo">
-				</a>
-			</div>
-			<div class="collapse navbar-collapse" id="myNavbar">
-				<ul class="nav navbar-nav navbar-right">
-					<li>
-						<a href="#">HOME</a>
-					</li>
-					<li class="dropdown">
-						<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">COACHING
-							<span class="caret"></span>
-						</a>
-						<ul class="dropdown-menu">
-							<li>
-								<a href="#">Action</a>
-							</li>
-							<li>
-								<a href="#">Another action</a>
-							</li>
-							<li>
-								<a href="#">Something else here</a>
-							</li>
-						</ul>
-					</li>
-					<li class="dropdown">
-						<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">FORUMS
-							<span class="caret"></span>
-						</a>
-						<ul class="dropdown-menu">
-							<li>
-								<a href="#">Action</a>
-							</li>
-							<li>
-								<a href="#">Another action</a>
-							</li>
-							<li>
-								<a href="#">Something else here</a>
-							</li>
-						</ul>
-					</li>
-					<li class="dropdown">
-						<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">STUDY MATERIAL
-							<span class="caret"></span>
-						</a>
-						<ul class="dropdown-menu">
-							<li>
-								<a href="#">Action</a>
-							</li>
-							<li>
-								<a href="#">Another action</a>
-							</li>
-							<li>
-								<a href="#">Something else here</a>
-							</li>
-						</ul>
-					</li>
-					<li class="dropdown">
-						<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">ARTICLES
-							<span class="caret"></span>
-						</a>
-						<ul class="dropdown-menu">
-							<li>
-								<a href="#">Action</a>
-							</li>
-							<li>
-								<a href="#">Another action</a>
-							</li>
-							<li>
-								<a href="#">Something else here</a>
-							</li>
-						</ul>
-					</li>
-					<li class="dropdown">
-						<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">MORE
-							<span class="caret"></span>
-						</a>
-						<ul class="dropdown-menu">
-							<li>
-								<a href="#">Action</a>
-							</li>
-							<li>
-								<a href="#">Another action</a>
-							</li>
-							<li>
-								<a href="#">Something else here</a>
-							</li>
-						</ul>
-					</li>
-				</ul>
-			</div>
-		</div>
+		<div class="container"></div>
 	</nav>
 	<div class="container" style="margin-top: 66px;">
 		<div class="col-md-12 signup_heading">
@@ -120,7 +22,7 @@
 		</div>
 	</div>
 </div>
-<div class="container-fluid" id="signup_background_img">
+<div class="container-fluid" id="signup_background_img" ng-app="signupApp" ng-controller="signupCtrl">
 	<div class="container">
 		<div class="col-md-6 col-md-offset-3">
 			<div class="section_first">
@@ -166,11 +68,7 @@
 						<span class="sign_up_bar"></span>
 						<label>Confirm Password *</label>
 					</div>
-					<button type="button" class="sign_in_btn" ng-click="signup()" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT
-						<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1">
-						<span class="rotate_icon" ng-hide="signup_ == 0">
-							<i class="fa fa-spinner" aria-hidden="true"></i>
-						</span>
+					<button type="button" class="sign_in_btn" ng-click="signup()" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
 					</button>
 				</form>
 				<form name="sign_up_user_1" class="form_second" ng-show="signup_process >= 2">
@@ -216,18 +114,12 @@
 					</label>
 
 					<button ng-disabled="(((signupfinal_ == 1) || (!city) || (!qualification) || (terms_condition == false || terms_condition == null) || (COI.length == 0 || COI.length == null)) ? true : false)"
-						type="button" class="sign_in_btn" ng-click="signup_last()">SIGN UP
-						<span ng-hide="signupfinal_ == 1">
-							<img src="{{ static_url('images/arrow.png') }}" alt="image" />
-						</span>
-						<span class="rotate_icon" ng-hide="signupfinal_ == 0">
-							<i class="fa fa-spinner" aria-hidden="true"></i>
-						</span>
+						type="button" class="sign_in_btn" ng-click="signup_last()">SIGN UP<span ng-hide="signupfinal_ == 1"><img src="{{ static_url('images/arrow.png') }}" alt="image" /></span><span class="rotate_icon" ng-hide="signupfinal_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
 					</button>
 				</form>
 				<div class="new_member">
 					<p>Already a member?</p>
-					<a href="/loginpage">
+					<a href="/login">
 						<button type="button" class="sign_up_btn">SIGN IN</button>
 					</a>
 				</div>
