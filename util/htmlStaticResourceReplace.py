@@ -1,7 +1,7 @@
 import re
 import os
 
-fname = 'ecatalog.html'
+fname = 'signup.html'
 
 ######################################
 
@@ -10,7 +10,7 @@ with open(fname, 'r') as f:
     data = f.read()
 
 # absolute to relative
-def abs_to_relative():
+def abs_to_relative(data):
     trans = re.findall(r"(src|href)=\"((css|images|js).*?)\"", data)
     while True:
         x = re.search(r"(src|href)=\"((css|images|js).*?)\"", data)
@@ -25,7 +25,7 @@ def abs_to_relative():
         f.write(data)
 
 # relative to absolute
-def rel_to_absolute(data):
+def rel_to_abs(data):
     trans = re.findall(r"({{ static_url\('(.*?)'\) }})", data)
     for i in trans:
         new_wrod = os.path.join(os.path.dirname(os.getcwd()),"static" , i[1])
@@ -36,4 +36,4 @@ def rel_to_absolute(data):
         f.write(data)
 
 if __name__ == '__main__':
-    rel_to_absolute(data)
+    abs_to_relative(data)

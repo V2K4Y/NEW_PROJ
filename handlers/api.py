@@ -236,7 +236,7 @@ class EC_L3(BaseHandler):
                 stat[1] = int(await connection.fetchval(q2))
 
                 exam_available = False
-                # If the user if logged in we check if he has bought the package so that tests are available
+                # If the user is logged in we check if he has bought the package so that tests are available
                 if self.current_user:
                     q3 = '''
                     SELECT
