@@ -156,7 +156,7 @@
             $scope.get_states_cities('states');
         }
         $scope.get_states_cities = function (arg) {
-            var req = {method:"GET",url:"/"+((arg == 'states') ? "states": "cities"),headers:{'Content-Type':'application/json'}};
+            var req = {method:"GET",url:"/static/json/"+((arg == 'states') ? "states": "cities") + '.json',headers:{'Content-Type':'application/json'}};
             $http(req).then(function(response) {
                 if (response.status == 200) {
                     if (arg == "states") {

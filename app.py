@@ -24,7 +24,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
-            #(r"/api/v1/mytests/profilecard", handlers.api.MyTestProfileCard),
+            (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
             ##################
             # LOGIN / LOGOUT / SIGNUP
             (r"/api/v1/auth/login", handlers.api.LoginHandler),

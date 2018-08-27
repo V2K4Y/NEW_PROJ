@@ -601,6 +601,9 @@ class TestReport(BaseHandler):
         self.write(DS)
 
 
+###########################################################################################
+# My Tests Page
+
 class MyTestsAttempted(BaseHandler):
     @authenticated
     async def get(self):
@@ -627,6 +630,39 @@ class MyTestsAttempted(BaseHandler):
                 marks += val['q_mark']
             DS['attempted'].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
         self.write(DS)
+
+
+class MyTestsProfileCard(BaseHandler):
+    @authenticated
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Getting user data and meta data
+                q = '''
+                SELECT
+                    *
+                FROM
+                    eg_users AS U
+                INNER JOIN
+                    eg_usermeta AS UM
+                ON
+                    U.ID = UM.user_id
+                WHERE U.ID=%s;''' % self.current_user
+                res = await connection.fetch(q)
+                meta = {x['meta_key']: x['meta_value'] for x in res}
+                # Getting exam name as we had only ids stored
+                q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID IN (%s)" % ','.join(escape.json_decode(meta['coi']))
+                coi = await connection.fetch(q)
+        DS = {
+            'user_id': self.current_user,
+            'name': res[0]['user_name'],
+            'qualification': meta['qualification'],
+            'address': "%s, %s" % (meta['city'], meta['state']),
+            'coi': [x['exam_name'] for x in coi],
+            "profile_image":"/static/images/user_profile.png"
+        }
+        self.write(DS)
+
 
 ###########################################################################################
 
