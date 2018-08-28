@@ -38,7 +38,7 @@
         $scope.show_test_data = [];
         $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = false;
         $scope.active_data = "attempted";
-        $scope.allStates = $scope.allCities = $scope.showCities = [];
+        $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
 
         $window.onload = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
@@ -130,48 +130,69 @@
             reader.readAsDataURL(file);
         }
         $scope.update_data = function (event) {
+            console.log(event);
+            var coi_ids = [];
+            for (var i=0; i<$scope.COI.length; i++) {
+                coi_ids.push($scope.COI[i][0]);
+            }
             var data = {
-                "pfofile_pic" : event.target.files[0],
+                "profile_pic" : (event.target.files.length > 0) ? event.target.files[0] : "",
                 "name" : $scope.u_name,
-                "address" : $scope.city + ", " + $scope.state,
-                "coi": $scope.COI,
+                "address" : $scope.city.name + ", " + $scope.state.name,
+                "coi": coi_ids,
                 "pass": $scope.u_password,
                 "c_pass": $scope.u_c_password
             };
-            $http({method:'POST',url:'/<change>',data:data,headers:{'Content-Type': 'application/json'}}).then(function (response) {
-                if (response.status == 200) {
-                    $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
-                    console.log("profile updated!");
-                }
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
+            console.log(data);
+            // $http({method:'POST',url:'/<change>',data:data,headers:{'Content-Type': 'application/json'}}).then(function (response) {
+            //     if (response.status == 200) {
+            //         $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+            //         console.log("profile updated!");
+            //     }
+            // },
+            // function(error) {
+            //     console.log("Something went wrong! Please try again later!");
+            // });
         }
 
         $scope.show_test_model = function () {
             var loc = $scope.user_data.address.split(",");
-            $scope.state = loc[0];
-            $scope.city = loc[1];
+            $scope.state = loc[1];
+            $scope.city = loc[0];
+            $scope.COI = $scope.user_data.coi;
             $scope.get_states_cities('states');
         }
         $scope.get_states_cities = function (arg) {
-            var req = {method:"GET",url:"/static/json/"+((arg == 'states') ? "states": "cities") + '.json',headers:{'Content-Type':'application/json'}};
-            $http(req).then(function(response) {
-                if (response.status == 200) {
-                    if (arg == "states") {
-                        $scope.allStates = JSON.parse(JSON.stringify(response.data));
-                        $scope.get_states_cities('cities');
-                    }
-                    else {
-                        $scope.allCities = JSON.parse(JSON.stringify(response.data));   
-                    }
-                    $scope.ep = 1;
-                }
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
+            if ($scope.allStates.length == 0 || $scope.allCities.length == 0) {
+                var req = {
+                    method: "GET",
+                    url: "/static/json/" + ((arg == 'states') ? "states" : "cities") + ".json",
+                    headers: {'Content-Type': 'application/json'}
+                };
+                $http(req).then(function (response) {
+                        if (response.status == 200) {
+                            if (arg == "states") {
+                                $scope.allStates = JSON.parse(JSON.stringify(response.data));
+                                get_state_city_id($scope.state.trim(), "state");
+                                $scope.get_states_cities('cities');
+                            }
+                            else {
+                                $scope.allCities = JSON.parse(JSON.stringify(response.data));
+                                get_state_city_id($scope.city.trim(), "city");
+                                get_COI();
+                            }
+                            $scope.ep = 1;
+                        }
+                        },
+                    function (error) {
+                        console.log("Something went wrong! Please try again later!");
+                    });
+            }
+            else {
+                get_state_city_id($scope.state.trim(), "state");
+                get_state_city_id($scope.city.trim(), "city");
+                $scope.ep = 1;
+            }
         }
         $scope.loadCities = function(state){
             $scope.showCities = [];
@@ -180,6 +201,37 @@
                     $scope.showCities.push($scope.allCities[i]);
                 }
             }
+        }
+
+        var get_state_city_id = function (arg, type) {
+            if (type == "state") {
+                for (var i = 0; i < $scope.allStates.length; i++) {
+                    if (arg === $scope.allStates[i].name.trim()) {
+                        $scope.state = $scope.allStates[i];
+                        break;
+                    }
+                }
+            }
+            else {
+                $scope.loadCities($scope.state);
+                for (var i = 0; i < $scope.allCities.length; i++) {
+                    if (arg == $scope.allCities[i].name.trim()) {
+                        $scope.city = $scope.allCities[i];
+                        break;
+                    }
+                }
+            }
+        }
+
+        var get_COI = function () {
+            $http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
+                if (response.status == 200) {
+                    $scope.showCOI = JSON.parse(JSON.stringify(response.data));
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
         }
     }]);
 })(angular);

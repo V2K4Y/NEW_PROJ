@@ -14,8 +14,8 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	}
 
 	$scope.all_test = {};
-	$scope.sub_data = [];
-	$scope.moreValue = $scope.ajaxLoading = false;
+	$scope.sub_data = $scope.package_data = [];
+	$scope.moreValue = $scope.ajaxLoading = $scope.pk = ajaxLoadingPk = false;
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -63,6 +63,24 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 			$scope.ajaxLoading = true;
 			$scope.get_test_details("GET", next_url, sub_name);
 		}
+	}
+	$scope.show_pk = function(){
+		$scope.pk = true;
+		$scope.load_packages();
+	}
+	$scope.close_pk = function(){$scope.pk = false;}
+
+	$scope.load_packages = function (arg) {
+		$scope.ajaxLoadingPk = true;
+		$http({method:'POST',url:'/<change>',data:{},headers:{'Content-Type':'application/json'}}).then(function(response){
+			if (response.status == 200) {
+				$scope.package_data = JSON.parse(JSON.stringify(response.data));
+				$scope.ajaxLoadingPk = false;
+			}
+		},
+        function(error) {
+            console.log("Something went wrong! Please try again later!");
+        });
 	}
 }]);
 })(angular);

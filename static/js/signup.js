@@ -8,7 +8,7 @@
 		$scope.verified_data = {};
 		var phone_no = "";
 		$scope.wrong_otp = $scope.resend_msg = "";
-		$scope.showCities = $scope.allStates = $scope.allCities = [];
+		$scope.showCities = $scope.allStates = $scope.allCities = $scope.showCOI = [];
 
 		$window.onload = function(){
 			$scope.get_states_cities('states');
@@ -21,7 +21,8 @@
 					$scope.get_states_cities('cities');
 				}
 				else {
-					$scope.allCities = JSON.parse(JSON.stringify(response.data));	
+					$scope.allCities = JSON.parse(JSON.stringify(response.data));
+					$scope.get_COI();	
 				}
 			},
             function(error) {
@@ -101,8 +102,12 @@
 		}
 
 		$scope.signup_last = function () {
+			var coi_ids = [];
+			for (var i = 0; i < $scope.COI.length; i++) {
+				coi_ids.push($scope.COI[i][0]);
+			}			
 			$scope.signupfinal_ = 1;
-			var signup_data = {'state':$scope.state.name, 'city':$scope.city.name, 'state':$scope.state.name, 'qualification':$scope.qualification, 'coi':$scope.COI};
+			var signup_data = {'state':$scope.state.name, 'city':$scope.city.name, 'state':$scope.state.name, 'qualification':$scope.qualification, 'coi':coi_ids};
 			if ($scope.terms_condition == true) {
 				var req = {method: 'POST',url: "/api/v1/auth/signup/st3",data:signup_data,headers:{'Content-Type':'application/json'}};
 				$http(req).then(function(response){
@@ -126,6 +131,17 @@
 					$scope.showCities.push($scope.allCities[i]);
 				}
 			}
+		}
+
+		$scope.get_COI = function () {
+			$http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
+				if (response.status == 200) {
+					$scope.showCOI = JSON.parse(JSON.stringify(response.data));
+				}
+			},
+			function(error) {
+				console.log("Something went wrong! Please try again later!");
+			});
 		}
 	}]);
 })(angular);

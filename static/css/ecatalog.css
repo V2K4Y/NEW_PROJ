@@ -240,3 +240,286 @@ body{
 .exam_course_menu {
   padding: 11px 0;
 }
+
+
+.TS_student_modal {
+    position: fixed; /* Stay in place */
+    z-index: 1; /* Sit on top */
+    padding-top: 100px; /* Location of the box */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+.TS_student-content {
+    position: relative;
+    background-color: #fefefe;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #888;
+    width: 41%;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+    -webkit-animation-name: animatetop;
+    -webkit-animation-duration: 0.4s;
+    animation-name: animatetop;
+    animation-duration: 0.4s
+}
+@-webkit-keyframes animatetop {
+    from {top:-300px; opacity:0} 
+    to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+    from {top:-300px; opacity:0}
+    to {top:0; opacity:1}
+}
+.TS_student_close {
+    color:#000;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+.TS_student_close:hover,
+.TS_student_close:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+.TS_student-header {
+  padding: 2px 16px;
+  color: #3d3c41;
+  text-align: center;
+}
+.TS_student-header h2 {
+  font-family: 'Raleway-semibold';
+  font-size: 26px;
+}
+.TS_student-body {
+  padding: 2px 16px;
+}
+.TS_student-body form {
+  padding: 0 45px;
+}
+.TS_form_group { 
+  position:relative; 
+  margin-bottom: 45px;
+}
+.TS_form_group label{
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  transition: 0.2s ease all;
+}
+.TS_form_group input{
+  font-size:18px;
+  padding:10px 10px 10px 5px;
+  display:block;
+  width:96%;
+  border:none;
+  border-bottom:1px solid #757575;
+}
+.TS_form_group input:focus{ 
+  outline:none; 
+}
+/*input:valid 
+{ 
+  border-bottom: 1px solid #4fc24f;
+}*/
+/* BOTTOM BARS ================================= */
+.sign_up_bar  { 
+  position:relative; 
+  display:block; 
+  width: 96%;
+}
+.sign_up_bar:before, .sign_up_bar:after   {
+  content:'';
+  height:1px;
+  width:0;
+  bottom:0px; 
+  position:absolute;
+  background:#4285f4; 
+  transition:0.2s ease all;
+}
+.sign_up_bar:before {
+  left:50%;
+}
+.sign_up_bar:after {
+  right:50%; 
+}
+
+.TS_form_group input:valid ~ .sign_up_bar:before, .TS_form_group input:valid ~ .sign_up_bar:after{
+  background: #4285f4 !important;
+}
+.TS_form_group input:invalid {
+  box-shadow: none;
+}
+
+/* HIGHLIGHTER ================================== */
+/*.sign_up_highlight {
+  position:absolute;
+  height:60%; 
+  width:100px; 
+  top:25%; 
+  left:0;
+  pointer-events:none;
+  transition:0.2s ease all;
+  opacity:0.5;
+}*/
+
+/* active state -------------------------------------------- */
+.TS_form_group input:focus ~ label, .TS_form_group input:valid ~ label    {
+  top:-15px;
+  font-size:12px;
+  color:#4285f4;
+}
+.TS_form_group input:focus ~ .sign_up_bar:before {
+  width:50%;
+}
+.TS_form_group input:focus ~ .sign_up_bar:after {
+  width:50%;
+}
+.TS_form_group input:focus ~ .sign_up_highlight {
+  -webkit-animation:inputHighlighter 0.3s ease;
+}
+.TS_form_group input:valid ~ .sign_up_highlight {
+    -webkit-animation:validHighlighter 0.3s ease;
+}
+.TS_form_group_btn {
+  background-color: #4ecdc4;
+  border: none;
+  padding: 6px 22px;
+  color: #fff;
+  font-size: 17px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 39px !important;
+  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
+  transition: 0.7s;
+  display: table;
+  margin: 0 auto 34px;
+  font-family: 'Raleway-semibold';
+}
+.TS_form_group_btn:hover {
+    background-color: #33a29a;
+}
+.TS_student-body form img{
+  max-width:90px;
+}
+.TS_form_upload_img {
+  width: 100%;
+  margin-bottom: 20px;
+}
+.TS_form_upload_img .TS_form_upload_btn {
+  width: 23%;
+  display: inline-block;
+}
+.TS_form_upload_img .TS_form_upload_pic {
+  width: 69%;
+  display: inline-block;
+  text-align: left;
+}
+.update_user_link button {
+  background: none;
+  border: none;
+  font-family: 'Raleway-semibold';
+  color: #8f8f8f;
+  font-size: 16px;
+}
+.tS_package_amount h3 {
+  color: #616161;
+  font-size: 20px;
+  margin-top: 6px;
+}
+.package_amount_table {
+  margin-top: 13px;
+  margin-bottom: 10px;
+}
+.package_amount_table {
+  margin-top: 13px;
+  margin-bottom: 10px;
+}
+.package_amount_table > tbody > tr > th {
+  font-family: 'Raleway-Medium';
+  color: #616161;
+  font-weight: normal;
+}
+@media (min-width: 300px) and (max-width: 767px){
+  .exam_course_test_paper {
+  padding: 8px 15px 7px 15px;
+}
+.exam_course_test_paper_name {
+  width: 61%;
+}
+.exam_course_test_paper_start {
+  width: 36%;
+}
+.profile_tabs li {
+  margin-bottom: 10px;
+}
+.TS_student-content {
+  width: 93%;
+}
+.TS_student-body form img {
+  max-width: 51px;
+}
+.TS_student-body form {
+  padding: 0 15px;
+}
+.TS_form_upload_img .TS_form_upload_pic {
+  width: 70%;
+  display: inline-block;
+  text-align: left;
+}
+.TS_form_upload_img .TS_form_upload_btn {
+  width: 28%;
+  display: inline-block;
+}
+.package_recipt_btn {
+  width: 38%;
+}
+}
+.TS_student_modal button[disabled] {
+  background-color: lightgray;
+  cursor: not-allowed;
+}
+.tst_series_exam {
+  width: 29%;
+  float: left;
+  display: block;
+  text-align: center;
+  box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.2), 0 6px 20px 0 rgba(146, 146, 146, 0.2);
+  background-color: #fff;
+  font-family: 'Raleway-semibold';
+  border-radius: 6px;
+  padding: 10px 10px;
+  transition: all .3s ease-in;
+  margin: 18px 10px;
+  height: 124px;
+  cursor: pointer;
+}
+.tst_series_exam h4 {
+  color: #555555;
+  font-size: 18px;
+}
+.tst_series_exam p {
+  color: #96a4b6;
+  font-size: 16px;
+}
+.tst_series_exam hr {
+  border-top: 2px solid #f18104;
+  width: 19%;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.tst_series_exam:hover {
+  background-color: #060913;
+}
+.tst_series_exam:hover.tst_series_exam h4 {
+  color: #fff;
+}

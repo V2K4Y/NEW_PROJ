@@ -1,0 +1,38 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>IIT JEE Landing page</title>
+	<link rel="stylesheet" href="{{ static_url('css/test_application.css') }}">
+	<script src="{{ static_url('js/payment.js') }}"></script>
+{% end %}
+
+{% block body %}
+	<div class="ExamPage" ng-app="paymentApp" ng-controller="paymentCtrl" ng-cloak>	
+		<div class="ques_paper_start">
+			<div class="container">
+				<div class="row question_paper_layout">
+					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
+						<table class="table">
+							<tr>
+								<td>Product</td>
+								<td>Price</td>
+								<td>Validity</td>
+							</tr>
+							<tr>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+						</table>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
+						<form method="post" action="/proceed_payment">
+							<input type="hidden" name="product_id" ng-value="">
+							<button type="submit" class="button button-success">Proceed</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% end %}
