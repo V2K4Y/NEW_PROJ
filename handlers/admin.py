@@ -1,4 +1,4 @@
-from .base import BaseHandler
+from .base import BaseHandler, adminauthenticated
 from tornado.web import escape
 
 
@@ -44,14 +44,17 @@ async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description
 #################################################
 
 class HomePage(BaseHandler):
+    @adminauthenticated
     def get(self):
         self.render("admin/homepage.html")
 
 
 class PackageCreate(BaseHandler):
+    @adminauthenticated
     def get(self):
         self.render("admin/package_create.html")
 
+    @adminauthenticated
     async def post(self):
         package_name = self.get_body_argument('package_name')
         description = self.get_body_argument('description')
@@ -66,6 +69,7 @@ class PackageCreate(BaseHandler):
 
 
 class PackageView(BaseHandler):
+    @adminauthenticated
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -103,6 +107,7 @@ class PackageEdit(BaseHandler):
         1. A package can be applied across all the L2_id of an L1_id
         2. A package can be applied to only 1 L2_id of an L1_id
     '''
+    @adminauthenticated
     async def get(self):
         pack_id = self.get_argument("package_id")
         async with self.settings['pool'].acquire() as connection:
@@ -155,7 +160,7 @@ class PackageEdit(BaseHandler):
         L2 = exam_ids[0] if len(exam_ids) == 1 else None
         self.render("admin/package_edit.html", package=package, L1=L1, L2=L2)
 
-
+    @adminauthenticated
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_id = self.get_body_argument('L2', None)
@@ -194,6 +199,7 @@ class PackageEdit(BaseHandler):
 
 
 class PackageDelete(BaseHandler):
+    @adminauthenticated
     async def get(self):
         package_id = self.get_argument("package_id")
         async with self.settings['pool'].acquire() as connection:
@@ -211,6 +217,7 @@ class PackageDelete(BaseHandler):
 
 
 class UpdateL1(BaseHandler):
+    @adminauthenticated
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -221,6 +228,7 @@ class UpdateL1(BaseHandler):
 
 
 class UpdateL2(BaseHandler):
+    @adminauthenticated
     async def get(self):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:

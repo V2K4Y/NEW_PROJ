@@ -74,3 +74,12 @@ class BaseHandler(RequestHandler):
 
     async def sanitize_input(self, x):
         return await IOLoop.current().run_in_executor(None, bleach.clean, x)
+
+
+def adminauthenticated(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if self.current_user and self.access_level == 0:
+            return method(self, *args, **kwargs)
+        raise HTTPError(403, "Not admin authenticated")
+    return wrapper
