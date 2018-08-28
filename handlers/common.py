@@ -29,7 +29,6 @@ class HomePage(BaseHandler):
 
 
 class ECatalog(BaseHandler):
-    @authenticated
     async def get(self):
         self.render('ecatalog.html')
 

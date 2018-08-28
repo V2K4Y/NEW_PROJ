@@ -4,6 +4,9 @@ from tornado.ioloop import IOLoop
 from .base import BaseHandler
 import aiohttp
 from uuid import uuid4
+
+from dateutil import tz
+from datetime import timedelta
 import random
 import os
 
@@ -604,10 +607,14 @@ class TestReport(BaseHandler):
 # My Tests Page
 
 class MyTestsAttempted(BaseHandler):
+    '''
+    This gathers tests given by user & also the packages bought by them
+    '''
     @authenticated
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                # Aggregate tests given by user
                 q = '''
                     SELECT test.test_name, test.sect_data, test.duration, report.ID FROM eg_tests AS test
                     INNER JOIN (
@@ -615,19 +622,48 @@ class MyTestsAttempted(BaseHandler):
                     ) AS report
                     ON test.ID = report.test_id
                     ''' % self.current_user
-                res = await connection.fetch(q)
+                attempted = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Aggregating test data by user %s." % self.current_user)
+                # Aggregates packages bought by user
+                q = '''
+                    SELECT
+                        EP.pack_name, EP.validity, EP.price, UIP.date_started, UIP.transaction_id
+                    FROM
+                        eg_user_id_package_map AS UIP
+                    INNER JOIN
+                        eg_exam_packages EP
+                    ON
+                        EP.ID = UIP.package_id
+                    WHERE UIP.user_id = %s;
+                    ''' % self.current_user
+                bought = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user %s." % self.current_user)
+
         DS = {
             'attempted': [],            # [Test Paper-1, questions_count, total_marks, total_time]
-            'bought': [],
-            'recommended': []
+            'bought': []
         }
-        for x in res:
+
+        # For tests attempted
+        for x in attempted:
             sect_data = escape.json_decode(x['sect_data'])
             questions, marks = 0, 0
             for val in sect_data.values():
                 questions += val['q_count']
                 marks += val['q_mark']
             DS['attempted'].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
+
+        # For packages bought
+        for x in bought:
+            date_bought = x['date_started']
+            validity = int(x['validity'])
+            date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
+            date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
+            date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y %I:%M:%S %p")
+            date_expires_ist = date_expires_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y %I:%M:%S %p")
+            DS['bought'].append([
+                x['pack_name'], [['Validity', "%s days" % validity], ['Purchased Date', date_bought_ist], ['Expires On', date_expires_ist]]
+            ])
         self.write(DS)
 
 
@@ -652,6 +688,7 @@ class MyTestsProfileCard(BaseHandler):
                 # Getting exam name as we had only ids stored
                 q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID IN (%s)" % ','.join(escape.json_decode(meta['coi']))
                 coi = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
         DS = {
             'user_id': self.current_user,
             'name': res[0]['user_name'],

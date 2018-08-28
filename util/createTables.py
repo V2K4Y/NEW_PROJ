@@ -134,7 +134,7 @@ CREATE TABLE eg_test_session (
     user_name VARCHAR(255) NOT NULL,
     test_id INTEGER NOT NULL,
     test_token VARCHAR(255) NOT NULL,
-    date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
@@ -214,12 +214,14 @@ CREATE TABLE eg_examid_package_map (
 eg_user_id_package_map = '''
 CREATE TABLE eg_user_id_package_map (
     ID SERIAL NOT NULL,
-    user_id INTEGER,
-    package_id INTEGER,
+    user_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
+    transaction_id INTEGER,
     date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (transaction_id) REFERENCES eg_payment_transactions(ID)
 );
 '''
 
@@ -238,9 +240,19 @@ CREATE TABLE eg_signup_temp_sessions (
     user_phone VARCHAR(10) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID)
-)
+);
 '''
 
+eg_payment_transactions = '''
+CREATE TABLE eg_payment_transactions (
+    ID SERIAL NOT NULL,
+    user_id INTEGER,
+    amount NUMERIC(5, 2) NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+);
+'''
 ############################
 
 
@@ -262,6 +274,7 @@ async def main(PG_CONFIG):
             await connection.execute(eg_ranker)
             await connection.execute(eg_exam_packages)
             await connection.execute(eg_examid_package_map)
+            await connection.execute(eg_payment_transactions)
             await connection.execute(eg_user_id_package_map)
             await connection.execute(eg_signup_temp_sessions)
 
