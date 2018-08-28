@@ -39,16 +39,16 @@
 							<center><img src="{{ static_url('images/gif/loading_gif.gif') }}"></center>
 						</div>
 						<div ng-if="!ajaxLoadingPk">
-							<a ng-repeat="x in package_data">
-								<span class="tst_series_exam">
-									<h4 ng-bind="x[0]"></h4>
-									<hr>
-									<p><b ng-bind="x[1]"></b> for <span ng-bind="x[2]"></span> months</p>
-								</span>
-								<a ng-href="x[3]">
-									<button type="button">Buy Now</button>
-								</a>
-							</a>
+							<div ng-repeat="x in package_data">
+                                <span class="tst_series_exam">
+                                    <h4 ng-bind="x[0]"></h4>
+                                    <hr>
+                                    <p><b ng-bind="x[1]"></b> for <span ng-bind="x[2]"></span> months</p>
+                                    <a ng-href="{{!x[3]}}">
+                                        <button type="button">Buy Now</button>
+                                    </a>
+                                </span>
+                            </div>
 						</div>
 					</div>
 				</div>

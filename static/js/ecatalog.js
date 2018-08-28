@@ -72,7 +72,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
-		$http({method:'POST',url:'/<change>',data:{},headers:{'Content-Type':'application/json'}}).then(function(response){
+		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + location.pathname.split('/')[2]}).then(function(response){
 			if (response.status == 200) {
 				$scope.package_data = JSON.parse(JSON.stringify(response.data));
 				$scope.ajaxLoadingPk = false;

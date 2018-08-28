@@ -17,17 +17,21 @@ class Application(tornado.web.Application):
             (r"/testapp/\d+", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/my_report/\d+/\d+", handlers.common.MyReport),
+            ##################
+            # API : Ecatalog
             (r"/api/v1/ecatalog/L1", handlers.api.EC_L1),
             (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
+            (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.UnlockPackages),
+            # API: Testapp
             (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
+            # API: Mytests page
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
-            ##################
-            # LOGIN / SIGNUP
+            # API: Login / Signup
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_RsendOTP),

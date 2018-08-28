@@ -947,3 +947,28 @@ class Signup_ST3(BaseHandler):
         else:
             self.settings['log'].info(" >> No cookie data available in the browser.")
             return self.write("0")
+
+
+###########################################################################################
+# Packages AVailable
+
+class UnlockPackages(BaseHandler):
+    async def get(self, L2_id):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                        *
+                    FROM 
+                        eg_exam_packages
+                    WHERE 
+                        ID in (SELECT ID FROM eg_examid_package_map WHERE exam_id = %s)
+                    ''' % L2_id
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for that test type.")
+        DS = []
+        for x in res:
+            p = [x['pack_name'], float(x['price']), int(x['validity']), "/"]
+            DS.append(p)
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(DS))
