@@ -1,8 +1,9 @@
-from tornado.web import RequestHandler
+from tornado.web import RequestHandler, HTTPError
 from tornado.ioloop import IOLoop
+import functools
 from uuid import uuid4
 from datetime import datetime, timedelta
-
+import bleach
 
 class BaseHandler(RequestHandler):
     # Over-riding the default behaviour as our authentication requires async call
@@ -12,14 +13,36 @@ class BaseHandler(RequestHandler):
             user_id, c_token = cookie_data.decode().split(";")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT token, user_name FROM eg_login_session WHERE user_id=%s;" % user_id
+                    q = "SELECT token, user_name, access_level FROM eg_login_session WHERE user_id=%s;" % user_id
                     res = await connection.fetchrow(q)
                     self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
             if res and res['token'] == c_token:
                 self.current_user = user_id
                 self.current_user_name = res['user_name']
+                self.access_level = res['access_level']
+            else:
+                # Explicitly expiring the eg_user cookie in this case becasue the Login / Signup is dependant on the presence
+                # of eg_user cookie being present. Hence if the cookie is expired without logout, clear from browser.
+                self.settings['log'].info(" >> Cookie token not existing in eg_login_session.")
+                self.clear_cookie("eg_user")
+        else:
+             self.settings['log'].info(" >> No login cookie exists.")
 
-    async def set_current_user(self, user_id, user_name):
+    '''
+    As long as its guaranteed that LoginHandler is only responsible to call set_current_user,
+    there can be no tampering done with access_level being kept in eg_login_session, instead of being picked from eg_user.
+    This is kept for 1 reason:
+        1. To prevent database call to check user access level on every page, as it can be done during the same call of cookie check to eg_login_session.
+    This has 2 implications:
+        1. As eg_login_sessison is only set at login.
+           So any changes (like name, access_leve) to the eg_user, will be visible only after logout & login.
+           (In almost all cases the username shouldn't be picked from the one present in eg_login_session. This is kept mostly for the menu regions,
+            that need to display user name on almost all pages.
+            For example in user_profile page, the user_name along with other details will be picked from eg_usermeta.
+            Hence its should be understood very clearly why the user_name is explicitly stored in eg_login_session.)
+        2. Its very important that set_current_user, is only called by LoginHandler, otherwise it can be a security risk.
+    '''
+    async def set_current_user(self, user_id, user_name, access_level):
         # This sets the session in database, and also sets cookie in user's browser
         # Username is kept in table to prevent a query lookup of name from user_id
         async with self.settings['pool'].acquire() as connection:
@@ -31,19 +54,23 @@ class BaseHandler(RequestHandler):
                 # Asynchronicity unverified, hence running in executor
                 token = await IOLoop.current().run_in_executor(None, uuid4)
                 token = token.hex
-                q = "INSERT INTO eg_login_session (user_id, user_name, token) VALUES(%s, '%s', '%s');" % (
-                    user_id, user_name, token)
+                q = "INSERT INTO eg_login_session (user_id, user_name, token, access_level) VALUES(%s, '%s', '%s', %s);" % (
+                    user_id, user_name, token, access_level)
                 await connection.execute(q)
         cookie_data = "%s;%s" % (user_id, token)
         self.set_secure_cookie("eg_user", cookie_data, expires_days=0.25)
 
     async def logout_current_user(self):
-        cookie_data = self.get_secure_cookie("user_id")
-        user_id = cookie_data.split(";")[0]
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Delete any pre-existing token for that user
-                q = "DELETE FROM eg_login_session WHERE user_id=%s" % user_id
-                await connection.execute(q)
-        # Expire the cookie
-        self.clear_cookie("user_id")
+        cookie_data = self.get_secure_cookie("eg_user")
+        if cookie_data:
+            user_id = cookie_data.decode().split(";")[0]
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Delete any pre-existing token for that user
+                    q = "DELETE FROM eg_login_session WHERE user_id=%s" % user_id
+                    await connection.execute(q)
+            # Expire the cookie
+            self.clear_cookie("eg_user")
+
+    async def sanitize_input(self, x):
+        return await IOLoop.current().run_in_executor(None, bleach.clean, x)

@@ -4,7 +4,7 @@ from tornado.web import authenticated
 
 
 ##############################################
-# Login & Logout
+# Login / Signup / Logout
 
 class Login(BaseHandler):
     def get(self):
@@ -13,6 +13,12 @@ class Login(BaseHandler):
 class Signup(BaseHandler):
     def get(self):
         self.render("signup.html")
+
+class LogoutHandler(BaseHandler):
+    @authenticated
+    async def get(self):
+        await self.logout_current_user()
+        self.redirect("/")
 
 ##############################################
 # Navigation from landing to e-catalog

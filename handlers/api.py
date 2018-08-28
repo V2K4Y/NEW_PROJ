@@ -4,7 +4,6 @@ from tornado.ioloop import IOLoop
 from .base import BaseHandler
 import aiohttp
 from uuid import uuid4
-import bleach
 import random
 import os
 
@@ -668,42 +667,33 @@ class MyTestsProfileCard(BaseHandler):
 
 
 ###########################################################################################
-# LOGIN / LOGOUT
+# LOGIN
 
 class LoginHandler(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
-        username = data['username']
-        password = data['password']
+        username = await self.sanitize_input(data['username'])
+        password = await self.sanitize_input(data['password'])
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if username.isdigit():
-                    q = "SELECT ID, user_name FROM eg_users WHERE user_phone='%s' AND user_pass='%s';" % (username, password)
+                    # Login using mobile number
+                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_phone='%s' AND user_pass='%s';" % (username, password)
                     self.settings['log'].info(" >> Using phone as username.")
                 else:
-                    q = "SELECT ID, user_name FROM eg_users WHERE user_email='%s' AND user_pass='%s';" % (username, password)
+                    # Login using email
+                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_email='%s' AND user_pass='%s';" % (username, password)
                     self.settings['log'].info(" >> Using email as username.")
                 res = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: To verify username & password")
         if res:
-            await self.set_current_user(res['id'], res['user_name'])
+            await self.set_current_user(res['id'], res['user_name'], int(res['access_level']))
             return self.write('1')
         else:
             return self.write('0')
 
-
-class LogoutHandler(BaseHandler):
-    async def post(self):
-        await self.logout_current_user()
-        self.redirect("/")
-
-
 ###########################################################################################
 # SIGNUP
-
-async def sanitize_input(x):
-    return await IOLoop.current().run_in_executor(None, bleach.clean, x)
-
 
 async def sendOTP(otp, mobile_no):
     user_id = 'Edugorilla'
@@ -735,11 +725,11 @@ class Signup_ST1(BaseHandler):
         data = escape.json_decode(self.request.body)
 
         # Sanitizing Input
-        full_name = await sanitize_input(data["full_name"])
-        user_pass = await sanitize_input(data["password"])
-        mobile_no = await sanitize_input(data["phone"])
-        email = await sanitize_input(data["email"])
-        password = await sanitize_input(data["password"])
+        full_name = await self.sanitize_input(data["full_name"])
+        user_pass = await self.sanitize_input(data["password"])
+        mobile_no = await self.sanitize_input(data["phone"])
+        email = await self.sanitize_input(data["email"])
+        password = await self.sanitize_input(data["password"])
 
         # Phone number sanitization
         #   1. keep only numbers
@@ -751,8 +741,8 @@ class Signup_ST1(BaseHandler):
             resp_body['error'] = 'Invalide phone number.'
             return self.write(resp_body)
 
-        email = await sanitize_input(email)
-        password = await sanitize_input(password)
+        email = await self.sanitize_input(email)
+        password = await self.sanitize_input(password)
 
         # Checking if email / phone already exist with any user
         async with self.settings['pool'].acquire() as connection:
@@ -820,7 +810,7 @@ class Signup_ST2(BaseHandler):
     async def post(self):
         # Get otp submitted in the form
         data = escape.json_decode(self.request.body)
-        user_otp = await sanitize_input(data["otp"])
+        user_otp = await self.sanitize_input(data["otp"])
         # Get token data from cookie, and obtain corresponding OTP 
         cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
         if cookie_data:
@@ -861,9 +851,9 @@ class Signup_ST3(BaseHandler):
     '''
     async def post(self):
         data = escape.json_decode(self.request.body)
-        city = await sanitize_input(data["city"])
-        state = await sanitize_input(data["state"])
-        qualification = await sanitize_input(data["qualification"])
+        city = await self.sanitize_input(data["city"])
+        state = await self.sanitize_input(data["state"])
+        qualification = await self.sanitize_input(data["qualification"])
         L1_ids = escape.json_encode(data["coi"])
 
         cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
@@ -874,7 +864,8 @@ class Signup_ST3(BaseHandler):
             #   > Update data in eg_user
             #   > Update data in eg_user_meta
             #   > Clear the eg_temp_user cookie
-            #   > Set new use as the current user
+            #   > Send to user login
+            # This doesn't explicily sets the cookie as from design point of view, only LoginHandler should call set_current_user.
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Get session data
@@ -915,7 +906,6 @@ class Signup_ST3(BaseHandler):
             # to the connection pool that would be opened in set_current_user as it would be nested inside the above one
             # This will create the foreign key constraint error, as user_id wouldn't exist for setting the current user.
             self.clear_cookie("eg_temp_user")
-            await self.set_current_user(uid, res['user_name'])
             return self.write("1")
         else:
             self.settings['log'].info(" >> No cookie data available in the browser.")

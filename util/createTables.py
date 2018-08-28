@@ -54,7 +54,9 @@ CREATE TABLE eg_tests (
 
 ############################
 # For user-management
-
+#   > Access level is for deciding the rights associated with user
+#   > Currently a normal user starts at 9
+#   > Main admin is at 0
 eg_users = '''
 CREATE TABLE eg_users (
     ID SERIAL NOT NULL,
@@ -62,6 +64,7 @@ CREATE TABLE eg_users (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
     user_phone VARCHAR(10) NOT NULL,
+    access_level NUMERIC(1) DEFAULT 9,
     PRIMARY KEY (ID)
 );
 '''
@@ -87,6 +90,7 @@ CREATE TABLE eg_login_session (
     ID SERIAL NOT NULL,
     user_id integer,
     user_name VARCHAR(255) NOT NULL,
+    access_level NUMERIC(1) NOT NULL,
     token VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID)

@@ -109,7 +109,7 @@
 					$scope.signupfinal_ = 0;
 					if (response.status == 200) {
 						if (response.data == 1) {
-							$window.location.href = '/';
+							$window.location.href = '/login';
 						}
 					}
 				},

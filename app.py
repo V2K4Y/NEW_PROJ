@@ -12,6 +12,7 @@ class Application(tornado.web.Application):
             (r"/", handlers.common.HomePage),
             (r"/login", handlers.common.Login),
             (r"/signup", handlers.common.Signup),
+            (r"/logout", handlers.common.LogoutHandler),
             (r"/ecatalog/\d+/[a-zA-Z-]+", handlers.common.ECatalog),
             (r"/testapp/\d+", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
@@ -26,9 +27,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
             ##################
-            # LOGIN / LOGOUT / SIGNUP
+            # LOGIN / SIGNUP
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
-            (r"/api/v1/auth/logout", handlers.api.LogoutHandler),
             (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_RsendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
