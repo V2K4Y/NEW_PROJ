@@ -87,6 +87,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 				$scope.package_data = JSON.parse(JSON.stringify(response.data));
 				$scope.ajaxLoadingPk = false;
 			}
+			console.log($scope.package_data);
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");
