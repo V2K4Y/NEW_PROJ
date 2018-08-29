@@ -201,8 +201,8 @@ CREATE TABLE eg_exam_packages (
 eg_examid_package_map = '''
 CREATE TABLE eg_examid_package_map (
     ID SERIAL NOT NULL,
-    exam_id INTEGER,
-    package_id INTEGER,
+    exam_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
@@ -258,8 +258,9 @@ eg_payment_temp_session = '''
 CREATE TABLE eg_payment_temp_session (
     ID SERIAL NOT NULL,
     token VARCHAR(255) NOT NULL,
-    user_id INTEGER,
-    package_id INTEGER,
+    txnid VARCHAR(255) NOT NULL,
+    user_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
@@ -271,7 +272,8 @@ CREATE TABLE eg_payment_temp_session (
 eg_payment_transactions = '''
 CREATE TABLE eg_payment_transactions (
     ID SERIAL NOT NULL,
-    user_id INTEGER,
+    user_id INTEGER NOT NULL,
+    txnid VARCHAR(255) NOT NULL,
     amount NUMERIC(5, 2) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),

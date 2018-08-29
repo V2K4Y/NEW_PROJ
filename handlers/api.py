@@ -608,7 +608,9 @@ class TestReport(BaseHandler):
 
 class MyTestsAttempted(BaseHandler):
     '''
-    This gathers tests given by user & also the packages bought by them
+    This gathers tests given by user & also the packages bought by them.
+    While gathering the amount is picked up from eg_payment_transactions, and not from eg_exam_packages,
+    because in an offer period the actual amount paid would be less.
     '''
     @authenticated
     async def get(self):
@@ -627,14 +629,23 @@ class MyTestsAttempted(BaseHandler):
                 # Aggregates packages bought by user
                 q = '''
                     SELECT
-                        EP.pack_name, EP.validity, EP.price, UIP.date_started, UIP.transaction_id
-                    FROM
-                        eg_user_id_package_map AS UIP
-                    INNER JOIN
-                        eg_exam_packages EP
+                        EP.pack_name, EP.validity, AGG.txnid, AGG.amount, AGG.date_started
+                    FROM 
+                        eg_exam_packages AS EP
+                    INNER JOIN (
+                        SELECT
+                            PT.txnid, PT.amount, UIP.package_id, UIP.date_started
+                        FROM
+                            eg_payment_transactions AS PT
+                        INNER JOIN
+                            eg_user_id_package_map AS UIP
+                        ON
+                            PT.ID = UIP.transaction_id
+                        WHERE
+                            UIP.user_id = %s
+                    ) AS AGG
                     ON
-                        EP.ID = UIP.package_id
-                    WHERE UIP.user_id = %s;
+                        EP.ID = AGG.package_id;
                     ''' % self.current_user
                 bought = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user %s." % self.current_user)
@@ -659,10 +670,10 @@ class MyTestsAttempted(BaseHandler):
             validity = int(x['validity'])
             date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
             date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
-            date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y %I:%M:%S %p")
-            date_expires_ist = date_expires_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y %I:%M:%S %p")
+            date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
+            date_expires_ist = date_expires_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
             DS['bought'].append([
-                x['pack_name'], [['Validity', "%s days" % validity], ['Purchased Date', date_bought_ist], ['Expires On', date_expires_ist]]
+                x['pack_name'], [['Validity', "%s days" % validity], ['Purchased Date', date_bought_ist], ['Expires On', date_expires_ist], ['Transaction ID', x['txnid']]]
             ])
         self.write(DS)
 
@@ -994,6 +1005,7 @@ class PaymentHandler(BaseHandler):
     async def post(self):
         pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
         token = await IOLoop.current().run_in_executor(None, uuid4)
+        token = token.hex
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT * FROM eg_users WHERE id=%s;" % self.current_user
@@ -1002,11 +1014,7 @@ class PaymentHandler(BaseHandler):
                 q = "SELECT * FROM eg_exam_packages WHERE ID=%s;" % pack_id
                 package = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
-                if package:
-                    # Create the token in the database for this initiated transaction
-                    q = "INSERT INTO eg_payment_temp_session (token, user_id, package_id) VALUES ('%s', %s, %s);" % (token, self.current_user, package['id'])
-                    await connection.execute(q)
-                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
+
         if package:
             data = dict()
             data['key'] = os.getenv('PAYU_MERCHANT_KEY')
@@ -1023,15 +1031,55 @@ class PaymentHandler(BaseHandler):
             sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
             data['hash'] = sha.hexdigest().lower()
 
-            # Set a cookie that is valid for ~ 5 mins
-            cookie_data = "%s" % token
-            self.set_secure_cookie("eg_transaction", cookie_data, expires_days=0.00347)
+            # Updating the temporary transaction data in eg_payment_temp_session
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_payment_temp_session (token, txnid, user_id, package_id) VALUES ('%s', '%s', %s, %s);" % (token, data['txnid'], self.current_user, package['id'])
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
+
             self.render("payment.html", data=data, action=os.getenv('PAYU_BASE_URL'))
 
+
 class PaymentSuccess(BaseHandler):
-    def post(self):
-        self.write("Awesome the payment was a big success.")
+    '''
+    Once the payment succeeds, below is the followed algorithm:
+        1. Check if the txnid obtained from PAYU money exists in eg_payment_temp_session
+        2. On finding the row, obtain the package_id and user_id associated with that txnid
+        3. Delete the existing temporary row in eg_payment_temp_session
+        4. Update it into permanent record table eg_payment_transactions
+        5. Update eg_user_id_package_map so that use can access the tests
+    '''
+    async def post(self):
+        txnid = await self.sanitize_input(self.get_body_argument('txnid'))
+        status = await self.sanitize_input(self.get_body_argument('status'))
+        amount = await self.sanitize_input(self.get_body_argument('amount'))
+        if status == 'success':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_payment_temp_session WHERE txnid='%s';" % txnid
+                    res = await connection.fetchrow(q)
+                    self.settings['log'].info(" ## DB_CALL: Fetched data for txnid %s from eg_payment_transactions" % txnid)
+                    q = "DELETE FROM eg_payment_temp_session WHERE txnid='%s';" % txnid
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % txnid)
+            if res:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        # Updaing eg_payment_transactions
+                        q = "INSERT INTO eg_payment_transactions (user_id, txnid, amount) VALUES (%s, '%s', %s) RETURNING ID;" % (res['user_id'], txnid, amount)
+                        transaction_id = await connection.fetchval(q)
+                        self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
+                        # Updating eg_user_id_package_map
+                        q = "INSERT INTO eg_user_id_package_map (user_id, package_id, transaction_id) VALUES (%s, %s, '%s');" % (res['user_id'], res['package_id'], transaction_id)
+                        await connection.execute(q)
+                        self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (res['user_id'], res['package_id']))
+                self.write("<h1>Awesome. the payment was a big success.</h1>")
+            else:
+                self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
+
 
 class PaymentFailure(BaseHandler):
     def post(self):
-        self.write("Damn ! The payment failed miserably.")
+        print(self.request.body)
+        self.write("<h1>Damn ! The payment failed miserably.</h1>")
