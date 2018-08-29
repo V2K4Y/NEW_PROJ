@@ -118,7 +118,7 @@ CREATE TABLE eg_test_meta (
     ID INTEGER NOT NULL,
     test_submitted_count INTEGER DEFAULT 0,
     test_rating NUMERIC(2) DEFAULT 0,
-    test_free BOOLEAN DEFAULT TRUE,
+    test_free BOOLEAN DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
@@ -301,6 +301,7 @@ async def main(PG_CONFIG):
             await connection.execute(eg_ranker)
             await connection.execute(eg_exam_packages)
             await connection.execute(eg_examid_package_map)
+            await connection.execute(eg_signup_temp_session)
             await connection.execute(eg_payment_transactions)
             await connection.execute(eg_user_id_package_map)
             await connection.execute(eg_payment_temp_session)

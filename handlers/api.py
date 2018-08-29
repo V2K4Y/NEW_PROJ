@@ -696,8 +696,9 @@ class MyTestsProfileCard(BaseHandler):
                 WHERE U.ID=%s;''' % self.current_user
                 res = await connection.fetch(q)
                 meta = {x['meta_key']: x['meta_value'] for x in res}
+                coi = ','.join(map(str, escape.json_decode(meta['coi'])))
                 # Getting exam name as we had only ids stored
-                q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID IN (%s)" % ','.join(escape.json_decode(meta['coi']))
+                q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID IN (%s)" % coi
                 coi = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
         DS = {
@@ -830,7 +831,7 @@ class Signup_ST1(BaseHandler):
         return self.write(resp_body)
 
 
-class Signup_RsendOTP(BaseHandler):
+class Signup_ResendOTP(BaseHandler):
     async def post(self):
         cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
         if cookie_data:

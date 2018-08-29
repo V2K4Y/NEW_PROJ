@@ -35,7 +35,7 @@ class Application(tornado.web.Application):
             # API: Login / Signup
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),
-            (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_RsendOTP),
+            (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_ResendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
             (r"/api/v1/auth/signup/getL1", handlers.api.Signup_GetL1),
             (r"/api/v1/auth/signup/st3", handlers.api.Signup_ST3),
