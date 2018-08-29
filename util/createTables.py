@@ -189,7 +189,7 @@ CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
     pack_name VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
-    user_phone NUMERIC(5, 2) NOT NULL,
+    price NUMERIC(5, 2) NOT NULL,
     validity NUMERIC(4) NOT NULL,
     PRIMARY KEY (ID)
 );
@@ -301,7 +301,7 @@ async def main(PG_CONFIG):
             await connection.execute(eg_examid_package_map)
             await connection.execute(eg_payment_transactions)
             await connection.execute(eg_user_id_package_map)
-            await connection.execute(eg_signup_temp_session)
+            await connection.execute(eg_payment_temp_session)
 
 
 if __name__ == '__main__':

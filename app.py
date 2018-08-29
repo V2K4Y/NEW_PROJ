@@ -42,7 +42,7 @@ class Application(tornado.web.Application):
             # API: Cart
             (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment
-             (r"/payment", handlers.api.PaymentHandler),
+            (r"/payment", handlers.api.PaymentHandler),
             (r"/payment/success", handlers.api.PaymentSuccess),
             (r"/payment/failure", handlers.api.PaymentFailure),
             ##################

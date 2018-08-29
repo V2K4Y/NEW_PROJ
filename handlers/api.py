@@ -733,24 +733,20 @@ class LoginHandler(BaseHandler):
 # SIGNUP
 
 async def sendOTP(otp, mobile_no):
-    user_id = 'Edugorilla'
-    password = 'fp0Y15PNz'
     msg = "Your OTP for verification is: %s" % otp
-
     params = dict()
+    params['loginid'] = os.getenv('MSG_GATEWAY_USERID')
+    params['password'] = os.getenv('MSG_GATEWAY_PASS')
     params['method'] = "sendMessage"
     params['send_to'] = "91" + mobile_no
     params['msg'] = msg
     # Can be "FLASH”/"UNICODE_TEXT"/”BINARY”
     params['msg_type'] = "TEXT"
-    params['loginid'] = user_id               # user id
     params['auth_scheme'] = "PLAIN"
-    params['password'] = password             # pwd
     params['v'] = "1.1"
     params['format'] = "text"
-
     async with aiohttp.ClientSession() as session:
-        await session.get('http://amrestechnologies.msg4all.com/GatewayAPI/rest', params=params)
+        await session.get(os.getenv('MSG_GATEWAY_URL'), params=params)
 
 class Signup_ST1(BaseHandler):
     async def post(self):
@@ -1038,4 +1034,4 @@ class PaymentSuccess(BaseHandler):
 
 class PaymentFailure(BaseHandler):
     def post(self):
-        self.write("Damn ! The payment failed miserably")
+        self.write("Damn ! The payment failed miserably.")
