@@ -651,8 +651,8 @@ class MyTestsAttempted(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user %s." % self.current_user)
 
         DS = {
-            'attempted': [],            # [Test Paper-1, questions_count, total_marks, total_time]
-            'bought': []
+            'attempted': ['Attempted', []],            # [Test Paper-1, questions_count, total_marks, total_time]
+            'bought': ['Packages Bought', []]
         }
 
         # For tests attempted
@@ -662,7 +662,7 @@ class MyTestsAttempted(BaseHandler):
             for val in sect_data.values():
                 questions += val['q_count']
                 marks += val['q_mark']
-            DS['attempted'].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
+            DS['attempted'][1].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
 
         # For packages bought
         for x in bought:
@@ -672,7 +672,7 @@ class MyTestsAttempted(BaseHandler):
             date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
             date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
             date_expires_ist = date_expires_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
-            DS['bought'].append([
+            DS['bought'][1].append([
                 x['pack_name'], [['Validity', "%s days" % validity], ['Purchased Date', date_bought_ist], ['Expires On', date_expires_ist], ['Transaction ID', x['txnid']]]
             ])
         self.write(DS)
