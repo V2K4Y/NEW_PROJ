@@ -124,6 +124,7 @@ ul.report_breadcrumb li a:hover {
 }
 .exam_course_test_paper_name {
 	display: inline-block;
+	width: 70%;
 }
 .exam_course_test_paper_name h3 {
 	color: #616161;
@@ -561,4 +562,9 @@ ul.report_breadcrumb li a:hover {
 }
 .select_box .select2-container--default .select2-selection--single .select2-selection__arrow b {
     border-width: 8px 6px 0 6px;
+}
+
+#bought_d .exam_course_test_paper_name {
+	display: inline-block;
+	width: 100%;
 }
