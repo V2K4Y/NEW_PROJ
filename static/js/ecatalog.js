@@ -1,10 +1,15 @@
 (function () {
 var testdetailsapp = angular.module('TestDetailsApp', []);
 
-testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', function($scope, $sce, $http, $window){
+testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', function($scope, $sce, $http, $window, $anchorScroll, $location){
 
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
+	}
+
+	$scope.goToUnlock = function () {
+		$location.hash('unlockTest');
+		$anchorScroll();
 	}
 
 	$scope.min_converter = function(sec_) {
@@ -22,6 +27,9 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 
 	$window.onload = function() {
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
+		if($location.hash() == 'unlockTest') {
+			$scope.show_pk();
+		}
 	}
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
@@ -66,7 +74,9 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	}
 	$scope.show_pk = function(){
 		$scope.pk = true;
-		$scope.load_packages();
+		if($scope.package_data.length == 0) {
+			$scope.load_packages();
+		}
 	}
 	$scope.close_pk = function(){$scope.pk = false;}
 

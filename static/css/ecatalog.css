@@ -129,6 +129,7 @@ body{
   font-weight: 700;
   text-decoration: none;
   border: 1px solid #a7f0b8;
+  cursor: pointer;
 }
 .quest_paper_tab {
     float: left;
@@ -240,286 +241,185 @@ body{
 .exam_course_menu {
   padding: 11px 0;
 }
-
-
-.TS_student_modal {
-    position: fixed; /* Stay in place */
-    z-index: 1; /* Sit on top */
-    padding-top: 100px; /* Location of the box */
-    left: 0;
-    top: 0;
-    width: 100%; /* Full width */
-    height: 100%; /* Full height */
-    overflow: auto; /* Enable scroll if needed */
-    background-color: rgb(0,0,0); /* Fallback color */
-    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+.test_paper_unlock a {
+  background: #efebea;
+  border: 1px solid #bbbbbb;
+  color: #989898;
 }
-.TS_student-content {
-    position: relative;
-    background-color: #fefefe;
-    margin: auto;
-    padding: 0;
-    border: 1px solid #888;
-    width: 41%;
-    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
-    -webkit-animation-name: animatetop;
-    -webkit-animation-duration: 0.4s;
-    animation-name: animatetop;
-    animation-duration: 0.4s
-}
-@-webkit-keyframes animatetop {
-    from {top:-300px; opacity:0} 
-    to {top:0; opacity:1}
-}
-
-@keyframes animatetop {
-    from {top:-300px; opacity:0}
-    to {top:0; opacity:1}
-}
-.TS_student_close {
-    color:#000;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-}
-.TS_student_close:hover,
-.TS_student_close:focus {
-    color: #000;
-    text-decoration: none;
-    cursor: pointer;
-}
-.TS_student-header {
-  padding: 2px 16px;
-  color: #3d3c41;
-  text-align: center;
-}
-.TS_student-header h2 {
-  font-family: 'Raleway-semibold';
-  font-size: 26px;
-}
-.TS_student-body {
-  padding: 2px 16px;
-}
-.TS_student-body form {
-  padding: 0 45px;
-}
-.TS_form_group { 
-  position:relative; 
-  margin-bottom: 45px;
-}
-.TS_form_group label{
-  color: #999;
-  font-size: 14px;
-  font-weight: normal;
-  position: absolute;
-  pointer-events: none;
-  top: 17px;
-  transition: 0.2s ease all;
-}
-.TS_form_group input{
-  font-size:18px;
-  padding:10px 10px 10px 5px;
-  display:block;
-  width:96%;
-  border:none;
-  border-bottom:1px solid #757575;
-}
-.TS_form_group input:focus{ 
-  outline:none; 
-}
-/*input:valid 
-{ 
-  border-bottom: 1px solid #4fc24f;
-}*/
-/* BOTTOM BARS ================================= */
-.sign_up_bar  { 
-  position:relative; 
-  display:block; 
-  width: 96%;
-}
-.sign_up_bar:before, .sign_up_bar:after   {
-  content:'';
-  height:1px;
-  width:0;
-  bottom:0px; 
-  position:absolute;
-  background:#4285f4; 
-  transition:0.2s ease all;
-}
-.sign_up_bar:before {
-  left:50%;
-}
-.sign_up_bar:after {
-  right:50%; 
-}
-
-.TS_form_group input:valid ~ .sign_up_bar:before, .TS_form_group input:valid ~ .sign_up_bar:after{
-  background: #4285f4 !important;
-}
-.TS_form_group input:invalid {
-  box-shadow: none;
-}
-
-/* HIGHLIGHTER ================================== */
-/*.sign_up_highlight {
-  position:absolute;
-  height:60%; 
-  width:100px; 
-  top:25%; 
-  left:0;
-  pointer-events:none;
-  transition:0.2s ease all;
-  opacity:0.5;
-}*/
-
-/* active state -------------------------------------------- */
-.TS_form_group input:focus ~ label, .TS_form_group input:valid ~ label    {
-  top:-15px;
-  font-size:12px;
-  color:#4285f4;
-}
-.TS_form_group input:focus ~ .sign_up_bar:before {
-  width:50%;
-}
-.TS_form_group input:focus ~ .sign_up_bar:after {
-  width:50%;
-}
-.TS_form_group input:focus ~ .sign_up_highlight {
-  -webkit-animation:inputHighlighter 0.3s ease;
-}
-.TS_form_group input:valid ~ .sign_up_highlight {
-    -webkit-animation:validHighlighter 0.3s ease;
-}
-.TS_form_group_btn {
-  background-color: #4ecdc4;
-  border: none;
-  padding: 6px 22px;
-  color: #fff;
-  font-size: 17px;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-top: 39px !important;
-  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
-  transition: 0.7s;
-  display: table;
-  margin: 0 auto 34px;
-  font-family: 'Raleway-semibold';
-}
-.TS_form_group_btn:hover {
-    background-color: #33a29a;
-}
-.TS_student-body form img{
-  max-width:90px;
-}
-.TS_form_upload_img {
-  width: 100%;
-  margin-bottom: 20px;
-}
-.TS_form_upload_img .TS_form_upload_btn {
-  width: 23%;
-  display: inline-block;
-}
-.TS_form_upload_img .TS_form_upload_pic {
-  width: 69%;
-  display: inline-block;
-  text-align: left;
-}
-.update_user_link button {
-  background: none;
-  border: none;
-  font-family: 'Raleway-semibold';
-  color: #8f8f8f;
+.test_paper_unlock a .fa {
+  margin-right: 5px;
   font-size: 16px;
 }
-.tS_package_amount h3 {
-  color: #616161;
-  font-size: 20px;
-  margin-top: 6px;
+.testSunlock_quesPaper {
+  text-align: center;
+  padding: 0 0 60px 0;
 }
-.package_amount_table {
-  margin-top: 13px;
-  margin-bottom: 10px;
+.testSunlock_heading {
+  color: #060814;
+  font-family: 'Raleway-semibold';
+  font-size: 36px;
 }
-.package_amount_table {
-  margin-top: 13px;
-  margin-bottom: 10px;
+.testSunlock_text {
+  color: #95a4b7;
+  font-size: 23px;
 }
-.package_amount_table > tbody > tr > th {
+.testSunlock_paper {
+  width: 21%;
+  box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.08), 0 6px 20px 0 rgba(146, 146, 146, 0.1);
+  display: inline-block;
+  background: #fff;
+  border-radius: 5px;
+  margin: 50px 21px 24px 22px;
+  float: left;
+}
+.testSunlock_paper_head {
+  background: #f8f8f8;
+  padding: 15px 13px;
+}
+.testSunlock_paper_head h4 {
+  color: #6987ab;
+  text-transform: uppercase;
+  letter-spacing: 2px;
   font-family: 'Raleway-Medium';
-  color: #616161;
-  font-weight: normal;
+  margin-bottom: 18px;
+}
+.testS_paper_price {
+  color: #060814;
+  font-family: 'Raleway-semibold';
+}
+.testS_paper_price .testS_priceless {
+  font-size: 37px;
+}
+.testS_paper_price .testS_realprice_line {
+  color: #ed413f;
+  text-decoration: line-through;
+}
+.testS_paper_price .testS_realprice {
+  font-size: 29px;
+}
+.testS_realprice_line span {
+  color: #060814;
+}
+.testS_disc_perc {
+  color: #ed403c;
+  border: 1px solid #ed403c;
+  width: 38%;
+  margin: 9px auto 4px;
+  border-radius: 50px;
+  padding: 1px 3px;
+}
+.testSunlock_paper_body {
+  padding: 15px 15px;
+}
+.testSunlock_paper_body p {
+  color: #929292;
+  font-size: 16px;
+}
+.testSunlock_paper_body .btn {
+  background: #43c45f;
+  border: none;
+  font-family: 'Raleway-Medium';
+  margin-top: 23px;
+}
+.testSunlock_paper_body .btn:hover {
+  background: #3ba753;
+}
+.testS_priceless sup,.testS_realprice sup {
+  font-size: 17px;
+  vertical-align: super;
+}
+.testS_priceless sup{
+  top: 6px;
+}
+.testS_realprice sup {
+  top: 3px;
 }
 @media (min-width: 300px) and (max-width: 767px){
-  .exam_course_test_paper {
-  padding: 8px 15px 7px 15px;
+.exam_course_heading {
+  font-size: 30px;
+  letter-spacing: 2px;
 }
-.exam_course_test_paper_name {
-  width: 61%;
+.tst_user_exam_seprator::before {
+  display: none;
 }
-.exam_course_test_paper_start {
-  width: 36%;
+.exam_course_details {
+  width: 100%;
 }
-.profile_tabs li {
-  margin-bottom: 10px;
-}
-.TS_student-content {
-  width: 93%;
-}
-.TS_student-body form img {
-  max-width: 51px;
-}
-.TS_student-body form {
-  padding: 0 15px;
-}
-.TS_form_upload_img .TS_form_upload_pic {
-  width: 70%;
-  display: inline-block;
-  text-align: left;
-}
-.TS_form_upload_img .TS_form_upload_btn {
-  width: 28%;
-  display: inline-block;
-}
-.package_recipt_btn {
-  width: 38%;
-}
-}
-.TS_student_modal button[disabled] {
-  background-color: lightgray;
-  cursor: not-allowed;
-}
-.tst_series_exam {
-  width: 29%;
-  float: left;
-  display: block;
-  text-align: center;
-  box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.2), 0 6px 20px 0 rgba(146, 146, 146, 0.2);
-  background-color: #fff;
-  font-family: 'Raleway-semibold';
-  border-radius: 6px;
-  padding: 10px 10px;
-  transition: all .3s ease-in;
-  margin: 18px 10px;
-  height: 124px;
-  cursor: pointer;
-}
-.tst_series_exam h4 {
-  color: #555555;
+.tst_user_exam_nob h2,.tst_exam_topic_name_lft h3 {
   font-size: 18px;
 }
-.tst_series_exam p {
-  color: #96a4b6;
-  font-size: 16px;
+.tst_user_exam_nob p, .exam_course_test_paper_name p, .tst_exam_topic_name_lft p{
+  font-size: 15px;
 }
-.tst_series_exam hr {
-  border-top: 2px solid #f18104;
-  width: 19%;
-  margin-top: 10px;
-  margin-bottom: 10px;
+.hidden-content .exam_course_test_paper {
+  padding: 8px 15px 7px 18px !important;
 }
-.tst_series_exam:hover {
-  background-color: #060913;
+.exam_course_test_paper_name h3 {
+  font-size: 17px;
 }
-.tst_series_exam:hover.tst_series_exam h4 {
-  color: #fff;
+.exam_course_test_paper_name {
+  width: 60%;
+}
+.exam_course_test_paper_start {
+  width: 37%;
+}
+.tst_exam_topic_name_lft {
+  width: 70%;
+}
+.tst_exam_topic_name_right {
+  width: 28%;
+}
+.testSunlock_paper {
+  width: 86%;
+  margin: 13px 21px 19px 22px;
+}
+.exam_course_pattern_start {
+  padding: 33px 0 0px 0;
+}
+.testSunlock_heading {
+  font-size: 29px;
+}
+.tst_successApp h3,.testSunlock_text {
+  font-size: 19px !important;
+}
+.tst_successApp p {
+  font-size: 17px !important;
+  line-height: 26px !important;
+}
+.tst_successApp {
+  text-align: center;
+}
+.exam_course_test_section {
+  width: 92%;
+  margin: 0px 10px 19px 13px;
+}
+}
+@media (min-width: 768px) and (max-width: 1024px){
+.testSunlock_paper {
+  width: 27%;
+}
+}
+@media (min-width: 600px) and (max-width: 960px){
+.test_seies_rate {
+  margin-top: 20px;
+}
+.exam_course_details {
+  width: 94%;
+}
+.test_series_post_link {
+  background-position: left 65% bottom 11px;
+}
+.tst_successApp p {
+  font-size: 19px !important;
+line-height: 33px !important;
+}
+.partner_logo_Slider .MS-controls button {
+  top: -2px !important;
+}
+.testSunlock_paper {
+  width: 27%;
+}
+.testS_disc_perc {
+  width: 53%;
+}
 }

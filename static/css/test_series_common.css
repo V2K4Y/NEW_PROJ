@@ -176,3 +176,29 @@
 .exam_course_all_list li ul.exam_dropdown li > a .fa {
 	margin-left: 11px;
 }
+@media (min-width: 300px) and (max-width: 767px){
+.partner_logo_Slider .MS-content .item {
+	width: 34%;
+	padding: 0 15px;
+}
+.partner_logo_Slider .MS-controls button {
+	top: 12px;
+}
+.tst_successApp {
+	text-align: center;
+}
+.tst_successApp h3 {
+	font-size: 22px;
+}
+.tst_successApp p {
+	font-size: 17px;
+	line-height: 27px;
+}
+.testSeies_ExamName {
+	padding-bottom: 0px;
+}
+.tst_successApp_detail {
+	padding: 44px 0 27px 0;
+}
+
+}

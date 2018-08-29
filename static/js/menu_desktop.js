@@ -9,5 +9,10 @@
         	$("#loginbtn").hide();
         	$("#signupbtn").hide();
         }
+        else {
+            $("#myaccountbtn").hide();
+            $("#loginbtn").show();
+            $("#signupbtn").show();
+        }
 	});
 })();
