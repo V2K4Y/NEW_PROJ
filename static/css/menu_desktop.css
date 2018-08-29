@@ -286,7 +286,7 @@ color: #b6261e;
 .nw_menu_dropdown li ul.nw_menu_dropdown_2 li:hover {
 	background: #f5f5f5;
 }
-.menu_test_series_name {
+/*.menu_test_series_name {
 	display: inline-block;
 	width: 48%;
 	text-align: center;
@@ -327,7 +327,7 @@ color: #b6261e;
 }
 .hm_new_menu .nw_menu_course_list .menu_testS_marks > a:hover {
 	color: #5fc178 !important;
-}
+}*/
 .nw_menu li ul.nw_menu_dropdown,.nw_menu_dropdown li ul.nw_menu_dropdown_2,
 .nw_menu_dropdown_3 .nw_menu_dropdown_4, .nw_menu_dropdown_2 li .nw_menu_dropdown_Study{
 	height: 500px;
@@ -351,4 +351,16 @@ color: #b6261e;
 }
 .menu_coaching_search .btn-primary .fa {
 	transform: translateY(-2px) !important;
+}
+.TS_logout{
+	display: none;
+}
+.hm_new_menu .hm_menu_right .TS_div_logout:hover .TS_logout{
+	display: block;
+}
+.TS_logout {
+	border: 1px solid #ebebeb;
+	padding: 9px 15px;
+	position: absolute;
+	background-color: white;
 }
