@@ -56,7 +56,7 @@
 									</div>
 								</div>
 									<div class="TS_form_group">      
-										<input type="text" ng-value="user_data.name" ng-model="u_name" required>
+										<input type="text" ng-model="u_name" required>
 										<span class="sign_up_highlight"></span>
 										<span class="sign_up_bar"></span>
 										<label>Name*</label>
@@ -94,7 +94,7 @@
 										<span class="sign_up_bar"></span>
 										<label>Confirm Password *</label>
 									</div>
-									<button ng-disabled="(((!u_name && u_name == '') || (!u_address && u_name == '') || (COI.length == 0 || COI.length == null)) ? true : false)" type="button" class="TS_form_group_btn" ng-click="update_data($event)">SAVE</button>
+									<button ng-disabled="(((!u_name && u_name == '') || (!u_address && u_name == '') || (COI.length == 0 || COI.length == null) || (u_password !== u_c_password)) ? true : false)" type="button" class="TS_form_group_btn" ng-click="update_data($event)">SAVE</button>
 								</form>
 							</div>
 						</div>

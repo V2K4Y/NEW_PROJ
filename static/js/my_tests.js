@@ -32,10 +32,10 @@
 
     UserProfile.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', function ($scope, $sce, $http, $window) {
 
-        $scope.updated_image = "";
+        $scope.updated_image = $scope.u_name = "";
         $scope.bought_test = 0;
         $scope.user_data = $scope.test_details = {};
-        $scope.show_test_data = [];
+        $scope.show_test_data = $scope.COI = [];
         $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = false;
         $scope.active_data = "attempted";
         $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
@@ -130,36 +130,35 @@
             reader.readAsDataURL(file);
         }
         $scope.update_data = function (event) {
-            console.log(event);
             var coi_ids = [];
             for (var i=0; i<$scope.COI.length; i++) {
                 coi_ids.push($scope.COI[i][0]);
             }
-            var data = {
-                "profile_pic" : (event.target.files.length > 0) ? event.target.files[0] : "",
-                "name" : $scope.u_name,
-                "address" : $scope.city.name + ", " + $scope.state.name,
-                "coi": coi_ids,
-                "pass": $scope.u_password,
-                "c_pass": $scope.u_c_password
-            };
-            console.log(data);
-            // $http({method:'POST',url:'/<change>',data:data,headers:{'Content-Type': 'application/json'}}).then(function (response) {
-            //     if (response.status == 200) {
-            //         $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
-            //         console.log("profile updated!");
-            //     }
-            // },
-            // function(error) {
-            //     console.log("Something went wrong! Please try again later!");
-            // });
+            var payload = new FormData();
+            ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
+            payload.append('name', $scope.u_name);
+            payload.append('address', $scope.city.name + ", " + $scope.state.name);
+            payload.append('coi', coi_ids);
+            if ($scope.u_password && $scope.u_c_password) {
+                payload.append('pass', $scope.u_password);
+                payload.append('c_pass', $scope.u_c_password);
+            }
+            $http({method:'POST',url:'/<change>',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
+                if (response.status == 200) {
+                    $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+                    console.log("profile updated!");
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
         }
 
         $scope.show_test_model = function () {
             var loc = $scope.user_data.address.split(",");
             $scope.state = loc[1];
             $scope.city = loc[0];
-            $scope.COI = $scope.user_data.coi;
+            $scope.u_name = $scope.user_data.name;
             $scope.get_states_cities('states');
         }
         $scope.get_states_cities = function (arg) {
@@ -227,6 +226,13 @@
             $http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
                 if (response.status == 200) {
                     $scope.showCOI = JSON.parse(JSON.stringify(response.data));
+                    for (var i = 0; i < $scope.showCOI.length; i++) {
+                        for (var j = 0; j < $scope.user_data.coi.length; j++) {
+                            if ($scope.user_data.coi[j] == $scope.showCOI[i][1]) {
+                               $scope.COI.push($scope.showCOI[i]);
+                            }
+                        }
+                    }
                 }
             },
             function(error) {
