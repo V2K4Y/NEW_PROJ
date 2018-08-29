@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Don't Refresh this Page</title>
+</head>
+
+<body>
+    <center>
+        <h1>Please do not refresh this page...</h1>
+    </center>
+    <form action={{ action }} method="post" name="payuForm" style="display: none;">
+        <input type="hidden" name="key" value="{{ data['key'] }}" />
+        <input type="hidden" name="hash" value="{{ data['hash'] }}" />
+        <input type="hidden" name="txnid" value="{{ data['txnid'] }}" />
+        <input type="hidden" name="amount" value="{{ data['amount'] }}" />
+        <input type="hidden" name="firstname" value="{{ data['firstname'] }}" />
+        <input type="hidden" name="email" value="{{ data['email'] }}" />
+        <input type="hidden" name="phone" value="{{ data['phone'] }}" />
+        <input type="hidden" name="productinfo" value="{{ data['productinfo'] }}" />
+        <input type="hidden" name="surl" value="{{ data['surl'] }}" />
+        <input type="hidden" name="furl" value="{{ data['furl'] }}" />
+        <input type="hidden" name="service_provider" value="{{ data['service_provider'] }}" />
+        <input type="submit" value="Submit" />
+    </form>
+    <script>
+        document.payuForm.submit();
+    </script>
+</body>
+
+</html>

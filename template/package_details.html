@@ -3,7 +3,7 @@
 {% block head %}
 	<title>IIT JEE Landing page</title>
 	<link rel="stylesheet" href="{{ static_url('css/test_application.css') }}">
-	<script src="{{ static_url('js/package_payment.js') }}"></script>
+	<script src="{{ static_url('js/package_details.js') }}"></script>
 {% end %}
 
 {% block body %}
@@ -31,9 +31,9 @@
 					</div>
 					<hr>
 					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
-						<form method="post" action="/proceed_payment">
-							<input type="hidden" name="product_id" ng-value="product[5]">
-							<button type="submit" class="button button-success">Proceed</button>
+						<form method="post" action="/payment">
+							<input type="hidden" name="pack_id" ng-value="product[5]">
+							<button type="submit" class="button button-success">Proceed to Payment</button>
 						</form>
 					</div>
 				</div>

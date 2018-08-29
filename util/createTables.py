@@ -189,7 +189,7 @@ CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
     pack_name VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
-    price NUMERIC(5, 2) NOT NULL,
+    user_phone NUMERIC(5, 2) NOT NULL,
     validity NUMERIC(4) NOT NULL,
     PRIMARY KEY (ID)
 );
@@ -229,8 +229,8 @@ CREATE TABLE eg_user_id_package_map (
 ############################
 # For temporary token generated during signups
 
-eg_signup_temp_sessions = '''
-CREATE TABLE eg_signup_temp_sessions (
+eg_signup_temp_session = '''
+CREATE TABLE eg_signup_temp_session (
     ID SERIAL NOT NULL,
     token VARCHAR(255) NOT NULL,
     otp NUMERIC(6) NOT NULL,
@@ -243,6 +243,31 @@ CREATE TABLE eg_signup_temp_sessions (
 );
 '''
 
+
+############################
+# Tables related to transaction
+
+'''
+This has a mapping for transaction token between user & product that he will be buying.
+Its generated after the user has clicked on "Proceed to Payment" in package details page.
+This will be kept for a limited lifetime, and will be cleaned after the user has successfully purchased.
+
+Thus its prsence can serve to keep a track of unsuccessfull payment, so that user can continue if anything went wrong in between.
+'''
+eg_payment_temp_session = '''
+CREATE TABLE eg_payment_temp_session (
+    ID SERIAL NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    user_id INTEGER,
+    package_id INTEGER,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
+
+# If the transactions are successfull, they will have an entry in here
 eg_payment_transactions = '''
 CREATE TABLE eg_payment_transactions (
     ID SERIAL NOT NULL,
@@ -276,7 +301,7 @@ async def main(PG_CONFIG):
             await connection.execute(eg_examid_package_map)
             await connection.execute(eg_payment_transactions)
             await connection.execute(eg_user_id_package_map)
-            await connection.execute(eg_signup_temp_sessions)
+            await connection.execute(eg_signup_temp_session)
 
 
 if __name__ == '__main__':

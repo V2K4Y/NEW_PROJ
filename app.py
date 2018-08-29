@@ -17,8 +17,7 @@ class Application(tornado.web.Application):
             (r"/testapp/\d+", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/my_report/\d+/\d+", handlers.common.MyReport),
-            (r"/cart/exam_package/(\d+)", handlers.common.PackagePayment),
-            (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackagePaymentAjax),
+            (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L1", handlers.api.EC_L1),
@@ -40,6 +39,12 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
             (r"/api/v1/auth/signup/getL1", handlers.api.Signup_GetL1),
             (r"/api/v1/auth/signup/st3", handlers.api.Signup_ST3),
+            # API: Cart
+            (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
+            # API: Payment
+             (r"/payment", handlers.api.PaymentHandler),
+            (r"/payment/success", handlers.api.PaymentSuccess),
+            (r"/payment/failure", handlers.api.PaymentFailure),
             ##################
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),

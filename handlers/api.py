@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 from .base import BaseHandler
 import aiohttp
 from uuid import uuid4
-
+from hashlib import sha512
 from dateutil import tz
 from datetime import timedelta
 import random
@@ -804,8 +804,8 @@ class Signup_ST1(BaseHandler):
         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "INSERT INTO eg_signup_temp_sessions (token, otp, user_name, user_pass, user_email, user_phone) VALUES ('%s', %s, '%s', '%s', '%s', '%s');" % (token, otp, full_name, user_pass, email, mobile_no)
-                self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_sessions.")
+                q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ('%s', %s, '%s', '%s', '%s', '%s');" % (token, otp, full_name, user_pass, email, mobile_no)
+                self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
                 await connection.execute(q)
 
         # Sending OTP / verification link to phone & email
@@ -830,9 +830,9 @@ class Signup_RsendOTP(BaseHandler):
             token = cookie_data.decode()
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT user_phone, otp FROM eg_signup_temp_sessions WHERE token='%s';" % token
+                    q = "SELECT user_phone, otp FROM eg_signup_temp_session WHERE token='%s';" % token
                     res = connection.fetchrow(q)
-                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_sessions.")
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
                         sendOTP(res['otp'], res['user_phone'])
                     else:
@@ -854,9 +854,9 @@ class Signup_ST2(BaseHandler):
             token = cookie_data.decode()
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT otp FROM eg_signup_temp_sessions WHERE token='%s';" % token
+                    q = "SELECT otp FROM eg_signup_temp_session WHERE token='%s';" % token
                     res = await connection.fetchval(q)
-                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_sessions.")
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
                     # user_otp will be string
                     if res and str(int(res)) == user_otp:
@@ -883,7 +883,7 @@ class Signup_GetL1(BaseHandler):
 
 class Signup_ST3(BaseHandler):
     '''
-    As here are multiple exit points, it is highly possible that junk would remain, in the eg_signup_temp_sessions.
+    As here are multiple exit points, it is highly possible that junk would remain, in the eg_signup_temp_session.
     The current plan is to run a general cron, that will clear the junk data based on the column `date_created`
     '''
     async def post(self):
@@ -897,7 +897,7 @@ class Signup_ST3(BaseHandler):
         if cookie_data:
             token = cookie_data.decode()
             # Following steps would be done to create user
-            #   > From token in cookie, get the relevant information from eg_signup_temp_sessions
+            #   > From token in cookie, get the relevant information from eg_signup_temp_session
             #   > Update data in eg_user
             #   > Update data in eg_user_meta
             #   > Clear the eg_temp_user cookie
@@ -906,11 +906,11 @@ class Signup_ST3(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Get session data
-                    q = "SELECT * FROM eg_signup_temp_sessions WHERE token='%s';" % token
+                    q = "SELECT * FROM eg_signup_temp_session WHERE token='%s';" % token
                     res = await connection.fetchrow(q)
                     if res:
                         # Insert into eg_user
-                        self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_sessions.")
+                        self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                         q = '''
                         INSERT INTO
                             eg_users (
@@ -937,7 +937,7 @@ class Signup_ST3(BaseHandler):
                         await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
-                        self.settings['log'].info(" >> No valid token exists in eg_signup_temp_sessions.")
+                        self.settings['log'].info(" >> No valid token exists in eg_signup_temp_session.")
                         return self.write("0")
             # Below block is kept outside the previous transaction, because the auto-commit wouldn't be visible
             # to the connection pool that would be opened in set_current_user as it would be nested inside the above one
@@ -965,7 +965,7 @@ class EC_UnlockAjax(BaseHandler):
                         ID in (SELECT ID FROM eg_examid_package_map WHERE exam_id = %s)
                     ''' % L2_id
                 res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for that test type.")
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
         DS = []
         for x in res:
             p = [x['pack_name'], float(x['price']), int(x['validity']), "/cart/exam_package/%s" % x['id']]
@@ -974,12 +974,68 @@ class EC_UnlockAjax(BaseHandler):
         self.write(escape.json_encode(DS))
 
 
-class PackagePaymentAjax(BaseHandler):
+class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT * FROM eg_exam_packages WHERE ID=%s;" % pack_id
                 res = await connection.fetchrow(q)
-        DS = ["/static/images/user_profile.png", res['pack_name'], res['description'], float(res['price']), int(res['validity'])]
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+        DS = ["/static/images/user_profile.png", res['pack_name'], res['description'], float(res['price']), int(res['validity']), pack_id]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
+
+
+###########################################################################################
+# Payment Intermediate Handler. Initiated when the user has clicked on "Procced to Payment" on package description page.
+
+class PaymentHandler(BaseHandler):
+    @authenticated
+    def get(self):
+        pass
+
+    @authenticated
+    async def post(self):
+        pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
+        token = await IOLoop.current().run_in_executor(None, uuid4)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT * FROM eg_users WHERE id=%s;" % self.current_user
+                user = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
+                q = "SELECT * FROM eg_exam_packages WHERE ID=%s;" % pack_id
+                package = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+                if package:
+                    # Create the token in the database for this initiated transaction
+                    q = "INSERT INTO eg_payment_temp_session (token, user_id, package_id) VALUES ('%s', %s, %s);" % (token, self.current_user, package['id'])
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
+        if package:
+            data = dict()
+            data['key'] = os.getenv('PAYU_MERCHANT_KEY')
+            data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
+            data['surl'] = 'http://103.47.34.56:8888/payment/success'
+            data['furl'] = 'http://103.47.34.56:8888/payment/failure'
+            data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
+            data['productinfo'] = package['pack_name']
+            data['firstname'] = user['user_name']
+            data['email'] = user['user_email']
+            data['phone'] = user['user_phone']
+            data['amount'] = float(package['price'])
+            hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], os.getenv('PAYU_SALT'))
+            sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
+            data['hash'] = sha.hexdigest().lower()
+
+            # Set a cookie that is valid for ~ 5 mins
+            cookie_data = "%s" % token
+            self.set_secure_cookie("eg_transaction", cookie_data, expires_days=0.00347)
+            self.render("payment.html", data=data, action=os.getenv('PAYU_BASE_URL'))
+
+class PaymentSuccess(BaseHandler):
+    def post(self):
+        self.write("Awesome the payment was a big success.")
+
+class PaymentFailure(BaseHandler):
+    def post(self):
+        self.write("Damn ! The payment failed miserably")
