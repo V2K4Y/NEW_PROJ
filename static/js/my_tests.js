@@ -30,7 +30,7 @@
         }
     });
 
-    UserProfile.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', function ($scope, $sce, $http, $window) {
+    UserProfile.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', function ($scope, $sce, $http, $window, $location) {
 
         $scope.updated_image = $scope.u_name = "";
         $scope.bought_test = 0;
@@ -89,6 +89,9 @@
                         $scope.show_test_data = $scope.test_details[type];
                     }
                     $scope.ajaxLoading = false;
+                    if ($location.search().type) {
+                        $scope.get_the_tets($location.search().type);
+                    }
                 }
             },
             function(error) {
@@ -103,7 +106,7 @@
                 $scope.show_test_data = $scope.test_details.attempted;
             }
             else {
-                if ($scope.test_details[test_type].length > 0) {
+                if ($scope.test_details[test_type][1].length > 0) {
                     $scope.show_test_data = $scope.test_details[test_type];
                 }
                 else {
@@ -226,10 +229,11 @@
             $http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
                 if (response.status == 200) {
                     $scope.showCOI = JSON.parse(JSON.stringify(response.data));
-                    for (var i = 0; i < $scope.showCOI.length; i++) {
-                        for (var j = 0; j < $scope.user_data.coi.length; j++) {
-                            if ($scope.user_data.coi[j] == $scope.showCOI[i][1]) {
-                               $scope.COI.push($scope.showCOI[i]);
+                    for (var i = 0; i < $scope.user_data.coi.length; i++) {
+                        for (var j = 0; j < $scope.showCOI.length; j++) {
+                            if ($scope.user_data.coi[i] == $scope.showCOI[j][1]) {
+                               $scope.COI.push($scope.showCOI[j]);
+                               break;
                             }
                         }
                     }
