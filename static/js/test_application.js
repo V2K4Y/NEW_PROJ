@@ -58,7 +58,6 @@
 			if (result.status == 200) {
 				var data = JSON.stringify(result.data);
 				var json_data = JSON.parse(data);
-				console.log(json_data);
 				$scope.test_data['test_id'] = json_data[0]['test_id'];
 				$scope.test_data['test_time'] = json_data[0]['test_time'];
 				$scope.test_data['sec_details'] = json_data[0]['sec_details'];
@@ -250,7 +249,12 @@
 				res.checked = false;
 			}
 		}
-	
+		$scope.btn_submit_test = function () {
+			var r = $window.confirm("Are you sure?");
+			if (r == true) {
+            	$scope.submit_test();
+			}
+		}
 		//submit test
 		$scope.submit_test = function() {
 			var data = {
@@ -259,7 +263,6 @@
 				"test_time": $scope.t_con,
 				"user_input": $scope.user_input_arr
 			};
-			console.log(angular.toJson(data));
 			if ($scope.s == 0) {
 				var req = {
 					method: 'POST',
@@ -270,7 +273,7 @@
 					}
 				}
 				$http(req).then(function(response) {
-					console.log(response);
+					$window.location.href = '/my_tests?type=attempted';
 				},
 	            function(error) {
 	                console.log("Something went wrong! Please try again later!");
