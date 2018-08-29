@@ -55,3 +55,11 @@ class MyReport(BaseHandler):
     @authenticated
     def get(self):
         self.render("test_report.html")
+
+
+##############################################
+# Buy exam package
+class PackagePayment(BaseHandler):
+    @authenticated
+    def get(self, pack_id):
+        self.render("package_payment.html")

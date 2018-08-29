@@ -3,7 +3,7 @@
 {% block head %}
 	<title>IIT JEE Landing page</title>
 	<link rel="stylesheet" href="{{ static_url('css/test_application.css') }}">
-	<script src="{{ static_url('js/payment.js') }}"></script>
+	<script src="{{ static_url('js/package_payment.js') }}"></script>
 {% end %}
 
 {% block body %}
@@ -14,20 +14,25 @@
 					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
 						<table class="table">
 							<tr>
+								<td></td>
 								<td>Product</td>
+								<td></td>
 								<td>Price</td>
-								<td>Validity</td>
+								<td>Validity (days)</td>
 							</tr>
 							<tr>
-								<td></td>
-								<td></td>
-								<td></td>
+								<td><img ng-src={{!product[0]}}></td>
+								<td ng-bind="product[1]"></td>
+								<td ng-bind="product[2]"></td>
+								<td ng-bind="product[3]"></td>
+								<td ng-bind="product[4]"></td>
 							</tr>
 						</table>
 					</div>
+					<hr>
 					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
 						<form method="post" action="/proceed_payment">
-							<input type="hidden" name="product_id" ng-value="">
+							<input type="hidden" name="product_id" ng-value="product[5]">
 							<button type="submit" class="button button-success">Proceed</button>
 						</form>
 					</div>

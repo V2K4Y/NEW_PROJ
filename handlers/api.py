@@ -950,9 +950,9 @@ class Signup_ST3(BaseHandler):
 
 
 ###########################################################################################
-# Packages AVailable
+# Test Packages
 
-class UnlockPackages(BaseHandler):
+class EC_UnlockAjax(BaseHandler):
     async def get(self, L2_id):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -968,7 +968,18 @@ class UnlockPackages(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for that test type.")
         DS = []
         for x in res:
-            p = [x['pack_name'], float(x['price']), int(x['validity']), "/"]
+            p = [x['pack_name'], float(x['price']), int(x['validity']), "/cart/exam_package/%s" % x['id']]
             DS.append(p)
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(DS))
+
+
+class PackagePaymentAjax(BaseHandler):
+    async def get(self, pack_id):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT * FROM eg_exam_packages WHERE ID=%s;" % pack_id
+                res = await connection.fetchrow(q)
+        DS = ["/static/images/user_profile.png", res['pack_name'], res['description'], float(res['price']), int(res['validity'])]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
