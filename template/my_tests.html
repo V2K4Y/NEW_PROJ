@@ -41,20 +41,23 @@
 					<!-- update popup start -->
 					<div ng-show="ep==1" class="TS_student_modal">
 						<div class="TS_student-content">
+							<div ng-if="update_conf" class="update_loading">
+								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+							</div>
 							<div class="TS_student-header">
 								<span ng-click="ep=0" class="TS_student_close">&times;</span>
 								<h2>Student Profile</h2>
 							</div>
 							<div class="TS_student-body">
 								<form id="sign_up_user" class="form_first" >
-								<div class="TS_form_upload_img">
-									<div class="TS_form_upload_btn">
-											<img id="TS_student_img" ng-src="{{!updated_image}}" alt="your image" />
+									<div class="TS_form_upload_img">
+										<div class="TS_form_upload_btn">
+												<img id="TS_student_img" ng-src="{{!updated_image}}" alt="your image" />
+											</div>
+										<div class="TS_form_upload_pic">
+											<input type='file' onchange="angular.element(this).scope().upload_image(event)" name="file" accept="image/jpeg, image/png" />
 										</div>
-									<div class="TS_form_upload_pic">
-										<input type='file' onchange="angular.element(this).scope().upload_image(event)" name="file" accept="image/jpeg, image/png" />
 									</div>
-								</div>
 									<div class="TS_form_group">      
 										<input type="text" ng-model="u_name" required>
 										<span class="sign_up_highlight"></span>
@@ -142,7 +145,9 @@
 								</div>
 								<!--bought end-->
 								<div class="test_exam_load_more" ng-if="show_test_data[1].length > 4" ng-show="moreValue == false">
-									<a id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 4"></span> More Chapter<span ng-if="show_test_data[1].length > 5">s</span> +</a>
+									<a ng-if="bought_test == 0" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 4"></span> More Test<span ng-if="show_test_data[1].length > 5">s</span> +</a>
+
+									<a ng-if="bought_test == 1" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 4"></span> More Package<span ng-if="show_test_data[1].length > 5">s</span> +</a>
 								</div>
 							</div>
 						</div>

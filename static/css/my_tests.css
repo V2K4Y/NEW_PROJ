@@ -568,3 +568,14 @@ ul.report_breadcrumb li a:hover {
 	display: inline-block;
 	width: 100%;
 }
+.update_loading {
+	position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba( 0,0,0,0.5 );
+    z-index: 99;
+    margin: auto;
+}
+.update_loading center {
+	margin-top: 50%;
+}

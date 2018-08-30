@@ -8,11 +8,13 @@
         	$("#myaccountbtn").show();
         	$("#loginbtn").hide();
         	$("#signupbtn").hide();
+            $("#signup_big_btn").hide();
         }
         else {
             $("#myaccountbtn").hide();
             $("#loginbtn").show();
             $("#signupbtn").show();
+            $("#signup_big_btn").show();
         }
 	});
 })();

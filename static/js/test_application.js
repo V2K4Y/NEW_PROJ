@@ -32,68 +32,87 @@
 	
 	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', function($scope, $interval, $http, $timeout, $window){
 	
-		$scope.user_input_arr = [];
-		$scope.test_data = [];
+		$scope.user_input_arr = $scope.test_data = [];
 		$scope.q_no_count = 1;
-		$scope.t_con = 0;
-	
-		$scope.s = 0;
+		$scope.t_con = $scope.test_status = $scope.s = 0;
+		$scope.ajaxLoading = false;
+		$scope.user_data = {};
 		
+		$window.onload = function () {
+            $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+        }
+
+        $scope.get_user_details = function (req_method, req_url) {
+            var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
+
+            $http(req).then(function (response) {
+                if (response.status == 200) {
+                    $scope.user_data = JSON.parse(JSON.stringify(response.data));
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+
 		$window.onbeforeunload = function (event) {
 			if ($scope.s == 0) {
 				return "Don't reload this page!!";
 			}
 		}
-	
-		$scope.test_summ = [{"id":1, "name":"test1"}];
-		var req = {
-			method: 'GET',
-			url: '/api/v1/testapp/testget/' + location.pathname.split('/')[2],
-			data: angular.toJson($scope.test_summ),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		}
-		$http(req).then(function(result){
-			if (result.status == 200) {
-				var data = JSON.stringify(result.data);
-				var json_data = JSON.parse(data);
-				$scope.test_data['test_id'] = json_data[0]['test_id'];
-				$scope.test_data['test_time'] = json_data[0]['test_time'];
-				$scope.test_data['sec_details'] = json_data[0]['sec_details'];
-				$scope.sections = $scope.test_data['sec_details'];
-				$scope.show_questions = $scope.sections[0];
-				$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-	
-				for (var i = 0; i < $scope.sections.length; i++) {
-					$scope.user_input_arr.push({
-						'sec_id': $scope.sections[i].sec_id,
-						'sec_name': $scope.sections[i].sec_name,
-						'sec_data': []
-					});
+		$scope.start_test = function () {
+			$scope.ajaxLoading = true;
+			$scope.test_summ = [{"id":1, "name":"test1"}];
+			var req = {
+				method: 'GET',
+				url: '/api/v1/testapp/testget/' + location.pathname.split('/')[2],
+				data: angular.toJson($scope.test_summ),
+				headers: {
+					'Content-Type': 'application/json'
 				}
-	
-				var test_time = $scope.test_data['test_time'];
-				$scope.interval_count = $interval(function() {
-					if (test_time <= 0 || $scope.s == 1) {
-						$interval.cancel($scope.interval_count);
-						if ($scope.s == 0) {
-							$scope.submit_test();
-						}
-					}
-					var hours = Math.floor(test_time/3600);
-					var min_left = Math.floor(test_time - (hours*3600));
-					var min = Math.floor(min_left/60);
-					var sec = Math.floor(min_left - (min*60));
-					test_time --;
-					$scope.t_con = $scope.test_data['test_time'] - test_time;
-					$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
-				}, 1000);
 			}
-		},
-        function(error) {
-            console.log("Something went wrong! Please try again later!");
-        });
+			$http(req).then(function(result){
+				if (result.status == 200) {
+					var data = JSON.stringify(result.data);
+					var json_data = JSON.parse(data);
+					$scope.test_data['test_id'] = json_data[0]['test_id'];
+					$scope.test_data['test_time'] = json_data[0]['test_time'];
+					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
+					$scope.sections = $scope.test_data['sec_details'];
+					$scope.show_questions = $scope.sections[0];
+					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
+		
+					for (var i = 0; i < $scope.sections.length; i++) {
+						$scope.user_input_arr.push({
+							'sec_id': $scope.sections[i].sec_id,
+							'sec_name': $scope.sections[i].sec_name,
+							'sec_data': []
+						});
+					}
+					$scope.ajaxLoading = false;
+					$scope.test_status = 1;
+					var test_time = $scope.test_data['test_time'];
+					$scope.interval_count = $interval(function() {
+						if (test_time <= 0 || $scope.s == 1) {
+							$interval.cancel($scope.interval_count);
+							if ($scope.s == 0) {
+								$scope.submit_test();
+							}
+						}
+						var hours = Math.floor(test_time/3600);
+						var min_left = Math.floor(test_time - (hours*3600));
+						var min = Math.floor(min_left/60);
+						var sec = Math.floor(min_left - (min*60));
+						test_time --;
+						$scope.t_con = $scope.test_data['test_time'] - test_time;
+						$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+					}, 1000);
+				}
+			},
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
+	    }
 	
 		$scope.change_counter = function(args) {
 			if (args == "inc") {

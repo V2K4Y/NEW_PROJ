@@ -36,15 +36,15 @@
         $scope.bought_test = 0;
         $scope.user_data = $scope.test_details = {};
         $scope.show_test_data = $scope.COI = [];
-        $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = false;
+        $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = $scope.update_conf = false;
         $scope.active_data = "attempted";
         $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
 
         $window.onload = function () {
-            $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+            $scope.get_user_details("GET", "/api/v1/mytests/profilecard", false);
         }
 
-        $scope.get_user_details = function (req_method, req_url) {
+        $scope.get_user_details = function (req_method, req_url, reload_) {
             var req = {
                 method: req_method,
                 url: req_url,
@@ -57,7 +57,9 @@
                 if (response.status == 200) {
                     $scope.user_data = JSON.parse(JSON.stringify(response.data));
                     $scope.updated_image = $scope.user_data.profile_image;
-                    $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted');
+                    if (!reload_) {
+                        $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted');
+                    }
                 }
             },
             function(error) {
@@ -133,6 +135,7 @@
             reader.readAsDataURL(file);
         }
         $scope.update_data = function (event) {
+            $scope.update_conf = true;
             var coi_ids = [];
             for (var i=0; i<$scope.COI.length; i++) {
                 coi_ids.push($scope.COI[i][0]);
@@ -149,8 +152,10 @@
             }
             $http({method:'POST',url:'/api/v1/mytests/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
                 if (response.status == 200) {
-                    $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
-                    console.log("profile updated!");
+                    $scope.get_user_details("GET", "/api/v1/mytests/profilecard", true);
+                    $scope.update_conf = false;
+                    $scope.ep = 0;
+
                 }
             },
             function(error) {

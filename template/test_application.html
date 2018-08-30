@@ -21,7 +21,10 @@
 	<div class="ExamPage">
 		<div class="ques_paper_start">
 			<div class="container">
-				<div class="row question_paper_layout">
+				<div ng-if="test_status == 0">
+					<center><button ng-disabled="ajaxLoading" type="button" class="button button-success" ng-click="start_test()">Start Test <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button></center>
+				</div>
+				<div class="row question_paper_layout" ng-if="test_status != 0">
 					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">
 						<div class="exam_topictab">
 							<h3>Chapters</h3>
@@ -64,12 +67,12 @@
 						<div class="quest_profile_ans">
 							<div class="row user_detail">
 								<div class="ques_user_image">
-									<img src="{{ static_url('images/counselling.png') }}" class="img-responsive" alt="userimage">
+									<img ng-src="{{!user_data.profile_image}}" class="img-responsive" alt="userimage">
 								</div>
 								<div class="ques_user_name">
-									<p>Rahul Misra</p>
+									<p ng-bind="user_data.name"></p>
 								</div>
-								<div class="ques_user_stop">
+								<div class="ques_user_stop" ng-if="false">
 									<a href="">Pause</a>
 								</div>
 							</div>
