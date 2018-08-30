@@ -58,7 +58,7 @@ async def main():
     for x in data:
         tmp += base(x)
     html_replace = html_replace % tmp
-    with open('template/base_template', 'r') as f:
+    with open('template/base.template', 'r') as f:
         html = f.read()
     with open('template/base.html', 'w') as f:
         f.write(html.replace("##$$%%", html_replace))
