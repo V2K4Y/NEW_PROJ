@@ -41,13 +41,38 @@
 		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
         }
-
+        $scope.start_test = function () {
+        	$scope.ajaxLoading = true;
+        	$http({method:'POST',url:'/<change>',headers:{'Content-Type':'application/json'}}).then(function (response) {
+        		if (response.status == 200) {
+        			$scope.test_status = 1;
+        			$scope.ajaxLoading = false;
+        			var test_time = $scope.test_data['test_time'];
+					$scope.interval_count = $interval(function() {
+						if (test_time <= 0 || $scope.s == 1) {
+							$interval.cancel($scope.interval_count);
+							if ($scope.s == 0) {
+								$scope.submit_test();
+							}
+						}
+						var hours = Math.floor(test_time/3600);
+						var min_left = Math.floor(test_time - (hours*3600));
+						var min = Math.floor(min_left/60);
+						var sec = Math.floor(min_left - (min*60));
+						test_time --;
+						$scope.t_con = $scope.test_data['test_time'] - test_time;
+						$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+					}, 1000);
+		        }
+        	});
+        }
         $scope.get_user_details = function (req_method, req_url) {
             var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
 
             $http(req).then(function (response) {
                 if (response.status == 200) {
                     $scope.user_data = JSON.parse(JSON.stringify(response.data));
+                    $scope.get_test();
                 }
             },
             function(error) {
@@ -60,7 +85,7 @@
 				return "Don't reload this page!!";
 			}
 		}
-		$scope.start_test = function () {
+		$scope.get_test = function () {
 			$scope.ajaxLoading = true;
 			$scope.test_summ = [{"id":1, "name":"test1"}];
 			var req = {
@@ -90,23 +115,6 @@
 						});
 					}
 					$scope.ajaxLoading = false;
-					$scope.test_status = 1;
-					var test_time = $scope.test_data['test_time'];
-					$scope.interval_count = $interval(function() {
-						if (test_time <= 0 || $scope.s == 1) {
-							$interval.cancel($scope.interval_count);
-							if ($scope.s == 0) {
-								$scope.submit_test();
-							}
-						}
-						var hours = Math.floor(test_time/3600);
-						var min_left = Math.floor(test_time - (hours*3600));
-						var min = Math.floor(min_left/60);
-						var sec = Math.floor(min_left - (min*60));
-						test_time --;
-						$scope.t_con = $scope.test_data['test_time'] - test_time;
-						$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
-					}, 1000);
 				}
 			},
 	        function(error) {

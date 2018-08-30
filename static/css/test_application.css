@@ -320,3 +320,35 @@ ul.chapter_name_link li ,.ques_atmt_time li,.quest_nobs_details p{
 ul.quest_ans_click li img, p {
   display: inline;
 }
+.TS_instruction_page {
+  background-color: #efefef; 
+}
+.TS_instruction_start {
+  height: 100vh;
+  min-height: 100vh;
+}
+.TS_instruction {
+  border: 1px solid #e1e1e1;
+  background: #fff;
+  padding: 15px 15px;
+  margin: 116px auto 0px;
+}
+.Tst_instruction_list {
+  padding-left: 19px;
+  font-size: 16px;
+}
+.Tst_instruction_list > li {
+  margin: 0 0 8px 0;
+}
+.TS_start_test_btn {
+  background: #2fbaa7;
+  border: none;
+  padding: 10px 23px;
+  font-size: 16px;
+  font-family: 'Raleway-semibold';
+  outline: none !important;
+  margin-top: 30px;
+}
+.TS_start_test_btn:hover,.TS_start_test_btn:focus,.TS_start_test_btn:active {
+  background: #2caa98;
+}

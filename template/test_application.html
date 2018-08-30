@@ -18,12 +18,27 @@
 	<script src="{{ static_url('js/test_application.js') }}"></script>
 </head>
 <body>
+	<div class="TS_instruction_page" ng-if="test_status == 0">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-offset-2 col-md-8 TS_instruction_start">
+					<div class="TS_instruction">
+						<ul class="Tst_instruction_list">
+							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App
+							</li>
+							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App</li>
+							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App</li>
+							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App</li>
+						</ul>
+						<button ng-disabled="ajaxLoading" type="button" class="btn btn-primary center-block TS_start_test_btn" ng-click="start_test()">Start test <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 	<div class="ExamPage">
 		<div class="ques_paper_start">
 			<div class="container">
-				<div ng-if="test_status == 0">
-					<center><button ng-disabled="ajaxLoading" type="button" class="button button-success" ng-click="start_test()">Start Test <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button></center>
-				</div>
 				<div class="row question_paper_layout" ng-if="test_status != 0">
 					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">
 						<div class="exam_topictab">

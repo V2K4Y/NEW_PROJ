@@ -94,8 +94,8 @@
 						<div ng-if="ajaxLoadingPk">
 							<center><h2 class="test-primary">Loading....</h2></center>
 						</div>
-						<div class="testSunlock_paper" ng-if="!ajaxLoadingPk">
-							<div ng-repeat="x in package_data">
+						<div class="testSunlock_paper" ng-repeat="x in package_data" ng-if="!ajaxLoadingPk">
+							<div>
 								<div class="testSunlock_paper_head">
 									<h4 ng-bind="x[0]"></h4>
 									<p class="testS_paper_price"><span class="testS_priceless"><sup>&#x20b9;</sup><span ng-bind="x[1]"></span></span>
