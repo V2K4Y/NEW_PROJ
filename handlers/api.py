@@ -526,7 +526,16 @@ class TestReport(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Get current report insight from eg_user_report
-                q = "SELECT test_id, report_insight, marks_scored, time_taken, date_submitted FROM eg_user_report WHERE ID=%s;" % rid
+                q = '''
+                    SELECT T.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted
+                    FROM
+                        eg_tests AS T
+                    INNER JOIN (
+                        SELECT * FROM eg_user_report AS R WHERE R.ID=%s
+                    ) AS UR
+                    ON
+                        T.ID = UR.test_id;
+                    ''' % rid
                 res_user_report = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
                 '''
@@ -556,7 +565,7 @@ class TestReport(BaseHandler):
             'test_details' : {
                 'tid': '',
                 'L4': '',
-                'L5': '',
+                'L5': res_user_report['test_name'],
                 'avg_score': '',
                 'rating': ''
             },
@@ -1035,7 +1044,7 @@ class EC_UnlockAjax(BaseHandler):
                     FROM 
                         eg_exam_packages
                     WHERE 
-                        ID in (SELECT ID FROM eg_examid_package_map WHERE exam_id = %s)
+                        ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = %s)
                     ''' % L2_id
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
