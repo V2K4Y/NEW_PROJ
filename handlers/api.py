@@ -975,6 +975,7 @@ class Signup_ST3(BaseHandler):
         state = await self.sanitize_input(data["state"])
         qualification = await self.sanitize_input(data["qualification"])
         L1_ids = escape.json_encode(data["coi"])
+        print(data)
 
         cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
         if cookie_data:
@@ -1014,7 +1015,7 @@ class Signup_ST3(BaseHandler):
                         VALUES
                             ({0}, 'city', '{1}'),
                             ({0}, 'state', '{2}'),
-                            ({0}, 'qualification', {3}),
+                            ({0}, 'qualification', '{3}'),
                             ({0}, 'coi', '{4}'),
                             ({0}, 'profile_pic', '');
                         '''.format(uid, city, state, qualification, L1_ids)
