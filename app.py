@@ -61,8 +61,9 @@ class Application(tornado.web.Application):
 
 
 if __name__ == '__main__':
-    config = tornado.ioloop.IOLoop.current().run_sync(settings.get)
-    application = Application(config)
+    config = tornado.ioloop.IOLoop.current().run_sync(settings.get_config)  # Get config
+    tornado.ioloop.IOLoop.current().run_sync(settings.generate_menu)        # Generate staic menu
+    application = Application(config)                                       # Start application
     try:
         tornado.ioloop.IOLoop.current().start()
     except KeyboardInterrupt:
