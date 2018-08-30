@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 from os.path import dirname, join, exists
-from os import getenv, mkdir
+from os import getenv, mkdir, system
 import sys
 import asyncpg
 import logging
@@ -31,7 +31,9 @@ if not exists(getenv("USER_MEDIA_PATH")):
 if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
     mkdir(getenv("USER_MEDIA_IMAGE_PATH"))
 ################################
-
+# Generate the static menu and create base.html
+system("python util/generate_meny.py")
+################################
 
 async def get():
     return {
