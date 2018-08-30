@@ -275,7 +275,7 @@ CREATE TABLE eg_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     txnid VARCHAR(255) NOT NULL,
-    amount NUMERIC(5, 2) NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID)
