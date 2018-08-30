@@ -7,7 +7,7 @@
 {% end %}
 
 {% block body %}
-	<div class="IIT_JEELanding page" ng-app="TestDetailsApp" ng-controller="TestDetailsCtrl">
+	<div class="IIT_JEELanding page" ng-app="TestDetailsApp" ng-controller="TestDetailsCtrl" ng-init="load()">
 		<div class="container">
 			<div class="row exam_course_details">
 				<h2 class="exam_course_heading" ng-bind="all_test.name"></h2>

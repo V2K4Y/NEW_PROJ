@@ -2,7 +2,7 @@
 	var paymentapp = angular.module("paymentApp", []);
 	paymentapp.controller('paymentCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
 		$scope.product = [];
-		$window.onload = function () {
+		$scope.load = function () {
 			get_product_details();
 		}
 		var get_product_details = function () {

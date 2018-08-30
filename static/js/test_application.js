@@ -38,7 +38,7 @@
 		$scope.ajaxLoading = false;
 		$scope.user_data = {};
 		
-		$window.onload = function () {
+		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
         }
 

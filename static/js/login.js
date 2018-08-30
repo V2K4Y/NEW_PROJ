@@ -1,7 +1,7 @@
 (function() {
     var login = angular.module("loginApp", ['ngAnimate']);
     login.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', function($scope, $http, $window, $interval){
-        $window.onload = function () {
+        $scope.load = function () {
             $scope.loadder();
         }
         $scope.loadder = function () {

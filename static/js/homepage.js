@@ -33,7 +33,8 @@ AllTest.filter("ucwords", function () {
 AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
     $scope.test_data = $scope.show_data = {};
     $scope.ajaxLoading = false;
-    $window.onload = function() {
+    $scope.update_conf = true;
+    $scope.load = function() {
         $scope.all_test_details("GET", "/api/v1/ecatalog/L1", false, 0);
     }
     $scope.all_test_details = function (req_method, req_url, sub_data, index_id) {
@@ -54,7 +55,7 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', function($scope
                     $scope.test_data.L1[index_id].L2 = JSON.parse(JSON.stringify(response.data));
                     $scope.show_data = $scope.test_data.L1[index_id];
                 }
-                $scope.ajaxLoading = false;
+                $scope.ajaxLoading = $scope.update_conf = false;
             }
         },
         function(error) {

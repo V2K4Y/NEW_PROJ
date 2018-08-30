@@ -10,7 +10,7 @@
 		$scope.wrong_otp = $scope.resend_msg = "";
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.showCOI = [];
 
-		$window.onload = function(){
+		$scope.load = function(){
 			$scope.get_states_cities('states');
 		}
 		$scope.get_states_cities = function (arg) {

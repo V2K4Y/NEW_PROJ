@@ -25,7 +25,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 		$scope.moreValue = true;
 	}
 
-	$window.onload = function() {
+	$scope.load = function() {
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
 		if($location.hash() == 'unlockTest') {
 			$scope.show_pk();

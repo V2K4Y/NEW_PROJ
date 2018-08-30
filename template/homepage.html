@@ -2,231 +2,236 @@
 
 {% block head %}
 	<title>Question Paper</title>
-	<link rel="stylesheet" href="{{ static_url('css/homepage.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/homepage.css') }}" />
 	<script src="{{ static_url('js/homepage.js') }}"></script>
 {% end %}
 
 {% block body %}
-<div class="testSeries" ng-app="AllTestApp" ng-controller="AllTestCtrl" ng-cloak>
-	<div class="testSeies_head">
-		<div class="container">
-			<h3 class="tst_banner_text">don't pay for test series</h3>
-			<div class="row tst_explore_text">
-				<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
-					<p>Perform</p>
-				</div>
-				<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
-					<p>Analyse</p>
-				</div>
-				<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator1">
-					<p>Improve</p>
-				</div>
-				<div class="col-xs-12 col-sm-12 col-md-12 tst_signup" id="signup_big_btn">
-					<a href="" class="test_signup_link">Sign up now to avail free test!</a>
-				</div>
-			</div>
-			<p class="tst_valid_offer">Offer Valid Till 31st June,2018.<span>HURRY!</span></p>
-		</div>
+<div ng-app="AllTestApp" ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
+	<div ng-if="update_conf" class="update_loading">
+		<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 	</div>
-	<div class="testSeies_ExamName">
-		<div class="container">
-			<div class="row tst_user_exam">
-				<div class="col-xs-12 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
-					<h2 ng-bind="test_data.users_month.toLocaleString('en-IN')"></h2>
-					<p>Users per month</p>
-				</div>
-				<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-					<h2 ng-bind="test_data.exams_covered.toLocaleString('en-IN')"></h2>
-					<p>Exams Covered</p>
-				</div>
-				<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-					<h2 ng-bind="test_data.tests_available.toLocaleString('en-IN')"></h2>
-					<p>Tests Available</p>
-				</div>
-				<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob">
-					<h2 ng-bind="test_data.questions_attempted.toLocaleString('en-IN')"></h2>
-					<p>Questions Attempted</p>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-xs-12 col-sm-12 col-md-12">
-					<h2 class="tst_series_heading">Test Series</h2>
-					<div class="tst_border_line"></div>
-					<p class="tst_series_text">Prepare for your exams with best online test series platform. We offer more than <span ng-bind="test_data.exams_covered"></span> exams covering
-					every topic of your syllabus. Isn’t it simpler & efficient?</p>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-sm-3 col-md-3">
-					<div class="series_exam_nametab">
-						<button class="exam_name_tablinks" ng-repeat="x in test_data.L1" ng-bind="x.name" ng-click="get_test_data(x.name, x.url)" ng-class="class_name(x.name)"></button>
+	<div class="testSeries">
+		<div class="testSeies_head">
+			<div class="container">
+				<h3 class="tst_banner_text">don't pay for test series</h3>
+				<div class="row tst_explore_text">
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+						<p>Perform</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+						<p>Analyse</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator1">
+						<p>Improve</p>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12 tst_signup" id="signup_big_btn">
+						<a href="" class="test_signup_link">Sign up now to avail free test!</a>
 					</div>
 				</div>
-				<div class="col-sm-9 col-md-9">
-					<div id="test_engg" class="exam_nametabcontent">
-						<div ng-if="ajaxLoading">
-								<center style="margin-top:5em;"><img src="{{ static_url('images/gif/loading_gif.gif') }}"></center>
+				<p class="tst_valid_offer">Offer Valid Till 31st June,2018.<span>HURRY!</span></p>
+			</div>
+		</div>
+		<div class="testSeies_ExamName">
+			<div class="container">
+				<div class="row tst_user_exam">
+					<div class="col-xs-12 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
+						<h2 ng-bind="test_data.users_month.toLocaleString('en-IN')"></h2>
+						<p>Users per month</p>
+					</div>
+					<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
+						<h2 ng-bind="test_data.exams_covered.toLocaleString('en-IN')"></h2>
+						<p>Exams Covered</p>
+					</div>
+					<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
+						<h2 ng-bind="test_data.tests_available.toLocaleString('en-IN')"></h2>
+						<p>Tests Available</p>
+					</div>
+					<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob">
+						<h2 ng-bind="test_data.questions_attempted.toLocaleString('en-IN')"></h2>
+						<p>Questions Attempted</p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="tst_series_heading">Test Series</h2>
+						<div class="tst_border_line"></div>
+						<p class="tst_series_text">Prepare for your exams with best online test series platform. We offer more than <span ng-bind="test_data.exams_covered"></span> exams covering
+						every topic of your syllabus. Isn’t it simpler & efficient?</p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-sm-3 col-md-3">
+						<div class="series_exam_nametab">
+							<button class="exam_name_tablinks" ng-repeat="x in test_data.L1" ng-bind="x.name" ng-click="get_test_data(x.name, x.url)" ng-class="class_name(x.name)"></button>
 						</div>
-						<div class="test_series_exam_tab" ng-if="!ajaxLoading">
-							<a class="animation" ng-href="{{!y.url}}" ng-repeat="y in show_data.L2">
-								<span class="tst_series_exam">
-								<h4 ng-bind="y.name"></h4>
-								<hr>
-								<p><span ng-bind="y.total"></span> Tests</p>
-								</span>
-							</a>
+					</div>
+					<div class="col-sm-9 col-md-9">
+						<div id="test_engg" class="exam_nametabcontent">
+							<div ng-if="ajaxLoading">
+									<center style="margin-top:5em;"><img src="{{ static_url('images/gif/loading_gif.gif') }}"></center>
+							</div>
+							<div class="test_series_exam_tab" ng-if="!ajaxLoading">
+								<a class="animation" ng-href="{{!y.url}}" ng-repeat="y in show_data.L2">
+									<span class="tst_series_exam">
+									<h4 ng-bind="y.name"></h4>
+									<hr>
+									<p><span ng-bind="y.total"></span> Tests</p>
+									</span>
+								</a>
+							</div>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
-	<div class="testSeies_demo_slide">
-		<div class="container">
-			<div class="row">
-				<div class="col-xs-12 col-sm-12 col-md-12">
-					<h2 class="tst_series_heading">Why Choose EduGorilla Test Seies</h2>
-					<div class="tst_border_line"></div>
-					<p class="tst_series_text">Prepare for your exams with best online test series platform. We offer more than 500 exams covering
-					every topic of your syllabus. Isn’t it simpler & efficient?</p>
+		<div class="testSeies_demo_slide">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="tst_series_heading">Why Choose EduGorilla Test Seies</h2>
+						<div class="tst_border_line"></div>
+						<p class="tst_series_text">Prepare for your exams with best online test series platform. We offer more than 500 exams covering
+						every topic of your syllabus. Isn’t it simpler & efficient?</p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="tstDemo_Slider">
+						<div class="col-md-12 MS-content">
+							<div class="item"> 
+							<div class="item_left_text">
+								<h3>Free Test Series!</h3>
+								<p>Extensive collection of test series covering the top exams of India that to FREE!</p>
+							</div>
+							<div class="item_right_image">
+								<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
+							</div>
+							</div>
+						</div>
+						<div class="MS-controls">
+						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+						</div>
+					</div>
 				</div>
 			</div>
+		</div>
+		<div class="testSeies_ExamName">
+			<div class="container">
+				<div class="row tst_successApp_detail">
+					<div class="col-xs-12 col-sm-6 col-md-6">
+						<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-6 tst_successApp">
+						<h3>GET SUCCESS IN YOUR HAND!</h3>
+						<p>Now you can take <span>FREE</span> mock test and test series anytime anywhere with the help of our free Android App</p>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="container">
 			<div class="row">
-				<div class="tstDemo_Slider">
+				<h2 class="tst_series_heading">Students Love Us</h2>
+				<div class="tstStudent_Slider">
 					<div class="col-md-12 MS-content">
 						<div class="item"> 
-						<div class="item_left_text">
-							<h3>Free Test Series!</h3>
-							<p>Extensive collection of test series covering the top exams of India that to FREE!</p>
+						<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">	
+						<p class="tst_review">Dummy text is text that is used in the publishing industry or by web designers to occupy the space which will later be filled with 'real' content. This is required when, for example, the final text is not yet available. Dummy text is also known as 'fill text'. It is said that song composers of the past used dummy texts as lyrics when writing melodies in order to have a 'ready-made' text to sing with the melody. Dummy texts have been in use by typesetters since the 16th century.</p>
+						<h3  class="tst_student_name">Reena Raj</h3>
+						<p class="tst_examname">SSC CGL 2017</p>
 						</div>
-						<div class="item_right_image">
-							<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
+						<div class="MS-controls">
+						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
 						</div>
-						</div>
-					</div>
-					<div class="MS-controls">
-					<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-					<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
-	<div class="testSeies_ExamName">
-		<div class="container">
-			<div class="row tst_successApp_detail">
-				<div class="col-xs-12 col-sm-6 col-md-6">
-					<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">
-				</div>
-				<div class="col-xs-12 col-sm-6 col-md-6 tst_successApp">
-					<h3>GET SUCCESS IN YOUR HAND!</h3>
-					<p>Now you can take <span>FREE</span> mock test and test series anytime anywhere with the help of our free Android App</p>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="container">
-		<div class="row">
-			<h2 class="tst_series_heading">Students Love Us</h2>
-			<div class="tstStudent_Slider">
-				<div class="col-md-12 MS-content">
-					<div class="item"> 
-					<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">	
-					<p class="tst_review">Dummy text is text that is used in the publishing industry or by web designers to occupy the space which will later be filled with 'real' content. This is required when, for example, the final text is not yet available. Dummy text is also known as 'fill text'. It is said that song composers of the past used dummy texts as lyrics when writing melodies in order to have a 'ready-made' text to sing with the melody. Dummy texts have been in use by typesetters since the 16th century.</p>
-					<h3  class="tst_student_name">Reena Raj</h3>
-					<p class="tst_examname">SSC CGL 2017</p>
-					</div>
-					<div class="MS-controls">
-					<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-					<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+		<div class="tst_series_join_student">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12 tst_join_student">
+						<h2 class="tst_join_text">
+							EduGorilla Connects to <span>6,00,000+ Students</span> Across India
+						</h2>
+						<button class="btn btn-primary center-block tst_join_btn">JOIN NOW</button>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
-	<div class="tst_series_join_student">
-		<div class="container">
-			<div class="row">
-				<div class="col-xs-12 col-sm-12 col-md-12 tst_join_student">
-					<h2 class="tst_join_text">
-						EduGorilla Connects to <span>6,00,000+ Students</span> Across India
-					</h2>
-					<button class="btn btn-primary center-block tst_join_btn">JOIN NOW</button>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="container tst_media_coverage">
-		<div class="row">
-			<div class="col-md-12">
-				<h5 class="tst_media_text">Our Partners</h5>
-			</div>
-			<div class="partner_logo_Slider">
-				<div class="col-md-12 MS-content">
-					<div class="item"> 
-					<a href="https://market.edugorilla.com/vendors/career-point-kota/"><img src="{{ static_url('images/logo_2.png') }}" class="img-responsive " alt="partner-logo"></a>	
-					</div>
-					<div class="item"> 
-					<a href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/"><img src="{{ static_url('images/logo_1.png') }}" class="img-responsive " alt="partner-logo"></a>
-					</div>
-					<div class="item"> 
-					<a href="https://edugorilla.com/partner/acet/"><img src="{{ static_url('images/acet-footer.png') }}" class="img-responsive " alt="partner-logo"></a>	
-					</div>
-					<div class="item"> 
-					<a href="https://market.edugorilla.com/vendors/motion-education-private-limited/"><img src="{{ static_url('images/photo.jpg') }}" class="img-responsive " alt="partner-logo"></a>	
-					</div>
-					<div class="item"> 
-					<a href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/"><img src="{{ static_url('images/raoiit1.png') }}" class="img-responsive " alt="partner-logo"></a>		
-					</div>
-					<div class="item"> 
-					<a href="https://market.edugorilla.com/vendors/avanti-store/"><img src="{{ static_url('images/logo_5.png') }}" class="img-responsive " alt="partner-logo"></a>
-					</div>
-					<div class="item"> 
-					<a href="#"><img src="{{ static_url('images/bansalc-2.jpg') }}" class="img-responsive " alt="partner-logo"></a>
-					</div>
-				</div>
-				<div class="MS-controls">
-				<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-				<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="testSeies_ExamName">
 		<div class="container tst_media_coverage">
 			<div class="row">
 				<div class="col-md-12">
-					<h5 class="tst_media_text">As Seen On</h5>
+					<h5 class="tst_media_text">Our Partners</h5>
 				</div>
-				<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
-					<a href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
-						<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
+				<div class="partner_logo_Slider">
+					<div class="col-md-12 MS-content">
+						<div class="item"> 
+						<a href="https://market.edugorilla.com/vendors/career-point-kota/"><img src="{{ static_url('images/logo_2.png') }}" class="img-responsive " alt="partner-logo"></a>	
+						</div>
+						<div class="item"> 
+						<a href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/"><img src="{{ static_url('images/logo_1.png') }}" class="img-responsive " alt="partner-logo"></a>
+						</div>
+						<div class="item"> 
+						<a href="https://edugorilla.com/partner/acet/"><img src="{{ static_url('images/acet-footer.png') }}" class="img-responsive " alt="partner-logo"></a>	
+						</div>
+						<div class="item"> 
+						<a href="https://market.edugorilla.com/vendors/motion-education-private-limited/"><img src="{{ static_url('images/photo.jpg') }}" class="img-responsive " alt="partner-logo"></a>	
+						</div>
+						<div class="item"> 
+						<a href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/"><img src="{{ static_url('images/raoiit1.png') }}" class="img-responsive " alt="partner-logo"></a>		
+						</div>
+						<div class="item"> 
+						<a href="https://market.edugorilla.com/vendors/avanti-store/"><img src="{{ static_url('images/logo_5.png') }}" class="img-responsive " alt="partner-logo"></a>
+						</div>
+						<div class="item"> 
+						<a href="#"><img src="{{ static_url('images/bansalc-2.jpg') }}" class="img-responsive " alt="partner-logo"></a>
+						</div>
+					</div>
+					<div class="MS-controls">
+					<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+					<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+					</div>
 				</div>
-				<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
-					<a href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
-						<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
-					<a href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
-						<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
-					<a href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
-						<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
-					<a href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
-						<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
-					<a href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
-						<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
+			</div>
+		</div>
+		<div class="testSeies_ExamName">
+			<div class="container tst_media_coverage">
+				<div class="row">
+					<div class="col-md-12">
+						<h5 class="tst_media_text">As Seen On</h5>
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
+							<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
+							<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
+							<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
+							<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
+							<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
+							<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
 				</div>
 			</div>
 		</div>

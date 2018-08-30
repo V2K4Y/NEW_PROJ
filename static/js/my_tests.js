@@ -40,7 +40,7 @@
         $scope.active_data = "attempted";
         $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
 
-        $window.onload = function () {
+        $scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard", false);
         }
 

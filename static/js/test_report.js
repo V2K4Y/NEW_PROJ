@@ -40,7 +40,7 @@
         $scope.comparison_data = {};
         $scope.active_class = "Overall";
     
-        $window.onload = function() {
+        $scope.load = function() {
             $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
         }
         $scope.nu_ex = function (arg) {
