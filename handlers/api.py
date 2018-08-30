@@ -913,10 +913,11 @@ class Signup_ResendOTP(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT user_phone, otp FROM eg_signup_temp_session WHERE token='%s';" % token
-                    res = connection.fetchrow(q)
+                    res = await connection.fetchrow(q)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
-                        sendOTP(res['otp'], res['user_phone'])
+                        await sendOTP(res['otp'], res['user_phone'])
+                        return self.write("1")
                     else:
                         self.settings['log'].info(" >> The cookie data didn't match. Please signup again.")
                         return self.write("The cookie data didn't match. Please signup again.")

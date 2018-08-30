@@ -31,9 +31,6 @@ if not exists(getenv("USER_MEDIA_PATH")):
 if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
     mkdir(getenv("USER_MEDIA_IMAGE_PATH"))
 ################################
-# Generate the static menu and create base.html
-system("python util/generate_meny.py")
-################################
 
 ################################
 # Generate config for tornado
@@ -55,13 +52,13 @@ async def get_config():
 async def generate_menu():
     # Base that would be repeated
     def base(x):
-        b =  '''<li><a href="">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
+        b =  '''<li><a href="/?id="%s">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
         drp_string = ""
-        for i in x[1]:
+        for i in x[2]:
             url = "/ecatalog/%s/%s" % (i[0], i[1])
             y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
             drp_string += y
-        b = b % (x[0], drp_string)
+        b = b % (x[0], x[1], drp_string)
         return b
     # Get L1 & L2
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
@@ -80,7 +77,7 @@ async def generate_menu():
             if L2['parent_id'] == k1:
                 temp.append((L2['id'], L2['exam_name']))
         temp.sort(key=lambda x: x[1])
-        data.append((L1['exam_name'], temp))
+        data.append((L1['id'], L1['exam_name'], temp))
     # Generate HTML
     html_replace = '''<ul class="exam_dropdown">%s</ul>'''
     tmp = ""
