@@ -28,8 +28,7 @@
 			<div class="section_first">
 				<h3>Please enter the details below</h3>
 				<center class="text-danger">
-					<p ng-bind="otp_data.error.mail"></p>
-					<p ng-bind="otp_data.error.phone"></p>
+					<p ng-if="otp_data.error.length>0" ng-bind="otp_data.error.length"></p>
 				</center>
 				<form name="sign_up_user" class="form_first" ng-show="signup_process < 2">
 					<div class="sign_up_group">
@@ -88,10 +87,12 @@
 					</div>
 					<div class="select_box">
 						<select class="slct" name="qualification" ng-model="qualification">
-							<option>Qualification</option>
-							<option>2</option>
-							<option>3</option>
-							<option>4</option>
+							<option ng-disabled="true">Qualification</option>
+							<option>High School</option>
+							<option>Intermediate</option>
+							<option>Diploma</option>
+							<option>Graduate</option>
+							<option>Post Graduate</option>
 						</select>
 						<span class="select-highlight"></span>
 						<span class="select-bar"></span>

@@ -34,6 +34,7 @@
 
         $scope.updated_image = $scope.u_name = "";
         $scope.bought_test = 0;
+        var id_s = 0;
         $scope.user_data = $scope.test_details = {};
         $scope.show_test_data = $scope.COI = [];
         $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = $scope.update_conf = false;
@@ -91,7 +92,8 @@
                         $scope.show_test_data = $scope.test_details[type];
                     }
                     $scope.ajaxLoading = false;
-                    if ($location.search().type) {
+                    if ($location.search().type && id_s == 0) {
+                        id_s = 1;
                         $scope.get_the_tets($location.search().type);
                     }
                 }
