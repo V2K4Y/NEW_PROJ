@@ -173,7 +173,8 @@ class EC_L1(BaseHandler):
             data['L1'].append({
                 'name': x['exam_name'],
                 'url': '/api/v1/ecatalog/L2/' + str(x['id']),
-                'L2': []
+                'L2': [],
+                'id': x['id']
             })
         data['L1'][0]['L2'] = await L2Details(self.settings['pool'], data['L1'][0]['url'].split('/')[-1])
         self.write(data)
