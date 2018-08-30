@@ -64,7 +64,10 @@
 						$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
 					}, 1000);
 		        }
-        	});
+        	},
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
         }
         $scope.get_user_details = function (req_method, req_url) {
             var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
