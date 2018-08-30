@@ -14,7 +14,7 @@
 			<div class="row">
 				<ul class="report_breadcrumb">
 					<li><a target="_self" href="/">Home</a></li>
-					<li><a href="#">My Profile</a></li>
+					<li><a target="_self" href="#">My Profile</a></li>
 				</ul>
 			</div>
 			
@@ -34,7 +34,7 @@
 							</ul>
 						</div>
 						<div class="update_user_link">
-							<a ng-click="show_test_model()">Edit Profile</a>
+							<a target="_self" ng-click="show_test_model()">Edit Profile</a>
 						</div>
 					</div>
 					<!-- update popup start -->
@@ -137,7 +137,7 @@
 														</tr>
 													</tbody>
 													</table>
-												<a ng-href="{{!x[2]}}"><button type="button" class="sch_counselling package_recipt_btn">Recipt</button>
+												<a target="_self" ng-href="{{!x[2]}}"><button type="button" class="sch_counselling package_recipt_btn">Recipt</button>
 											</div>
 										</div>
 									</div>
@@ -160,7 +160,7 @@
 						<div class="test_sidebar_applink">
 							<h5 class="download_heading">Download Our App</h5>
 							<p>Now you can take <span>FREE </span> mock test and test series anytime anywhere with the help of our free Android App</p>
-							<a href=""><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
+							<a target="_self" href=""><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
 							<form class="test_series_app_form">
 								<div class="input-group test_series_input">
 									<span class="input-group-addon">+91</span>

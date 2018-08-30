@@ -25,16 +25,16 @@
             <div class="container">
                 <nav class="navbar navbar-inverse hm_new_menu">
                     <div class="navbar-header">
-                        <a class="navbar-brand" href="#"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
+                        <a target="_self" class="navbar-brand" href="/"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
                     </div>
                     <ul class="nav navbar-nav navbar-right hm_menu_right">
-                        <li><a href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
-                        <li><a href="#"><i class="fa fa-shopping-cart"></i></a></li>
-                        <li id="loginbtn"><a href="/login">Login</a></li>
-                        <li id="signupbtn" class="nw_menu_signUp"><a href="/signup">Sign Up</a></li>
+                        <li><a target="_self" href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
+                        <li><a target="_self" href="#"><i class="fa fa-shopping-cart"></i></a></li>
+                        <li id="loginbtn"><a target="_self" href="/login">Login</a></li>
+                        <li id="signupbtn" class="nw_menu_signUp"><a target="_self" href="/signup">Sign Up</a></li>
                         <li id="myaccountbtn" class="TS_div_logout"><a><i class="fa fa-user"></i></a>
                             <div class="TS_logout">
-                                <a href="/logout">Logout</a>
+                                <a target="_self" href="/logout">Logout</a>
                             </div>
                         </li>
                     </ul>
@@ -46,18 +46,18 @@
                 <div class="row exam_course_menu">
                     <div class="col-xs-12 col-sm-6 col-md-6">
                         <ul class="exam_course_all_list">
-                            <li><a href="#">Exam <i class="fa fa-angle-down"></i></a>
+                            <li><a target="_self" href="#">Exam <i class="fa fa-angle-down"></i></a>
                                 <ul class="exam_dropdown">
                                     ##$$%%
-                                <li><a href="">Medical <i class="fa fa-angle-right"></i> </a></li>
-                                <li><a href="">Banking <i class="fa fa-angle-right"></i> </a></li>
+                                <li><a target="_self" href="">Medical <i class="fa fa-angle-right"></i> </a></li>
+                                <li><a target="_self" href="">Banking <i class="fa fa-angle-right"></i> </a></li>
                                 </ul>
                             </li>
-                            <li><a href="/my_tests">My Test</a></li>
+                            <li><a target="_self" href="/my_tests">My Test</a></li>
                         </ul>
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-6 exam_course_refer">
-                        <a href="">REFER & EARN</a>
+                        <a target="_self" href="">REFER & EARN</a>
                     </div>
                 </div>
             </div>
