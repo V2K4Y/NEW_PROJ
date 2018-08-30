@@ -73,6 +73,8 @@ class BaseHandler(RequestHandler):
             self.clear_cookie("eg_user")
 
     async def sanitize_input(self, x):
+        if x is None:
+            return x
         return await IOLoop.current().run_in_executor(None, bleach.clean, x)
 
 

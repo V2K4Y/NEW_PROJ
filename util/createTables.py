@@ -74,6 +74,7 @@ CREATE TABLE eg_users (
 #   > state
 #   > qualification     - Highest Qualification
 #   > coi               - Ids of L1 which user choose
+#   > profile_pic
 eg_usermeta = '''
 CREATE TABLE eg_usermeta (
     ID SERIAL NOT NULL,

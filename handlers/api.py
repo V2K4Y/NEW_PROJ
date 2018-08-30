@@ -679,6 +679,9 @@ class MyTestsAttempted(BaseHandler):
 
 
 class MyTestsProfileCard(BaseHandler):
+    '''
+    If no profile pic exists for the user, a default pic is passed on.
+    '''
     @authenticated
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
@@ -707,10 +710,71 @@ class MyTestsProfileCard(BaseHandler):
             'qualification': meta['qualification'],
             'address': "%s, %s" % (meta['city'], meta['state']),
             'coi': [x['exam_name'] for x in coi],
-            "profile_image":"/static/images/user_profile.png"
+            "profile_image": "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png"
         }
         self.write(DS)
 
+
+class MyTestsProfileUpdate(BaseHandler):
+    '''
+    Regarding the user profile if an old file exists, and the user uploads the new file,
+    older one is deleted from the disk.
+    '''
+    @authenticated
+    async def post(self):
+        name = await self.sanitize_input(self.get_body_argument("name"))
+        city = await self.sanitize_input(self.get_body_argument("city"))
+        state = await self.sanitize_input(self.get_body_argument("state"))
+        coi = await self.sanitize_input(self.get_body_argument("coi"))
+        coi = [int(x) for x in coi.split(',')]
+        password = await self.sanitize_input(self.get_body_argument("password", None))
+        if self.request.files.get('profile_pic'):
+            filehandle = self.request.files['profile_pic'][0]
+            filename = filehandle['filename']
+            extension = os.path.splitext(filename)[1]
+            token = await IOLoop.current().run_in_executor(None, uuid4)
+            token = token.hex
+            img_filename = token + extension
+            file_abspath = "%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), img_filename)
+            with open(file_abspath, 'wb') as f:
+                f.write(filehandle['body'])
+                self.settings['log'].info(" >> File successfully written to disk.")
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Updating contents for eg_user
+                if password:
+                    q = "UPDATE eg_users SET user_name='%s', user_pass='%s' WHERE ID=%s" % (name, password, self.current_user)
+                else:
+                    q = "UPDATE eg_users SET user_name='%s' WHERE ID=%s" % (name, self.current_user)
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Updated username, password for user %s." % self.current_user)
+                # If new profile pic is in POST body & old profile_pic also exists, delete old image from disk.
+                if self.request.files.get('profile_pic'):
+                    q = "SELECT meta_value FROM eg_usermeta WHERE user_id=%s AND meta_key='profile_pic'" % (self.current_user)
+                    old_filename = await connection.fetchval(q)
+                    self.settings['log'].info(" ## DB_CALL: Checking old profile_pic usermata.")
+                    if old_filename:
+                        os.remove("%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), old_filename))
+                        self.settings['log'].info(" >> Old profile picture deleted from disk.")
+                    q = "UPDATE eg_usermeta SET meta_value='%s' WHERE user_id=%s AND meta_key='profile_pic';" % (img_filename, self.current_user)
+                    await connection.execute(q)
+                    self.settings['log'].info(" ## DB_CALL: Updated profile pic meta for user %s." % self.current_user)
+                else:
+                    self.settings['log'].info(" >> No profile pic uploaded.")
+                # Updating for eg_usermeta
+                q = '''
+                    UPDATE eg_usermeta AS UM
+                    SET meta_value = T.meta_value
+                    FROM (VALUES
+                        ('city', '{1}'),
+                        ('state', '{2}'),
+                        ('coi', '{3}')
+                    ) AS T (meta_key, meta_value)
+                    WHERE UM.user_id = {0} AND UM.meta_key = T.meta_key
+                    '''.format(self.current_user, city, state, escape.json_encode(coi))
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Updated remaing usermeta for user %s" % self.current_user)
+        self.write("1")
 
 ###########################################################################################
 
@@ -940,7 +1004,8 @@ class Signup_ST3(BaseHandler):
                             ({0}, 'city', '{1}'),
                             ({0}, 'state', '{2}'),
                             ({0}, 'qualification', {3}),
-                            ({0}, 'coi', '{4}');
+                            ({0}, 'coi', '{4}'),
+                            ({0}, 'profile_pic', '');
                         '''.format(uid, city, state, qualification, L1_ids)
                         await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
@@ -1039,7 +1104,7 @@ class PaymentHandler(BaseHandler):
                     await connection.execute(q)
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
 
-            self.render("payment.html", data=data, action=os.getenv('PAYU_BASE_URL'))
+            self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
 
 
 class PaymentSuccess(BaseHandler):

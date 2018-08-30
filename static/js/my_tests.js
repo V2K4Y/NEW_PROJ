@@ -140,13 +140,14 @@
             var payload = new FormData();
             ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
             payload.append('name', $scope.u_name);
-            payload.append('address', $scope.city.name + ", " + $scope.state.name);
+            payload.append('city', $scope.city.name);
+            payload.append('state', $scope.state.name)
             payload.append('coi', coi_ids);
             if ($scope.u_password && $scope.u_c_password) {
                 payload.append('pass', $scope.u_password);
                 payload.append('c_pass', $scope.u_c_password);
             }
-            $http({method:'POST',url:'/<change>',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
+            $http({method:'POST',url:'/api/v1/mytests/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
                 if (response.status == 200) {
                     $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
                     console.log("profile updated!");

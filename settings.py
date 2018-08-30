@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
-from os.path import dirname, join
-from os import getenv
+from os.path import dirname, join, exists
+from os import getenv, mkdir
 import sys
 import asyncpg
 import logging
@@ -23,6 +23,16 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+################################
+# ENSURE BASIC MEDIA FOLDER STRUCTURE
+if not exists(getenv("USER_MEDIA_PATH")):
+    mkdir(getenv("USER_MEDIA_PATH"))
+if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
+    mkdir(getenv("USER_MEDIA_IMAGE_PATH"))
+################################
+
+
 async def get():
     return {
         'debug': True,
