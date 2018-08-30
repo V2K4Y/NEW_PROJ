@@ -30,10 +30,11 @@ AllTest.filter("ucwords", function () {
     }    
 });
 
-AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
+AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', function($scope, $http, $window, $location){
     $scope.test_data = $scope.show_data = {};
     $scope.ajaxLoading = false;
     $scope.update_conf = true;
+    var id_s = 0;
     $scope.load = function() {
         $scope.all_test_details("GET", "/api/v1/ecatalog/L1", false, 0);
     }
@@ -56,6 +57,10 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', function($scope
                     $scope.show_data = $scope.test_data.L1[index_id];
                 }
                 $scope.ajaxLoading = $scope.update_conf = false;
+                if ($location.search().id && id_s == 0) {
+                    id_s = 1;
+                    $scope.get_test_data($location.search().id, "");
+                }
             }
         },
         function(error) {
@@ -63,14 +68,17 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', function($scope
         });
     }
 
-    $scope.get_test_data = function (sub_name, url) {
+    $scope.get_test_data = function (sub_id, url) {
         $scope.ajaxLoading = false;
-        var index_id = $scope.test_data.L1.findIndex(a_key => a_key.name === sub_name);
+        var index_id = $scope.test_data.L1.findIndex(a_key => a_key.id === Number(sub_id));
         if (index_id > -1) {
             if ($scope.test_data.L1[index_id].L2.length > 0) {
                 $scope.show_data = $scope.test_data.L1[index_id];
             }
             else {
+                if (url == "") {
+                    url = $scope.test_data.L1[index_id].url;
+                }
                 $scope.ajaxLoading = true;
                 $scope.all_test_details("GET", url, true, index_id);
             }

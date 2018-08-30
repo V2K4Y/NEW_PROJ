@@ -107,9 +107,9 @@
 					<ul class="nav nav-tabs profile_tabs">
 						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
 					</ul>
-					<div ng-if="ajaxLoading">
-						<center style="margin-top:5em;"><img src="{{ static_url('images/gif/loading_gif.gif') }}"></center>
-					</div>
+					<div ng-if="ajaxLoading" class="update_loading">
+								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+							</div>
 					<div class="test_series_score test_series_score_space" ng-if="!ajaxLoading">
 						<div class="tab-content">
 							<div class="tab-pane fade in active">

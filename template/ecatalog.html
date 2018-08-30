@@ -39,8 +39,8 @@
 					</div>
 				</div>
 				<div class="col-xs-12 col-sm-6 col-md-6 exam_course_test_section">
-					<div ng-if="ajaxLoading">
-						<center style="margin-top:5em;"><img src="{{ static_url('images/gif/loading_gif.gif') }}"></center>
+					<div ng-if="ajaxLoading" class="update_loading">
+						<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 					</div>
 					<div id="physics" class="quest_topictabcontent" ng-if="!ajaxLoading">
 						<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="showValue=false" ng-show="(($index > 1) ? moreValue : true)">
