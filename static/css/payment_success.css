@@ -1,0 +1,104 @@
+@font-face {
+    font-family: 'Raleway-semibold';
+    font-style: normal;
+    font-weight: 400;
+    src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Raleway-Regular';
+    font-style: normal;
+    font-weight: 400;
+    src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Raleway-Medium';
+    font-style: normal;
+    font-weight: 400;
+    src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  body{
+   font-family: 'Raleway-Regular';
+  }
+  .payment_success_page {
+    background-color: #efefef;
+  }
+  .tst_series_payment{
+    display: table;
+    height: 100vh;
+    min-height: 100vh;
+  }
+  .TS_payment_success {
+    text-align: center;
+    display: table-cell;
+    vertical-align: middle;
+  }
+  .TS_payment_success p {
+    color: #070915;
+    font-family: 'Raleway-semibold';
+    font-size: 24px;
+  }
+  .TS_payment_success p .success_text {
+    color: #55c50b;
+  }
+  .TS_payment_success p .fail_text {
+    color: #ff534f;
+  }
+  .TS_payment_success img {
+    margin: 35px auto 0px;
+  }
+  .TS_pay_success_link {
+    background-color: #3f98dc !important;
+    padding: 11px 32px 11px 11px;
+    color: #fff !important;
+    border-radius: 2px;
+    font-family: 'Raleway-semibold';
+    font-size: 16px;
+    text-decoration: none !important;
+    transition: .5s all;
+    display: block;
+    text-align: center;
+    margin: 35px auto 35px;
+    width: 20%;
+  }
+  .TS_pay_success_link {
+    background: url('../images/arrow.png') no-repeat;
+    background-position: right 17px bottom 11px;
+  }
+  .TS_pay_success_link:hover {
+    background-color: #327cb4 !important;
+  }
+  .TS_pay_notnow {
+    background: #e4e4e4;
+    padding: 11px 15px 11px 15px;
+    color: #acacac !important;
+    font-family: 'Raleway-semibold';
+    font-size: 16px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-right: 20px;
+    text-decoration: none !important;
+  }
+  .TS_pay_notnow:hover {
+    background: #d4d4d4;
+    color: #969595 !important;
+  }
+  .TS_pay_fail_link {
+    display: inline-block;
+    width: 15%;
+  }
+  @media (min-width: 280px) and (max-width: 767px){
+    .TS_pay_success_link {
+    width: 83%;
+    }
+    .TS_pay_notnow {
+    margin: 21px auto 0;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1024px){
+  .TS_pay_success_link {
+    width: 32%;
+    }
+  }

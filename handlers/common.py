@@ -64,3 +64,5 @@ class PackageDetails(BaseHandler):
     @authenticated
     def get(self, pack_id):
         self.render("package_details.html")
+
+##############################################

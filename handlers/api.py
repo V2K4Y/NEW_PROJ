@@ -1149,7 +1149,7 @@ class PaymentSuccess(BaseHandler):
                         q = "INSERT INTO eg_user_id_package_map (user_id, package_id, transaction_id) VALUES (%s, %s, '%s');" % (res['user_id'], res['package_id'], transaction_id)
                         await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (res['user_id'], res['package_id']))
-                self.write("<h1>Awesome. the payment was a big success.</h1>")
+                self.render("payment_success.html")
             else:
                 self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
 
