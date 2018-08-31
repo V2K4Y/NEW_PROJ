@@ -14,6 +14,7 @@
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
         <link rel="stylesheet" href="{{ static_url('css/test_series_common.css') }}">
         <link rel="stylesheet" href="{{ static_url('css/menu_desktop.css') }}">
+        <link rel="stylesheet" href="{{ static_url('css/footer_desktop.css') }}">
         <link rel="stylesheet" href="{{ static_url('css/test_series_menu.css') }}">
         <script src="{{ static_url('js/menu_desktop.js') }}"></script>
         {% block head %}{% end %}
@@ -28,8 +29,8 @@
                         <a target="_self" class="navbar-brand" href="/"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
                     </div>
                     <ul class="nav navbar-nav navbar-right hm_menu_right">
-                        <li><a target="_self" href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
-                        <li><a target="_self" href="#"><i class="fa fa-shopping-cart"></i></a></li>
+                        <!-- <li ng-if="false"><a target="_self" href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
+                        <li ng-if="false"><a target="_self" href="#"><i class="fa fa-shopping-cart"></i></a></li> -->
                         <li id="loginbtn"><a target="_self" href="/login">Login</a></li>
                         <li id="signupbtn" class="nw_menu_signUp"><a target="_self" href="/signup">Sign Up</a></li>
                         <li id="myaccountbtn" class="TS_div_logout"><a><i class="fa fa-user"></i></a>
@@ -69,7 +70,88 @@
     </content>
     <script src="{{ static_url('js/multislider.js') }}"></script>
     <footer>
-        {% block footer %}{% end %}
+        {% block footer %}
+        <div class="school_footer">
+                <div class="container">
+                    <div class="row menu_row"> 
+                        <div class="col-xs-12 col-sm-12 col-md-4">
+                            <div class="addrss">
+                                <p><a itemprop="url" href="" rel="home"><img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla" class="logo1"></a></p>
+                                <p class="info"><b>Mail:</b> &nbsp; <a href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></p>
+                                <div class="eg-footer-social">
+                                    <ul class="social_link">
+                                        <li><a itemprop="sameAs" class="facebook_hover" href="https://facebook.com/edugorillacommunity" target="_blank"><i class="fa fa-facebook"></i></a></li>
+                                        <li><a itemprop="sameAs" class="twitter_hover" href="https://twitter.com/edugorilla" target="_blank"><i class="fa fa-twitter"></i></a></li>
+                                        <li><a itemprop="sameAs" class="google-plus_hover" href="https://plus.google.com/+EduGorilla" target="_blank"><i class="fa fa-google-plus"></i></a></li>
+                                        <li><a itemprop="sameAs" class="linkedin_hover" href="https://www.linkedin.com/company/edugorilla-community" target="_blank">
+                                        <i class="fa fa-linkedin"></i></a></li> 
+                                    </ul>
+                                </div>      
+                            </div>                
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-md-2">          
+                            <p class="footer_heading">ABOUT</p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/category/impactstories/">Impact Stories</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/media/">Media</a></li>
+                                <li><a itemprop="url" href="https://market.edugorilla.com/our_vendors/">Our Partners</a></li>
+                            </ul> 
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-md-2">          
+                            <p class="footer_heading">HELP</p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/category/jobs/">We are hiring</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/topic/karma-points/">Karma Points</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
+                            </ul> 
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-md-2">          
+                            <p class="footer_heading">STUDENT</p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
+                                <li><a itemprop="url" href="https://courses.edugorilla.com/">Video Courses</a></li>
+                                <li><a itemprop="url" href="https://directory.edugorilla.com/coaching/">List of Coachings</a></li>
+                                <li><a itemprop="url" href="https://directory.edugorilla.com/schools/">List of Schools</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/forum/">Forum</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
+                                <li><a itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
+                            </ul> 
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-md-2">          
+                            <p class="footer_heading">BUSINESS</p>
+                            <ul class="sub_menu">
+                                <li><a itemprop="url" href="https://market.edugorilla.com/register-vendor/">Start Selling</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page1/">Advertise with us</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page-2/">Integrated Solutions</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/featured-listing">Featured Listing</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/guest-post/">Guest Post</a></li>
+                                <li><a itemprop="url" href="https://directory.edugorilla.com/my-listings/">My Listing</a></li>
+                            </ul> 
+                        </div>
+                    </div>
+                    <div class="row copyright_row">
+                        <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text">
+                            <p>Copyright © <?php echo date( 'Y' ); ?> EduGorilla Community Pvt. Ltd.</p>
+                        </div>
+                        <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link">
+                            <ul class="copyright_menu">
+                                <li><a itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
+                                <li><a itemprop="url" href="/sitemap.xml">Sitemap</a></li>
+                            </ul>
+                        </div>
+                    </div>      
+                </div>
+            </div>
+        {% end %}
     </footer>
 </body>
 
