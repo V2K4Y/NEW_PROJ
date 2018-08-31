@@ -43,7 +43,7 @@
         }
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
-        	$http({method:'POST',url:'/<change>',headers:{'Content-Type':'application/json'}}).then(function (response) {
+        	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.status == 200) {
         			$scope.test_status = 1;
         			$scope.ajaxLoading = false;

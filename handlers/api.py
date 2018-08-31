@@ -351,6 +351,11 @@ class TestLoad(BaseHandler):
         self.write(escape.json_encode(data))
 
 
+class TestStart(BaseHandler):
+    def post(self):
+        self.write("1")
+
+
 class TestEvaluation(BaseHandler):
     '''
     This function doesn't checks for authentication because it might happen that the login cookie got

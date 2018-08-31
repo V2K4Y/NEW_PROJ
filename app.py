@@ -27,6 +27,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             # API: Testapp
             (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
+            (r"/api/v1/testapp/teststart", handlers.api.TestStart),
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
             # API: Mytests page
