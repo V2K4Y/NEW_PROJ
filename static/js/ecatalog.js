@@ -20,7 +20,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
-	$scope.moreValue = $scope.ajaxLoading = $scope.pk = ajaxLoadingPk = false;
+	$scope.showValue = $scope.moreValue = $scope.ajaxLoading = $scope.pk = ajaxLoadingPk = false;
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}

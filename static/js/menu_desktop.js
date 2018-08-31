@@ -16,6 +16,6 @@
             $("#signupbtn").show();
             $("#signup_big_btn").show();
         }
+        $("#p_year").html(new Date().getFullYear());
 	});
-    $("#p_year").html(new Date().getFullYear());
 })();

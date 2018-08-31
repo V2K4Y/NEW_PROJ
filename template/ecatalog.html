@@ -43,8 +43,9 @@
 						<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 					</div>
 					<div id="physics" class="quest_topictabcontent" ng-if="!ajaxLoading">
-						<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="showValue=false" ng-show="(($index > 1) ? moreValue : true)">
-							<div class="exam_course_test_paper tst_exam_topic_name">
+						<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index > 1) ? moreValue : true)">
+							<div class="exam_course_test_paper tst_exam_topic_name"
+							ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true">
 								<div class="tst_exam_topic_name_lft">
 									<h3><b ng-bind="sub.name"></b></h3>
 									<p><span ng-bind="sub.L5.length"></span> Test Papers</p>

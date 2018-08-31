@@ -180,8 +180,7 @@
 						</div>
 						<div id="GeneralPhysics" class="exam_topic_content">
 							<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
-
-							<div ng-if="show_single_question['fname'] != ''">
+							<div ng-if="show_single_question['fname']">
 								<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/question_pdumps/' + show_single_question['fid'] + '/' + show_single_question['fname'] }}" width="100%">
 								  <p>Your browser does not support iframes.</p>
 								</iframe>
