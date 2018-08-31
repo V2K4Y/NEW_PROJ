@@ -51,7 +51,7 @@
 	
 		$scope.user_input_arr = $scope.test_data = [];
 		$scope.q_no_count = 1;
-		$scope.t_con = $scope.test_status = $scope.s = 0;
+		$scope.t_con = $scope.test_status = $scope.s = $scope.ins_step = 0;
 		$scope.ajaxLoading = false;
 		$scope.user_data = {};
 		
@@ -327,6 +327,14 @@
 	            });	
 			}
 			$scope.s = 1;
+		}
+		$scope.nis = function(tt) {
+			if(tt == 'next') {
+				$scope.ins_step = 1;
+			}
+			else {
+				$scope.ins_step = 0;
+			}
 		}
 	}]);
 })(angular);

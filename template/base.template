@@ -135,7 +135,7 @@
                     </div>
                     <div class="row copyright_row">
                         <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text">
-                            <p>Copyright © <?php echo date( 'Y' ); ?> EduGorilla Community Pvt. Ltd.</p>
+                            <p>Copyright © <span id="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
                         </div>
                         <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link">
                             <ul class="copyright_menu">
