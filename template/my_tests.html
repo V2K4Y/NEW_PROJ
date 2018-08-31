@@ -114,7 +114,7 @@
 						<div class="tab-content">
 							<div class="tab-pane fade in active">
 								<div class="profile_test_paper" ng-show="bought_test == 0">
-									<div ng-if="!(show_test_data[1] > 0)">
+									<div ng-if="!(show_test_data[1].length > 0)">
 										<center><h3 ng-bind="blank_msg"></h3></center>
 									</div>
 									<div class="exam_course_test_paper" ng-repeat="x in show_test_data[1]" ng-show="(($index > 3) ? moreValue : true)">
@@ -129,7 +129,7 @@
 								</div>
 								<!--bought start-->
 								<div id="bought_d" class="profile_test_paper" ng-show="bought_test == 1">
-									<div ng-if="!(show_test_data[1] > 0)">
+									<div ng-if="!(show_test_data[1].length > 0)">
 										<center><h3 ng-bind="blank_msg"></h3></center>
 									</div>
 									<div ng-if="show_test_data[1].length > 0">

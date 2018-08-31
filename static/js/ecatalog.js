@@ -17,7 +17,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 		var sec = Math.floor(sec_ - (min*60));
 		return min + " Min " + ((sec>0) ? sec + " Sec": "");
 	}
-
+	$scope.zero_test = 0;
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
 	$scope.showValue = $scope.moreValue = $scope.ajaxLoading = $scope.pk = ajaxLoadingPk = false;
@@ -91,6 +91,13 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
         function(error) {
             console.log("Something went wrong! Please try again later!");
         });
+	}
+	$scope.remove_zero_test = function () {
+		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+			if($scope.sub_data.L4[i].L5.length == 0) {
+				$scope.zero_test ++;
+			}
+		}
 	}
 }]);
 })(angular);

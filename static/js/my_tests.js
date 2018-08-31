@@ -111,9 +111,7 @@
 
         $scope.get_the_tets = function (test_type) {
             $scope.bought_test = (test_type == 'bought') ? 1 : 0;
-            if ($scope.test_details[test_type][1].length > 0) {
-                $scope.show_test_data = $scope.test_details[test_type];
-            }
+            $scope.show_test_data = $scope.test_details[test_type];
             // if (test_type == 'attempted') {
             //     $scope.show_test_data = $scope.test_details.attempted;
             // }

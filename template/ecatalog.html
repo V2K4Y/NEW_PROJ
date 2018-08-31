@@ -43,18 +43,18 @@
 						<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 					</div>
 					<div id="physics" class="quest_topictabcontent" ng-if="!ajaxLoading">
-						<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index > 1) ? moreValue : true)">
+						<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index - zero_test > 1) ? moreValue : true)">
 							<div class="exam_course_test_paper tst_exam_topic_name"
 							ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true">
 								<div class="tst_exam_topic_name_lft">
-									<h3><b ng-bind="sub.name"></b></h3>
+									<h3 ng-style="{color:((showValue == true) ? '#46c55e' : '')}"><b ng-bind="sub.name"></b></h3>
 									<p><span ng-bind="sub.L5.length"></span> Test Papers</p>
 								</div>
 								<div class="tst_exam_topic_name_right" ng-click="((showValue == false) ? showValue=true : showValue=false)">
 									<p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
 								</div>
 							</div>
-							<div class="quest_paper_nobtabcontent" ng-show="showValue">
+							<div class="quest_paper_nobtabcontent" ng-style="{'padding-left':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? '' : '10px'}" ng-show="showValue">
 								<div class="exam_course_test_paper" ng-repeat="paper in sub.L5">
 									<div class="exam_course_test_paper_name">
 										<h3 ng-bind="paper[0]"></h3>
@@ -71,8 +71,8 @@
 								</div>
 							</div>
 						</div>
-						<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 2)" ng-click="show_all_data()" ng-show="moreValue == false">
-							<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - 2"></span> More Chapter<span ng-if="sub_data.L4.length > 3">s</span> +</a>
+						<div ng-init="remove_zero_test()" class="test_exam_load_more" ng-if="(sub_data.L4.length - zero_test > 2)" ng-click="show_all_data()" ng-show="moreValue == false">
+							<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - zero_test - 2"></span> More Chapter<span ng-if="sub_data.L4.length - zero_test > 3">s</span> +</a>
 						</div>
 					</div>
 				</div>
