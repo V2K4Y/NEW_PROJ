@@ -52,7 +52,7 @@ async def get_config():
 async def generate_menu():
     # Base that would be repeated
     def base(x):
-        b =  '''<li><a href="/?id="%s">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
+        b =  '''<li><a href="/?id=%s">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
         drp_string = ""
         for i in x[2]:
             url = "/ecatalog/%s/%s" % (i[0], i[1])
@@ -79,6 +79,7 @@ async def generate_menu():
         temp.sort(key=lambda x: x[1])
         data.append((L1['id'], L1['exam_name'], temp))
     # Generate HTML
+    data.sort(key = lambda x: x[1])
     html_replace = '''<ul class="exam_dropdown">%s</ul>'''
     tmp = ""
     for x in data:
