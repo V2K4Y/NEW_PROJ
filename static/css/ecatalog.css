@@ -72,9 +72,15 @@ body{
   padding: 0 0 0 0;
 }
 .exam_course_test_paper {
-  border-bottom: 1px solid #ededed;
+  border-bottom: 1px solid #dcd7d7;
   padding: 8px 15px 7px 15px;
  /* display: none;*/
+}
+.quest_paper_nobtabcontent {
+    background: #f6f7ff;
+    border: 1px solid #cdcdd0;
+    border-radius: 10px;
+    padding-bottom: 2px;
 }
 .exam_course_test_paper_name {
   width: 70%;
