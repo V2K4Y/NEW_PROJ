@@ -29,6 +29,23 @@
 			return input; 
 		}    
 	});
+	QuestionPaper.filter('trustAsResourceUrl', ['$sce', function($sce) {
+	    return function(val) {
+	        return $sce.trustAsResourceUrl(val);
+	    };
+	}]);
+	QuestionPaper.directive('iframeSetDimensionsOnload', [function(){
+		return {
+		    restrict: 'A',
+		    link: function(scope, element, attrs){
+		        element.on('load', function(){
+		               var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
+		               var iFrameWidth = '100%';
+		               element.css('width', iFrameWidth);
+		               element.css('height', iFrameHeight);
+		        })
+		    }
+		}}]);
 	
 	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', function($scope, $interval, $http, $timeout, $window){
 	
@@ -311,6 +328,5 @@
 			}
 			$scope.s = 1;
 		}
-	
 	}]);
-	})(angular);
+})(angular);

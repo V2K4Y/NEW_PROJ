@@ -63,7 +63,14 @@
 						</div>
 						<div id="GeneralPhysics" class="exam_topic_content">
 							<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
-							<p class="ques_heading_text"><span ng-bind="q_no_count"></span>.&nbsp; <span ng-bind-html="toTrustedHTML(show_single_question['q_string'])"></span></p>
+
+							<div ng-if="show_single_question['win1'] != ''">
+								<iframe iframe-set-dimensions-onload ng-src="{{!show_single_question['win1'] | trustAsResourceUrl}}" width="100%">
+								  <p>Your browser does not support iframes.</p>
+								</iframe>
+							</div>
+
+							<p class="ques_heading_text">&nbsp; <span ng-bind-html="toTrustedHTML(show_single_question['q_string'])"></span></p>
 							<ul class="quest_ans_click" ng-repeat="ans in show_single_question['q_option']">
 								<li><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" /><label ng-bind-html="toTrustedHTML(ans)"></label></li>
 							</ul>
