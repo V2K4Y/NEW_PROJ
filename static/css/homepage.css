@@ -363,3 +363,103 @@ h3.tst_banner_text {
 .update_loading center {
   margin-top: 35vh;
 }
+
+@media (min-width: 280px) and (max-width: 767px){
+h3.tst_banner_text {
+  font-size: 33px;
+}
+.tst_explore_text {
+  width: 98%;
+}
+.tst_banner_text_seprator p, .tst_banner_text_seprator1 p {
+  font-size: 18px;
+}
+.tst_banner_text_seprator::before {
+  right: -3px;
+  height: 14px;
+}
+.tst_signup .test_signup_link {
+  font-size: 16px;
+}
+.tst_user_exam_nob h2 {
+  font-size: 24px;
+}
+.tst_user_exam_nob p {
+  font-size: 19px;
+}
+.tst_user_exam_seprator::before {
+  display: none;
+}
+.tst_series_heading {
+  font-size: 34px;
+  margin-top: 0px;
+}
+.tst_series_text,.tstDemo_Slider .MS-content .item .item_left_text p {
+  font-size: 18px;
+}
+.tst_series_exam {
+  width: 46%;
+  margin: 18px 5px;
+}
+.tst_series_exam h4 {
+  font-size: 17px;
+  word-break: break-all;
+}
+.tst_series_heading {
+  font-size: 23px;
+  margin-top: 17px;
+}
+.tstDemo_Slider .MS-content {
+  margin: 0 0;
+}
+.tstDemo_Slider .MS-content .item{
+  padding: 15px 20px;
+}
+.tstDemo_Slider .MS-content .item .item_left_text,.tstDemo_Slider .MS-content .item .item_right_image {
+  width: 100%;
+}
+.tstDemo_Slider .MS-content .item .item_left_text {
+  padding: 0px 0px 0 0px;
+  text-align: center;
+}
+.tstDemo_Slider .MS-controls .MS-left,.tstStudent_Slider .MS-controls .MS-left {
+  left: 6px;
+}
+.tstDemo_Slider .MS-controls .MS-right,.tstStudent_Slider .MS-controls .MS-right {
+  right: 6px;
+}
+.tstDemo_Slider .MS-content .item .item_left_text h3 {
+  font-size: 23px;
+}
+.tstDemo_Slider .MS-controls button {
+  top: 131px;
+}
+.tstStudent_Slider .MS-content .item {
+  padding: 1px 6px;
+}
+.tstStudent_Slider .MS-controls button {
+  font-size: 17px;
+  border-radius: 50%;
+  padding: 1px 9px;
+  top: 177px;
+}
+.tst_series_join_student {
+  padding: 0px 0 31px 0;
+  background-size: cover;
+}
+.tst_join_text {
+  font-size: 27px;
+  line-height: 35px;
+}
+.tst_join_btn {
+  font-size: 14px;
+  margin-top: 17px;
+  padding: 8px 14px;
+}
+.tst_media_coverage {
+  padding: 39px 15px 39px 15px;
+}
+.tst_user_exam_nob {
+  margin-bottom: 0px;
+}
+}
