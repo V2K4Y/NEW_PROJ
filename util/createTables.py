@@ -15,7 +15,7 @@ eg_exams = '''
 CREATE TABLE eg_exams (
     ID SERIAL NOT NULL,
     exam_name VARCHAR(255) NOT NULL,
-    level smallint NOT NULL,
+    level NUMERIC(1) NOT NULL,
     parent_id integer,
     popularity integer DEFAULT 0,
     PRIMARY KEY (ID),
@@ -30,7 +30,7 @@ CREATE TABLE eg_sections (
     parent_id integer,
     exam_id integer,
     popularity integer DEFAULT 0,
-    level smallint NOT NULL,
+    level NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)

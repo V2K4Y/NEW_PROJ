@@ -11,6 +11,23 @@ import random
 import os
 
 
+async def L1Details(pool, L0_id):
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 AND parent_id=%s" % L0_id
+            L1_res = await connection.fetch(q)
+    L1 = []
+    for x in L1_res:
+        L1.append({
+            'name': x['exam_name'],
+            'url': '/api/v1/ecatalog/L2/' + str(x['id']),
+            'L2': [],
+            'parent_id': int(L0_id),
+            'id': x['id']
+        })
+    return L1
+
+
 async def L2Details(pool, L1_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -151,39 +168,46 @@ async def L5Details(pool, L4_ids, exam_available):
 ###########################################################################################
 ###########################################################################################
 
-
-class EC_L1(BaseHandler):
+class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT ID, exam_name FROM eg_exams WHERE level=1'
+                q = 'SELECT ID, exam_name FROM eg_exams WHERE level=0;'
                 res = await connection.fetch(q)
                 stat = [0, 0]           # [exams_covered, tests_available]
                 stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams WHERE level=2;")
                 stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests;")
         # Preparing data from standard L1 format
+        print(res)
         data = {
             'users_month': 0,
             'exams_covered': stat[0],
             'tests_available': stat[1],
             'questions_attempted': 0,
-            'L1': []
+            'L0': []
         }
         for x in res:
-            data['L1'].append({
+            data['L0'].append({
                 'name': x['exam_name'],
-                'url': '/api/v1/ecatalog/L2/' + str(x['id']),
-                'L2': [],
-                'id': x['id']
+                'url': '/api/v1/ecatalog/L1/' + str(x['id']),
+                'L1': [],
+                'id': x['id'],
             })
-        data['L1'][0]['L2'] = await L2Details(self.settings['pool'], data['L1'][0]['url'].split('/')[-1])
-        self.write(data)
+        data['L0'][0]['L1'] = await L1Details(self.settings['pool'], data['L0'][0]['url'].split('/')[-1])
+        self.write(escape.json_encode(data))
+
+
+class EC_L1(BaseHandler):
+    async def get(self, L0_id):
+        # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
+        data = await L1Details(self.settings['pool'], L0_id)
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
 
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
         data = await L2Details(self.settings['pool'], L1_id)
-        # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
