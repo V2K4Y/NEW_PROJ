@@ -77,9 +77,11 @@ async def generate_menu():
             if L1['parent_id'] == k1:
                 temp.append((L1['id'], L1['exam_name']))
         temp.sort(key=lambda x: x[1])
-        data.append((L0['id'], L0['exam_name'], temp))
+        data.append((L0['id'], L0['exam_name'], temp, L0['popularity']))
     # Generate HTML
-    data.sort(key = lambda x: x[1])
+    data.sort(key = lambda x: x[3])
+    for d in data:
+        d[2].sort(key=lambda x: x[1])
     html_replace = '''<ul class="exam_dropdown">%s</ul>'''
     tmp = ""
     for x in data:

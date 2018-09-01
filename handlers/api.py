@@ -14,7 +14,7 @@ import os
 async def L1Details(pool, L0_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 AND parent_id=%s" % L0_id
+            q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 AND parent_id=%s ORDER BY exam_name;" % L0_id
             L1_res = await connection.fetch(q)
     L1 = []
     for x in L1_res:
@@ -172,7 +172,7 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT ID, exam_name FROM eg_exams WHERE level=0;'
+                q = 'SELECT ID, exam_name FROM eg_exams WHERE level=0 ORDER BY popularity;'
                 res = await connection.fetch(q)
                 stat = [0, 0]           # [exams_covered, tests_available]
                 stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams WHERE level=2;")
