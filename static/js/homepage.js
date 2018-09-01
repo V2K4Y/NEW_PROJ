@@ -33,7 +33,7 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
     $scope.test_data = $scope.show_l1_data = $scope.show_l2_data = {};
     $scope.ajaxLoading = $scope.l1 = $scope.l2 = false;
     $scope.update_conf = true;
-    var id_s = 0;
+    var id_s = id_p = 0;
     $scope.load = function() {
         $scope.all_test_details("GET", "/api/v1/ecatalog/L0", "all", 0, 0);
     }
@@ -49,12 +49,20 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
                 }
                 else if(sub_data == 'l1') {
                     $scope.test_data.L0[l1_index_id].L1 = n_data;
-                    $scope.show_l1_data = $scope.test_data.L0[l1_index_id];  
+                    $scope.show_l1_data = $scope.test_data.L0[l1_index_id];
+
+                    if ($location.search().id && id_s == 0) {
+                        id_s = 1;
+                        $scope.get_l2_tests($location.search().pid, $location.search().id, "");
+                    }  
                 }
                 else if (sub_data == 'l2') {
                     $scope.test_data.L0[l1_index_id].L1[l2_index_id].L2 = n_data;
                     $scope.show_l2_data = $scope.test_data.L0[l1_index_id].L1[l2_index_id];
-                    console.log($scope.show_l2_data);
+                }
+                if ($location.search().pid && id_p == 0) {
+                    id_p = 1;
+                    $scope.get_l1_tests($location.search().pid, "");
                 }
                 $scope.ajaxLoading = $scope.update_conf = false;
             }
@@ -67,9 +75,21 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
         if (index_id > -1) {
             if ($scope.test_data.L0[index_id].L1.length > 0) {
                 $scope.show_l1_data = $scope.test_data.L0[index_id];
+                if ($location.search().id && id_s == 0) {
+                    id_s = 1;
+                    $scope.get_l2_tests($location.search().pid, $location.search().id, "");
+                }
             }
             else {
-                $scope.all_test_details("GET", url, 'l1', index_id, 0);
+                if (url) {
+                    $scope.all_test_details("GET", url, 'l1', index_id, 0);
+                }
+                else {
+                    url = $scope.test_data.L0[index_id].url;
+                    if (url) {
+                        $scope.all_test_details("GET", url, 'l1', index_id, 0);
+                    }
+                }
             }
         }
     }
@@ -83,13 +103,26 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
                 $scope.show_l2_data = $scope.test_data.L0[p_index_id].L1[index_id];
             }
             else {
-                $scope.all_test_details("GET", url, 'l2', p_index_id, index_id);
+                if (url) {
+                    $scope.all_test_details("GET", url, 'l2', p_index_id, index_id);
+                }
+                else {
+                    url = $scope.test_data.L0[p_index_id].L1[index_id].url;
+                    if (url) {
+                        $scope.all_test_details("GET", url, 'l2', p_index_id, index_id);
+                    }
+                }
             }
         }
     }
     $scope.show_l1 = function () {
         $scope.l1 = true;
         $scope.l2 = false;
+    }
+    $scope.class_name = function (_id) {
+        if ($scope.show_l1_data.id == _id) {
+            return "active";
+        }
     }
     
 }]);

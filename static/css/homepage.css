@@ -363,6 +363,9 @@ h3.tst_banner_text {
 .update_loading center {
   margin-top: 35vh;
 }
+.exam_nametabcontent .update_loading {
+  background: rgba( 0,0,0,0 );
+}
 
 @media (min-width: 280px) and (max-width: 767px){
 h3.tst_banner_text {
