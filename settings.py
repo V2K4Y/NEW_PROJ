@@ -52,10 +52,10 @@ async def get_config():
 async def generate_menu():
     # Base that would be repeated
     def base(x):
-        b =  '''<li><a href="/?id=%s">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
+        b =  '''<li><a href="/?pid=%s">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
         drp_string = ""
         for i in x[2]:
-            url = "/ecatalog/%s/%s" % (i[0], i[1])
+            url = "/?pid=%s&id=%s" % (x[0], i[0])
             y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
             drp_string += y
         b = b % (x[0], x[1], drp_string)
@@ -64,20 +64,20 @@ async def generate_menu():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
+            q = "SELECT * FROM eg_exams WHERE level=0;"
+            L0_ids = await connection.fetch(q)
             q = "SELECT * FROM eg_exams WHERE level=1;"
             L1_ids = await connection.fetch(q)
-            q = "SELECT * FROM eg_exams WHERE level=2;"
-            L2_ids = await connection.fetch(q)
-    # Reshape L1 & L2
+    # Reshape L0 & L1
     data = []
-    for L1 in L1_ids:
+    for L0 in L0_ids:
         temp = []
-        k1 = L1['id']
-        for L2 in L2_ids:
-            if L2['parent_id'] == k1:
-                temp.append((L2['id'], L2['exam_name']))
+        k1 = L0['id']
+        for L1 in L1_ids:
+            if L1['parent_id'] == k1:
+                temp.append((L1['id'], L1['exam_name']))
         temp.sort(key=lambda x: x[1])
-        data.append((L1['id'], L1['exam_name'], temp))
+        data.append((L0['id'], L0['exam_name'], temp))
     # Generate HTML
     data.sort(key = lambda x: x[1])
     html_replace = '''<ul class="exam_dropdown">%s</ul>'''
