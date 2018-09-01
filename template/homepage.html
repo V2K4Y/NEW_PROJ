@@ -64,20 +64,37 @@
 				<div class="row">
 					<div class="col-sm-3 col-md-3">
 						<div class="series_exam_nametab">
-							<button class="exam_name_tablinks" ng-repeat="x in test_data.L1" ng-bind="x.name" ng-click="get_test_data(x.id, x.url)" ng-class="class_name(x.name)"></button>
+							<button class="exam_name_tablinks" ng-repeat="x in test_data.L0" ng-bind="x.name" ng-click="get_l1_tests(x.id, x.url)" ng-class="class_name(x.id)"></button>
 						</div>
 					</div>
-					<div class="col-sm-9 col-md-9">
+					<div class="col-sm-9 col-md-9" ng-show="l1">
 						<div id="test_engg" class="exam_nametabcontent">
 							<div ng-if="ajaxLoading" class="update_loading">
 								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 							</div>
-							<div class="test_series_exam_tab" ng-if="!ajaxLoading">
-								<a target="_self" class="animation" ng-href="{{!y.url}}" ng-repeat="y in show_data.L2">
+							<div class="test_series_exam_tab" ng-show="!ajaxLoading">
+								<a target="_self" ng-click="get_l2_tests(y.parent_id,y.id,y.url)" class="animation" ng-repeat="y in show_l1_data.L1">
 									<span class="tst_series_exam">
 									<h4 ng-bind="y.name"></h4>
+									</span>
+								</a>
+							</div>
+						</div>
+					</div>
+					<div class="col-sm-9 col-md-9" ng-show="l2">
+						<div id="test_engg" class="exam_nametabcontent">
+							<div ng-if="ajaxLoading" class="update_loading">
+								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+							</div>
+							<div>
+								<button type="button" ng-click="show_l1()">back</button>
+							</div>
+							<div class="test_series_exam_tab" ng-show="!ajaxLoading">
+								<a target="_self" ng-href={{!z.url}} class="animation" ng-repeat="z in show_l2_data.L2">
+									<span class="tst_series_exam">
+									<h4 ng-bind="z.name"></h4>
 									<hr>
-									<p><span ng-bind="y.total"></span> Tests</p>
+									<p><span ng-bind="z.total"></span> Tests</p>
 									</span>
 								</a>
 							</div>
