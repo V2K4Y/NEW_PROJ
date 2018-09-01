@@ -51,7 +51,7 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
                     $scope.test_data.L0[l1_index_id].L1 = n_data;
                     $scope.show_l1_data = $scope.test_data.L0[l1_index_id];
 
-                    if ($location.search().id && id_s == 0) {
+                    if ($location.search().id && id_s == 0 && id_p == 1) {
                         id_s = 1;
                         $scope.get_l2_tests($location.search().pid, $location.search().id, "");
                     }  
