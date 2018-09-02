@@ -107,9 +107,9 @@
 								      <tr ng-repeat="sec in sections">
 								        	<td ng-bind="$index+1"></td>
 								        	<td ng-bind="sec['sec_name']"></td>
-								        	<td ng-bind="show_questions['sec_questions'].length"></td>
-								        	<td ng-bind="show_questions['sec_questions'].length*show_questions['q_mark']"></td>
-								        	<td><span ng-bind="show_questions['neg_mark']"></span>/<span ng-bind="show_questions['q_mark']"></span></td>
+								        	<td ng-bind="sec['sec_questions'].length"></td>
+								        	<td ng-bind="sec['sec_questions'].length*sec['q_mark']"></td>
+								        	<td><span ng-bind="sec['neg_mark']"></span>/<span ng-bind="sec['q_mark']"></span></td>
 								      </tr>
 								   </tbody>
 	  							</table>

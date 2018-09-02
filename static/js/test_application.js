@@ -126,7 +126,7 @@
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-		
+					console.log($scope.test_data);
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
 							'sec_id': $scope.sections[i].sec_id,
