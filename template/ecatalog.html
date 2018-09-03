@@ -103,12 +103,12 @@
 								<div class="testSunlock_paper_head">
 									<h4 ng-bind="x[0]"></h4>
 									<p class="testS_paper_price"><span class="testS_priceless"><sup>&#x20b9;</sup><span ng-bind="x[1]"></span></span>
-									<span class="testS_realprice"><sup>₹</sup><span class="testS_realprice_line" ng-bind="x[1]"></span></span> </p>
-									<p class="testS_disc_perc">SAVE 0%</p>
+									<span class="testS_realprice"><sup>₹</sup><span class="testS_realprice_line" ng-bind="x[2]"></span></span> </p>
+									<p class="testS_disc_perc">SAVE {{! pack_discount(x[1], x[2]) }}%</p>
 								</div>
 								<div class="testSunlock_paper_body">
-									<p>For <span ng-bind="x[2]"></span> month<span ng-if="x[2] > 1">s</span></p>
-									<a target="_self" ng-href="{{!x[3]}}"><button class="btn btn-primary center-block">BUY NOW</button></a>
+									<p>For <u><span ng-bind="x[3]"></span> day<span ng-if="x[3] > 1">s</span></u></p>
+									<a target="_self" ng-href="{{!x[4]}}"><button class="btn btn-primary center-block">BUY NOW</button></a>
 								</div>
 							</div>
 						</div>

@@ -106,6 +106,10 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
             console.log("Something went wrong! Please try again later!");
         });
 	}
+	$scope.pack_discount = function (price, orig_price) {
+		return Math.round(((orig_price-price)/orig_price)*100);
+	};
+
 	$scope.remove_zero_test = function () {
 		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 			if($scope.sub_data.L4[i].L5.length == 0) {

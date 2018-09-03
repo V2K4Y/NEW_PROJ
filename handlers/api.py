@@ -1081,7 +1081,7 @@ class EC_UnlockAjax(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
         DS = []
         for x in res:
-            p = [x['pack_name'], float(x['price']), int(x['validity']), "/cart/exam_package/%s" % x['id']]
+            p = [x['pack_name'], float(x['price']), float(x['orig_price']), int(x['validity']), "/cart/exam_package/%s" % x['id']]
             DS.append(p)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
