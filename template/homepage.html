@@ -75,7 +75,9 @@
 							<div class="test_series_exam_tab" ng-show="!ajaxLoading">
 								<a target="_self" ng-click="get_l2_tests(y.parent_id,y.id,y.url)" class="animation" ng-repeat="y in show_l1_data.L1">
 									<span class="tst_series_exam">
-									<h4 ng-bind="y.name"></h4>
+										<span class="tst_series_exm_middle">
+											<h4 ng-bind="y.name"></h4>
+										</span>
 									</span>
 								</a>
 							</div>
@@ -87,14 +89,16 @@
 								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 							</div>
 							<div>
-								<button type="button" class="button button-primary" ng-click="show_l1()">back</button>
+								<button type="button" class="button button-primary tst_back_btn" ng-click="show_l1()"><i class="fa fa-arrow-left" aria-hidden="true"></i>&nbsp;Back</button>
 							</div>
 							<div class="test_series_exam_tab" ng-show="!ajaxLoading">
 								<a target="_self" ng-href={{!z.url}} class="animation" ng-repeat="z in show_l2_data.L2">
 									<span class="tst_series_exam">
-									<h4 ng-bind="z.name"></h4>
-									<hr>
-									<p><span ng-bind="z.total"></span> Tests</p>
+										<span class="tst_series_exm_middle">
+											<h4 ng-bind="z.name"></h4>
+											<hr>
+											<p><span ng-bind="z.total"></span> Tests</p>
+										</span>
 									</span>
 								</a>
 							</div>

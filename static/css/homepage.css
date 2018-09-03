@@ -88,7 +88,7 @@ h3.tst_banner_text {
 .tst_series_exam {
   width: 29%;
   float: left;
-  display: block;
+  display: table;
   text-align: center;
   box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.2), 0 6px 20px 0 rgba(146, 146, 146, 0.2);
   background-color: #fff;
@@ -99,6 +99,10 @@ h3.tst_banner_text {
   margin: 18px 10px;
   height: 124px;
   cursor: pointer;
+}
+.tst_series_exam .tst_series_exm_middle{
+display: table-cell;
+vertical-align: middle;
 }
 .tst_series_exam h4 {
   color: #555555;
@@ -119,6 +123,21 @@ h3.tst_banner_text {
 }
 .tst_series_exam:hover.tst_series_exam h4 {
   color: #fff;
+}
+.tst_back_btn {
+    background-color: #10c695;
+    border-radius: 4px;
+    border: none;
+    padding: 6px 16px;
+    color: #fff;
+    font-family: 'Raleway-semibold';
+    font-size: 17px;
+    outline: none;
+    margin-top: 27px;
+    margin-left: 12px;
+}
+.tst_back_btn:hover {
+    background-color: #13a77f;
 }
 .tst_series_heading {
   color: #060814;
