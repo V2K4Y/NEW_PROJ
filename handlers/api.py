@@ -178,7 +178,6 @@ class EC_L0(BaseHandler):
                 stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams WHERE level=2;")
                 stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests;")
         # Preparing data from standard L1 format
-        print(res)
         data = {
             'users_month': 0,
             'exams_covered': stat[0],
@@ -474,7 +473,7 @@ class TestEvaluation(BaseHandler):
                     if 'ans_arr' in user_input:
                         for idx in user_input['ans_arr']:
                             idx = int(idx)
-                            if idx < len(orig_ans_arr) and orig_ans_arr[idx]:
+                            if idx < len(orig_ans_arr) and bool(int(orig_ans_arr[idx])):
                                 insight[sec_name]['correct'] += 1
                             else:
                                 insight[sec_name]['wrong'] += 1
