@@ -23,7 +23,7 @@
 							<tr>
 								<td><img ng-src={{!product[0]}}></td>
 								<td ng-bind="product[1]"></td>
-								<td ng-bind="product[2]"></td>
+								<td ng-bind-html="toTrustedHTML(product[2])"></td>
 								<td ng-bind="product[3]"></td>
 								<td ng-bind="product[4]"></td>
 							</tr>

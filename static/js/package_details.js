@@ -1,6 +1,10 @@
 (function(){
 	var paymentapp = angular.module("paymentApp", []);
-	paymentapp.controller('paymentCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
+	paymentapp.controller('paymentCtrl', ['$scope', '$sce', '$http', '$window', function($scope, $sce, $http, $window){
+		$scope.toTrustedHTML = function(html) {
+			return $sce.trustAsHtml(html);
+		}
+		
 		$scope.product = [];
 		$scope.load = function () {
 			get_product_details();
