@@ -185,10 +185,13 @@ CREATE TABLE eg_ranker (
 ############################
 # For testpackages that will be offered
 #   > validity is in days
+#   > pack type 1: passes
+#   > pack type 2: packages
 eg_exam_packages = '''
 CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
     pack_name VARCHAR(255) NOT NULL,
+    pack_type NUMERIC(1) NOT NULL,
     description TEXT NOT NULL,
     price NUMERIC(7, 2) NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
