@@ -191,6 +191,7 @@ CREATE TABLE eg_exam_packages (
     pack_name VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
     price NUMERIC(7, 2) NOT NULL,
+    orig_price NUMERIC(7, 2) NOT NULL,
     validity NUMERIC(4) NOT NULL,
     PRIMARY KEY (ID)
 );
