@@ -66,6 +66,9 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
                 }
                 $scope.ajaxLoading = $scope.update_conf = false;
             }
+        },
+        function(error) {
+            console.log("Something went wrong! Please try again later!");
         });
     }
     $scope.get_l1_tests = function (_id, url) {
@@ -124,71 +127,8 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
             return "active";
         }
     }
-    
+    $scope.re_si = function () {
+        $window.location.href = '/signup';
+    }    
 }]);
-
-
-// AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', function($scope, $http, $window, $location){
-//     $scope.test_data = $scope.show_data = {};
-//     $scope.ajaxLoading = false;
-//     $scope.update_conf = true;
-//     var id_s = 0;
-//     $scope.load = function() {
-//         $scope.all_test_details("GET", "/api/v1/ecatalog/L1", false, 0);
-//     }
-//     $scope.all_test_details = function (req_method, req_url, sub_data, index_id, p_index_id) {
-//         var req = {
-//             method: req_method,
-//             url: req_url,
-//             headers: {
-//                 'Content-Type': 'application/json'
-//             }
-//         };
-//         $http(req).then( function (response) {
-//             if (response.status == 200) {
-//                 if (!sub_data) {
-//                     $scope.test_data = JSON.parse(JSON.stringify(response.data));
-//                     $scope.show_data = $scope.test_data.L0[0];
-//                 }
-//                 else {
-//                     $scope.test_data.L0[p_index_id].L1[index_id].L2 = JSON.parse(JSON.stringify(response.data));
-//                     $scope.show_data = $scope.test_data.L0[p_index_id];
-//                 }
-//                 $scope.ajaxLoading = $scope.update_conf = false;
-//                 if ($location.search().id && id_s == 0) {
-//                     id_s = 1;
-//                     $scope.get_test_data($location.search().id, "");
-//                 }
-//             }
-//             console.log($scope.test_data);
-//         },
-//         function(error) {
-//             console.log("Something went wrong! Please try again later!");
-//         });
-//     }
-
-//     $scope.get_test_data = function (sub_id, url, p_id) {
-//         $scope.ajaxLoading = false;
-//         var p_index_id = $scope.test_data.L0.findIndex(a_key => a_key.id === Number(p_id));
-//         var index_id = $scope.test_data.L0[p_index_id].L1.findIndex(a_key => a_key.id === Number(sub_id));
-//         if (index_id > -1) {
-//             if ($scope.test_data.L0[p_index_id].L1[index_id].L2.length > 0) {
-//                 $scope.show_data = $scope.test_data.L0[p_index_id].L1[index_id];
-//             }
-//             else {
-//                 if (url == "") {
-//                     url = $scope.test_data.L0[p_index_id].L1[index_id].url;
-//                 }
-//                 $scope.ajaxLoading = true;
-//                 $scope.all_test_details("GET", url, true, index_id, p_index_id);
-//             }
-//         }
-//     }
-
-//     $scope.class_name = function (index_no,sub_name) {
-//         if ($scope.show_data.L1[.name == sub_name) {
-//             return "active";
-//         }
-//     }
-// }]);
 })(angular);

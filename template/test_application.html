@@ -18,143 +18,141 @@
 	<script src="{{ static_url('js/test_application.js') }}"></script>
 </head>
 <body>
-	<!-- <div class="TS_instruction_page" ng-if="test_status == 0">
-		<div class="container">
-			<div class="row">
-				<div class="col-xs-12 col-sm-12 col-md-offset-2 col-md-8 TS_instruction_start">
-					<div class="TS_instruction">
-						<ul class="Tst_instruction_list">
-							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App
-							</li>
-							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App</li>
-							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App</li>
-							<li>Now you can take FREE mock test and test series anytime anywhere with the help of our free Android App</li>
+	<div class="ExamPage">
+		<div class="quest_paper_name">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-2 col-md-2">
+					    <a href="/"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo" width="90%"></a>
+					</div>
+					<div class="col-xs-12 col-sm-8 col-md-8">
+						<ul class="ques_paper_breadcrumb">
+							<li><span ng-bind="test_name"></a></li>
 						</ul>
-						<button ng-disabled="ajaxLoading" type="button" class="btn btn-primary center-block TS_start_test_btn" ng-click="start_test()">Start test <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+					</div>
+					<div class="col-xs-12 col-sm-2 col-md-2">
+						<a onclick="history.back()" class="ques_my_test">Back</a>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
- -->
-	<div class="ts_inst_page" ng-if="test_status == 0">
-		<div class="container">
-			<div class="row ts_inst_page_start">
-				<div class="col-xs-12 col-sm-9 col-md-9 ts_inst_left">
-					<div class="ts_inst_start">
-						<div class="instruction_div_first" ng-if="ins_step == 0">
-							<div class="ts_inst_scroll_div">
-								<h2 class="ts_inst_heading">Instruction</h2>
-								<div class="ts_instlng_slct_div">
-									<div class="ts_inst_gn_heading">
-										<h4><ins>General Instructions:</ins></h4>
+		<div class="ts_inst_page" ng-if="test_status == 0">
+			<div class="container">
+				<div class="row ts_inst_page_start">
+					<div class="col-xs-12 col-sm-9 col-md-9 ts_inst_left">
+						<div class="ts_inst_start">
+							<div class="instruction_div_first" ng-if="ins_step == 0">
+								<div class="ts_inst_scroll_div">
+									<h2 class="ts_inst_heading">Instruction</h2>
+									<div class="ts_instlng_slct_div">
+										<div class="ts_inst_gn_heading">
+											<h4><ins>General Instructions:</ins></h4>
+										</div>
+										<div class="ts_inst_lang">
+											<span>View in: &nbsp;
+												<select class="TS_exam_lang" >
+									            <option>English</option>
+							      			</select>
+						      			</span>
+										</div>
 									</div>
-									<div class="ts_inst_lang">
-										<span>View in: &nbsp;
+									<ol class="ts_inst_list">
+										<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
+										<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
+										<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
+										</li>
+									</ol>
+									<ul class="ts_inst_quest_instrcn">
+										<li><span style="background-color: green;" class="iid"></span><span>You have answered the question yet.</span></li>
+										<li><span style="background-color: red;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
+										<li><span style="background-color: yellow;" class="iid"></span><span>You have not answered the question but have marked as solve later.</span></li>
+										<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
+									</ul>
+								</div>
+								<div class="ts_inst_link_div">
+									<div class="ts_inst_gn_heading ts_inst_link_div_left">
+									</div>
+									<div class="ts_inst_lang ts_inst_link_div_left">
+										<button type="button" class="btn ts_inst_link_btn ts_inst_previous" ng-click="nis('next')">Next</button>		
+									</div>
+								</div>
+							</div>
+							<div class="instruction_div_second" ng-if="ins_step == 1">
+								<div class="ts_inst_scroll_div">
+									<h2 class="ts_inst_heading ts_inst_othr_headng">other Instruction</h2>
+									<div class="ts_instlng_slct_div">
+										<div class="ts_inst_gn_heading">
+											<p>Read the following instructions carefully.</p>
+										</div>
+										<div class="ts_inst_lang">
+											<span>View in: &nbsp;
+												<select class="TS_exam_lang" >
+									            <option>English</option>
+							      			</select>
+						      			</span>
+										</div>
+									</div>
+									<table class="table table-bordered ts_inst_marks_table">
+									   <thead>
+									    	<tr>
+									        	<th>Sr No.</th>
+									        	<th>Section Name</th>
+									        	<th>No. of Question</th>
+									        	<th>Maximum Marks</th>
+									        	<th>Negative Marks</th>
+									    	</tr>
+									   </thead>
+									   <tbody>
+									      <tr ng-repeat="sec in sections">
+									        	<td ng-bind="$index+1"></td>
+									        	<td ng-bind="sec['sec_name']"></td>
+									        	<td ng-bind="sec['sec_questions'].length"></td>
+									        	<td ng-bind="sec['sec_questions'].length*sec['q_mark']"></td>
+									        	<td><span ng-bind="sec['neg_mark']"></span>/<span ng-bind="sec['q_mark']"></span></td>
+									      </tr>
+									   </tbody>
+		  							</table>
+		  							<ol class="ts_inst_list">
+										<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
+										<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
+										<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
+										</li>
+									</ol>
+									<div class="ts_inst_seprator_line"></div>
+									<div class="ts_inst_lang ts_inst_begin_exm">
+										<span>Choose your default language &nbsp;
 											<select class="TS_exam_lang" >
-								            <option>English</option>
-						      			</select>
-					      			</span>
+									            <option>English</option>
+							      			</select>
+					      				</span>
 									</div>
+									<p class="default_lang_text">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
+									<label class="ts_inst_cnfrm_text">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.
+										<input type="checkbox" ng-model="terms_condition">
+										<span class="cnfrm_text_checkmark"></span>
+									</label>
 								</div>
-								<ol class="ts_inst_list">
-									<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
-									<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
-									<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
-									</li>
-								</ol>
-								<ul class="ts_inst_quest_instrcn">
-									<li><span style="background-color: green;" class="iid"></span><span>You have answered the question yet.</span></li>
-									<li><span style="background-color: red;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
-									<li><span style="background-color: yellow;" class="iid"></span><span>You have not answered the question but have marked as solve later.</span></li>
-									<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
-								</ul>
-							</div>
-							<div class="ts_inst_link_div">
-								<div class="ts_inst_gn_heading ts_inst_link_div_left">
-								</div>
-								<div class="ts_inst_lang ts_inst_link_div_left">
-									<button type="button" class="btn ts_inst_link_btn ts_inst_previous" ng-click="nis('next')">Next</button>		
-								</div>
-							</div>
-						</div>
-						<div class="instruction_div_second" ng-if="ins_step == 1">
-							<div class="ts_inst_scroll_div">
-								<h2 class="ts_inst_heading ts_inst_othr_headng">other Instruction</h2>
-								<div class="ts_instlng_slct_div">
-									<div class="ts_inst_gn_heading">
-										<p>Read the following instructions carefully.</p>
+								<div class="ts_inst_link_div">
+									<div class="ts_inst_gn_heading ts_inst_link_div_left">
+										<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
 									</div>
-									<div class="ts_inst_lang">
-										<span>View in: &nbsp;
-											<select class="TS_exam_lang" >
-								            <option>English</option>
-						      			</select>
-					      			</span>
+									<div class="ts_inst_lang ts_inst_link_div_left">
+										<button ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test()">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
 									</div>
-								</div>
-								<table class="table table-bordered ts_inst_marks_table">
-								   <thead>
-								    	<tr>
-								        	<th>Sr No.</th>
-								        	<th>Section Name</th>
-								        	<th>No. of Question</th>
-								        	<th>Maximum Marks</th>
-								        	<th>Negative Marks</th>
-								    	</tr>
-								   </thead>
-								   <tbody>
-								      <tr ng-repeat="sec in sections">
-								        	<td ng-bind="$index+1"></td>
-								        	<td ng-bind="sec['sec_name']"></td>
-								        	<td ng-bind="sec['sec_questions'].length"></td>
-								        	<td ng-bind="sec['sec_questions'].length*sec['q_mark']"></td>
-								        	<td><span ng-bind="sec['neg_mark']"></span>/<span ng-bind="sec['q_mark']"></span></td>
-								      </tr>
-								   </tbody>
-	  							</table>
-	  							<ol class="ts_inst_list">
-									<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
-									<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
-									<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
-									</li>
-								</ol>
-								<div class="ts_inst_seprator_line"></div>
-								<div class="ts_inst_lang ts_inst_begin_exm">
-									<span>Choose your default language &nbsp;
-										<select class="TS_exam_lang" >
-								            <option>English</option>
-						      			</select>
-				      				</span>
-								</div>
-								<p class="default_lang_text">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
-								<label class="ts_inst_cnfrm_text">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.
-									<input type="checkbox" ng-model="terms_condition">
-									<span class="cnfrm_text_checkmark"></span>
-								</label>
-							</div>
-							<div class="ts_inst_link_div">
-								<div class="ts_inst_gn_heading ts_inst_link_div_left">
-									<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
-								</div>
-								<div class="ts_inst_lang ts_inst_link_div_left">
-									<button ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test()">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
 								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-				<div class="col-xs-12 col-sm-3 col-md-3 ts_inst_right">
-					<div class="ts_inst_profile_img">
-						<img ng-src="{{!user_data.profile_image}}" alt="image">
-						<p class="ts_inst_profile_user" ng-bind="user_data.name"></p>
+					<div class="col-xs-12 col-sm-3 col-md-3 ts_inst_right">
+						<div class="ts_inst_profile_img">
+							<img ng-src="{{!user_data.profile_image}}" alt="image">
+							<p class="ts_inst_profile_user" ng-bind="user_data.name"></p>
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
-	<div class="ExamPage" ng-if="test_status != 0">
-		<div class="ques_paper_start">
+		<div class="ques_paper_start" ng-if="test_status != 0">
 			<div class="container">
 				<div class="row question_paper_layout">
 					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">

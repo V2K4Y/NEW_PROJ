@@ -116,7 +116,7 @@
 					</div>
 				</div>
 				<div class="row">
-					<div class="tstDemo_Slider">
+					<div class="tstDemo_Slider" id="tstDemo_Slider">
 						<div class="col-md-12 MS-content">
 							<div class="item"> 
 								<div class="item_left_text">
@@ -156,8 +156,8 @@
 							</div>
 						</div>
 						<div class="MS-controls">
-						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+							<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+							<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
 						</div>
 					</div>
 				</div>
@@ -201,10 +201,10 @@
 							<h3  class="tst_student_name">Prerna Yadav </h3>
 							<p class="tst_examname">UPSC Aspirant</p>
 						</div>
-						<div class="MS-controls">
+					</div>
+					<div class="MS-controls">
 						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
 						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
-						</div>
 					</div>
 				</div>
 			</div>
@@ -216,7 +216,7 @@
 						<h2 class="tst_join_text">
 							Trusted By <span>6,00,000+ students</span> across India
 						</h2>
-						<button class="btn btn-primary center-block tst_join_btn">JOIN NOW</button>
+						<button id="join_now" class="btn btn-primary center-block tst_join_btn" ng-click="re_si()">JOIN NOW</button>
 					</div>
 				</div>
 			</div>
@@ -298,4 +298,5 @@
 		</div>
 	</div>
 </div>
+<script>jQuery(document).ready(function($){$("#tstDemo_Slider").multislider({interval:5000,slideAll:true});$(".partner_logo_Slider").multislider({interval:5000,slideAll:true});$(".tstStudent_Slider").multislider({interval:5000,slideAll:true});});</script>
 {% end %}

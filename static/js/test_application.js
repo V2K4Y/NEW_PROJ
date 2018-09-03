@@ -54,6 +54,7 @@
 		$scope.t_con = $scope.test_status = $scope.s = $scope.ins_step = 0;
 		$scope.ajaxLoading = false;
 		$scope.user_data = {};
+		$scope.test_name = "";
 		
 		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
@@ -101,7 +102,7 @@
         }
 
 		$window.onbeforeunload = function (event) {
-			if ($scope.s == 0) {
+			if ($scope.s == 0 && $scope.test_status == 1) {
 				return "Don't reload this page!!";
 			}
 		}
@@ -120,13 +121,13 @@
 				if (result.status == 200) {
 					var data = JSON.stringify(result.data);
 					var json_data = JSON.parse(data);
+					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-					console.log($scope.test_data);
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
 							'sec_id': $scope.sections[i].sec_id,
@@ -194,6 +195,7 @@
 				$scope.show_single_question = $scope.show_questions['sec_questions'][arg+1];
 				$scope.change_counter('inc');
 			}
+			$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
 		}
 	
 		$scope.q_prev = function(arg) {
@@ -334,6 +336,13 @@
 			}
 			else {
 				$scope.ins_step = 0;
+			}
+		}
+		$scope.fix_ng_repeat = function (sec_id, question_id) {
+			var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
+			var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(a_key => a_key.qid === question_id);
+			if(index_id == -1) {
+				$scope.clear_response();
 			}
 		}
 	}]);

@@ -9,12 +9,14 @@
         	$("#loginbtn").hide();
         	$("#signupbtn").hide();
             $("#signup_big_btn").hide();
+            $("#join_now").css("visibility", "hidden");
         }
         else {
             $("#myaccountbtn").hide();
             $("#loginbtn").show();
             $("#signupbtn").show();
             $("#signup_big_btn").show();
+            $("#join_now").show();
         }
         $("#p_year").html(new Date().getFullYear());
 	});
