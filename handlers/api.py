@@ -106,12 +106,13 @@ async def L4Details(pool, L3_id, exam_available):
             res = await connection.fetch(q)
     L4 = []
     L4_ids = [str(x['id']) for x in res]
-    L5 = await L5Details(pool, L4_ids, exam_available)
-    for x in res:
-        L4.append({
-            'L5': L5.get(x['id'], []),
-            'name': x['section_name']
-        })
+    if L4_ids:
+        L5 = await L5Details(pool, L4_ids, exam_available)
+        for x in res:
+            L4.append({
+                'L5': L5.get(x['id'], []),
+                'name': x['section_name']
+            })
     return L4
 
 
