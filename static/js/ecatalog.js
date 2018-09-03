@@ -20,7 +20,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	$scope.zero_test = 0;
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
-	$scope.showValue = $scope.moreValue = $scope.ajaxLoading = $scope.pk = ajaxLoadingPk = false;
+	$scope.showValue = $scope.moreValue = $scope.ajaxLoading = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -53,6 +53,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 					$scope.all_test.L3[index_id].L4 = data;
 					$scope.sub_data = $scope.all_test.L3[index_id];
 				}
+				$scope.check_l5_zero();
 				$scope.ajaxLoading = false;
 			}
 		},
@@ -61,11 +62,24 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
         });
 	}
 
+	$scope.check_l5_zero = function () {
+		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+			if ($scope.sub_data.L4[i].L5.length > 0) {
+				$scope.zero_L5 = false;
+				break;
+			}
+			else {
+				$scope.zero_L5 = true;
+			}
+		}
+	}
+
 	$scope.load_another_data = function(sub_name, next_url) {
 		$scope.moreValue = $scope.ajaxLoading = false;
 		var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
 		if ($scope.all_test.L3[index_id].L4.length > 0) {
 			$scope.sub_data = $scope.all_test.L3[index_id];
+			$scope.check_l5_zero();
 		}
 		else {
 			$scope.ajaxLoading = true;
