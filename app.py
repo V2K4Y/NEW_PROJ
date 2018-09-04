@@ -56,6 +56,7 @@ class Application(tornado.web.Application):
             (r"/admin/package_view", handlers.admin.PackageView),
             (r"/admin/package_edit", handlers.admin.PackageEdit),
             (r"/admin/package_delete", handlers.admin.PackageDelete),
+            (r"/admin/updateL0", handlers.admin.UpdateL0),
             (r"/admin/updateL1", handlers.admin.UpdateL1),
             (r"/admin/updateL2", handlers.admin.UpdateL2)
         ]

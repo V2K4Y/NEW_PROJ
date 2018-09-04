@@ -2,7 +2,7 @@ from .base import BaseHandler, adminauthenticated
 from tornado.web import escape
 
 
-async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, validity, package_id=None, editing=False):
+async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, package_id=None, editing=False):
     if L2_id is None:
         # If L2_id is None, it will be applicable to all the L2 in that L1
         async with pool.acquire() as connection:
@@ -21,12 +21,12 @@ async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description
             if package_id is None and not editing:
                 q = '''
                     INSERT INTO
-                        eg_exam_packages (pack_name, description, price, validity)
+                        eg_exam_packages (pack_name, description, price, orig_price, pack_type, validity)
                     VALUES
-                        ('%s', '%s', %s, %s)
+                        ('%s', '%s', %s, %s, %s, %s)
                     RETURNING
                         ID
-                    ''' % (package_name, description, price, validity)
+                    ''' % (package_name, description, price, orig_price, pack_type, validity)
                 package_id = await connection.fetchval(q)
                 log.info(" ## DB_CALL: Inserting newly created package in eg_exam_packages.")
             for x in L2_ids:
@@ -59,12 +59,14 @@ class PackageCreate(BaseHandler):
         package_name = self.get_body_argument('package_name')
         description = self.get_body_argument('description')
         price = self.get_body_argument('price')
+        orig_price = self.get_body_argument('orig_price')
+        pack_type = self.get_body_argument('pack_type')
         validity = self.get_body_argument('validity')
         L1_id = self.get_body_argument('L1')
         L2_id = self.get_body_argument('L2', None)
 
         # Call helper function
-        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, validity)
+        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity)
         self.redirect("/admin/package_view")
 
 
@@ -73,7 +75,7 @@ class PackageView(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_exam_packages;"
+                q = "SELECT * FROM eg_exam_packages ORDER BY ID;"
                 packages = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Checking existing packages in eg_exam_packages.")
                 q = '''
@@ -97,7 +99,6 @@ class PackageView(BaseHandler):
                 package_map_reshaped[pid].append(x['exam_name'])
             else:
                 package_map_reshaped[pid] = [x['exam_name']]
-        print(package_map_reshaped)
         self.render("admin/package_view.html", packages=packages, package_map=package_map_reshaped)
 
 
@@ -143,7 +144,6 @@ class PackageEdit(BaseHandler):
                     )
                 AND level=1;
                 ''' % ','.join((str(x['id']) for x in exam_ids))
-                print(q)
                 parent_exam = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Finding L1 ids for the L2 on which package was active.")
 
@@ -168,6 +168,8 @@ class PackageEdit(BaseHandler):
         package_name = self.get_body_argument('package_name')
         description = self.get_body_argument('description')
         price = self.get_body_argument('price')
+        orig_price = self.get_body_argument('orig_price')
+        pack_type = self.get_body_argument('pack_type')
         validity = self.get_body_argument('validity')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -179,10 +181,11 @@ class PackageEdit(BaseHandler):
                         pack_name='%s',
                         description='%s',
                         price=%s,
+                        orig_price=%s,
                         validity=%s
                     WHERE
                         ID=%s
-                    ''' % (package_name, description, price, validity, package_id)
+                    ''' % (package_name, description, price, orig_price, validity, package_id)
                 await connection.execute(q)
                 self.settings['log'].info(" ## DB_CALL: Updating package details in eg_exam_packages.")
 
@@ -194,7 +197,7 @@ class PackageEdit(BaseHandler):
         # Added new maps to eg_examid_package_map
         if L2_id == 'all':
             L2_id = None    # None is interpreted as all the L2_ids under that L1
-        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, validity, package_id, True)
+        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, package_id, True)
         self.redirect("/admin/package_view")
 
 
@@ -216,12 +219,24 @@ class PackageDelete(BaseHandler):
 #################################################
 
 
-class UpdateL1(BaseHandler):
+class UpdateL0(BaseHandler):
     @adminauthenticated
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 ORDER BY exam_name;"
+                q = "SELECT ID, exam_name FROM eg_exams WHERE level=0 ORDER BY popularity;"
+                res = await connection.fetch(q)
+        data = [(x['id'], x['exam_name']) for x in res]
+        self.write(escape.json_encode(data))
+
+
+class UpdateL1(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        L0_id = self.get_argument('L0_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=%s AND level=1;" % L0_id
                 res = await connection.fetch(q)
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
