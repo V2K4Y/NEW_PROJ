@@ -1,6 +1,8 @@
 from .base import BaseHandler, adminauthenticated
 from tornado.web import escape
-
+from tornado.ioloop import IOLoop
+import random
+from uuid import uuid4
 
 async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, package_id=None, editing=False):
     if L2_id is None:
@@ -215,6 +217,41 @@ class PackageDelete(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Deleting package from eg_exam_packages.")
         self.redirect("/admin/package_view")
 
+
+class PackageAllot(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT * FROM eg_users ORDER BY user_name;"
+                users = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Deleting package mapping from eg_examid_package_map.")
+        self.render("admin/package_allot.html", users=users)
+
+    @adminauthenticated
+    async def post(self):
+        pack_id = self.get_body_argument('pack')
+        user_id = self.get_body_argument('us')
+        token = await IOLoop.current().run_in_executor(None, uuid4)
+        token = token.hex
+        txnid = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Getting package information
+                q = "SELECT price FROM eg_exam_packages WHERE ID=%s" % pack_id
+                price = await connection.fetchval(q)
+                self.settings['log'].info(" ## DB_CALL: Getting package details for pack %s." % pack_id)
+                # Updaing eg_payment_transactions
+                q = "INSERT INTO eg_payment_transactions (user_id, txnid, amount) VALUES (%s, '%s', %s) RETURNING ID;" % (user_id, txnid, price)
+                print(q)
+                transaction_id = await connection.fetchval(q)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
+                # Updating eg_user_id_package_map
+                q = "INSERT INTO eg_user_id_package_map (user_id, package_id, transaction_id) VALUES (%s, %s, '%s');" % (user_id, pack_id, transaction_id)
+                await connection.execute(q)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (user_id, pack_id))
+        self.redirect("/admin")
+
 #################################################
 #################################################
 
@@ -226,6 +263,7 @@ class UpdateL0(BaseHandler):
             async with connection.transaction():
                 q = "SELECT ID, exam_name FROM eg_exams WHERE level=0 ORDER BY popularity;"
                 res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL0 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
 
@@ -238,6 +276,7 @@ class UpdateL1(BaseHandler):
             async with connection.transaction():
                 q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=%s AND level=1;" % L0_id
                 res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL1 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
 
@@ -250,5 +289,33 @@ class UpdateL2(BaseHandler):
             async with connection.transaction():
                 q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=%s AND level=2;" % L1_id
                 res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
+        self.write(escape.json_encode(data))
+
+
+class UpdatePack(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        L2_id = self.get_argument('L2_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                        EP.ID, EP.pack_name, EP.price, EP.orig_price, EP.validity, EP.description
+                    FROM
+                        eg_exam_packages AS EP
+                    INNER JOIN
+                        eg_examid_package_map AS EPM
+                    ON
+                        EP.ID = EPM.package_id
+                    WHERE
+                        EPM.exam_id=%s
+                    ''' % L2_id
+                packages = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdatePack ajax.")
+        def getSelectVal(x):
+            a = "%s | %s | %s | %s | %s" % (x['pack_name'], x['price'], x['orig_price'], x['validity'], x['description'])
+            return a
+        data = [(x['id'], getSelectVal(x)) for x in packages]
         self.write(escape.json_encode(data))
