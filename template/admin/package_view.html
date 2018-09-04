@@ -12,14 +12,18 @@
     <table border="1" width="1000" align="center">
         <tr>
             <th>Package Name</th>
+            <th>Package Name</th>
             <th>Description</th>
             <th>Applicable Exams</th>
-            <th>Price</th>
+            <th>Curr Price</th>
+            <th>Orig Price</th>
             <th>Validity</th>
+            <th>Pack Type</th>
             <th></th>
         </tr>
         {% for pack in packages %}
         <tr>
+                <td>{{ pack['id'] }}</td>
             <td>{{ pack['pack_name'] }}</td>
             <td>{{ pack['description'] }}</td>
             <td>
@@ -30,7 +34,9 @@
                 </ul>
             </td>
             <td>{{ pack['price'] }}</td>
+            <td>{{ pack['orig_price'] }}</td>
             <td>{{ pack['validity'] }}</td>
+            <td>{{ pack['pack_type'] }}</td>
             <td style="text-align: center;">
                 <a href="/admin/package_edit?package_id={{ pack['id'] }}">edit</a>
                 <br>
