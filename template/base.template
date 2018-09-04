@@ -54,11 +54,13 @@
                                 <li><a target="_self" href="">Banking <i class="fa fa-angle-right"></i> </a></li>
                                 </ul>
                             </li>
-                            <li><a target="_self" href="/my_tests">My Profile</a></li>
+                            
                         </ul>
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-6 exam_course_refer">
-                        <a target="_self" href="">REFER & EARN</a>
+                        <ul class="exam_course_all_list">
+                            <li><a target="_self" href="/my_tests">My Profile</a></li>
+                        </ul>
                     </div>
                 </div>
             </div>

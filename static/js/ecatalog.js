@@ -75,6 +75,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	}
 
 	$scope.load_another_data = function(sub_name, next_url) {
+		$scope.zero_test = 0;
 		$scope.moreValue = $scope.ajaxLoading = false;
 		var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
 		if ($scope.all_test.L3[index_id].L4.length > 0) {
@@ -113,7 +114,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	$scope.remove_zero_test = function () {
 		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 			if($scope.sub_data.L4[i].L5.length == 0) {
-				$scope.zero_test ++;
+				++$scope.zero_test;
 			}
 		}
 	}

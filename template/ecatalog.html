@@ -21,7 +21,7 @@
 				</div>
 				<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
 					<h2 ng-bind="all_test.students+'+'"></h2>
-					<p>IIT JEE Students</p>
+					<p>Students</p>
 				</div>
 			</div>
 		</div>
@@ -44,7 +44,7 @@
 					</div>
 					<div id="physics" class="quest_topictabcontent" ng-if="!ajaxLoading">
 						<div ng-if="zero_L5" class="tst_exam_topic_papers">
-							<center><h3>No Test Available</h3></center>
+							<center><h3>Coming Soon</h3></center>
 						</div>
 						<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index - zero_test > 1) ? moreValue : true)">
 							<div class="exam_course_test_paper tst_exam_topic_name"

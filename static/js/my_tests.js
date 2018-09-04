@@ -89,14 +89,6 @@
                     if ($scope.test_details.attempted[1].length > 0) {
                         $scope.show_test_data = $scope.test_details.attempted;;
                     }
-                    // if (type == 'attempted') {
-                    //     $scope.test_details = JSON.parse(JSON.stringify(response.data));
-                    //     $scope.show_test_data = $scope.test_details.attempted;
-                    // }
-                    // else {
-                    //     $scope.test_details[type] = JSON.parse(JSON.stringify(response.data));
-                    //     $scope.show_test_data = $scope.test_details[type];
-                    // }
                     $scope.ajaxLoading = false;
                     if ($location.search().type && id_s == 0) {
                         id_s = 1;
@@ -112,19 +104,6 @@
         $scope.get_the_tets = function (test_type) {
             $scope.bought_test = (test_type == 'bought') ? 1 : 0;
             $scope.show_test_data = $scope.test_details[test_type];
-            // if (test_type == 'attempted') {
-            //     $scope.show_test_data = $scope.test_details.attempted;
-            // }
-            // else {
-            //     if ($scope.test_details[test_type][1].length > 0) {
-            //         $scope.show_test_data = $scope.test_details[test_type];
-            //     }
-            //     else {
-            //         $scope.ajaxLoading = true;
-            //         $scope.get_test_details($scope.user_data.user_id, test_type, '/get_data_all/1');
-
-            //     }
-            // }
             $scope.moreValue = false;
             $scope.active_data = test_type;
         }
