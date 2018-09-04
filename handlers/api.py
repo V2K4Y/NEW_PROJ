@@ -1126,8 +1126,8 @@ class PaymentHandler(BaseHandler):
             data = dict()
             data['key'] = os.getenv('PAYU_MERCHANT_KEY')
             data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
-            data['surl'] = 'http://103.47.34.56:8888/payment/success'
-            data['furl'] = 'http://103.47.34.56:8888/payment/failure'
+            data['surl'] = os.getenv('HOME_URL') + '/payment/success'
+            data['furl'] = os.getenv('HOME_URL') + '/payment/failure'
             data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
             data['productinfo'] = package['pack_name']
             data['firstname'] = user['user_name']
