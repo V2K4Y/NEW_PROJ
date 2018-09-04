@@ -1,3 +1,4 @@
+import argparse
 import settings
 import os
 import traceback
@@ -7,7 +8,7 @@ import handlers
 
 
 class Application(tornado.web.Application):
-    def __init__(self, config):
+    def __init__(self, config, port):
         routes = [
             (r"/", handlers.common.HomePage),
             (r"/login", handlers.common.Login),
@@ -59,13 +60,17 @@ class Application(tornado.web.Application):
             (r"/admin/updateL2", handlers.admin.UpdateL2)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
-        self.listen(os.getenv('APP_PORT'))
+        self.listen(port, address='127.0.0.1')
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-p', '--port', type=int, default=8000)
+    args = parser.parse_args()
+
     config = tornado.ioloop.IOLoop.current().run_sync(settings.get_config)  # Get config
     tornado.ioloop.IOLoop.current().run_sync(settings.generate_menu)        # Generate staic menu
-    application = Application(config)                                       # Start application
+    application = Application(config, args.port)                                       # Start application
     try:
         tornado.ioloop.IOLoop.current().start()
     except KeyboardInterrupt:
