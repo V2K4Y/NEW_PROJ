@@ -113,6 +113,9 @@ CREATE TABLE eg_login_session (
             > Unavailable Test
         To simpify the query & improve performance free test is kept outside the package offered cases.
         Otherwise it would have to referred from the package information & weather the user owns that package or not.
+    > Because some students were offered 50 tests for Re. 1, we are keeping an exclusive parameter,
+      pass_applicable.
+      For those students, that had the packages bought, for this this field can be used to show special packages.
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -120,6 +123,7 @@ CREATE TABLE eg_test_meta (
     test_submitted_count INTEGER DEFAULT 0,
     test_rating NUMERIC(2) DEFAULT 0,
     test_free BOOLEAN DEFAULT FALSE,
+    pass_applicable BOOLEAN DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
