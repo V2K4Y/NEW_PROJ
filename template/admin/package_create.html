@@ -2,9 +2,10 @@
 
 <head>
     <style>
-        body{
+        body {
             padding-top: 150px;
         }
+
         .opt_cat {
             text-align: center;
             padding-bottom: 25px;
@@ -12,7 +13,7 @@
     </style>
 </head>
 
-<body onload="updateL1()">
+<body onload="updateL0()">
     <form action="/admin/package_create" method="POST">
         <div class="package_name opt_cat">
             Package Name:
@@ -21,22 +22,36 @@
         </div>
         <div class="desciption opt_cat">
             Package Description:
-            <textarea style="vertical-align: middle;" name="description" rows="4" cols="100" class="option" required></textarea>
-            &nbsp;&nbsp;&nbsp;&nbsp;
+            <textarea style="vertical-align: middle;" name="description" rows="4" cols="100" class="option" required></textarea> &nbsp;&nbsp;&nbsp;&nbsp;
         </div>
         <div class="opt_cat">
             <span class="price">
                 <span>
-                Price:
-                <input type="number" name="price" min="1" max="1000" step="0.01" required>
+                    Curr Price:
+                    <input type="number" name="price" min="1" max="1000" step="0.01" required>
+                </span>
+                <span>
+                    Orig Price:
+                    <input type="number" name="orig_price" min="1" max="1000" step="0.01" required>
                 </span>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <span class="validity">
                     Validity (days):
                     <input type="number" name="validity" min="1" max="1000" required>
                 </span>
+                <span>
+                    <select name="pack_type" required>
+                        <option value="1">1 (Pass)</option>
+                        <option value="2">2 (Package)</option>
+                    </select>
+                </span>
         </div>
         <div class="applicable_courses opt_cat">
+            <br>
+            <div class="L0" onchange="updateL1();">
+                    <select name="L0" id="L0">
+                    </select>
+            </div>
             <br>
             <div class="L1" onchange="updateL2();">
                 <select name="L1" id="L1">
@@ -56,9 +71,32 @@
 </body>
 
 <script>
-    function updateL1() {
+    function updateL0() {
         var xmlhttp = new XMLHttpRequest();
-        var url = "/admin/updateL1";
+        var url = "/admin/updateL0";
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                var options = "";
+                for (var idx = 0; idx < myArr.length; ++idx) {
+                    child = myArr[idx];
+                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+                }
+                sobj = document.getElementById("L0");
+                sobj.innerHTML = options;
+                sobj.selectedIndex = -1;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+    function updateL1(L0_id) {
+        sobj = document.getElementById("L0");
+        L0_id = sobj.options[sobj.selectedIndex].value
+        L0_name = sobj.options[sobj.selectedIndex].text
+        var xmlhttp = new XMLHttpRequest();
+        var url = "/admin/updateL1?L0_id=" + L0_id;
         xmlhttp.onreadystatechange = function () {
             if (this.readyState == 4 && this.status == 200) {
                 var myArr = JSON.parse(this.responseText);
@@ -70,6 +108,8 @@
                 sobj = document.getElementById("L1");
                 sobj.innerHTML = options;
                 sobj.selectedIndex = -1;
+
+                document.getElementById("L2").selectedIndex = -1;
             }
         }
         xmlhttp.open("GET", url, true);
