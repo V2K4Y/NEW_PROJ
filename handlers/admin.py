@@ -301,9 +301,11 @@ class PackageAllot(BaseHandler):
 
 
 class TestMetaEdit(BaseHandler):
+    @adminauthenticated
     def get(self):
         self.render('admin/testmeta_edit.html')
     
+    @adminauthenticated
     async def post(self):
         L5_id = self.get_body_argument('L5')
         test_free = self.get_body_argument('test_free', '0')
