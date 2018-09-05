@@ -47,17 +47,22 @@
             <span>
                 Package Type
                 <select name="pack_type" required>
-                    <option value="{{ package['pack_type'] }}">{{ package['pack_type'] }}</option>
+                    <option value="1" {% if package['pack_type'] == 1 %}selected{% end if %}>1 (Pass)</option>
+                    <option value="2" {% if package['pack_type'] == 2 %}selected{% end if %}>2 (Package)</option>
+                    <option value="3" {% if package['pack_type'] == 3 %}selected{% end if %}>3 (Special Pass)</option>
                 </select>
             </span>
             &nbsp;&nbsp;&nbsp;&nbsp;
             <span>
                 Visibility
                 <select name="visibility" required>
-                        <option value="{{ package['visibility'] }}">{{ package['visibility'] }}</option>
+                    <option value="0" {% if package['visibility'] == 0 %}selected{% end if %}>0 (Admin)</option>
+                    <option value="9" {% if package['visibility'] == 9 %}selected{% end if %}>9 (World)</option>
                 </select>
             </span>
         </div>
+        <hr>
+        <hr>
         <div class="applicable_courses opt_cat">
             <br>
             <div class="L0" onchange="updateL1();">

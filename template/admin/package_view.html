@@ -19,6 +19,7 @@
             <th>Orig Price</th>
             <th>Validity</th>
             <th>Pack Type</th>
+            <th>Visibility</th>
             <th></th>
         </tr>
         {% for pack in packages %}
@@ -37,6 +38,7 @@
             <td>{{ pack['orig_price'] }}</td>
             <td>{{ pack['validity'] }}</td>
             <td>{{ pack['pack_type'] }}</td>
+            <td>{{ pack['visibility'] }}</td>
             <td style="text-align: center;">
                 <a href="/admin/package_edit?package_id={{ pack['id'] }}">edit</a>
                 <br>

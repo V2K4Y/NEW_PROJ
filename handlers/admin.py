@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 import random
 from uuid import uuid4
 
-async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility, package_id=None, editing=False):
+async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
     if L2_id is None:
         # If L2_id is None, it will be applicable to all the L2 in that L1
         async with pool.acquire() as connection:
@@ -18,19 +18,18 @@ async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            # If package_id is not known and editing is set to false, we create a new package in eg_exam_packages
-            # Else we only need to update the mapping in eg_examid_package_map
-            if package_id is None and not editing:
-                q = '''
-                    INSERT INTO
-                        eg_exam_packages (pack_name, description, price, orig_price, pack_type, validity, visibility)
-                    VALUES
-                        ('%s', '%s', %s, %s, %s, %s, %s)
-                    RETURNING
-                        ID
-                    ''' % (package_name, description, price, orig_price, pack_type, validity, visibility)
-                package_id = await connection.fetchval(q)
-                log.info(" ## DB_CALL: Inserting newly created package in eg_exam_packages.")
+            # Insert new package into eg_exam_packages
+            q = '''
+                INSERT INTO
+                    eg_exam_packages (pack_name, description, price, orig_price, pack_type, validity, visibility)
+                VALUES
+                    ('%s', '%s', %s, %s, %s, %s, %s)
+                RETURNING
+                    ID
+                ''' % (package_name, description, price, orig_price, pack_type, validity, visibility)
+            package_id = await connection.fetchval(q)
+            log.info(" ## DB_CALL: Inserting newly created package in eg_exam_packages.")
+            # Update the package mappings in eg_examid_package_map
             for x in L2_ids:
                 q = '''
                 INSERT INTO
@@ -42,8 +41,79 @@ async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description
                 log.info(" ## DB_CALL: Assigning package map in eg_examid_package_map on L2_id: %s" % x)
 
 
+async def EditPackageHelper(log, pool, pack_id, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
+    # If L2_id is None, it will be applicable to all the L2 in that L1
+    # If L2_id was 'all', it means everyone was already in the list, in which case populate L2 again with real values.
+    if L2_id  == 'all' or L2_id is None:
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID FROM eg_exams WHERE parent_id=%s AND level=2;" % L1_id
+                res = await connection.fetch(q)
+                log.info(" ## DB_CALL: Selecting all L2 ids for given L1 to active package.")
+                L2_ids = [x['id'] for x in res]
+    else:
+        L2_ids = [int(L2_id)]
+
+     # Updated the package details in eg_exam_packages
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = '''
+            UPDATE 
+                eg_exam_packages
+            SET
+                pack_name=$2,
+                description=$3,
+                price=$4,
+                orig_price=$5,
+                pack_type=$6,
+                validity=$7,
+                visibility=$8
+            WHERE
+                ID=$1
+            '''
+            await connection.execute(q, int(pack_id), package_name, description, float(price), float(orig_price), int(pack_type), int(validity), int(visibility))
+            log.info(" ## DB_CALL: Upadted package details in eg_exam_packages for pack: %s" % package_name)
+            # Find out the older package mappings
+            q = "SELECT ID, exam_id FROM eg_examid_package_map WHERE package_id=$1"
+            alloted_ids = await connection.fetch(q, int(pack_id))
+
+        print('Alloted:', alloted_ids)
+        # Find if old connections need deletions from eg_examid_package_map and delete that ID
+        to_delete = []
+        for x in alloted_ids:
+            if x['exam_id'] not in L2_ids:
+                to_delete.append(x['id'])
+        if to_delete:
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    for x in to_delete:
+                        q = "DELETE FROM eg_examid_package_map WHERE ID=$1"
+                        await connection.execute(q, x)
+                        log.info(" ## DB_CALL: Deleted package (%s) connection with exam_id: %s" % (package_name, x))
+        print('to delete:', to_delete)
+        # Find if new connections need to be set in eg_examid_package_map and set to new exam_id
+        to_add = []
+        for x in L2_ids:
+            already_exists = False
+            for y in alloted_ids:
+                if x == y['exam_id']:
+                    already_exists = True
+                    break
+            if not already_exists:
+                to_add.append(x)
+        print('to add:', to_add)
+        if to_add:
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    for x in to_add:
+                        q = "INSERT INTO eg_examid_package_map (exam_id, package_id) VALUES ($1, $2)"
+                        await connection.execute(q, int(x), int(pack_id))
+                        log.info(" ## DB_CALL: Added package (%s) connection with exam_id: %s" % (package_name, x))
+
+
 #################################################
 #################################################
+
 
 class HomePage(BaseHandler):
     @adminauthenticated
@@ -94,7 +164,7 @@ class PackageView(BaseHandler):
                     E.level=2;
                 '''
                 package_maps = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Checking exams on which package was apploicable.")
+                self.settings['log'].info(" ## DB_CALL: Checking exams on which package was applicable.")
         package_map_reshaped = dict()
         for x in package_maps:
             pid = x['package_id']
@@ -175,33 +245,9 @@ class PackageEdit(BaseHandler):
         pack_type = self.get_body_argument('pack_type')
         validity = self.get_body_argument('validity')
         visibility = self.get_body_argument('visibility')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Updating existing details in eg_exam_packages
-                q = '''
-                    UPDATE
-                        eg_exam_packages
-                    SET
-                        pack_name='%s',
-                        description='%s',
-                        price=%s,
-                        orig_price=%s,
-                        validity=%s
-                    WHERE
-                        ID=%s
-                    ''' % (package_name, description, price, orig_price, validity, package_id)
-                await connection.execute(q)
-                self.settings['log'].info(" ## DB_CALL: Updating package details in eg_exam_packages.")
 
-                # Removing existing details in eg_examid_package_map
-                q = "DELETE FROM eg_examid_package_map WHERE package_id=%s;" % package_id
-                await connection.execute(q)
-                self.settings['log'].info(" ## DB_CALL: Deleting existing package maps in eg_examid_package_map.")
-
-        # Added new maps to eg_examid_package_map
-        if L2_id == 'all':
-            L2_id = None    # None is interpreted as all the L2_ids under that L1
-        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility, package_id, True)
+        # Call helper function
+        await EditPackageHelper(self.settings['log'], self.settings['pool'], package_id, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility)
         self.redirect("/admin/package_view")
 
 
