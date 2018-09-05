@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 import random
 from uuid import uuid4
 
-async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, package_id=None, editing=False):
+async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility, package_id=None, editing=False):
     if L2_id is None:
         # If L2_id is None, it will be applicable to all the L2 in that L1
         async with pool.acquire() as connection:
@@ -23,12 +23,12 @@ async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description
             if package_id is None and not editing:
                 q = '''
                     INSERT INTO
-                        eg_exam_packages (pack_name, description, price, orig_price, pack_type, validity)
+                        eg_exam_packages (pack_name, description, price, orig_price, pack_type, validity, visibility)
                     VALUES
-                        ('%s', '%s', %s, %s, %s, %s)
+                        ('%s', '%s', %s, %s, %s, %s, %s)
                     RETURNING
                         ID
-                    ''' % (package_name, description, price, orig_price, pack_type, validity)
+                    ''' % (package_name, description, price, orig_price, pack_type, validity, visibility)
                 package_id = await connection.fetchval(q)
                 log.info(" ## DB_CALL: Inserting newly created package in eg_exam_packages.")
             for x in L2_ids:
@@ -64,11 +64,12 @@ class PackageCreate(BaseHandler):
         orig_price = self.get_body_argument('orig_price')
         pack_type = self.get_body_argument('pack_type')
         validity = self.get_body_argument('validity')
+        visibility = self.get_body_argument('visibility')
         L1_id = self.get_body_argument('L1')
         L2_id = self.get_body_argument('L2', None)
 
         # Call helper function
-        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity)
+        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility)
         self.redirect("/admin/package_view")
 
 
@@ -173,6 +174,7 @@ class PackageEdit(BaseHandler):
         orig_price = self.get_body_argument('orig_price')
         pack_type = self.get_body_argument('pack_type')
         validity = self.get_body_argument('validity')
+        visibility = self.get_body_argument('visibility')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Updating existing details in eg_exam_packages
@@ -199,7 +201,7 @@ class PackageEdit(BaseHandler):
         # Added new maps to eg_examid_package_map
         if L2_id == 'all':
             L2_id = None    # None is interpreted as all the L2_ids under that L1
-        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, package_id, True)
+        await CreatePackageHelper(self.settings['log'], self.settings['pool'], L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility, package_id, True)
         self.redirect("/admin/package_view")
 
 

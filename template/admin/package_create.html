@@ -39,18 +39,30 @@
                     Validity (days):
                     <input type="number" name="validity" min="1" max="1000" required>
                 </span>
-                <span>
-                    <select name="pack_type" required>
-                        <option value="1">1 (Pass)</option>
-                        <option value="2">2 (Package)</option>
-                    </select>
-                </span>
+            </span>
+        </div>
+        <div class="opt_cat">
+            <span>
+                Package Type
+                <select name="pack_type" required>
+                    <option value="1">1 (Pass)</option>
+                    <option value="2">2 (Package)</option>
+                    <option value="3">3 (Special Pass)</option>
+                </select>
+            </span>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+            <span>
+                Visibility
+                <select name="visibility" required>
+                    <option value="0">0 (Admin)</option>
+                    <option value="9">9 (World)</option>
+                </select>
+            </span>
         </div>
         <div class="applicable_courses opt_cat">
-            <br>
             <div class="L0" onchange="updateL1();">
-                    <select name="L0" id="L0">
-                    </select>
+                <select name="L0" id="L0">
+                </select>
             </div>
             <br>
             <div class="L1" onchange="updateL2();">
