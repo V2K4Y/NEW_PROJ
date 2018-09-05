@@ -4,6 +4,7 @@ import functools
 from uuid import uuid4
 from datetime import datetime, timedelta
 import bleach
+from hashlib import sha256
 
 class BaseHandler(RequestHandler):
     # Over-riding the default behaviour as our authentication requires async call
@@ -76,6 +77,12 @@ class BaseHandler(RequestHandler):
         if x is None:
             return x
         return await IOLoop.current().run_in_executor(None, bleach.clean, x)
+
+    '''
+    Utility to convert password string to a hash string.
+    '''
+    def hash_password(self, x):
+        return sha256(x.encode()).hexdigest()[:32]
 
 
 def adminauthenticated(method):

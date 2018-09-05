@@ -862,15 +862,16 @@ class LoginHandler(BaseHandler):
         data = escape.json_decode(self.request.body)
         username = await self.sanitize_input(data['username'])
         password = await self.sanitize_input(data['password'])
+        hpassword = self.hash_password(password)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if username.isdigit():
                     # Login using mobile number
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_phone='%s' AND user_pass='%s';" % (username, password)
+                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_phone='%s' AND user_pass='%s';" % (username, hpassword)
                     self.settings['log'].info(" >> Using phone as username.")
                 else:
                     # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_email='%s' AND user_pass='%s';" % (username, password)
+                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_email='%s' AND user_pass='%s';" % (username, hpassword)
                     self.settings['log'].info(" >> Using email as username.")
                 res = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: To verify username & password")
@@ -924,9 +925,9 @@ class Signup_ST1(BaseHandler):
         if len(mobile_no) != 10:
             resp_body['error'] = 'Invalide phone number.'
             return self.write(resp_body)
-
-        email = await self.sanitize_input(email)
-        password = await self.sanitize_input(password)
+        
+        # Hash the password
+        hpassword = self.hash_password(password)
 
         # Checking if email / phone already exist with any user
         async with self.settings['pool'].acquire() as connection:
@@ -951,7 +952,7 @@ class Signup_ST1(BaseHandler):
         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ('%s', %s, '%s', '%s', '%s', '%s');" % (token, otp, full_name, user_pass, email, mobile_no)
+                q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ('%s', %s, '%s', '%s', '%s', '%s');" % (token, otp, full_name, hpassword, email, mobile_no)
                 self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
                 await connection.execute(q)
 
