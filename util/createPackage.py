@@ -92,7 +92,7 @@ async def createPackL1(pool, L1_id, L1_name, pack_type, exception_L2s=[]):
                     await connection.execute(q, L2['id'], pid)
 
 async def createPackL2(pool, L2_id, L2_name, pack_type, flavours=None):
-    msg = "Buy the best online tests available for %s in the lowest price."
+    msg = "Buy the best online tests available for %s in the lowest price." % L2_name
 
     # Create the flavours
     if flavours is None:
