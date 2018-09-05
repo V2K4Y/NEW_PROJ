@@ -53,8 +53,15 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 					$scope.all_test.L3[index_id].L4 = data;
 					$scope.sub_data = $scope.all_test.L3[index_id];
 				}
+				var temp = [];
+				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+					if ($scope.sub_data.L4[i].L5.length > 0) {
+						temp.push($scope.sub_data.L4[i]);
+					}
+				}
 				$scope.check_l5_zero();
 				$scope.ajaxLoading = false;
+				$scope.sub_data.L4 = temp;
 			}
 		},
         function(error) {
@@ -110,13 +117,5 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	$scope.pack_discount = function (price, orig_price) {
 		return Math.round(((orig_price-price)/orig_price)*100);
 	};
-
-	$scope.remove_zero_test = function () {
-		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
-			if($scope.sub_data.L4[i].L5.length == 0) {
-				++$scope.zero_test;
-			}
-		}
-	}
 }]);
 })(angular);
