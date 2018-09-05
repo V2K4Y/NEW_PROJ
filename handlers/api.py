@@ -99,7 +99,7 @@ async def L2Details(pool, L1_id):
     return L2
 
 
-async def L4Details(pool, L3_id, exam_available):
+async def L4Details(pool, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=%s AND level=4;" % L3_id
@@ -107,7 +107,7 @@ async def L4Details(pool, L3_id, exam_available):
     L4 = []
     L4_ids = [str(x['id']) for x in res]
     if L4_ids:
-        L5 = await L5Details(pool, L4_ids, exam_available)
+        L5 = await L5Details(pool, L4_ids, exam_available, user_has_pass)
         for x in res:
             L4.append({
                 'L5': L5.get(x['id'], []),
@@ -116,7 +116,7 @@ async def L4Details(pool, L3_id, exam_available):
     return L4
 
 
-async def L5Details(pool, L4_ids, exam_available):
+async def L5Details(pool, L4_ids, exam_available, user_has_pass):
     '''
     Following are the cases
         1. User logged in
@@ -130,7 +130,7 @@ async def L5Details(pool, L4_ids, exam_available):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''SELECT
-                    ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free
+                    ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable
                 FROM
                     eg_tests AS ET
                 INNER JOIN
@@ -150,10 +150,13 @@ async def L5Details(pool, L4_ids, exam_available):
         for val in sect_data.values():
             questions += val['q_count']
             marks += val['q_mark']
-        # Find if the test is available
-        #   > 0: not available
-        #   > 1: available
-        if exam_available or x['test_free']:
+        '''
+        Find if the test is available
+           > 0: not available
+           > 1: available
+        '''
+        #print('##', exam_available, x['test_free'], user_has_pass, x['pass_applicable'])
+        if exam_available or x['test_free'] or (user_has_pass and x['pass_applicable']):        # <- This is such a beautiful logic. I am so much in love with myself for this.
             # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123')
             tdata = (x['test_name'], questions, marks, x['duration'], 1, '/testapp/%s' % x['id'])
         else:
@@ -164,6 +167,68 @@ async def L5Details(pool, L4_ids, exam_available):
         else:
             L5[x['section_id']] = [tdata]
     return L5
+
+
+'''
+Takes user_id & L2_id and checks if the exam is available & whether the user has any special pass
+for the given L2_id.
+Important point to know is that
+    > If a package exists for L2 that is not of type 3, then there is no point of checking if user has pass
+      This is because type 3 can only activate a test in that L2
+      Whereas a non-type 3 can activate all the tests in that L2
+'''
+async def checkExamSpassAvailability(log, pool, user_id, L2_id):
+    print('## L2_id', L2_id)
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = '''
+            SELECT
+                EPM.exam_id, EP.pack_type, EP.pack_name
+            FROM
+            
+                eg_examid_package_map AS EPM
+            INNER JOIN
+                eg_exam_packages EP
+            ON
+                EPM.package_id = EP.ID
+            WHERE
+                package_id IN (
+                    SELECT
+                        package_id
+                    FROM
+                        eg_user_id_package_map
+                    WHERE
+                        user_id = %s
+                )
+            AND
+                EPM.exam_id = %s
+            ''' % (user_id, L2_id)
+            print(q)
+            res = await connection.fetch(q)
+            log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
+    exam_available, user_has_pass = False, None
+    '''
+    user_has_pass can be in 3 states
+        1. None
+        2. False
+        3. True
+        CASE 1 & 2:
+          > If its found that user has a type 1 & 2 package, then break out of the loop immediately saving CPU cycles,
+            We also broke out as now no need to even check for special pass, as it unlocks all test in that L2.
+            So if a special pass came in between or didn't, 'user_has_pass' can be either 'None' or 'False'
+        CASE 3:
+          > If no package 1 & 2 exist, then the availability of type 3 becomes extremely important
+            So in this case we have to be sure.
+            Eventually for this 'user_has_pass' will become 'True'
+    '''
+    for x in res:
+        print(' $$ Pack Type', x['pack_type'],  x['pack_name'], repr(x['pack_type']), x['pack_type'] == 1)
+        if x['pack_type'] != 3:
+            exam_available = True
+            break
+        else:
+            user_has_pass = True
+    return exam_available, user_has_pass
 
 
 ###########################################################################################
@@ -264,25 +329,10 @@ class EC_L3(BaseHandler):
                 ''' % L2_id
                 stat[0] = int(await connection.fetchval(q1))
                 stat[1] = int(await connection.fetchval(q2))
-
-                exam_available = False
+                exam_available, user_has_pass = False, False
                 # If the user is logged in we check if he has bought the package so that tests are available
                 if self.current_user:
-                    q3 = '''
-                    SELECT
-                        COUNT(1)
-                    FROM
-                        eg_user_id_package_map AS UIPM
-                    INNER JOIN
-                        eg_examid_package_map AS EPM
-                    ON
-                        UIPM.package_id = EPM.package_id
-                    WHERE
-                        UIPM.user_id = %s AND EPM.exam_id = %s
-                    ''' % (self.current_user, L2_id)
-                    exam_available = await connection.fetchval(q3)
-                    self.settings['log'].info(" ## DB_CALL: Current user exam availibility status: %s" % exam_available)
-
+                    exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.current_user, L2_id)
         # Preparing Data for standard L3 format
         data['tests_available'] = stat[0]
         data['tests_taken'] = stat[1]
@@ -292,7 +342,7 @@ class EC_L3(BaseHandler):
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, x['id']),
                 'name': x['section_name'],
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], data['L3'][0]['url'].split('/')[-1], exam_available)
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], data['L3'][0]['url'].split('/')[-1], exam_available, user_has_pass)
         self.write(data)
 
 
@@ -300,25 +350,11 @@ class EC_L4(BaseHandler):
     async def get(self, L2_id, L3_id):
         # If the user if logged in we check if he has bought the package so that tests are available
         # which are in general locked. Which is why we are catching L2_id in EC_L4.
-        exam_available = False
+        exam_available, user_has_pass = False, False
+        # If the user is logged in we check if he has bought the package so that tests are available
         if self.current_user:
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q3 = '''
-                    SELECT
-                        COUNT(1)
-                    FROM
-                        eg_user_id_package_map AS UIPM
-                    INNER JOIN
-                        eg_examid_package_map AS EPM
-                    ON
-                        UIPM.package_id = EPM.package_id
-                    WHERE
-                        UIPM.user_id = %s AND EPM.exam_id = %s
-                    ''' % (self.current_user, L2_id)
-                    exam_available = await connection.fetchval(q3)
-                self.settings['log'].info(" ## DB_CALL: Current user exam availibility status: %s" % exam_available)
-        data = await L4Details(self.settings['pool'], L3_id, exam_available)
+            exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.current_user, L2_id)
+        data = await L4Details(self.settings['pool'], L3_id, exam_available, user_has_pass)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
@@ -1076,7 +1112,7 @@ class EC_UnlockAjax(BaseHandler):
                     FROM 
                         eg_exam_packages
                     WHERE 
-                        ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = %s)
+                        ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = %s) AND visibility=9;
                     ''' % L2_id
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)

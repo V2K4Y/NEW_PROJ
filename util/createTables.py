@@ -122,8 +122,8 @@ CREATE TABLE eg_test_meta (
     ID INTEGER NOT NULL,
     test_submitted_count INTEGER DEFAULT 0,
     test_rating NUMERIC(2) DEFAULT 0,
-    test_free BOOLEAN DEFAULT FALSE,
-    pass_applicable BOOLEAN DEFAULT FALSE,
+    test_free BOOLEAN NOT NULL DEFAULT FALSE,
+    pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
@@ -191,6 +191,9 @@ CREATE TABLE eg_ranker (
 #   > validity is in days
 #   > pack type 1: passes
 #   > pack type 2: packages
+#   > pack type 3: special passes (special cases like the one offered for Re.1)
+# Package visibility means who will be able to see
+# Like normal user permisssion 9 means minimal
 eg_exam_packages = '''
 CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
@@ -200,6 +203,7 @@ CREATE TABLE eg_exam_packages (
     price NUMERIC(7, 2) NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
     validity NUMERIC(4) NOT NULL,
+    visibility NUMERIC(1) DEFAULT 9,
     PRIMARY KEY (ID)
 );
 '''
