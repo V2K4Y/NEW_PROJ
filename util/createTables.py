@@ -248,7 +248,7 @@ CREATE TABLE eg_signup_temp_session (
     token VARCHAR(255) NOT NULL,
     otp NUMERIC(6) NOT NULL,
     user_name VARCHAR(255) NOT NULL,
-    user_pass VARCHAR(16) NOT NULL,
+    user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
     user_phone VARCHAR(10) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
@@ -323,13 +323,19 @@ async def main(PG_CONFIG):
 if __name__ == '__main__':
     import asyncio
     import asyncpg
+    from dotenv import load_dotenv
+    from os import getenv
+    from os.path import dirname, join, exists
+
+    dotenv_path = join(dirname(__file__), '../.env')
+    load_dotenv(dotenv_path)
 
     PG_CONFIG = {
-        'user': 'edugorilla_user',
-        'pass': 1234,
-        'host': 'localhost',
-        'database': 'edugorilla_db',
-        'port': 5432,
+        'user': getenv('DB_USER'),
+        'pass': getenv('DB_PASS'),
+        'host': getenv('DB_HOST'),
+        'database': getenv('DB_NAME'),
+        'port': getenv('DB_PORT')
     }
     PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                     PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])

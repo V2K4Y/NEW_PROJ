@@ -203,7 +203,6 @@ async def checkExamSpassAvailability(log, pool, user_id, L2_id):
             AND
                 EPM.exam_id = %s
             ''' % (user_id, L2_id)
-            print(q)
             res = await connection.fetch(q)
             log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
     exam_available, user_has_pass = False, None

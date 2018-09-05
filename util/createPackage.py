@@ -71,9 +71,9 @@ async def createPackL1(pool, L1_id, L1_name, pack_type, exception_L2s=[]):
             async with connection.transaction():
                 q = '''
                     INSERT INTO
-                        eg_exam_packages (pack_name, pack_type, description, price, orig_price, validity)
+                        eg_exam_packages (pack_name, pack_type, description, price, orig_price, validity, visibility)
                     VALUES
-                        ($1, $2, $3, $4, $5, $6)
+                        ($1, $2, $3, $4, $5, $6, 9)
                     RETURNING
                         ID
                     '''
@@ -103,9 +103,9 @@ async def createPackL2(pool, L2_id, L2_name, pack_type, flavours=None):
             async with connection.transaction():
                 q = '''
                     INSERT INTO
-                        eg_exam_packages (pack_name, pack_type, description, price, orig_price, validity)
+                        eg_exam_packages (pack_name, pack_type, description, price, orig_price, validity, visibility)
                     VALUES
-                        ($1, $2, $3, $4, $5, $6)
+                        ($1, $2, $3, $4, $5, $6, 9)
                     RETURNING
                         ID
                     '''
