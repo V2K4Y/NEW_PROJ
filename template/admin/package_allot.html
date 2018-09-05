@@ -62,7 +62,7 @@
         document.getElementById("us").selectedIndex = -1;
         document.getElementById("pack").selectedIndex = -1;
         var xmlhttp = new XMLHttpRequest();
-        var url = "/admin/updateL0";
+        var url = "/admin/updateAjaxL0";
         xmlhttp.onreadystatechange = function () {
             if (this.readyState == 4 && this.status == 200) {
                 var myArr = JSON.parse(this.responseText);
@@ -86,7 +86,7 @@
         L0_id = sobj.options[sobj.selectedIndex].value
         L0_name = sobj.options[sobj.selectedIndex].text
         var xmlhttp = new XMLHttpRequest();
-        var url = "/admin/updateL1?L0_id=" + L0_id;
+        var url = "/admin/updateAjaxL1?L0_id=" + L0_id;
         xmlhttp.onreadystatechange = function () {
             if (this.readyState == 4 && this.status == 200) {
                 var myArr = JSON.parse(this.responseText);
@@ -112,7 +112,7 @@
         L1_id = sobj.options[sobj.selectedIndex].value
         L1_name = sobj.options[sobj.selectedIndex].text
         var xmlhttp = new XMLHttpRequest();
-        var url = "/admin/updateL2?L1_id=" + L1_id;
+        var url = "/admin/updateAjaxL2?L1_id=" + L1_id;
         xmlhttp.onreadystatechange = function () {
             if (this.readyState == 4 && this.status == 200) {
                 var myArr = JSON.parse(this.responseText);
@@ -134,7 +134,7 @@
         sobj = document.getElementById("L2");
         L2_id = sobj.options[sobj.selectedIndex].value
         var xmlhttp = new XMLHttpRequest();
-        var url = "/admin/updatePack?L2_id=" + L2_id;
+        var url = "/admin/updateAjaxPackages?L2_id=" + L2_id;
         xmlhttp.onreadystatechange = function () {
             if (this.readyState == 4 && this.status == 200) {
                 var myArr = JSON.parse(this.responseText);

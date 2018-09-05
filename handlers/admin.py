@@ -291,7 +291,6 @@ class PackageAllot(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting package details for pack %s." % pack_id)
                 # Updaing eg_payment_transactions
                 q = "INSERT INTO eg_payment_transactions (user_id, txnid, amount) VALUES (%s, '%s', %s) RETURNING ID;" % (user_id, txnid, price)
-                print(q)
                 transaction_id = await connection.fetchval(q)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
                 # Updating eg_user_id_package_map
@@ -300,11 +299,33 @@ class PackageAllot(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (user_id, pack_id))
         self.redirect("/admin")
 
+
+class TestMetaEdit(BaseHandler):
+    def get(self):
+        self.render('admin/testmeta_edit.html')
+    
+    async def post(self):
+        L5_id = self.get_body_argument('L5')
+        test_free = self.get_body_argument('test_free', '0')
+        pass_applicable = self.get_body_argument('pass_applicable', '0')
+        # Converting varibles into required datatype
+        L5_id = int(L5_id)
+        test_free = bool(int(test_free))
+        pass_applicable = bool(int(pass_applicable))
+        ##########
+        print(L5_id, repr(test_free), repr(pass_applicable))
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_test_meta SET test_free=$1, pass_applicable=$2 WHERE ID=$3"
+                await connection.execute(q, test_free, pass_applicable, L5_id)
+        return self.redirect("/admin/testmeta_edit")
+
+
 #################################################
 #################################################
 
 
-class UpdateL0(BaseHandler):
+class UpdateAjaxL0(BaseHandler):
     @adminauthenticated
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
@@ -316,7 +337,7 @@ class UpdateL0(BaseHandler):
         self.write(escape.json_encode(data))
 
 
-class UpdateL1(BaseHandler):
+class UpdateAjaxL1(BaseHandler):
     @adminauthenticated
     async def get(self):
         L0_id = self.get_argument('L0_id')
@@ -329,7 +350,7 @@ class UpdateL1(BaseHandler):
         self.write(escape.json_encode(data))
 
 
-class UpdateL2(BaseHandler):
+class UpdateAjaxL2(BaseHandler):
     @adminauthenticated
     async def get(self):
         L1_id = self.get_argument('L1_id')
@@ -342,7 +363,59 @@ class UpdateL2(BaseHandler):
         self.write(escape.json_encode(data))
 
 
-class UpdatePack(BaseHandler):
+class UpdateAjaxL3(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        L2_id = self.get_argument('L2_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=%s AND level=3;" % L2_id
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
+        data = [(x['id'], x['section_name']) for x in res]
+        self.write(escape.json_encode(data))
+
+
+class UpdateAjaxL4(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        L3_id = self.get_argument('L3_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=%s AND level=4;" % L3_id
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
+        data = [(x['id'], x['section_name']) for x in res]
+        self.write(escape.json_encode(data))
+
+
+class UpdateAjaxL5(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        L4_id = self.get_argument('L4_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, test_name FROM eg_tests WHERE section_id=%s;" % L4_id
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
+        data = [(x['id'], x['test_name']) for x in res]
+        self.write(escape.json_encode(data))
+
+
+class UpdateAjaxTestMeta(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        L5_id = self.get_argument('L5_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT test_free, pass_applicable FROM eg_test_meta WHERE ID=$1;"
+                res = await connection.fetchrow(q, int(L5_id))
+        data = {'test_free': res['test_free'], 'pass_applicable': res['pass_applicable']}
+        print(data)
+        self.write(data)
+
+
+class UpdateAjaxPackages(BaseHandler):
     @adminauthenticated
     async def get(self):
         L2_id = self.get_argument('L2_id')

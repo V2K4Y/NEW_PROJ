@@ -57,11 +57,16 @@ class Application(tornado.web.Application):
             (r"/admin/package_edit", handlers.admin.PackageEdit),
             (r"/admin/package_delete", handlers.admin.PackageDelete),
             (r"/admin/package_allot", handlers.admin.PackageAllot),
+            (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             # Admin AJAX Handlers
-            (r"/admin/updateL0", handlers.admin.UpdateL0),
-            (r"/admin/updateL1", handlers.admin.UpdateL1),
-            (r"/admin/updateL2", handlers.admin.UpdateL2),
-            (r"/admin/updatePack", handlers.admin.UpdatePack)
+            (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
+            (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
+            (r"/admin/updateAjaxL2", handlers.admin.UpdateAjaxL2),
+            (r"/admin/updateAjaxL3", handlers.admin.UpdateAjaxL3),
+            (r"/admin/updateAjaxL4", handlers.admin.UpdateAjaxL4),
+            (r"/admin/updateAjaxL5", handlers.admin.UpdateAjaxL5),
+            (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
+            (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         self.listen(port, address='127.0.0.1')

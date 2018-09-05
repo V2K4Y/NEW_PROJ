@@ -1,0 +1,299 @@
+<html>
+
+<head>
+    <style>
+        body {
+            padding-top: 80px;
+            text-align: center;
+            -webkit-user-select: none;
+            /* Chrome/Safari */
+            -moz-user-select: none;
+            /* Firefox */
+            -ms-user-select: none;
+            /* IE10+ */
+        }
+
+        .check_box {
+            cursor: pointer;
+        }
+
+        hr {
+            border: none;
+            height: 3px;
+            /* Set the hr color */
+            color: #333;
+            /* old IE */
+            background-color: #333;
+            /* Modern Browsers */
+            width: 80%;
+        }
+    </style>
+</head>
+
+<body onload="updateL0()">
+    <form action="/admin/testmeta_edit" method="POST">
+        <h3>
+            Narrow down your
+            <u>test selection</u> using this
+            <u>awesome</u> dropdown:
+        </h3>
+        <div>
+            <span>
+                <span>
+                    <h4 class='taxonomy_indent'>Level 0</h4>
+                    <select id='L0' name='L0' onchange="Order(this.value, 'L0');" onfocus="this.selectedIndex = -1;" required>
+                    </select>
+                </span>
+            </span>
+            <span>
+                <span>
+                    <span>
+                        <h4 class='taxonomy_indent'>Level 1</h4>
+                        <select id='L1' name='L1' onchange="Order(this.value, 'L1');" onfocus="this.selectedIndex = -1;" required>
+                        </select>
+                    </span>
+                </span>
+                <span>
+                    <span>
+                        <h4 class='taxonomy_indent'>Level 2</h4>
+                        <select id='L2' name='L2' onchange="Order(this.value, 'L2');" onfocus="this.selectedIndex = -1;" required>
+                        </select>
+                    </span>
+                </span>
+                <span>
+                    <span>
+                        <h4 class='taxonomy_indent'>Level 3</h4>
+                        <select id='L3' name='L3' onchange="Order(this.value, 'L3');" onfocus="this.selectedIndex = -1;" required>
+                        </select>
+                    </span>
+                </span>
+                <span>
+                    <span>
+                        <h4 class='taxonomy_indent'>Level 4</h4>
+                        <select id='L4' name='L4' onchange="Order(this.value, 'L4');" onfocus="this.selectedIndex = -1;" required>
+                        </select>
+                    </span>
+                </span>
+                <span>
+                    <span>
+                        <h4 class='taxonomy_indent'>Level 5</h4>
+                        <select id='L5' name='L5' onchange="Order(this.value, 'L5');" onfocus="this.selectedIndex = -1;" required>
+                        </select>
+                    </span>
+                </span>
+            </span>
+        </div>
+        <br>
+        <hr>
+        <br>
+        <div id="meta_tags" hidden>
+            <div>
+                <span>
+                    <label class="check_box">
+                        Test Free:
+                        <input type="checkbox" name="test_free" value="1" id="test_free">
+                    </label>
+                </span>
+                <br>
+                <span>
+                    <label class="check_box">
+                        Special Pass Applicable:
+                        <input type="checkbox" name="pass_applicable" value="1" id="pass_applicable">
+                    </label>
+                </span>
+            </div>
+            <br>
+            <div class="submit opt_cat">
+                <input type="submit">
+            </div>
+        </div>
+    </form>
+</body>
+<script>
+    function ajax(url, id, callback) {
+        var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                var options = "";
+                for (var idx = 0; idx < myArr.length; ++idx) {
+                    child = myArr[idx];
+                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+                }
+                obj = document.getElementById(id);
+                obj.innerHTML = options;
+
+                console.log(">> 68 :", id, "cookie value", getCookies()[id])
+                c_val = getCookies()[id];
+                if (c_val) {
+                    obj.value = c_val;
+                } else {
+                    obj.selectedIndex = -1;
+                }
+                if (callback) {
+                    chain(id);
+                }
+                if (id == "L5") {
+                    L5ObjectActionChecks();
+                }
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+    function updateL0() {
+        var url = "/admin/updateAjaxL0";
+        ajax(url, "L0", true);
+    }
+    function updateL1(callback = false) {
+        L0_id = document.getElementById("L0").value;
+        if (!L0_id)
+            return;
+        var url = "/admin/updateAjaxL1?L0_id=" + L0_id;
+        ajax(url, "L1", callback);
+    }
+    function updateL2(callback = false) {
+        L1_id = document.getElementById("L1").value;
+        if (!L1_id)
+            return;
+        var url = "/admin/updateAjaxL2?L1_id=" + L1_id;
+        ajax(url, "L2", callback);
+    }
+    function updateL3(callback = false) {
+        L2_id = document.getElementById("L2").value;
+        if (!L2_id)
+            return;
+        var url = "/admin/updateAjaxL3?L2_id=" + L2_id;
+        ajax(url, "L3", callback);
+    }
+    function updateL4(callback = false) {
+        L3_id = document.getElementById("L3").value;
+        if (!L3_id)
+            return;
+        var url = "/admin/updateAjaxL4?L3_id=" + L3_id;
+        ajax(url, "L4", callback);
+    }
+    function updateL5(callback = false) {
+        L4_id = document.getElementById("L4").value;
+        if (!L4_id)
+            return;
+        var url = "/admin/updateAjaxL5?L4_id=" + L4_id;
+        ajax(url, "L5", callback);
+    }
+
+    // This helps to call the next in the chain, if any time update is called with callback set to 'true'
+    function chain(level) {
+        console.log(">> 112:", level);
+        if (level == "L0") {
+            updateL1(true);
+        }
+        else if (level == "L1") {
+            updateL2(true);
+        }
+        else if (level == "L2") {
+            updateL3(true);
+        }
+        else if (level == "L3") {
+            updateL4(true);
+        }
+        else if (level == "L4") {
+            updateL5(true);
+        }
+    }
+    // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
+    function cascadeClear(cidx) {
+        var o = ['L1', 'L2', 'L3', 'L4', 'L5'];
+        var f = [updateL1, updateL2, updateL3, updateL4, updateL5]
+        for (var idx = cidx; idx < o.length; idx++) {
+            if (idx == cidx)
+                f[idx]();
+            else {
+                console.log(">> 118:", o[idx]);
+                sobj = document.getElementById(o[idx]);
+                sobj.innerHTML = "";
+            }
+        }
+    }
+    // Sets the cookie for the callee, and calls cascade clear.
+    function Order(selectVal, level) {
+        console.log(level, selectVal);
+        if (level != "L5")
+            document.cookie = level + "=" + selectVal;
+
+        if (level == "L0") {
+            cascadeClear(0);
+        }
+        else if (level == "L1") {
+            cascadeClear(1);
+        }
+        else if (level == "L2") {
+            cascadeClear(2);
+        }
+        else if (level == "L3") {
+            cascadeClear(3);
+        }
+        else if (level == "L4") {
+            cascadeClear(4);
+        }
+        // This function is also added in Ajax, because L5 actually gets unchecked in ajax.
+        // So being asynchronous this would get executed whenL5 was checked, but about to get emptied.
+        L5ObjectActionChecks();
+    }
+    function getCookies() {
+        var pairs = document.cookie.split(";");
+        var cookies = {};
+        for (var i = 0; i < pairs.length; i++) {
+            var pair = pairs[i].split("=");
+            cname = (pair[0] + '').trim();
+            cvalue = unescape(pair[1]).replace(/['"]+/g, '');
+            cvalue = cvalue.replace('\\054', ',');
+            cookies[cname] = cvalue;
+        }
+        return cookies;
+    }
+    function L5ObjectActionChecks() {
+        L5_obj = document.getElementById("L5");
+        if (L5.selectedIndex == -1) {
+            document.getElementById("test_free").checked = false;
+            document.getElementById("pass_applicable").checked = false;
+            document.getElementById("meta_tags").setAttribute("hidden", true);
+            console.log("html hidden: 230");
+        } else {
+            console.log("html shown: 233");
+            document.getElementById("meta_tags").removeAttribute("hidden");
+            var xmlhttp = new XMLHttpRequest();
+            xmlhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    var data = JSON.parse(this.responseText);
+                    // First check if keys are present
+                    if ('test_free' in data && 'pass_applicable' in data) {
+                        if (data['test_free']) {
+                            console.log("test_free : checked");
+                            document.getElementById("test_free").checked = true;
+                        } else {
+                            console.log("test_free : unchecked");
+                            document.getElementById("test_free").checked = false;
+                        }
+                        if (data['pass_applicable']) {
+                            console.log("pass_applicable : checked");
+                            document.getElementById("pass_applicable").checked = true;
+                        } else {
+                            console.log("pass_applicable : unchecked");
+                            document.getElementById("pass_applicable").checked = false;
+                        }
+                    } else {
+                        document.getElementById("test_free").checked = false;
+                        document.getElementById("pass_applicable").checked = false;
+                        document.getElementById("meta_tags").setAttribute("hidden", true);
+                        console.log("html hidden: 259");
+                    }
+                }
+            }
+            xmlhttp.open("GET", "/admin/updateAjaxTestMeta?L5_id=" + L5_obj.value, true);
+            xmlhttp.send();
+        }
+    }
+</script>
+
+</html>
