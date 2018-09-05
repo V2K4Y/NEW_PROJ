@@ -256,7 +256,7 @@ async def magic():
                         break
                     for f_L2 in f_L2s:
                         if o_L2 == f_L2:
-                            if o_L1 != f_L1 and f_L1 in ADDED_L1:
+                            if o_L1 != f_L1:
                                 relocated = True
                                 print('Relocated L2: (%s) shifted from L1: %s --> %s' % (o_L2, o_L1, f_L1))
                                 count_rel += 1
@@ -265,7 +265,10 @@ async def magic():
                                         q = "UPDATE eg_exams SET parent_id=$1 WHERE exam_name=$2 AND parent_id=$3 AND level=2;"
                                         sx_L2_real_name = getRealName(2, o_L2)
                                         sx_old_L1_id = L1_NAME_ID_MAPPING[getRealName(1, o_L1)]
-                                        sx_nex_L1_id = ADDED_L1_NAME_ID_MAPPING[f_L1]
+                                        if ADDED_L1_NAME_ID_MAPPING.get(f_L1):
+                                            sx_nex_L1_id = ADDED_L1_NAME_ID_MAPPING[f_L1]
+                                        else:
+                                            sx_nex_L1_id = L1_NAME_ID_MAPPING[getRealName(1, f_L1)]
                                         await connection.execute(q, sx_nex_L1_id, sx_L2_real_name, sx_old_L1_id)
                                 break
     print('> Total Relocated:', count_rel)
