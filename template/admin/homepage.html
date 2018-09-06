@@ -1,14 +1,20 @@
-<html>
-    <head>
+{% extends admin_base.html %}
 
-    </head>
-    <body>
-        <div>
-            <ul>
-                <li><a href="/admin/package_view">Check Packages</a></li>
-                <li><a href="/admin/package_create">Create Package</a></li>
-                <li><a href="/admin/package_allot">Allot Package</a></li>
-            </ul>
-        </div>
-    </body>
-</html>
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+    <div>
+        <ul>
+            <li><a href="/admin/package_create">Create Package</a></li>
+            <li><a href="/admin/package_view">Check Packages</a></li>
+            <li><a href="/admin/package_allot">Allot Package</a></li>
+            <li><a href="/admin/testmeta_edit">Test Property Edit</a></li>
+        </ul>
+    </div>
+{% end %}
