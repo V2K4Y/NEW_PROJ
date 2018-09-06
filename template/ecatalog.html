@@ -111,7 +111,7 @@
 														<p><span ng-bind="paper[1]"></span> Question&nbsp;|&nbsp; <span ng-bind="paper[2]"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
 													</div>
 													<div class="un_btn">
-														<div ng-if="paper[4] == 1">
+														<div ng-if="paper[4] == 1" class="test_paper_start">
 															<a target="_self" ng-href="{{!paper[5]}}">Start Test</a>
 														</div>
 														<div ng-if="paper[4] != 1" ng-click="show_pk()" class=" test_paper_unlock">
