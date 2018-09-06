@@ -331,7 +331,9 @@ async def main():
             if L2['exam_name'] in ['CBSE (Classes III-X)', 'Class XI/XII']:
                 await createPackL2(pool, L2['id'], L2['exam_name'], 1)
     ##############################
-
+    '''
+    ICSE (Classes V-X), 
+    '''
     ##############################
     L0_name = 'Foreign Education'
     print(L0_name)
@@ -405,6 +407,38 @@ async def main():
     ##############################
 
 
+async def event_specific():
+    '''
+    Run History
+        1. L2 packages didn't exist for L1 "ICSE (Classes V-X)" lying in L0 "School Level exams"  
+    '''
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    
+    ##############################
+    L0_name = 'School Level exams'
+    print(L0_name)
+    q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id IN (SELECT ID FROM eg_exams WHERE exam_name=$1 AND level=0) AND level=1;"
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            L1s = await connection.fetch(q, L0_name)
+
+    for L1 in L1s:
+        # Create L2 packages
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=2;"
+                L2s = await connection.fetch(q, L1['id'])
+        for L2 in L2s:
+            if L1['exam_name'] in ['ICSE (Classes V-X)']:
+                print('Created L1: %s -> L2: %s package' % (L1['exam_name'], L2['exam_name']))
+                await createPackL2(pool, L2['id'], L2['exam_name'], 1)
+    ##############################
+
+
+
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main())
+    if 0:
+        loop.run_until_complete(main())
+    else:
+        loop.run_until_complete(event_specific())
