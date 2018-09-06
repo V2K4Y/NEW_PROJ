@@ -3,37 +3,39 @@
 var AllTest = angular.module('AllTestApp', ['ngAnimate']);
 
 AllTest.config(['$locationProvider',function($locationProvider) {
-	$locationProvider.html5Mode(true);
+    $locationProvider.html5Mode(true);
 }]);
 
 AllTest.run(['$rootScope', '$sce', function($rootScope, $sce) {
     $rootScope.toTrustedHTML = function(html) {
-		return $sce.trustAsHtml(html);
-	}
+        return $sce.trustAsHtml(html);
+    }
 
-	$rootScope.min_converter = function(sec_) {
-		var min = Math.floor(sec_/60);
-		var sec = Math.floor(sec_ - (min*60));
-		return min + " Min " + ((sec>0) ? sec + " Sec": "");
-	}
+    $rootScope.min_converter = function(sec_) {
+        var min = Math.floor(sec_/60);
+        var sec = Math.floor(sec_ - (min*60));
+        return min + " Min " + ((sec>0) ? sec + " Sec": "");
+    }
 }]);
 
 AllTest.filter("ucwords", function () {
     return function (input){
         if(input) {
-        	input = input.replace("_", " ");
-        	input = input.toLowerCase().replace(/\b[a-z]/g, function(letter) {
-            	return letter.toUpperCase();
-        	});
+            input = input.replace("_", " ");
+            input = input.toLowerCase().replace(/\b[a-z]/g, function(letter) {
+                return letter.toUpperCase();
+            });
         }
         return input; 
     }    
 });
 AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', function($scope, $http, $window, $location){
     $scope.test_data = $scope.show_l1_data = $scope.show_l2_data = {};
-    $scope.ajaxLoading = $scope.l1 = $scope.l2 = false;
+    $scope.ajaxLoading = $scope.l1 = $scope.l2 = $scope.moblist = false;
     $scope.update_conf = true;
     var id_s = id_p = 0;
+    $scope.show_id = "";
+    var s_width = angular.element($window).width();
     $scope.load = function() {
         $scope.all_test_details("GET", "/api/v1/ecatalog/L0", "all", 0, 0);
     }
@@ -45,12 +47,15 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
                 if (sub_data == 'all') {
                     $scope.test_data = n_data;
                     $scope.show_l1_data = $scope.test_data.L0[0];
+                    if($location.search().pid != $scope.show_l1_data.id) {
+                        $scope.toggle_div($scope.show_l1_data.id);
+                    }
                     $scope.l1 = true;
                 }
                 else if(sub_data == 'l1') {
                     $scope.test_data.L0[l1_index_id].L1 = n_data;
                     $scope.show_l1_data = $scope.test_data.L0[l1_index_id];
-
+                    $scope.toggle_div($scope.show_l1_data.id);
                     if ($location.search().id && id_s == 0 && id_p == 1) {
                         id_s = 1;
                         $scope.get_l2_tests($location.search().pid, $location.search().id, "");
@@ -78,7 +83,8 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
         if (index_id > -1) {
             if ($scope.test_data.L0[index_id].L1.length > 0) {
                 $scope.show_l1_data = $scope.test_data.L0[index_id];
-                if ($location.search().id && id_s == 0) {
+                $scope.toggle_div($scope.show_l1_data.id);
+                if ($location.search().pid && $location.search().id && id_s == 0) {
                     id_s = 1;
                     $scope.get_l2_tests($location.search().pid, $location.search().id, "");
                 }
@@ -129,6 +135,15 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', fu
     }
     $scope.re_si = function () {
         $window.location.href = '/signup';
-    }    
+    }
+
+    $scope.toggle_div = function (_id) {
+        if ($scope.show_id == _id) {
+            $scope.show_id = null;
+        }
+        else {
+            $scope.show_id = _id;
+        }
+    }  
 }]);
 })(angular);
