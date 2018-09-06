@@ -410,7 +410,8 @@ async def main():
 async def event_specific():
     '''
     Run History
-        1. L2 packages didn't exist for L1 "ICSE (Classes V-X)" lying in L0 "School Level exams"  
+        1. L2 packages didn't exist for L1 "ICSE (Classes V-X)" lying in L0 "School Level exams"
+        2. L2 packages didn't exist for L1 "CBSE (Classes III-X)", "Class XI/XII" lying in L0 "School Level exams"
     '''
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     
@@ -428,8 +429,8 @@ async def event_specific():
             async with connection.transaction():
                 q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=2;"
                 L2s = await connection.fetch(q, L1['id'])
-        for L2 in L2s:
-            if L1['exam_name'] in ['ICSE (Classes V-X)']:
+        if L1['exam_name'] in ['CBSE (Classes III-X)', 'Class XI/XII']:
+            for L2 in L2s:
                 print('Created L1: %s -> L2: %s package' % (L1['exam_name'], L2['exam_name']))
                 await createPackL2(pool, L2['id'], L2['exam_name'], 1)
     ##############################
