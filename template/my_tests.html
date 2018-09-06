@@ -33,9 +33,12 @@
 								<li ng-repeat="exam in user_data.coi" ng-bind="exam"></li>
 							</ul>
 						</div>
-						<div class="update_user_link">
+						<div class="update_user_link desktop_TS_edit">
 							<a target="_self" ng-click="show_test_model()">Edit Profile</a>
-						</div>
+						</div><!-- 
+						<div class="mob_update_user_link mobile_TS_edit">
+							<a href=""><i class="fa fa-pencil"></i></a>
+						</div> -->
 					</div>
 					<!-- update popup start -->
 					<div ng-show="ep==1" class="TS_student_modal">
@@ -170,7 +173,7 @@
 							<p>Now you can take <span>FREE </span> mock test and test series anytime anywhere with the help of our free Android App</p>
 							<a target="_self"><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
 							<form class="test_series_app_form">
-								<div class="input-group test_series_input">
+								<div class=" test_series_input">
 									<img src="{{ static_url('images/comingsoon.png') }}" width="50%" style="opacity:0.9">
 									<!-- <span class="input-group-addon">+91</span>
 									<input ng-disabled="true" id="mobnob" type="text" class="form-control" name="mob" placeholder="Enter your phone no."> -->
