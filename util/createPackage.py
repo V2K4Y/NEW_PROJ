@@ -416,22 +416,27 @@ async def event_specific():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     
     ##############################
-    L0_name = 'School Level exams'
+    L0_name = 'Medical'
     print(L0_name)
     q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id IN (SELECT ID FROM eg_exams WHERE exam_name=$1 AND level=0) AND level=1;"
     async with pool.acquire() as connection:
         async with connection.transaction():
             L1s = await connection.fetch(q, L0_name)
-
     for L1 in L1s:
+        # Create L1 packages
+        await createPackL1(pool, L1['id'], L1['exam_name'], 1, ['NEET'])
         # Create L2 packages
         async with pool.acquire() as connection:
             async with connection.transaction():
                 q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=2;"
                 L2s = await connection.fetch(q, L1['id'])
-        if L1['exam_name'] in ['CBSE (Classes III-X)', 'Class XI/XII']:
-            for L2 in L2s:
-                print('Created L1: %s -> L2: %s package' % (L1['exam_name'], L2['exam_name']))
+        if L1['exam_name'] == 'PG Medical Entrance (MDS)':
+            continue
+        for L2 in L2s:
+            # Skip the exclusive cases
+            if L2['exam_name'] == 'NEET':
+                await createPackL2(pool, L2['id'], L2['exam_name'], 2, [(365, 1398, 699)])
+            else:
                 await createPackL2(pool, L2['id'], L2['exam_name'], 1)
     ##############################
 
