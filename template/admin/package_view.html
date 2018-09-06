@@ -1,52 +1,42 @@
-<html>
+{% extends admin_base.html %}
 
-<head>
-    <style>
-        body {
-            padding-top: 100px;
-        }
-    </style>
-</head>
-
-<body>
-    <table border="1" width="1000" align="center">
-        <tr>
-            <th>Package Name</th>
-            <th>Package Name</th>
-            <th>Description</th>
-            <th>Applicable Exams</th>
-            <th>Curr Price</th>
-            <th>Orig Price</th>
-            <th>Validity</th>
-            <th>Pack Type</th>
-            <th>Visibility</th>
-            <th></th>
-        </tr>
-        {% for pack in packages %}
-        <tr>
-                <td>{{ pack['id'] }}</td>
-            <td>{{ pack['pack_name'] }}</td>
-            <td>{{ pack['description'] }}</td>
-            <td>
-                <ul>
-                    {% for ex in package_map[pack['id']] %}
-                    <li>{{ ex }}</li>
-                    {% end %}
-                </ul>
-            </td>
-            <td>{{ pack['price'] }}</td>
-            <td>{{ pack['orig_price'] }}</td>
-            <td>{{ pack['validity'] }}</td>
-            <td>{{ pack['pack_type'] }}</td>
-            <td>{{ pack['visibility'] }}</td>
-            <td style="text-align: center;">
-                <a href="/admin/package_edit?package_id={{ pack['id'] }}">edit</a>
-                <br>
-                <a href="/admin/package_delete?package_id={{ pack['id'] }}" onclick="return confirm('Are you sure?')">delete</a>
-            </td>
-        </tr>
-        {% end %}
-    </table>
-</body>
-
-</html>
+{% block body %}
+<table border="1" width="1000" align="center">
+    <tr>
+        <th>Package Name</th>
+        <th>Package Name</th>
+        <th>Description</th>
+        <th>Applicable Exams</th>
+        <th>Curr Price</th>
+        <th>Orig Price</th>
+        <th>Validity</th>
+        <th>Pack Type</th>
+        <th>Visibility</th>
+        <th></th>
+    </tr>
+    {% for pack in packages %}
+    <tr>
+            <td>{{ pack['id'] }}</td>
+        <td>{{ pack['pack_name'] }}</td>
+        <td>{{ pack['description'] }}</td>
+        <td>
+            <ul>
+                {% for ex in package_map[pack['id']] %}
+                <li>{{ ex }}</li>
+                {% end %}
+            </ul>
+        </td>
+        <td>{{ pack['price'] }}</td>
+        <td>{{ pack['orig_price'] }}</td>
+        <td>{{ pack['validity'] }}</td>
+        <td>{{ pack['pack_type'] }}</td>
+        <td>{{ pack['visibility'] }}</td>
+        <td style="text-align: center;">
+            <a href="/admin/package_edit?package_id={{ pack['id'] }}">edit</a>
+            <br>
+            <a href="/admin/package_delete?package_id={{ pack['id'] }}" onclick="return confirm('Are you sure?')">delete</a>
+        </td>
+    </tr>
+    {% end %}
+</table>
+{% end %}

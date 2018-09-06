@@ -1,115 +1,115 @@
-<html>
+{% extends admin_base.html %}
 
-<head>
-    <style>
-        body {
-            padding-top: 80px;
-            text-align: center;
-            -webkit-user-select: none;
-            /* Chrome/Safari */
-            -moz-user-select: none;
-            /* Firefox */
-            -ms-user-select: none;
-            /* IE10+ */
-        }
+{% block head %}
+<style>
+    body {
+        text-align: center;
+        -webkit-user-select: none;
+        /* Chrome/Safari */
+        -moz-user-select: none;
+        /* Firefox */
+        -ms-user-select: none;
+        /* IE10+ */
+    }
+    .check_box {
+        cursor: pointer;
+    }
+    hr {
+        border: none;
+        height: 3px;
+        /* Set the hr color */
+        color: #333;
+        /* old IE */
+        background-color: #333;
+        /* Modern Browsers */
+        width: 80%;
+    }
+</style>
+{% end %}
 
-        .check_box {
-            cursor: pointer;
-        }
-
-        hr {
-            border: none;
-            height: 3px;
-            /* Set the hr color */
-            color: #333;
-            /* old IE */
-            background-color: #333;
-            /* Modern Browsers */
-            width: 80%;
-        }
-    </style>
-</head>
-
-<body onload="updateL0()">
-    <form action="/admin/testmeta_edit" method="POST">
-        <h3>
-            Narrow down your
-            <u>test selection</u> using this
-            <u>awesome</u> dropdown:
-        </h3>
-        <div>
+{% block body %}
+<form action="/admin/testmeta_edit" method="POST">
+    <h3>
+        Narrow down your
+        <u>test selection</u> using this
+        <u>awesome</u> dropdown:
+    </h3>
+    <div>
+        <span>
+            <span>
+                <h4 class='taxonomy_indent'>Level 0</h4>
+                <select id='L0' name='L0' onchange="Order(this.value, 'L0');" onfocus="this.selectedIndex = -1;" required>
+                </select>
+            </span>
+        </span>
+        <span>
             <span>
                 <span>
-                    <h4 class='taxonomy_indent'>Level 0</h4>
-                    <select id='L0' name='L0' onchange="Order(this.value, 'L0');" onfocus="this.selectedIndex = -1;" required>
+                    <h4 class='taxonomy_indent'>Level 1</h4>
+                    <select id='L1' name='L1' onchange="Order(this.value, 'L1');" onfocus="this.selectedIndex = -1;" required>
                     </select>
                 </span>
             </span>
             <span>
                 <span>
-                    <span>
-                        <h4 class='taxonomy_indent'>Level 1</h4>
-                        <select id='L1' name='L1' onchange="Order(this.value, 'L1');" onfocus="this.selectedIndex = -1;" required>
-                        </select>
-                    </span>
+                    <h4 class='taxonomy_indent'>Level 2</h4>
+                    <select id='L2' name='L2' onchange="Order(this.value, 'L2');" onfocus="this.selectedIndex = -1;" required>
+                    </select>
                 </span>
+            </span>
+            <span>
                 <span>
-                    <span>
-                        <h4 class='taxonomy_indent'>Level 2</h4>
-                        <select id='L2' name='L2' onchange="Order(this.value, 'L2');" onfocus="this.selectedIndex = -1;" required>
-                        </select>
-                    </span>
+                    <h4 class='taxonomy_indent'>Level 3</h4>
+                    <select id='L3' name='L3' onchange="Order(this.value, 'L3');" onfocus="this.selectedIndex = -1;" required>
+                    </select>
                 </span>
+            </span>
+            <span>
                 <span>
-                    <span>
-                        <h4 class='taxonomy_indent'>Level 3</h4>
-                        <select id='L3' name='L3' onchange="Order(this.value, 'L3');" onfocus="this.selectedIndex = -1;" required>
-                        </select>
-                    </span>
+                    <h4 class='taxonomy_indent'>Level 4</h4>
+                    <select id='L4' name='L4' onchange="Order(this.value, 'L4');" onfocus="this.selectedIndex = -1;" required>
+                    </select>
                 </span>
+            </span>
+            <span>
                 <span>
-                    <span>
-                        <h4 class='taxonomy_indent'>Level 4</h4>
-                        <select id='L4' name='L4' onchange="Order(this.value, 'L4');" onfocus="this.selectedIndex = -1;" required>
-                        </select>
-                    </span>
+                    <h4 class='taxonomy_indent'>Level 5</h4>
+                    <select id='L5' name='L5' onchange="Order(this.value, 'L5');" onfocus="this.selectedIndex = -1;" required>
+                    </select>
                 </span>
-                <span>
-                    <span>
-                        <h4 class='taxonomy_indent'>Level 5</h4>
-                        <select id='L5' name='L5' onchange="Order(this.value, 'L5');" onfocus="this.selectedIndex = -1;" required>
-                        </select>
-                    </span>
-                </span>
+            </span>
+        </span>
+    </div>
+    <br>
+    <hr>
+    <br>
+    <div id="meta_tags" hidden>
+        <div>
+            <span>
+                <label class="check_box">
+                    Test Free:
+                    <input type="checkbox" name="test_free" value="1" id="test_free">
+                </label>
+            </span>
+            <br>
+            <span>
+                <label class="check_box">
+                    Special Pass Applicable:
+                    <input type="checkbox" name="pass_applicable" value="1" id="pass_applicable">
+                </label>
             </span>
         </div>
         <br>
-        <hr>
-        <br>
-        <div id="meta_tags" hidden>
-            <div>
-                <span>
-                    <label class="check_box">
-                        Test Free:
-                        <input type="checkbox" name="test_free" value="1" id="test_free">
-                    </label>
-                </span>
-                <br>
-                <span>
-                    <label class="check_box">
-                        Special Pass Applicable:
-                        <input type="checkbox" name="pass_applicable" value="1" id="pass_applicable">
-                    </label>
-                </span>
-            </div>
-            <br>
-            <div class="submit opt_cat">
-                <input type="submit">
-            </div>
+        <div class="submit opt_cat">
+            <input type="submit">
         </div>
-    </form>
-</body>
+    </div>
+</form>
+{% end %}
+
+{% block footer %}
 <script>
+    window.onload = updateL0();
     function ajax(url, id, callback) {
         var xmlhttp = new XMLHttpRequest();
         xmlhttp.onreadystatechange = function () {
@@ -295,5 +295,4 @@
         }
     }
 </script>
-
-</html>
+{% end %}
