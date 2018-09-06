@@ -18,6 +18,10 @@
             $("#signup_big_btn").show();
             $("#join_now").show();
         }
-        $("#p_year").html(new Date().getFullYear());
+        $(".p_year").html(new Date().getFullYear());
+        $('.eg_footer_menu_heading').click( function() {
+            $(this).find('i.fa').toggleClass('fa-angle-down').toggleClass('fa-angle-up');
+            $(this).siblings('ul.sub_menu').slideToggle();
+        });
 	});
 })();
