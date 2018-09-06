@@ -17,6 +17,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 		var sec = Math.floor(sec_ - (min*60));
 		return min + " Min " + ((sec>0) ? sec + " Sec": "");
 	}
+	$scope.show_name = "";
 	$scope.zero_test = 0;
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
@@ -47,11 +48,13 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 				if (subject_name == "all") {
 					$scope.all_test = data;
 					$scope.sub_data = $scope.all_test.L3[0];
+					$scope.toggle_div($scope.sub_data.name);
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
 					$scope.all_test.L3[index_id].L4 = data;
 					$scope.sub_data = $scope.all_test.L3[index_id];
+					$scope.toggle_div($scope.sub_data.name);
 				}
 				var temp = [];
 				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
@@ -87,6 +90,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 		var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
 		if ($scope.all_test.L3[index_id].L4.length > 0) {
 			$scope.sub_data = $scope.all_test.L3[index_id];
+			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
 		}
 		else {
@@ -117,5 +121,13 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	$scope.pack_discount = function (price, orig_price) {
 		return Math.round(((orig_price-price)/orig_price)*100);
 	};
+	$scope.toggle_div = function (_name) {
+        if ($scope.show_name == _name) {
+            $scope.show_name = null;
+        }
+        else {
+            $scope.show_name = _name;
+        }
+    }
 }]);
 })(angular);

@@ -340,6 +340,9 @@ body{
 .testS_realprice sup {
   top: 3px;
 }
+.tspattern_mobile_view{
+  display: none;
+}
 @media (min-width: 300px) and (max-width: 767px){
 .exam_course_heading {
   font-size: 30px;
@@ -399,6 +402,40 @@ body{
   width: 92%;
   margin: 0px 10px 19px 13px;
 }
+.tspattern_desktop_view{
+display: none;
+}
+.tspattern_mobile_view{
+  display: block;
+}
+.mob_topictablinks {
+  background-color: #e8f2fe !important;
+  box-shadow: 0 4px 8px 0 rgba(114, 166, 234, 0.08), 0 6px 20px 0 rgba(156, 174, 189, 0.1);
+}
+.mob_topictablinks .fa {
+  float: right;
+}
+.tst_exam_topic_papers {
+  background: #fff;
+  margin: 15px 0 15px 0;
+}
+.un_btn {
+  width: 39%;
+  float: right;
+}
+.test_paper_unlock {
+  float: right;
+  margin-top: 2.5em;
+}
+.un_btn a {
+  color: #989898;
+  text-align: right;
+  border-radius: 22px;
+  padding: 5px;
+}
+.test_paper_unlock a .fa {
+  font-size: 1.4em;
+}
 }
 @media (min-width: 768px) and (max-width: 1024px){
 .testSunlock_paper {
@@ -416,7 +453,7 @@ body{
   background-position: left 65% bottom 11px;
 }
 .tst_successApp p {
-  font-size: 19px !important;
+font-size: 19px !important;
 line-height: 33px !important;
 }
 .partner_logo_Slider .MS-controls button {
@@ -433,7 +470,7 @@ line-height: 33px !important;
   position: absolute;
   width: 100%;
   height: 100%;
-  background: rgba( 0,0,0,0.5 );
+  background: rgba( 0,0,0,0 );
   z-index: 99;
   margin: auto;
 }
