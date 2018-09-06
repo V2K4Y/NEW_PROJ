@@ -1,15 +1,15 @@
-<html>
+{% extends admin_base.html %}
 
-<head>
-    <style>
-        body {
-            padding-top: 150px;
-            text-align: center;
-        }
-    </style>
-</head>
+{% block head %}
+<style>
+    body {
+        text-align: center;
+    }
+</style>
+{% end %}
 
-<body onload="updateL0()">
+{% block body %}
+<div>
     <form action="/admin/package_allot" method="POST">
         <h3>Narrow down your package using these dropdown</h3>
         <div class="Package Narrowdown">
@@ -55,9 +55,12 @@
             <input type="submit">
         </div>
     </form>
-</body>
+</div>
+{% end %}
 
+{% block footer %}
 <script>
+    window.onload = updateL0();
     function updateL0() {
         document.getElementById("us").selectedIndex = -1;
         document.getElementById("pack").selectedIndex = -1;
@@ -153,5 +156,4 @@
         return true;
     }
 </script>
-
-</html>
+{% end %}
