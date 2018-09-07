@@ -72,8 +72,8 @@
 				</div>
 			</div>
 			<div class="row report_analysis">
-				<div class="col-xs-12 col-sm-3 col-md-3">
-					<div class="test_join_student">
+				<div class="col-xs-12 col-sm-4 col-md-3">
+					<div class="test_join_student" ng-if="show_one">
 						<div class="report_leader">
 							<h4>Leaderboard</h4>
 						</div>
@@ -87,106 +87,176 @@
 							</div>
 						</div>
 					</div>
+					<!-- <div class="test_join_student" ng-if="!show_one">
+						<div class="report_leader">
+							<h4>Section Name</h4>
+						</div>
+						<div class="exm_report_tab">
+							<div class="exm_reporttablinks" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)">
+								<h4 ng-bind="z[0]"></h4>
+								<p><span ng-bind="z[2]"></span> Questions</p>
+							</div>
+						</div>
+					</div> -->
 				</div>
-				<div class="col-xs-12 col-sm-6 col-md-6">
-					<div class="test_series_score">
-						<div class="series_score_heading">
-							<h4>Scorecard</h4>
+				<div class="col-xs-12 col-sm-8 col-md-6">
+					<div class="ts_report_first" ng-if="show_one">
+						<div class="test_series_score">
+							<div class="series_score_heading">
+								<div class="ts_repo_left_part">
+									<h4>Scorecard</h4>
+								</div>
+								<!-- <div class="ts_repo_right_part">
+									<a ng-click="toogle_div('close')" class="ts_perf_link">Details Analysis <i class="fa fa-arrow-right"></i></a>
+								</div> -->
+							</div>
+							<div class="test_series_marks">
+								<table class="table tst_marks_table">
+									<thead>
+										<tr>
+										<th>Section Name</th>
+										<th>Total</th>
+										<th>Attempted</th>
+										<th>Correct</th>
+										<th>Accuracy</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr ng-repeat="x in report_data.scorecard">
+										<td ng-bind="x[0]"></td>
+										<td ng-bind="x[3]"></td>
+										<td ng-bind="x[4]"></td>
+										<td ng-bind="x[5]"></td>
+										<td ng-bind="nu_ex(((x[5]*100)/x[4]).toFixed(2))+'%'"></td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
 						</div>
-						<div class="test_series_marks">
-							<table class="table tst_marks_table">
-								<thead>
-									<tr>
-									<th>Section Name</th>
-									<th>Total</th>
-									<th>Attempted</th>
-									<th>Correct</th>
-									<th>Accuracy</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr ng-repeat="x in report_data.scorecard">
-									<td ng-bind="x[0]"></td>
-									<td ng-bind="x[3]"></td>
-									<td ng-bind="x[4]"></td>
-									<td ng-bind="x[5]"></td>
-									<td ng-bind="nu_ex(((x[5]*100)/x[4]).toFixed(2))+'%'"></td>
-									</tr>
-								</tbody>
-							</table>
+						<div class="test_series_score test_series_score_space">
+							<div class="series_score_heading">
+								<h4>Comparison</h4>
+							</div>
+							<div class="series_best_score">
+								<p>Best Score - <span ng-bind="topper_data['Overall'].score"></span>&nbsp;|&nbsp; Avg. Score - <span ng-bind="report_data.test_details.avg_score"></span>&nbsp;|&nbsp;Your Score - <span ng-bind="your_data['Overall'].your_score"></span></p>
+							</div>
 						</div>
-					</div>
-					<div class="test_series_score test_series_score_space">
-						<div class="series_score_heading">
-							<h4>Comparison</h4>
-						</div>
-						<div class="series_best_score">
-							<p>Best Score - <span ng-bind="topper_data['Overall'].score"></span>&nbsp;|&nbsp; Avg. Score - <span ng-bind="report_data.test_details.avg_score"></span>&nbsp;|&nbsp;Your Score - <span ng-bind="your_data['Overall'].your_score"></span></p>
-						</div>
-					</div>
-					<ul class="nav nav-tabs score_camparison_tabs">
-						<li ng-class="((active_class == 'Overall')?'active':'')"><a ng-click="get_comparison_data('Overall')">Overall</a></li>
-						<li ng-class="((active_class == y[0])?'active':'')" ng-repeat="y in report_data.scorecard"><a ng-bind="y[0]" ng-click="get_comparison_data(y[0])"></a></li>
-					</ul>
-					<div class="test_series_score test_series_score_space">
-						<div class="tab-content">
-							<div id="overall" class="tab-pane fade in active">
-								<div class="test_series_marks">
-									<table class="table tst_marks_table marks_comparison_table">
-										<thead>
-											<tr>
-											<th></th>
-												<th>Score</th>
-												<th>Accuracy</th>
-												<th>Correct</th>
-												<th>Wrong</th>
-												<th>Time</th>
-											</tr>
-										</thead>
-										<tbody>
-											<tr>
-												<th>You</th>
-												<td ng-bind="comparison_data.you.your_score+'/'+comparison_data.you.total_score"></td>
-												<td ng-bind="comparison_data.you.accuracy+'%'"></td>
-												<td ng-bind="comparison_data.you.correct"></td>
-												<td ng-bind="comparison_data.you.incorrect"></td>
-												<td ng-bind="min_converter(report_data.overall_performance.total_time)"></td>
-											</tr>
-											<tr>
-												<th>Topper</th>
-												<td ng-bind="comparison_data.topper.score+'/'+comparison_data.topper.total_score"></td>
-												<td ng-bind="comparison_data.topper.accuracy+'%'"></td>
-												<td ng-bind="comparison_data.topper.correct"></td>
-												<td ng-bind="comparison_data.topper.incorrect"></td>
-												<td ng-bind="min_converter(report_data.overall_performance.total_time)"></td>
-											</tr>
-										</tbody>
-									</table>
+						<ul class="nav nav-tabs score_camparison_tabs">
+							<li ng-class="((active_class == 'Overall')?'active':'')"><a ng-click="get_comparison_data('Overall')">Overall</a></li>
+							<li ng-class="((active_class == y[0])?'active':'')" ng-repeat="y in report_data.scorecard"><a ng-bind="y[0]" ng-click="get_comparison_data(y[0])"></a></li>
+						</ul>
+						<div class="test_series_score test_series_score_space">
+							<div class="tab-content">
+								<div id="overall" class="tab-pane fade in active">
+									<div class="test_series_marks">
+										<table class="table tst_marks_table marks_comparison_table">
+											<thead>
+												<tr>
+												<th></th>
+													<th>Score</th>
+													<th>Accuracy</th>
+													<th>Correct</th>
+													<th>Wrong</th>
+													<th>Time</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<th>You</th>
+													<td ng-bind="comparison_data.you.your_score+'/'+comparison_data.you.total_score"></td>
+													<td ng-bind="comparison_data.you.accuracy+'%'"></td>
+													<td ng-bind="comparison_data.you.correct"></td>
+													<td ng-bind="comparison_data.you.incorrect"></td>
+													<td ng-bind="min_converter(report_data.overall_performance.total_time)"></td>
+												</tr>
+												<tr>
+													<th>Topper</th>
+													<td ng-bind="comparison_data.topper.score+'/'+comparison_data.topper.total_score"></td>
+													<td ng-bind="comparison_data.topper.accuracy+'%'"></td>
+													<td ng-bind="comparison_data.topper.correct"></td>
+													<td ng-bind="comparison_data.topper.incorrect"></td>
+													<td ng-bind="min_converter(report_data.overall_performance.total_time)"></td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-					<div class="test_series_score test_series_score_space">
-						<div class="series_score_heading">
-							<h4>Remarks</h4>
+						<div class="test_series_score test_series_score_space">
+							<div class="series_score_heading">
+								<h4>Remarks</h4>
+							</div>
+							<div class="test_series_marks">
+								<table class="table tst_marks_table test_remarks_table">
+									<tbody>
+									<tr ng-repeat="(key,value) in report_data.remarks">
+										<th ng-class="get_class_name(key)" ng-bind="key | ucwords"></th>
+										<td ng-bind="value.join(', ')"></td>
+									</tr>
+									</tbody>
+								</table>
+							</div>
 						</div>
-						<div class="test_series_marks">
-							<table class="table tst_marks_table test_remarks_table">
-								<tbody>
-								<tr ng-repeat="(key,value) in report_data.remarks">
-									<th ng-class="get_class_name(key)" ng-bind="key | ucwords"></th>
-									<td ng-bind="value.join(', ')"></td>
-								</tr>
-								</tbody>
-							</table>
-						</div>
 					</div>
+					<!-- <div class="ts_report_second" ng-if="!show_one">
+						<div class="ts_ques_detail">
+							<div class="ts_repo_heading">
+								<div class="ts_repo_left_part">
+									<h3>Questions</h3>
+								</div>
+								<div class="ts_repo_right_part">
+									<a ng-click="toogle_div('open')" class="ts_perf_link"><i class="fa fa-arrow-left"></i> Performance Analysis</a>
+								</div>
+							</div>
+							<div class="exm_reporttabcontent" ng-if="show_data.length==0">
+								<center>
+									<h4>NO Data</h4>
+								</center>
+							</div>
+							<div id="Physics" class="exm_reporttabcontent" ng-if="show_data.length>0">
+							  	<div class="ques_analysis_tab">
+								  	<button class="ques_analysis_links active" ng-repeat="x in show_data" ng-click="next_jump($index)"><span ng-bind="$index+1"></span>
+								  		<span ng-class="show_single_data[0]==1 ? 'ques_attempt_green_mark' : 'ques_attempt_mark'"></span>
+								  	</button>
+								  	<button class="ques_analysis_links"">2
+								  		<span class="ques_attempt_mark ques_attempt_green_mark"></span>
+								  	</button>
+								</div>
+								<div>
+								  	<div class="Ts_ques_solution">
+								  		<h3>Question <span ng-bind="current_index+1"></span>:</h3>
+								  		<p> <span ng-bind="show_single_data[2]"></span></p>
+								  		<ul class="Ts_solution_list">
+								  			<li ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[0]==0) && ($index==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]">(A)&nbsp;<span ng-bind="y"></span> <span class="solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span><span class="solution_right_ans" ng-if="(show_single_data[0]==0) && ($index==show_single_data[5][0])">Wrong Answer</span></li>
+								  			<li>(B)&nbsp;100 ms-1 </li>
+								  			<li class="ts_wrong_ans">(C)&nbsp;100 ms-1 <span class="solution_wrong_ans">Correct Answer</span></li>
+								  			<li>(D)&nbsp;100 ms-1 </li>
+								  		</ul>
+								  		<div class="Ts_ques_explanation" ng-if="show_single_data[6]">
+								  			<h3>Explanation:</h3>
+								  			<p> <span ng-bind="show_single_data[6]"></span></p>
+								  			<h4 class="students_right_ans">*60.03% students answered this question correctly</h4>
+								  		</div>
+								  	</div>
+								</div>
+							</div>
+						</div>
+						<div class="Ts_ques_chnge_btn" ng-if="show_data.length>0">
+							<div class="ques_chnge_btn_prev" ng-if="current_index > 0">
+								<button type="button" class="btn ques_chnge_btn prev_bttn_ts" ng-click="next_jump(current_index - 1)"><i class="fa fa-angle-left"></i>&nbsp;Previous</button>
+							</div>
+							<div class="ques_chnge_btn_next">
+								<button type="button" class="btn ques_chnge_btn next_bttn_ts" ng-click="next_jump(current_index + 1)">Next&nbsp;<i class="fa fa-angle-right"></i></button>
+							</div>
+						</div>
+					</div>-->
 				</div>
 				<div class="col-xs-12 col-sm-3 col-md-3">
-					<div class="test_series_score test_series_rating">
+					<!-- <div class="test_series_score test_series_rating">
 						<div class="series_stars">
 							<h5>Please Rate this Test</h5>
-							<form style="direction: rtl;" ng-if="reviewed && report_data.test_details.rating == 'none'">
+							<form style="direction: rtl;" ng-if="reviewed && !report_data.test_details.rating">
 								<input class="star star-5" id="star-5-2" type="radio" name="star" value="5" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
 								<label class="star star-5" for="star-5-2"></label>
 								<input class="star star-4" id="star-4-2" type="radio" name="star" value="4" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
@@ -198,10 +268,10 @@
 								<input class="star star-1" id="star-1-2" type="radio" name="star" value="1" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
 								<label class="star star-1" for="star-1-2"></label>
 							</form>
-							<h6 ng-if="!reviewed && report_data.test_details.rating == 'none'">Thanks for reviewing!</h6>
-							<h6 ng-if="report_data.test_details.rating != 'none'">You have already reviewed!</h6>
+							<h6 ng-if="!reviewed && !report_data.test_details.rating">Thanks for reviewing!</h6>
+							<h6 ng-if="report_data.test_details.rating">You have already reviewed!</h6>
 						</div>
-					</div>
+					</div> -->
 					<div class="Counselling_btn">
 						<button type="button" class="sch_counselling">Need Help With Counselling?</button>
 					</div>
@@ -209,14 +279,15 @@
 						<div class="test_sidebar_applink">
 							<h5 class="download_heading">Download Our App</h5>
 							<p>Now you can take <span>FREE </span> mock test and test series anytime anywhere with the help of our free Android App</p>
-							<a target="_self" href=""><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
+							<a target="_self"><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
 							<form class="test_series_app_form">
-								<div class="input-group test_series_input">
-									<span class="input-group-addon">+91</span>
-									<input id="mobnob" type="text" class="form-control" name="mob" placeholder="Enter your phone no.">
+								<div class=" test_series_input">
+									<img src="{{ static_url('images/comingsoon.png') }}" width="50%" style="opacity:0.9">
+									<!-- <span class="input-group-addon">+91</span>
+									<input ng-disabled="true" id="mobnob" type="text" class="form-control" name="mob" placeholder="Enter your phone no."> -->
 								</div>
 							</form>
-							<button type="button" class="sch_counselling get_app_link">Get App Link</button>
+							<!-- <button type="button" class="sch_counselling get_app_link">Get App Link</button> -->
 						</div>
 					</div>
 				</div>
