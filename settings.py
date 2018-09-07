@@ -47,11 +47,11 @@ async def get_config():
 
 
 ################################
-# Generate static from base.template
+# Create base.html from base.template after creating static menu
 
 async def generate_menu():
     # Base that would be repeated
-    def base(x):
+    def desktop_base(x):
         b =  '''<li><a href="/?pid=%s">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
         drp_string = ""
         for i in x[2]:
@@ -60,6 +60,24 @@ async def generate_menu():
             drp_string += y
         b = b % (x[0], x[1], drp_string)
         return b
+
+    def mobile_base(x):
+        b = '''
+            <li class="Ts_menu_back">
+                <a class="l0_name" title="%s">%s<i aria-hidden="true" class="fa fa-angle-right"></i></a>
+                <ul class="exam_list_two ts_mob_examlist_one">
+                %s
+                </ul>
+            </li>
+            '''
+        drp_string = ""
+        for i in x[2]:
+            url = "/?pid=%s&id=%s" % (x[0], i[0])
+            y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
+            drp_string += y
+        b = b % (x[1], x[1], drp_string)
+        return b
+
     # Get L1 & L2
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
@@ -78,19 +96,32 @@ async def generate_menu():
                 temp.append((L1['id'], L1['exam_name']))
         temp.sort(key=lambda x: x[1])
         data.append((L0['id'], L0['exam_name'], temp, L0['popularity']))
-    # Generate HTML
+    # Sorting
     data.sort(key = lambda x: x[3])
     for d in data:
         d[2].sort(key=lambda x: x[1])
-    html_replace = '''<ul class="exam_dropdown">%s</ul>'''
+    ##################
+    # Generate Desktop Menu HTML
+    menu_desktop = '''<ul class="exam_dropdown">%s</ul>'''
     tmp = ""
     for x in data:
-        tmp += base(x)
-    html_replace = html_replace % tmp
+        tmp += desktop_base(x)
+    menu_desktop = menu_desktop % tmp
+
+    # Generate Mobile Menu HTML
+    menu_mobile = ""
+    for x in data:
+        menu_mobile += mobile_base(x)
+
+    #####################
     with open('template/base.template', 'r') as f:
         html = f.read()
+    
+    html = html.replace('##$$%%_desktop', menu_desktop)
+    html = html.replace('##$$%%_mobile', menu_mobile)
+
     with open('template/base.html', 'w') as f:
-        f.write(html.replace("##$$%%", html_replace))
+        f.write(html.replace("##$$%%", html))
 
 def seo_transform(name, url):
     # Keeping only alphabets, numbers and space
