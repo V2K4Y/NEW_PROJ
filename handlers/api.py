@@ -430,6 +430,7 @@ class TestEvaluation(BaseHandler):
         }
         ###########################
         submitted_data = escape.json_decode(self.request.body)
+        print(escape.json_encode(submitted_data))
         ###########################
         # authentication
         cookie_data = self.get_secure_cookie(
@@ -481,16 +482,24 @@ class TestEvaluation(BaseHandler):
         ##########################
         # 2. test evaluation: date reshaping for quick evaluation
         org_answers = escape.json_decode(res['answer'])
-        marking_details = {x['sec_name']: [x['neg_mark'], x['q_mark']]
+        ####
+        '''
+        sec_meta_details = {
+            'sec_id_1': ['sec_name', neg_mark, q_mark],
+            'sec_id_2': ['sec_name', neg_mark, q_mark]
+        }
+        '''
+        sec_meta_details = {x['sec_id']: [x['sec_name'], x['neg_mark'], x['q_mark']]
                            for x in escape.json_decode(res['qdata'])['sec_details']}
-        submitted_data_reformed = {x['sec_name']: {y['qid']: y for y in x['sec_data']}
+        submitted_data_reformed = {x['sec_id']: {y['qid']: y for y in x['sec_data']}
                                    for x in submitted_data['user_input']}
         ##########################
         # 3. test evaluation: started
         insight, marks_scored_total = dict(), 0
-        for sec_name in org_answers.keys():
+        for sec_id in org_answers.keys():
             # Sectional Loop
-            insight[sec_name] = {
+            insight[sec_id] = {
+                'sec_name': sec_meta_details[sec_id][0],
                 'not_visited': 0,
                 'not_answered': 0,
                 'solve_later': 0,
@@ -498,32 +507,43 @@ class TestEvaluation(BaseHandler):
                 'wrong': 0,
                 'marks_scored': 0,
                 'total_marks': 0,
-                'total_questions': 0
+                'total_questions': 0,
+                'user_input': dict()        # {'qid_1': [0, [1], [2]], 'qid_2': [1, [3], [3]]}  # [correct/wrong, [orig_ans], [wrong_answer]]
             }
             # Question Loop
-            for qid, orig_ans_arr in org_answers[sec_name].items():
-                user_input = submitted_data_reformed.get(sec_name, dict()).get(qid)
+            for qid, orig_ans_arr in org_answers[sec_id].items():
+                user_input = submitted_data_reformed.get(sec_id, dict()).get(qid)
                 if user_input is None:
-                    insight[sec_name]['not_visited'] += 1
+                    insight[sec_id]['not_visited'] += 1
                 else:
                     if 'ans_arr' in user_input:
+                        '''
+                        This design is flexible with the multiple choice input as well.
+                        To obtain correct score, all the option for that question need to be correct.
+                        '''
+                        all_correct = True
                         for idx in user_input['ans_arr']:
                             idx = int(idx)
-                            if idx < len(orig_ans_arr) and bool(int(orig_ans_arr[idx])):
-                                insight[sec_name]['correct'] += 1
-                            else:
-                                insight[sec_name]['wrong'] += 1
+                            if idx >= len(orig_ans_arr) or not orig_ans_arr[idx]:
+                                all_correct = False
+                                break
+                        if all_correct:
+                            insight[sec_id]['correct'] += 1
+                            insight[sec_id]['user_input'][qid] = [qid, 1, orig_ans_arr, user_input['ans_arr']]
+                        else:
+                            insight[sec_id]['wrong'] += 1
+                            insight[sec_id]['user_input'][qid] = [qid, 0, orig_ans_arr, user_input['ans_arr']]
                     else:
                         if user_input['q_state'] == 1:
-                            insight[sec_name]['solve_later'] += 1
+                            insight[sec_id]['solve_later'] += 1
                         elif user_input['q_state'] == 0:
-                            insight[sec_name]['not_answered'] += 1
-            insight[sec_name]['marks_scored'] = marking_details[sec_name][1] * insight[sec_name]['correct'] - \
-                marking_details[sec_name][0] * insight[sec_name]['wrong']
-            insight[sec_name]['total_marks'] = marking_details[sec_name][1] * \
-                len(org_answers[sec_name].keys())
-            insight[sec_name]['total_questions'] = len(org_answers[sec_name].keys())
-            marks_scored_total += insight[sec_name]['marks_scored']
+                            insight[sec_id]['not_answered'] += 1
+            insight[sec_id]['marks_scored'] = sec_meta_details[sec_id][2] * insight[sec_id]['correct'] - \
+                sec_meta_details[sec_id][1] * insight[sec_id]['wrong']
+            insight[sec_id]['total_marks'] = sec_meta_details[sec_id][2] * \
+                len(org_answers[sec_id].keys())
+            insight[sec_id]['total_questions'] = len(org_answers[sec_id].keys())
+            marks_scored_total += insight[sec_id]['marks_scored']
         ##########################
 
         ##########################
@@ -628,7 +648,7 @@ class TestReport(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
         DS = {
             'test_details' : {
-                'tid': '',
+                'tid': res_user_report['test_id'],
                 'L4': '',
                 'L5': res_user_report['test_name'],
                 'avg_score': '',
@@ -649,15 +669,15 @@ class TestReport(BaseHandler):
                 'slowest_area': [],
                 'weakness': [],
                 'strength': []
-            }
+            },
         }
         # Updating scorecard
         insight = escape.json_decode(res_user_report['report_insight'])
-        for sec_name, sec_data in insight.items():
+        for sec_id, sec_data in insight.items():
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['scorecard'].append(
-                [sec_name, sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
-                 attempted, sec_data['correct'], sec_data['not_visited'], 0.1 ]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
+                 attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
             )
         # Updating leaderboard
         for lead in leaderboard:
@@ -665,11 +685,11 @@ class TestReport(BaseHandler):
         # Updating comparison
         topper_insight = escape.json_decode(topper_report['report_insight'])
         DS['comparison']['topper_timing'] = int(topper_report['time_taken'])                # Because its datatype in schema in numeric
-        for sec_name, sec_data in topper_insight.items():
+        for sec_id, sec_data in topper_insight.items():
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['comparison']['topper'].append(
-                [sec_name, sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
-                 attempted, sec_data['correct'], sec_data['not_visited'], 0.1 ]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
+                 attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
             )
         # Updating overall performance
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]
