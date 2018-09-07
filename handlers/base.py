@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import bleach
 from hashlib import sha256
 
+
 class BaseHandler(RequestHandler):
     # Over-riding the default behaviour as our authentication requires async call
     async def prepare(self):
@@ -83,6 +84,25 @@ class BaseHandler(RequestHandler):
     '''
     def hash_password(self, x):
         return sha256(x.encode()).hexdigest()[:32]
+
+    def isMobile(self):
+        UA = self.request.headers.get('User-Agent')
+        if UA:
+            if 'Mobile' in UA:
+                return True
+            if 'Android' in UA:
+                return True
+            if 'Silk/' in UA:
+                return True
+            if 'Kindle' in UA:
+                return True
+            if 'BlackBerry' in UA:
+                return True
+            if 'Opera Mini' in UA:
+                return True
+            if 'Opera Mobi' in UA:
+                return True
+        return False
 
 
 def adminauthenticated(method):

@@ -24,12 +24,12 @@ class LogoutHandler(BaseHandler):
 # Navigation from landing to e-catalog
 
 class HomePage(BaseHandler):
-    async def get(self):
+    def get(self):
         return self.render('homepage.html')
 
 
 class ECatalog(BaseHandler):
-    async def get(self, ename):
+    def get(self, ename):
         self.render('ecatalog.html', title=ename.title())
 
 
@@ -38,8 +38,11 @@ class ECatalog(BaseHandler):
 
 class TestApp(BaseHandler):
     @authenticated
-    async def get(self):
-        self.render('test_application.html')
+    def get(self):
+        if self.isMobile():
+            self.render('test_application_mobile.html')
+        else:
+            self.render('test_application.html')
 
 
 ##############################################
