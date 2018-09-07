@@ -22,7 +22,7 @@
 <body>
     <header>
         {% block header %}
-        <div class="hm_page_header">
+        <div class="hm_page_header desktop_menu">
             <div class="container">
                 <nav class="navbar navbar-inverse hm_new_menu">
                     <div class="navbar-header">
@@ -31,9 +31,9 @@
                     <ul class="nav navbar-nav navbar-right hm_menu_right">
                         <!-- <li ng-if="false"><a target="_self" href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
                         <li ng-if="false"><a target="_self" href="#"><i class="fa fa-shopping-cart"></i></a></li> -->
-                        <li id="loginbtn"><a target="_self" href="/login">Login</a></li>
-                        <li id="signupbtn" class="nw_menu_signUp"><a target="_self" href="/signup">Sign Up</a></li>
-                        <li id="myaccountbtn" class="TS_div_logout"><a><i class="fa fa-user"></i></a>
+                        <li class="loginbtn"><a target="_self" href="/login">Login</a></li>
+                        <li class="signupbtn" class="nw_menu_signUp"><a target="_self" href="/signup">Sign Up</a></li>
+                        <li class="myaccountbtn" class="TS_div_logout"><a><i class="fa fa-user"></i></a>
                             <div class="TS_logout">
                                 <a target="_self" href="/logout">Logout</a>
                             </div>
@@ -42,26 +42,58 @@
                 </nav> 
             </div>
         </div>
-        <div class="tset_series_header">
+        <div class="tset_series_header desktop_menu">
             <div class="container">
                 <div class="row exam_course_menu">
-                    <div class="col-xs-12 col-sm-6 col-md-6">
+                    <div class="col-xs-6 col-sm-6 col-md-6">
                         <ul class="exam_course_all_list">
                             <li><a>Exam <i class="fa fa-angle-down"></i></a>
                                 <ul class="exam_dropdown">
-                                    ##$$%%
-                                <li><a target="_self" href="">Medical <i class="fa fa-angle-right"></i> </a></li>
-                                <li><a target="_self" href="">Banking <i class="fa fa-angle-right"></i> </a></li>
+                                    ##$$%%_desktop
                                 </ul>
                             </li>
                             
                         </ul>
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-6 exam_course_refer">
+                    <div class="col-xs-6 col-sm-6 col-md-6 exam_course_refer">
                         <ul class="exam_course_all_list">
                             <li><a target="_self" href="/my_tests">My Profile</a></li>
                         </ul>
                     </div>
+                </div>
+            </div>
+        </div>
+        <div class="TS_mob_menu mobile_menu">
+            <div class="mob_ts_main_menu">
+                <a target="_self" itemprop="url" href="/"> <img src="{{ static_url('images/200x70.png') }} alt="EduGorilla Logo" class="lazyloading"></a>
+                <span class="mobQS_mobbars">&#9776;</span>
+                <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">
+                    <a href="javascript:void(0)" class="mobQS_closebtn kill_menu_close"><img src="{{ static_url('images/cross.png') }}"></a>
+                    <ul class="mob_ts_menu_examlist">
+                        <li class="ts_mob_examlist_one">
+                            <div class="tsmob_header">
+                                <div class="tsmob_header_image">
+                                    <img class="eg_user_img" src="{{ static_url('images/user_profile.png') }}" alt="User Image">
+                                </div>
+                                <div class="tsmob_header_text">
+                                    <h4 class="eg_welcome_user">What's up<span id="eg_user_name">!</span></h4> 
+                                    <div id="eg_user_links" class="loginbtn">
+                                        <a target="_self" class="loginbtn" href="/login">Login</a> | <a target="_self" class="signupbtn" href="/signup">Register</a>
+                                    </div>
+                                    <div id="eg_user_links">
+                                        <a target="_self" class="myaccountbtn" href="/logout">Logout</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="ts_mob_examlist_one">
+                            <a id="exams_tab">Exams <i aria-hidden="true" class="fa fa-angle-right"></i></a> 
+                            <ul class="mob_ts_exam_name">
+                                ##$$%%_mobile
+                            </ul>
+                        </li>
+                        <li class="ts_mob_examlist_one"><a href="/my_tests">My Profile</a> </li>
+                    </ul>
                 </div>
             </div>
         </div>
