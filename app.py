@@ -36,6 +36,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
             (r"/api/v1/mytests/profileupdate", handlers.api.MyTestsProfileUpdate),
+            (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             # API: Login / Signup
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),

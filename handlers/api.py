@@ -531,10 +531,10 @@ class TestEvaluation(BaseHandler):
                                 break
                         if all_correct:
                             insight[sec_id]['correct'] += 1
-                            insight[sec_id]['user_input'][qid] = [qid, 1, orig_ans_arr_mod, user_input['ans_arr']]
+                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr']]
                         else:
                             insight[sec_id]['wrong'] += 1
-                            insight[sec_id]['user_input'][qid] = [qid, 0, orig_ans_arr_mod, user_input['ans_arr']]
+                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr']]
                     else:
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
@@ -697,6 +697,41 @@ class TestReport(BaseHandler):
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]
         DS['overall_performance']['total_time'] = int(res_user_report['time_taken'])        # Because its datatype in schema in numeric
         self.write(DS)
+
+
+class TestReportSubmissionData(BaseHandler):
+    @authenticated
+    async def get(self):
+        report_id = self.get_argument('rid')
+        sec_id = self.get_argument('sid')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                       T.qdata, T.answer, UR.report_insight
+                    FROM
+                        eg_tests AS T
+                    INNER JOIN
+                        eg_user_report AS UR
+                    ON
+                        T.ID = UR.test_id
+                    WHERE
+                        UR.ID = $1
+                    '''
+                res = await connection.fetchrow(q, int(report_id))
+        qdata = escape.json_decode(res['qdata'])
+        report_insight = escape.json_decode(res['report_insight'])
+        print(escape.json_encode(report_insight))
+        DS = []
+        for sec in qdata['sec_details']:
+            if sec['sec_id'] != sec_id or not report_insight.get(sec_id):
+                continue
+            rep = report_insight[sec_id]['user_input']
+            for idx, que in enumerate(sec['sec_questions']):
+                if rep.get(que['qid']):
+                    DS.append([idx+1, rep[que['qid']][0], que['q_string'], que['q_option'], rep[que['qid']][1], rep[que['qid']][2]])
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(DS))
 
 
 ###########################################################################################
