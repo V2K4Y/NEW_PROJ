@@ -32,7 +32,7 @@
     
     TestReport.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
     
-        $scope.reviewed = true;
+        $scope.reviewed = $scope.show_one = true;
         $scope.report_data = {};
         $scope.your_data = [];
         $scope.topper_data = [];
@@ -57,6 +57,7 @@
             $http(req).then(function(result){
                 if (result.status == 200) {
                     $scope.report_data = JSON.parse(JSON.stringify(result.data));
+                    
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                         a += $scope.report_data.scorecard[i][1];
                         b += $scope.report_data.scorecard[i][2];
@@ -69,7 +70,7 @@
                         h += $scope.report_data.comparison.topper[i][4];
                         hh += $scope.report_data.comparison.topper[i][5];
                         hhh += $scope.report_data.comparison.topper[i][2];
-    
+
                         $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1],"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
                         $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1],"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
                     }
@@ -78,7 +79,7 @@
     
                     $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
     
-                    if ($scope.report_data.test_details.rating != "none") {
+                    if ($scope.report_data.test_details.rating) {
                         $scope.reviewed = false;
                     }
                 }
@@ -122,6 +123,13 @@
             function(error) {
                 console.log("Something went wrong! Please try again later!");
             });
+        }
+
+        $scope.get_details_analytics = function () {
+
+        }
+        $scope.toogle_div = function (arg) {
+            $scope.show_one = ((arg=='open')?true:false);
         }
     }]);
     })(angular);

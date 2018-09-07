@@ -14,12 +14,12 @@
 			<div class="row">
 				<ul class="report_breadcrumb">
 					<li><a target="_self" href="/">Home</a></li>
-					<li><a target="_self" href="#">My Profile</a></li>
+					<li><a target="_self">My Profile</a></li>
 				</ul>
 			</div>
 			
 			<div class="row report_analysis">
-				<div class="col-xs-12 col-sm-3 col-md-3">
+				<div class="col-xs-12 col-sm-5 col-md-3">
 					<div class="test_series_score test_series_users"  ng-show="!profile_edit">
 						<div class="test_series_user_profile">
 							<img ng-src="{{!user_data.profile_image}}" class="img-responsive " alt="user image">
@@ -34,11 +34,12 @@
 							</ul>
 						</div>
 						<div class="update_user_link desktop_TS_edit">
-							<a target="_self" ng-click="show_test_model()">Edit Profile</a>
-						</div><!-- 
-						<div class="mob_update_user_link mobile_TS_edit">
+							<!-- <a target="_self" ng-click="show_test_model()">Edit Profile</a> -->
+							<button id="TS_student_profile" ng-click="show_test_model()">Edit Profile</button>
+						</div>
+						<div ng-click="show_test_model()" class="mob_update_user_link mobile_TS_edit">
 							<a href=""><i class="fa fa-pencil"></i></a>
-						</div> -->
+						</div>
 					</div>
 					<!-- update popup start -->
 					<div ng-show="ep==1" class="TS_student_modal">
