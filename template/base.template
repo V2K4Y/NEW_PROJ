@@ -33,10 +33,8 @@
                         <li ng-if="false"><a target="_self" href="#"><i class="fa fa-shopping-cart"></i></a></li> -->
                         <li class="loginbtn"><a target="_self" href="/login">Login</a></li>
                         <li class="signupbtn" class="nw_menu_signUp"><a target="_self" href="/signup">Sign Up</a></li>
-                        <li class="myaccountbtn" class="TS_div_logout"><a><i class="fa fa-user"></i></a>
-                            <div class="TS_logout">
-                                <a target="_self" href="/logout">Logout</a>
-                            </div>
+                        <li class="myaccountbtn log_out">
+                            <a target="_self" href="/logout"><i class="fa fa-sign-out"></i></a>
                         </li>
                     </ul>
                 </nav> 

@@ -344,6 +344,9 @@ body{
   display: none;
 }
 @media (min-width: 300px) and (max-width: 767px){
+.IIT_JEELanding {
+  margin-top: 30px;
+}
 .exam_course_heading {
   font-size: 30px;
   letter-spacing: 2px;
