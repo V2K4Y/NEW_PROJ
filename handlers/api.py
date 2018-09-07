@@ -244,7 +244,7 @@ class EC_L0(BaseHandler):
                 stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests;")
         # Preparing data from standard L1 format
         data = {
-            'users_month': 200,
+            'users_month': 400,
             'exams_covered': stat[0],
             'tests_available': stat[1],
             'questions_attempted': 12000,

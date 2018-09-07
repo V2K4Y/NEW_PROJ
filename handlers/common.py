@@ -29,8 +29,8 @@ class HomePage(BaseHandler):
 
 
 class ECatalog(BaseHandler):
-    async def get(self):
-        self.render('ecatalog.html')
+    async def get(self, ename):
+        self.render('ecatalog.html', title=ename.title())
 
 
 ##############################################
