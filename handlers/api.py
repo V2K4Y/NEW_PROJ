@@ -520,19 +520,21 @@ class TestEvaluation(BaseHandler):
                         '''
                         This design is flexible with the multiple choice input as well.
                         To obtain correct score, all the option for that question need to be correct.
+                        Also the answer array that is stored in eg_user_report is modified in accordance with the test report generation requirements.
                         '''
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
                         all_correct = True
                         for idx in user_input['ans_arr']:
                             idx = int(idx)
-                            if idx >= len(orig_ans_arr) or not orig_ans_arr[idx]:
+                            if idx not in orig_ans_arr_mod:
                                 all_correct = False
                                 break
                         if all_correct:
                             insight[sec_id]['correct'] += 1
-                            insight[sec_id]['user_input'][qid] = [qid, 1, orig_ans_arr, user_input['ans_arr']]
+                            insight[sec_id]['user_input'][qid] = [qid, 1, orig_ans_arr_mod, user_input['ans_arr']]
                         else:
                             insight[sec_id]['wrong'] += 1
-                            insight[sec_id]['user_input'][qid] = [qid, 0, orig_ans_arr, user_input['ans_arr']]
+                            insight[sec_id]['user_input'][qid] = [qid, 0, orig_ans_arr_mod, user_input['ans_arr']]
                     else:
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
