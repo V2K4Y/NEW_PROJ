@@ -59,6 +59,7 @@ class Application(tornado.web.Application):
             (r"/admin/package_delete", handlers.admin.PackageDelete),
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
+            (r"/admin/special_pass_stat", handlers.admin.SpecialPassStat),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
@@ -67,7 +68,8 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxL4", handlers.admin.UpdateAjaxL4),
             (r"/admin/updateAjaxL5", handlers.admin.UpdateAjaxL5),
             (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
-            (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages)
+            (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages),
+            (r"/admin/updateAjaxSpecialPackageList", handlers.admin.updateAjaxSpecialPackageList),
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         self.listen(port, address='127.0.0.1')
@@ -80,7 +82,7 @@ if __name__ == '__main__':
 
     config = tornado.ioloop.IOLoop.current().run_sync(settings.get_config)  # Get config
     tornado.ioloop.IOLoop.current().run_sync(settings.generate_menu)        # Generate staic menu
-    application = Application(config, args.port)                                       # Start application
+    application = Application(config, args.port)                            # Start application
     try:
         tornado.ioloop.IOLoop.current().start()
     except KeyboardInterrupt:

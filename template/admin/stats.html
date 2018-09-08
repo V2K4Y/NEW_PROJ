@@ -1,0 +1,126 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    body {
+        text-align: center;
+        -webkit-user-select: none;
+        /* Chrome/Safari */
+        -moz-user-select: none;
+        /* Firefox */
+        -ms-user-select: none;
+        /* IE10+ */
+    }
+    .check_box {
+        cursor: pointer;
+    }
+    hr {
+        border: none;
+        height: 3px;
+        /* Set the hr color */
+        color: #333;
+        /* old IE */
+        background-color: #333;
+        /* Modern Browsers */
+        width: 80%;
+    }
+</style>
+{% end %}
+
+{% block body %}
+        <h3>Narrow down your selection uptill <b><u>L1</u></b> to find tests marked as <b><u>special pass applicable</u> / <u>test free</u></b>:</h3>
+        <div class="Package Narrowdown">
+            <br>
+            <div class="L0" onchange="updateL1();">
+                L0: &nbsp;
+                <select name="L0" id="L0">
+                </select>
+            </div>
+            <br>
+            <div class="L1" onchange="document.getElementById('test_type').selectedIndex = -1;">
+                L1: &nbsp;
+                <select name="L1" id="L1">
+                </select>
+            </div>
+            <br>
+            <div class="test_type">
+                Test Type:
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <select name="test_type" id="test_type" onchange="getData();" onfocus="this.selectedIndex = -1;">
+                    <option value="test_free">Test Free</option>
+                    <option value="pass_applicable">Pass Applicable</option>
+                </select>
+            </div>
+            <br>
+            <br>
+        </div>
+        <div id="data">
+        </div>
+{% end %}
+
+{% block footer %}
+<script>
+    window.onload = updateL0();
+    function updateL0() {
+        document.getElementById("test_type").selectedIndex = -1;
+        var xmlhttp = new XMLHttpRequest();
+        var url = "/admin/updateAjaxL0";
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                var options = "";
+                for (var idx = 0; idx < myArr.length; ++idx) {
+                    child = myArr[idx];
+                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+                }
+                sobj = document.getElementById("L0");
+                sobj.innerHTML = options;
+                sobj.selectedIndex = -1;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+    function updateL1(L0_id) {
+        document.getElementById("test_type").selectedIndex = -1;
+        sobj = document.getElementById("L0");
+        L0_id = sobj.options[sobj.selectedIndex].value
+        L0_name = sobj.options[sobj.selectedIndex].text
+        var xmlhttp = new XMLHttpRequest();
+        var url = "/admin/updateAjaxL1?L0_id=" + L0_id;
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                var options = "";
+                for (var idx = 0; idx < myArr.length; ++idx) {
+                    child = myArr[idx];
+                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+                }
+                sobj = document.getElementById("L1");
+                sobj.innerHTML = options;
+                sobj.selectedIndex = -1;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+    function getData() {
+        sobj1 = document.getElementById("L1");
+        sobj2 = document.getElementById("test_type");
+        L1_id = sobj1.options[sobj1.selectedIndex].value;
+        test_type = sobj2.options[sobj2.selectedIndex].value;
+        var xmlhttp = new XMLHttpRequest();
+        var url = "/admin/updateAjaxSpecialPackageList?test_type=" + test_type + "&L1_id=" + L1_id;
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                document.getElementById("data").innerHTML = this.responseText;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+</script>
+{% end %}

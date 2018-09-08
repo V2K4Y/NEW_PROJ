@@ -323,6 +323,11 @@ class TestMetaEdit(BaseHandler):
         return self.redirect("/admin/testmeta_edit")
 
 
+class SpecialPassStat(BaseHandler):
+    @adminauthenticated
+    def get(self):
+        self.render("admin/stats.html")
+
 #################################################
 #################################################
 
@@ -442,3 +447,79 @@ class UpdateAjaxPackages(BaseHandler):
             return a
         data = [(x['id'], getSelectVal(x)) for x in packages]
         self.write(escape.json_encode(data))
+
+
+class updateAjaxSpecialPackageList(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        test_type = self.get_argument('test_type')
+        L1_id = self.get_argument('L1_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                        X.exam_id, E.exam_name, X.total
+                    FROM
+                        eg_exams AS E
+                    INNER JOIN
+                    (
+                        SELECT 
+                            L4.exam_id, 
+                            SUM(L5.total) AS total 
+                        FROM 
+                            eg_sections AS L4 
+                        INNER JOIN (
+                            SELECT
+                                section_id,
+                                Count(*) AS total
+                            FROM
+                                eg_tests AS ET 
+                            INNER JOIN
+                                eg_test_meta
+                            AS
+                                ETM
+                            ON
+                                ETM.ID = ET.ID
+                            WHERE
+                                ETM.%s = true
+                            GROUP BY
+                                ET.section_id
+                        )
+                        AS
+                            L5
+                        ON
+                            L4.ID = L5.section_id
+                        WHERE
+                            L4.exam_id
+                        IN (
+                            SELECT
+                                id
+                            FROM
+                                eg_exams
+                            WHERE
+                                level = 2
+                            AND
+                                parent_id = $1
+                            )
+                        GROUP BY
+                            L4.exam_id
+                    ) AS X
+                    ON
+                        X.exam_id = E.ID
+                '''
+                res = await connection.fetch(q % (test_type), int(L1_id))
+        base = '''
+        <table border="1" width="1000" align="center">
+            <tr>
+                <th style="text-align: center;">L2 ID</th>
+                <th style="text-align: center;">Exam Name</th>
+                <th style="text-align: center;">Total</th>
+            </tr>
+            %s
+        </table>
+        '''
+        temp = ""
+        for x in res:
+            temp += "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (x['exam_id'], x['exam_name'], x['total'])
+        base = base % temp
+        self.write(base)
