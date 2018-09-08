@@ -2,17 +2,26 @@
 
 {% block head %}
 	<title>Package Details &#8211; EduGorilla</title>
-	<link rel="stylesheet" href="{{ static_url('css/test_application.css') }}">
 	<script src="{{ static_url('js/package_details.js') }}"></script>
+	<style type="text/css">
+		@media (min-width: 280px) and (max-width: 767px) {
+			.ExamPage {
+				margin-top: 67px;
+			}
+			.mb-1 {
+				margin-bottom: 10px;
+			}
+		}
+	</style>
 {% end %}
 
 {% block body %}
 	<div class="ExamPage" ng-app="paymentApp" ng-controller="paymentCtrl" ng-cloak ng-init="load()">	
 		<div class="ques_paper_start">
 			<div class="container">
-				<div class="row question_paper_layout">
+				<div class="row table-responsive">
 					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
-						<table class="table">
+						<table class="table table-bordered">
 							<tr>
 								<td></td>
 								<td>Product</td>
@@ -29,13 +38,12 @@
 							</tr>
 						</table>
 					</div>
-					<hr>
-					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
-						<form method="post" action="/payment">
-							<input type="hidden" name="pack_id" ng-value="product[5]">
-							<button type="submit" class="button button-success">Proceed to Payment</button>
-						</form>
-					</div>
+				</div>
+				<div class="col-xs-12 col-sm-12 col-md-12 mb-1">
+					<form method="post" action="/payment">
+						<input type="hidden" name="pack_id" ng-value="product[5]">
+						<button type="submit" class="btn btn-success btn-block">Proceed to Payment</button>
+					</form>
 				</div>
 			</div>
 		</div>
