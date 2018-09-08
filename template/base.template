@@ -4,7 +4,7 @@
         <base href="/">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" href="https://edugorilla.com/wp-content/uploads/2018/02/favicon-32x32.png" sizes="32x32" />
+        <link rel="icon" href="{{ static_url('images/favicon-32x32.png') }}" sizes="32x32" />
         <link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -116,7 +116,7 @@
                 <div class="row menu_row"> 
                     <div class="col-xs-12 col-sm-12 col-md-4">
                         <div class="addrss">
-                            <p><a itemprop="url" href="" rel="home"><img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla" class="logo1"></a></p>
+                            <p><a itemprop="url" href="" rel="home"><img src="{{ static_url('images/testseries_footer_logo.png') }}" alt="EduGorilla" class="logo1"></a></p>
                             <p class="info"><b>Mail:</b> &nbsp; <a href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></p>
                             <div class="eg-footer-social">
                                 <ul class="social_link">
@@ -241,7 +241,7 @@
                     </ul>
                 </div>
                 <div class="eg_address_wrap">
-                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla" class="logo1"></a>
+                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ static_url('images/testseries_footer_logo.png') }}" alt="EduGorilla" class="logo1"></a>
                     <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></div>
                     <div class="info">
                         <b>Follow us at:</b>
