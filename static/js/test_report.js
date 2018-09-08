@@ -32,13 +32,19 @@
     
     TestReport.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
     
-        $scope.reviewed = $scope.show_one = true;
+        $scope.reviewed = true;
+        $scope.show_one = true;
         $scope.report_data = {};
         $scope.your_data = [];
+        $scope.show_data = [];
+        $scope.p_analytics_data = [];
+        $scope.show_single_data = [];
         $scope.topper_data = [];
         var a = b = c = d = e = f = g = h = hh = hhh = 0;
         $scope.comparison_data = {};
         $scope.active_class = "Overall";
+        $scope.current_index = 0;
+        $scope.current_sec = 0;
     
         $scope.load = function() {
             $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
@@ -54,11 +60,15 @@
                     'Content-Type': 'application/json'
                 }
             };
+
             $http(req).then(function(result){
                 if (result.status == 200) {
                     $scope.report_data = JSON.parse(JSON.stringify(result.data));
-                    
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
+                        $scope.p_analytics_data[i] = {
+                            "name": $scope.report_data.scorecard[i][0],
+                            "data": []
+                        };
                         a += $scope.report_data.scorecard[i][1];
                         b += $scope.report_data.scorecard[i][2];
                         c += $scope.report_data.scorecard[i][3];
@@ -71,12 +81,13 @@
                         hh += $scope.report_data.comparison.topper[i][5];
                         hhh += $scope.report_data.comparison.topper[i][2];
 
-                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1],"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
-                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1],"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
+                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1].toFixed(2),"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]).toFixed(2),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
+                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1].toFixed(2),"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]).toFixed(2),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
                     }
-                    $scope.your_data['Overall'] = {"your_score":a,"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
-                    $scope.topper_data['Overall'] = {"score":g,"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
-    
+
+                    $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
+                    $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
+                    
                     $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
     
                     if ($scope.report_data.test_details.rating) {
@@ -125,11 +136,54 @@
             });
         }
 
-        $scope.get_details_analytics = function () {
-
+        $scope.get_details_analytics = function (sec_id, index_id) {
+            var req = {
+                method:'GET',
+                url: "/api/v1/mytests/submitdata?rid="+location.pathname.split('/')[3]+"&sid="+sec_id,
+                
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
+            $http(req).then(function (response) {
+                if (response.status == 200) {
+                    var data = response.data;
+                    $scope.p_analytics_data[index_id].data = data;
+                    $scope.show_data = $scope.p_analytics_data[index_id].data;
+                    $scope.show_single_data = $scope.show_data[0];
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        $scope.get_sec_details = function (index_id) {
+            $scope.current_index = 0;
+            $scope.current_sec = index_id;
+            var sec_id = $scope.report_data.scorecard[index_id][7];
+            if ($scope.p_analytics_data[index_id].data.length > 0) {
+                $scope.show_data = $scope.p_analytics_data[index_id].data;
+                $scope.show_single_data = $scope.show_data[0];
+            }
+            else {
+                $scope.get_details_analytics(sec_id, index_id);
+            }
+        }
+        $scope.next_jump = function (index) {
+            $scope.show_single_data = $scope.show_data[index];
+            $scope.current_index = index;
         }
         $scope.toogle_div = function (arg) {
-            $scope.show_one = ((arg=='open')?true:false);
+            if (arg == 'close') {
+                $scope.show_one = false;
+                $scope.get_sec_details(0);
+            }
+            else {
+                $scope.show_one = true;
+            }
+        }
+        $scope._toString = function (arg) {
+            return String.fromCharCode(65 + arg);
         }
     }]);
     })(angular);

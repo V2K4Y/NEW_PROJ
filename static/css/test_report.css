@@ -184,7 +184,6 @@ ul.report_breadcrumb li a:hover {
 }
 .tst_marks_table {
 	margin-bottom: 0px;
-	display: block;
 	overflow-x: auto;
 }
 .tst_marks_table > thead > tr > th {
@@ -552,6 +551,9 @@ label.star:before {
 }
 .ques_chnge_btn_next {
 	width: 48%;
+}
+.tst_marks_table {
+	display: block;
 }
 }
 @media (min-width: 768px) and (max-width: 1024px){
