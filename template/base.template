@@ -18,6 +18,14 @@
         <link rel="stylesheet" href="{{ static_url('css/test_series_menu.css') }}">
         <script src="{{ static_url('js/menu_desktop.js') }}"></script>
         {% block head %}{% end %}
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-77283231-2');
+        </script>
     </head>
 <body>
     <header>
