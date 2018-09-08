@@ -19,6 +19,9 @@ body {
   color: #060814;
   font-weight: 700;
 }
+.signup_heading {
+    margin-bottom: 40px;
+  }
 .listing {
     background-color: transparent;
 }
