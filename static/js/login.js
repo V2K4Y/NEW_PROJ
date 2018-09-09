@@ -8,6 +8,7 @@
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
             $scope.s = $scope.wrong_otp = '';
+            $scope.o_data = {};
             var phone = 0;
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
@@ -38,10 +39,11 @@
             phone = $scope.phone_no;
             $scope.rot = 1;
             $scope.s = '';
-            var req = {method:'POST',url:'/<change>',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 if (response.status == 200) {
-                    if (response.data == 1) {
+                    $scope.o_data = JSON.parse(JSON.stringify(response.data));
+                    if ($scope.o_data.status) {
                         $scope.ph = 1;
                         set_timer(60);
                     }
@@ -63,7 +65,7 @@
         }
         $scope.verify_otp = function (){
             $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
-            var req = {method:'POST',url:'/<change>',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst2',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 if (response.status == 200) {
                     if (response.data == 1) {

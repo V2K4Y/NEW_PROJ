@@ -56,6 +56,9 @@
 							<span class="test_series_close">&times;</span>
 						</div>
 						<div class="test_series_modal-body" ng-show="ph==0">
+							<center class="text-danger">
+								<p ng-if="o_data.error" ng-bind="o_data.error"></p>
+							</center>
 							<form>
 								<div class="form-group">
 									<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="phone_no" placeholder="Enter the Phone No Please">
@@ -75,7 +78,7 @@
 							</form> 
 						</div>
 						<div class="test_series_modal-body" ng-show="ph==2">
-							<p>The password has been sent to your phone.</p>
+							<p>The password has been sent to your phone. Kindly <b><a target="_self" href="/login">login</a></b> again.</p>
 						</div>
 					</div>
 				</div>

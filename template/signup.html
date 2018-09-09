@@ -28,7 +28,7 @@
 			<div class="section_first">
 				<h3>Please enter the details below</h3>
 				<center class="text-danger">
-					<p ng-if="otp_data.error.length>0" ng-bind="otp_data.error.length"></p>
+					<p ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 				</center>
 				<form name="sign_up_user" class="form_first" ng-show="signup_process < 2">
 					<div class="sign_up_group">
