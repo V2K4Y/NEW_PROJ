@@ -858,7 +858,7 @@ class MyTestsProfileUpdate(BaseHandler):
         state = await self.sanitize_input(self.get_body_argument("state"))
         coi = await self.sanitize_input(self.get_body_argument("coi"))
         coi = [int(x) for x in coi.split(',')]
-        password = await self.sanitize_input(self.get_body_argument("password", None))
+        password = await self.sanitize_input(self.get_body_argument("pass", None))
         if self.request.files.get('profile_pic'):
             filehandle = self.request.files['profile_pic'][0]
             filename = filehandle['filename']
@@ -874,6 +874,8 @@ class MyTestsProfileUpdate(BaseHandler):
             async with connection.transaction():
                 # Updating contents for eg_user
                 if password:
+                    # Hash the password before saving
+                    password = self.hash_password(password)
                     q = "UPDATE eg_users SET user_name='%s', user_pass='%s' WHERE ID=%s" % (name, password, self.current_user)
                 else:
                     q = "UPDATE eg_users SET user_name='%s' WHERE ID=%s" % (name, self.current_user)
@@ -940,8 +942,14 @@ class LoginHandler(BaseHandler):
 ###########################################################################################
 # SIGNUP
 
-async def sendOTP(otp, mobile_no):
-    msg = "Your OTP for verification is: %s" % otp
+async def sendOTP(code, mobile_no, m_type):
+    if m_type == 1: 
+        msg = "Your OTP for verification is: %s" % code
+    elif m_type == 2:
+        msg = 'Your temporary new password is: %s\n\nKindly update it from "My Profile" after next login.' % code
+    else:
+        self.settings['log'].error(" >> Message type not matching.")
+        return
     params = dict()
     params['loginid'] = os.getenv('MSG_GATEWAY_USERID')
     params['password'] = os.getenv('MSG_GATEWAY_PASS')
@@ -956,21 +964,96 @@ async def sendOTP(otp, mobile_no):
     async with aiohttp.ClientSession() as session:
         await session.get(os.getenv('MSG_GATEWAY_URL'), params=params)
 
+
+class ForgotPassword_ST1(BaseHandler):
+    async def post(self):
+        resp_body = {
+            'status': False,
+            'error': ""
+        }
+        # Gather input
+        data = escape.json_decode(self.request.body)
+        # Sanitize input
+        mobile_no = await self.sanitize_input(data["phone"])
+        # Check if any user exists with this phone
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT COUNT(1) AS total FROM eg_users WHERE user_phone=$1"
+                res = await connection.fetchval(q, mobile_no)
+                self.settings['log'].info(" ## DB_CALL: Checking of the phone exists with any user.")
+                if not res:
+                    resp_body['error'] = 'No such number exists with any user.'
+                    return self.write(resp_body)
+                else:
+                    token = await IOLoop.current().run_in_executor(None, uuid4)
+                    token = token.hex
+                    otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                    q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);"
+                    await connection.execute(q, token, otp, "", "", "", mobile_no)
+                    self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+
+        # Sending OTP to phone
+        await sendOTP(otp, mobile_no, m_type=1)
+
+        cookie_data = "%s" % (token)
+        # Set a cookie that is valid for ~ 5 mins
+        # Not setting cookie by name 'eg_user' as its used explicitly by the prepare statement
+        # And as its formatting is different ("user_id;token") than this ("token"), it can create error
+        self.set_secure_cookie("eg_temp_user", cookie_data, expires_days=0.00347)
+        resp_body['status'] = True
+        return self.write(resp_body)
+
+
+class ForgotPassword_ST2(BaseHandler):
+    async def post(self):
+        # Get otp submitted in the form
+        data = escape.json_decode(self.request.body)
+        user_otp = await self.sanitize_input(data["otp"])
+        # Get token data from cookie, and obtain corresponding OTP 
+        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
+        if cookie_data:
+            token = cookie_data.decode()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT otp, user_phone FROM eg_signup_temp_session WHERE token='%s';" % token
+                    res = await connection.fetchrow(q)
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
+                    # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
+                    # user_otp will be string
+                    if res and str(int(res['otp'])) == user_otp:
+                        self.settings['log'].info(" >> OTP successfully verified")
+                        # Create a password from the OTP. Jumbling the otp so that it becomes more random and avoid people to know our cipher.
+                        password = self.hash_password(user_otp + user_otp[::-1])[:10]
+                        hpassword = self.hash_password(password)
+                        # Update the hashed password in Database
+                        q = "UPDATE eg_users SET user_pass=$1 WHERE user_phone=$2"
+                        await connection.execute(q, hpassword, res['user_phone'])
+                        # Send the raw password to user via message
+                        await sendOTP(password, res['user_phone'], m_type=2)
+                        self.settings['log'].info(" >> New password sent to registered mobile.")
+                        return self.write("1")
+                    else:
+                        self.settings['log'].info(" >> OTP didn't match.")
+                        return self.write("0")
+        else:
+            self.settings['log'].info(" >> No cookie data available in the browser.")
+            return self.write("0")
+
+
 class Signup_ST1(BaseHandler):
     async def post(self):
         resp_body = {
             'status': False,
-            'error': dict()
+            'error': ""
         }
         # Gather input
         data = escape.json_decode(self.request.body)
 
         # Sanitizing Input
         full_name = await self.sanitize_input(data["full_name"])
-        user_pass = await self.sanitize_input(data["password"])
+        password = await self.sanitize_input(data["password"])
         mobile_no = await self.sanitize_input(data["phone"])
         email = await self.sanitize_input(data["email"])
-        password = await self.sanitize_input(data["password"])
 
         # Phone number sanitization
         #   1. keep only numbers
@@ -1013,7 +1096,7 @@ class Signup_ST1(BaseHandler):
                 await connection.execute(q)
 
         # Sending OTP / verification link to phone & email
-        await sendOTP(otp, mobile_no)
+        await sendOTP(otp, mobile_no, m_type=1)
 
         # Send email confirmation
         pass
@@ -1038,7 +1121,7 @@ class Signup_ResendOTP(BaseHandler):
                     res = await connection.fetchrow(q)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
-                        await sendOTP(res['otp'], res['user_phone'])
+                        await sendOTP(res['otp'], res['user_phone'], m_type=1)
                         return self.write("1")
                     else:
                         self.settings['log'].info(" >> The cookie data didn't match. Please signup again.")
