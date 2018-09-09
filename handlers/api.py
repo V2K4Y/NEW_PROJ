@@ -975,22 +975,27 @@ class ForgotPassword_ST1(BaseHandler):
         data = escape.json_decode(self.request.body)
         # Sanitize input
         mobile_no = await self.sanitize_input(data["phone"])
-        # Check if any user exists with this phone
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT COUNT(1) AS total FROM eg_users WHERE user_phone=$1"
-                res = await connection.fetchval(q, mobile_no)
-                self.settings['log'].info(" ## DB_CALL: Checking of the phone exists with any user.")
-                if not res:
-                    resp_body['error'] = 'No such number exists with any user.'
-                    return self.write(resp_body)
-                else:
-                    token = await IOLoop.current().run_in_executor(None, uuid4)
-                    token = token.hex
-                    otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                    q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);"
-                    await connection.execute(q, token, otp, "", "", "", mobile_no)
-                    self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+        # Check if mobile number is valid
+        if len(mobile_no) == 10:
+            # Check if any user exists with this phone
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) AS total FROM eg_users WHERE user_phone=$1"
+                    res = await connection.fetchval(q, mobile_no)
+                    self.settings['log'].info(" ## DB_CALL: Checking of the phone exists with any user.")
+                    if not res:
+                        resp_body['error'] = 'No such number exists with any user.'
+                        return self.write(resp_body)
+                    else:
+                        token = await IOLoop.current().run_in_executor(None, uuid4)
+                        token = token.hex
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                        q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);"
+                        await connection.execute(q, token, otp, "", "", "", mobile_no)
+                        self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+        else:
+            resp_body['error'] = 'Invalid phone number.'
+            return self.write(resp_body)
 
         # Sending OTP to phone
         await sendOTP(otp, mobile_no, m_type=1)
@@ -1020,7 +1025,8 @@ class ForgotPassword_ST2(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
                     # user_otp will be string
-                    if res and str(int(res['otp'])) == user_otp:
+                    # Its very import to check the existence of phone number, otherwise everyone's password will be reset.
+                    if res and str(int(res['otp'])) == user_otp and len(res['user_phone']) == 10:
                         self.settings['log'].info(" >> OTP successfully verified")
                         # Create a password from the OTP. Jumbling the otp so that it becomes more random and avoid people to know our cipher.
                         password = self.hash_password(user_otp + user_otp[::-1])[:10]
