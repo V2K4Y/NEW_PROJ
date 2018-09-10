@@ -308,7 +308,7 @@ button.sign_in_btn[disabled] {
 }
 @media (min-width: 280px) and (max-width: 767px) {
   .test_series_modal-content {
-    width: 91%;
+    width: 91% !important;
   }
 }
 .test_series_modal {
