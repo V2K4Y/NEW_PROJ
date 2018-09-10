@@ -486,3 +486,34 @@ line-height: 33px !important;
 .update_loading center {
   margin-top: 10vh;
 }
+
+.TS_free_ribbon {
+  padding: 1px 12px;
+  position: absolute;
+  color: #f6543b;
+  background: #fff1f1;
+  display: inline-block;
+  z-index: 0;
+  margin-top: -1px;
+  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
+  left: -10px;
+  border: 1px solid #ffaeae;
+}
+.TS_free_content::before {
+  left: 0px;
+  border-width: 8px 0 0 8px;
+  display: block;
+  border-style: solid;
+  border-color: #f13d3e transparent transparent transparent;
+  bottom: -9px;
+}
+.TS_free_content::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+}
+@media (max-width: 767px){
+  .TS_free_ribbon {
+    left: 5px !important;
+  }
+}
