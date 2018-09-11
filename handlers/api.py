@@ -279,6 +279,7 @@ class EC_L2(BaseHandler):
 class EC_L3(BaseHandler):
     async def get(self, L2_id):
         data = {
+            'name': '',
             'tests_taken': 0,
             'tests_available': 0,
             'students': 120,
@@ -288,8 +289,19 @@ class EC_L3(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Getting stats data for tests_available & tests_taken
-                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=%s AND level=3;" % L2_id
-                res = await connection.fetch(q)
+                q = '''
+                    SELECT
+                    ES.ID,
+                    ES.section_name,
+                    E.exam_name
+                    FROM
+                    eg_sections AS ES
+                    INNER JOIN eg_exams AS E ON E.ID = ES.exam_id
+                    WHERE
+                    ES.exam_id = $1
+                    AND ES.level = 3;
+                    '''
+                res = await connection.fetch(q, int(L2_id))
                 stat = [0, 0]                           # [tests_available, tests_taken]
                 q1 = '''
                 SELECT
@@ -334,6 +346,7 @@ class EC_L3(BaseHandler):
                 if self.current_user:
                     exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.current_user, L2_id)
         # Preparing Data for standard L3 format
+        data['name'] = res[0]['exam_name']
         data['package_bought'] = exam_available
         data['tests_available'] = stat[0]
         data['tests_taken'] = stat[1]
