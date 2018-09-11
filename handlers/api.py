@@ -281,7 +281,7 @@ class EC_L3(BaseHandler):
         data = {
             'tests_taken': 0,
             'tests_available': 0,
-            'students': 0,
+            'students': 120,
             'package_bought': False,
             'L3': []
         }
