@@ -221,7 +221,7 @@ async def checkExamSpassAvailability(log, pool, user_id, L2_id):
             Eventually for this 'user_has_pass' will become 'True'
     '''
     for x in res:
-        print(' $$ Pack Type', x['pack_type'],  x['pack_name'], repr(x['pack_type']), x['pack_type'] == 1)
+        #print(' $$ Pack Type', x['pack_type'],  x['pack_name'], repr(x['pack_type']), x['pack_type'] == 1)
         if x['pack_type'] != 3:
             exam_available = True
             break
@@ -282,6 +282,7 @@ class EC_L3(BaseHandler):
             'tests_taken': 0,
             'tests_available': 0,
             'students': 0,
+            'package_bought': False,
             'L3': []
         }
         async with self.settings['pool'].acquire() as connection:
@@ -333,6 +334,7 @@ class EC_L3(BaseHandler):
                 if self.current_user:
                     exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.current_user, L2_id)
         # Preparing Data for standard L3 format
+        data['package_bought'] = exam_available
         data['tests_available'] = stat[0]
         data['tests_taken'] = stat[1]
         for x in res:
