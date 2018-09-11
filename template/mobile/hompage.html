@@ -1,0 +1,317 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more.</title>
+	<meta name="description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
+	<meta name="author" content="EduGorilla Community"/>
+	<meta name="language" content="English"/>
+	<meta name="classification" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:title" content="Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
+	<meta property="og:type" content="image"/>
+	<meta property="og:url" content="https://testseries.edugorilla.com"/>
+	<meta property="og:image" content="https://testseries.edugorilla.com{{static_url('images/ogImage.jpg')}}"/>
+	<meta property="og:image:alt" content="Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT, GATE and more." />
+	<meta property="og:description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta property="og:site_name" content="EduGorilla Test Series"/>
+	<meta name="twitter:card" content="summary"/>
+	<meta name="twitter:site" content="@edugorilla" />
+	<meta name="twitter:title" content=" Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
+	<meta name="twitter:description" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta name="twitter:image:src" content="{{static_url('images/ogImage.jpg')}}" />
+	<meta name="twitter:creator" content="@rohitmanglik" />
+	<link rel="canonical" href="https://testseries.edugorilla.com/" />
+	<link rel="publisher" href="https://plus.google.com/+EduGorilla"/>
+	<link rel="stylesheet" href="{{ static_url('css/mobile/homepage.css') }}" />
+	<script src="{{ static_url('js/mobile/homepage.js') }}"></script>
+{% end %}
+
+{% block body %}
+<div ng-app="AllTestApp" ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
+	<div ng-if="update_conf" class="update_loading">
+		<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+	</div>
+	<div class="testSeries">
+		<div class="testSeies_head">
+			<div class="container">
+				<h3 class="tst_banner_text">DON’T PAY FOR TEST SERIES</h3>
+				<div class="row tst_explore_text">
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+						<p>Perform</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+						<p>Analyse</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator1">
+						<p>Improve</p>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12 tst_signup" id="signup_big_btn">
+						<a target="_self" href="/signup" class="test_signup_link">Sign up now to avail free test!</a>
+					</div>
+				</div>
+				<p class="tst_valid_offer">Offer Valid Till September 30, 2018 <span>HURRY!</span></p>
+			</div>
+		</div>
+		<div class="testSeies_ExamName">
+			<div class="container">
+				<div class="row tst_user_exam">
+					<div class="col-xs-3 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
+						<h2 ng-bind="test_data.users_month.toLocaleString('en-IN')+'+'"></h2>
+						<p>Users per month</p>
+					</div>
+					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
+						<h2 ng-bind="test_data.exams_covered.toLocaleString('en-IN')"></h2>
+						<p>Exams Covered</p>
+					</div>
+					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
+						<h2 ng-bind="test_data.tests_available.toLocaleString('en-IN')"></h2>
+						<p>Tests Available</p>
+					</div>
+					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob">
+						<h2 ng-bind="test_data.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
+						<p>Questions Attempted</p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="tst_series_heading">Online Test series & Free Speed Tests</h2>
+						<div class="tst_border_line"></div>
+						<!-- <p class="tst_series_text">Prepare for your exams with best online test series platform. We offer more than <span ng-bind="test_data.exams_covered"></span> exams covering
+						every topic of your syllabus. Isn’t it simpler & efficient?</p> -->
+						<p class="tst_series_text">Unlock your future by EG Test Series! We help you to prepare for all the competitive exams in India. Pick your course and get ready to WIN the race!</p>
+					</div>
+				</div>
+				<!-- exam name list in mob start -->
+                <div class="row mobile_ts_exam_view">
+                    <div class="col-xs-12">
+                        <ul class="mobts_exam_list">
+                            <li ng-class="class_name(x.id)" ng-repeat="x in test_data.L0">
+                            	<span id="{{!x.id}}" style="padding-top: 70px"> &nbsp;</span>
+                            	<span>
+                            		<a ng-click="get_l1_tests(x.id, x.url)"><span ng-bind="x.name"></span> <i ng-class="((x.id!==show_id)?'fa fa-angle-right':'fa fa-angle-down')"></i></a>
+                            	</span>
+                            	<div ng-show="x.id == show_id">
+	                            	<div class="col-xs-12 mobts_exam_expand" ng-if="l1">
+	                            		<div ng-if="ajaxLoading" class="update_loading">
+											<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+										</div>
+										<div ng-show="!ajaxLoading">
+		                                	<span class="tst_series_exam" ng-click="get_l2_tests(y.parent_id,y.id,y.url)" ng-repeat="y in show_l1_data.L1">
+		                                    	<span class="tst_series_exm_middle">
+		                                    		<h4 ng-bind="y.name"></h4>
+		                                    	</span>
+		                                	</span>
+		                                </div>
+	                             	</div>
+	                             	<div class="col-xs-12 mobts_exam_expand" ng-if="l2">
+	                            		<div ng-if="ajaxLoading" class="update_loading">
+											<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+										</div>
+										<div ng-show="!ajaxLoading">
+											<div>
+												<button type="button" class="button button-primary tst_back_btn" ng-click="show_l1()"><i class="fa fa-arrow-left" aria-hidden="true"></i>&nbsp;Back</button>
+											</div>
+											<a target="_self" ng-href={{!z.url}} ng-repeat="z in show_l2_data.L2">
+			                                	<span class="tst_series_exam">
+			                                    	<span class="tst_series_exm_middle">
+			                                    		<h4 ng-bind="z.name"></h4>
+														<hr>
+														<p><span ng-bind="z.total"></span> Tests</p>
+			                                    	</span>
+			                                	</span>
+			                                </a>
+		                                </div>
+	                             	</div>
+	                            </div>
+                          	</li>
+                       </ul>
+                    </div>
+                </div>
+                <!-- exam name list in mob end -->
+			</div>
+		</div>
+		<div class="testSeies_demo_slide">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="tst_series_heading">Why choose the BEST??</h2>
+						<div class="tst_border_line"></div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="tstDemo_Slider" id="tstDemo_Slider">
+						<div class="col-md-12 MS-content">
+							<div class="item"> 
+								<div class="item_left_text">
+									<h3>Unlock Free Tests!</h3>
+									<p>Take a leap in your career by unlocking an extensive collection of test series covering the top exams of India. All this for free!</p>
+								</div>
+								<div class="item_right_image">
+									<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
+								</div>
+							</div>
+							<div class="item"> 
+								<div class="item_left_text">
+									<h3>Discuss it out here!</h3>
+									<p>Our user-friendly interactive forum provides you the platform to discuss typical questions and discover the tricks involved in solving them.</p>
+								</div>
+								<div class="item_right_image">
+									<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
+								</div>
+							</div>
+							<div class="item"> 
+								<div class="item_left_text">
+									<h3>No compromise with Quality!</h3>
+									<p>We believe that it’s not just enough to aim you must hit your target. That’s why we bring the best quality tests thoroughly researched and curated just for you.</p>
+								</div>
+								<div class="item_right_image">
+									<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
+								</div>
+							</div>
+						</div>
+						<div class="MS-controls">
+							<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+							<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="testSeies_ExamName">
+			<div class="container">
+				<div class="row tst_successApp_detail">
+					<div class="col-xs-12 col-sm-6 col-md-6">
+						<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-6 tst_successApp">
+						<h3>Stay Updated with the App</h3>
+						<p>Now success is just a click away! Practice thousand of questions, attempt free mock tests and take free quizzes anywhere anytime.</p>
+						<p>A seemingly easy and user-friendly test experience with our free Android App!</p>
+						<a target="_self" href=""><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="container">
+			<div class="row">
+				<h2 class="tst_series_heading">Testimonials</h2>
+				<div class="tstStudent_Slider">
+					<div class="col-md-12 MS-content">
+						<div class="item"> 
+							<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">	
+							<p class="tst_review">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
+							<h3  class="tst_student_name">Reena Raj</h3>
+							<p class="tst_examname">SSC CGL 2017</p>
+						</div>
+						<div class="item"> 
+							<img src="{{ static_url('images/pr.png') }}" class="img-responsive " alt="student_image">	
+							<p class="tst_review">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
+							<h3  class="tst_student_name">Aman Rai</h3>
+							<p class="tst_examname">IIT-JEE 2018</p>
+						</div>
+						<div class="item"> 
+							<img src="{{ static_url('images/ma.png') }}" class="img-responsive " alt="student_image">	
+							<p class="tst_review">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
+							<h3  class="tst_student_name">Prerna Yadav </h3>
+							<p class="tst_examname">UPSC Aspirant</p>
+						</div>
+					</div>
+					<div class="MS-controls">
+						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="tst_series_join_student">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12 tst_join_student">
+						<h2 class="tst_join_text">
+							Trusted By <span>6,00,000+ students</span> across India
+						</h2>
+						<button id="join_now" class="btn btn-primary center-block tst_join_btn" ng-click="re_si()">JOIN NOW</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="container tst_media_coverage">
+			<div class="row">
+				<div class="col-md-12">
+					<h5 class="tst_media_text">Our Partners</h5>
+				</div>
+				<div class="partner_logo_Slider">
+					<div class="col-md-12 MS-content">
+						<div class="item"> 
+						<a target="_self" href="https://market.edugorilla.com/vendors/career-point-kota/"><img src="{{ static_url('images/logo_2.png') }}" class="img-responsive " alt="partner-logo"></a>	
+						</div>
+						<div class="item"> 
+						<a target="_self" href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/"><img src="{{ static_url('images/logo_1.png') }}" class="img-responsive " alt="partner-logo"></a>
+						</div>
+						<div class="item"> 
+						<a target="_self" href="https://edugorilla.com/partner/acet/"><img src="{{ static_url('images/acet-footer.png') }}" class="img-responsive " alt="partner-logo"></a>	
+						</div>
+						<div class="item"> 
+						<a target="_self" href="https://market.edugorilla.com/vendors/motion-education-private-limited/"><img src="{{ static_url('images/photo.jpg') }}" class="img-responsive " alt="partner-logo"></a>	
+						</div>
+						<div class="item"> 
+						<a target="_self" href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/"><img src="{{ static_url('images/raoiit1.png') }}" class="img-responsive " alt="partner-logo"></a>		
+						</div>
+						<div class="item"> 
+						<a target="_self" href="https://market.edugorilla.com/vendors/avanti-store/"><img src="{{ static_url('images/logo_5.png') }}" class="img-responsive " alt="partner-logo"></a>
+						</div>
+						<div class="item"> 
+						<a target="_self" href="#"><img src="{{ static_url('images/bansalc-2.jpg') }}" class="img-responsive " alt="partner-logo"></a>
+						</div>
+					</div>
+					<div class="MS-controls">
+						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="testSeies_ExamName">
+			<div class="container tst_media_coverage">
+				<div class="row">
+					<div class="col-md-12">
+						<h5 class="tst_media_text">As Seen On</h5>
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a target="_self" href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
+							<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a target="_self" href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
+							<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a target="_self" href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
+							<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a target="_self" href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
+							<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a target="_self" href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
+							<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+						<a target="_self" href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
+							<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>jQuery(document).ready(function($){$("#tstDemo_Slider").multislider({interval:5000,slideAll:true});$(".partner_logo_Slider").multislider({interval:5000,slideAll:true});$(".tstStudent_Slider").multislider({interval:5000,slideAll:true});});</script>
+{% end %}
