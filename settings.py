@@ -72,7 +72,7 @@ async def generate_menu():
             '''
         drp_string = ""
         for i in x[2]:
-            url = "/?pid=%s&id=%s" % (x[0], i[0])
+            url = "/?pid=%s&id=%s#!#%s" % (x[0], i[0], x[0])
             y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
             drp_string += y
         b = b % (x[1], x[1], drp_string)
