@@ -60,14 +60,14 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 					$scope.sub_data.L4[i].free = 0;
 					if ($scope.sub_data.L4[i].L5.length > 0) {
-						temp.push($scope.sub_data.L4[i]);
 						if ($scope.all_test.package_bought == false) {
 							for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
-								if ($scope.sub_data.L4[i].L5[j].url) {
+								if ($scope.sub_data.L4[i].L5[j][5]) {
 									++ $scope.sub_data.L4[i].free; 
 								}
 							}
 						}
+						temp.push($scope.sub_data.L4[i]);
 					}
 				}
 				$scope.check_l5_zero();
