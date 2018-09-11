@@ -1,6 +1,9 @@
 (function() {
 
 var AllTest = angular.module('AllTestApp', []);
+AllTest.config(['$locationProvider',function($locationProvider) {
+    $locationProvider.html5Mode(true);
+}]);
 
 AllTest.run(['$rootScope', '$sce', function($rootScope, $sce) {
     $rootScope.toTrustedHTML = function(html) {
@@ -29,7 +32,8 @@ AllTest.controller('AllTestCtrl', ['$scope', '$http', '$window', '$location', '$
     $scope.test_data = $scope.show_l1_data = $scope.show_l2_data = {};
     $scope.ajaxLoading = $scope.l1 = $scope.l2 = $scope.moblist = false;
     $scope.update_conf = true;
-    var id_s = id_p = 0;
+    var id_s = 0;
+    var id_p = 0;
     $scope.show_id = "";
     $scope.load = function() {
         $scope.all_test_details("GET", "/api/v1/ecatalog/L0", "all", 0, 0);
