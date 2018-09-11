@@ -356,6 +356,7 @@ body{
 }
 .exam_course_details {
   width: 100%;
+  padding-top: 15px;
 }
 .tst_user_exam_nob h2,.tst_exam_topic_name_lft h3 {
   font-size: 18px;
