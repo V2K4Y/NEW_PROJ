@@ -25,7 +25,10 @@ class LogoutHandler(BaseHandler):
 
 class HomePage(BaseHandler):
     def get(self):
-        return self.render('homepage.html')
+        if self.isMobile():
+            return self.render('mobile/homepage.html')
+        else:
+            return self.render('homepage.html')
 
 
 class ECatalog(BaseHandler):
@@ -40,7 +43,7 @@ class TestApp(BaseHandler):
     @authenticated
     def get(self):
         if self.isMobile():
-            self.render('test_application_mobile.html')
+            self.render('mobile/test_application_mobile.html')
         else:
             self.render('test_application.html')
 
