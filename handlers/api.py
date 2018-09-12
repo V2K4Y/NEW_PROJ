@@ -847,9 +847,11 @@ class MyTestsProfileCard(BaseHandler):
                 meta = {x['meta_key']: x['meta_value'] for x in res}
                 coi = ','.join(map(str, escape.json_decode(meta['coi'])))
                 # Getting exam name as we had only ids stored
-                q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID IN (%s)" % coi
-                coi = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
+                if coi:
+                    q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID IN (%s)" % coi
+                    coi = await connection.fetch(q)
+                    self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
+
         DS = {
             'user_id': self.current_user,
             'name': res[0]['user_name'],
