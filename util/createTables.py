@@ -62,8 +62,8 @@ CREATE TABLE eg_users (
     ID SERIAL NOT NULL,
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
-    user_email VARCHAR(255) NOT NULL,
-    user_phone VARCHAR(10) NOT NULL,
+    user_email VARCHAR(255) UNIQUE NOT NULL,
+    user_phone VARCHAR(10) UNIQUE NOT NULL,
     access_level NUMERIC(1) DEFAULT 9,
     PRIMARY KEY (ID)
 );
