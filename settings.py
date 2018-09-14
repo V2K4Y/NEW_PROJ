@@ -51,14 +51,25 @@ async def get_config():
 
 async def generate_menu():
     # Base that would be repeated
-    def desktop_base(x):
-        b =  '''<li><a href="/?pid=%s">%s<i class="fa fa-angle-right"></i></a><ul class="exam_dropdown-1">%s</ul></li>'''
-        drp_string = ""
-        for i in x[2]:
-            url = "/?pid=%s&id=%s" % (x[0], i[0])
-            y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
-            drp_string += y
-        b = b % (x[0], x[1], drp_string)
+    def desktop_base(x, y):
+        if y ==0:
+            b =  '''<li><a href="/?pid=%s">%s<i class="fa fa-angle-right"></i></a></li>'''
+            b = b % (x[0], x[1])
+        else:
+            b = '''
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">%s <span style="float:right;" onclick="window.location.href='/?pid=%s';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        %s
+                    </ul>
+                </li>
+            '''
+            drp_string = ""
+            for i in x[2]:
+                url = "/?pid=%s&id=%s" % (x[0], i[0])
+                y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
+                drp_string += y
+            b = b % (x[1], x[0], drp_string)
         return b
 
     def mobile_base(x):
@@ -102,11 +113,36 @@ async def generate_menu():
         d[2].sort(key=lambda x: x[1])
     ##################
     # Generate Desktop Menu HTML
-    menu_desktop = '''<ul class="exam_dropdown">%s</ul>'''
-    tmp = ""
+    menu_desktop = '''
+        <ul class="test_series_menu">
+            <li><a>Exam <i class="fa fa-angle-down"></i></a>
+                <ul class="tS_exam_menu">%s</ul>
+            </li>                  
+        </ul>
+        <div id="more_examModal" class="more_exam_popup">
+            <div class="exam_popup_open">
+                <div class="exam_popup_open_header">
+                    <h3 class="more_exm_list_heading">Select Your Exam</h3>
+                    <span class="exam_popupclose">&times;</span>
+                </div>
+                <div class="exam_popup_open_body" id="ex3">
+                    <ul class="Ts_more_exm_list">
+                        %s
+                    </li>
+                </div>
+            </div>
+        </div>
+        '''
+    tmp = tmp_sub = ""
+    count = 0
     for x in data:
-        tmp += desktop_base(x)
-    menu_desktop = menu_desktop % tmp
+        if count < 4:
+            tmp += desktop_base(x, 0)
+        elif count == 4:
+            tmp += '''<li><button id="more_exam_click" class="Tsexam_click_btn"><i class="fa fa-plus" aria-hidden="true"></i>More Exams</button></li>'''
+        tmp_sub += desktop_base(x, 1) 
+        count += 1
+    menu_desktop = menu_desktop % (tmp, tmp_sub)
 
     # Generate Mobile Menu HTML
     menu_mobile = ""
