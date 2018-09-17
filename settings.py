@@ -128,7 +128,7 @@ async def generate_menu():
                 <div class="exam_popup_open_body" id="ex3">
                     <ul class="Ts_more_exm_list">
                         %s
-                    </li>
+                    </ul>
                 </div>
             </div>
         </div>
