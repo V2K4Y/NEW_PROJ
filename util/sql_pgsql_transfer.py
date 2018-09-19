@@ -3,12 +3,15 @@ import json, glob, pickle
 
 from dotenv import load_dotenv
 from os import getenv
-from os.path import dirname, join, exists
+from os.path import dirname, join, exists, basename
 import glob, os, re, sys
 import asyncpg
 import json
 import asyncio
 import json, pickle
+from hashlib import sha256
+from bs4 import BeautifulSoup
+from shutil import copyfile, rmtree
 
 dotenv_path = join(dirname(__file__), '../.env')
 load_dotenv(dotenv_path)
@@ -43,6 +46,55 @@ def queryDB(q, data=None):
 	res = cursor.fetchall()
 	cursor.close()
 	return res
+
+
+def getFileHash(x):
+	if isinstance(x, str):
+		fname, ext = os.path.splitext(x)
+		fname = sha256((fname+fname[::-1]).encode()).hexdigest()[:32]
+		ext = ext.lower()
+		return fname+ext
+	raise IndexError
+
+
+def findReplaceUrl(multimedia, stat, x):
+	'''
+	Cases to fix:
+		1. Replace the images where href contains the IP address
+	'''
+	PREFIX = "/static/media/qdump/"
+	def urlSauce(url):
+		if isinstance(url, str):
+			if url[:14] in ['static/uploads', 'http://103.47.']:
+				parent = os.path.basename(os.path.dirname(url))
+				child = os.path.basename(url)
+				POSTFIX = "%s/%s" % (getFileHash(parent), getFileHash(child))
+				return POSTFIX
+		raise IndexError
+
+	if isinstance(x, str):
+		soup = BeautifulSoup(x, 'lxml')
+		for i in soup.find_all('img'):
+			url = i['src']
+			# exceptional cases
+			if url[:21] == "data:image/png;base64":
+				continue
+			n_url = urlSauce(url)
+			multimedia[url] = n_url
+			x = x.replace(url, PREFIX+n_url)
+			stat['img'] += 1
+		for i in soup.find_all('a', href=True):
+			if i.get('href'):
+				url = i['href']
+				# exceptional cases
+				if url[:21] == "data:image/png;base64":
+					continue
+				n_url = urlSauce(url)
+				multimedia[url] = n_url
+				x = x.replace(url, PREFIX+n_url)
+				stat['href'] += 1
+		return x
+	raise IndexError
 
 
 def dump_sql():
@@ -131,20 +183,11 @@ def dump_sql():
 						'section_id': r[6]
 						}
 
-	# Visualize the mapping
-	for L2_name, L2_data in TAXONOMY_L2.items():
-		print("({1}) {0}".format(L2_name, L2_data['ID']))
-		for L3_name, L3_data in L2_data['L3'].items():
-			print("\t>> ({1}) {0}".format(L3_name, L3_data['ID']))
-			for L4_name, L4_data in L3_data['L4'].items():
-				print("\t\t>> ({1}) {0}".format(L4_name, L4_data['ID']))
-				for L5 in L4_data['L5']:
-					print('\t\t\t>>', L5)
-	print('Total:', len(L5_DATA))
-
 	#########################################
 	idx_variety = dict()
+	multimedia, img_href_stat = dict(), {'img': 0, 'href': 0}
 	# Data cleaning as done in `test_answer_fixes.py`
+	N, curr_idx = len(L5_DATA), 0
 	for key, data in L5_DATA.items():
 		qdata = json.loads(data['qdata'])
 		answer = json.loads(data['answer'])
@@ -169,14 +212,58 @@ def dump_sql():
 					idx_variety[k2] += 1
 				else:
 					idx_variety[k2] = 1
+		
+		# Updating absolute paths of img in qdata
+		for sec in qdata['sec_details']:
+			for que in sec['sec_questions']:
+				que['q_string'] = findReplaceUrl(multimedia, img_href_stat, que['q_string'])
+				que['q_option'] = [findReplaceUrl(multimedia, img_href_stat, i) for i in que['q_option']]
 
 		# Updating original datasource
-		new_answer = json.dumps(new_answer)
-		L5_DATA[key]['answer'] = new_answer
+		L5_DATA[key]['qdata'] = json.dumps(qdata)
+		L5_DATA[key]['answer'] = json.dumps(new_answer)
+
+		if curr_idx % 5 == 0:
+			print("Progress (fixing q_data):", round(curr_idx/N*100, 2), end='\r')
+		curr_idx += 1
+	print("Progress (fixing q_data): 100", ' '*20)
+
+	#########################################
+	# Create dump directory
+	DMP_PATH = '../static/media/qdump'
+	if exists(DMP_PATH):
+		rmtree(DMP_PATH)
+	os.mkdir(DMP_PATH)
+	
+	# Copy files
+	folder_cache = set()
+	MN, curr_idx = len(multimedia), 0
+	for url, n_url in multimedia.items():
+		# Exceptional case
+		if '103.47.34.56' in url:
+			continue
+
+		path_orig = "D:/App/shaman" + "/" + url
+		path_new = DMP_PATH + "/" + n_url
+		parent = dirname(path_new)
+		if parent not in folder_cache:
+			if not exists(parent):
+				os.mkdir(parent)
+			folder_cache.add(parent)
+		copyfile(path_orig, path_new)
+		if curr_idx % 5 == 0:
+			print("Progress (copying files):", round(curr_idx/MN*100, 2), end='\r')
+		curr_idx += 1
+	print("Progress (copying files): 100", ' '*20)
+
+	# Displaying the img & href analytics
+	print(json.dumps(img_href_stat, indent=4))
+	#########################################
 
 	# Displaying local answer distortion analytics
 	print(json.dumps(idx_variety, indent=4))
 
+	# Renaming the L2 & L3
 	'''
 	Renaming the mapping in taxonomoy
 	Renames:
@@ -201,23 +288,23 @@ def dump_sql():
 		> 'NEET'
 		> 'UPSC' (local) 
 	'''
-
 	print(TAXONOMY_L2.keys())
 	x = TAXONOMY_L2.pop('UPSC')
 	TAXONOMY_L2['Topic-wise (Paper I)'] = {'ID': None, 'L3': {'General Studies': x['L3']['General Studies']}}
 	TAXONOMY_L2['Topic-wise (Paper II)'] = {'ID': None, 'L3': {'CSAT': x['L3']['CSAT']}}
 	print(TAXONOMY_L2.keys())
 
-	# Visualize the mapping
-	for L2_name, L2_data in TAXONOMY_L2.items():
-		print("({1}) {0}".format(L2_name, L2_data['ID']))
-		for L3_name, L3_data in L2_data['L3'].items():
-			print("\t>> ({1}) {0}".format(L3_name, L3_data['ID']))
-			for L4_name, L4_data in L3_data['L4'].items():
-				print("\t\t>> ({1}) {0}".format(L4_name, L4_data['ID']))
-				for L5 in L4_data['L5']:
-					print('\t\t\t>>', L5)
-	print('Total:', len(L5_DATA))
+	if 0:
+		# Visualize the mapping
+		for L2_name, L2_data in TAXONOMY_L2.items():
+			print("({1}) {0}".format(L2_name, L2_data['ID']))
+			for L3_name, L3_data in L2_data['L3'].items():
+				print("\t>> ({1}) {0}".format(L3_name, L3_data['ID']))
+				for L4_name, L4_data in L3_data['L4'].items():
+					print("\t\t>> ({1}) {0}".format(L4_name, L4_data['ID']))
+					for L5 in L4_data['L5']:
+						print('\t\t\t>>', L5)
+	print("Total L5's:", N)
 
 	with open('content_team_data.dat', 'wb') as f:
 		pickle.dump((TAXONOMY_L2, L5_DATA), f)
