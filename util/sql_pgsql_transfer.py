@@ -65,7 +65,13 @@ def findReplaceUrl(multimedia, stat, x):
 	PREFIX = "/static/media/qdump/"
 	def urlSauce(url):
 		if isinstance(url, str):
-			if url[:14] in ['static/uploads', 'http://103.47.']:
+			########################
+			# Exceptional case
+			if re.search(r"^http://[\d]+\.[\d]+\.[\d]+\.[\d]+", url):
+				url = url[url.find('static/uploads'):].replace("%20", " ")
+				stat['ip'] += 1
+			########################
+			if url[:14]  == 'static/uploads':
 				parent = os.path.basename(os.path.dirname(url))
 				child = os.path.basename(url)
 				POSTFIX = "%s/%s" % (getFileHash(parent), getFileHash(child))
@@ -76,7 +82,7 @@ def findReplaceUrl(multimedia, stat, x):
 		soup = BeautifulSoup(x, 'lxml')
 		for i in soup.find_all('img'):
 			url = i['src']
-			# exceptional cases
+			# No need to move multimedia, image encoded as base64
 			if url[:21] == "data:image/png;base64":
 				continue
 			n_url = urlSauce(url)
@@ -86,7 +92,7 @@ def findReplaceUrl(multimedia, stat, x):
 		for i in soup.find_all('a', href=True):
 			if i.get('href'):
 				url = i['href']
-				# exceptional cases
+				# No need to move multimedia, image encoded as base64
 				if url[:21] == "data:image/png;base64":
 					continue
 				n_url = urlSauce(url)
@@ -99,14 +105,7 @@ def findReplaceUrl(multimedia, stat, x):
 
 def dump_sql():
 	####################################
-	q = '''
-	SELECT
-		section_id
-	FROM
-		eg_tests
-	GROUP BY
-		section_id
-	'''
+	q = "SELECT section_id FROM eg_tests GROUP BY section_id"
 	L4_OI = [i[0] for i in queryDB(q)]
 	q = '''
 	SELECT 
@@ -185,7 +184,7 @@ def dump_sql():
 
 	#########################################
 	idx_variety = dict()
-	multimedia, img_href_stat = dict(), {'img': 0, 'href': 0}
+	multimedia, img_href_stat = dict(), {'img': 0, 'href': 0, 'ip': 0}
 	# Data cleaning as done in `test_answer_fixes.py`
 	N, curr_idx = len(L5_DATA), 0
 	for key, data in L5_DATA.items():
@@ -234,15 +233,15 @@ def dump_sql():
 	if exists(DMP_PATH):
 		rmtree(DMP_PATH)
 	os.mkdir(DMP_PATH)
-	
+
 	# Copy files
 	folder_cache = set()
 	MN, curr_idx = len(multimedia), 0
 	for url, n_url in multimedia.items():
-		# Exceptional case
-		if '103.47.34.56' in url:
-			continue
-
+		# The url was kept as it is so that it can be successfully replaced by string match.
+		# Now to just obtain the right absolute path, we are using the same filter that was used in urlReplace()
+		if re.search(r"^http://[\d]+\.[\d]+\.[\d]+\.[\d]+", url):
+			url = url[url.find('static/uploads'):].replace("%20", " ")
 		path_orig = "D:/App/shaman" + "/" + url
 		path_new = DMP_PATH + "/" + n_url
 		parent = dirname(path_new)
@@ -251,7 +250,7 @@ def dump_sql():
 				os.mkdir(parent)
 			folder_cache.add(parent)
 		copyfile(path_orig, path_new)
-		if curr_idx % 5 == 0:
+		if curr_idx % 50 == 0:
 			print("Progress (copying files):", round(curr_idx/MN*100, 2), end='\r')
 		curr_idx += 1
 	print("Progress (copying files): 100", ' '*20)
@@ -365,9 +364,8 @@ async def export_into_pgsql():
 							q = "INSERT INTO eg_test_meta (ID) VALUES ($1);"
 							await connection.execute(q, PL5_id)
 
-
 if __name__ == '__main__':
-	if 0:
+	if 1:
 		dump_sql()
 	else:
 		loop = asyncio.get_event_loop()
