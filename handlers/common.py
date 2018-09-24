@@ -36,22 +36,24 @@ class HomePage(BaseHandler):
         else:
             return self.render('homepage.html')
 
-class SinglePage(BaseHandler):
+class ECatalog_L1Single(BaseHandler):
+    async def get(self, L1_id):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT exam_name FROM eg_exams WHERE ID=$1"
+                name = await connection.fetchval(q, int(L1_id))
+                self.settings['log'].info(" ## DB_CALL: Getting exam name for L1_id: %s" % L1_id)
+        if self.isMobile():
+            self.render('mobile/ecatalog_L1Single.html', title=name)
+        else:
+            self.render('ecatalog_L1Single.html', title=name)
+
+class ECatalog_L2Single(BaseHandler):
     def get(self, ename):
         if self.isMobile():
-            self.render('mobile/singlepage.html', title=ename.title())
+            self.render('mobile/ecatalog_L2Single.html', title=ename.title())
         else:
-            self.render('singlepage.html', title=ename.title())
-        
-
-class ECatalog(BaseHandler):
-    def get(self, ename):
-        if self.isMobile():
-            self.render('mobile/ecatalog.html', title=ename.title())
-        else:
-            self.render('ecatalog.html', title=ename.title())
-        
-
+            self.render('ecatalog_L2Single.html', title=ename.title())
 
 ##############################################
 # Test Application

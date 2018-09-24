@@ -13,9 +13,9 @@ class Application(tornado.web.Application):
             (r"/", handlers.common.HomePage),
             (r"/login", handlers.common.Login),
             (r"/signup", handlers.common.Signup),
-            (r"/single/\d+/([0-9a-zA-Z-]+)", handlers.common.SinglePage),
             (r"/logout", handlers.common.LogoutHandler),
-            (r"/ecatalog/\d+/([0-9a-zA-Z-]+)", handlers.common.ECatalog),
+            (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
+            (r"/tests/\d+/([0-9a-zA-Z-]+)", handlers.common.ECatalog_L2Single),
             (r"/testapp/\d+", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/my_report/\d+/\d+", handlers.common.MyReport),
@@ -75,7 +75,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxSpecialPackageList", handlers.admin.updateAjaxSpecialPackageList),
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
-        self.listen(port, address='0.0.0.0')
+        self.listen(port, address='127.0.0.1')
 
 
 if __name__ == '__main__':

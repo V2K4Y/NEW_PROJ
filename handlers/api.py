@@ -18,11 +18,18 @@ async def L1Details(pool, L0_id):
             L1_res = await connection.fetch(q)
     L1 = []
     for x in L1_res:
+        t1 = x['exam_name']
+        # Keeping only alphabets, numbers and space
+        t2 = ''.join([i for i in t1 if i.isalnum() or i == ' '])
+        # Remove consecutive space
+        t3 = ' '.join(t2.split())
+        # Converting space to '-' and converting to lowercase
+        t4 = t3.replace(' ', '-').lower()
+        url = '/ecatalog/%s/%s' % (str(x['id']), t4)
         L1.append({
             'name': x['exam_name'],
-            'url': '/api/v1/ecatalog/L2/' + str(x['id']),
+            'url': url,
             'L2': [],
-            'parent_id': int(L0_id),
             'id': x['id']
         })
     return L1
@@ -71,7 +78,7 @@ async def L2Details(pool, L1_id):
         for x in res:
             L2.append({
                 'name': x['exam_name'],
-                'url': '/ecatalog/%s/%s' % (x['id'], x['exam_name']),
+                'url': '/tests/%s/%s' % (x['id'], x['exam_name']),
                 'total': int(x['total'])
             })
     else:
@@ -723,7 +730,7 @@ class TestReportSubmissionData(BaseHandler):
             async with connection.transaction():
                 q = '''
                     SELECT
-                       T.qdata, T.answer, UR.report_insight
+                       T.qdata, UR.report_insight
                     FROM
                         eg_tests AS T
                     INNER JOIN
@@ -736,7 +743,6 @@ class TestReportSubmissionData(BaseHandler):
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
         report_insight = escape.json_decode(res['report_insight'])
-        print(escape.json_encode(report_insight))
         DS = []
         for sec in qdata['sec_details']:
             if sec['sec_id'] != sec_id or not report_insight.get(sec_id):
