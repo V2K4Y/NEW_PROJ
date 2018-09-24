@@ -544,7 +544,7 @@ class TestEvaluation(BaseHandler):
                         To obtain correct score, all the option for that question need to be correct.
                         Also the answer array that is stored in eg_user_report is modified in accordance with the test report generation requirements.
                         '''
-                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[0]) if val]
                         all_correct = True
                         for idx in user_input['ans_arr']:
                             idx = int(idx)
