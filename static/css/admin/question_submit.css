@@ -1,0 +1,25 @@
+.question {
+    padding-left: 10%;
+    padding-right: 10%;
+}
+
+.question .trumbowyg-box,
+.question .trumbowyg-editor {
+    min-height: 120px;
+}
+
+.option {
+    padding-left: 30%;
+    padding-right: 30%;
+}
+
+.trumbowyg-box,
+.trumbowyg-editor {
+    min-height: 50px;
+}
+
+.textbox_heading {
+    text-align: center;
+    padding-top: 1px;
+    font-size: medium;
+}

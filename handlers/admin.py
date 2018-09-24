@@ -1,8 +1,9 @@
 from .base import BaseHandler, adminauthenticated
 from tornado.web import escape
 from tornado.ioloop import IOLoop
-import random
+import random, os, re
 from uuid import uuid4
+from hashlib import sha256
 
 async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
     if L2_id is None:
@@ -328,6 +329,191 @@ class SpecialPassStat(BaseHandler):
     def get(self):
         self.render("admin/stats.html")
 
+
+class QuestionSubmit(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        q_data = {
+            'q_no': None,
+            'q_string': None,
+            'options': None,
+            'answer': None
+            }
+        q_no = self.get_argument('q_no', None)
+        if q_no is not None:
+            if not q_no.isnumeric():
+                return self.write("<h1>Incorrect question number</h1>")
+            if not self.get_cookie('qs_L5').isnumeric():
+                return self.write("<h1>Incorrect L5_id</h1>")
+
+            # operations team tally the question number with index that is shown in rendered interface
+            # that index starts at 1. So accounting for that here
+            q_no = int(q_no) - 1
+            L5_id = int(self.get_cookie('qs_L5'))
+            sec_id = self.get_cookie('qs_L5_Section')
+            # update q_data
+            q_data['q_no'] = q_no
+            ##########
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT qdata, answer FROM eg_tests WHERE ID=$1"
+                    res = await connection.fetchrow(q, int(L5_id))
+                    self.settings['log'].info(" ## DB_CALL: Getting q_data, q_string of L5_id: %s" % L5_id)
+            if res:
+                qdata = escape.json_decode(res['qdata'])
+                answer = escape.json_decode(res['answer'])
+                for section in qdata['sec_details']:
+                    if section['sec_id'] == sec_id:
+                        if 0 <= q_no < len(section['sec_questions']):
+                            # update q_data
+                            q_data['q_string'] = section['sec_questions'][q_no]['q_string']
+                            q_data['options'] = [opt for opt in  section['sec_questions'][q_no]['q_option']]
+                            q_data['answer'] = answer[sec_id][section['sec_questions'][q_no]['qid']]
+                        else:
+                            q_data['q_no'] = None
+                            return self.write("<h1>Incorrect question number</h1>")
+        self.render("admin/submit_question.html", q_data=q_data)
+
+    @adminauthenticated
+    async def post(self):
+        # Question level data
+        qstring = self.get_body_argument('question')
+        option0 = self.get_body_argument('option0')
+        option1 = self.get_body_argument('option1')
+        option2 = self.get_body_argument('option2')
+        option3 = self.get_body_argument('option3')
+        option4 = self.get_body_argument('option4', None)       # This is for some cases when certain questions can optionally have 5 options
+        answer_input = self.get_body_argument('answer')
+        explanation = self.get_body_argument('explanation')
+        L1 = self.get_body_argument('L1')
+        L5 = self.get_body_argument('L5')
+        L5_Section = self.get_body_argument('L5_Section')
+        q_no = self.get_body_argument('q_no', None)
+        files = self.request.files.get('attachments')
+
+        # Accounting for the optional option
+        options = [option0, option1, option2, option3]
+        if option4 is not None:
+            options.append(option4)
+        
+        # Basic checks
+        if len(options) < 4:
+            return self.write("<h1>Incorrect options length</h1>")
+        if not answer_input.isnumeric():
+            return self.write("<h1>Incorrect answer_input</h1>")
+        if not L5.isnumeric():
+            return self.write("<h1>Incorrect L5</h1>")
+        if q_no is not None and not q_no.isnumeric():
+            return self.write("<h1>Incorrect q_no</h1>")
+
+        # answer reshaping
+        q_answer_array = [0] * len(options)
+        q_answer_array[int(answer_input)] = 1
+
+        if files:
+            def getFileHash(x):
+                if isinstance(x, str):
+                    fname, ext = os.path.splitext(x)
+                    fname = sha256((fname+fname[::-1]).encode()).hexdigest()[:32]
+                    ext = ext.lower()
+                    return fname+ext
+                raise IndexError
+
+            def replaceImage(x, old_name, new_path):
+                '''
+                This has to be robust, because sometimes when image is inseretd, trumbowyg sometimes embeds additional
+                <span> tag in between {{...}}, if that text block already had some style information.
+                Therefore below is our robust algo:
+                    1. Find any text in between {{ }}
+                    2. If the string `old_name` exists in the matched group, replace the entire match with new_path
+                '''
+                new_name = '<img src="{0}" class="img-responsive">'.format(new_path)
+                for mat in re.findall("{{.*?}}", x):
+                    if old_name in mat:
+                        x = x.replace(mat, new_name)
+                return x
+
+            dump_path = "%s/%s" % (os.getenv("QUESTION_MEDIA_PATH"), getFileHash(L1))
+            if not os.path.exists(dump_path):
+                os.mkdir(dump_path)
+            for filehandle in files:
+                filename = filehandle['filename']
+                fid, ext = uuid4().hex, os.path.splitext(filename)[1]
+                new_filename = getFileHash(fid + ext)
+                new_path = "%s/%s" % (dump_path, new_filename)
+                with open(new_path, 'wb') as f:
+                    f.write(filehandle['body'])
+                self.settings['log'].info(" >> Saved new file at location: %s" % new_path)
+                ############################
+                qstring = replaceImage(qstring, filename, new_path)
+                options = [replaceImage(opt, filename, new_path) for opt in options]
+                explanation = replaceImage(explanation, filename, new_path)
+                ############################
+
+        if L5 and L5_Section and qstring and options and answer_input:
+            try:
+                if q_no is not None:
+                    # Safe for typeconversion, as their identity is already checked above
+                    q_no = int(q_no)
+                    L5 = int(L5)
+                await updateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, qstring, options, q_answer_array, explanation, q_no)
+            except Exception:
+                return self.write("<h1>Something went wrong: Error Code - 121")
+            return self.redirect("/admin/q_submit")
+        else:
+            return self.write("<h1>Incorrect submission</h1>")
+
+
+async def updateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answer_array, explanation, q_no):
+    q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1"
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            res = await connection.fetchrow(q, L5_id)
+
+    ##########################
+    qdata = escape.json_decode(res['qdata'])
+    answer = escape.json_decode(res['answer'])
+    sect_data = escape.json_decode(res['sect_data'])
+    ##########################
+
+    for section in qdata['sec_details']:
+        sec_id = section['sec_id']
+        if sec_id == L5_Section:
+            if q_no is not None:
+                # For editing a question ('q_no' is not 'None' in these cases)
+                if 0 <= q_no < len(section['sec_questions']):
+                    qid = section['sec_questions'][q_no]['qid']
+                    section['sec_questions'][q_no] = {
+                        'q_string': qstring,
+                        'q_option': options,
+                        'qid': qid
+                    }
+                    answer[sec_id][qid] = [q_answer_array, explanation]
+            else:
+                # For inserting a question
+                qid = uuid4().hex
+                section['sec_questions'].append({
+                    'q_string': qstring,
+                    'q_option': options,
+                    'qid': qid
+                })
+                answer[sec_id][qid] = [q_answer_array, explanation]
+                sect_data[sec_id]['q_count'] += 1
+
+            q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+            qdata = escape.json_encode(qdata)
+            answer = escape.json_encode(answer)
+            sect_data = escape.json_encode(sect_data)
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    await connection.execute(q, qdata, answer, sect_data, L5_id)
+                    if q_no is None:
+                        log.info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (q_no, L5_id))
+                    else:
+                        log.info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
+            break
+
+
 #################################################
 #################################################
 
@@ -523,3 +709,16 @@ class updateAjaxSpecialPackageList(BaseHandler):
             temp += "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (x['exam_id'], x['exam_name'], x['total'])
         base = base % temp
         self.write(base)
+
+
+class UpdateAjaxL5_Section(BaseHandler):
+    async def get(self):
+        L5_id = self.get_argument('L5_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1"
+                data = await connection.fetchrow(q, int(L5_id))
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax.")
+        qdata = escape.json_decode(data['qdata'])
+        sec_id_name_mapping = [(sec['sec_id'], sec['sec_name']) for sec in qdata['sec_details']]
+        self.write(escape.json_encode(sec_id_name_mapping))

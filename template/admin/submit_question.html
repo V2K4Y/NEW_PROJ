@@ -1,0 +1,131 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<base href="/">
+<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/admin/question_submit.css') }}">
+{% end %}
+
+{% block body %}
+<form action="/admin/q_submit" method="POST" enctype="multipart/form-data">
+    <div class="taxonomy_band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+                <th style="text-align: center;">Level 4</th>
+                <th style="text-align: center;">Level 5</th>
+                <th style="text-align: center;">Section</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L5_Section' name='L5_Section' onchange="Order(this.value, 'qs_L5_Section');" onfocus="this.selectedIndex = -1;" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="question_input">
+        <div>
+            <br>
+            <br>
+            <div class="textbox_heading">
+                <u>Question</u>
+            </div>
+            <div class="question">
+                <textarea id="editable-question" name="question" required>{% if q_data['q_no'] is not None %}{{ q_data['q_string'] }}{% end %}</textarea>
+            </div>
+        </div>
+        {% if q_data['q_no'] is not None %}
+            {% for idx, opt in enumerate(q_data['options']) %}
+            <div>
+                <div class="textbox_heading">
+                    OPTION {{ idx + 1 }}:
+                </div>
+                <div class="option">
+                    <textarea name="option{{idx}}" id="editable-option{{idx}}" required>{{ q_data['options'][idx] }}</textarea>
+                </div>
+            </div>
+            {% end %}
+        {% else %}
+            {% for idx in range(4) %}
+            <div>
+                <div class="textbox_heading">
+                    OPTION {{ idx + 1 }}:
+                </div>
+                <div class="option">
+                    <textarea name="option{{idx}}" id="editable-option{{idx}}" required></textarea>
+                </div>
+            </div>
+            {% end %}
+        {% end %}
+    </div>
+    <div class="answer upper_clear" style="text-align: center;">
+        <h4 style=" display: inline;">ANSWER</h4>&nbsp;&nbsp;
+        <select name='answer'>
+            {% if q_data['q_no'] is not None %}
+                {% for idx, opt in enumerate(q_data['options']) %}
+                    {% if q_data['answer'][0][idx] %}
+                    <option value="{{ idx }}" selected>OPTION {{ idx + 1 }}</option>
+                    {% else %}
+                    <option value="{{ idx }}">OPTION {{ idx + 1 }}</option>
+                    {% end %}
+                {% end %}
+            {% else %}
+            <option value="0">OPTION 1</option>
+            <option value="1">OPTION 2</option>
+            <option value="2">OPTION 3</option>
+            <option value="3">OPTION 4</option>
+            {% end %}
+        </select>
+    </div>
+    <div>
+        <div class="explanation" style="text-align: center; padding-top: 20px;">
+            <span style="border-bottom: 3px red dashed; font-style: oblique; color: gray;">EXPLANATION</span>
+        </div>
+        <div class="option">
+            <textarea name="explanation" id="editable-explanation">{% if q_data['q_no'] is not None %}{{ q_data['answer'][1] }}{% end %}</textarea>
+        </div>
+    </div>
+    <div class="attachments" style="text-align: center; padding-top: 25px;">
+        <input type="file" name="attachments" onchange="javascript:updateList()" id="file" multiple/>
+        <div id="fileList" style="list-style-type: none;"></div>
+    </div>
+    <div class="answer" style="text-align: center; padding-top: 25px;">
+        <input type="submit">
+    </div>
+    {% if q_data['q_no'] is not None %}
+        <select name='q_no' hidden>
+            <option value="{{ q_data['q_no'] }}">123</option>
+        </select>
+    {% end %}
+</form>
+{% end %}
+
+
+{% block footer %}
+<script src="{{ static_url('node_modules/trumbowyg/dist/jquery.min.js') }}"></script>
+<script src="{{ static_url('node_modules/trumbowyg/dist/trumbowyg.min.js') }}"></script>
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/admin/trumbowyg_init.js') }}"></script>
+<script>
+    window.onload = updateL0();
+    function updateList () {
+        var input = document.getElementById('file');
+        var output = document.getElementById('fileList');
+
+        output.innerHTML = '<ul>';
+        for (var i = 0; i < input.files.length; ++i) {
+            output.innerHTML += '<li>' + input.files.item(i).name + '</li>';
+        }
+        output.innerHTML += '</ul>';
+}
+</script>
+
+</script>
+{% end %}
