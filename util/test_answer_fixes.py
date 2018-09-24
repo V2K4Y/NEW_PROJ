@@ -23,10 +23,16 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 '''
 Objective:
-    1. In column 'answer'
-        > Change the keys of this dictionary from section name to section id
-    2. In column 'answer' change values of ans_array from 'str' to 'int'
-'''
+    # Phase 1
+        1. In column 'answer'
+            > Change the keys of this dictionary from section name to section id
+        2. In column 'answer' change values of ans_array from 'str' to 'int'
+    # Phase 2
+        1. Remaps the `sect_data` key to sec_id from sec_name
+        2. Converts 'answer' array ([0, 0, 1, 0]) to contain answer as well as explanation
+            [answer, explanation]
+            E.g.: [[0, 0, 1, 0], "wow !!! you were expecting explanation here."]
+ '''
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
@@ -38,34 +44,63 @@ async def main():
     for idx, L5 in enumerate(L5_rows):
         async with pool.acquire() as connection:
              async with connection.transaction():
-                q = 'SELECT qdata, answer FROM eg_tests WHERE ID=$1'
-                data = await connection.fetchrow(q, L5['id'])
-                qdata = json.loads(data['qdata'])
-                answer = json.loads(data['answer'])
+                if 0:
+                    # Phase 1 change that was spotted much earlier
+                    q = 'SELECT qdata, answer FROM eg_tests WHERE ID=$1'
+                    data = await connection.fetchrow(q, L5['id'])
+                    qdata = json.loads(data['qdata'])
+                    answer = json.loads(data['answer'])
 
-                # key fix
-                sec_name_id_mapping = {sec['sec_name']: sec['sec_id'] for sec in qdata['sec_details']}
-                new_answer = dict()
-                for sec_name, sec_data in answer.items():
-                    new_answer[sec_name_id_mapping[sec_name]] = sec_data
+                    # key fix
+                    sec_name_id_mapping = {sec['sec_name']: sec['sec_id'] for sec in qdata['sec_details']}
+                    new_answer = dict()
+                    for sec_name, sec_data in answer.items():
+                        new_answer[sec_name_id_mapping[sec_name]] = sec_data
 
-                # datatype str to int conversion
-                for sec_id in new_answer.keys():
-                    for qid in new_answer[sec_id].keys():
-                        ans = new_answer[sec_id][qid]
-                        new_answer[sec_id][qid] = [int(a) for a in ans]
+                    # datatype str to int conversion
+                    for sec_id in new_answer.keys():
+                        for qid in new_answer[sec_id].keys():
+                            ans = new_answer[sec_id][qid]
+                            new_answer[sec_id][qid] = [int(a) for a in ans]
 
-                new_answer = json.dumps(new_answer)
-                # Update into the table
-                q = "UPDATE eg_tests SET answer=$1 WHERE ID=$2;"
-                await connection.execute(q, new_answer, L5['id'])
-                if idx%100 == 0:
-                    print("Progress:", round((idx+1)*100/total, 2), end='\r')
+                    new_answer = json.dumps(new_answer)
+                    # Update into the table
+                    q = "UPDATE eg_tests SET answer=$1 WHERE ID=$2;"
+                    await connection.execute(q, new_answer, L5['id'])
+                    if idx%100 == 0:
+                        print("Progress:", round((idx+1)*100/total, 2), end='\r')
+                else:
+                    # Phase 2 change that was realized later
+                    q = 'SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1'
+                    data = await connection.fetchrow(q, L5['id'])
+                    qdata = json.loads(data['qdata'])
+                    answer = json.loads(data['answer'])
+                    sect_data = json.loads(data['sect_data'])
+
+                    # key fix in sect_data
+                    sec_name_id_mapping = {sec['sec_name']: sec['sec_id'] for sec in qdata['sec_details']}
+                    new_sect_data = dict()
+                    for sec_name, _ in sect_data.items():
+                        new_sect_data[sec_name_id_mapping[sec_name]] = _
+
+                    # answer fix
+                    for sec_id, sec_data in answer.items():
+                        for qid in answer[sec_id].keys():
+                            answer[sec_id][qid] = [answer[sec_id][qid], ""]
+
+                    new_answer = json.dumps(answer)
+                    new_sect_data = json.dumps(new_sect_data)
+                    # Update into the table
+                    q = "UPDATE eg_tests SET answer=$1, sect_data=$2 WHERE ID=$3;"
+                    await connection.execute(q, new_answer, new_sect_data, L5['id'])
+                    if idx%100 == 0:
+                        print("Progress:", round((idx+1)*100/total, 2), end='\r')
+    print("Progress: 100")
 
 
 async def generate_answer_array():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    L5_id = 3
+    L5_id = 5501
 
     async with pool.acquire() as connection:
         async with connection.transaction():
