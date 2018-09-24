@@ -1,0 +1,183 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>Signup &#8211; EduGorilla</title>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.6.9/angular-cookies.js"></script>
+	<link href="http://allfont.net/allfont.css?fonts=roboto-regular" rel="stylesheet" type="text/css" />
+	<link href="http://allfont.net/allfont.css?fonts=roboto-slab-light" rel="stylesheet" type="text/css" />
+	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/mobile/signup.css') }}">
+	<script src="{{ static_url('js/mobile/signup.js') }}"></script>
+{% end %}
+
+{% block body %}
+<div class="container-fluid" id="signup_background_img" ng-app="signupApp" ng-controller="signupCtrl" ng-init="load()">
+	<div class="container">
+		<div class="col-xs-12 col-sm-12 col-md-12 signup_heading">
+			<h2>SIGN UP</h2>
+		</div>
+		<div class="col-xs-12 col-sm-12 col-md-6 col-md-offset-3 ts_mobile_form">
+			<div class="section_first">
+				<h3>Please enter the details below</h3>
+				<center class="text-danger">
+					<p ng-if="otp_data.error" ng-bind="otp_data.error"></p>
+				</center>
+				<form name="sign_up_user" class="form_first" ng-show="signup_process < 2">
+					<div class="sign_up_group">
+						<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" autocomplete="full_name" ng-style="{'border-bottom':((sign_up_user.full_name.$touched && sign_up_user.full_name.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Full Name *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="text" pattern="[0-9]{10}" name="phone_no" ng-model="phone_no" autocomplete="phone_no" ng-style="{'border-bottom':((sign_up_user.phone_no.$touched && sign_up_user.phone_no.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Phone no. *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="email" name="email" ng-model="email" autocomplete="email" ng-style="{'border-bottom':((sign_up_user.email.$touched && sign_up_user.email.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Email *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="password" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':((sign_up_user.password.$touched && sign_up_user.password.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Password *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" autocomplete="confirm_password"
+							ng-style="{'border-bottom':((sign_up_user.confirm_password.$touched && (password !== confirm_password || sign_up_user.confirm_password.$invalid)) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Confirm Password *</label>
+					</div>
+					<button type="button" class="sign_in_btn" ng-click="signup()" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+					</button>
+				</form>
+				<form name="sign_up_user_1" class="form_second" ng-show="signup_process >= 2">
+					<div class="select_box">
+						<select class="slct" name="state" ng-model="state" ng-options="x.name for x in allStates" ng-change="loadCities(state)">
+						</select>
+						<span class="select-highlight"></span>
+						<span class="select-bar"></span>
+						<label class="select-label">Your State *</label>
+					</div>
+					<div class="select_box">
+						<select class="slct" name="city" ng-model="city" ng-options="y.name for y in showCities">
+						</select>
+						<span class="select-highlight"></span>
+						<span class="select-bar"></span>
+						<label class="select-label">Your City *</label>
+					</div>
+					<div class="select_box">
+						<select class="slct" name="qualification" ng-model="qualification">
+							<option ng-disabled="true">Qualification</option>
+							<option>High School</option>
+							<option>Intermediate</option>
+							<option>Diploma</option>
+							<option>Graduate</option>
+							<option>Post Graduate</option>
+						</select>
+						<span class="select-highlight"></span>
+						<span class="select-bar"></span>
+						<label class="select-label">Your Qualification *</label>
+					</div>
+					<div class="select_box">
+						<select class="slct" name="COI" ng-model="COI" ng-options="cc[1] for cc in showCOI" multiple>
+						</select>
+						<span class="select-highlight"></span>
+						<span class="select-bar"></span>
+						<label class="select-label">Course Of Interest *</label>
+					</div>
+					<label class="ts_inst_cnfrm_text">I agree to the Terms & Conditions
+						<input type="checkbox" ng-model="terms_condition">
+						<span class="cnfrm_text_checkmark" ng-style="{'border':((sign_up_user_1.terms_condition.$touched && terms_condition==false) ? '1px solid red' : '')}"></span>
+					</label>
+
+					<button ng-disabled="(((signupfinal_ == 1) || (!city) || (!qualification) || (terms_condition == false || terms_condition == null) || (COI.length == 0 || COI.length == null)) ? true : false)"
+						type="button" class="sign_in_btn" ng-click="signup_last()">SIGN UP<span ng-hide="signupfinal_ == 1"><img src="{{ static_url('images/arrow.png') }}" alt="image" /></span><span class="rotate_icon" ng-hide="signupfinal_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+					</button>
+				</form>
+				<div class="new_member">
+					<p>Already a member?</p>
+					<a target="_self" href="/login">
+						<button type="button" class="sign_up_btn">SIGN IN</button>
+					</a>
+				</div>
+			</div>
+			<div id="testSModal" class="test_series_modal" ng-show="signup_process == 1">
+				<div class="test_series_modal-content">
+					<div class="test_series_modal-header" ng-click="signup_process=0">
+						<span class="test_series_close">&times;</span>
+					</div>
+					<div class="test_series_modal-body">
+						<p>We've sent you a message on your phone, please enter the OTP to verify yourself. Alternatively, check your email!!</p>
+						<form>
+							<div class="form-group">
+								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
+								<p class="text-danger" ng-bind="wrong_otp"></p>
+							</div>
+							<button ng-disabled="!otp" type="button" class="btn btn-default" ng-click="verify_otp()">Submit
+								<span ng-hide="otp_ == 0" class="ro">
+									<span class="rotate_icon">
+										<i class="fa fa-spinner" aria-hidden="true"></i>
+									</span>
+								</span>
+							</button>
+							<button ng-disabled="timer > 0 || r_diss == 1" type="button" class="btn btn-default" ng-click="resend_otp()">Resend OTP
+								<span ng-hide="rr == 0" class="ro">
+									<span class="rotate_icon">
+										<i class="fa fa-spinner" aria-hidden="true"></i>
+									</span>
+								</span>
+								<span ng-show="timer > 0">(
+									<span ng-bind="timer"></span>)</span>
+							</button>
+							<b ng-bind="resend_msg"></b>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script src="{{ static_url('js/select2.min.js') }}"></script>
+<script type="text/javascript">
+	$(function () {
+
+		$('.slct').select2({
+			maximumSelectionLength: 5
+		});
+	});
+
+	// function updateCOI() {
+ //        var xmlhttp = new XMLHttpRequest();
+ //        var url = "/api/v1/auth/signup/getL1";
+ //        xmlhttp.onreadystatechange = function () {
+ //            if (this.readyState == 4 && this.status == 200) {
+ //                var myArr = JSON.parse(this.responseText);
+ //                var options = "";
+ //                for (var idx = 0; idx < myArr.length; ++idx) {
+ //                    child = myArr[idx];
+ //                    options += `<option value="${child[0]}"> ${child[1]}</option>`;
+ //                }
+ //                sobj = document.getElementById("COI_J");
+ //                sobj.innerHTML = options;
+ //            }
+ //        }
+ //        xmlhttp.open("GET", url, true);
+ //        xmlhttp.send();
+ //        return true;
+	// }
+	// window.onload = updateCOI();
+</script>
+{% end %}

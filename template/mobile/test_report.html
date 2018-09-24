@@ -1,0 +1,265 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>Test Report &#8211; EduGorilla</title>
+	<link rel="stylesheet" href="{{ static_url('css/mobile/test_report.css') }}">
+	<script src="{{ static_url('js/mobile/test_report.js') }}"></script>
+{% end %}
+
+{% block body %}
+	<div class="mob_performance_page" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+		<div class="row mob_pf_test_perform">
+			<div class="mob_pf_leader_board">
+				<button type="button" data-toggle="modal" data-target="#myModal"><img src="{{ static_url('images/leaderboard.png') }}" alt="image"></button>
+					<div class="modal fade" id="myModal" role="dialog">
+    					<div class="modal-dialog">
+      						<div class="modal-content mobPf_modal_content">
+						        <div class="modal-header mobPf_modal-header">
+						          	<button type="button" class="close" data-dismiss="modal">&times;</button>
+									<h3>Leaderboard</h3>
+						        </div>
+						        <div class="modal-body mobPf_modal-body">
+							      	<div class="mobPf_student_report_name" ng-repeat="lead in report_data.leaderboard">
+										<div class="mobPf_student_report_nob">
+											<p ng-bind="1+$index"></p>
+										</div>
+										<div class="mobPf_student_report_nob_name">
+											<p class="mobPf_tst_report_stdnt" ng-bind="lead[0]"></p>
+											<p class="mobPf_tst_report_totalmarks" ng-bind="lead[1]+'/'+your_data['Overall'].total_score"></p>
+										</div>
+									</div>
+						        </div>
+      						</div>
+    					</div>
+  					</div>
+				<h3 class="mob_pf_tst_report_pr_heading">My Performance</h3>
+			</div>
+			<div class="col-xs-12 mob_pf_test_report_deatils">
+				<h3 class="mob_pf_report_exam_name_heading" ng-bind="report_data.test_details.L5"></h3>
+				<div class="mob_pf_report_scroll">
+					<div class="mob_pf_test_report_marks_nob">
+						<div class="mob_pf_test_report_marks">
+							<h3 ng-bind="your_data['Overall'].your_score+'/'+your_data['Overall'].total_score"></h3>
+							<p>score</p>
+						</div>
+						<div class="mob_pf_test_report_marks">
+							<h3 ng-bind="your_data['Overall'].accuracy+'%'"></h3>
+							<p>Accuracy</p>
+						</div>
+						<div class="mob_pf_test_report_marks">
+							<h3 ng-bind="report_data.overall_performance.air[0]+'/'+report_data.overall_performance.air[1]"></h3>
+							<p>AIR</p>
+						</div>
+						<div class="mob_pf_test_report_marks">
+							<h3 ng-bind="your_data['Overall'].percentage+'%'"></h3>
+							<p>Percentage</p>
+						</div>
+						<div class="mob_pf_test_report_marks">
+							<h3 ng-bind="your_data['Overall'].percentile+'%'"></h3>
+							<p>Percentile</p>
+						</div>
+					</div>
+					<div class="mob_pf_test_report_ques_atmpt">
+						<div class="mob_pf_ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Attempted</h4>
+							<p ng-bind="your_data['Overall'].attempted+' out of '+your_data['Overall'].total_questions"></p>
+						</div>
+						<div class="mob_pf_ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Correct</h4>
+							<p ng-bind="your_data['Overall'].correct+' out of '+your_data['Overall'].total_questions"></p>
+						</div>
+						<div class="mob_pf_ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Incorrect</h4>
+							<p ng-bind="your_data['Overall'].incorrect+' out of '+your_data['Overall'].total_questions"></p>
+						</div>
+						<div class="mob_pf_ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Not Attempted</h4>
+							<p ng-bind="your_data['Overall'].not_attempted"></p>
+						</div>
+						<div class="mob_pf_ques_atmpt_detail">
+							<h4>Not Visited</h4>
+							<p ng-bind="your_data['Overall'].not_visited"></p>
+						</div>
+						<div class="mob_pf_ques_atmpt_detail">
+							<h4>Time Taken/Ques</h4>
+							<p ng-bind="your_data['Overall'].avg_time"></p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-xs-12" ng-if="show_one">
+				<div class="mob_pf_test_series_score">
+					<div class="mob_pf_series_score_heading heading_solution">
+						<h4>Scorecard</h4>
+						<a ng-click="toogle_div('close')" class="heading_solution_rightlink">View Solution</a>
+					</div>
+					<div class="mob_pf_test_series_marks">
+						<table class="table mob_pf_tst_marks_table">
+						   	<thead>
+						      <tr>
+						        <th>Section Name</th>
+						        <th>Total</th>
+						        <th>Attempted</th>
+						        <th>Correct</th>
+						        <th>Accuracy</th>
+						      </tr>
+						   	</thead>
+						   	<tbody>
+						      	<tr ng-repeat="x in report_data.scorecard">
+									<td ng-bind="x[0]"></td>
+									<td ng-bind="x[3]"></td>
+									<td ng-bind="x[4]"></td>
+									<td ng-bind="x[5]"></td>
+									<td ng-bind="nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'"></td>
+								</tr>
+						   	</tbody>
+						</table>
+					</div>
+				</div>
+				<div class="mob_pf_test_series_score">
+					<div class="mob_pf_series_score_heading">
+						<h4>Comparison</h4>
+					</div>
+					<div class="mob_pf_series_best_score">
+						<p>Best Score - <span ng-bind="topper_data['Overall'].score"></span>&nbsp;|&nbsp; Avg. Score - <span ng-bind="report_data.test_details.avg_score"></span>&nbsp;|&nbsp;Your Score - <span ng-bind="your_data['Overall'].your_score"></span></p>
+					</div>
+				</div>
+				<ul class="nav nav-tabs mob_pf_score_camparison_tabs">
+				   <li ng-class="((active_class == 'Overall')?'active':'')"><a ng-click="get_comparison_data('Overall')">Overall</a></li>
+					<li ng-class="((active_class == y[0])?'active':'')" ng-repeat="y in report_data.scorecard"><a ng-bind="y[0]" ng-click="get_comparison_data(y[0])"></a></li>
+				</ul>
+				<div class="mob_pf_test_series_score">
+					<div class="tab-content">
+						<div id="overall" class="tab-pane fade in active">
+							<div class="mob_pf_test_series_marks">
+								<table class="table mob_pf_tst_marks_table mob_pf_marks_comparison_table">
+								   	<thead>
+								      	<tr>
+									      	<th></th>
+									        <th>Score</th>
+									        <th>Accuracy</th>
+									        <th>Correct</th>
+									        <th>Wrong</th>
+									        <th>Time</th>
+								      	</tr>
+								   	</thead>
+								   	<tbody>
+										<tr>
+											<th>You</th>
+											<td ng-bind="comparison_data.you.your_score+'/'+comparison_data.you.total_score"></td>
+											<td ng-bind="comparison_data.you.accuracy+'%'"></td>
+											<td ng-bind="comparison_data.you.correct"></td>
+											<td ng-bind="comparison_data.you.incorrect"></td>
+											<td ng-bind="min_converter(report_data.overall_performance.total_time)"></td>
+										</tr>
+										<tr>
+											<th>Topper</th>
+											<td ng-bind="comparison_data.topper.score+'/'+comparison_data.topper.total_score"></td>
+											<td ng-bind="comparison_data.topper.accuracy+'%'"></td>
+											<td ng-bind="comparison_data.topper.correct"></td>
+											<td ng-bind="comparison_data.topper.incorrect"></td>
+											<td ng-bind="min_converter(report_data.overall_performance.total_time)"></td>
+										</tr>
+									</tbody>
+  								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="mob_pf_test_series_score">
+					<div class="mob_pf_series_score_heading">
+						<h4>Remarks</h4>
+					</div>
+					<div class="mob_pf_test_series_marks">
+						<table class="table mob_pf_tst_marks_table mob_pf_test_remarks_table">
+						   	<tbody>
+						      	<tr ng-repeat="(key,value) in report_data.remarks">
+									<th ng-class="get_class_name(key)" ng-bind="key | ucwords"></th>
+									<td ng-bind="value.join(', ')"></td>
+								</tr>
+					   	</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+				<!-- performance second part start -->
+			<div class="col-xs-12" ng-show="!show_one">
+				<div class="mob_pf_answer_view">
+					<ul class="nav nav-tabs mob_pf_score_camparison_tabs">
+					   <li ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''"><a ng-bind="z[0]"></a></li>
+					</ul>
+					<div class="mob_pf_test_series_score mob_pf_solution" ng-if="show_data.length==0">
+						<center>
+							<h4>No Data</h4>
+						</center>
+					</div>
+					<div class="mob_pf_test_series_score mob_pf_solution" ng-show="show_data.length>0">
+						<div class="mob_pf_ts_repo_heading">
+							<div class="mob_pf_ts_repo_left_part">
+								<h3>Questions</h3>
+							</div>
+							<div class="mob_pf_ts_repo_right_part">
+								<a ng-click="toogle_div('open')" class="mob_pf_ts_perf_link">Performance Analysis</a>
+							</div>
+						</div>
+						<div class="tab-content">
+							<div id="answer_view_physics" class="tab-pane fade in active">
+								<div class="mob_pf_ques_analysis_tab">
+									<button class="mob_pf_ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span ng-bind="$index+1"></span>
+								  		<span ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
+								  	</button>
+								</div>
+								<div class="mob_pf_ques_analysis_content">
+								  	<div class="mob_pf_Ts_ques_solution">
+								  		<h3>Question <span ng-bind="current_index+1"></span>:</h3>
+								  		<p> <span ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
+								  		<ul class="mob_pf_Ts_solution_list">
+								  			<li ng-class="($index==show_single_data[4][0]) ? 'mob_pf_ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'mob_pf_ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]">(<span ng-bind="_toString($index)"></span>)&nbsp;<span ng-bind-html="toTrustedHTML(y)"></span> <span class="mob_pf_solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span><span class="mob_pf_solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong Answer</span></li>
+								  		</ul>
+								  		<div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6]">
+								  			<h3>Explanation:</h3>
+								  			<p> <span ng-bind="show_single_data[6]"></span></p>
+								  		</div>
+								  	</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0">
+						<div class="mob_pf_ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
+							<button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" ng-click="next_jump(current_index - 1)"><i class="fa fa-angle-left"></i>&nbsp;Previous</button>
+						</div>
+						<div class="mob_pf_ques_chnge_btn_next"  ng-if="current_index < show_data.length - 1">
+							<button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_next_bttn_ts" ng-click="next_jump(current_index + 1)">Next&nbsp;<i class="fa fa-angle-right"></i></button>
+						</div>
+					</div>
+				</div>
+				<!-- performance second part end -->
+			</div>
+			<div class="col-xs-12">
+				<div class="mob_pf_test_series_score mob_pf_test_series_rating">
+					<div class="mob_pf_series_stars">
+						<h5>Please Rate this Test</h5>
+						<form style="direction: rtl;" ng-if="reviewed && !report_data.test_details.rating">
+							<input class="star star-5" id="star-5-2" type="radio" name="star" value="5" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+							<label class="star star-5" for="star-5-2"></label>
+							<input class="star star-4" id="star-4-2" type="radio" name="star" value="4" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+							<label class="star star-4" for="star-4-2"></label>
+							<input class="star star-3" id="star-3-2" type="radio" name="star" value="3" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+							<label class="star star-3" for="star-3-2"></label>
+							<input class="star star-2" id="star-2-2" type="radio" name="star" value="2" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+							<label class="star star-2" for="star-2-2"></label>
+							<input class="star star-1" id="star-1-2" type="radio" name="star" value="1" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+							<label class="star star-1" for="star-1-2"></label>
+						</form>
+						<h6 ng-if="!reviewed && !report_data.test_details.rating">Thanks for reviewing!</h6>
+						<h6 ng-if="report_data.test_details.rating">You have already reviewed!</h6>
+					</div>
+				</div>
+				<div class="mob_pf_Counselling_btn">
+					<button type="button" class="mob_pf_sch_counselling">Need Help With Counselling?</button>
+				</div>
+			</div>
+		</div>
+	</div>
+{% end %}

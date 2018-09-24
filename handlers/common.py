@@ -8,11 +8,17 @@ from tornado.web import authenticated
 
 class Login(BaseHandler):
     def get(self):
-        self.render("login.html")
+        if self.isMobile():
+            self.render("mobile/login.html")
+        else:
+            self.render("login.html")
 
 class Signup(BaseHandler):
     def get(self):
-        self.render("signup.html")
+        if self.isMobile():
+            self.render("mobile/signup.html")
+        else:
+            self.render("signup.html")
 
 class LogoutHandler(BaseHandler):
     @authenticated
@@ -30,10 +36,21 @@ class HomePage(BaseHandler):
         else:
             return self.render('homepage.html')
 
+class SinglePage(BaseHandler):
+    def get(self, ename):
+        if self.isMobile():
+            self.render('mobile/singlepage.html', title=ename.title())
+        else:
+            self.render('singlepage.html', title=ename.title())
+        
 
 class ECatalog(BaseHandler):
     def get(self, ename):
-        self.render('ecatalog.html', title=ename.title())
+        if self.isMobile():
+            self.render('mobile/ecatalog.html', title=ename.title())
+        else:
+            self.render('ecatalog.html', title=ename.title())
+        
 
 
 ##############################################
@@ -54,13 +71,19 @@ class TestApp(BaseHandler):
 class MyTests(BaseHandler):
     @authenticated
     def get(self):
-        self.render("my_tests.html")
+        if self.isMobile():
+            self.render("mobile/my_tests.html")
+        else:
+            self.render("my_tests.html")
 
 
 class MyReport(BaseHandler):
     @authenticated
     def get(self):
-        self.render("test_report.html")
+        if self.isMobile():
+            self.render("mobile/test_report.html")
+        else:
+            self.render("test_report.html")
 
 
 ##############################################
@@ -69,6 +92,9 @@ class MyReport(BaseHandler):
 class PackageDetails(BaseHandler):
     @authenticated
     def get(self, pack_id):
-        self.render("package_details.html")
+        if self.isMobile():
+            self.render("mobile/package_details.html")
+        else:
+            self.render("package_details.html")
 
 ##############################################

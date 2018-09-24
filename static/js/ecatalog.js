@@ -81,6 +81,9 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	}
 
 	$scope.check_l5_zero = function () {
+		if($scope.sub_data.L4.length == 0) {
+			$scope.zero_L5 = true;
+		}
 		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 			if ($scope.sub_data.L4[i].L5.length > 0) {
 				$scope.zero_L5 = false;

@@ -30,71 +30,29 @@
 <body>
     <header>
         {% block header %}
-        <div class="hm_page_header desktop_menu">
-            <div class="container">
-                <nav class="navbar navbar-inverse hm_new_menu">
-                    <div class="navbar-header">
-                        <a target="_self" class="navbar-brand" href="/"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
-                    </div>
-                    <ul class="nav navbar-nav navbar-right hm_menu_right">
-                        <!-- <li ng-if="false"><a target="_self" href="#"><i class="fa fa-search" aria-hidden="true"></i></a></li>
-                        <li ng-if="false"><a target="_self" href="#"><i class="fa fa-shopping-cart"></i></a></li> -->
-                        <li class="loginbtn"><a target="_self" href="/login">Login</a></li>
-                        <li class="signupbtn" class="nw_menu_signUp"><a target="_self" href="/signup">Sign Up</a></li>
-                        <li class="myaccountbtn log_out">
-                            <a target="_self" href="/logout"><i class="fa fa-sign-out"></i></a>
-                        </li>
-                    </ul>
-                </nav> 
-            </div>
-        </div>
-        <div class="tset_series_header desktop_menu">
-            <div class="container">
-                <div class="row exam_course_menu">
-                    <div class="col-xs-6 col-sm-6 col-md-6">
-                        ##$$%%_desktop
-                    </div>
-                    <div class="col-xs-6 col-sm-6 col-md-6 exam_course_refer">
-                        <ul class="exam_course_all_list">
-                            <li><a target="_self" href="/my_tests">My Profile</a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="TS_mob_menu mobile_menu">
-            <div class="mob_ts_main_menu">
-                <a target="_self" itemprop="url" href="/"> <img src="{{ static_url('images/200x70.png') }} alt="EduGorilla Logo" class="lazyloading"></a>
-                <span class="mobQS_mobbars">&#9776;</span>
-                <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">
-                    <a href="javascript:void(0)" class="mobQS_closebtn kill_menu_close"><img src="{{ static_url('images/cross.png') }}"></a>
-                    <ul class="mob_ts_menu_examlist">
-                        <li class="ts_mob_examlist_one">
-                            <div class="tsmob_header">
-                                <div class="tsmob_header_image">
-                                    <img class="eg_user_img" src="{{ static_url('images/user_profile.png') }}" alt="User Image">
-                                </div>
-                                <div class="tsmob_header_text">
-                                    <h4 class="eg_welcome_user">What's up<span id="eg_user_name">!</span></h4> 
-                                    <div id="eg_user_links" class="loginbtn">
-                                        <a target="_self" class="loginbtn" href="/login">Login</a> | <a target="_self" class="signupbtn" href="/signup">Register</a>
-                                    </div>
-                                    <div id="eg_user_links">
-                                        <a target="_self" class="myaccountbtn" href="/logout">Logout</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="ts_mob_examlist_one">
-                            <a id="exams_tab">Exams <i aria-hidden="true" class="fa fa-angle-right"></i></a> 
-                            <ul class="mob_ts_exam_name">
-                                ##$$%%_mobile
-                            </ul>
-                        </li>
-                        <li class="ts_mob_examlist_one"><a href="/my_tests">My Profile</a> </li>
-                    </ul>
-                </div>
-            </div>
+        <div class="hm_page_header">
+           <div class="container">
+              <nav class="navbar navbar-inverse hm_new_menu">
+                 <div class="navbar-header">
+                    <a class="navbar-brand" href="#"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
+                 </div>
+                 ##$$%%%_desktop_model
+                 <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
+                    ##$$%%_desktop
+                    <li class="loginbtn"><a href="/login">Login</a></li>
+                    <li class="signupbtn"><a href="/signup">Sign Up</a> </li>
+                    <li class="TS_div_logout myaccountbtn">
+                       <a><img src="{{ static_url('images/user_profile.png') }}" alt="userimage" class="img-responsive"> <span>User<i class="fa fa-angle-down"></i></span></a>
+                       <div class="TS_logout">
+                          <ul class="TS_logout_list">
+                             <li><a href="/logout">Logout</a> </li>
+                             <li><a href="/my_tests">View Profile</a> </li>
+                          </ul>
+                       </div>
+                    </li>
+                 </ul>
+              </nav>
+           </div>
         </div>
         {% end %}
     </header>
@@ -104,7 +62,7 @@
     <script src="{{ static_url('js/multislider.js') }}"></script>
     <footer>
         {% block footer %}
-        <div class="school_footer desktop_view">
+        <div class="school_footer">
             <div class="container">
                 <div class="row menu_row"> 
                     <div class="col-xs-12 col-sm-12 col-md-4">
@@ -183,86 +141,6 @@
                     </div>
                 </div>      
             </div>
-        </div>
-        <div class="school_footer mobile_view">
-            <h3 style="display: none;" itemprop="name">Footer</h3>
-            <div class="eg_menu_row">
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading">ABOUT <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/category/impactstories/">Impact Stories</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/media/">Media</a></li>
-                        <li><a itemprop="url" href="https://market.edugorilla.com/our_vendors/">Our Partners</a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <!-- <li><a itemprop="url" href="https://edugorilla.com/activity">Activity</a></li> -->
-                        <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/category/jobs/">We are hiring</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/workshops/">Free Workshops</a></li>
-                        <!-- <li><a itemprop="url" href="https://edugorilla.com/support">Support Ticket</a></li> -->
-                        <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/topic/karma-points/">Karma Points</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading">STUDENT <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
-                        <li><a itemprop="url" href="https://courses.edugorilla.com/">Video Courses</a></li>
-                        <li><a itemprop="url" href="https://directory.edugorilla.com/coaching/">List of Coachings</a></li>
-                        <li><a itemprop="url" href="https://directory.edugorilla.com/schools/">List of Schools</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/forum/">Forum</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
-                        <li><a itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
-                    </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading">BUSINESS <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://market.edugorilla.com/register-vendor/">Start Selling</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page1/">Advertise with us</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page-2/">Integrated Solutions</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/featured-listing">Featured Listing</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/guest-post/">Guest Post</a></li>
-                        <li><a itemprop="url" href="https://directory.edugorilla.com/my-listings/">My Listing</a></li>
-                    </ul>
-                </div>
-                <div class="eg_address_wrap">
-                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ static_url('images/testseries_footer_logo.png') }}" alt="EduGorilla" class="logo1"></a>
-                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></div>
-                    <div class="info">
-                        <b>Follow us at:</b>
-                        <ul class="eg-footer-social">
-                            <li><a itemprop="sameAs" class="facebook_hover" href="https://facebook.com/edugorillacommunity" target="_blank"><i class="fa fa-facebook"></i></a></li>
-                            <li><a itemprop="sameAs" class="twitter_hover" href="https://twitter.com/edugorilla" target="_blank"><i class="fa fa-twitter"></i></a></li>
-                            <li><a itemprop="sameAs" class="google-plus_hover" href="https://plus.google.com/+EduGorilla" target="_blank"><i class="fa fa-google-plus"></i></a></li>
-                            <li><a itemprop="sameAs" class="linkedin_hover" href="https://www.linkedin.com/company/edugorilla-community" target="_blank">
-                            <i class="fa fa-linkedin"></i></a></li> 
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="eg_copyright_section">
-                <ul class="eg_copyright_menu">
-                    <li><a itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
-                    <li><a itemprop="url" href="/sitemap_index.xml">Sitemap</a></li>
-                </ul>
-                <hr>
-                <div class="eg_copyright_text">
-                    <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
-                </div>
-            </div>      
         </div>
         {% end %}
     </footer>

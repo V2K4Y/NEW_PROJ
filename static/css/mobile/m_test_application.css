@@ -2,28 +2,28 @@
   font-family: 'Raleway-semibold';
   font-style: normal;
   font-weight: 400;
-  src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+  src:url(../../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Raleway-Regular';
   font-style: normal;
   font-weight: 400;
-  src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+  src:url(../../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Raleway-Medium';
   font-style: normal;
   font-weight: 400;
-  src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+  src:url(../../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Calibri';
   font-style: normal;
   font-weight: 400;
-  src:url(../calibri/Calibri.ttf) format('woff2');
+  src:url(../../calibri/Calibri.ttf) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 body{
@@ -31,6 +31,9 @@ body{
 }
 .mobQS_ques_paper_head {
   background: #515a79;
+  position: fixed;
+  width: 100%;
+  z-index: 99;
 }
 .mobQS_paper_name h5 {
   color: #fff;
@@ -106,6 +109,7 @@ body{
 }
 .mobQS_ques_paper_body {
   background: #e8e8e8;
+  padding-top: 95px;
 }
 .mobQS_ques_heading_text {
   color: #434544;
@@ -114,6 +118,9 @@ body{
 }
 .mobQS_ques_heading_text span {
   font-family: 'Raleway-semibold';
+}
+.mobQS_ques_heading_text > span img {
+  max-width: 100%;
 }
 ul.mobQS_quest_ans_click {
   margin: 0;
@@ -519,4 +526,21 @@ ul.mobQS_quest_ans_click li {
 }
 .ts_inst_quest_instrcn li {
   margin: 2em 0em;
+}
+.ts_marking {
+  padding: 0px 9px;
+  color: white;
+  border-radius: 46%;
+}
+.positive {
+  background: green;
+}
+.negative {
+  background: red;
+}
+.testSubError {
+  position: absolute;
+  top: 10px;
+  background: white;
+  color: red;
 }

@@ -1,0 +1,74 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>{{ title }} &#8211; EduGorilla</title>
+	<link rel="stylesheet" href="{{ static_url('css/singlepage.css') }}">
+	<script src="{{ static_url('js/singlepage.js') }}"></script>
+{% end %}
+
+{% block body %}
+	<div class="slct_exam_Page" ng-app="SingleApp" ng-controller="SingleCtrl" ng-init="load()">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<h2 class="slct_exam_heading">{{ title }}</h2>
+					<div class="slct_exam_border_line"></div>
+				</div>
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<a ng-repeat="x in allData" ng-click="changeData($index)">
+						<span class="slct_exam_series_exam" ng-class="($index==currentIndex)?'active':''">
+						<h4 ng-bind="x.name"></h4>
+						<hr>
+						<p ng-bind="x.total+' Tests'"></p>
+						</span>
+					</a>
+				</div>
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<div class="slct_exam_text_detail">
+						<h3 ng-bind="showData.name"></h3>
+						
+							<p>Prepare for your exams with best online test series platform. We offer more than 500 exams covering every topic of your syllabus. 	Go ahead, platform, analyse and improve. Bank PO/Clerk Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+								Vestibulum laoreet, nunc eget laoreet sagittis,
+								quam ligula sodales orci, congue imperdiet eros tortor ac lectus.
+								Duis eget nisl orci. Aliquam mattis purus non mauris
+								blandit id luctus felis convallis.
+								Integer varius egestas vestibulum.
+								Nullam a dolor arcu, ac tempor elit. Donec.
+							</p>
+						<a target="_self" ng-href="{{!showData.url}}">
+							<button class="btn btn-primary center-block attempt_testBtn">
+	            				Attempt Test Now
+	        				</button>
+	        			</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script type="text/javascript">
+		$(function() {
+	  		var minimized_elements = $('p.minimize');
+
+			minimized_elements.each(function() {
+			    var t = $(this).text();
+			    if (t.length < 200) return;
+
+			    $(this).html(
+			      t.slice(0, 200) + '<span>... </span><a href="#" class="slct_exam_more">read more</a>' +
+			      '<span style="display:none;">' + t.slice(200, t.length) + ' <a href="#" class="less">Less</a></span>'
+			    );
+
+			});
+			 $('a.slct_exam_more', minimized_elements).click(function(event) {
+			    event.preventDefault();
+			    $(this).hide().prev().hide();
+			    $(this).next().show();
+			});
+
+			$('a.less', minimized_elements).click(function(event) {
+			    event.preventDefault();
+			    $(this).parent().hide().prev().show().prev().show();
+			});
+		});
+	</script>
+{% end %}

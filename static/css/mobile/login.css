@@ -1,0 +1,389 @@
+body { 
+  font-family: Roboto; 
+}
+.login_div {
+  padding-top: 35px;
+}
+/*#login_banner {
+    background: url('../../images/bg-img.jpg') no-repeat fixed;
+    color: #fff;
+    margin: 0;
+    width: 100%;
+    background-size: cover;
+    padding: 0px;
+    height: 311px;
+}*/
+.signin_heading {
+  margin-bottom: 40px;
+}
+.signin_heading h2{
+  font-family: 'Roboto Slab';
+  font-weight: 700;
+  font-size: 40px;
+  margin: 21px 0 15px 0;
+  text-align: center;
+  color: #060814;
+  font-weight: 700;
+}
+.listing {
+    background-color: transparent;
+}
+.logo{
+  width: 200px;
+}
+.nav2 {
+    
+    border: none;
+  opacity: 0.6;
+  padding: 14px 0px 14px 0px;
+}
+.nav2 .navbar-nav > li > a {
+    color: black;
+  font-weight: 600;
+}
+#login_background_img{
+    background-image: url("../../images/bg-image.png");
+    background-repeat: repeat;
+    padding-bottom: 50px;
+    margin-top: 35px;
+}
+.section_first h3 {
+    margin-top: 0px;
+    padding-top: 30px;
+    padding-left: 30px;
+    font-weight: bold;
+}
+.section_first form {
+  border-bottom: 1px solid #e5e3e3;
+padding: 48px;
+}
+.sign_in_group { 
+  position:relative; 
+  margin-bottom:30px; 
+}
+.sign_in_group label{
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  transition: 0.2s ease all;
+  font-family: Roboto;
+}
+.sign_in_group input{
+  font-size:18px;
+  padding:10px 10px 10px 5px;
+  display:block;
+  width:96%;
+  border:none;
+  border-bottom:1px solid #757575;
+}
+.sign_in_group input:focus{ 
+  outline:none; 
+}
+/*input:valid 
+{ 
+  border-bottom: 1px solid #4fc24f;
+}*/
+/* BOTTOM sign_in_barS ================================= */
+.sign_in_bar  { 
+  position:relative; 
+  display:block; 
+ width: 96%;
+}
+.sign_in_bar:before, .sign_in_bar:after   {
+  content:'';
+  height:1px;
+  width:0;
+  bottom:0px; 
+  position:absolute;
+  background:#4285f4; 
+  transition:0.2s ease all;
+}
+.sign_in_bar:before {
+  left:50%;
+}
+.sign_in_bar:after {
+  right:50%; 
+}
+
+.sign_in_group input:valid ~ .sign_in_bar:before, .sign_in_group input:valid ~ .sign_in_bar:after{
+  background: #4285f4 !important;
+}
+.sign_in_group input:invalid {
+  box-shadow: none;
+}
+/* HIGHLIGHTER ================================== */
+/*.sign_in_highlight {
+  position:absolute;
+  height:60%; 
+  width:100px; 
+  top:25%; 
+  left:0;
+  pointer-events:none;
+  transition:0.2s ease all;
+  opacity:0.5;
+}
+*/
+/* active state -------------------------------------------- */
+.sign_in_group input:focus ~ label, .sign_in_group input:valid ~ label    {
+  top:-15px;
+  font-size:12px;
+  color:#4285f4;
+}
+
+.sign_in_group input:focus ~ .sign_in_bar:before {
+  width:50%;
+}
+.sign_in_group input:focus ~ .sign_in_bar:after {
+  width:50%;
+}
+.sign_in_group input:focus ~ .sign_in_highlight {
+  -webkit-animation:inputHighlighter 0.3s ease;
+}
+.sign_in_group input:valid ~ .sign_in_highlight {
+    -webkit-animation:validHighlighter 0.3s ease;
+}
+button.sign_in_btn[disabled] {
+  background-color: lightgray;
+  cursor: not-allowed;
+  transition: all 1s;
+}
+.sign_in_btn {
+  background-color: #4ecdc4;
+  border: none;
+  padding: 12px 46px 12px 25px;
+  color: #fff;
+  font-family: roboto;
+  font-size: 17px;
+  border-radius: 50px;
+  cursor: pointer;
+  margin-top: 21px !important;
+  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
+  transition: 0.7s;
+  display: table;
+  margin: 0 auto;
+}
+.section_first a {
+  color: #a9a9a9;
+  text-decoration: none;
+  display: block;
+  margin-top: -18px;
+  text-align: right;
+  padding-right: 11px;
+  transition: 0.3s;
+}
+.section_first a:hover {
+    color: #4285f4;
+}
+.sign_in_btn:hover {
+    background-color: #33a29a;
+}
+.section_first form img {
+    position: absolute;
+    margin-top: 5px;
+    margin-left: 5px;
+}
+.new_member {
+    padding-bottom: 14px;
+    padding-top: 34px;
+}
+.new_member p {
+    float: left;
+    margin-left: 33%;
+    margin-right: 7px;
+}
+.sign_up_btn {
+  float: left;
+  background-color: #f2f2f2;
+  border: none;
+  color: #9b9b9b;
+  padding: 6px 15px;
+  border-radius: 50px;
+  cursor: pointer !important;
+  font-weight: bolder;
+  font-size: 14px;
+ margin-top: -5px;
+ transition: 0.2s;
+}
+.sign_up_btn:hover {
+    background-color: #ffb628;
+    color: #fff;
+}
+.facebook_btn, .google_btn {
+  padding: 12px 21px;
+  font-size: 18px;
+  font-family: Roboto;
+  border: none;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: 0.7s;
+}
+.facebook_btn{
+   background-color: #3b5999;
+}
+.google_btn {
+    background-color: #de4b39;
+}
+.google_btn:hover{
+  background-color:#de3621;
+  }
+.facebook_btn:hover {
+  background-color: #29498c;
+}
+.social_signin {
+  text-align: center;
+  padding-top: 39px;
+}
+.section_first {
+    box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
+    background-color: #fff;
+    margin-top: -46px;
+    padding-bottom: 30px;
+}
+@media (min-width: 280px) and (max-width: 767px) {
+  .facebook_btn, .google_btn {
+      padding: 10px 13px;
+      font-size: 16px;
+  }
+  .section_first form img {
+    position: absolute;
+    left: 57.5%;
+    margin-top: 1.4%;
+  }
+  .new_member p {
+      margin-left: 21%;
+  }
+  .ts_mobile_form {
+    padding: 0 0;
+  }
+  .section_first form {
+    padding: 20px;
+  }
+  .signin_heading {
+    margin-bottom: 40px;
+  }
+  .signin_heading h2{
+    font-size: 24px;
+  }
+}
+.rotate_icon {
+  position: absolute;
+  font-size: 1.4em;
+  margin-top: -3px;
+  margin-left: 5px;
+  -webkit-animation: rotating 1s linear infinite;
+  -moz-animation: rotating 1s linear infinite;
+  -ms-animation: rotating 1s linear infinite;
+  -o-animation: rotating 1s linear infinite;
+  animation: rotating 1s linear infinite;
+}
+@-webkit-keyframes rotating /* Safari and Chrome */ {
+  from {
+    -webkit-transform: rotate(0deg);
+    -o-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  to {
+    -webkit-transform: rotate(360deg);
+    -o-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
+@keyframes rotating {
+  from {
+    -ms-transform: rotate(0deg);
+    -moz-transform: rotate(0deg);
+    -webkit-transform: rotate(0deg);
+    -o-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  to {
+    -ms-transform: rotate(360deg);
+    -moz-transform: rotate(360deg);
+    -webkit-transform: rotate(360deg);
+    -o-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
+@media (min-width: 280px) and (max-width: 767px) {
+  .test_series_modal-content {
+    width: 91% !important;
+  }
+}
+.test_series_modal {
+    /*display: none;  Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1; /* Sit on top */
+    padding-top: 100px; /* Location of the box */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.test_series_modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 35%;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s;
+  padding: 28px 25px;
+}
+@-webkit-keyframes animatetop {
+    from {top:-300px; opacity:0} 
+    to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+    from {top:-300px; opacity:0}
+    to {top:0; opacity:1}
+}
+.test_series_close {
+  color: #fff;
+  font-size: 25px;
+  font-weight: bold;
+  position: absolute;
+  right: -7px;
+  top: -15px;
+  background: #4ecdc4;
+  border-radius: 50%;
+  padding: 0px 11px;
+}
+.test_series_close:hover,
+.test_series_close:focus {
+    color: #5a594b;
+    text-decoration: none;
+    cursor: pointer;
+}
+.test_series_modal-body {padding: 2px 16px;}
+.test_series_modal-body .rotate_icon {
+  position: absolute;
+  font-size: 1.4em;
+  margin-top: -17px;
+  margin-left: -5px;
+  -webkit-animation: rotating 1s linear infinite;
+  -moz-animation: rotating 1s linear infinite;
+  -ms-animation: rotating 1s linear infinite;
+  -o-animation: rotating 1s linear infinite;
+  animation: rotating 1s linear infinite;
+}
+.test_series_modal-body .ro {
+  width: 1.2em;
+  display: inline-block;
+}
+.fp_cl {
+  cursor: pointer;
+}

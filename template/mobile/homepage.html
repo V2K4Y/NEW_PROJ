@@ -1,4 +1,4 @@
-{% extends ../base.html %}
+{% extends base.html %}
 
 {% block head %}
 	<title>Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more.</title>
@@ -29,8 +29,8 @@
 
 {% block body %}
 <div ng-app="AllTestApp" ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
-	<div ng-if="update_conf" class="update_loading">
-		<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+	<div ng-if="update_conf || ajaxLoading" class="update_loading">
+		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
 	<div class="testSeries">
 		<div class="testSeies_head">
@@ -57,19 +57,19 @@
 			<div class="container">
 				<div class="row tst_user_exam">
 					<div class="col-xs-3 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
-						<h2 ng-bind="test_data.users_month.toLocaleString('en-IN')+'+'"></h2>
+						<h2 ng-bind="testData.users_month.toLocaleString('en-IN')+'+'"></h2>
 						<p>Users per month</p>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="test_data.exams_covered.toLocaleString('en-IN')"></h2>
+						<h2 ng-bind="testData.exams_covered.toLocaleString('en-IN')"></h2>
 						<p>Exams Covered</p>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="test_data.tests_available.toLocaleString('en-IN')"></h2>
+						<h2 ng-bind="testData.tests_available.toLocaleString('en-IN')"></h2>
 						<p>Tests Available</p>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob">
-						<h2 ng-bind="test_data.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
+						<h2 ng-bind="testData.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
 						<p>Questions Attempted</p>
 					</div>
 				</div>
@@ -84,41 +84,19 @@
                 <div class="row mobile_ts_exam_view">
                     <div class="col-xs-12">
                         <ul class="mobts_exam_list">
-                            <li ng-class="class_name(x.id)" ng-repeat="x in test_data.L0">
+                            <li ng-repeat="x in testData.L0" ng-class="($index==currentShowIndex)?'active':''">
                             	<span id="{{!x.id}}" style="padding-top: 70px"> &nbsp;</span>
-                            	<span>
-                            		<a ng-click="get_l1_tests(x.id, x.url)"><span ng-bind="x.name"></span> <i ng-class="((x.id!==show_id)?'fa fa-angle-right':'fa fa-angle-down')"></i></a>
+                            	<span ng-click="getSubData($index, x.url)">
+                            		<a><span ng-bind="x.name"></span> <i ng-class="(($index!==currentShowIndex)?'fa fa-angle-right':'fa fa-angle-down')"></i></a>
                             	</span>
-                            	<div ng-show="x.id == show_id">
-	                            	<div class="col-xs-12 mobts_exam_expand" ng-if="l1">
-	                            		<div ng-if="ajaxLoading" class="update_loading">
-											<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-										</div>
+                            	<div ng-show="$index == currentShowIndex">
+	                            	<div class="col-xs-12 mobts_exam_expand">
 										<div ng-show="!ajaxLoading">
-		                                	<span class="tst_series_exam" ng-click="get_l2_tests(y.parent_id,y.id,y.url)" ng-repeat="y in show_l1_data.L1">
+		                                	<span class="tst_series_exam" ng-repeat="y in showData.L1">
 		                                    	<span class="tst_series_exm_middle">
 		                                    		<h4 ng-bind="y.name"></h4>
 		                                    	</span>
 		                                	</span>
-		                                </div>
-	                             	</div>
-	                             	<div class="col-xs-12 mobts_exam_expand" ng-if="l2">
-	                            		<div ng-if="ajaxLoading" class="update_loading">
-											<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-										</div>
-										<div ng-show="!ajaxLoading">
-											<div>
-												<button type="button" class="button button-primary tst_back_btn" ng-click="show_l1()"><i class="fa fa-arrow-left" aria-hidden="true"></i>&nbsp;Back</button>
-											</div>
-											<a target="_self" ng-href={{!z.url}} ng-repeat="z in show_l2_data.L2">
-			                                	<span class="tst_series_exam">
-			                                    	<span class="tst_series_exm_middle">
-			                                    		<h4 ng-bind="z.name"></h4>
-														<hr>
-														<p><span ng-bind="z.total"></span> Tests</p>
-			                                    	</span>
-			                                	</span>
-			                                </a>
 		                                </div>
 	                             	</div>
 	                            </div>
@@ -276,32 +254,32 @@
 					<div class="col-md-12">
 						<h5 class="tst_media_text">As Seen On</h5>
 					</div>
-					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
 						<a target="_self" href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
 							<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
 						</a>	
 					</div>
-					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
 						<a target="_self" href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
 							<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
 						</a>	
 					</div>
-					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
 						<a target="_self" href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
 							<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
 						</a>	
 					</div>
-					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
 						<a target="_self" href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
 							<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
 						</a>	
 					</div>
-					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
 						<a target="_self" href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
 							<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
 						</a>	
 					</div>
-					<div class="col-xs-4 col-sm-2 col-md-2 hm_media_img">
+					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
 						<a target="_self" href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
 							<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
 						</a>	

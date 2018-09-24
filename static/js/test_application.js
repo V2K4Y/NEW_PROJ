@@ -324,13 +324,13 @@
 					}
 				}
 				$http(req).then(function(response) {
+					$scope.s = 1;
 					$window.location.href = '/my_tests?type=attempted';
 				},
 	            function(error) {
 	                console.log("Something went wrong! Please try again later!");
 	            });	
 			}
-			$scope.s = 1;
 		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {

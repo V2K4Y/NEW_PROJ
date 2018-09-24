@@ -1,0 +1,182 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>My Profile &#8211; EduGorilla</title>
+	<link rel="stylesheet" href="{{ static_url('css/mobile/my_tests.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
+	<script src="{{ static_url('js/mobile/my_tests.js') }}"></script>
+{% end %}
+
+{% block body %}
+	<div class="mob_profile_page" ng-app="UserProfileApp" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
+		<div class="mob_prof_student">
+			<img ng-src="{{!user_data.profile_image}}" alt="Profileimage" class="img-responsive">
+			<button class="mob_prof_edit" ng-click="show_test_model()">EDIT</button>
+			<!-- update popup start -->
+				<div ng-show="ep==1" class="mob_prof_TS_student_modal">
+				  	<div class="mob_prof_TS_student-content">
+				  		<div ng-if="update_conf" class="update_loading">
+							<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+						</div>
+					   <div class="mob_prof_TS_student-header">
+					      <span ng-click="ep=0" class="mob_prof_TS_student_close">&times;</span>
+					      <h2>Student Profile</h2>
+					   </div>
+					   <div class="mob_prof_TS_student-body">
+					      <form id="sign_up_user" class="mob_prof_form_first" >
+					      	<div class="mob_prof_TS_form_upload_img">
+					      		<div class="mob_prof_TS_form_upload_btn">
+										<img class="img-responsive" ng-src="{{!updated_image}}" alt="your image" />
+									</div>
+					      		<div class="mob_prof_TS_form_upload_pic">
+					      			<input type='file' onchange="angular.element(this).scope().upload_image(event)" name="file" accept="image/jpeg, image/png" />
+					      		</div>
+					      	</div>
+							   <div class="mob_prof_TS_form_group">      
+						      	<input type="text" ng-model="u_name" required>
+						      	<span class="mob_prof_sign_up_highlight"></span>
+						      	<span class="mob_prof_sign_up_bar"></span>
+						      	<label>Name*</label>
+							   </div>
+							   <div class="mob_prof_TS_form_group select_box">
+									<select class="slct" name="state" ng-model="state" ng-options="x.name for x in allStates" ng-change="loadCities(state)">
+									</select>
+									<span class="mob_prof_sign_up_highlight"></span>
+								   <span class="mob_prof_sign_up_bar"></span>
+									<label class="select-label">Your State *</label>
+								</div>
+							   <div class="mob_prof_TS_form_group select_box"> 
+								   <select class="slct" name="city" ng-model="city" ng-options="y.name for y in showCities">
+									</select>
+									<span class="mob_prof_sign_up_highlight"></span>
+								   <span class="mob_prof_sign_up_bar"></span>
+									<label class="select-label">Your City *</label>
+							   </div>
+							   <div class="mob_prof_TS_form_group select_box">
+									<select class="slct" name="COI" ng-model="COI" ng-options="cc[1] for cc in showCOI" multiple>
+									</select>
+									<span class="mob_prof_sign_up_highlight"></span>
+							   		<span class="mob_prof_sign_up_bar"></span>
+									<label>Course Of Interest *</label>
+								</div>
+							   <div class="mob_prof_TS_form_group">      
+									<input type="password" ng-model="u_password" autocomplete="off">
+									<span class="mob_prof_sign_up_highlight"></span>
+							   		<span class="mob_prof_sign_up_bar"></span>
+									<label>Password *</label>
+								</div>
+								<div class="mob_prof_TS_form_group">      
+									<input type="password" ng-model="u_c_password" autocomplete="off">
+									<span class="mob_prof_sign_up_highlight"></span>
+							   		<span class="mob_prof_sign_up_bar"></span>
+									<label>Confirm Password *</label>
+								</div>
+								<button ng-disabled="(((!u_name && u_name == '') || (!u_address && u_name == '') || (COI.length == 0 || COI.length == null) || (u_password !== u_c_password)) ? true : false)" type="button" class="mob_prof_TS_form_group_btn" ng-click="update_data($event)">SAVE</button>
+	  						</form>
+					   </div>
+				  	</div>
+				</div>
+			<!-- update popup end -->
+			<p ng-bind="user_data.name"></p>
+			<p ng-bind="user_data.qualification"></p>
+			<p ng-bind="user_data.address"></p>
+			<ul class="mob_prof_user_profile_exam">
+				<li ng-repeat="exam in user_data.coi" ng-bind="exam"></li>
+			</ul>
+		</div>
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+					<ul class="nav nav-tabs mob_prof_score_camparison_tabs">
+						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
+					</ul>
+					<div ng-if="ajaxLoading" class="update_loading">
+						<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
+					</div>
+					<div class="mob_prof_test_series_score" ng-if="!ajaxLoading">
+						<div class="tab-content">
+							<div class="tab-pane fade in active">
+								<div class="mob_prof_profile_test_paper" ng-show="bought_test == 0">
+									<div ng-if="!(show_test_data[1].length > 0)">
+										<center><h3 ng-bind="blank_msg"></h3></center>
+									</div>
+									<div class="mob_prof_exam_course_test_paper" ng-repeat="x in show_test_data[1]" ng-show="(($index > 3) ? moreValue : true)">
+										<div class="mob_prof_exam_course_test_paper_name">
+											<h3 ng-bind="x[0]"></h3>
+											<p><span ng-bind="x[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="x[2]"></span> Marks&nbsp;|&nbsp; <span ng-bind="min_converter(x[3])"></span></p>
+										</div>
+										<div class="mob_prof_test_paper_start">
+											<a target="_self" ng-href="{{!x[4]}}">Result</a>
+										</div>
+									</div>	
+								</div>
+							</div>
+							<!--  package start-->
+							<div id="TS_bought" ng-show="bought_test == 1">
+								<div ng-if="!(show_test_data[1].length > 0)">
+									<center><h3 ng-bind="blank_msg"></h3></center>
+								</div>
+								<div class="profile_test_paper" ng-if="show_test_data[1].length > 0">
+									<div ng-repeat="x in show_test_data[1]">
+										<div class="mob_prof_exam_course_test_paper" ng-show="(($index > 3) ? moreValue : true)">
+											<div class="mob_prof_exam_course_test_paper_name">
+												<h3 ng-bind="x[0]"></h3>
+											</div>
+											<div class="mob_prof_test_paper_start">
+												<p class="mob_prof_TS_package_detail"><i class="fa-angle-down fa"></i></p>
+											</div>
+										</div>
+										<div class="TS_package_hidden_content" style="">
+										  	<div class="mob_prof_TS_package_hidden_div">
+												<div class="mob_prof_tS_package_amount">
+													<h3>Detail</h3>
+													<div class="mob_prof_package_amount_details">
+														<table class="table table-bordered mob_prof_package_amount_table">
+														   <tbody>
+														      	<tr ng-repeat="y in x[1]">
+																	<td ng-repeat="y1 in y" ng-bind="y1"></td>
+																</tr>
+														   	</tbody>
+														</table>
+														<a target="_self" ng-href="{{!x[2]}}">
+															<button type="button" class="mob_prof_sch_counselling mob_prof_package_recipt_btn ">Receipt</button>
+														</a>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- package end -->
+							<div class="test_exam_load_more" ng-if="show_test_data[1].length > 4" ng-show="moreValue == false">
+								<a ng-if="bought_test == 0" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 4"></span> More Test<span ng-if="show_test_data[1].length > 5">s</span> +</a>
+
+								<a ng-if="bought_test == 1" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 4"></span> More Package<span ng-if="show_test_data[1].length > 5">s</span> +</a>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-xs-12 col-sm-3 col-md-3">
+					<div class="test_series_score">
+						<div class="test_sidebar_applink">
+							<h5 class="download_heading">Download Our App</h5>
+							<p>Now you can take <span>FREE </span> mock test and test series anytime anywhere with the help of our free Android App</p>
+							<a target="_self"><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
+							<form class="test_series_app_form">
+								<div class=" test_series_input">
+									<img src="{{ static_url('images/comingsoon.png') }}" width="50%" style="opacity:0.9">
+								</div>
+							</form>
+						</div>
+					</div>
+					<div class="Counselling_btn">
+						<button type="button" class="sch_counselling">Need Help With Counselling?</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+<script src="{{ static_url('js/select2.min.js') }}"></script>
+<script type="text/javascript">$(function(){$('.slct').select2({maximumSelectionLength:5});});</script>
+{% end %}

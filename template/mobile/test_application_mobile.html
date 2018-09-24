@@ -7,13 +7,13 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="{{ static_url('css/m_test_application.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/mobile/m_test_application.css') }}">
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<link rel="icon" href="https://edugorilla.com/wp-content/uploads/2018/02/favicon-32x32.png" sizes="32x32" />
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
-	<script src="{{ static_url('js/test_application.js') }}"></script>
+	<script src="{{ static_url('js/mobile/test_application.js') }}"></script>
 	<!-- Global site tag (gtag.js) - Google Analytics -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
 	<script>
@@ -141,6 +141,9 @@
 		</div>
 	</div>
 	<div class="mobQS_ques_paper_view" ng-if="test_status != 0">
+		<!-- <div ng-if="test_submit_error" class="testSubError">
+			<p ng-bind="test_submit_error"></p>
+		</div> -->
 		<div class="mobQS_ques_paper_head">
 			<div class="container">
 				<div class="row">
@@ -201,7 +204,7 @@
 									<h5>Q.<span ng-bind="q_no_count"></span>/<span ng-bind="show_questions.sec_questions.length"></span></h5>
 								</div>
 								<div class="mobQS_ques_start_head_rgt">
-									<p>+<span ng-bind="show_questions.q_mark"></span>.0, -<span ng-bind="show_questions.neg_mark"></span><span class="_star" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-style="{color:((get_stat_of_question(show_questions.sec_id, show_single_question['qid']).background=='yellow')?'yellow':'')}">&#9733;</span></p>
+									<p><span class="ts_marking positive">+<span ng-bind="show_questions.q_mark"></span></span></span> <span class="ts_marking negative">-<span ng-bind="show_questions.neg_mark"></span></span><span class="_star" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-style="{color:((get_stat_of_question(show_questions.sec_id, show_single_question['qid']).background=='yellow')?'yellow':'')}">&#9733;</span></p>
 								</div>
 							</div>
 							<div ng-if="show_single_question['fname']">

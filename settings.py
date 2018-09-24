@@ -114,11 +114,11 @@ async def generate_menu():
     ##################
     # Generate Desktop Menu HTML
     menu_desktop = '''
-        <ul class="test_series_menu">
-            <li><a>Exam <i class="fa fa-angle-down"></i></a>
+            <li class="nw_menu_signUp"><a>Exam <i class="fa fa-angle-down"></i></a>
                 <ul class="tS_exam_menu">%s</ul>
-            </li>                  
-        </ul>
+            </li>
+        '''
+    menu_desktop_model = '''
         <div id="more_examModal" class="more_exam_popup">
             <div class="exam_popup_open">
                 <div class="exam_popup_open_header">
@@ -142,22 +142,43 @@ async def generate_menu():
             tmp += '''<li><button id="more_exam_click" class="Tsexam_click_btn"><i class="fa fa-plus" aria-hidden="true"></i>More Exams</button></li>'''
         tmp_sub += desktop_base(x, 1) 
         count += 1
-    menu_desktop = menu_desktop % (tmp, tmp_sub)
+    menu_desktop = menu_desktop % tmp
+    menu_desktop_model = menu_desktop_model %  tmp_sub
 
     # Generate Mobile Menu HTML
-    menu_mobile = ""
+    menu_mobile = '''
+        <div id="more_examModal" class="more_exam_popup">
+            <div class="exam_popup_open">
+                <div class="exam_popup_open_header">
+                    <h3 class="more_exm_list_heading">Select Your Exam</h3>
+                    <span class="exam_popupclose">&times;</span>
+                </div>
+                <div class="exam_popup_open_body" id="ex3">
+                    <ul class="Ts_more_exm_list">
+                        %s
+                    </ul>
+                </div>
+            </div>
+        </div>
+        '''
+    tmp_mob = ""
     for x in data:
-        menu_mobile += mobile_base(x)
+        tmp_mob += desktop_base(x, 1)
+
+    menu_mobile = menu_mobile % tmp_mob
 
     #####################
     with open('template/base.template', 'r') as f:
         html = f.read()
-    
+    with open('template/mobile/base.template', 'r') as f_m:
+        html_m = f_m.read()
     html = html.replace('##$$%%_desktop', menu_desktop)
-    html = html.replace('##$$%%_mobile', menu_mobile)
-
+    html = html.replace('##$$%%%_desktop_model', menu_desktop_model)
+    html_m = html_m.replace('##$$%%_mobile', menu_mobile)
     with open('template/base.html', 'w') as f:
-        f.write(html.replace("##$$%%", html))
+        f.write(html)
+    with open('template/mobile/base.html', 'w') as f_m:
+        f_m.write(html_m)
 
 def seo_transform(name, url):
     # Keeping only alphabets, numbers and space

@@ -57,68 +57,46 @@
 			<div class="container">
 				<div class="row tst_user_exam">
 					<div class="col-xs-3 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
-						<h2 ng-bind="test_data.users_month.toLocaleString('en-IN')+'+'"></h2>
+						<h2 ng-bind="testData.users_month.toLocaleString('en-IN')+'+'"></h2>
 						<p>Users per month</p>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="test_data.exams_covered.toLocaleString('en-IN')"></h2>
+						<h2 ng-bind="testData.exams_covered.toLocaleString('en-IN')"></h2>
 						<p>Exams Covered</p>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="test_data.tests_available.toLocaleString('en-IN')"></h2>
+						<h2 ng-bind="testData.tests_available.toLocaleString('en-IN')"></h2>
 						<p>Tests Available</p>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob">
-						<h2 ng-bind="test_data.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
+						<h2 ng-bind="testData.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
 						<p>Questions Attempted</p>
 					</div>
 				</div>
 				<div class="row">
+					<p id="scroll" style="scroll-behavior:smooth"></p>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<h2 class="tst_series_heading">Online Test series & Free Speed Tests</h2>
 						<div class="tst_border_line"></div>
-						<!-- <p class="tst_series_text">Prepare for your exams with best online test series platform. We offer more than <span ng-bind="test_data.exams_covered"></span> exams covering
-						every topic of your syllabus. Isn’t it simpler & efficient?</p> -->
 						<p class="tst_series_text">Unlock your future by EG Test Series! We help you to prepare for all the competitive exams in India. Pick your course and get ready to WIN the race!</p>
 					</div>
 				</div>
 				<div class="row desktop_ts_exam_view">
 					<div class="col-sm-3 col-md-3">
 						<div class="series_exam_nametab">
-							<button class="exam_name_tablinks" ng-repeat="x in test_data.L0" ng-bind="x.name" ng-click="get_l1_tests(x.id, x.url)" ng-class="class_name(x.id)"></button>
+							<button class="exam_name_tablinks" ng-repeat="x in testData.L0" ng-bind="x.name" ng-click="getSubData($index, x.url)" ng-class="(currentIndex==$index)?'active':''"></button>
 						</div>
 					</div>
-					<div class="col-sm-9 col-md-9" ng-show="l1">
+					<div class="col-sm-9 col-md-9">
 						<div id="test_engg" class="exam_nametabcontent">
 							<div ng-if="ajaxLoading" class="update_loading">
 								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 							</div>
 							<div class="test_series_exam_tab" ng-show="!ajaxLoading">
-								<a target="_self" ng-click="get_l2_tests(y.parent_id,y.id,y.url)" class="animation" ng-repeat="y in show_l1_data.L1">
+								<a target="_self" class="animation" ng-repeat="y in showData.L1" ng-href="{{!y.url}}">
 									<span class="tst_series_exam">
 										<span class="tst_series_exm_middle">
 											<h4 ng-bind="y.name"></h4>
-										</span>
-									</span>
-								</a>
-							</div>
-						</div>
-					</div>
-					<div class="col-sm-9 col-md-9" ng-show="l2">
-						<div id="test_engg" class="exam_nametabcontent">
-							<div ng-if="ajaxLoading" class="update_loading">
-								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-							</div>
-							<div>
-								<button type="button" class="button button-primary tst_back_btn" ng-click="show_l1()"><i class="fa fa-arrow-left" aria-hidden="true"></i>&nbsp;Back</button>
-							</div>
-							<div class="test_series_exam_tab" ng-show="!ajaxLoading">
-								<a target="_self" ng-href={{!z.url}} class="animation" ng-repeat="z in show_l2_data.L2">
-									<span class="tst_series_exam">
-										<span class="tst_series_exm_middle">
-											<h4 ng-bind="z.name"></h4>
-											<hr>
-											<p><span ng-bind="z.total"></span> Tests</p>
 										</span>
 									</span>
 								</a>

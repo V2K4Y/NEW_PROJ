@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en-US">
+    <head>
+        <base href="/">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="{{ static_url('images/favicon-32x32.png') }}" sizes="32x32" />
+        <link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+        <link rel="stylesheet" href="{{ static_url('css/mobile/test_series_common.css') }}">
+        <link rel="stylesheet" href="{{ static_url('css/mobile/footer_desktop.css') }}">
+        <link rel="stylesheet" href="{{ static_url('css/mobile/test_series_menu.css') }}">
+        <script src="{{ static_url('js/mobile/menu_desktop.js') }}"></script>
+        {% block head %}{% end %}
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-77283231-2');
+        </script>
+    </head>
+<body>
+    <header>
+        {% block header %}
+        <div class="TS_mob_menu">
+            <div class="menu_overlay"></div>
+            <div class="mob_ts_main_menu">
+                <a target="_self" itemprop="url" href="/"> <img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla Logo" class="lazyloading"></a>
+                <span class="mobQS_mobbars">&#9776;</span>
+                <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">
+                    <a href="javascript:void(0)" class="mobQS_closebtn"></a>
+                    <ul class="mob_ts_menu_examlist">
+                        <li class="ts_mob_examlist_one">
+                            <div class="tsmob_header">
+                                <div class="tsmob_header_image">
+                                    <img src="{{ static_url('images/user_profile.png') }}" alt="Profileimage" class="img-responsive">
+                                </div>
+                                <div class="tsmob_header_text">
+                                    <h4 class="eg_welcome_user">Hey there, Goodluck!<span id="eg_user_name">!</span></h4> 
+                                    <div id="eg_user_links" class="login_signup">
+                                        <a id="eg_login_url" href="/login">Login</a>  
+                                        <a id="eg_register_url" href="/signup" class="TS_active">Signup</a>
+                                    </div>
+                                    <div id="eg_user_links" class="logout_btn">
+                                        <a href="/logout">Logout</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="ts_mob_examlist_one" id="ex_exams"><a>Exams</a></li>
+                        <li class="ts_mob_examlist_one"><a href="/my_tests">Profile</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="menu_overlay"></div>
+        
+        <div id="more_examModal" class="more_exam_popup">
+            <div class="exam_popup_open">
+                <div class="exam_popup_open_header">
+                    <h3 class="more_exm_list_heading">Select Your Exam</h3>
+                    <span class="exam_popupclose">&times;</span>
+                </div>
+                <div class="exam_popup_open_body" id="ex3">
+                    <ul class="Ts_more_exm_list">
+                        
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Government Exams <span style="float:right;" onclick="window.location.href='/?pid=525';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=525&id=117">AP Panchayat Secretary</a></li><li><a href="/?pid=525&id=375">AP Polycet</a></li><li><a href="/?pid=525&id=168">AP Village Revenue Officer</a></li><li><a href="/?pid=525&id=158">APPSC (Welfare Officer)</a></li><li><a href="/?pid=525&id=363">CBEE - M.Sc. (BT) - JNU</a></li><li><a href="/?pid=525&id=125">CBSE (UGC) NET</a></li><li><a href="/?pid=525&id=146">Clerk / Office Assistant/Steno</a></li><li><a href="/?pid=525&id=123">EPFO</a></li><li><a href="/?pid=525&id=152">Fire Operator</a></li><li><a href="/?pid=525&id=172">Food Corporation of India (FCI)</a></li><li><a href="/?pid=525&id=132">Forest Service</a></li><li><a href="/?pid=525&id=188">High Court - Clerical</a></li><li><a href="/?pid=525&id=337">NAC-TECH (NASSCOM)</a></li><li><a href="/?pid=525&id=184">OPSC (Assistant Section Officer)</a></li><li><a href="/?pid=525&id=150">PUNSUP (Food Inspector)</a></li><li><a href="/?pid=525&id=229">Panchayath Development Officer (PDO)</a></li><li><a href="/?pid=525&id=144">Prasar Bharti</a></li><li><a href="/?pid=525&id=140">Section Officer (Commercial Audit)</a></li><li><a href="/?pid=525&id=327">TNSF (Tamilnadu Self Finance Consortium)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Banking <span style="float:right;" onclick="window.location.href='/?pid=521';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=521&id=59">Bank PO/Clerical</a></li><li><a href="/?pid=521&id=164">NABARD (Assistant Manager Grades A and B)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">SSC <span style="float:right;" onclick="window.location.href='/?pid=531';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=531&id=190">Bihar Staff Selection Commission</a></li><li><a href="/?pid=531&id=73">CHSL (Combined Higher Secondary Level)</a></li><li><a href="/?pid=531&id=82">SSC (CGL - TIER 1 & 2)</a></li><li><a href="/?pid=531&id=80">SSC Constable (GD)</a></li><li><a href="/?pid=531&id=88">SSC MTS</a></li><li><a href="/?pid=531&id=134">SSC Sub Inspector (CPO)</a></li><li><a href="/?pid=531&id=142">Stenographer (Grades C and D)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Civil Services <span style="float:right;" onclick="window.location.href='/?pid=518';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=518&id=75">Civil Services (Prelims)</a></li><li><a href="/?pid=518&id=536">State PSC</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Engineering Entrance <span style="float:right;" onclick="window.location.href='/?pid=528';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=528&id=539">Engineering All India</a></li><li><a href="/?pid=528&id=538">State Engineering Exams</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Medical <span style="float:right;" onclick="window.location.href='/?pid=520';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=520&id=537">Other Medical Exams</a></li><li><a href="/?pid=520&id=297">PG Medical Entrance (MDS)</a></li><li><a href="/?pid=520&id=299">UG Medical Entrance (NEET, AIIMS,JIPMER)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Management <span style="float:right;" onclick="window.location.href='/?pid=519';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=519&id=13">BBA Entrance/BCA Entrance</a></li><li><a href="/?pid=519&id=21">Hotel Management</a></li><li><a href="/?pid=519&id=25">IGNOU (OPENMAT)</a></li><li><a href="/?pid=519&id=19">IPM (IIM-Indore)</a></li><li><a href="/?pid=519&id=371">Integral University Entrance Test (IUET)</a></li><li><a href="/?pid=519&id=1">MBA Entrance</a></li><li><a href="/?pid=519&id=17">NALSAR Management Entrance Test</a></li><li><a href="/?pid=519&id=29">UGAT</a></li><li><a href="/?pid=519&id=27">UPES (MET)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Computer & Information Technology <span style="float:right;" onclick="window.location.href='/?pid=524';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=524&id=282">Android</a></li><li><a href="/?pid=524&id=225">Computer Literacy</a></li><li><a href="/?pid=524&id=329">IT & Computers</a></li><li><a href="/?pid=524&id=278">IT Certificate Programs</a></li><li><a href="/?pid=524&id=317">MCA Entrance</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Graduate Engineering <span style="float:right;" onclick="window.location.href='/?pid=535';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=535&id=100">BSNL</a></li><li><a href="/?pid=535&id=303">GATE</a></li><li><a href="/?pid=535&id=315">IES-ESE</a></li><li><a href="/?pid=535&id=217">Metro Rail</a></li><li><a href="/?pid=535&id=223">SSC JE</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Railway <span style="float:right;" onclick="window.location.href='/?pid=527';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=527&id=156">Railway Apprentice</a></li><li><a href="/?pid=527&id=68">Railways (RRB)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Law, Arts, Commerce <span style="float:right;" onclick="window.location.href='/?pid=530';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=530&id=248">AIBE (Bar Council)</a></li><li><a href="/?pid=530&id=242">CA Foundation</a></li><li><a href="/?pid=530&id=258">CMA Foundation</a></li><li><a href="/?pid=530&id=256">CS - Foundation</a></li><li><a href="/?pid=530&id=244">Commerce</a></li><li><a href="/?pid=530&id=268">French</a></li><li><a href="/?pid=530&id=250">Gandhian Studies</a></li><li><a href="/?pid=530&id=246">Judicial Services</a></li><li><a href="/?pid=530&id=233">Law Entrance (CLAT/AILET)</a></li><li><a href="/?pid=530&id=31">M.Sc. (Finance) Entrance</a></li><li><a href="/?pid=530&id=252">TISS-BAT</a></li><li><a href="/?pid=530&id=254">TISS-NET</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Insurance <span style="float:right;" onclick="window.location.href='/?pid=534';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=534&id=182">Employee's State Insurance Corporation (ESIC)</a></li><li><a href="/?pid=534&id=211">GIC Agent (IRDA)</a></li><li><a href="/?pid=534&id=160">Insurance (General)</a></li><li><a href="/?pid=534&id=215">Junior Officer (IRDA)</a></li><li><a href="/?pid=534&id=121">LIC</a></li><li><a href="/?pid=534&id=209">LIC Agent (IRDA)</a></li><li><a href="/?pid=534&id=227">NISM</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">School Level exams <span style="float:right;" onclick="window.location.href='/?pid=529';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=529&id=493">Andaman and Nicobar Islands Board</a></li><li><a href="/?pid=529&id=452">Andhra Pradesh Board</a></li><li><a href="/?pid=529&id=461">Arunachal Pradesh Board</a></li><li><a href="/?pid=529&id=469">Bihar Board</a></li><li><a href="/?pid=529&id=385">CBSE (Classes III-X)</a></li><li><a href="/?pid=529&id=442">CBSE - VBQ</a></li><li><a href="/?pid=529&id=444">CBSE Aptitude</a></li><li><a href="/?pid=529&id=401">Class XI/XII</a></li><li><a href="/?pid=529&id=487">Delhi Board</a></li><li><a href="/?pid=529&id=425">English Olympiads</a></li><li><a href="/?pid=529&id=499">Goa Board</a></li><li><a href="/?pid=529&id=475">Gujarat Board</a></li><li><a href="/?pid=529&id=410">HBBVS</a></li><li><a href="/?pid=529&id=481">Haryana Board</a></li><li><a href="/?pid=529&id=449">Himachal Pradesh Board</a></li><li><a href="/?pid=529&id=394">ICSE (Classes V-X)</a></li><li><a href="/?pid=529&id=484">Jammu and Kashmir Board</a></li><li><a href="/?pid=529&id=417">Jawahar Navodaya Entrance</a></li><li><a href="/?pid=529&id=496">Jharkhand Board</a></li><li><a href="/?pid=529&id=405">KVPY (Kishore Vaigyanik Protsahan Yojana)</a></li><li><a href="/?pid=529&id=446">Kerala Board</a></li><li><a href="/?pid=529&id=412">MTSE</a></li><li><a href="/?pid=529&id=466">Madhya Pradesh Board</a></li><li><a href="/?pid=529&id=472">Maharashtra Board</a></li><li><a href="/?pid=529&id=419">Mizoram Board</a></li><li><a href="/?pid=529&id=464">NBT (Career Counselling Test)</a></li><li><a href="/?pid=529&id=408">NCO (National Cyber Olympiad)</a></li><li><a href="/?pid=529&id=435">Odisha Board</a></li><li><a href="/?pid=529&id=437">Punjab Board</a></li><li><a href="/?pid=529&id=458">Rajasthan Board</a></li><li><a href="/?pid=529&id=502">SMaRTest</a></li><li><a href="/?pid=529&id=414">Sainik School Entrance</a></li><li><a href="/?pid=529&id=490">Sikkim Board</a></li><li><a href="/?pid=529&id=455">Tamil Nadu Board</a></li><li><a href="/?pid=529&id=478">Uttarakhand Board</a></li><li><a href="/?pid=529&id=422">West Bengal Board</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Foreign Education <span style="float:right;" onclick="window.location.href='/?pid=532';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=532&id=46">ACT</a></li><li><a href="/?pid=532&id=48">GMAT</a></li><li><a href="/?pid=532&id=38">GRE</a></li><li><a href="/?pid=532&id=35">IELTS</a></li><li><a href="/?pid=532&id=54">LORs/SOPs/Essays</a></li><li><a href="/?pid=532&id=33">PTE</a></li><li><a href="/?pid=532&id=41">SAT</a></li><li><a href="/?pid=532&id=44">SAT (Subject)</a></li><li><a href="/?pid=532&id=51">TOEFL</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Defence & Police <span style="float:right;" onclick="window.location.href='/?pid=517';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=517&id=95">A P Police</a></li><li><a href="/?pid=517&id=97">AFCAT</a></li><li><a href="/?pid=517&id=339">Aviation</a></li><li><a href="/?pid=517&id=138">BSF-ASI/HC</a></li><li><a href="/?pid=517&id=84">CDS</a></li><li><a href="/?pid=517&id=207">Central Armed Police Forces CAPF (AC)</a></li><li><a href="/?pid=517&id=136">Coast Guard</a></li><li><a href="/?pid=517&id=369">Ind. Maritime - IMU CET (UG)</a></li><li><a href="/?pid=517&id=119">Intelligence Bureau</a></li><li><a href="/?pid=517&id=86">NDA</a></li><li><a href="/?pid=517&id=204">Police Constable</a></li><li><a href="/?pid=517&id=231">Police Sub-inspector/ASI</a></li><li><a href="/?pid=517&id=186">Territorial Army Officer</a></li><li><a href="/?pid=517&id=92">UP Police</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Skill, Aptitude and Language Test <span style="float:right;" onclick="window.location.href='/?pid=523';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=523&id=166">AMCAT</a></li><li><a href="/?pid=523&id=274">Aptitude</a></li><li><a href="/?pid=523&id=263">English</a></li><li><a href="/?pid=523&id=260">General Knowledge</a></li><li><a href="/?pid=523&id=276">IQ</a></li><li><a href="/?pid=523&id=280">Microsoft Office</a></li><li><a href="/?pid=523&id=286">NCAT</a></li><li><a href="/?pid=523&id=105">Placement Papers</a></li><li><a href="/?pid=523&id=272">Psychometric</a></li><li><a href="/?pid=523&id=170">eLitmus</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Teaching <span style="float:right;" onclick="window.location.href='/?pid=526';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=526&id=192">Army Welfare (Teachers)</a></li><li><a href="/?pid=526&id=128">B.Ed/M.Ed</a></li><li><a href="/?pid=526&id=355">B.Sc.(Agriculture)(BHU)</a></li><li><a href="/?pid=526&id=148">DSSSB FSL Dept.</a></li><li><a href="/?pid=526&id=154">DSSSB Grade II</a></li><li><a href="/?pid=526&id=90">Teachers Eligibility Test (CTET/TET)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Fashion <span style="float:right;" onclick="window.location.href='/?pid=522';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=522&id=361">FDDI (Footwear Design And Development)</a></li><li><a href="/?pid=522&id=239">Fashion Designing</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Others <span style="float:right;" onclick="window.location.href='/?pid=533';"><i class="fa fa-external-link"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a href="/?pid=533&id=284">Driving License</a></li><li><a href="/?pid=533&id=365">HSEE (IIT Madras)</a></li><li><a href="/?pid=533&id=383">IISER (SCB)</a></li><li><a href="/?pid=533&id=130">Informatics Asstt. (DOITC)</a></li><li><a href="/?pid=533&id=213">JAIIB</a></li><li><a href="/?pid=533&id=351">JEXPO</a></li><li><a href="/?pid=533&id=367">LPU (NEST)</a></li><li><a href="/?pid=533&id=353">Mass Communication</a></li><li><a href="/?pid=533&id=440">Polytechnic Diploma</a></li>
+                    </ul>
+                </li>
+            
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        {% end %}
+    </header>
+    <content>
+        {% block body %}{% end %}
+    </content>
+    <script src="{{ static_url('js/mobile/multislider.js') }}"></script>
+    <footer>
+        {% block footer %}
+        <div class="school_footer">
+            <h3 style="display: none;" itemprop="name">Footer</h3>
+            <div class="eg_menu_row">
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">ABOUT <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <li><a itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/category/impactstories/">Impact Stories</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/media/">Media</a></li>
+                        <li><a itemprop="url" href="https://market.edugorilla.com/our_vendors/">Our Partners</a></li>
+                    </ul> 
+                </div>
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <!-- <li><a itemprop="url" href="https://edugorilla.com/activity">Activity</a></li> -->
+                        <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/category/jobs/">We are hiring</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/workshops/">Free Workshops</a></li>
+                        <!-- <li><a itemprop="url" href="https://edugorilla.com/support">Support Ticket</a></li> -->
+                        <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/topic/karma-points/">Karma Points</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
+                    </ul> 
+                </div>
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">STUDENT <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <li><a itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
+                        <li><a itemprop="url" href="https://courses.edugorilla.com/">Video Courses</a></li>
+                        <li><a itemprop="url" href="https://directory.edugorilla.com/coaching/">List of Coachings</a></li>
+                        <li><a itemprop="url" href="https://directory.edugorilla.com/schools/">List of Schools</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/forum/">Forum</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
+                        <li><a itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
+                    </ul> 
+                </div>
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">BUSINESS <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <li><a itemprop="url" href="https://market.edugorilla.com/register-vendor/">Start Selling</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page1/">Advertise with us</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page-2/">Integrated Solutions</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/featured-listing">Featured Listing</a></li>
+                        <li><a itemprop="url" href="https://edugorilla.com/guest-post/">Guest Post</a></li>
+                        <li><a itemprop="url" href="https://directory.edugorilla.com/my-listings/">My Listing</a></li>
+                    </ul>
+                </div>
+                <div class="eg_address_wrap">
+                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ static_url('images/testseries_footer_logo.png') }}" alt="EduGorilla" class="logo1"></a>
+                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></div>
+                    <div class="info">
+                        <b>Follow us at:</b>
+                        <ul class="eg-footer-social">
+                            <li><a itemprop="sameAs" class="facebook_hover" href="https://facebook.com/edugorillacommunity" target="_blank"><i class="fa fa-facebook"></i></a></li>
+                            <li><a itemprop="sameAs" class="twitter_hover" href="https://twitter.com/edugorilla" target="_blank"><i class="fa fa-twitter"></i></a></li>
+                            <li><a itemprop="sameAs" class="google-plus_hover" href="https://plus.google.com/+EduGorilla" target="_blank"><i class="fa fa-google-plus"></i></a></li>
+                            <li><a itemprop="sameAs" class="linkedin_hover" href="https://www.linkedin.com/company/edugorilla-community" target="_blank">
+                            <i class="fa fa-linkedin"></i></a></li> 
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="eg_copyright_section">
+                <ul class="eg_copyright_menu">
+                    <li><a itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
+                    <li><a itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
+                    <li><a itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
+                    <li><a itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
+                    <li><a itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
+                    <li><a itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
+                    <li><a itemprop="url" href="/sitemap_index.xml">Sitemap</a></li>
+                </ul>
+                <hr>
+                <div class="eg_copyright_text">
+                    <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                </div>
+            </div>      
+        </div>
+        {% end %}
+    </footer>
+</body>
+
+</html>

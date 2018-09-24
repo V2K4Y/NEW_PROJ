@@ -1,0 +1,206 @@
+
+.tst_successApp_detail {
+	padding: 67px 0 67px 0;
+}
+.tst_successApp h3 {
+    color: #050914;
+    font-family: 'Raleway-semibold';
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 26px;
+    font-weight: 700;
+}
+.tst_successApp p {
+	font-size: 27px;
+	line-height: 43px;
+	font-family: 'Raleway-Medium';
+}
+.tst_successApp p span {
+	color: #f6543b;
+	font-family: 'Raleway-semibold';
+}
+.tst_media_text {
+	font-family: 'Raleway-semibold';
+	color: #060912;
+	font-size: 25px;
+	text-align: center;
+}
+.hm_media_img {
+	transition: all 200ms ease-in;
+}
+.partner_logo_Slider {
+  position: relative;
+}
+.partner_logo_Slider .MS-content {
+  white-space: nowrap;
+  overflow: hidden;
+  margin: 23px 0;
+}
+.partner_logo_Slider .MS-content .item {
+  display: inline-block;
+  width: 14%;
+  position: relative;
+  vertical-align: top;
+  overflow: hidden;
+  height: 100%;
+  white-space: normal;
+  padding: 0 30px;
+  transition: all 200ms ease-in;
+}
+.partner_logo_Slider .MS-content .item img {
+  margin: 0px auto;
+}
+.partner_logo_Slider .MS-controls button {
+  position: absolute;
+  border: 0;
+  background: 0 0;
+  font-size: 30px;
+  outline: 0;
+  color: #000;
+  padding: 0 0px;
+  top: 99px;
+}
+.partner_logo_Slider .MS-controls button:hover {
+  cursor: pointer;
+}
+.partner_logo_Slider .MS-controls .MS-left {
+  left: 10px;
+}
+.partner_logo_Slider .MS-controls .MS-right {
+  right: 10px;
+}
+.partner_logo_Slider .MS-content .item:hover, .hm_media_img:hover {
+	z-index: 2;
+	-webkit-transform: scale(.9);
+	-ms-transform: scale(.9);
+	-moz-transform: scale(.9);
+	transform: scale(.9);
+}
+.exam_course_refer {
+	text-align: right;
+}
+.exam_course_refer a {
+	color: #fff;
+	font-size: 20px;
+	font-family: 'Raleway-semibold';
+	text-decoration: none;
+	outline: none;
+	margin: 5px 0 0 0;
+	display: block;
+}
+.exam_course_all_list{
+   padding: 0;
+   list-style: none;
+   margin-bottom: 0px;
+}
+.exam_course_all_list li {
+	display: inline-block;
+	position: relative;
+	line-height: 21px;
+	text-align: left;
+	background: #10c695;
+	border-radius: 5px;
+	font-family: 'Raleway-semibold';
+}
+.exam_course_all_list li a {
+	display: block;
+	padding: 8px 25px;
+	text-decoration: none;
+	color: #fff;
+	font-family: 'Raleway-semibold';
+	font-size: 18px;
+	margin: 0;
+}
+.exam_course_all_list li a .fa {
+	font-size: 21px;
+	transform: translateY(2px);
+}
+.exam_course_all_list li a:hover {
+	color: #fff;
+	background: #2da786;
+	border-radius: 5px;
+}
+.exam_course_all_list li ul.exam_dropdown {
+	display: none;
+	position: absolute;
+	z-index: 999;
+	left: 0;
+	padding-left: 0px;
+	width: 153px;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
+	background: #fff;
+}
+.exam_course_all_list li:hover ul.exam_dropdown{
+   display: block;
+}
+.exam_course_all_list li ul.exam_dropdown li{
+   display: block;
+}
+.exam_course_all_list li ul.exam_dropdown li {
+	background-color: #fff;
+	padding: 9px 15px 9px 15px;
+}
+.exam_course_all_list li ul.exam_dropdown li a {
+	color: #7a7a7a;
+}
+.exam_dropdown li ul.exam_dropdown-1 {
+	display: none;
+}
+.exam_dropdown li:hover ul.exam_dropdown-1{
+   display: block;
+}
+.hidden-content .exam_course_test_paper {
+	padding: 8px 15px 7px 38px;
+}
+.exam_course_test_paper_name h3 {
+	font-size: 20px;
+}
+.exam_dropdown li ul.exam_dropdown-1 {
+	position: absolute;
+	margin-left: 137px;
+	z-index: 9999;
+	padding-left: 0px;
+	top: 0;
+	width: 159px;
+}
+.exam_dropdown li ul.exam_dropdown-1 > li {
+   background-color: #f9f9f9;
+   border-radius: 0px;
+}
+.exam_course_all_list li ul.exam_dropdown li > a {
+	font-size: 16px;
+	padding: 3px 4px;
+}
+.exam_course_all_list li ul.exam_dropdown li > a:hover {
+	background: none;
+	color: #b4231e;
+}
+.exam_course_all_list li ul.exam_dropdown li > a .fa {
+	margin-left: 11px;
+}
+@media (min-width: 300px) and (max-width: 767px){
+.partner_logo_Slider .MS-content .item {
+	width: 20%;
+	padding: 0 15px;
+}
+.partner_logo_Slider .MS-controls button {
+	top: 12px;
+}
+.tst_successApp {
+	text-align: center;
+}
+.tst_successApp h3 {
+	font-size: 22px;
+}
+.tst_successApp p {
+	font-size: 17px;
+	line-height: 27px;
+}
+.testSeies_ExamName {
+	padding-bottom: 0px;
+}
+.tst_successApp_detail {
+	padding: 44px 0 27px 0;
+}
+
+}

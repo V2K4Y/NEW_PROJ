@@ -40,7 +40,7 @@
 							</div>
 						</div>
 						<div class="col-xs-12 col-sm-6 col-md-6 exam_course_test_section">
-							<div ng-if="ajaxLoading" class="update_loading">
+							<div ng-show="ajaxLoading" class="update_loading">
 								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
 							</div>
 							<div id="physics" class="quest_topictabcontent" ng-if="!ajaxLoading">
@@ -84,58 +84,6 @@
 							</div>
 						</div>
 					</div>
-					<!-- mobile view start -->
-					<div class="tspattern_mobile_view">
-						<div class="col-xs-12">
-							<div class="quest_paper_tab" ng-repeat="x in all_test.L3">
-								<button class="quest_topictablinks mob_topictablinks" ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-click="load_another_data(x.name, x.url)"><span ng-bind="x.name"></span><i ng-class="((show_name == x.name)?'fa fa-angle-down':'fa fa-angle-right')"></i></button>
-								<div ng-if="ajaxLoading && sub_data.name == x.name" class="update_loading">
-									<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-								</div>
-								<div ng-if="!ajaxLoading">
-									<div class="tst_exam_topic_papers" ng-show="show_name == x.name">
-										<div ng-if="zero_L5" class="tst_exam_topic_papers">
-											<center><h3>Coming Soon</h3></center>
-										</div>
-										<div ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index > 1) ? moreValue : true)">
-											<div class="exam_course_test_paper tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true">
-												<div class="TS_free_ribbon" ng-if="sub.free>0">
-		                							<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Tests</span>
-		              							</div>
-												<div class="tst_exam_topic_name_lft" ng-style="{'margin-top':(sub.free>0)?'20px':''}">
-													<h3 ng-style="{color:((showValue == true) ? '#46c55e' : '')}"><b ng-bind="sub.name"></b></h3>
-													<p><span ng-bind="sub.L5.length"></span> Test Papers</p>
-												</div>
-												<div class="tst_exam_topic_name_right" ng-click="((showValue == false) ? showValue=true : showValue=false)">
-													<p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
-												</div>
-											</div>
-											<div class="quest_paper_nobtabcontent hidden-content" ng-style="{'padding-left':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? '' : '10px'}" ng-show="showValue">
-											  	<div class="exam_course_test_paper" ng-repeat="paper in sub.L5">
-													<div class="exam_course_test_paper_name">
-														<h3 ng-bind="paper[0]"></h3>
-														<p><span ng-bind="paper[1]"></span> Question&nbsp;|&nbsp; <span ng-bind="paper[2]"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
-													</div>
-													<div class="un_btn">
-														<div ng-if="paper[4] == 1" class="test_paper_start">
-															<a target="_self" ng-href="{{!paper[5]}}">Start Test</a>
-														</div>
-														<div ng-if="paper[4] != 1" ng-click="show_pk()" class=" test_paper_unlock">
-															<a ng-click="goToUnlock()"><i class="fa fa-lock" aria-hidden="true"></i>Unlock</a>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 2)" ng-click="show_all_data()" ng-show="moreValue == false">
-											<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - 2"></span> More Chapter<span ng-if="sub_data.L4.length > 3">s</span> +</a>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<!-- mobile view end -->
 					<div class="col-xs-12 col-sm-3 col-md-3">
 						<div class="test_paper_sidebar">
 							<ul class="test_paper_feedback">

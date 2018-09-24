@@ -1,0 +1,45 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>{{ title }} &#8211; EduGorilla</title>
+	<link rel="stylesheet" href="{{ static_url('css/mobile/singlepage.css') }}">
+	<script src="{{ static_url('js/mobile/singlepage.js') }}"></script>
+{% end %}
+
+{% block body %}
+	<div class="Mob_slctExam" ng-app="SingleApp" ng-controller="SingleCtrl" ng-init="load()" ng-cloak>
+		<div ng-show="ajaxLoading" class="update_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+		</div>
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+					<h2 class="Mob_slctExam_heading">Online Test series & Free Speed Tests</h2>
+					<div class="Mob_slctExam_border_line"></div>
+				</div>
+				<div class="col-xs-12">
+					<ul class="Mob_slctExam_list">
+						<li class="Mob_slctExam_Name" ng-repeat="x in allData" ng-init="show=false" ng-class="(show==true)?'active':''"><a href="javascript:void(0);" ng-click="show=!show"><span ng-bind="x.name"></span><i class="fa" ng-class="(show==true)?'fa-angle-down':'fa-angle-right'" aria-hidden="true"></i></a>
+				   			<div class="Mob_slctExam_list_explore" ng-show="show">
+				   				<div class="Mob_slctExam_detail">
+				   					<p class="Mob_slctExam_nob" ng-bind="x.total+' Tests'"></p>
+					   				<p class="mob_minimize">Prepare for your exams with best online test series platform. We offer more than 500 exams covering every topic of your syllabus. 	Go ahead, platform, analyse and improve. Bank PO/Clerk Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+									Vestibulum laoreet, nunc eget laoreet sagittis,
+									quam ligula sodales orci, congue imperdiet eros tortor ac lectus.
+									Duis eget nisl orci. Aliquam mattis purus non mauris
+									blandit id luctus felis convallis.
+									Integer varius egestas vestibulum.
+									Nullam a dolor arcu, ac tempor elit. Donec.
+									</p>
+									<a target="_self" ng-href="{{!x.url}}">
+										<button class="btn btn-primary center-block Mob_attempt_testBtn">Attempt Test Now</button>
+									</a>
+				   				</div>
+				   			</div> 
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+{% end %}

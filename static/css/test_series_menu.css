@@ -38,7 +38,6 @@ body{
 	position: relative;
 	line-height: 21px;
 	text-align: left;
-	background: #10c695;
 	border-radius: 5px;
 	margin-right: 10px;
 }
@@ -92,7 +91,7 @@ body{
 	width: 181px;
 	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
 	background: #fff;
-	margin-top: 4px;
+	margin-top: 2px;
 	border-radius: 13px;
 }
 .tS_exam_menu li ul.tS_exam_menu-1 {
@@ -131,6 +130,7 @@ body{
 .test_series_menu li ul.tS_exam_menu li > a {
 	font-size: 16px;
 	padding: 3px 4px;
+	color: #7a7a7a !important;
 }
 .test_series_menu li ul.tS_exam_menu li > a:hover {
 	background: none;

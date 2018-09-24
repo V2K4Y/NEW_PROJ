@@ -1,0 +1,373 @@
+
+@font-face {
+  font-family: 'Raleway-semibold';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Regular';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Medium';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+body{
+ font-family: 'Raleway-Regular';
+}
+.mobExm_selected_name {
+  background-color: #474e6a;
+  padding: 20px 14px 14px 14px;
+}
+.mobExm_selected_ExamName,.mobExm_selected_examNob {
+  display: inline-block;
+}
+.mobExm_selected_ExamName{
+  width: 42%;
+}
+.mobExm_selected_examNob {
+    width: 56%;
+    text-align: right;
+}
+.mobExm_selected_heading {
+  margin: 0;
+  color: #fff;
+  font-family: Roboto Slab;
+  text-transform: uppercase;
+  font-size: 21px;
+}
+.mobExm_selected_examNob h3 {
+  text-transform: unset;
+}
+.mob_landing_page {
+  padding-top: 50px;
+}
+.mobExm_tab {
+  background: #515a79;
+}
+.mobExm_tab {
+  color: #b3bad6;
+  font-family: 'Raleway-semibold';
+  overflow-x: auto;
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+  padding: 17px 0 0 0;
+}
+.mobExm_tab button {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 7px 12px;
+  transition: 0.3s;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.mobExm_tab button:hover,.mobExm_tab button.active {
+  color: #fff;
+  border-bottom: 3px solid #fff;
+}
+.mobExm_open_div {
+    background-color: #f2f2f2;
+}
+.mobExm_tabcontent {
+  padding: 0px 12px;
+  border: 1px solid #ededed;
+  background: #fff;
+  margin: 20px 0 20px 0;
+}
+.mobEx_tst_exam_topic_name,.mobEx_quest_paper_nobtabcontent.mobEx_hidden-content{
+  border-bottom: 1px solid #ededed;
+  margin: 0 -15px 0 -15px;
+  padding: 0 15px 0 15px;
+}
+.mobEx_quest_paper_nobtabcontent.mobEx_hidden-content {
+  padding: 0px 15px 15px 25px;
+}
+.mobEx_tst_exam_topic_name_lft {
+  width: 74%;
+  display: inline-block;
+}
+.mobEx_tst_exam_topic_name_lft h3 {
+  font-size: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 98%;
+  font-family: 'Raleway-Medium';
+  color: #3d3d3d;
+}
+.mobEx_tst_exam_topic_name_lft p {
+  font-size: 17px;
+  color: #a5a5a5;
+  font-family: 'Raleway-Medium';
+}
+.mobEx_tst_exam_topic_name_right {
+  width: 23%;
+  display: inline-block;
+  text-align: right;
+}
+.mobEx_tst_exam_topic_name_right p .fa {
+  background-color: #f8f8f8;
+  padding: 7px 11px;
+  color: #989898;
+  border: 1px solid #dddddd;
+  border-radius: 50%;
+  font-size: 23px;
+  transform: translateY(-14px);
+  cursor: pointer;
+}
+.mobEx_exam_paper_start a {
+  background: #f0faf2;
+  color: #3d3d3f;
+  padding: 8px 6px;
+  border-radius: 50px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #a7f0b8;
+  cursor: pointer;
+}
+.mobEx_test_paper_unlock a {
+  background: #efebea;
+  border: 1px solid #bbbbbb;
+  color: #989898;
+}
+.mobEx_test_paper_unlock a .fa {
+  font-size: 16px;
+  margin-right: 5px;
+}
+.mobEx_exam_paper_name {
+  width: 70%;
+}
+.mobEx_exam_paper_start {
+    width: 26%;
+    transform: translateY(-17px);
+}
+.mobEx_exam_paper_name,.mobEx_exam_paper_start{
+  display: inline-block;
+}
+.mobEx_exam_paper_name h3 {
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 98%;
+  font-family: 'Raleway-Medium';
+}
+.mobEx_exam_paper_name p {
+  font-size: 15px;
+  color: #a5a5a5;
+  font-family: 'Raleway-Medium';
+}
+.mobExm_unlock_heading {
+  color: #060814;
+  font-family: 'Raleway-semibold';
+  font-size: 29px;
+}
+.mobExm_unlock_text {
+  color: #95a4b7;
+  font-size: 19px;
+}
+.mobExm_unlock_paper {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.mobExm_scroll_unlock_div {
+  overflow-x: auto;
+  white-space: nowrap;
+  position: relative;
+}
+.mobEx_testSunlock_paper {
+  width: 89%;
+  box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.08), 0 6px 20px 0 rgba(146, 146, 146, 0.1);
+  display: inline-block;
+  background: #fff;
+  border-radius: 5px;
+  text-align: center;
+  margin: 14px 12px 14px 0;
+  display: inline-block;
+}
+.mobEx_testSunlock_paper_head {
+  background: #f8f8f8;
+  padding: 15px 13px;
+}
+.mobEx_testSunlock_paper_head h4 {
+  color: #6987ab;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-family: 'Raleway-Medium';
+  margin-bottom: 18px;
+}
+.mobEx_testS_paper_price {
+  color: #060814;
+  font-family: 'Raleway-semibold';
+}
+.mobEx_testS_paper_price .mobEx_testS_priceless {
+  font-size: 37px;
+}
+.mobEx_testS_priceless sup {
+  top: 6px;
+}
+.mobEx_testS_priceless sup, .mobEx_testS_realprice sup {
+    font-size: 17px;
+    vertical-align: super;
+}
+.mobEx_testS_paper_price .mobEx_testS_realprice {
+    font-size: 29px;
+}
+.mobEx_testS_realprice sup {
+  top: 3px;
+}
+.mobEx_testS_paper_price .mobEx_testS_realprice_line {
+  color: #ed413f;
+  text-decoration: line-through;
+}
+.mobEx_testS_realprice_line span {
+  color: #060814;
+}
+.mobEx_testS_disc_perc {
+  color: #ed403c;
+  border: 1px solid #ed403c;
+  width: 38%;
+  margin: 9px auto 4px;
+  border-radius: 50px;
+  padding: 1px 3px;
+}
+.mobEx_testSunlock_paper_body {
+  padding: 15px 15px;
+}
+.mobEx_testSunlock_paper_body p {
+  color: #929292;
+  font-size: 16px;
+}
+.mobEx_testSunlock_paper_body .btn {
+  background: #43c45f;
+  border: none;
+  font-family: 'Raleway-Medium';
+  margin-top: 23px;
+}
+.mobEx_hm_media_img {
+    transition: all 200ms ease-in;
+    margin-bottom: 10px;
+}
+.mobEx_partner_logo_Slider {
+  position: relative;
+}
+.mobEx_partner_logo_Slider .MS-content {
+  white-space: nowrap;
+  overflow: hidden;
+  margin: 23px 0;
+}
+.mobEx_partner_logo_Slider .MS-content .item {
+  display: inline-block;
+  width: 20%;
+  position: relative;
+  vertical-align: top;
+  overflow: hidden;
+  height: 100%;
+  white-space: normal;
+  padding: 0 15px;
+  transition: all 200ms ease-in;
+}
+.mobEx_partner_logo_Slider .MS-content .item img {
+  margin: 0px auto;
+}
+.mobEx_partner_logo_Slider .MS-controls button {
+  position: absolute;
+  border: 0;
+  background: 0 0;
+  font-size: 30px;
+  outline: 0;
+  color: #000;
+  padding: 0 0px;
+  top: 10px;
+}
+.mobEx_partner_logo_Slider .MS-controls button:hover {
+  cursor: pointer;
+}
+.mobEx_partner_logo_Slider .MS-controls .MS-left {
+  left: 10px;
+}
+.mobEx_partner_logo_Slider .MS-controls .MS-right {
+  right: 10px;
+}
+.mobEx_partner_logo_Slider .MS-content .item:hover, .mobEx_hm_media_img:hover {
+  z-index: 2;
+  -webkit-transform: scale(.9);
+  -ms-transform: scale(.9);
+  -moz-transform: scale(.9);
+  transform: scale(.9);
+}
+.mobEx_tst_media_text {
+  text-align: center;
+  color: #060814;
+  font-family: 'Raleway-semibold';
+  font-size: 25px;
+}
+.mobEx_testSeies_ExamName {
+  background: #fff;
+  padding: 5px 0 20px 0;
+}
+.mobEx_testSeies_media_coverage {
+    background-color: #f2f2f2;
+}
+.TS_free_ribbon {
+  padding: 1px 12px;
+  position: absolute;
+  color: #f6543b;
+  background: #fff1f1;
+  display: inline-block;
+  z-index: 0;
+  margin-top: -1px;
+  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
+  left: 5px;
+  border: 1px solid #ffaeae;
+}
+.TS_free_content::before {
+  left: 0px;
+  border-width: 8px 0 0 8px;
+  display: block;
+  border-style: solid;
+  border-color: #f13d3e transparent transparent transparent;
+  bottom: -9px;
+}
+.TS_free_content::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+}
+.test_exam_load_more {
+  background: #fafafa;
+  text-align: center;
+  padding: 9px 0;
+}
+.test_exam_load_more a {
+  color: #2ec5fe;
+  text-decoration: none;
+  font-size: 16px;
+}
+#unlockTest {
+  margin: -10px;
+}
+.loading_back {
+  position: fixed;
+  width: 100%;
+  margin-left: -16px;
+  background: rgba(0,0,0,0.7);
+  z-index: 9999;
+}
+.update_loading img {
+  width: 10%;
+  margin-top: 50%;
+  margin-bottom: 100%;
+}
