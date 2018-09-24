@@ -116,6 +116,12 @@ CREATE TABLE eg_login_session (
     > Because some students were offered 50 tests for Re. 1, we are keeping an exclusive parameter,
       pass_applicable.
       For those students, that had the packages bought, for this this field can be used to show special packages.
+    > Column 'origin_source' keeps a track of original source where the test came from, to debug later.
+      Below are the codes, and their meaning:
+        code    |   meaning
+        ----------------------------
+        2       |   content team
+        19      |   tcy
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -124,12 +130,13 @@ CREATE TABLE eg_test_meta (
     test_rating NUMERIC(2) DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
+    origin_source NUMERIC(2) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
 '''
 
-# Whenenver a test is started, a corrspomding test token is set in database as well as cookie, which is verified when the test
+# Whenenver a test is started, a corrsponding test token is set in database as well as cookie, which is verified when the test
 # is submitted later on, and then removed subsequently
 
 eg_test_session = '''
