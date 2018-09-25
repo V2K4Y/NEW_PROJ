@@ -356,7 +356,7 @@ class QuestionSubmit(BaseHandler):
             ##########
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT qdata, answer FROM eg_tests WHERE ID=$1"
+                    q = "SELECT qdata, answer FROM eg_tests WHERE ID=$1;"
                     res = await connection.fetchrow(q, int(L5_id))
                     self.settings['log'].info(" ## DB_CALL: Getting q_data, q_string of L5_id: %s" % L5_id)
             if res:
@@ -372,7 +372,7 @@ class QuestionSubmit(BaseHandler):
                         else:
                             q_data['q_no'] = None
                             return self.write("<h1>Incorrect question number</h1>")
-        self.render("admin/submit_question.html", q_data=q_data)
+        self.render("admin/question_submit.html", q_data=q_data)
 
     @adminauthenticated
     async def post(self):
@@ -500,12 +500,12 @@ async def updateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answe
                 answer[sec_id][qid] = [q_answer_array, explanation]
                 sect_data[sec_id]['q_count'] += 1
 
-            q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
             sect_data = escape.json_encode(sect_data)
             async with pool.acquire() as connection:
                 async with connection.transaction():
+                    q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
                     if q_no is None:
                         log.info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (q_no, L5_id))
@@ -513,6 +513,61 @@ async def updateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answe
                         log.info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
             break
 
+
+class QuestionDelete(BaseHandler):
+    @adminauthenticated
+    def get(self):
+        self.render("admin/question_delete.html")
+    
+    @adminauthenticated
+    async def post(self):
+        L5_id = self.get_body_argument('L5')
+        L5_Section = self.get_body_argument('L5_Section')
+        qid = self.get_body_argument('qid')
+        adjust_total = self.get_body_argument('adjust_total', '0')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchrow(q, int(L5_id))
+
+        # JSON parse
+        qdata = escape.json_decode(res['qdata'])
+        answer = escape.json_decode(res['answer'])
+        sect_data = escape.json_decode(res['sect_data'])
+
+        # Delete in 'qdata'
+        for section in qdata['sec_details']:
+            sec_id = section['sec_id']
+            if sec_id == L5_Section:
+                del_idx = None
+                for idx, que in enumerate(section['sec_questions']):
+                    if que['qid'] == qid:
+                        del_idx = idx
+                        break
+                if del_idx is not None:
+                    section['sec_questions'].pop(del_idx)
+                    break
+
+        # Delete in 'answer'
+        answer[L5_Section].pop(qid, None)
+
+        # Update 'q_count' & 'q_mark' in 'sect_data'
+        if int(adjust_total):
+            orig_q_count = sect_data[L5_Section]['q_count']
+            orig_q_mark = sect_data[L5_Section]['q_mark']
+            new_q_mark = round((orig_q_mark/orig_q_count)*(orig_q_count-1))
+            sect_data[L5_Section]['q_mark'] = new_q_mark
+        sect_data[L5_Section]['q_count'] -= 1
+
+        # Update database
+        qdata = escape.json_encode(qdata)
+        answer = escape.json_encode(answer)
+        sect_data = escape.json_encode(sect_data)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                await connection.execute(q, qdata, answer, sect_data, int(L5_id))
+        self.redirect("/admin/q_delete")
 
 #################################################
 #################################################
@@ -595,6 +650,38 @@ class UpdateAjaxL5(BaseHandler):
         self.write(escape.json_encode(data))
 
 
+class UpdateAjaxL5_Section(BaseHandler):
+    async def get(self):
+        L5_id = self.get_argument('L5_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                data = await connection.fetchrow(q, int(L5_id))
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax for L5_id: %s" % L5_id)
+        qdata = escape.json_decode(data['qdata'])
+        sec_id_name_mapping = [(sec['sec_id'], sec['sec_name']) for sec in qdata['sec_details']]
+        self.write(escape.json_encode(sec_id_name_mapping))
+
+
+class UpdateAjaxL5_SectionQuestion(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        L5_id = self.get_argument('L5_id')
+        L5_Section = self.get_argument('L5_Section')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchval(q, int(L5_id))
+                self.settings['log'].info(" ## DB_CALL: Admin Page ajax for question count dropdown in L5_Section: %s" % L5_Section)
+        qdata = escape.json_decode(res)
+        data = None
+        for section in qdata['sec_details']:
+            if section['sec_id'] == L5_Section:
+                data = [(que['qid'], idx+1) for idx, que in enumerate(section['sec_questions'])]
+                break
+        self.write(escape.json_encode(data))
+
+
 class UpdateAjaxTestMeta(BaseHandler):
     @adminauthenticated
     async def get(self):
@@ -603,8 +690,8 @@ class UpdateAjaxTestMeta(BaseHandler):
             async with connection.transaction():
                 q = "SELECT test_free, pass_applicable FROM eg_test_meta WHERE ID=$1;"
                 res = await connection.fetchrow(q, int(L5_id))
+                self.settings['log'].info(" ## DB_CALL: Admin page test meta edit for L5_id: %s" % L5_id)
         data = {'test_free': res['test_free'], 'pass_applicable': res['pass_applicable']}
-        print(data)
         self.write(data)
 
 
@@ -709,16 +796,3 @@ class updateAjaxSpecialPackageList(BaseHandler):
             temp += "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (x['exam_id'], x['exam_name'], x['total'])
         base = base % temp
         self.write(base)
-
-
-class UpdateAjaxL5_Section(BaseHandler):
-    async def get(self):
-        L5_id = self.get_argument('L5_id')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT qdata FROM eg_tests WHERE ID=$1"
-                data = await connection.fetchrow(q, int(L5_id))
-                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax.")
-        qdata = escape.json_decode(data['qdata'])
-        sec_id_name_mapping = [(sec['sec_id'], sec['sec_name']) for sec in qdata['sec_details']]
-        self.write(escape.json_encode(sec_id_name_mapping))
