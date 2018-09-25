@@ -92,11 +92,13 @@
                             	<div ng-show="$index == currentShowIndex">
 	                            	<div class="col-xs-12 mobts_exam_expand">
 										<div ng-show="!ajaxLoading">
-		                                	<span class="tst_series_exam" ng-repeat="y in showData.L1">
-		                                    	<span class="tst_series_exm_middle">
-		                                    		<h4 ng-bind="y.name"></h4>
-		                                    	</span>
-		                                	</span>
+											<a ng-repeat="y in showData.L1" target="_self" ng-href="{{!y.url}}">
+			                                	<span class="tst_series_exam">
+			                                    	<span class="tst_series_exm_middle">
+			                                    		<h4 ng-bind="y.name"></h4>
+			                                    	</span>
+			                                	</span>
+			                                </a>
 		                                </div>
 	                             	</div>
 	                            </div>
