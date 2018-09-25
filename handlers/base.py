@@ -108,7 +108,16 @@ class BaseHandler(RequestHandler):
 def adminauthenticated(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        if self.current_user and self.access_level == 0:
+        if self.current_user and int(self.access_level) == 0:
+            return method(self, *args, **kwargs)
+        raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+def userLevel7(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if self.current_user and int(self.access_level) <= 7:
             return method(self, *args, **kwargs)
         raise HTTPError(403, "Not admin authenticated")
     return wrapper

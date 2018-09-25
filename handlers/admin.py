@@ -1,9 +1,10 @@
-from .base import BaseHandler, adminauthenticated
+from .base import BaseHandler, adminauthenticated, userLevel7
 from tornado.web import escape
 from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
+
 
 async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
     if L2_id is None:
@@ -117,7 +118,7 @@ async def EditPackageHelper(log, pool, pack_id, L1_id, L2_id, package_name, desc
 
 
 class HomePage(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     def get(self):
         self.render("admin/homepage.html")
 
@@ -331,7 +332,7 @@ class SpecialPassStat(BaseHandler):
 
 
 class QuestionSubmit(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         q_data = {
             'q_no': None,
@@ -374,7 +375,7 @@ class QuestionSubmit(BaseHandler):
                             return self.write("<h1>Incorrect question number</h1>")
         self.render("admin/question_submit.html", q_data=q_data)
 
-    @adminauthenticated
+    @userLevel7
     async def post(self):
         # Question level data
         qstring = self.get_body_argument('question')
@@ -574,7 +575,7 @@ class QuestionDelete(BaseHandler):
 
 
 class UpdateAjaxL0(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -586,7 +587,7 @@ class UpdateAjaxL0(BaseHandler):
 
 
 class UpdateAjaxL1(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
@@ -599,7 +600,7 @@ class UpdateAjaxL1(BaseHandler):
 
 
 class UpdateAjaxL2(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
@@ -612,7 +613,7 @@ class UpdateAjaxL2(BaseHandler):
 
 
 class UpdateAjaxL3(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L2_id = self.get_argument('L2_id')
         async with self.settings['pool'].acquire() as connection:
@@ -625,7 +626,7 @@ class UpdateAjaxL3(BaseHandler):
 
 
 class UpdateAjaxL4(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L3_id = self.get_argument('L3_id')
         async with self.settings['pool'].acquire() as connection:
@@ -638,7 +639,7 @@ class UpdateAjaxL4(BaseHandler):
 
 
 class UpdateAjaxL5(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L4_id = self.get_argument('L4_id')
         async with self.settings['pool'].acquire() as connection:
@@ -651,6 +652,7 @@ class UpdateAjaxL5(BaseHandler):
 
 
 class UpdateAjaxL5_Section(BaseHandler):
+    @userLevel7
     async def get(self):
         L5_id = self.get_argument('L5_id')
         async with self.settings['pool'].acquire() as connection:
@@ -664,7 +666,7 @@ class UpdateAjaxL5_Section(BaseHandler):
 
 
 class UpdateAjaxL5_SectionQuestion(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L5_id = self.get_argument('L5_id')
         L5_Section = self.get_argument('L5_Section')
@@ -683,7 +685,7 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
 
 
 class UpdateAjaxTestMeta(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L5_id = self.get_argument('L5_id')
         async with self.settings['pool'].acquire() as connection:
@@ -696,7 +698,7 @@ class UpdateAjaxTestMeta(BaseHandler):
 
 
 class UpdateAjaxPackages(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         L2_id = self.get_argument('L2_id')
         async with self.settings['pool'].acquire() as connection:
@@ -723,7 +725,7 @@ class UpdateAjaxPackages(BaseHandler):
 
 
 class updateAjaxSpecialPackageList(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         test_type = self.get_argument('test_type')
         L1_id = self.get_argument('L1_id')
