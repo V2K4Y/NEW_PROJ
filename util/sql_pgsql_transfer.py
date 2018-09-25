@@ -268,17 +268,21 @@ def dump_sql():
 	Renames:
 		1.
 			Original:
+				L1: 'Civil Services'
 				L2: 'UPSC'
 				L3: 'General Studies'
 			Final:
+				L1: 'Civil Services (Prelims)'
 				L2: 'Topic-wise (Paper I)'
 				L3: 'General Studies'
 		
 		2.
 			Original:
+				L1: 'Civil Services'
 				L2: 'UPSC'
 				L3: 'CSAT'
 			Final:
+				L1: 'Civil Services (Prelims)'
 				L2: 'Topic-wise (Paper II)'
 				L3: 'CSAT'
 

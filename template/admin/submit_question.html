@@ -67,10 +67,10 @@
     </div>
     <div class="answer upper_clear" style="text-align: center;">
         <h4 style=" display: inline;">ANSWER</h4>&nbsp;&nbsp;
-        <select name='answer'>
+        <select name='answer' id='answer' required>
             {% if q_data['q_no'] is not None %}
                 {% for idx, opt in enumerate(q_data['options']) %}
-                    {% if q_data['answer'][0][idx] %}
+                    {% if idx < len(q_data['answer'][0]) and q_data['answer'][0][idx] %}
                     <option value="{{ idx }}" selected>OPTION {{ idx + 1 }}</option>
                     {% else %}
                     <option value="{{ idx }}">OPTION {{ idx + 1 }}</option>
@@ -125,6 +125,12 @@
         }
         output.innerHTML += '</ul>';
 }
+    // Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
+    // This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
+    // Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
+    {% if (q_data['q_no'] is None) or (not any(q_data['answer'][0])) %}
+    document.getElementById('answer').selectedIndex = -1;
+    {% end %}
 </script>
 
 </script>
