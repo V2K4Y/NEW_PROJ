@@ -102,7 +102,9 @@ h3.tst_banner_text {
   background: #f3f8fe;
   padding-bottom: 59px
 }
-
+.tS_testimonial{
+  background: #f3f8fe;
+}
 .tst_series_exam {
   width: 29%;
   float: left;
@@ -344,7 +346,7 @@ h3.tst_banner_text {
 }
 
 .tst_series_join_student {
-  background: url(../images/join_now.png) no-repeat;
+  background: url(../images/India.jpg) no-repeat;
   padding: 113px 0;
   width: 100%
 }
@@ -459,20 +461,18 @@ h3.tst_banner_text {
   background-color: #e8f2fe;
   font-family: raleway-semibold
 }
-
 .update_loading {
-  position: absolute;
+  position: fixed;
   width: 100%;
   height: 100%;
-  background: rgba( 0, 0, 0, 0.5);
-  z-index: 99;
-  margin: auto
+  background: rgba( 0, 0, 0, 0.6);
+  z-index: 9999;
+  margin: auto;
+  top: 0;
 }
-
 .update_loading center {
-  margin-top: 35vh
+  margin-top: 25%;
 }
-
-.exam_nametabcontent .update_loading {
-  background: rgba( 0, 0, 0, 0)
+.update_loading img {
+  width: 4%;
 }

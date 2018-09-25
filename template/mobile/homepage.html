@@ -29,7 +29,7 @@
 
 {% block body %}
 <div ng-app="AllTestApp" ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
-	<div ng-if="update_conf || ajaxLoading" class="update_loading">
+	<div ng-show="update_conf || ajaxLoading" class="update_loading">
 		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
 	<div class="testSeries">
@@ -87,7 +87,7 @@
                             <li ng-repeat="x in testData.L0" ng-class="($index==currentShowIndex)?'active':''">
                             	<span id="{{!x.id}}" style="padding-top: 70px"> &nbsp;</span>
                             	<span ng-click="getSubData($index, x.url)">
-                            		<a><span ng-bind="x.name"></span> <i ng-class="(($index!==currentShowIndex)?'fa fa-angle-right':'fa fa-angle-down')"></i></a>
+                            		<a><span class="mob_list_open" title={{!x.name}} ng-bind="x.name"></span> <i ng-class="(($index!==currentShowIndex)?'fa fa-angle-right':'fa fa-angle-down')"></i></a>
                             	</span>
                             	<div ng-show="$index == currentShowIndex">
 	                            	<div class="col-xs-12 mobts_exam_expand">
@@ -156,48 +156,35 @@
 				</div>
 			</div>
 		</div>
-		<div class="testSeies_ExamName">
+		<div class="tS_testimonial">
 			<div class="container">
-				<div class="row tst_successApp_detail">
-					<div class="col-xs-12 col-sm-6 col-md-6">
-						<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-6 tst_successApp">
-						<h3>Stay Updated with the App</h3>
-						<p>Now success is just a click away! Practice thousand of questions, attempt free mock tests and take free quizzes anywhere anytime.</p>
-						<p>A seemingly easy and user-friendly test experience with our free Android App!</p>
-						<a target="_self" href=""><img src="{{ static_url('images/googlePlayBtnHomepage.png') }}" alt="image"></a>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="container">
-			<div class="row">
-				<h2 class="tst_series_heading">Testimonials</h2>
-				<div class="tstStudent_Slider">
-					<div class="col-md-12 MS-content">
-						<div class="item"> 
-							<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">	
-							<p class="tst_review">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
-							<h3  class="tst_student_name">Reena Raj</h3>
-							<p class="tst_examname">SSC CGL 2017</p>
+				<div class="row">
+					<h2 class="tst_series_heading">Testimonials</h2>
+					<div class="tstStudent_Slider">
+						<div class="col-md-12 MS-content">
+							<div class="item"> 
+								<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">	
+								<p class="tst_review">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
+								<h3  class="tst_student_name">Reena Raj</h3>
+								<p class="tst_examname">SSC CGL 2017</p>
+							</div>
+							<div class="item"> 
+								<img src="{{ static_url('images/pr.png') }}" class="img-responsive " alt="student_image">	
+								<p class="tst_review">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
+								<h3  class="tst_student_name">Aman Rai</h3>
+								<p class="tst_examname">IIT-JEE 2018</p>
+							</div>
+							<div class="item"> 
+								<img src="{{ static_url('images/ma.png') }}" class="img-responsive " alt="student_image">	
+								<p class="tst_review">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
+								<h3  class="tst_student_name">Prerna Yadav </h3>
+								<p class="tst_examname">UPSC Aspirant</p>
+							</div>
 						</div>
-						<div class="item"> 
-							<img src="{{ static_url('images/pr.png') }}" class="img-responsive " alt="student_image">	
-							<p class="tst_review">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
-							<h3  class="tst_student_name">Aman Rai</h3>
-							<p class="tst_examname">IIT-JEE 2018</p>
+						<div class="MS-controls">
+							<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+							<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
 						</div>
-						<div class="item"> 
-							<img src="{{ static_url('images/ma.png') }}" class="img-responsive " alt="student_image">	
-							<p class="tst_review">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
-							<h3  class="tst_student_name">Prerna Yadav </h3>
-							<p class="tst_examname">UPSC Aspirant</p>
-						</div>
-					</div>
-					<div class="MS-controls">
-						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
 					</div>
 				</div>
 			</div>
@@ -214,78 +201,78 @@
 				</div>
 			</div>
 		</div>
-		<div class="container tst_media_coverage">
-			<div class="row">
-				<div class="col-md-12">
-					<h5 class="tst_media_text">Our Partners</h5>
-				</div>
-				<div class="partner_logo_Slider">
-					<div class="col-md-12 MS-content">
-						<div class="item"> 
-						<a target="_self" href="https://market.edugorilla.com/vendors/career-point-kota/"><img src="{{ static_url('images/logo_2.png') }}" class="img-responsive " alt="partner-logo"></a>	
-						</div>
-						<div class="item"> 
-						<a target="_self" href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/"><img src="{{ static_url('images/logo_1.png') }}" class="img-responsive " alt="partner-logo"></a>
-						</div>
-						<div class="item"> 
-						<a target="_self" href="https://edugorilla.com/partner/acet/"><img src="{{ static_url('images/acet-footer.png') }}" class="img-responsive " alt="partner-logo"></a>	
-						</div>
-						<div class="item"> 
-						<a target="_self" href="https://market.edugorilla.com/vendors/motion-education-private-limited/"><img src="{{ static_url('images/photo.jpg') }}" class="img-responsive " alt="partner-logo"></a>	
-						</div>
-						<div class="item"> 
-						<a target="_self" href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/"><img src="{{ static_url('images/raoiit1.png') }}" class="img-responsive " alt="partner-logo"></a>		
-						</div>
-						<div class="item"> 
-						<a target="_self" href="https://market.edugorilla.com/vendors/avanti-store/"><img src="{{ static_url('images/logo_5.png') }}" class="img-responsive " alt="partner-logo"></a>
-						</div>
-						<div class="item"> 
-						<a target="_self" href="#"><img src="{{ static_url('images/bansalc-2.jpg') }}" class="img-responsive " alt="partner-logo"></a>
-						</div>
+		<div class="tS_testimonial">
+			<div class="container tst_media_coverage">
+				<div class="row">
+					<div class="col-md-12">
+						<h5 class="tst_media_text">Our Partners</h5>
 					</div>
-					<div class="MS-controls">
-						<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-						<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+					<div class="partner_logo_Slider">
+						<div class="col-md-12 MS-content">
+							<div class="item"> 
+							<a target="_self" href="https://market.edugorilla.com/vendors/career-point-kota/"><img src="{{ static_url('images/logo_2.png') }}" class="img-responsive " alt="partner-logo"></a>	
+							</div>
+							<div class="item"> 
+							<a target="_self" href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/"><img src="{{ static_url('images/logo_1.png') }}" class="img-responsive " alt="partner-logo"></a>
+							</div>
+							<div class="item"> 
+							<a target="_self" href="https://edugorilla.com/partner/acet/"><img src="{{ static_url('images/acet-footer.png') }}" class="img-responsive " alt="partner-logo"></a>	
+							</div>
+							<div class="item"> 
+							<a target="_self" href="https://market.edugorilla.com/vendors/motion-education-private-limited/"><img src="{{ static_url('images/photo.jpg') }}" class="img-responsive " alt="partner-logo"></a>	
+							</div>
+							<div class="item"> 
+							<a target="_self" href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/"><img src="{{ static_url('images/raoiit1.png') }}" class="img-responsive " alt="partner-logo"></a>		
+							</div>
+							<div class="item"> 
+							<a target="_self" href="https://market.edugorilla.com/vendors/avanti-store/"><img src="{{ static_url('images/logo_5.png') }}" class="img-responsive " alt="partner-logo"></a>
+							</div>
+							<div class="item"> 
+							<a target="_self" href="#"><img src="{{ static_url('images/bansalc-2.jpg') }}" class="img-responsive " alt="partner-logo"></a>
+							</div>
+						</div>
+						<div class="MS-controls">
+							<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+							<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-		<div class="testSeies_ExamName">
-			<div class="container tst_media_coverage">
-				<div class="row">
-					<div class="col-md-12">
-						<h5 class="tst_media_text">As Seen On</h5>
-					</div>
-					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-						<a target="_self" href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
-							<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
-						</a>	
-					</div>
-					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-						<a target="_self" href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
-							<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
-						</a>	
-					</div>
-					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-						<a target="_self" href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
-							<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
-						</a>	
-					</div>
-					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-						<a target="_self" href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
-							<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
-						</a>	
-					</div>
-					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-						<a target="_self" href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
-							<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
-						</a>	
-					</div>
-					<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-						<a target="_self" href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
-							<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
-						</a>	
-					</div>
+		<div class="container tst_media_coverage">
+			<div class="row">
+				<div class="col-md-12">
+					<h5 class="tst_media_text">As Seen On</h5>
+				</div>
+				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
+					<a target="_self" href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
+						<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
+					</a>	
+				</div>
+				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
+					<a target="_self" href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
+						<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
+					</a>	
+				</div>
+				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
+					<a target="_self" href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
+						<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
+					</a>	
+				</div>
+				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
+					<a target="_self" href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
+						<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
+					</a>	
+				</div>
+				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
+					<a target="_self" href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
+						<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
+					</a>	
+				</div>
+				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
+					<a target="_self" href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
+						<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
+					</a>	
 				</div>
 			</div>
 		</div>

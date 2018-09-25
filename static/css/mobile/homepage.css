@@ -344,9 +344,15 @@ h3.tst_banner_text {
 }
 
 .tst_series_join_student {
-  background: url(../../images/join_now.png) no-repeat;
-  padding: 113px 0;
-  width: 100%
+    background: url('../../images/INDIA2.png') no-repeat;
+    padding: 113px 0 113px 0;
+    width: 100%;
+    background-position: center;
+}
+
+.tst_series_join_student {
+    padding: 0px 0 31px 0;
+    background-size: contain;
 }
 
 .tst_join_text {
@@ -508,8 +514,8 @@ h3.tst_banner_text {
     margin: 27px 8px 22px 7px;
   }
   .tst_series_exam h4 {
-    font-size: 17px;
-    word-break: break-all
+    font-size: 16px;
+    word-break: break-word;
   }
   .tst_series_heading {
     font-size: 23px;
@@ -552,10 +558,7 @@ h3.tst_banner_text {
     padding: 1px 9px;
     top: 177px
   }
-  .tst_series_join_student {
-    padding: 0 0 31px;
-    background-size: cover
-  }
+ 
   .tst_join_text {
     font-size: 27px;
     line-height: 35px
@@ -571,6 +574,7 @@ h3.tst_banner_text {
   .tst_user_exam_nob {
   margin-bottom: 0;
   padding: 0px 5px;
+  overflow: hidden;
   }
   .tst_signup {
   padding: 13px 5px;
@@ -595,4 +599,14 @@ h3.tst_banner_text {
 }
 .update_loading img {
   width: 10%;
+}
+.tS_testimonial{
+  background: #f3f8fe;
+}
+span.mob_list_open {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 92%;
+    display: inline-block;
 }

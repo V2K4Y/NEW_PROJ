@@ -290,7 +290,7 @@ body{
   outline: 0;
   color: #000;
   padding: 0 0px;
-  top: 10px;
+  top: -4px;
 }
 .mobEx_partner_logo_Slider .MS-controls button:hover {
   cursor: pointer;
@@ -315,11 +315,8 @@ body{
   font-size: 25px;
 }
 .mobEx_testSeies_ExamName {
-  background: #fff;
+  background: #f3f8fe;
   padding: 5px 0 20px 0;
-}
-.mobEx_testSeies_media_coverage {
-    background-color: #f2f2f2;
 }
 .TS_free_ribbon {
   padding: 1px 12px;
@@ -359,15 +356,18 @@ body{
 #unlockTest {
   margin: -10px;
 }
-.loading_back {
+.update_loading {
   position: fixed;
   width: 100%;
-  margin-left: -16px;
-  background: rgba(0,0,0,0.7);
+  height: 100%;
+  background: rgba( 0, 0, 0, 0.6);
   z-index: 9999;
+  margin: auto;
+  top: 0;
+}
+.update_loading center {
+  margin-top: 80%;
 }
 .update_loading img {
   width: 10%;
-  margin-top: 50%;
-  margin-bottom: 100%;
 }

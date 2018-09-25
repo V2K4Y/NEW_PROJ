@@ -119,3 +119,10 @@ body{
 .update_loading img {
   width: 10%;
 }
+.Mob_slctExam_list li a span {
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   width: 92%;
+   display: inline-block;
+}

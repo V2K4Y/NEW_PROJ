@@ -5,6 +5,7 @@ SinglePage.controller('SingleCtrl', ['$scope', '$http', function($scope, $http){
 	$scope.allData = [];
 	$scope.showData = {};
 	$scope.currentIndex = 0;
+	$scope.ajaxLoading = true;
 
 	$scope.load = function () {
 		$scope.getData();
@@ -19,6 +20,7 @@ SinglePage.controller('SingleCtrl', ['$scope', '$http', function($scope, $http){
 			if (response.status == 200) {
 				$scope.allData = JSON.parse(JSON.stringify(response.data));
 				$scope.showData = $scope.allData[0];
+				$scope.ajaxLoading = false;
 			}
 		},
 		function(error) {

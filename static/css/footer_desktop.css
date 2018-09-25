@@ -897,12 +897,14 @@ h3.coming-soon-anchor {
 	margin: 27px 0 0 0;
 }
 .eg-footer-social .social_link {
-	margin: 0;
+    margin: 0;
+    padding: 0 0 0 0;
 }
 .eg-footer-social li {
-	margin-bottom: 5px;
-	line-height: 30px;
-	list-style: none;
+    margin-bottom: 5px;
+    line-height: 30px;
+    list-style: none;
+    display: inline-block;
 }
 .eg-footer-social a {
     font-size: 16px;

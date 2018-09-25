@@ -8,6 +8,9 @@
 
 {% block body %}
 	<div class="slct_exam_Page" ng-app="SingleApp" ng-controller="SingleCtrl" ng-init="load()">
+		<div ng-if="ajaxLoading" class="update_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+		</div>
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12">

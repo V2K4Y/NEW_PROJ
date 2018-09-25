@@ -1819,8 +1819,10 @@ body.eg_mobile_menu_expanded {
 	text-decoration: none;
 }
 .eg-footer-social {
-	margin: 0;
-	display: inline-block;
+    margin: 0;
+    display: inline-block;
+    transform: translateY(12px);
+    padding: 0 0 0 25px;
 }
 .eg-footer-social > li {
 	display: inline-block;

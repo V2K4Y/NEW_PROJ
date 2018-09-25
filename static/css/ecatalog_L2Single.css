@@ -202,7 +202,6 @@ body{
   padding-top: 39px;
 }
 .testSeies_media_coverage {
-  background: #f2f2f2;
   padding: 43px 0;
 }
 .test_exam_load_more {
@@ -471,15 +470,19 @@ line-height: 33px !important;
 }
 }
 .update_loading {
-  position: absolute;
+  position: fixed;
   width: 100%;
   height: 100%;
-  background: rgba( 0,0,0,0 );
-  z-index: 99;
+  background: rgba( 0, 0, 0, 0.6);
+  z-index: 9999;
   margin: auto;
+  top: 0;
 }
 .update_loading center {
-  margin-top: 10vh;
+  margin-top: 25%;
+}
+.update_loading img {
+  width: 4%;
 }
 
 .TS_free_ribbon {
