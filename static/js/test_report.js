@@ -32,6 +32,7 @@
     
     TestReport.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
     
+        $scope.ajaxLoading = true;
         $scope.reviewed = true;
         $scope.show_one = true;
         $scope.report_data = {};
@@ -93,6 +94,7 @@
                     if ($scope.report_data.test_details.rating) {
                         $scope.reviewed = false;
                     }
+                    $scope.ajaxLoading = false;
                 }
             },
             function(error) {
@@ -137,6 +139,7 @@
         }
 
         $scope.get_details_analytics = function (sec_id, index_id) {
+            $scope.ajaxLoading = true;
             var req = {
                 method:'GET',
                 url: "/api/v1/mytests/submitdata?rid="+location.pathname.split('/')[3]+"&sid="+sec_id,
@@ -152,6 +155,7 @@
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
                     $scope.show_single_data = $scope.show_data[0];
                 }
+                $scope.ajaxLoading = false;
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");

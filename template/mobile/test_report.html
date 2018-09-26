@@ -8,6 +8,9 @@
 
 {% block body %}
 	<div class="mob_performance_page" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+		<div ng-if="ajaxLoading" class="update_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+		</div>
 		<div class="row mob_pf_test_perform">
 			<div class="mob_pf_leader_board">
 				<button type="button" data-toggle="modal" data-target="#myModal"><img src="{{ static_url('images/leaderboard.png') }}" alt="image"></button>

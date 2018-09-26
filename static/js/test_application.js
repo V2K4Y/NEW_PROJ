@@ -55,6 +55,7 @@
 		$scope.ajaxLoading = false;
 		$scope.user_data = {};
 		$scope.test_name = "";
+		$scope.test_submit_error = "";
 		
 		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
@@ -324,10 +325,17 @@
 					}
 				}
 				$http(req).then(function(response) {
-					$scope.s = 1;
-					$window.location.href = '/my_tests?type=attempted';
+					var data = JSON.parse(JSON.stringify(response.data));
+					if(data.status == 1) {
+						$scope.s = 1;
+						$window.location.href = '/my_tests?type=attempted';
+					}
+					else {
+						$scope.test_submit_error = data.error_msg;
+					}
 				},
 	            function(error) {
+	            	$scope.test_submit_error = "Something went wrong! Please try again!";
 	                console.log("Something went wrong! Please try again later!");
 	            });	
 			}
@@ -346,6 +354,10 @@
 			if(index_id == -1) {
 				$scope.clear_response();
 			}
+		}
+		$scope.close_error = function () {
+			$scope.test_submit_error = "";
+			
 		}
 	}]);
 })(angular);

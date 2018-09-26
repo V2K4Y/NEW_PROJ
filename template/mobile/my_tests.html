@@ -9,6 +9,9 @@
 
 {% block body %}
 	<div class="mob_profile_page" ng-app="UserProfileApp" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
+		<div ng-show="update_conf || ajaxLoading" class="update_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+		</div>
 		<div class="mob_prof_student">
 			<img ng-src="{{!user_data.profile_image}}" alt="Profileimage" class="img-responsive">
 			<button class="mob_prof_edit" ng-click="show_test_model()">EDIT</button>
@@ -90,9 +93,9 @@
 					<ul class="nav nav-tabs mob_prof_score_camparison_tabs">
 						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
 					</ul>
-					<div ng-if="ajaxLoading" class="update_loading">
+					<!-- <div ng-if="ajaxLoading" class="update_loading">
 						<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-					</div>
+					</div> -->
 					<div class="mob_prof_test_series_score" ng-if="!ajaxLoading">
 						<div class="tab-content">
 							<div class="tab-pane fade in active">

@@ -335,6 +335,7 @@
 					}
 				},
 	            function(error) {
+	                $scope.test_submit_error = "Something went wrong! Please try again!";
 	                console.log("Something went wrong! Please try again later!");
 	            });	
 			}
@@ -353,6 +354,10 @@
 			if(index_id == -1) {
 				$scope.clear_response();
 			}
+		}
+		$scope.close_error = function () {
+			$scope.test_submit_error = "";
+			
 		}
 	}]);
 })(angular);

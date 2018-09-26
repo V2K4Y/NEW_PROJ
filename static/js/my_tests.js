@@ -38,7 +38,8 @@
         var id_s = 0;
         $scope.user_data = $scope.test_details = {};
         $scope.show_test_data = $scope.COI = [];
-        $scope.moreValue = $scope.profile_edit = $scope.ajaxLoading = $scope.update_conf = false;
+        $scope.moreValue = $scope.profile_edit = $scope.update_conf = false;
+        $scope.ajaxLoading = true;
         $scope.active_data = "attempted";
         $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
 
