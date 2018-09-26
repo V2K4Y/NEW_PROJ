@@ -185,10 +185,15 @@ def dump_sql():
 	#########################################
 	idx_variety = dict()
 	multimedia, img_href_stat = dict(), {'img': 0, 'href': 0, 'ip': 0}
-	# Data cleaning as done in `test_answer_fixes.py`
+	'''
+	Changes:
+		1. Data cleaning as done in `test_answer_fixes.py`
+		2. Fixing the total marks count in column `sect_data`
+	'''
 	N, curr_idx = len(L5_DATA), 0
 	for key, data in L5_DATA.items():
 		qdata = json.loads(data['qdata'])
+		sect_data = json.loads(data['sect_data'])
 		answer = json.loads(data['answer'])
 
 		# key fix
@@ -218,9 +223,15 @@ def dump_sql():
 				que['q_string'] = findReplaceUrl(multimedia, img_href_stat, que['q_string'])
 				que['q_option'] = [findReplaceUrl(multimedia, img_href_stat, i) for i in que['q_option']]
 
+		# Fixing 'total_marks' in sect_data. Right now its fixed in a way so that later when questions are deleted
+		# by operations team, we can enable 'Adjust Total marks' through admin tool
+		for k1, v1 in sect_data.items():
+			sect_data[k1]['q_mark'] = v1['q_count'] * v1['q_mark']
+
 		# Updating original datasource
 		L5_DATA[key]['qdata'] = json.dumps(qdata)
 		L5_DATA[key]['answer'] = json.dumps(new_answer)
+		L5_DATA[key]['sect_data'] = json.dumps(sect_data)
 
 		if curr_idx % 5 == 0:
 			print("Progress (fixing q_data):", round(curr_idx/N*100, 2), end='\r')
@@ -298,6 +309,170 @@ def dump_sql():
 	TAXONOMY_L2['Topic-wise (Paper II)'] = {'ID': None, 'L3': {'CSAT': x['L3']['CSAT']}}
 	print(TAXONOMY_L2.keys())
 
+	# Phase 2 movements
+	#	1. For 'Topic-wise (Paper I)'
+	#	2. For 'Topic-wise (Paper II)'
+	'''
+	Contet movement after the content team fucked up things.
+		1.
+			Original:
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Studies'
+				L4: 'History'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+			Final (moved to new L4 - Mock Tests):
+				L2: 'Topic-wise (Paper I)'
+				L3: 'Ancient and Medie...'
+				L4: 'Mock Tests'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+
+		2.
+			Original:
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Studies'
+				L4: 'Geography'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+			Final (moved to new L4 - Mock Tests):
+				L2: 'Topic-wise (Paper I)'
+				L3: 'World Geography'
+				L4: 'Mock Tests'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+
+		3. 
+			Original:
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Studies'
+				L4: 'Economics'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+			Final (moved to new L4 - Mock Tests):
+				L2: 'Topic-wise (Paper I)'
+				L3: 'Economy'
+				L4: 'Mock Tests'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+
+		4. 
+			Original:
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Studies'
+				L4: 'Science and Technology'
+				L5: 'Mock Test 1'
+					'Mock Test 2'
+			Final (moved to new L4 - Mock Tests):
+				L2: 'Topic-wise (Paper I)'
+				L3: 'Science and Techn...'
+				L4: 'Mock Tests'
+				L5: 'Mock Test 1, Mock Test 2'
+
+		5. 
+			Original:
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Studies'
+				L4: 'General Science'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+			Final (moved to new L3 - General Science):
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Science'
+				L4: 'Mock Tests,
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+
+		6. 
+			Original:
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Studies'
+				L4: 'India Polity & Governance'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+			Final (moved to new L4 - Mock Tests):
+				L2: 'Topic-wise (Paper I)'
+				L3: 'Indian Polity'
+				L4: 'Mock Tests,
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3, Mock Test 4, Mock Test 5'
+
+		7. 
+			Original:
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Studies'
+				L4: 'General Awareness'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3'
+			Final (moved to new L3 - General Awareness):
+				L2: 'Topic-wise (Paper I)'
+				L3: 'General Awareness'
+				L4: 'Mock Tests'
+				L5: 'Mock Test 1, Mock Test 2, Mock Test 3'
+	'''
+
+	#######################
+	# For 'Topic-wise (Paper I)'
+	L4_L3_maps = [
+		#############
+		# Existing L3's
+		('History', 'Ancient and Medie...'),
+		('Geography', 'World Geography'),
+		('Economics', 'Economy'),
+		('Science and Technology', 'Science and Techn...'),
+		('India Polity & Governance', 'Indian Polity'),
+		##############
+		# Newly created L3's
+		('General Science', 'General Science'),
+		('General Awareness', 'General Awareness')
+	]
+	for token in L4_L3_maps:
+		L4_name = token[0]
+		new_L3 = token[1]
+		L5 = TAXONOMY_L2['Topic-wise (Paper I)']['L3']['General Studies']['L4'].pop(L4_name)
+
+		# Creating if no L3 key is existent
+		if new_L3 not in TAXONOMY_L2['Topic-wise (Paper I)']['L3']:
+			print('Created new L3:', new_L3)
+			TAXONOMY_L2['Topic-wise (Paper I)']['L3'][new_L3] = {'ID': None, 'L4': dict()}
+
+		# No L4 key with name 'Mock Tests' should exist in the L3
+		if 'Mock Tests' in TAXONOMY_L2['Topic-wise (Paper I)']['L3'][new_L3]['L4']:
+			print('ERROR (Duplicates)')
+			sys.exit()
+
+		TAXONOMY_L2['Topic-wise (Paper I)']['L3'][new_L3]['L4']['Mock Tests'] = L5
+
+	# Now check to see if all the L4 are emptied from 'General Studies'
+	if TAXONOMY_L2['Topic-wise (Paper I)']['L3']['General Studies']['L4']:
+		print('ERROR (Duplicates)')
+		sys.exit()
+
+	#######################
+	# For 'Topic-wise (Paper II)'
+	L4_L3_maps = [
+		#############
+		# Existing L3's
+		('Reasoning Ability', 'Reasoning Aptitude'),
+		('English Language', 'Verbal Aptitude'),
+		('Quantitative Aptitude', 'Quantitative Apti...')
+		##############
+	]
+	for token in L4_L3_maps:
+		L4_name = token[0]
+		new_L3 = token[1]
+		L5 = TAXONOMY_L2['Topic-wise (Paper II)']['L3']['CSAT']['L4'].pop(L4_name)
+
+		# Creating if no L3 key is existent
+		if new_L3 not in TAXONOMY_L2['Topic-wise (Paper I)']['L3']:
+			print('Created new L3:', new_L3)
+			TAXONOMY_L2['Topic-wise (Paper II)']['L3'][new_L3] = {'ID': None, 'L4': dict()}
+
+		# No L4 key with name 'Mock Tests' should exist in the L3
+		if 'Mock Tests' in TAXONOMY_L2['Topic-wise (Paper II)']['L3'][new_L3]['L4']:
+			print('ERROR (Duplicates)')
+			sys.exit()
+
+		TAXONOMY_L2['Topic-wise (Paper II)']['L3'][new_L3]['L4']['Mock Tests'] = L5
+
+	# Now check to see if all the L4 are emptied from 'CSAT'
+	if TAXONOMY_L2['Topic-wise (Paper II)']['L3']['CSAT']['L4']:
+		print('ERROR (Duplicates)')
+		sys.exit()
+	
+	# Pop out the empty 'General Studies', and 'CSAT
+	TAXONOMY_L2['Topic-wise (Paper I)']['L3'].pop('General Studies')
+	TAXONOMY_L2['Topic-wise (Paper II)']['L3'].pop('CSAT')
+
 	if 0:
 		# Visualize the mapping
 		for L2_name, L2_data in TAXONOMY_L2.items():
@@ -334,7 +509,7 @@ async def export_into_pgsql():
 				PL2_id = PL2_ids[0]['id']
 				# first check if the L3 exists. Otherwise we create it.
 				for L3_name, L3 in L2['L3'].items():
-					q = "SELECT ID FROM eg_sections WHERE section_name=$1 AND exam_id=$2;"
+					q = "SELECT ID FROM eg_sections WHERE section_name=$1 AND exam_id=$2 AND level=3;"
 					##################
 					# Uniqueness check
 					if len(await connection.fetch(q, L3_name, PL2_id)) > 1:
