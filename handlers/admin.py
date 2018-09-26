@@ -572,6 +572,80 @@ class QuestionDelete(BaseHandler):
         self.redirect("/admin/q_delete")
 
 
+class CreateTaxonomyHome(BaseHandler):
+    @adminauthenticated
+    def get(self):
+        self.render("admin/create_taxonomy.html")
+
+
+class CreateTaxonomyL3(BaseHandler):
+    @adminauthenticated
+    def get(self):
+        self.render("admin/create_taxonomy_L3.html")
+
+    @adminauthenticated
+    async def post(self):
+        L2_id = self.get_body_argument('L2')
+        L3_name = self.get_body_argument('L3_name')
+
+        # Checks
+        if not L2_id.isdigit():
+            return self.write("<h1>Invalid L2_name</h1>")
+        
+        # Conversion
+        L2_id = int(L2_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND exam_id=$2 AND level=3;"
+                count = await connection.fetchval(q, L3_name, L2_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L3_name: %s" % L3_name)
+                if count > 0:
+                    return self.write("<h1>L3_name '%s' is not unique for L2_id: %s</h1>" % (L3_name, L2_id))
+            
+                # If unique then add
+                q = "INSERT INTO eg_sections (section_name, exam_id, level) VALUES ($1, $2, 3);"
+                await connection.execute(q, L3_name, L2_id)
+        self.redirect("/admin")
+
+
+class CreateTaxonomyL4(BaseHandler):
+    @adminauthenticated
+    def get(self):
+        self.render("admin/create_taxonomy_L4.html")
+    
+    @adminauthenticated
+    async def post(self):
+        L2_id = self.get_body_argument('L2')
+        L3_id = self.get_body_argument('L3')
+        L4_name = self.get_body_argument('L4_name')
+
+        # Checks
+        if not L2_id.isdigit():
+            return self.write("<h1>Invalid L2_name</h1>")
+        if not L3_id.isdigit():
+            return self.write("<h1>Invalid L3_name</h1>")
+
+        # Conversion
+        L2_id = int(L2_id)
+        L3_id = int(L3_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND parent_id=$2 AND level=4;"
+                count = await connection.fetchval(q, L4_name, L3_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L4_name: %s" % L4_name)
+                if count > 0:
+                    return self.write("<h1>L4_name '%s' is not unique for L3_id: %s</h1>" % (L4_name, L3_id))
+            
+                # If unique then add
+                q = "INSERT INTO eg_sections (section_name, parent_id, exam_id, level) VALUES ($1, $2, $3, 4);"
+                await connection.execute(q, L4_name, L3_id, L2_id)
+        self.redirect("/admin")
+
+
 class CreateL5Test(BaseHandler):
     @adminauthenticated
     def get(self):
@@ -579,10 +653,13 @@ class CreateL5Test(BaseHandler):
     
     @adminauthenticated
     async def post(self):
-        print(self.request.body)
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
         duration = self.get_body_argument('duration')
+
+        # Checks
+        if not L4_id.isdigit():
+            return self.write("<h1>Invalid L2_name</h1>")
 
         # Conversions 1
         L4_id = int(L4_id)
@@ -592,8 +669,9 @@ class CreateL5Test(BaseHandler):
             async with connection.transaction():
                 q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
                 count = await connection.fetchval(q, test_name, L4_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % test_name)
                 if count > 0:
-                    return self.write("<h1>Test is not unique for the given L4_id: %s</h1>" % L4_id)
+                    return self.write("<h1>Testname '%s' is not unique for the given L4_id: %s</h1>" % (test_name, L4_id))
 
         # Database columns
         L5_DATA = {
