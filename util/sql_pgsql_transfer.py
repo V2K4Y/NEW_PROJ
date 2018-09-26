@@ -286,10 +286,11 @@ def dump_sql():
 				L2: 'Topic-wise (Paper II)'
 				L3: 'CSAT'
 
-	Only three L2's have been created
+	4 L2's have been modified (no new created)
 		> 'JEE (Main / Advanced)'
 		> 'NEET'
-		> 'UPSC' (local) 
+		> 'UPSC' (local)
+		> 'Mock Test'
 	'''
 	print(TAXONOMY_L2.keys())
 	x = TAXONOMY_L2.pop('UPSC')
@@ -321,11 +322,16 @@ async def export_into_pgsql():
 
 	async with pool.acquire() as connection:
 		async with connection.transaction():
-			# It was checked that all the L2 exists and are unique
-			# Therefore no need to create new L2 or check for uniqueness
 			for L2_name, L2 in TAXONOMY_L2.items():
 				q = "SELECT ID FROM eg_exams WHERE exam_name=$1 AND level=2;"
-				PL2_id = await connection.fetchval(q, L2_name)
+				PL2_ids = await connection.fetch(q, L2_name)
+
+				# again check L2 uniqueness
+				if len(PL2_ids) > 1:
+					print('ERROR (Duplicates)')
+					sys.exit()
+
+				PL2_id = PL2_ids[0]['id']
 				# first check if the L3 exists. Otherwise we create it.
 				for L3_name, L3 in L2['L3'].items():
 					q = "SELECT ID FROM eg_sections WHERE section_name=$1 AND exam_id=$2;"
@@ -365,7 +371,7 @@ async def export_into_pgsql():
 							PL5_id = await connection.fetchval(q, data['test_name'], data['qdata'], data['answer'], data['sect_data'], data['duration'], PL4_id)
 							print(' >> L5 Created: {0} ({1})'.format(L5_name, PL5_id))
 							# Update eg_testmeta
-							q = "INSERT INTO eg_test_meta (ID) VALUES ($1);"
+							q = "INSERT INTO eg_test_meta (ID, origin_source) VALUES ($1, 2);"
 							await connection.execute(q, PL5_id)
 
 if __name__ == '__main__':
