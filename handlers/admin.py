@@ -456,10 +456,10 @@ class QuestionSubmit(BaseHandler):
                 if q_no is not None:
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
-                    L5 = int(L5)
+                L5 = int(L5)
                 await updateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, qstring, options, q_answer_array, explanation, q_no)
             except Exception:
-                return self.write("<h1>Something went wrong: Error Code - 121")
+                return self.write("<h1>Something went wrong: Error Code - 121</h1>")
             return self.redirect("/admin/q_submit")
         else:
             return self.write("<h1>Incorrect submission</h1>")
@@ -499,7 +499,8 @@ async def updateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answe
                     'qid': qid
                 })
                 answer[sec_id][qid] = [q_answer_array, explanation]
-                sect_data[sec_id]['q_count'] += 1
+                sect_data[sec_id]['q_count'] = len(section['sec_questions'])
+                sect_data[sec_id]['q_mark'] = sect_data[sec_id]['q_count'] * section['q_mark']
 
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
@@ -569,6 +570,107 @@ class QuestionDelete(BaseHandler):
                 q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
                 await connection.execute(q, qdata, answer, sect_data, int(L5_id))
         self.redirect("/admin/q_delete")
+
+
+class CreateL5Test(BaseHandler):
+    @adminauthenticated
+    def get(self):
+        self.render("admin/create_L5_test.html")
+    
+    @adminauthenticated
+    async def post(self):
+        print(self.request.body)
+        L4_id = self.get_body_argument('L4')
+        test_name = self.get_body_argument('test_name')
+        duration = self.get_body_argument('duration')
+
+        # Conversions 1
+        L4_id = int(L4_id)
+
+        # Test Uniqueness name check
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
+                count = await connection.fetchval(q, test_name, L4_id)
+                if count > 0:
+                    return self.write("<h1>Test is not unique for the given L4_id: %s</h1>" % L4_id)
+
+        # Database columns
+        L5_DATA = {
+            'test_name': test_name,
+            'qdata': {
+                    'sec_details': [],
+                    'test_name': test_name,
+                    'test_id': uuid4().hex,
+                    'test_time': duration,
+                },
+            'answer': dict(),
+            'sect_data': dict(),
+            'duration': duration,
+            'section_id': int(L4_id)
+        }
+
+        # Section count is variable. So keep iterating until the next in pattern is not found.
+        sec_details, sec_count = [], 0
+        while True:
+            sec_name = self.get_body_argument('sect_name_%s' % sec_count)
+            mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
+            mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
+
+            # Conversions 2.
+            #   > First convert to float. (This will preserve any default decimals)
+            #   > Then check if its integer.
+            #       > If integer, then convert to integer
+            #       > Else, round the float to 2 decimal places
+            mark_pos = float(mark_pos)
+            mark_neg = float(mark_neg)
+            if mark_pos.is_integer():
+                mark_pos = int(mark_pos)
+            else: mark_pos = round(mark_pos, 2)
+            if mark_neg.is_integer():
+                mark_neg = int(mark_neg)
+            else: mark_neg = round(mark_neg, 2)
+            # Append
+            sec_details.append([sec_name, mark_pos, mark_neg])
+            sec_count += 1
+
+            # Check if next name exists. Also keep a check on max section
+            next_name = self.get_body_argument('sect_name_%s' % sec_count, None)
+            if next_name is None or sec_count >= 5:
+                break
+
+        for sd in sec_details:
+            sec_id = uuid4().hex
+            per_sect_qdata = {
+                'sec_id': sec_id,
+                'sec_name': sd[0],
+                'q_mark': sd[1],
+                'neg_mark': sd[2],
+                'sec_questions': []
+            }
+            # Update qdata
+            L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
+            # Update sect_data
+            L5_DATA['sect_data'][sec_id] = {'q_mark': 0, 'q_count': 0}
+            # Update answer
+            L5_DATA['answer'][sec_id] = dict()
+
+        # Update in database
+        L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])
+        L5_DATA['sect_data'] = escape.json_encode(L5_DATA['sect_data'])
+        L5_DATA['answer'] = escape.json_encode(L5_DATA['answer'])
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Update eg_tests
+                q = "INSERT INTO eg_tests (test_name, qdata, answer, sect_data, duration, section_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_tests with new Test: %s" % L5_id)
+                # Update eg_testmeta
+                q = "INSERT INTO eg_test_meta (ID, origin_source) VALUES ($1, 2);"
+                await connection.execute(q, L5_id)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
+        self.redirect("/admin/create_L5_test")
 
 #################################################
 #################################################

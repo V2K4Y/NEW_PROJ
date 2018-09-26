@@ -63,6 +63,7 @@ class Application(tornado.web.Application):
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/special_pass_stat", handlers.admin.SpecialPassStat),
+            (r"/admin/create_L5_test", handlers.admin.CreateL5Test),
             (r"/admin/q_submit", handlers.admin.QuestionSubmit),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             # Admin AJAX Handlers
