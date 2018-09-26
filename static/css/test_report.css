@@ -214,8 +214,16 @@ ul.report_breadcrumb li a:hover {
 	font-size: 16px;
 }
 .score_camparison_tabs {
-	border: none;
-	margin-top: 20px;
+    border: none;
+    margin-top: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    padding: 7px 0 18px 0;
+}
+.score_camparison_tabs li {
+	display: inline-block;
+	float: unset;
 }
 .score_camparison_tabs > li > a {
 	background: #ecfafb;
@@ -226,6 +234,7 @@ ul.report_breadcrumb li a:hover {
 	color: #3d3c41;
 	font-family: 'Raleway-Medium';
 	outline: none;
+	cursor: pointer;
 }
 .score_camparison_tabs > li.active > a,.score_camparison_tabs > li > a:hover,
 .score_camparison_tabs > li.active > a:hover {
@@ -344,7 +353,7 @@ label.star:before {
 	border-bottom: 1px solid #edf3ef;
 }
 .exm_report_tab div:hover {
-    background-color: #ddd;
+    background-color: #e6e6e6;
 }
 .exm_report_tab div.active {
 	background-color: #edfff1;

@@ -128,6 +128,7 @@ ul.ques_paper_breadcrumb li a:hover {
 }
 .exam_topictab button.active {
   color: #fff;
+  background: lightslategrey;
 }
 .topic_questions {
   border: 1px solid #ced5e8;
@@ -539,4 +540,8 @@ ul.quest_ans_click li img, p {
 }
 .ts_inst_quest_instrcn li {
   margin: 2em 0em;
+}
+.active_btn {
+  color: white;
+  background: lightslategrey;
 }

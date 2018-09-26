@@ -178,7 +178,7 @@
 					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">
 						<div class="exam_topictab">
 							<h3>Chapters</h3>
-							<button ng-init="sec_count=0" ng-repeat="sec in sections" class="exam_topictablinks" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name']"></button>
+							<button ng-init="sec_count=0" ng-repeat="sec in sections" class="exam_topictablinks" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name']" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
 						</div>
 					</div>
 					<div class="col-xs-12 col-sm-5 col-md-7 topic_questions">
@@ -249,14 +249,8 @@
 								<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
 							</ul>
 							<div class="row">
-								<div class="col-xs-12 col-sm-6 col-md-6">
-									<button type="button" class="btn ans_reponse ques_sidebar_button">Question Paper</button>
-								</div>
-								<div class="col-xs-12 col-sm-6 col-md-6">
-									<button type="button" class="btn ans_reponse ques_sidebar_button">Instructions</button>
-								</div>
 								<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
-										<button type="submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></span></button>
+									<button type="submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></span></button>
 								</div>
 							</div>
 						</div>

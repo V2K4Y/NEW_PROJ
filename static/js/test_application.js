@@ -261,14 +261,14 @@
 			var state = "none";
 			if (index_id > -1) {
 				if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr')) {
-					state = 'green';
+					state = '#50d071';
 				}
 				else {
 					if ($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
-						state = 'red';
+						state = '#f3443f';
 					}
 					else {
-						state = 'yellow';
+						state = '#fdd303';
 					}
 				}
 			}
@@ -277,7 +277,7 @@
 			}
 	
 			var return_style = {};
-			if (state == 'green' || state == 'red') {
+			if (state == '#50d071' || state == '#f3443f') {
 				return_style = {
 					"background" : state,
 					"color" : "white"
