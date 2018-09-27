@@ -189,8 +189,10 @@ def dump_sql():
 	Changes:
 		1. Data cleaning as done in `test_answer_fixes.py`
 		2. Fixing the total marks count in column `sect_data`
+		3. Fixing the negetaive mark. (convention is marks cannot be negative. while evaluation it will be adjusted)
 	'''
 	N, curr_idx = len(L5_DATA), 0
+	flip_count = 0
 	for key, data in L5_DATA.items():
 		qdata = json.loads(data['qdata'])
 		sect_data = json.loads(data['sect_data'])
@@ -228,6 +230,15 @@ def dump_sql():
 		for k1, v1 in sect_data.items():
 			sect_data[k1]['q_mark'] = v1['q_count'] * v1['q_mark']
 
+		# Fixing negative mark issue. Marks cannot be negative.
+		flipped = False
+		for sec in qdata['sec_details']:
+			if sec['neg_mark'] < 0:
+				sec['neg_mark'] *= -1
+				flipped = True
+		if flipped:
+			flip_count += 1
+
 		# Updating original datasource
 		L5_DATA[key]['qdata'] = json.dumps(qdata)
 		L5_DATA[key]['answer'] = json.dumps(new_answer)
@@ -237,6 +248,7 @@ def dump_sql():
 			print("Progress (fixing q_data):", round(curr_idx/N*100, 2), end='\r')
 		curr_idx += 1
 	print("Progress (fixing q_data): 100", ' '*20)
+	print("Flip count", flip_count)
 
 	#########################################
 	# Create dump directory
