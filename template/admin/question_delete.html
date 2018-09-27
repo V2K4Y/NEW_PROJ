@@ -37,11 +37,6 @@
         </table>
     </div>
     <div class="que_band band">
-        <label class="check_box">
-            Adjust total marks:
-            <input type="checkbox" name="adjust_total" value="1" id="adjust_total" onchange="adjustTotalConfirm()">
-        </label>
-        &nbsp;&nbsp;
         <span>Question No:&nbsp;</span>
         <select id="qid" name="qid" onchange="console.log('>> qid:', this.value);" required>
         </select>
@@ -74,19 +69,6 @@
         L5_id = document.getElementById("L5").value;
         L5_Section = document.getElementById("L5_Section").value;
         return confirm('Do you really want to delete this question ?');
-    }
-    function adjustTotalConfirm() {
-        // When box is checked, it becomes true internally, but is not visible externally.
-        // So we have to check the opposite way
-        if (document.getElementById('adjust_total').checked == false) {
-            return false;
-        } else {
-            var box= confirm("Are you sure you want to do this?");
-            if (box==true)
-                return true;
-            else
-                document.getElementById('adjust_total').checked = true;
-        }
     }
 </script>
 {% end %}

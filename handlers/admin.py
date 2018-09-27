@@ -499,8 +499,9 @@ async def updateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answe
                     'qid': qid
                 })
                 answer[sec_id][qid] = [q_answer_array, explanation]
-                sect_data[sec_id]['q_count'] = len(section['sec_questions'])
-                sect_data[sec_id]['q_mark'] = sect_data[sec_id]['q_count'] * section['q_mark']
+                # Update 'q_count' & 'q_mark' in sect_data
+                sect_data[sec_id]['q_count'] += 1
+                sect_data[sec_id]['q_mark'] += section['q_mark']
 
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
@@ -526,7 +527,6 @@ class QuestionDelete(BaseHandler):
         L5_id = self.get_body_argument('L5')
         L5_Section = self.get_body_argument('L5_Section')
         qid = self.get_body_argument('qid')
-        adjust_total = self.get_body_argument('adjust_total', '0')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
@@ -537,7 +537,7 @@ class QuestionDelete(BaseHandler):
         answer = escape.json_decode(res['answer'])
         sect_data = escape.json_decode(res['sect_data'])
 
-        # Delete in 'qdata'
+        # Delete in 'qdata' & update in sect_data if adjustment required
         for section in qdata['sec_details']:
             sec_id = section['sec_id']
             if sec_id == L5_Section:
@@ -547,19 +547,15 @@ class QuestionDelete(BaseHandler):
                         del_idx = idx
                         break
                 if del_idx is not None:
+                    # Pop the question
                     section['sec_questions'].pop(del_idx)
+                    # Update 'q_count' & 'q_mark' in sect_data
+                    sect_data[L5_Section]['q_count'] -= 1
+                    sect_data[L5_Section]['q_mark'] -= section['q_mark']
                     break
 
         # Delete in 'answer'
         answer[L5_Section].pop(qid, None)
-
-        # Update 'q_count' & 'q_mark' in 'sect_data'
-        if int(adjust_total):
-            orig_q_count = sect_data[L5_Section]['q_count']
-            orig_q_mark = sect_data[L5_Section]['q_mark']
-            new_q_mark = round((orig_q_mark/orig_q_count)*(orig_q_count-1))
-            sect_data[L5_Section]['q_mark'] = new_q_mark
-        sect_data[L5_Section]['q_count'] -= 1
 
         # Update database
         qdata = escape.json_encode(qdata)
