@@ -121,3 +121,11 @@ def userLevel7(method):
             return method(self, *args, **kwargs)
         raise HTTPError(403, "Not admin authenticated")
     return wrapper
+
+def userLevel6(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if self.current_user and int(self.access_level) <= 6:
+            return method(self, *args, **kwargs)
+        raise HTTPError(403, "Not admin authenticated")
+    return wrapper

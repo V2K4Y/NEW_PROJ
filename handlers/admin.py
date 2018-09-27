@@ -1,4 +1,4 @@
-from .base import BaseHandler, adminauthenticated, userLevel7
+from .base import BaseHandler, adminauthenticated, userLevel7, userLevel6
 from tornado.web import escape
 from tornado.ioloop import IOLoop
 import random, os, re
@@ -326,7 +326,7 @@ class TestMetaEdit(BaseHandler):
 
 
 class SpecialPassStat(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render("admin/stats.html")
 
@@ -569,17 +569,17 @@ class QuestionDelete(BaseHandler):
 
 
 class CreateTaxonomyHome(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render("admin/create_taxonomy.html")
 
 
 class CreateTaxonomyL3(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render("admin/create_taxonomy_L3.html")
 
-    @adminauthenticated
+    @userLevel6
     async def post(self):
         L2_id = self.get_body_argument('L2')
         L3_name = self.get_body_argument('L3_name')
@@ -607,11 +607,11 @@ class CreateTaxonomyL3(BaseHandler):
 
 
 class CreateTaxonomyL4(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render("admin/create_taxonomy_L4.html")
     
-    @adminauthenticated
+    @userLevel6
     async def post(self):
         L2_id = self.get_body_argument('L2')
         L3_id = self.get_body_argument('L3')
@@ -643,11 +643,11 @@ class CreateTaxonomyL4(BaseHandler):
 
 
 class CreateL5Test(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render("admin/create_L5_test.html")
     
-    @adminauthenticated
+    @userLevel6
     async def post(self):
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
