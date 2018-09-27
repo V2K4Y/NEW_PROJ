@@ -377,6 +377,7 @@ label.star:before {
 	font-size: 17px;
 	margin-right: 7px;
 	color: #dcdcdc;
+	margin-bottom: 7px;
 }
 .ques_analysis_tab button:hover {
     background-color: #efefef;
@@ -601,4 +602,8 @@ label.star:before {
 }
 .update_loading img {
   width: 4%;
+}
+.ts_repo_right_part img {
+	width: 9px;
+	margin-top: -3px;
 }

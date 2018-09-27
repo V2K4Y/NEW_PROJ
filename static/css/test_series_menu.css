@@ -301,8 +301,19 @@ border:1px solid #333333;
 background-color:#A6393D;
 border:1px solid #333333;
 } 
-/*#ex3::-webkit-scrollbar-track{
-border:1px gray solid;
-border-radius:10px;
--webkit-box-shadow:0 0 6px gray inset;
-} */
+.TS_logout_list > li > a:hover {
+	color: #838383 !important;
+	background: unset;
+}
+.TS_logout_list > li {
+	border-radius: 0;
+    margin-bottom: 5px;
+    width: 100%;
+}
+.TS_logout_list > li:hover {
+	color: #373d52;
+	background: #f2f2f2;
+}
+.TS_logout_list > li > a {
+	transform: translateY(0px);
+}

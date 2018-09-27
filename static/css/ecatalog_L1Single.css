@@ -85,6 +85,9 @@ min-height: 100vh;
     color: #95a4b7;
     font-size: 21px;
 }
+.slct_exam_text_detail a {
+  text-decoration: none;
+}
 .slct_exam_text_detail {
   border: 1px solid #c2c2c2;
   border-radius: 8px;

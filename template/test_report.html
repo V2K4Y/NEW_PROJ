@@ -92,7 +92,7 @@
 					</div>
 					<div class="test_join_student" ng-if="!show_one">
 						<div class="report_leader">
-							<h4>Section Name</h4>
+							<h4>Categories</h4>
 						</div>
 						<div class="exm_report_tab">
 							<div class="exm_reporttablinks" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
@@ -110,7 +110,7 @@
 									<h4>Scorecard</h4>
 								</div>
 								<div class="ts_repo_right_part">
-									<a ng-click="toogle_div('close')" class="ts_perf_link">Details Analysis <i class="fa fa-arrow-right"></i></a>
+									<a ng-click="toogle_div('close')" class="ts_perf_link">View Solution <img src="{{ static_url('images/right-arrow.png') }}"></a>
 								</div>
 							</div>
 							<div class="test_series_marks">
@@ -209,7 +209,7 @@
 									<h3>Questions</h3>
 								</div>
 								<div class="ts_repo_right_part">
-									<a ng-click="toogle_div('open')" class="ts_perf_link"><i class="fa fa-arrow-left"></i> Performance Analysis</a>
+									<a ng-click="toogle_div('open')" class="ts_perf_link"><img src="{{ static_url('images/right-arrow.png') }}" style="transform: rotateY(180deg)"> Performance Analysis</a>
 								</div>
 							</div>
 							<div class="exm_reporttabcontent" ng-if="show_data.length==0">
