@@ -102,7 +102,6 @@ CREATE TABLE eg_login_session (
 ############################
 '''
  For test / report management and related metrics
-    > Rating can be 1 - 10
     > test_free is kept exclusively in test_meta after certain thoughts:
         1. User logged in
             > Free tests
@@ -127,7 +126,6 @@ eg_test_meta = '''
 CREATE TABLE eg_test_meta (
     ID INTEGER NOT NULL,
     test_submitted_count INTEGER DEFAULT 0,
-    test_rating NUMERIC(2) DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
     origin_source NUMERIC(2) NOT NULL,
@@ -161,6 +159,7 @@ CREATE TABLE eg_user_report (
     report_insight TEXT NOT NULL,
     marks_scored NUMERIC(5, 2) NOT NULL,
     time_taken NUMERIC(5) NOT NULL,
+    test_rating NUMERIC(1) DEFAULT 0,
     date_submitted TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
