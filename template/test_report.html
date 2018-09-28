@@ -256,15 +256,15 @@
 						<div class="series_stars">
 							<h5>Please Rate this Test</h5>
 							<form style="direction: rtl;" ng-if="reviewed && !report_data.test_details.rating">
-								<input class="star star-5" id="star-5-2" type="radio" name="star" value="5" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+								<input class="star star-5" id="star-5-2" type="radio" name="star" value="5" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
 								<label class="star star-5" for="star-5-2"></label>
-								<input class="star star-4" id="star-4-2" type="radio" name="star" value="4" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+								<input class="star star-4" id="star-4-2" type="radio" name="star" value="4" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
 								<label class="star star-4" for="star-4-2"></label>
-								<input class="star star-3" id="star-3-2" type="radio" name="star" value="3" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+								<input class="star star-3" id="star-3-2" type="radio" name="star" value="3" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
 								<label class="star star-3" for="star-3-2"></label>
-								<input class="star star-2" id="star-2-2" type="radio" name="star" value="2" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+								<input class="star star-2" id="star-2-2" type="radio" name="star" value="2" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
 								<label class="star star-2" for="star-2-2"></label>
-								<input class="star star-1" id="star-1-2" type="radio" name="star" value="1" ng-model="r_value" ng-change="send_review_data(report_data.test_details.tid, r_value)"/>
+								<input class="star star-1" id="star-1-2" type="radio" name="star" value="1" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
 								<label class="star star-1" for="star-1-2"></label>
 							</form>
 							<h6 ng-if="!reviewed && !report_data.test_details.rating">Thanks for reviewing!</h6>

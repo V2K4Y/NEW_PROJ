@@ -636,7 +636,7 @@ class TestReport(BaseHandler):
             async with connection.transaction():
                 # Get current report insight from eg_user_report
                 q = '''
-                    SELECT T.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted
+                    SELECT T.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
                     FROM
                         eg_tests AS T
                     INNER JOIN (
@@ -673,10 +673,11 @@ class TestReport(BaseHandler):
         DS = {
             'test_details' : {
                 'tid': res_user_report['test_id'],
+                'rid': rid,
                 'L4': '',
                 'L5': res_user_report['test_name'],
                 'avg_score': '',
-                'rating': ''
+                'rating': int(res_user_report['test_rating'])
             },
             'overall_performance': {
                 'air': None,            # [1, 100]
@@ -753,6 +754,22 @@ class TestReportSubmissionData(BaseHandler):
                     DS.append([idx+1, rep[que['qid']][0], que['q_string'], que['q_option'], rep[que['qid']][1], rep[que['qid']][2]])
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
+
+
+class SubmitReviewData(BaseHandler):
+    @authenticated
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        print(data)
+        # Check rating value
+        if not data['report_id'].isdigit() and data['rating'].isdigit() and int(data['rating']) <= 5:
+            return self.write("Invalid data value")
+        # Update database
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_user_report SET test_rating=$1 WHERE ID=$2;"
+                await connection.execute(q, int(data['rating']), int(data['report_id']))
+        self.write("1")
 
 
 ###########################################################################################

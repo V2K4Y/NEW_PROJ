@@ -116,13 +116,13 @@
             else if (str == 'strengths') {return 'green';}
         }
     
-        $scope.send_review_data = function (tid, rate) {
+        $scope.send_review_data = function (rid, rate) {
             var req = {
                 method: 'POST',
-                url: '/submit_review_data',
+                url: '/api/v1/mytests/submit_review_data',
                 data: {
-                    'test_id': tid,
-                    'rating' : rate
+                    'report_id': rid,
+                    'rating': rate
                 },
                 headers: {
                     'Content-Type': 'application/json'
