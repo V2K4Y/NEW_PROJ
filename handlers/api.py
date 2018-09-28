@@ -760,7 +760,6 @@ class SubmitReviewData(BaseHandler):
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
-        print(data)
         # Check rating value
         if not data['report_id'].isdigit() and data['rating'].isdigit() and int(data['rating']) <= 5:
             return self.write("Invalid data value")

@@ -114,6 +114,10 @@ def adminauthenticated(method):
     return wrapper
 
 
+'''
+For content team with only responsibility to:
+   1. QuestionSubmit
+'''
 def userLevel7(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
@@ -122,6 +126,16 @@ def userLevel7(method):
         raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
+
+'''
+For content team with more priviledges than level 7:
+   1. QuestionSubmit
+   2. CreateTaxonomyHome
+   3. CreateTaxonomyL3
+   4. CreateTaxonomyL4
+   5. CreateL5Test
+   6. SpecialPassStat
+'''
 def userLevel6(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
