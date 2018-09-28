@@ -40,13 +40,13 @@ class ECatalog_L1Single(BaseHandler):
     async def get(self, L1_id):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT exam_name FROM eg_exams WHERE ID=$1"
-                name = await connection.fetchval(q, int(L1_id))
+                q = "SELECT parent_id, exam_name FROM eg_exams WHERE ID=$1"
+                res = await connection.fetchrow(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: Getting exam name for L1_id: %s" % L1_id)
         if self.isMobile():
-            self.render('mobile/ecatalog_L1Single.html', title=name)
+            self.render('mobile/ecatalog_L1Single.html', title=res['exam_name'], pid=res['parent_id'])
         else:
-            self.render('ecatalog_L1Single.html', title=name)
+            self.render('ecatalog_L1Single.html', title=res['exam_name'], pid=res['parent_id'])
 
 class ECatalog_L2Single(BaseHandler):
     def get(self, ename):
