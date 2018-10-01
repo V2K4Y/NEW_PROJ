@@ -18,7 +18,8 @@
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<ul class="TS_breadcrumb_div">
 						  	<li><a target="_self" href="/">Home</a></li>
-						  	<li><a target="_self" href="/?pid=" id="pBrc"></a></li>
+						  	<li><a target="_self" href="/?pid={{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
+						  	<li><a target="_self" href="{{ data['L1_url'] }}">{{ data['L1_name'] }}</a></li>
 						  	<li>{{ data['L2_name'] }}</li>
 						</ul> 
 					</div>
@@ -213,13 +214,6 @@
 				</div>
 			</div>
 		</div>
-	</div>
-	<div hidden>
-		<p id="L0_id">{{ data['L0_id'] }}</p>
-		<p id="L0_name">{{ data['L0_name'] }}</p>
-		<p id="L1_name">{{ data['L1_name'] }}</p>
-		<p id="L1_url">{{ data['L1_url'] }}</p>
-		<p id="L2_name">{{ data['L2_name'] }}</p>
 	</div>
 	<script>jQuery(document).ready(function($){$(".partner_logo_Slider").multislider({interval:5000,slideAll:true});});</script>
 {% end %}
