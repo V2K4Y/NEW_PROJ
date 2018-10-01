@@ -137,7 +137,7 @@
             payload.append('city', $scope.city.name);
             payload.append('state', $scope.state.name)
             payload.append('coi', coi_ids);
-            $http({method:'POST',url:'/api/v1/mytests/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
+            $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
                 if (response.data == 1) {
                    $scope.ajaxLoading = false;
                    $scope.profileUPdateResult = "Success!";
@@ -162,7 +162,7 @@
         	$scope.passUpdateStr = "";
         	var req = {
         		method: 'POST',
-        		url: '/api/v1/mytests/passwordupdate',
+        		url: '/api/v1/profile/passwordupdate',
         		data: {
         			'old_pass': $scope.old_pass,
         			'new_pass': $scope.new_pass,
@@ -177,7 +177,7 @@
         			$scope.passUpdateStr = "Success!";
         		}
         		else {
-        			$scope.passUpdateStr = "Failed!";
+        			$scope.passUpdateStr = "Old password didn't match!";
         		}
         		$scope.passUpdate = false;
         	},

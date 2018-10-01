@@ -20,7 +20,7 @@ class Signup(BaseHandler):
         else:
             self.render("signup.html")
 
-class LogoutHandler(BaseHandler):
+class Logout(BaseHandler):
     @authenticated
     async def get(self):
         await self.logout_current_user()
@@ -69,6 +69,12 @@ class TestApp(BaseHandler):
 
 ##############################################
 # Submitted Tests & Reports
+
+class EditProfile(BaseHandler):
+    @authenticated
+    def get(self):
+        self.render("edit_profile.html")
+
 
 class MyTests(BaseHandler):
     @authenticated

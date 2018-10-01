@@ -880,12 +880,14 @@ class MyTestsProfileCard(BaseHandler):
             'qualification': meta['qualification'],
             'address': "%s, %s" % (meta['city'], meta['state']),
             'coi': [x['exam_name'] for x in coi],
-            "profile_image": "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png"
+            "profile_image": "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
+            'email': res[0]['user_email'],
+            'phone_no': res[0]['user_phone']
         }
         self.write(DS)
 
 
-class MyTestsProfileUpdate(BaseHandler):
+class ProfileUpdate(BaseHandler):
     '''
     Regarding the user profile if an old file exists, and the user uploads the new file,
     older one is deleted from the disk.
@@ -897,7 +899,6 @@ class MyTestsProfileUpdate(BaseHandler):
         state = await self.sanitize_input(self.get_body_argument("state"))
         coi = await self.sanitize_input(self.get_body_argument("coi"))
         coi = [int(x) for x in coi.split(',')]
-        password = await self.sanitize_input(self.get_body_argument("pass", None))
         if self.request.files.get('profile_pic'):
             filehandle = self.request.files['profile_pic'][0]
             filename = filehandle['filename']
@@ -912,14 +913,9 @@ class MyTestsProfileUpdate(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Updating contents for eg_user
-                if password:
-                    # Hash the password before saving
-                    password = self.hash_password(password)
-                    q = "UPDATE eg_users SET user_name='%s', user_pass='%s' WHERE ID=%s" % (name, password, self.current_user)
-                else:
-                    q = "UPDATE eg_users SET user_name='%s' WHERE ID=%s" % (name, self.current_user)
+                q = "UPDATE eg_users SET user_name='%s' WHERE ID=%s" % (name, self.current_user)
                 await connection.execute(q)
-                self.settings['log'].info(" ## DB_CALL: Updated username, password for user %s." % self.current_user)
+                self.settings['log'].info(" ## DB_CALL: Updated username for user %s." % self.current_user)
                 # If new profile pic is in POST body & old profile_pic also exists, delete old image from disk.
                 if self.request.files.get('profile_pic'):
                     q = "SELECT meta_value FROM eg_usermeta WHERE user_id=%s AND meta_key='profile_pic'" % (self.current_user)
@@ -947,6 +943,31 @@ class MyTestsProfileUpdate(BaseHandler):
                 await connection.execute(q)
                 self.settings['log'].info(" ## DB_CALL: Updated remaing usermeta for user %s" % self.current_user)
         self.write("1")
+
+
+class PasswordUpdate(BaseHandler):
+    @authenticated
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        old_pass = await self.sanitize_input(data["old_pass"])
+        new_pass = await self.sanitize_input(data["new_pass"])
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                h_old_pass = self.hash_password(old_pass)
+                q = "SELECT user_pass FROM eg_users WHERE ID=$1;"
+                res = await connection.fetchval(q, self.current_user)
+                # Check if old password is matching
+                if res == h_old_pass:
+                    # Update eg_users
+                    h_new_pass = self.hash_password(new_pass)
+                    q = "UPDATE eg_users SET user_pass=$1 WHERE ID=$2;"
+                    await connection.execute(q, h_new_pass, self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Password successfully updated fro user %s" % self.current_user)
+                    return self.write("1")
+                else:
+                    self.settings['log'].info(" >> Old password didn't match for user %s" % self.current_user)
+                    return self.write("0")
+
 
 ###########################################################################################
 

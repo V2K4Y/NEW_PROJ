@@ -13,11 +13,12 @@ class Application(tornado.web.Application):
             (r"/", handlers.common.HomePage),
             (r"/login", handlers.common.Login),
             (r"/signup", handlers.common.Signup),
-            (r"/logout", handlers.common.LogoutHandler),
+            (r"/logout", handlers.common.Logout),
             (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
             (r"/tests/\d+/([0-9a-zA-Z-]+)", handlers.common.ECatalog_L2Single),
             (r"/testapp/\d+", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
+            (r"/edit_profile", handlers.common.EditProfile),
             (r"/my_report/\d+/\d+", handlers.common.MyReport),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             ##################
@@ -33,10 +34,13 @@ class Application(tornado.web.Application):
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
+            # API: Profile Edit
+            (r"/api/v1/profile/profileupdate", handlers.api.ProfileUpdate),
+            (r"/api/v1/profile/passwordupdate", handlers.api.PasswordUpdate),
             # API: Mytests page
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
-            (r"/api/v1/mytests/profileupdate", handlers.api.MyTestsProfileUpdate),
+            # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),
             # API: Login / Signup

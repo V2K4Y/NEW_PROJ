@@ -15,11 +15,11 @@ class BaseHandler(RequestHandler):
             user_id, c_token = cookie_data.decode().split(";")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT token, user_name, access_level FROM eg_login_session WHERE user_id=%s;" % user_id
+                    q = "SELECT token, user_name, access_level, user_id FROM eg_login_session WHERE user_id=%s;" % user_id
                     res = await connection.fetchrow(q)
                     self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
             if res and res['token'] == c_token:
-                self.current_user = user_id
+                self.current_user = res['user_id']
                 self.current_user_name = res['user_name']
                 self.access_level = res['access_level']
             else:
