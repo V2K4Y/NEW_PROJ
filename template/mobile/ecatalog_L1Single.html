@@ -1,7 +1,7 @@
 {% extends base.html %}
 
 {% block head %}
-	<title>{{ title }} &#8211; EduGorilla</title>
+	<title>{{ data['L1_name'] }} &#8211; EduGorilla</title>
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L1Single.css') }}">
 	<script src="{{ static_url('js/mobile/ecatalog_L1Single.js') }}"></script>
 {% end %}
@@ -14,7 +14,7 @@
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12">
-					<h2 class="Mob_slctExam_heading">{{ title }}</h2>
+					<h2 class="Mob_slctExam_heading">{{ data['L1_name'] }}</h2>
 					<div class="Mob_slctExam_border_line"></div>
 				</div>
 				<div class="col-xs-12">
@@ -43,6 +43,8 @@
 		</div>
 	</div>
 	<div hidden>
-		<p id="pid">{{ pid }}</p>
+		<p id="L0_id">{{ data['L0_id'] }}</p>
+		<p id="L0_name">{{ data['L0_name'] }}</p>
+		<p id="L1_name">{{ data['L1_name'] }}</p>
 	</div>
 {% end %}

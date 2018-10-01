@@ -13,6 +13,7 @@ class Login(BaseHandler):
         else:
             self.render("login.html")
 
+
 class Signup(BaseHandler):
     def get(self):
         if self.isMobile():
@@ -20,11 +21,13 @@ class Signup(BaseHandler):
         else:
             self.render("signup.html")
 
+
 class Logout(BaseHandler):
     @authenticated
     async def get(self):
         await self.logout_current_user()
         self.redirect("/")
+
 
 ##############################################
 # Navigation from landing to e-catalog
@@ -36,24 +39,84 @@ class HomePage(BaseHandler):
         else:
             return self.render('homepage.html')
 
+
 class ECatalog_L1Single(BaseHandler):
     async def get(self, L1_id):
+        # This db call is solely to satisfy the apetite of breadcrumbs.
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT parent_id, exam_name FROM eg_exams WHERE ID=$1"
+                q = '''
+                SELECT
+                    L0.ID AS L0_id, L0.exam_name AS L0_name, L1.L1_name
+                FROM
+                    eg_exams AS L0
+                INNER JOIN (
+                    SELECT
+                        LX1.exam_name AS L1_name, LX1.parent_id
+                    FROM
+                        eg_exams AS LX1
+                    WHERE
+                        LX1.ID = $1
+                ) AS L1
+                ON
+                    L0.ID = L1.parent_id
+                '''
                 res = await connection.fetchrow(q, int(L1_id))
-                self.settings['log'].info(" ## DB_CALL: Getting exam name for L1_id: %s" % L1_id)
+                self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
+        data = {
+            'L0_id': res['l0_id'],
+            'L0_name': res['l0_name'],
+            'L1_name': res['l1_name']
+        }
         if self.isMobile():
-            self.render('mobile/ecatalog_L1Single.html', title=res['exam_name'], pid=res['parent_id'])
+            self.render('mobile/ecatalog_L1Single.html', data=data)
         else:
-            self.render('ecatalog_L1Single.html', title=res['exam_name'], pid=res['parent_id'])
+            self.render('ecatalog_L1Single.html', data=data)
+
 
 class ECatalog_L2Single(BaseHandler):
-    def get(self, ename):
+    async def get(self, L2_id):
+        # This db call is solely to satisfy the apetite of breadcrumbs.
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q =  '''
+                SELECT
+                    L0.ID AS L0_id, L0.exam_name AS L0_name, L1.L1_id, L1.L1_name, L1.L2_name
+                FROM
+                    eg_exams AS L0
+                INNER JOIN (
+                    SELECT
+                        LX1.ID AS L1_id, LX1.exam_name AS L1_name, L2.exam_name AS L2_name, LX1.parent_id
+                    FROM
+                        eg_exams AS LX1
+                    INNER JOIN (
+                        SELECT 
+                            LX2.parent_id, LX2.exam_name 
+                        FROM
+                            eg_exams AS LX2
+                        WHERE
+                            LX2.ID = $1
+                    ) AS L2
+                    ON
+                        LX1.ID = L2.parent_id
+                ) AS L1
+                ON
+                    L0.ID = L1.parent_id
+                '''
+                res = await connection.fetchrow(q, int(L2_id))
+                self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
+        data = {
+            'L0_id': res['l0_id'],
+            'L0_name': res['l0_name'],
+            'L1_id': res['l1_id'],
+            'L1_name': res['l1_name'],
+            'L2_name': res['l2_name']
+        }
         if self.isMobile():
-            self.render('mobile/ecatalog_L2Single.html', title=ename.title())
+            self.render('mobile/ecatalog_L2Single.html', data=data)
         else:
-            self.render('ecatalog_L2Single.html', title=ename.title())
+            self.render('ecatalog_L2Single.html', data=data)
+
 
 ##############################################
 # Test Application

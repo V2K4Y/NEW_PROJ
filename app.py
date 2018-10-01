@@ -15,7 +15,7 @@ class Application(tornado.web.Application):
             (r"/signup", handlers.common.Signup),
             (r"/logout", handlers.common.Logout),
             (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
-            (r"/tests/\d+/([0-9a-zA-Z-]+)", handlers.common.ECatalog_L2Single),
+            (r"/tests/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L2Single),
             (r"/testapp/\d+", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
