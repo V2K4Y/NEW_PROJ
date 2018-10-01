@@ -1,0 +1,189 @@
+(function () {
+	var EditProfile = angular.module('EditProfileApp', []);
+	EditProfile.controller('EditProfileCtrl', ['$scope', '$http', function($scope, $http){
+		$scope.user_data = {};
+		$scope.allStates = [];
+		$scope.allCities = [];
+		$scope.allCOI = [];
+		$scope.showCities = [];
+		$scope.COI = [];
+		$scope.toggleStatus = false;
+		$scope.passUpdate = false;
+		$scope.passUpdateStr = "";
+		$scope.ajaxLoading = true;
+		$scope.profileUPdateResult = "";
+
+		//loading initial data
+		$scope.load = function () {
+			$scope.getProfileData();
+		}
+
+		//loading profile data
+		$scope.getProfileData = function () {
+			var req = {
+				method: 'GET',
+				url: '/api/v1/mytests/profilecard',
+				headers: {
+                    'Content-Type': 'application/json'
+                }
+			};
+			$http(req).then(function (response) {
+				if (response.status == 200) {
+                    $scope.user_data = JP(response.data);
+                    $scope.updated_image = $scope.user_data.profile_image;
+                    $scope.u_name = $scope.user_data.name;
+                }
+                $scope.getStatesCitiesCOI('states');
+			},
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+		}
+
+		//upload and show changed profile image
+		$scope.upload_image = function (event) {
+            var file = event.target.files[0];
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $scope.$apply(function() {
+                    $scope.updated_image = e.target.result;
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        //get all states and cities
+        $scope.getStatesCitiesCOI = function (type) {
+        	var req = {
+        		method: 'GET',
+        		url: (type=='COI')?'/api/v1/auth/signup/getL1':'/static/json/' + type + '.json',
+        		headers: {'Content-Type': 'application/json'}
+        	};
+        	$http(req).then(function (response) {
+        		if (type == 'states') {
+        			$scope.allStates = JP(response.data);
+        			$scope.getStatesCitiesCOI('cities');
+	        	}
+	        	else if (type == 'cities') {
+	        		$scope.allCities = JP(response.data);
+	        		$scope.getStatesCitiesCOI('COI');
+	        	}
+	        	else {
+	        		$scope.allCOI = JP(response.data);
+	        		$scope.savedSCC();
+	        	}
+        	},
+            function (error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+
+        //JSON parser
+        var JP = function (data) {
+        	return JSON.parse(JSON.stringify(data));
+        }
+
+        //load cities according to the state
+        $scope.loadCities = function(state){
+            $scope.showCities = [];
+            for (var i = 0; i < $scope.allCities.length; i++) {
+                if (state.id == $scope.allCities[i].state_id) {
+                    $scope.showCities.push($scope.allCities[i]);
+                }
+            }
+        }
+
+        //show saved states, cities and COIs
+        $scope.savedSCC = function () {
+        	var loc = $scope.user_data.address.split(",");
+
+    		for (var i = 0; i < $scope.allStates.length; i++) {
+    			if (loc[1].trim() == $scope.allStates[i].name.trim()) {
+    				$scope.state = $scope.allStates[i];
+    				break;
+    			}
+    		}
+
+    		$scope.loadCities($scope.state);
+    		for (var i = 0; i < $scope.showCities.length; i++) {
+    			if (loc[0].trim() == $scope.showCities[i].name.trim()) {
+    				$scope.city = $scope.showCities[i];
+    				break;
+    			}
+    		}
+
+    		for (var i = 0; i < $scope.user_data.coi.length; i++) {
+                for (var j = 0; j < $scope.allCOI.length; j++) {
+                    if ($scope.user_data.coi[i] == $scope.allCOI[j][1]) {
+                       $scope.COI.push($scope.allCOI[j]);
+                       break;
+                    }
+                }
+            }
+            $scope.ajaxLoading = false;
+        }
+
+        //update profile data
+        $scope.update_data = function (event) {
+        	$scope.ajaxLoading = true;
+        	$scope.profileUPdateResult = "";
+            var coi_ids = [];
+            for (var i=0; i<$scope.COI.length; i++) {
+                coi_ids.push($scope.COI[i][0]);
+            }
+            var payload = new FormData();
+            ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
+            payload.append('name', $scope.u_name);
+            payload.append('city', $scope.city.name);
+            payload.append('state', $scope.state.name)
+            payload.append('coi', coi_ids);
+            $http({method:'POST',url:'/api/v1/mytests/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
+                if (response.data == 1) {
+                   $scope.ajaxLoading = false;
+                   $scope.profileUPdateResult = "Success!";
+                }
+                else {
+                	$scope.profileUPdateResult = "Failed!";
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+
+        //toogle password
+        $scope.toggle_password = function () {
+        	$scope.toggleStatus = !$scope.toggleStatus;
+        }
+
+        //password update
+        $scope.update_pass = function () {
+        	$scope.passUpdate = true;
+        	$scope.passUpdateStr = "";
+        	var req = {
+        		method: 'POST',
+        		url: '/api/v1/mytests/passwordupdate',
+        		data: {
+        			'old_pass': $scope.old_pass,
+        			'new_pass': $scope.new_pass,
+        			'new_conf_pass': $scope.new_conf_pass
+        		},
+        		headers: {
+        			'Content-Type': 'application/json'
+        		}
+        	};
+        	$http(req).then(function (response) {
+        		if (response.data == 1) {
+        			$scope.passUpdateStr = "Success!";
+        		}
+        		else {
+        			$scope.passUpdateStr = "Failed!";
+        		}
+        		$scope.passUpdate = false;
+        	},
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+	}]);
+})(angular);

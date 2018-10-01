@@ -1,0 +1,464 @@
+@font-face {
+  font-family: 'Raleway-semibold';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Regular';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Medium';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+body{
+ font-family: 'Raleway-Regular';
+}
+.slct_exam_Page {
+  background: #f3f8fe;
+}
+/*breadcrumb start*/
+.TSeries_Breadcrumb {
+  background: #495271;
+}
+ul.TS_breadcrumb_div {
+  padding: 16px 16px;
+  list-style: none;
+  margin: 0 0 0 0;
+}
+ul.TS_breadcrumb_div li {
+  display: inline;
+  font-size: 16px;
+  color: #fefffd;
+  font-family: 'Raleway-semibold';
+}
+ul.TS_breadcrumb_div li + li::before {
+  padding: 4px;
+  color: #e0dedf;
+  content: "\003e";
+}
+ul.TS_breadcrumb_div li a {
+    color: #c8c9ce;
+    text-decoration: none !important;
+    font-family: 'Raleway-Medium';
+}
+ul.TS_breadcrumb_div li a:hover {
+    color: #fff;
+}
+/*breadcrumb end*/
+.TS_edit_upload_img {
+  margin: 41px 0 42px 0;
+}
+.TS_edit_uploadPic {
+  width: 21%;
+  display: inline-block;
+  border: 1px solid #ebebeb;
+  padding: 10px 10px;
+  text-align: center;
+  background: #fff;
+}
+.TS_edit_uploadPic img {
+  max-width: 68%;
+  border-radius: 50%;
+}
+.TS_edit_upload_btn {
+  width: 78%;
+  display: inline-block;
+  padding: 0 15px;
+}
+input[type="file"] {
+    display: none;
+}
+.custom-file-upload {
+  padding: 6px 16px;
+  cursor: pointer;
+  background: #0bc6a9;
+  color: #fff;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.16);
+  font-family: 'Raleway-semibold';
+  font-weight: normal;
+  font-size: 16px;
+  transform: translateY(19px);
+}
+.TS_edit_upload_btn p {
+  color: #636363;
+  font-size: 18px;
+  transform: translateY(13px);
+}
+.ts_edit_new_pws label {
+  top: -15px !important;
+  color: #626262 !important;
+  font-size: 13px !important;
+}
+/*form input field*/
+.TS_edit_group,.select_box { 
+  position:relative; 
+ margin-bottom: 63px;
+}
+.TS_edit_group label{
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  transition: 0.2s ease all;
+  font-family: 'Raleway-Medium';
+}
+.TS_edit_group input {
+  font-size: 20px;
+  padding: 10px 10px 10px 5px;
+  display: block;
+  width: 96%;
+  border: none;
+  border-bottom: 2px solid #dddddd;
+  background: none;
+  color: #000;
+}
+.uneditable_field input {
+  color: #7e7e7e;
+  background: #e1e1e1;
+  border-radius: 50px;
+  padding: 5px 10px 2px 14px;
+  margin-top: 14px;
+}
+.TS_edit_group input:focus{ 
+  outline:none; 
+}
+.sign_up_bar  { 
+  position:relative; 
+  display:block; 
+  width: 96%;
+}
+.sign_up_bar:before, .sign_up_bar:after   {
+  content:'';
+  height:1px;
+  width:0;
+  bottom:0px; 
+  position:absolute;
+  background:#4285f4; 
+  transition:0.2s ease all;
+}
+.sign_up_bar:before {
+  left:50%;
+}
+.sign_up_bar:after {
+  right:50%; 
+}
+
+.TS_edit_group input:valid ~ .sign_up_bar:before, .TS_edit_group input:valid ~ .sign_up_bar:after{
+  background: #4285f4 !important;
+}
+.TS_edit_group input:invalid {
+  box-shadow: none;
+}
+.TS_edit_group input:focus ~ label, .TS_edit_group input:valid ~ label    {
+  top:-15px;
+  font-size:13px;
+  color:#626262;
+}
+.TS_edit_group input:valid ~ label span {
+  color: #fe5052;
+  margin-left: 6px;
+  font-size: 15px;
+}
+.TS_edit_group input:focus ~ .sign_up_bar:before {
+  width:50%;
+}
+.TS_edit_group input:focus ~ .sign_up_bar:after {
+  width:50%;
+}
+.TS_edit_group input:focus ~ .sign_up_highlight {
+  -webkit-animation:inputHighlighter 0.3s ease;
+}
+.TS_edit_group input:valid ~ .sign_up_highlight {
+    -webkit-animation:validHighlighter 0.3s ease;
+}
+.TS_edit_group_btn {
+  background-color: #4ecdc4;
+  border: none;
+  padding: 6px 22px;
+  color: #fff;
+  font-size: 17px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 39px !important;
+  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.3);
+  transition: 0.7s;
+  display: table;
+  margin: 0 auto 34px;
+  font-family: 'Raleway-semibold';
+}
+.TS_edit_group_btn:hover {
+    background-color: #33a29a;
+}
+
+.select_box label{
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  transition: 0.2s ease all;
+  font-family: 'Raleway-Medium';
+}
+.edit_group_select {
+  width: 45%;
+  display: inline-block;
+  margin-right: 25px;
+}
+.select_box select:focus ~ label, .select_box select:valid ~ label {
+  top: -25px;
+  font-size: 13px;
+  color: #626262;
+  left: 0px;
+}
+.select_box .select2.select2-container.select2-container--default {
+    max-width: 100%;
+    min-width: 98%;
+}
+.select_box .select2-search__field {
+  width: 100% !important;
+  color: #454545 !important;
+  font-size: 14px !important;
+  font-family: Roboto;
+}
+.select_box .select2-selection__choice {
+  background-color: #dbf1ff !important;
+  border: none !important;
+  color: #4b93ce;
+  padding: 5px 8px !important;
+  margin-right: 14px !important;
+  border-radius: 50px !important;
+  font-size: 17px;
+}
+.select_box .select2-selection__choice__remove {
+  color: #3693ce !important;
+  float: right;
+  margin-left: 5px;
+}
+.select_box .select2-selection.select2-selection--multiple {
+  border: none !important;
+  border-bottom: 2px solid #dddddd !important;
+  border-radius: 0px !important;
+  background: transparent;
+}
+.select_box .select2-selection.select2-selection--single {
+  border: none;
+  border-bottom: 2px solid #dddddd;
+  border-radius: 0px;
+  background: transparent;
+}
+.select-label {
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  left: 25px;
+  transition: 0.2s ease all;
+}
+.select-text:focus ~ .select-label, .select-text:valid ~ .select-label {
+ top:-11px;
+  font-size:12px;
+  color:#4285f4;
+}
+.select_box .select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: #000000;
+  font-size: 20px;
+}
+.select_box .select2-container--default .select2-selection--single .select2-selection__arrow b,
+.select_box .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  padding: 3px;
+  pointer-events: none;
+  border: solid #757575;
+  border-top-width: medium;
+  border-right-width: medium;
+  border-bottom-width: medium;
+  border-left-width: medium;
+  border-width: 0 2px 2px 0;
+  display: inline-block;
+  transform: rotate(45deg);
+  -webkit-transform: rotate(45deg);
+}
+.Course_interest_box .select2.select2-container.select2-container--default {
+  max-width: 97%;
+  min-width: 96%;
+}
+/*form input field*/
+.TS_edit_password .btn {
+  position: absolute;
+  right: 26px;
+  bottom: 10px;
+  border: 1px solid #acacac;
+  border-radius: 50px;
+  background: #eaeaea;
+  color: #626262;
+  font-family: 'Raleway-Medium';
+  outline: none;
+}
+.TS_edit_password .error_bttn{
+  border: 1px solid #ff7170;
+  background: #fff;
+  color:#fe5c59;
+}
+.TS_edit_password .matched_password{
+  border: 1px solid #71b25e;
+  background: #deeee3;
+  color:#71b25e;
+}
+.btn.Edit_save {
+  background: #43c45f;
+  color: #fff;
+  font-family: 'Raleway-semibold';
+  font-size: 18px;
+  padding: 10px 22px 10px 22px;
+  margin: 0 auto 20px;
+}
+.TS_edit_heading {
+  color: #060912;
+  font-family: roboto slab;
+  text-align: center;
+  font-weight: 700;
+  font-size: 28px;
+  margin-top: 50px;
+}
+.TS_edit_textline {
+  color: #ff7475;
+  font-family: 'Raleway-semibold';
+  font-size: 17px;
+  margin: 37px 0 0 0;
+}
+
+.TS_edit_psw_open { 
+    position: fixed; 
+    z-index: 1; 
+    padding-top: 100px;
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto;
+    background-color: rgb(0,0,0);
+    background-color: rgba(0,0,0,0.4);
+}
+.TS_edit_psw-content {
+    position: relative;
+    background-color: #fefefe;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #888;
+    width: 35%;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+    -webkit-animation-name: animatetop;
+    -webkit-animation-duration: 0.4s;
+    animation-name: animatetop;
+    animation-duration: 0.4s
+}
+@-webkit-keyframes animatetop {
+    from {top:-300px; opacity:0} 
+    to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+    from {top:-300px; opacity:0}
+    to {top:0; opacity:1}
+}
+.PasswordChange_close {
+    color: #000;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.PasswordChange_close:hover,
+.PasswordChange_close:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.TS_edit_pswheader {
+    padding: 2px 16px;
+    background-color: #fff;
+    color: white;
+}
+.TS_edit_pswheader h2 {
+  color: #000;
+  font-family: 'Raleway-semibold';
+  font-size: 33px;
+  padding: 0 0 0 14px;
+}
+.TS_edit_psw-body {
+  padding: 46px 51px 34px 40px;
+}
+@media (min-width: 280px) and (max-width: 767px){
+.TS_edit_uploadPic {
+  width: 48%;
+  display: block;
+  margin: 0px auto;
+}
+.TS_edit_upload_btn {
+  width: 100%;
+  text-align: center;
+}
+.edit_group_select {
+  width: 96%;
+}
+.TS_edit_psw-content {
+  width: 89%;
+}
+.TS_edit_pswheader h2 {
+  font-size: 23px;
+}
+.TS_edit_psw-body {
+  padding: 30px 27px 34px 30px;
+}
+.btn.Edit_save {
+  padding: 5px 22px 5px 22px;
+  margin: 0 auto 14px;
+}
+}
+.passUpdate {
+  position: absolute;
+  background: #424040ad;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.passUpdate img {
+  margin: 50% 0% 0% 44%;
+  width: 10%;
+}
+.update_loading {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: rgba( 0, 0, 0, 0.6);
+  z-index: 9999;
+  margin: auto;
+  top: 0;
+}
+.update_loading center {
+  margin-top: 25%;
+}
+.update_loading img {
+  width: 4%;
+}
+.TS_edit_group input[disabled] ~ label {
+ top: -15px;
+ font-size: 13px;
+ color: #626262;
+}

@@ -12,15 +12,22 @@
 	<div ng-if="update_conf || ajaxLoading" class="update_loading">
 		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
-	<div class="test_report_start">
+	<!-- breadcrumb start -->
+	<div class="TSeries_Breadcrumb">
 		<div class="container">
 			<div class="row">
-				<ul class="report_breadcrumb">
-					<li><a target="_self" href="/">Home</a></li>
-					<li><a target="_self">My Profile</a></li>
-				</ul>
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<ul class="TS_breadcrumb_div">
+					  	<li><a target="_self" href="/">Home</a></li>
+					  	<li>My Profile</li>
+					</ul> 
+				</div>
 			</div>
-			
+		</div>
+	</div>
+	<!-- breadcrumb end -->
+	<div class="test_report_start">
+		<div class="container">
 			<div class="row report_analysis">
 				<div class="col-xs-12 col-sm-5 col-md-3">
 					<div class="test_series_score test_series_users"  ng-show="!profile_edit">
@@ -38,85 +45,16 @@
 						</div>
 						<div class="update_user_link desktop_TS_edit">
 							<!-- <a target="_self" ng-click="show_test_model()">Edit Profile</a> -->
-							<button id="TS_student_profile" ng-click="show_test_model()">Edit Profile</button>
-						</div>
-						<div ng-click="show_test_model()" class="mob_update_user_link mobile_TS_edit">
-							<a href=""><i class="fa fa-pencil"></i></a>
-						</div>
-					</div>
-					<!-- update popup start -->
-					<div ng-show="ep==1" class="TS_student_modal">
-						<div class="TS_student-content">
-							<div ng-if="update_conf" class="update_loading">
-								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-							</div>
-							<div class="TS_student-header">
-								<span ng-click="ep=0" class="TS_student_close">&times;</span>
-								<h2>Student Profile</h2>
-							</div>
-							<div class="TS_student-body">
-								<form id="sign_up_user" class="form_first" >
-									<div class="TS_form_upload_img">
-										<div class="TS_form_upload_btn">
-												<img id="TS_student_img" ng-src="{{!updated_image}}" alt="your image" />
-											</div>
-										<div class="TS_form_upload_pic">
-											<input type='file' onchange="angular.element(this).scope().upload_image(event)" name="file" accept="image/jpeg, image/png" />
-										</div>
-									</div>
-									<div class="TS_form_group">      
-										<input type="text" ng-model="u_name" required>
-										<span class="sign_up_highlight"></span>
-										<span class="sign_up_bar"></span>
-										<label>Name*</label>
-									</div>
-									<div class="TS_form_group select_box">
-										<select class="slct" name="state" ng-model="state" ng-options="x.name for x in allStates" ng-change="loadCities(state)">
-										</select>
-										<span class="select-highlight"></span>
-										<span class="select-bar"></span>
-										<label class="select-label">Your State *</label>
-									</div>
-									<div class="TS_form_group select_box">      
-										<select class="slct" name="city" ng-model="city" ng-options="y.name for y in showCities">
-										</select>
-										<span class="select-highlight"></span>
-										<span class="select-bar"></span>
-										<label class="select-label">Your City *</label>
-									</div>
-									<div class="TS_form_group select_box">
-										<select class="slct" name="COI" ng-model="COI" ng-options="cc[1] for cc in showCOI" multiple>
-										</select>
-										<span class="select-highlight"></span>
-										<span class="select-bar"></span>
-										<label>Course Of Interest *</label>
-									</div>
-									<div class="TS_form_group">      
-										<input type="password" ng-model="u_password" autocomplete="off">
-										<span class="sign_up_highlight"></span>
-										<span class="sign_up_bar"></span>
-										<label>Password *</label>
-									</div>
-									<div class="TS_form_group">      
-										<input type="password" ng-model="u_c_password" autocomplete="off">
-										<span class="sign_up_highlight"></span>
-										<span class="sign_up_bar"></span>
-										<label>Confirm Password *</label>
-									</div>
-									<button ng-disabled="(((!u_name && u_name == '') || (!u_address && u_name == '') || (COI.length == 0 || COI.length == null) || (u_password !== u_c_password)) ? true : false)" type="button" class="TS_form_group_btn" ng-click="update_data($event)">SAVE</button>
-								</form>
-							</div>
+							<a target="_self" href="/edit_profile">
+								<button id="TS_student_profile">Edit Profile</button>
+							</a>
 						</div>
 					</div>
-					<!-- update popup end -->
 				</div>
 				<div class="col-xs-12 col-sm-6 col-md-6">
 					<ul class="nav nav-tabs profile_tabs">
 						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
 					</ul>
-					<!-- <div ng-if="ajaxLoading" class="update_loading">
-								<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-							</div> -->
 					<div class="test_series_score test_series_score_space" ng-if="!ajaxLoading">
 						<div class="tab-content">
 							<div class="tab-pane fade in active">
