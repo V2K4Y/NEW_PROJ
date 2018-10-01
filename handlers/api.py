@@ -1337,7 +1337,7 @@ class PackageDetailsAjax(BaseHandler):
                 q = "SELECT * FROM eg_exam_packages WHERE ID=%s;" % pack_id
                 res = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
-        DS = ["/static/images/user_profile.png", res['pack_name'], res['description'], float(res['price']), int(res['validity']), pack_id]
+        DS = [res['pack_name'], res['description'], float(res['price']), float(res['orig_price']), int(res['validity']), pack_id]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 
