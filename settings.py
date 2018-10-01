@@ -33,6 +33,24 @@ if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
 ################################
 
 ################################
+'''
+General functions to be available throughout tornado by imports.
+Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
+Hence trying to keep it as light as possible.
+'''
+
+def seo_transform(x):
+    # Keeping only alphabets, numbers and space
+    t1 = ''.join([i for i in x if i.isalnum() or i == ' ' or i == '/'])
+    # Remove consecutive space
+    t2 = ' '.join(t1.split())
+    # (Converting space and '/' to '-') and (Converting overall to lowercase)
+    t3 = t2.replace(' ', '-').replace('/', '-').lower()
+    return t3
+
+################################
+
+################################
 # Generate config for tornado
 async def get_config():
     return {
@@ -44,7 +62,7 @@ async def get_config():
         'login_url': "/login",
         'log': logging.getLogger()
     }
-
+################################
 
 ################################
 # Create base.html from base.template after creating static menu
@@ -66,8 +84,8 @@ async def generate_menu():
             '''
             drp_string = ""
             for i in x[2]:
-                url = "/ecatalog/%s/%s" % (i[0], i[1])
-                y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
+                url = "/ecatalog/%s/%s" % (i[0], seo_transform(i[1]))
+                y = '<li><a href="%s">%s</a></li>' % (url, i[1])
                 drp_string += y
             b = b % (x[1], x[0], drp_string)
         return b
@@ -83,8 +101,8 @@ async def generate_menu():
             '''
         drp_string = ""
         for i in x[2]:
-            url = "/ecatalog/%s/%s" % (i[0], i[1])
-            y = '<li><a href="%s">%s</a></li>' % (seo_transform(i[1], url), i[1])
+            url = "/ecatalog/%s/%s" % (i[0], seo_transform(i[1]))
+            y = '<li><a href="%s">%s</a></li>' % (url, i[1])
             drp_string += y
         b = b % (x[1], x[1], drp_string)
         return b
@@ -179,16 +197,5 @@ async def generate_menu():
         f.write(html)
     with open('template/mobile/base.html', 'w') as f_m:
         f_m.write(html_m)
-
-def seo_transform(name, url):
-    # Keeping only alphabets, numbers and space
-    t1 = name
-    t2 = ''.join([i for i in t1 if i.isalnum() or i == ' '])
-    # Remove consecutive space
-    t3 = ' '.join(t2.split())
-    # Converting space to '-' and converting to lowercase
-    t4 = t3.replace(' ', '-').lower()
-    x = url.replace(t1, t4)
-    return x
 
 ################################

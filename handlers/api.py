@@ -9,7 +9,7 @@ from dateutil import tz
 from datetime import timedelta
 import random
 import os
-
+from settings import seo_transform
 
 async def L1Details(pool, L0_id):
     async with pool.acquire() as connection:
@@ -18,14 +18,7 @@ async def L1Details(pool, L0_id):
             L1_res = await connection.fetch(q)
     L1 = []
     for x in L1_res:
-        t1 = x['exam_name']
-        # Keeping only alphabets, numbers and space
-        t2 = ''.join([i for i in t1 if i.isalnum() or i == ' '])
-        # Remove consecutive space
-        t3 = ' '.join(t2.split())
-        # Converting space to '-' and converting to lowercase
-        t4 = t3.replace(' ', '-').lower()
-        url = '/ecatalog/%s/%s' % (str(x['id']), t4)
+        url = '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))
         L1.append({
             'name': x['exam_name'],
             'url': url,
@@ -75,10 +68,11 @@ async def L2Details(pool, L1_id):
     # Preparing data in standard L2 format
     L2 = []
     if res:
+        # Seo friendly conversion of url is also taken care here
         for x in res:
             L2.append({
                 'name': x['exam_name'],
-                'url': '/tests/%s/%s' % (x['id'], x['exam_name']),
+                'url': '/tests/%s/%s' % (x['id'],  seo_transform(x['exam_name'])),
                 'total': int(x['total'])
             })
     else:
@@ -90,19 +84,6 @@ async def L2Details(pool, L1_id):
                 'url': None,
                 'total': 0
             })
-    # Seo friendly conversion of url.
-    # Not exporting this as a function call in-order to keep the functional overhead minimal.
-    # Function call is expensive in python.
-    for x in L2:
-        if x['url']:
-            t1 = x['name']
-            # Keeping only alphabets, numbers and space
-            t2 = ''.join([i for i in t1 if i.isalnum() or i == ' '])
-            # Remove consecutive space
-            t3 = ' '.join(t2.split())
-            # Converting space to '-' and converting to lowercase
-            t4 = t3.replace(' ', '-').lower()
-            x['url'] = x['url'].replace(t1, t4)
     return L2
 
 
@@ -1008,7 +989,6 @@ async def sendOTP(code, mobile_no, m_type):
     elif m_type == 2:
         msg = 'Your temporary new password is: %s\n\nKindly update it from "My Profile" after next login.' % code
     else:
-        self.settings['log'].error(" >> Message type not matching.")
         return
     params = dict()
     params['loginid'] = os.getenv('MSG_GATEWAY_USERID')

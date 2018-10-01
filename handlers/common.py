@@ -1,7 +1,7 @@
 from .base import BaseHandler
 import tornado.ioloop
 from tornado.web import authenticated
-
+from settings import seo_transform
 
 ##############################################
 # Login / Signup / Logout
@@ -108,8 +108,8 @@ class ECatalog_L2Single(BaseHandler):
         data = {
             'L0_id': res['l0_id'],
             'L0_name': res['l0_name'],
-            'L1_id': res['l1_id'],
             'L1_name': res['l1_name'],
+            'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
             'L2_name': res['l2_name']
         }
         if self.isMobile():
