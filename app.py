@@ -71,7 +71,7 @@ class Application(tornado.web.Application):
             (r"/admin/create_taxonomy", handlers.admin.CreateTaxonomyHome),
             (r"/admin/create_taxonomy/L3", handlers.admin.CreateTaxonomyL3),
             (r"/admin/create_taxonomy/L4", handlers.admin.CreateTaxonomyL4),
-            (r"/admin/create_L5_test", handlers.admin.CreateL5Test),
+            (r"/admin/create_taxonomy/L5", handlers.admin.CreateL5Test),
             (r"/admin/q_submit", handlers.admin.QuestionSubmit),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             # Admin AJAX Handlers

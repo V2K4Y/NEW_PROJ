@@ -744,7 +744,7 @@ class CreateL5Test(BaseHandler):
                 q = "INSERT INTO eg_test_meta (ID, origin_source) VALUES ($1, 2);"
                 await connection.execute(q, L5_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
-        self.redirect("/admin/create_L5_test")
+        self.redirect("/admin/create_taxonomy/L5")
 
 #################################################
 #################################################
