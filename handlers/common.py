@@ -73,7 +73,10 @@ class TestApp(BaseHandler):
 class EditProfile(BaseHandler):
     @authenticated
     def get(self):
-        self.render("edit_profile.html")
+        if self.isMobile():
+            self.render("mobile/edit_profile.html")
+        else:
+            self.render("edit_profile.html")
 
 
 class MyTests(BaseHandler):

@@ -14,72 +14,9 @@
 		</div>
 		<div class="mob_prof_student">
 			<img ng-src="{{!user_data.profile_image}}" alt="Profileimage" class="img-responsive">
-			<button class="mob_prof_edit" ng-click="show_test_model()">EDIT</button>
-			<!-- update popup start -->
-				<div ng-show="ep==1" class="mob_prof_TS_student_modal">
-				  	<div class="mob_prof_TS_student-content">
-				  		<div ng-if="update_conf" class="update_loading">
-							<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
-						</div>
-					   <div class="mob_prof_TS_student-header">
-					      <span ng-click="ep=0" class="mob_prof_TS_student_close">&times;</span>
-					      <h2>Student Profile</h2>
-					   </div>
-					   <div class="mob_prof_TS_student-body">
-					      <form id="sign_up_user" class="mob_prof_form_first" >
-					      	<div class="mob_prof_TS_form_upload_img">
-					      		<div class="mob_prof_TS_form_upload_btn">
-										<img class="img-responsive" ng-src="{{!updated_image}}" alt="your image" />
-									</div>
-					      		<div class="mob_prof_TS_form_upload_pic">
-					      			<input type='file' onchange="angular.element(this).scope().upload_image(event)" name="file" accept="image/jpeg, image/png" />
-					      		</div>
-					      	</div>
-							   <div class="mob_prof_TS_form_group">      
-						      	<input type="text" ng-model="u_name" required>
-						      	<span class="mob_prof_sign_up_highlight"></span>
-						      	<span class="mob_prof_sign_up_bar"></span>
-						      	<label>Name*</label>
-							   </div>
-							   <div class="mob_prof_TS_form_group select_box">
-									<select class="slct" name="state" ng-model="state" ng-options="x.name for x in allStates" ng-change="loadCities(state)">
-									</select>
-									<span class="mob_prof_sign_up_highlight"></span>
-								   <span class="mob_prof_sign_up_bar"></span>
-									<label class="select-label">Your State *</label>
-								</div>
-							   <div class="mob_prof_TS_form_group select_box"> 
-								   <select class="slct" name="city" ng-model="city" ng-options="y.name for y in showCities">
-									</select>
-									<span class="mob_prof_sign_up_highlight"></span>
-								   <span class="mob_prof_sign_up_bar"></span>
-									<label class="select-label">Your City *</label>
-							   </div>
-							   <div class="mob_prof_TS_form_group select_box">
-									<select class="slct" name="COI" ng-model="COI" ng-options="cc[1] for cc in showCOI" multiple>
-									</select>
-									<span class="mob_prof_sign_up_highlight"></span>
-							   		<span class="mob_prof_sign_up_bar"></span>
-									<label>Course Of Interest *</label>
-								</div>
-							   <div class="mob_prof_TS_form_group">      
-									<input type="password" ng-model="u_password" autocomplete="off">
-									<span class="mob_prof_sign_up_highlight"></span>
-							   		<span class="mob_prof_sign_up_bar"></span>
-									<label>Password *</label>
-								</div>
-								<div class="mob_prof_TS_form_group">      
-									<input type="password" ng-model="u_c_password" autocomplete="off">
-									<span class="mob_prof_sign_up_highlight"></span>
-							   		<span class="mob_prof_sign_up_bar"></span>
-									<label>Confirm Password *</label>
-								</div>
-								<button ng-disabled="(((!u_name && u_name == '') || (!u_address && u_name == '') || (COI.length == 0 || COI.length == null) || (u_password !== u_c_password)) ? true : false)" type="button" class="mob_prof_TS_form_group_btn" ng-click="update_data($event)">SAVE</button>
-	  						</form>
-					   </div>
-				  	</div>
-				</div>
-			<!-- update popup end -->
+			<a target="_self" href="/edit_profile">
+				<button class="mob_prof_edit">EDIT</button>
+			</a>
 			<p ng-bind="user_data.name"></p>
 			<p ng-bind="user_data.qualification"></p>
 			<p ng-bind="user_data.address"></p>

@@ -3,46 +3,69 @@
 {% block head %}
 	<title>Package Details &#8211; EduGorilla</title>
 	<script src="{{ static_url('js/package_details.js') }}"></script>
-	<style type="text/css">
-		@media (min-width: 280px) and (max-width: 767px) {
-			.ExamPage {
-				margin-top: 67px;
-			}
-			.mb-1 {
-				margin-bottom: 10px;
-			}
-		}
-	</style>
+	<link rel="stylesheet" type="text/css" href="{{ static_url('css/package_details.css') }}">
 {% end %}
 
 {% block body %}
-	<div class="ExamPage" ng-app="paymentApp" ng-controller="paymentCtrl" ng-cloak ng-init="load()">	
-		<div class="ques_paper_start">
-			<div class="container">
-				<div class="row table-responsive">
-					<div class="col-xs-12 col-sm-12 col-md-12 topic_questions">
-						<table class="table table-bordered">
-							<tr>
-								<td>Product</td>
-								<td>Description</td>
-								<td>Curr Price</td>
-								<td>Orig Price</td>
-								<td>Validity (days)</td>
-							</tr>
-							<tr>
-								<td ng-bind="product[0]"></td>
-								<td ng-bind-html="toTrustedHTML(product[1])"></td>
-								<td ng-bind="product[2]"></td>
-								<td ng-bind="product[3]"></td>
-								<td ng-bind="product[4]"></td>
-							</tr>
-						</table>
+	<div class="TS_payment_Page" ng-app="paymentApp" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<div class="TS_payment_head">
+						<h3 class="TS_payment_heading">Order Summary</h3>
+						<a onclick="history.back()"><i class="fa fa-angle-left"></i>  Back to Pricing Plan</a>
 					</div>
+					<table class="table table-bordered Ts_Item_table">
+					    <thead>
+					      	<tr>
+					       	 	<th>Product</th>
+						        <th class="Item_table_center">Price</th>
+						        <th class="Item_table_center">Validity(Days)</th>
+					      	</tr>
+					    </thead>
+					    <tbody>
+					      	<tr>
+						        <td class="payment_product">
+						        	<div class="Ts_payunlock_paper">
+										<div class="Ts_payunlock_paper_head">
+											<h4 ng-bind="product[0]"></h4>
+											<p class="TS_pay_paper_price"><span class="TS_pay_priceless"><sup>₹</sup><span ng-bind="product[2]"></span></span>
+											<span class="TS_pay_realprice"><sup>₹</sup><span class="TS_pay_realprice_line"><span ng-bind="product[3]"></span></span></span> </p>
+											<p class="TS_pay_disc_perc" ng-bind="'SAVE ' + pack_discount(product[2], product[3]) + '%'"></p>
+											<p class="TS_item_valid">For  <ins ng-bind="' '+product[4]+' days '"></ins></p>
+										</div>
+										<div class="payment_item_detail">
+											<h3 ng-bind="product[0]"></h3>
+											<p ng-bind-html="toTrustedHTML(product[1])"></p>
+										</div>
+									</div>
+						        </td>
+						        <td class="payment_price" ng-bind="'₹ '+product[2]"></td>
+						        <td class="payment_days" ng-bind="product[4]"></td>
+					      	</tr>
+					      	<tr>
+					      		<td class="Ts_pay_code">
+					      			<span class="paycoupon_text" ng-if="false">Got a coupon code</span>
+					      			<form class="navbar-form coupon_Apply" ng-if="false">
+									    <div class="input-group add-on">
+									      	<input class="form-control" name="srch-term" id="srch-term" type="text" ng-model="coupon_code">
+									      	<div class="input-group-btn">
+									       	 	<button class="btn btn-default" type="submit">Apply</button>
+									      	</div>
+									    </div>
+  									</form>
+					      		</td>
+					      		<td colspan="2" class="Ts_pay_total">
+					      			<p class="TS_total">Total Amount payable: <span ng-bind="'₹ '+product[2]"></span></p>
+					      		</td>
+					      	</tr>
+					    </tbody>
+					</table>
 				</div>
-				<div class="col-xs-12 col-sm-12 col-md-12 mb-1">
+				<div class="col-xs-12 col-sm-12 col-md-12">
 					<form method="post" action="/payment">
 						<input type="hidden" name="pack_id" ng-value="product[5]">
-						<button type="submit" class="btn btn-success btn-block">Proceed to Payment</button>
+						<button type="submit" class="Ts_pay_Proceed">Proceed to Payment</button>
 					</form>
 				</div>
 			</div>

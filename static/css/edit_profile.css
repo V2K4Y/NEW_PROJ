@@ -462,3 +462,14 @@ input[type="file"] {
  font-size: 13px;
  color: #626262;
 }
+@media(max-width:767px) {
+  .update_loading center {
+    margin-top: 80%;
+  }
+  .update_loading img {
+    width: 10%;
+  }
+  .slct_exam_Page {
+    margin-top: 35px;
+  }
+}

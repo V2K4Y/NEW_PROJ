@@ -132,7 +132,7 @@ testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$windo
 	}
 	$scope.pack_discount = function (price, orig_price) {
 		return Math.round(((orig_price-price)/orig_price)*100);
-	};
+	}
 	$scope.toggle_div = function (_name) {
         if ($scope.show_name == _name) {
             $scope.show_name = null;

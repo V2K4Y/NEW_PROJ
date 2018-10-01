@@ -46,6 +46,7 @@
         $scope.active_class = "Overall";
         $scope.current_index = 0;
         $scope.current_sec = 0;
+        $scope.sec_home = [];
     
         $scope.load = function() {
             $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
@@ -84,8 +85,9 @@
 
                         $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1].toFixed(2),"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]).toFixed(2),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
                         $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1].toFixed(2),"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]).toFixed(2),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
+                    
+                        $scope.sec_home[i] = $scope.report_data.scorecard[i];
                     }
-
                     $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
                     $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
                     
@@ -102,12 +104,15 @@
             });
         }
     
-        $scope.get_comparison_data = function (sec_name) {
+        $scope.get_comparison_data = function (sec_name, index) {
             $scope.comparison_data = {
                 "you": $scope.your_data[sec_name],
                 "topper" : $scope.topper_data[sec_name]
             };
             $scope.active_class = sec_name;
+            if (sec_name != 'Overall') {
+                $scope.swapArray(0, index);
+            }
         }
         $scope.get_class_name = function (str) {
             if (str == 'fastest_area') {return 'blue';}
@@ -189,5 +194,12 @@
         $scope._toString = function (arg) {
             return String.fromCharCode(65 + arg);
         }
+        $scope.swapArray = function (index1, index2) {
+            if (index2 > 1) {
+                var temp = $scope.sec_home[index1];
+                $scope.sec_home[index1] = $scope.sec_home[index2];
+                $scope.sec_home[index2] = temp;
+            }
+        }
     }]);
-    })(angular);
+})(angular);

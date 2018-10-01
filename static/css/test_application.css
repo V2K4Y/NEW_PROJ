@@ -128,11 +128,11 @@ ul.ques_paper_breadcrumb li a:hover {
 }
 .exam_topictab button.active {
   color: #fff;
-  background: lightslategrey;
+  background: #373d52;
 }
 .topic_questions {
   border: 1px solid #ced5e8;
-  width: 55%;
+  width: 51%;
   margin: 0 14px;
   background: #fff;
 }
@@ -209,6 +209,7 @@ ul.chapter_name_link li ,.ques_atmt_time li,.quest_nobs_details p{
 }
 .quest_profile_sidebar {
   padding-left: 0px;
+  width: 29%;
 }
 .quest_profile_ans {
   background: #495271;
@@ -257,21 +258,27 @@ ul.chapter_name_link li ,.ques_atmt_time li,.quest_nobs_details p{
   margin-bottom: 15px;
 }
 .ques_ans_details li span {
-  width: 15px;
-  height: 13px;
+  width: 30px;
+  height: 27px;
   background: #fff;
   display: inline-block;
   margin-right: 6px;
   border-radius: 2px;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 29px;
+  color:#000003;
 }
 .ques_ans_details li .green {
   background: #50d071;
+  color: #fff;
 }
 .ques_ans_details li .yellow {
   background: #fdd303;
 }
 .ques_ans_details li .red {
   background: #f3443f;
+  color: #fff;
 }
 .quest_nobs_details {
   border: 1px solid #a1aece;
@@ -285,7 +292,7 @@ ul.chapter_name_link li ,.ques_atmt_time li,.quest_nobs_details p{
   list-style-type: none;
 }
 .question_nob_list li {
-  width: 32px;
+  width: 34px;
   background: #a8b2cd;
   color: #5e6d96;
   font-size: 16px;

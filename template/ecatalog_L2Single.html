@@ -11,6 +11,21 @@
 		<div ng-if="ajaxLoading" class="update_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 		</div>
+		<!-- breadcrumb start -->
+		<div class="TSeries_Breadcrumb">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<ul class="TS_breadcrumb_div">
+						  	<li><a target="_self" href="/">Home</a></li>
+						  	<li><a target="_self" href="/?pid=" id="pBrc"></a></li>
+						  	<li>{{title}}</li>
+						</ul> 
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- breadcrumb end -->
 		<div class="container">
 			<div class="row exam_course_details">
 				<h2 class="exam_course_heading" ng-bind="all_test.name"></h2>

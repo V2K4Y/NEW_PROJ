@@ -154,6 +154,7 @@
         //toogle password
         $scope.toggle_password = function () {
         	$scope.toggleStatus = !$scope.toggleStatus;
+            $scope.old_pass = $scope.new_pass = $scope.new_conf_pass = null;
         }
 
         //password update

@@ -261,12 +261,14 @@ ul.mobQS_quest_ans_click li {
   text-align: left;
 }
 .mobQS_ques_ans_details li span {
-  width: 15px;
-  height: 13px;
+  width: 25px;
+  height: 25px;
   background: #fff;
   display: inline-block;
   margin-right: 6px;
+  color: black;
   border-radius: 2px;
+  text-align: center;
 }
 .mobQS_ques_ans_details li .green {
   background: #50d071;

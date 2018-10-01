@@ -135,9 +135,10 @@
             payload.append('city', $scope.city.name);
             payload.append('state', $scope.state.name)
             payload.append('coi', coi_ids);
-            if ($scope.u_password && $scope.u_c_password) {
+            if ($scope.u_password && $scope.u_c_password && $scope.old_password) {
                 payload.append('pass', $scope.u_password);
                 payload.append('c_pass', $scope.u_c_password);
+                payload.append('old_pass', $scope.old_password);
             }
             $http({method:'POST',url:'/api/v1/mytests/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
                 if (response.status == 200) {
@@ -237,6 +238,9 @@
             function(error) {
                 console.log("Something went wrong! Please try again later!");
             });
+        }
+        $scope.clear_pass = function () {
+            $scope.old_password = $scope.u_password = $scope.u_c_password = null;
         }
     }]);
 })(angular);

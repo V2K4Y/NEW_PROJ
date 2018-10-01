@@ -14,7 +14,13 @@
 				if (response.status == 200) {
 					$scope.product = JSON.parse(JSON.stringify(response.data));
 				}
-			});
+			},
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
+		}
+		$scope.pack_discount = function (price, orig_price) {
+			return Math.round(((orig_price-price)/orig_price)*100);
 		}
 	}]);
 })(angular);

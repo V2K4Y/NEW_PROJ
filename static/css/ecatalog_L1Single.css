@@ -122,6 +122,35 @@ min-height: 100vh;
     background: #3eab56;
     border: 1px solid #3eab56;
 }
+.TSeries_Breadcrumb {
+  background-color: #495271;
+}
+/*breadcrumb start*/
+ul.TS_breadcrumb_div {
+  padding: 16px 16px;
+  list-style: none;
+  margin: 0 0 0 0;
+}
+ul.TS_breadcrumb_div li {
+  display: inline;
+  font-size: 16px;
+  color: #fefffd;
+  font-family: 'Raleway-semibold';
+}
+ul.TS_breadcrumb_div li + li::before {
+  padding: 4px;
+  color: #e0dedf;
+  content: "\003e";
+}
+ul.TS_breadcrumb_div li a {
+    color: #c8c9ce;
+    text-decoration: none !important;
+    font-family: 'Raleway-Medium';
+}
+ul.TS_breadcrumb_div li a:hover {
+    color: #fff;
+}
+/*breadcrumb end*/
 @media (min-width: 280px) and (max-width: 767px){ 
 .slct_exam_heading {
   font-size: 25px;

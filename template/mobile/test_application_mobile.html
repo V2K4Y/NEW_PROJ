@@ -182,10 +182,10 @@
 													<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
 												</ul>
 												<ul class="mobQS_ques_ans_details">
-													<li><span class="green"></span>Attempted</li>
-													<li><span class="yellow"></span>Solve Later</li>
-													<li><span class=""></span>Not Attempted</li>
-													<li><span class="red"></span>Not Answered</li>
+													<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
+													<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Solve Later</li>
+													<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Attempted</li>
+													<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
 												</ul>
 											</div>
 								 		</div>

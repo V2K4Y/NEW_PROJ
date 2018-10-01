@@ -326,6 +326,7 @@ color: #b6261e;
 	width: 195px;
 	border-radius: 9px;
 	margin-top: -12px;
+	z-index: 1;
 }
 .nw_menu_signUp:hover {
 	background: #10c695;

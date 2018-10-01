@@ -73,5 +73,28 @@
             $( this ).find(".Ts_more_sublist").slideToggle();
             $( this ).children('a').toggleClass('active');
         });
+        function build_brc (src) {
+            var e = "";
+            var a = document.getElementsByClassName('Ts_more_exm_list');
+            for (var i = 0; i < a[0].children.length; i++) {
+                var b = a[0].children[i].children[0].children[0].outerHTML;
+                var c = b.search('pid='+src);
+                if(c > -1) {
+                    var d = a[0].children[i].children[0];
+                    e = d.text;
+                    break;
+                }
+            }
+            document.getElementById('pBrc').text = e;
+        }
+        window.onload = function () {
+            if (document.getElementById('pBrc')) {
+                var src = getURLParameter(document.getElementById('pBrc').href, 'pid');
+                build_brc(src);
+            }
+        }
+        function getURLParameter(url, name) {
+            return (RegExp(name + '=' + '(.+?)(&|$)').exec(url)||[,null])[1];
+        }
     });
 })();
