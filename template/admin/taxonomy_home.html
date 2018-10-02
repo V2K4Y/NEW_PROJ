@@ -1,0 +1,38 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+    .tname {
+        font: 15px;
+        font-weight: bold;
+    }
+    span {
+        padding-right: 8px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+    <div>
+        <ul>
+            <li>
+                <span class="tname">L3</span>
+                <span>&#x2192;</span>
+                <span><a href="/admin/taxonomy_create/L3">Add</a></span>
+            </li>
+            <li>
+                <span class="tname">L4</span>
+                <span>&#x2192;</span>
+                <span><a href="/admin/taxonomy_create/L4">Add</a></span>
+            </li>
+            <li>
+                <span class="tname">L5</span>
+                <span>&#x2192;</span>
+                <span><a href="/admin/taxonomy_create/L5">Add</a></span>
+            </li>
+        </ul>
+    </div>
+{% end %}

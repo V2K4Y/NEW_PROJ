@@ -568,16 +568,16 @@ class QuestionDelete(BaseHandler):
         self.redirect("/admin/q_delete")
 
 
-class CreateTaxonomyHome(BaseHandler):
+class TaxonomyCreateHome(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("admin/create_taxonomy.html")
+        self.render("admin/taxonomy_home.html")
 
 
-class CreateTaxonomyL3(BaseHandler):
+class TaxonomyCreateL3(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("admin/create_taxonomy_L3.html")
+        self.render("admin/taxonomy_create_L3.html")
 
     @userLevel6
     async def post(self):
@@ -606,10 +606,10 @@ class CreateTaxonomyL3(BaseHandler):
         self.redirect("/admin")
 
 
-class CreateTaxonomyL4(BaseHandler):
+class TaxonomyCreateL4(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("admin/create_taxonomy_L4.html")
+        self.render("admin/taxonomy_create_L4.html")
     
     @userLevel6
     async def post(self):
@@ -642,10 +642,10 @@ class CreateTaxonomyL4(BaseHandler):
         self.redirect("/admin")
 
 
-class CreateL5Test(BaseHandler):
+class TaxonomyCreateL5(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("admin/create_L5_test.html")
+        self.render("admin/taxonomy_create_L5.html")
     
     @userLevel6
     async def post(self):
@@ -744,7 +744,7 @@ class CreateL5Test(BaseHandler):
                 q = "INSERT INTO eg_test_meta (ID, origin_source) VALUES ($1, 2);"
                 await connection.execute(q, L5_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
-        self.redirect("/admin/create_taxonomy/L5")
+        self.redirect("/admin/taxonomy_create/L5")
 
 #################################################
 #################################################
