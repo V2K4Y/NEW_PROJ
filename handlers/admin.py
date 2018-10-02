@@ -602,7 +602,7 @@ class TaxonomyCreateL3(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L3_name: %s" % L3_name)
                 if count > 0:
                     return self.write("<h1>L3_name '%s' already exists for L2_id: %s</h1>" % (L3_name, L2_id))
-            
+
                 # If unique then add
                 q = "INSERT INTO eg_sections (section_name, exam_id, level) VALUES ($1, $2, 3);"
                 await connection.execute(q, L3_name, L2_id)
@@ -637,7 +637,7 @@ class TaxonomyCreateL4(BaseHandler):
                 count = await connection.fetchval(q, L4_name, L3_id)
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L4_name: %s" % L4_name)
                 if count > 0:
-                    return self.write("<h1>L4_name '%s' is not unique for L3_id: %s</h1>" % (L4_name, L3_id))
+                    return self.write("<h1>L4_name '%s' already exists for L3_id: %s</h1>" % (L4_name, L3_id))
             
                 # If unique then add
                 q = "INSERT INTO eg_sections (section_name, parent_id, exam_id, level) VALUES ($1, $2, $3, 4);"
@@ -754,9 +754,11 @@ class TaxonomyCreateL5(BaseHandler):
 # Rename Taxonomy
 
 class TaxonomyRenameL3(BaseHandler):
+    @userLevel6
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L3.html")
 
+    @userLevel6
     async def post(self):
         L2_id = self.get_body_argument('L2')
         L3_id = self.get_body_argument('L3')
@@ -783,6 +785,41 @@ class TaxonomyRenameL3(BaseHandler):
                 # If unique then update
                 q = "UPDATE eg_sections SET section_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L3_new_name, L3_id)
+        self.redirect("/admin/taxonomy_home")
+
+
+class TaxonomyRenameL4(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/taxonomy/taxonomy_rename_L4.html")
+
+    @userLevel6
+    async def post(self):
+        L3_id = self.get_body_argument('L3')
+        L4_id = self.get_body_argument('L4')
+        L4_new_name = self.get_body_argument('L4_new_name')
+
+        # Checks
+        if not L3_id.isdigit():
+            return self.write("<h1>Invalid L3_id</h1>")
+        if not L4_id.isdigit():
+            return self.write("<h1>Invalid L4_id</h1>")
+        # Conversion
+        L3_id = int(L3_id)
+        L4_id = int(L4_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND parent_id=$2 AND level=4;"
+                count = await connection.fetchval(q, L4_new_name, L3_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L4_name: %s" % L4_new_name)
+                if count > 0:
+                    return self.write("<h1>L4_name '%s' already exists for L3_id: %s</h1>" % (L4_new_name, L3_id))
+
+                # If unique then update
+                q = "UPDATE eg_sections SET section_name=$1 WHERE ID=$2;"
+                await connection.execute(q, L4_new_name, L4_id)
         self.redirect("/admin/taxonomy_home")
 
 
