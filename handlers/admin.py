@@ -590,8 +590,7 @@ class TaxonomyCreateL3(BaseHandler):
 
         # Checks
         if not L2_id.isdigit():
-            return self.write("<h1>Invalid L2_name</h1>")
-        
+            return self.write("<h1>Invalid L2_id</h1>")
         # Conversion
         L2_id = int(L2_id)
 
@@ -602,12 +601,12 @@ class TaxonomyCreateL3(BaseHandler):
                 count = await connection.fetchval(q, L3_name, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L3_name: %s" % L3_name)
                 if count > 0:
-                    return self.write("<h1>L3_name '%s' is not unique for L2_id: %s</h1>" % (L3_name, L2_id))
+                    return self.write("<h1>L3_name '%s' already exists for L2_id: %s</h1>" % (L3_name, L2_id))
             
                 # If unique then add
                 q = "INSERT INTO eg_sections (section_name, exam_id, level) VALUES ($1, $2, 3);"
                 await connection.execute(q, L3_name, L2_id)
-        self.redirect("/admin")
+        self.redirect("/admin/taxonomy_home")
 
 
 class TaxonomyCreateL4(BaseHandler):
@@ -623,9 +622,9 @@ class TaxonomyCreateL4(BaseHandler):
 
         # Checks
         if not L2_id.isdigit():
-            return self.write("<h1>Invalid L2_name</h1>")
+            return self.write("<h1>Invalid L2_id</h1>")
         if not L3_id.isdigit():
-            return self.write("<h1>Invalid L3_name</h1>")
+            return self.write("<h1>Invalid L3_id</h1>")
 
         # Conversion
         L2_id = int(L2_id)
@@ -659,7 +658,7 @@ class TaxonomyCreateL5(BaseHandler):
 
         # Checks
         if not L4_id.isdigit():
-            return self.write("<h1>Invalid L2_name</h1>")
+            return self.write("<h1>Invalid L4_id</h1>")
 
         # Conversions 1
         L4_id = int(L4_id)
@@ -752,7 +751,43 @@ class TaxonomyCreateL5(BaseHandler):
 
 #################################################
 #################################################
+# Rename Taxonomy
 
+class TaxonomyRenameL3(BaseHandler):
+    def get(self):
+        self.render("admin/taxonomy/taxonomy_rename_L3.html")
+
+    async def post(self):
+        L2_id = self.get_body_argument('L2')
+        L3_id = self.get_body_argument('L3')
+        L3_new_name = self.get_body_argument('L3_new_name')
+
+        # Checks
+        if not L2_id.isdigit():
+            return self.write("<h1>Invalid L2_id</h1>")
+        if not L3_id.isdigit():
+            return self.write("<h1>Invalid L3_id</h1>")
+        # Conversion
+        L2_id = int(L2_id)
+        L3_id = int(L3_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND exam_id=$2 AND level=3;"
+                count = await connection.fetchval(q, L3_new_name, L2_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L3_name: %s" % L3_new_name)
+                if count > 0:
+                    return self.write("<h1>L3_name '%s' already exists for L2_id: %s</h1>" % (L3_new_name, L2_id))
+                
+                # If unique then update
+                q = "UPDATE eg_sections SET section_name=$1 WHERE ID=$2;"
+                await connection.execute(q, L3_new_name, L3_id)
+        self.redirect("/admin/taxonomy_home")
+
+
+#################################################
+#################################################
 
 class UpdateAjaxL0(BaseHandler):
     @userLevel7

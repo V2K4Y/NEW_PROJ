@@ -73,6 +73,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_create/L3", handlers.admin.TaxonomyCreateL3),
             (r"/admin/taxonomy_create/L4", handlers.admin.TaxonomyCreateL4),
             (r"/admin/taxonomy_create/L5", handlers.admin.TaxonomyCreateL5),
+            (r"/admin/taxonomy_rename/L3", handlers.admin.TaxonomyRenameL3),
             # Admin handlers : Questions
             (r"/admin/q_submit", handlers.admin.QuestionSubmit),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),

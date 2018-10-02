@@ -1,0 +1,64 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+    .detail {
+        font-family: "Courier New", Courier, monospace;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<form action="/admin/taxonomy_rename/L3" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L3' name='L3' onchange="L3_action(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="band">
+        <div class="detail">
+            L3 New Name: <input type="text" name="L3_new_name" id="L3_new_name" required>
+        </div>
+    </div>
+    <div class="band">
+        <input type="submit" value="Update">
+    </div>
+</form>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = updateL0();
+    // When a valid cookie exists, L3_action will not be called, and text box will not filled
+    // So assuming that the L3 gets filled within 1000 ms, text box will be filled automatically.
+    setTimeout(function() { fill_L3_new_name(); }, 1000);
+    // Function logic responsible to fill L3_new_name
+    function fill_L3_new_name() {
+        obj = document.getElementById('L3');
+        if (obj.selectedIndex != -1)
+            document.getElementById('L3_new_name').value = obj[obj.selectedIndex].text;
+    }
+    // Wrapping Order for case specific L3 action
+    function L3_action(arg1, arg2) {
+        fill_L3_new_name();
+        // This line should be lowest, as any error in it can stop JS execution for previous lines
+        Order(arg1, arg2);
+    }
+</script>
+{% end %}
