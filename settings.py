@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 from os.path import dirname, join, exists
 from os import getenv, mkdir, system
-import sys
+import sys, re
 import asyncpg
 import logging
 
@@ -47,6 +47,33 @@ def seo_transform(x):
     # (Converting space and '/' to '-') and (Converting overall to lowercase)
     t3 = t2.replace(' ', '-').replace('/', '-').lower()
     return t3
+
+# Used for replacing uploaded image name with new random image name before question submit in admin.py
+def replaceImage(x, old_name, new_path):
+    '''
+    This has to be robust, because sometimes when image is inseretd, trumbowyg sometimes embeds additional
+    <span> tag in between {{...}}, if that text block already had some style information.
+    Therefore below is our robust algo:
+        1. Find any text in between {{ }}
+        2. If the string `old_name` exists in the matched group, replace the entire match with new_path
+    '''
+    new_name = '<img src="{0}" class="img-responsive">'.format(new_path)
+    for mat in re.findall("{{.*?}}", x):
+        if old_name in mat:
+            x = x.replace(mat, new_name)
+    return x
+
+# Used for replacing superscript & subscript shortcode before question submit in admin.py
+def replaceSupSub(x):
+    # Replacing superscript
+    matches = re.findall(r"\[\[(.*?)\]\]", x)
+    for mat in matches:
+        x = x.replace("[[%s]]"%mat, "<sup>%s</sup>"%mat)
+    # Replacing subscript
+    matches = re.findall(r"\(\((.*?)\)\)", x)
+    for mat in matches:
+        x = x.replace("((%s))"%mat, "<sub>%s</sub>"%mat)
+    return x
 
 ################################
 

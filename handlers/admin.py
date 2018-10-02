@@ -4,6 +4,7 @@ from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
+from settings import replaceImage, replaceSupSub
 
 
 async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
@@ -420,20 +421,6 @@ class QuestionSubmit(BaseHandler):
                     return fname+ext
                 raise IndexError
 
-            def replaceImage(x, old_name, new_path):
-                '''
-                This has to be robust, because sometimes when image is inseretd, trumbowyg sometimes embeds additional
-                <span> tag in between {{...}}, if that text block already had some style information.
-                Therefore below is our robust algo:
-                    1. Find any text in between {{ }}
-                    2. If the string `old_name` exists in the matched group, replace the entire match with new_path
-                '''
-                new_name = '<img src="{0}" class="img-responsive">'.format(new_path)
-                for mat in re.findall("{{.*?}}", x):
-                    if old_name in mat:
-                        x = x.replace(mat, new_name)
-                return x
-
             dump_path = "%s/%s" % (os.getenv("QUESTION_MEDIA_PATH"), getFileHash(L1))
             if not os.path.exists(dump_path):
                 os.mkdir(dump_path)
@@ -450,6 +437,11 @@ class QuestionSubmit(BaseHandler):
                 options = [replaceImage(opt, filename, new_path) for opt in options]
                 explanation = replaceImage(explanation, filename, new_path)
                 ############################
+
+        # General superscript / subscript replacements
+        qstring = replaceSupSub(qstring)
+        options = [replaceSupSub(opt) for opt in options]
+        explanation = replaceSupSub(explanation)
 
         if L5 and L5_Section and qstring and options and answer_input:
             try:
