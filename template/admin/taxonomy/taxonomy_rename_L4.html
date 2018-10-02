@@ -14,7 +14,7 @@
 {% end %}
 
 {% block body %}
-<form action="/admin/taxonomy_rename/L4" method="POST" onsubmit="return submitConfirm();">
+<form action="/admin/taxonomy_rename/L4" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
     <div class="taxonomy_band band">
         <table border="1" width="1000" align="center" style="text-align: center;">
             <tr>
@@ -51,7 +51,7 @@
     // When a valid cookie exists, L4_action will not be called, and text box will not filled.
     // So assuming that the L4 gets filled within 1300 ms, text box will be filled automatically.
     setTimeout(function() { fill_L4_new_name(); }, 1300);
-    // Function logic responsible to fill L3_new_name
+    // Function logic responsible to fill L4_new_name
     function fill_L4_new_name() {
         obj = document.getElementById('L4');
         if (obj.selectedIndex != -1)

@@ -670,9 +670,15 @@ class TaxonomyCreateL5(BaseHandler):
                 count = await connection.fetchval(q, test_name, L4_id)
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % test_name)
                 if count > 0:
-                    return self.write("<h1>Testname '%s' is not unique for the given L4_id: %s</h1>" % (test_name, L4_id))
+                    return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (test_name, L4_id))
 
         # Database columns
+        '''
+        'test_name' that occurs inside 'qdata' should never be exposed / edited.
+        It was originally kept as the last link that holds the true name for the XXY datasource.
+        Hence that was meant for internal use only. For all the external appearences through website, ancestor 'test_name' has to be used.
+        For non XXY datasource, its of no significance.
+        '''
         L5_DATA = {
             'test_name': test_name,
             'qdata': {
@@ -823,8 +829,48 @@ class TaxonomyRenameL4(BaseHandler):
         self.redirect("/admin/taxonomy_home")
 
 
+class TaxonomyRenameL5(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/taxonomy/taxonomy_rename_L5.html")
+
+    @userLevel6
+    async def post(self):
+        L4_id = self.get_body_argument('L4')
+        L5_id = self.get_body_argument('L5')
+        L5_new_name = self.get_body_argument('L5_new_name')
+
+        # Checks
+        if not L4_id.isdigit():
+            return self.write("<h1>Invalid L4_id</h1>")
+        if not L5_id.isdigit():
+            return self.write("<h1>Invalid L5_id</h1>")
+        # Conversion
+        L4_id = int(L4_id)
+        L5_id = int(L5_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
+                count = await connection.fetchval(q, L5_new_name, L4_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % L5_new_name)
+                if count > 0:
+                    return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (L5_new_name, L4_id))
+
+                # If unique then update
+                '''
+                Again mentioning that the test_name which occurs inside 'qdata' is only meant for internal purpose only,
+                ans should be preserved.
+                Hence this update only modifies the name in the table column.
+                '''
+                q = "UPDATE eg_tests SET test_name=$1 WHERE ID=$2;"
+                await connection.execute(q, L5_new_name, L5_id)
+        self.redirect("/admin/taxonomy_home")
+
+
 #################################################
 #################################################
+
 
 class UpdateAjaxL0(BaseHandler):
     @userLevel7
