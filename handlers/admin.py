@@ -510,11 +510,11 @@ async def updateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answe
 
 
 class QuestionDelete(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render("admin/question_delete.html")
     
-    @adminauthenticated
+    @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
         L5_Section = self.get_body_argument('L5_Section')

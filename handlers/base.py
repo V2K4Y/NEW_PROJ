@@ -115,8 +115,8 @@ def adminauthenticated(method):
 
 
 '''
-For content team with only responsibility to:
-   1. QuestionSubmit
+level 7: For content team with only responsibility to:
+   01. QuestionSubmit
 '''
 def userLevel7(method):
     @functools.wraps(method)
@@ -128,13 +128,17 @@ def userLevel7(method):
 
 
 '''
-For content team with more priviledges than level 7:
-   1. QuestionSubmit
-   2. CreateTaxonomyHome
-   3. CreateTaxonomyL3
-   4. CreateTaxonomyL4
-   5. CreateL5Test
-   6. SpecialPassStat
+level 6: For content team with more priviledges than level 7:
+   01. SpecialPassStat
+   02. QuestionDelete
+   03. QuestionSubmit
+   04. TaxonomyCreateHome
+   05. TaxonomyCreateL3
+   06. TaxonomyCreateL4
+   07. TaxonomyCreateL5
+   08. TaxonomyRenameL3
+   09. TaxonomyRenameL4
+   10. TaxonomyRenameL5
 '''
 def userLevel6(method):
     @functools.wraps(method)
