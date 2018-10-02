@@ -68,10 +68,12 @@ class Application(tornado.web.Application):
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/special_pass_stat", handlers.admin.SpecialPassStat),
-            (r"/admin/taxonomy_create", handlers.admin.TaxonomyCreateHome),
+            # Admin handlers : Add / Rename taxonomy
+            (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L3", handlers.admin.TaxonomyCreateL3),
             (r"/admin/taxonomy_create/L4", handlers.admin.TaxonomyCreateL4),
             (r"/admin/taxonomy_create/L5", handlers.admin.TaxonomyCreateL5),
+            # Admin handlers : Questions
             (r"/admin/q_submit", handlers.admin.QuestionSubmit),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             # Admin AJAX Handlers

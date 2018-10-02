@@ -574,10 +574,14 @@ class TaxonomyCreateHome(BaseHandler):
         self.render("admin/taxonomy_home.html")
 
 
+#################################################
+#################################################
+# Create Taxonomy
+
 class TaxonomyCreateL3(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("admin/taxonomy_create_L3.html")
+        self.render("admin/taxonomy/taxonomy_create_L3.html")
 
     @userLevel6
     async def post(self):
@@ -609,7 +613,7 @@ class TaxonomyCreateL3(BaseHandler):
 class TaxonomyCreateL4(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("admin/taxonomy_create_L4.html")
+        self.render("admin/taxonomy/taxonomy_create_L4.html")
     
     @userLevel6
     async def post(self):
@@ -645,7 +649,7 @@ class TaxonomyCreateL4(BaseHandler):
 class TaxonomyCreateL5(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("admin/taxonomy_create_L5.html")
+        self.render("admin/taxonomy/taxonomy_create_L5.html")
     
     @userLevel6
     async def post(self):
