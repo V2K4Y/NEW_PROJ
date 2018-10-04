@@ -269,13 +269,15 @@ body{
   font-size: 23px;
 }
 .testSunlock_paper {
-  width: 21%;
-  box-shadow: 0 4px 8px 0 rgba(95, 95, 95, 0.08), 0 6px 20px 0 rgba(146, 146, 146, 0.1);
-  display: inline-block;
-  background: #fff;
-  border-radius: 5px;
-  margin: 50px 21px 24px 22px;
-  float: left;
+    width: 21%;
+    box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
+    display: inline-block;
+    background: #fff;
+    border-radius: 5px;
+    margin: 50px 21px 24px 22px;
+    float: left;
+    height: 310px;
+    overflow-y: auto;
 }
 .testSunlock_paper_head {
   background: #f8f8f8;
@@ -285,8 +287,10 @@ body{
   color: #6987ab;
   text-transform: uppercase;
   letter-spacing: 2px;
-  font-family: 'Raleway-Medium';
-  margin-bottom: 18px;
+  font-family: raleway-medium;
+  margin-bottom: 5px;
+  white-space: normal;
+  word-break: break-all;
 }
 .testS_paper_price {
   color: #060814;
