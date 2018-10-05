@@ -189,7 +189,46 @@
 												</ul>
 											</div>
 								 		</div>
-								 		 <button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></span></button> 
+								 		<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></span></button>
+								 		  <!-- Modal content start -->
+										<div class="mBques_reviewModal" ng-if="testSubmitted">
+										  	<div class="mBques_review_modal-content">
+										    	<div class="mBques_review_modal-header">
+											      	<h3>Test Summary</h3>
+											      	<p>Your answer have been saved successfully
+											      		please take few moments to review this summary
+											      	</p>
+										    	</div>
+										   		<div class="mBques_review_modal-body">
+											      	<table class="table mBques_review_tabel">
+														<tbody>
+													    <tr>
+													        <th>No. of questions</th>
+													        <td><span ng-bind="total_counter.total"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Answered</th>
+													        <td><span ng-bind="total_counter.attempted"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Not Answered</th>
+													        <td><span ng-bind="total_counter.not_attempted"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Marked for review</th>
+													        <td><span ng-bind="total_counter.solve_later"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Not visited</th>
+													        <td><span ng-bind="total_counter.not_visited"></span></td>
+													     </tr>
+													</tbody>
+													</table>
+													<button  class="btn center-block mB_review_proceed" ng-click="proceedToMyTest()">Proceed</button>
+										    	</div>
+									  		</div>
+										</div>
+									<!-- Modal content end--> 
 								 	</div>
 								</div>
 							</li>

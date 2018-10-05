@@ -57,6 +57,8 @@
 		$scope.test_name = "";
 		$scope.test_submit_error = "";
 		var typeAns = "";
+		$scope.testSubmitted = false;
+		$scope.total_counter = {'total':0,'attempted':0,'not_attempted':0,'not_visited':0,'solve_later':0};
 		
 		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
@@ -351,7 +353,8 @@
 					var data = JSON.parse(JSON.stringify(response.data));
 					if(data.status == 1) {
 						$scope.s = 1;
-						$window.location.href = '/my_tests?type=attempted';
+						$scope.reviewSecData();
+						$scope.testSubmitted = true;
 					}
 					else {
 						$scope.test_submit_error = data.error_msg;
@@ -362,6 +365,9 @@
 	                console.log("Something went wrong! Please try again later!");
 	            });	
 			}
+		}
+		$scope.proceedToMyTest = function () {
+			$window.location.href = '/my_tests?type=attempted';
 		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {
@@ -393,6 +399,15 @@
 				$scope.show_questions.counterN.counterAT += 1;
 			}
 			$scope.show_questions.counterN.counterNV -= 1;
+		}
+		$scope.reviewSecData = function () {
+			for (var i = 0; i < $scope.sections.length; i++) {
+				$scope.total_counter['total'] += ($scope.sections[i].counterN.counterAT + $scope.sections[i].counterN.counterNA + $scope.sections[i].counterN.counterNV + $scope.sections[i].counterN.counterSL);
+				$scope.total_counter['attempted'] += $scope.sections[i].counterN.counterAT;
+				$scope.total_counter['not_attempted'] += $scope.sections[i].counterN.counterNA;
+				$scope.total_counter['not_visited'] += $scope.sections[i].counterN.counterNV;
+				$scope.total_counter['solve_later'] += $scope.sections[i].counterN.counterSL;
+			}
 		}
 	}]);
 })(angular);

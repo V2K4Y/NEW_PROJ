@@ -251,6 +251,45 @@
 							<div class="row">
 								<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
 									<button type="submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></span></button>
+
+									<div class="ques_reviewModal" ng-if="testSubmitted">
+									  	<div class="ques_review_modal-content">
+									    	<div class="ques_review_modal-header">
+									      		<h3>Test Summary</h3>
+									      		<p>Your answer have been saved successfully
+									      			please take few moments to review this summary
+									      		</p>
+									    	</div>
+										   	<div class="ques_review_modal-body">
+										      	<table class="table ques_review_tabel">
+													<tbody>
+													    <tr>
+													        <th>No. of questions</th>
+													        <td><span ng-bind="total_counter.total"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Answered</th>
+													        <td><span ng-bind="total_counter.attempted"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Not Answered</th>
+													        <td><span ng-bind="total_counter.not_attempted"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Marked for review</th>
+													        <td><span ng-bind="total_counter.solve_later"></span></td>
+													    </tr>
+													    <tr>
+													        <th>Not visited</th>
+													        <td><span ng-bind="total_counter.not_visited"></span></td>
+													     </tr>
+													</tbody>
+												</table>
+												<button  class="btn center-block review_proceed" ng-click="proceedToMyTest()">Proceed</button>
+										    </div>
+								  		</div>
+									</div>
+
 								</div>
 							</div>
 						</div>
