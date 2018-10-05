@@ -128,17 +128,18 @@ def userLevel7(method):
 
 
 '''
-level 6: For content team with more priviledges than level 7:
+level 6: For content team head with reponsibility to:
    01. SpecialPassStat
    02. QuestionDelete
    03. QuestionSubmit
-   04. TaxonomyCreateHome
-   05. TaxonomyCreateL3
-   06. TaxonomyCreateL4
-   07. TaxonomyCreateL5
-   08. TaxonomyRenameL3
-   09. TaxonomyRenameL4
-   10. TaxonomyRenameL5
+   04. TestMetaEdit
+   05. TaxonomyCreateHome
+   06. TaxonomyCreateL3
+   07. TaxonomyCreateL4
+   08. TaxonomyCreateL5
+   09. TaxonomyRenameL3
+   10. TaxonomyRenameL4
+   11. TaxonomyRenameL5
 '''
 def userLevel6(method):
     @functools.wraps(method)

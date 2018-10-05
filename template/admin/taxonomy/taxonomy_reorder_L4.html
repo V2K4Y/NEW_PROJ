@@ -1,0 +1,76 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<form action="/admin/taxonomy_reorder?key=L4" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L3' name='L3' onchange="L3_action(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="band">
+        <div id="data">
+        </div>
+    </div>
+    <div class="band">
+        <input type="submit" value="Update">
+    </div>
+</form>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = updateL0();
+    // When a valid cookie exists, L3_action will not be called, and text box will not filled.
+    // So assuming that the L5 gets filled within 1600 ms, text box will be filled automatically.
+    setTimeout(function() { fill(); }, 1300);
+    // Ajax get data
+    function ajaxGetData(url) {
+        var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                obj = document.getElementById('data');
+                obj.innerHTML = this.responseText;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+    // Function logic responsible to fill L5_new_name
+    function fill() {
+        key = 'L3';
+        obj = document.getElementById(key);
+        if (obj.selectedIndex != -1) {
+            url = "/admin/updateAjaxTaxonomyReorder?" + key + "_id=" + obj.value;
+            ajaxGetData(url);
+        }
+    }
+    // Wrapping Order for case specific L4 action
+    function L3_action(arg1, arg2) {
+        fill();
+        // This line should be lowest, as any error in it can stop JS execution for previous lines
+        Order(arg1, arg2);
+    }
+</script>
+{% end %}

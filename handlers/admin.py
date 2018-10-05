@@ -5,6 +5,7 @@ import random, os, re
 from uuid import uuid4
 from hashlib import sha256
 from settings import replaceImage, replaceSupSub
+from base64 import urlsafe_b64encode, urlsafe_b64decode
 
 
 async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
@@ -304,11 +305,11 @@ class PackageAllot(BaseHandler):
 
 
 class TestMetaEdit(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render('admin/testmeta_edit.html')
-    
-    @adminauthenticated
+
+    @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
         test_free = self.get_body_argument('test_free', '0')
@@ -862,6 +863,45 @@ class TaxonomyRenameL5(BaseHandler):
 
 #################################################
 #################################################
+# Reorder Taxonomy
+
+class TaxonomyReorder(BaseHandler):
+    @userLevel6
+    def get(self):
+        if self.get_argument('L3', None) is not None:
+            return self.render("admin/taxonomy/taxonomy_reorder_L3.html")
+        elif self.get_argument('L4', None) is not None:
+            return self.render("admin/taxonomy/taxonomy_reorder_L4.html")
+        elif self.get_argument('L5', None) is not None:
+            return self.render("admin/taxonomy/taxonomy_reorder_L5.html")
+    
+    @userLevel6
+    async def post(self):
+        # Ids is base64 encoded just so that the list of ids could be submitted by a normal "text" input form by POST request.
+        key = self.get_argument('key')
+        ids_encoded = urlsafe_b64decode(self.get_body_argument('ids').encode())
+        ids = escape.json_decode(ids_encoded)
+        data = [(i, int(self.get_body_argument(str(i)))) for i in ids]
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if key == 'L3':
+                    for exid, popularity in data:
+                        q = "UPDATE eg_sections SET popularity=$1 WHERE ID=$2;"
+                        await connection.execute(q, popularity, exid)
+                elif key == 'L4':
+                    for exid, popularity in data:
+                        q = "UPDATE eg_sections SET popularity=$1 WHERE ID=$2;"
+                        await connection.execute(q, popularity, exid)
+                elif key == 'L5':
+                    for exid, popularity in data:
+                        q = "UPDATE eg_test_meta SET popularity=$1 WHERE ID=$2;"
+                        await connection.execute(q, popularity, exid)
+        return self.redirect("/admin/taxonomy_home")
+
+
+#################################################
+#################################################
 
 
 class UpdateAjaxL0(BaseHandler):
@@ -1087,4 +1127,52 @@ class updateAjaxSpecialPackageList(BaseHandler):
         for x in res:
             temp += "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (x['exam_id'], x['exam_name'], x['total'])
         base = base % temp
+        self.write(base)
+
+
+class updateAjaxTaxonomyReorder(BaseHandler):
+    @userLevel6
+    async def get(self):
+        res = None
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if self.get_argument('L4_id', None) is not None:
+                    q = '''
+                    SELECT
+                        ET.ID, ET.test_name AS name, ETM.popularity
+                    FROM
+                        eg_tests AS ET
+                    INNER JOIN
+                        eg_test_meta AS ETM
+                    ON
+                        ET.ID = ETM.ID
+                    WHERE
+                        ET.section_id=$1
+                    ORDER BY ETM.popularity;
+                    '''
+                    res = await connection.fetch(q, int(self.get_argument('L4_id')))
+                elif self.get_argument('L3_id', None) is not None:
+                    q = "SELECT ID, section_name AS name, popularity FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;"
+                    res = await connection.fetch(q, int(self.get_argument('L3_id')))
+                elif self.get_argument('L2_id', None) is not None:
+                    q = "SELECT ID, section_name AS name, popularity FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity;"
+                    res = await connection.fetch(q, int(self.get_argument('L2_id')))
+        base = '''
+        <table border="1" width="1000" align="center">
+            <tr>
+                <th style="text-align: center;">ID</th>
+                <th style="text-align: center;">Name</th>
+                <th style="text-align: center;">Popularity</th>
+            </tr>
+            %s
+        <input type="text" name="ids" value="%s" hidden>
+        </table>
+        '''
+        temp = ""
+        for row in res:
+            temp += '<tr><td>{0}</td><td>{1}</td><td><input type="number" name="{0}" value={2} min="0" max="500" step="1" required></span></td></tr>'.format(
+                row['id'], row['name'], row['popularity']
+            )
+        ids = urlsafe_b64encode(escape.json_encode([r['id'] for r in res]).encode()).decode()
+        base = base % (temp, ids)
         self.write(base)
