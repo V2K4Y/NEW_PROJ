@@ -90,7 +90,7 @@ async def L2Details(pool, L1_id):
 async def L4Details(pool, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=%s AND level=4;" % L3_id
+            q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=%s AND level=4 ORDER BY popularity;" % L3_id
             res = await connection.fetch(q)
     L4 = []
     L4_ids = [str(x['id']) for x in res]
@@ -281,15 +281,17 @@ class EC_L3(BaseHandler):
                 # Getting stats data for tests_available & tests_taken
                 q = '''
                     SELECT
-                    ES.ID,
-                    ES.section_name,
-                    E.exam_name
+                        ES.ID,
+                        ES.section_name,
+                        E.exam_name
                     FROM
-                    eg_sections AS ES
+                        eg_sections AS ES
                     INNER JOIN eg_exams AS E ON E.ID = ES.exam_id
                     WHERE
-                    ES.exam_id = $1
-                    AND ES.level = 3;
+                        ES.exam_id = $1
+                    AND
+                        ES.level = 3
+                    ORDER BY ES.popularity;
                     '''
                 res = await connection.fetch(q, int(L2_id))
                 stat = [0, 0]                           # [tests_available, tests_taken]
