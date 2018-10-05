@@ -76,6 +76,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_rename/L3", handlers.admin.TaxonomyRenameL3),
             (r"/admin/taxonomy_rename/L4", handlers.admin.TaxonomyRenameL4),
             (r"/admin/taxonomy_rename/L5", handlers.admin.TaxonomyRenameL5),
+            (r"/admin/taxonomy_reorder", handlers.admin.TaxonomyReorder),
             # Admin handlers : Questions
             (r"/admin/q_submit", handlers.admin.QuestionSubmit),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
@@ -91,6 +92,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
             (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages),
             (r"/admin/updateAjaxSpecialPackageList", handlers.admin.updateAjaxSpecialPackageList),
+            (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         self.listen(port, address='127.0.0.1')
