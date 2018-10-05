@@ -127,6 +127,8 @@ async def L5Details(pool, L4_ids, exam_available, user_has_pass):
                     ET.ID = ETM.ID
                 WHERE
                     section_id IN (%s)
+                ORDER BY
+                    ETM.popularity;
                 ''' % ','.join(L4_ids)
             res = await connection.fetch(q)
     # Preparing data in standard L5 format
