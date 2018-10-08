@@ -271,7 +271,7 @@ class PackageDelete(BaseHandler):
 
 
 class PackageAllot(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -280,7 +280,7 @@ class PackageAllot(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Deleting package mapping from eg_examid_package_map.")
         self.render("admin/package_allot.html", users=users)
 
-    @adminauthenticated
+    @userLevel6
     async def post(self):
         pack_id = self.get_body_argument('pack')
         user_id = self.get_body_argument('us')

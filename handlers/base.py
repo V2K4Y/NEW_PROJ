@@ -133,13 +133,14 @@ level 6: For content team head with reponsibility to:
    02. QuestionDelete
    03. QuestionSubmit
    04. TestMetaEdit
-   05. TaxonomyCreateHome
-   06. TaxonomyCreateL3
-   07. TaxonomyCreateL4
-   08. TaxonomyCreateL5
-   09. TaxonomyRenameL3
-   10. TaxonomyRenameL4
-   11. TaxonomyRenameL5
+   05. PackageAllot
+   06. TaxonomyCreateHome
+   07. TaxonomyCreateL3
+   08. TaxonomyCreateL4
+   09. TaxonomyCreateL5
+   10. TaxonomyRenameL3
+   11. TaxonomyRenameL4
+   12. TaxonomyRenameL5
 '''
 def userLevel6(method):
     @functools.wraps(method)
