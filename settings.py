@@ -1,11 +1,12 @@
 from dotenv import load_dotenv
 from os.path import dirname, join, exists
 from os import getenv, mkdir, system
-import sys, re
+import sys, re, json
 import asyncpg
 import logging
 from datetime import datetime
 from dateutil import tz
+from collections import OrderedDict
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -230,5 +231,61 @@ async def generate_menu():
         f.write(html)
     with open('template/mobile/base.html', 'w') as f_m:
         f_m.write(html_m)
+
+################################
+
+################################
+# Generate static json for the various coupon groups
+
+async def generate_coupon_group_json():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "SELECT ID FROM eg_coupon_groups;"
+            groups = await connection.fetch(q)
+
+            for grp in groups:
+                q = '''
+                    SELECT
+                        L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id
+                    FROM (
+                        SELECT
+                            DISTINCT ON (EPM.package_id) EPM.package_id, EPM.exam_id
+                        FROM
+                            eg_coupongroup_package_map AS CPM
+                        INNER JOIN
+                            eg_examid_package_map AS EPM
+                        ON
+                            CPM.package_id = EPM.package_id
+                        WHERE
+                            CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN
+                        eg_exams AS L2
+                    ON
+                        L2.ID = X.exam_id
+                    INNER JOIN
+                        eg_exams AS L1
+                    ON
+                        L1.ID = L2.parent_id
+                    INNER JOIN
+                        eg_exams AS L0
+                    ON
+                        L0.ID = L1.parent_id
+                    ORDER BY
+                        L0.popularity, L1.popularity;
+                    '''
+                res = await connection.fetch(q, grp['id'])
+                order = OrderedDict()
+                for r in res:
+                    if r['l0_name'] in order:
+                        order[r['l0_name']].append((r['l1_name'], r['package_id']))
+                    else:
+                        order[r['l0_name']] = [(r['l1_name'], r['package_id'])]
+                #print(json.dumps(order, indent=4))
+                dmp_data = [[key, value] for key, value in order.items()]
+                with open('static/json/coupgrp_%s.json' % grp['id'], 'w') as f: 
+                    f.write(json.dumps(dmp_data))
 
 ################################
