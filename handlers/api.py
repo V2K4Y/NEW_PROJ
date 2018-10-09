@@ -437,7 +437,6 @@ class TestEvaluation(BaseHandler):
         }
         ###########################
         submitted_data = escape.json_decode(self.request.body)
-        print(escape.json_encode(submitted_data))
         ###########################
         # authentication
         cookie_data = self.get_secure_cookie(
@@ -600,7 +599,6 @@ class TestEvaluation(BaseHandler):
                     # This means it is the first time this user has given the test
                     q = "INSERT INTO eg_ranker (user_id, test_id, report_id, marks_scored, time_taken, date_submitted) VALUES(%s, %s, %s, %s, %s, '%s');" % (
                         user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'], date_submitted)
-                    print(q)
                     await connection.execute(q)
                     self.settings['log'].info(" ## DB_CALL: First time the test was given. Updated in eg_ranker.")
                 else:
@@ -1232,7 +1230,6 @@ class Signup_ST3(BaseHandler):
         state = await self.sanitize_input(data["state"])
         qualification = await self.sanitize_input(data["qualification"])
         L1_ids = escape.json_encode(data["coi"])
-        print(data)
 
         cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
         if cookie_data:
@@ -1443,7 +1440,6 @@ class PaymentHandler(BaseHandler):
     async def post(self):
         coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
         pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
-        print(self.request.body, repr(coupon_code))
         coupon_id, coupon_discount = None, 0
         if coupon_code:
             DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], int(pack_id), coupon_code, self.current_user)
@@ -1460,9 +1456,8 @@ class PaymentHandler(BaseHandler):
                 package = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
 
-        final_amount = max(0, float(package['price']) - coupon_discount)
-
         if package:
+            final_amount = max(0, float(package['price']) - coupon_discount)
             data, token = dict(), uuid4().hex
             data['key'] = os.getenv('PAYU_MERCHANT_KEY')
             data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
@@ -1502,8 +1497,6 @@ class PaymentSuccess(BaseHandler):
         6. Update eg_user_id_package_map so that use can access the tests
     '''
     async def post(self):
-        print(self.request.body)
-        print('here')
         txnid = await self.sanitize_input(self.get_body_argument('txnid'))
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
@@ -1534,5 +1527,4 @@ class PaymentSuccess(BaseHandler):
 
 class PaymentFailure(BaseHandler):
     def post(self):
-        print(self.request.body)
         self.write("<h1>Damn ! The payment failed miserably.</h1>")
