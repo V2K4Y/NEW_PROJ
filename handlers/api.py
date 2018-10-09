@@ -1357,7 +1357,7 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
 
             # Check 2
             if getCurrentTime() >= coupon['expiry_date']:
-                DS['error'] = "The coupon has been expired"
+                DS['error'] = "The coupon has expired"
                 return DS
 
             # Check 3
@@ -1421,7 +1421,57 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
     return DS
 
 
-class ApplyCouponAjax(BaseHandler):
+# Ajax to get packages applicable against the entered coupon
+class CouponPackagesAjax(BaseHandler):
+    @authenticated
+    async def post(self):
+        DS = {
+            'status': False,
+            'error': '',
+            'json_url': None
+        }
+        data = escape.json_decode(self.request.body)
+        coupon_code = await self.sanitize_input(data.get("coupon", ""))
+
+        if not coupon_code:
+            DS['error'] = "No coupon code entered"
+            return self.write(DS)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT * FROM eg_coupons WHERE coupon_code=$1;"
+                coupon = await connection.fetchrow(q, coupon_code)
+                self.settings['log'].info(" ## DB_CALL: Get the coupon details for c_code: %s" % coupon_code)
+        
+        '''
+        Preliminary 3 checks (as of now, the popoup is exclusively used for type 3 coupon, so if package is not decide,
+        below 3 checks are sufficient)
+            1. Check if coupon code is valid
+            2. Check if coupon has expired
+            3. Check user independant 'activation_count' & 'total_issueable'
+        '''
+        # Check 1
+        if not coupon:
+            DS['error'] = "Invalid coupon code"
+            return self.write(DS)
+
+        # Check 2
+        if getCurrentTime() >= coupon['expiry_date']:
+            DS['error'] = "The coupon has expired"
+            return self.write(DS)
+
+        # Check 3
+        if coupon['activation_count'] >= coupon['total_issueable']:
+            DS['error'] = "Coupons already used"
+            return self.write(DS)
+        
+        DS['status'] = True
+        DS['json_url'] = '/static/json/coupgrp_%s.json' % coupon['coupongroup_id']
+        self.write(DS)
+
+
+# Ajax for updating amount after applying coupon on package
+class CouponApplyAjax(BaseHandler):
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)

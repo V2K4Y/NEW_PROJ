@@ -59,7 +59,8 @@ class Application(tornado.web.Application):
             (r"/payment/success", handlers.api.PaymentSuccess),
             (r"/payment/failure", handlers.api.PaymentFailure),
             # API: Coupon
-            (r"/api/v1/applyCouponAjax", handlers.api.ApplyCouponAjax),
+            (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
+            (r"/api/v1/couponPackagesAjax", handlers.api.CouponPackagesAjax),
             ##################
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
@@ -105,9 +106,10 @@ if __name__ == '__main__':
     parser.add_argument('-p', '--port', type=int, default=8000)
     args = parser.parse_args()
 
-    config = tornado.ioloop.IOLoop.current().run_sync(settings.get_config)  # Get config
-    tornado.ioloop.IOLoop.current().run_sync(settings.generate_menu)        # Generate staic menu
-    application = Application(config, args.port)                            # Start application
+    config = tornado.ioloop.IOLoop.current().run_sync(settings.get_config)          # Get config
+    tornado.ioloop.IOLoop.current().run_sync(settings.generate_menu)                # Generate staic menu
+    tornado.ioloop.IOLoop.current().run_sync(settings.generate_coupon_group_json)   # Generate coupon group popup json
+    application = Application(config, args.port)                                    # Start application
     try:
         tornado.ioloop.IOLoop.current().start()
     except KeyboardInterrupt:

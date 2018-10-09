@@ -35,7 +35,7 @@
 			$scope.couponError = "";
 			var req = {
 				method: 'POST',
-				url: '/api/v1/applyCouponAjax',
+				url: '/api/v1/couponApplyAjax',
 				data: {
 					'pack_id': location.pathname.split('/')[3],
 					'coupon': couponCode
