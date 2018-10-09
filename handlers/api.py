@@ -9,7 +9,7 @@ from dateutil import tz
 from datetime import timedelta
 import random
 import os
-from settings import seo_transform
+from settings import seo_transform, getCurrentTime
 
 async def L1Details(pool, L0_id):
     async with pool.acquire() as connection:
@@ -175,7 +175,7 @@ async def checkExamSpassAvailability(log, pool, user_id, L2_id):
             SELECT
                 EPM.exam_id, EP.pack_type, EP.pack_name
             FROM
-            
+
                 eg_examid_package_map AS EPM
             INNER JOIN
                 eg_exam_packages EP
@@ -795,12 +795,14 @@ class MyTestsAttempted(BaseHandler):
                         ON
                             PT.ID = UIP.transaction_id
                         WHERE
-                            UIP.user_id = %s
+                            UIP.user_id = $1
                     ) AS AGG
                     ON
-                        EP.ID = AGG.package_id;
-                    ''' % self.current_user
-                bought = await connection.fetch(q)
+                        EP.ID = AGG.package_id
+                    ORDER BY
+                        AGG.date_started DESC;
+                    '''
+                bought = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user %s." % self.current_user)
 
         DS = {
@@ -1327,18 +1329,128 @@ class PackageDetailsAjax(BaseHandler):
 
 
 ###########################################################################################
-# Payment Intermediate Handler. Initiated when the user has clicked on "Procced to Payment" on package description page.
+# Activaties related to payment / coupon transactions
 
-class PaymentHandler(BaseHandler):
-    @authenticated
-    def get(self):
-        pass
+# Coupon Discount Logic
+async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
+    DS = {
+        'id': None,
+        'error': None,
+        'status': False,
+        'discount': 0
+    }
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            #############################
+            '''
+            Direct Coupon checks:
+                1. Check if coupon code is valid
+                2. Check if coupon has expired
+                3. Check user independant 'activation_count' & 'total_issueable'
+                4. Check if 'per_user_count' is within total activations made by the current user
+                5. Check if given package id is applicable on given coupon
+            '''
+            # Check 1
+            q = "SELECT * FROM eg_coupons WHERE coupon_code=$1;"
+            coupon = await connection.fetchrow(q, coupon_code.lower())
+            log.info(" ## DB_CALL: Get the coupon details for c_code: %s" % coupon_code)
+            if not coupon:
+                DS['error'] = "Invalid coupon code"
+                return DS
 
+            # Check 2
+            if getCurrentTime() >= coupon['expiry_date']:
+                DS['error'] = "The coupon has been expired"
+                return DS
+
+            # Check 3
+            if coupon['activation_count'] >= coupon['total_issueable']:
+                DS['error'] = "Coupons already used"
+                return DS
+
+            # Check 4
+            q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id=$2;"
+            used_coupon_count = await connection.fetchrow(q, current_user, coupon['id'])
+            log.info(" ## DB_CALL: Get the per user activation count for this coupon")
+            if used_coupon_count['count'] >= coupon['per_user_count']:
+                DS['error'] = "User limit for the coupons exceeded"
+                return DS
+
+            # Check 5
+            # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
+            q = '''
+                SELECT
+                    EP.price
+                FROM
+                    eg_coupongroup_package_map AS CPM
+                INNER JOIN
+                    eg_exam_packages AS EP
+                ON
+                    EP.ID = CPM.package_id
+                WHERE coupongroup_id=$1 AND package_id=$2;
+                '''
+            package = await connection.fetchrow(q, coupon['coupongroup_id'], pack_id)
+            log.info(" ## DB_CALL: Check if the coupon is applicable on the choosen package")
+            if not package:
+                DS['error'] = "Coupon is not valid for this package"
+                return DS
+            #############################
+
+    if coupon['coupon_type'] == 1:
+        if coupon['min_cart_value'] <= package['price']:
+            DS['status'] = True
+            DS['discount'] = (package['price'] * coupon['percent_discount']) / 100
+            # If % discount exceeds the max, then overwrite with the coupon max applicable value
+            if DS['discount'] > coupon['max_discount']:
+                DS['discount'] = coupon['max_discount']
+        else:
+            DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
+    elif coupon['coupon_type'] == 2:
+        if coupon['min_cart_value'] <= package['price']:
+            DS['status'] = True
+            DS['discount'] = coupon['max_discount']
+        else:
+            DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
+    elif coupon['coupon_type'] == 3:
+        DS['status'] = True
+        DS['discount'] = package['price']
+    else:
+        DS['error'] = "Invalid coupon type"
+
+    if DS['status']:
+        DS['id'] = coupon['id']
+        DS['discount'] = float(DS['discount'])
+
+    return DS
+
+
+class ApplyCouponAjax(BaseHandler):
     @authenticated
     async def post(self):
+        data = escape.json_decode(self.request.body)
+        pack_id = await self.sanitize_input(data["pack_id"])
+        coupon_code = await self.sanitize_input(data["coupon"])
+        DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], int(pack_id), coupon_code, self.current_user)
+        self.write(DS)
+
+'''
+> Payment Intermediate Handler. Initiated when the user has clicked on "Procced to Payment" on package description page.
+> When coupon is applied, and the amount gets 0, payment gateway is bypassed, and package is unloacked directly
+> When coupon is applied, and amount in non-zero, payment gateway is called with remaining amount
+'''
+class PaymentHandler(BaseHandler):
+    @authenticated
+    async def post(self):
+        coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
         pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
-        token = await IOLoop.current().run_in_executor(None, uuid4)
-        token = token.hex
+        print(self.request.body, repr(coupon_code))
+        coupon_id, coupon_discount = None, 0
+        if coupon_code:
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], int(pack_id), coupon_code, self.current_user)
+            if DS['status']:
+                coupon_id = DS['id']
+                coupon_discount = DS['discount']
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT * FROM eg_users WHERE id=%s;" % self.current_user
@@ -1348,8 +1460,10 @@ class PaymentHandler(BaseHandler):
                 package = await connection.fetchrow(q)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
 
+        final_amount = max(0, float(package['price']) - coupon_discount)
+
         if package:
-            data = dict()
+            data, token = dict(), uuid4().hex
             data['key'] = os.getenv('PAYU_MERCHANT_KEY')
             data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
             data['surl'] = os.getenv('HOME_URL') + '/payment/success'
@@ -1359,7 +1473,7 @@ class PaymentHandler(BaseHandler):
             data['firstname'] = user['user_name']
             data['email'] = user['user_email']
             data['phone'] = user['user_phone']
-            data['amount'] = float(package['price'])
+            data['amount'] = final_amount
             hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], os.getenv('PAYU_SALT'))
             sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
             data['hash'] = sha.hexdigest().lower()
@@ -1367,11 +1481,14 @@ class PaymentHandler(BaseHandler):
             # Updating the temporary transaction data in eg_payment_temp_session
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_payment_temp_session (token, txnid, user_id, package_id) VALUES ('%s', '%s', %s, %s);" % (token, data['txnid'], self.current_user, package['id'])
-                    await connection.execute(q)
+                    q = "INSERT INTO eg_payment_temp_session (token, txnid, user_id, coupon_id, package_id) VALUES ($1, $2, $3, $4, $5);"
+                    await connection.execute(q, token, data['txnid'], self.current_user, coupon_id, package['id'])
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
 
-            self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
+            if final_amount == 0:
+                return self.render("coupon_payment_transition.html", surl='/payment/success', txnid=data['txnid'], amount=final_amount)
+            else:
+                self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
 
 
 class PaymentSuccess(BaseHandler):
@@ -1381,32 +1498,35 @@ class PaymentSuccess(BaseHandler):
         2. On finding the row, obtain the package_id and user_id associated with that txnid
         3. Delete the existing temporary row in eg_payment_temp_session
         4. Update it into permanent record table eg_payment_transactions
-        5. Update eg_user_id_package_map so that use can access the tests
+        5. If coupon was used, update count in 'eg_coupons'
+        6. Update eg_user_id_package_map so that use can access the tests
     '''
     async def post(self):
+        print(self.request.body)
+        print('here')
         txnid = await self.sanitize_input(self.get_body_argument('txnid'))
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
         if status == 'success':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_payment_temp_session WHERE txnid='%s';" % txnid
-                    res = await connection.fetchrow(q)
-                    self.settings['log'].info(" ## DB_CALL: Fetched data for txnid %s from eg_payment_transactions" % txnid)
-                    q = "DELETE FROM eg_payment_temp_session WHERE txnid='%s';" % txnid
-                    await connection.execute(q)
+                    q = "DELETE FROM eg_payment_temp_session WHERE txnid=$1 RETURNING *;"
+                    temp_session = await connection.fetchrow(q, txnid)
                     self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % txnid)
-            if res:
+            if temp_session:
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         # Updaing eg_payment_transactions
-                        q = "INSERT INTO eg_payment_transactions (user_id, txnid, amount) VALUES (%s, '%s', %s) RETURNING ID;" % (res['user_id'], txnid, amount)
-                        transaction_id = await connection.fetchval(q)
+                        q = "INSERT INTO eg_payment_transactions (user_id, coupon_id, txnid, amount) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                        transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], txnid, amount)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
+                        # Update coupon used count
+                        q = "UPDATE eg_coupons SET activation_count = activation_count+1 WHERE ID=$1;"
+                        await connection.execute(q, temp_session['coupon_id'])
                         # Updating eg_user_id_package_map
-                        q = "INSERT INTO eg_user_id_package_map (user_id, package_id, transaction_id) VALUES (%s, %s, '%s');" % (res['user_id'], res['package_id'], transaction_id)
-                        await connection.execute(q)
-                        self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (res['user_id'], res['package_id']))
+                        q = "INSERT INTO eg_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);"
+                        await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
+                        self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
                 self.render("payment_success.html")
             else:
                 self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)

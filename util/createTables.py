@@ -129,6 +129,7 @@ CREATE TABLE eg_test_meta (
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
     origin_source NUMERIC(2) NOT NULL,
+    popularity integer DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
@@ -193,10 +194,106 @@ CREATE TABLE eg_ranker (
 
 
 ############################
+
+'''
+Defined groups in eg_coupon_groups:
+    1. Prestigious 1 month             group_code: 1000
+    2. Prestigious 12 months           group_code: 1001
+    3. Non-Prestigious 1 month         group_code: 1002
+    4. Non-Prestigious 12 months       group_code: 1003
+
+Group rules:
+    1. Prestigious 1 month             group_code: 1000
+        > Package price     : 199 
+        > Packaga validity  : 30 days
+
+    2. Prestigious 12 months           group_code: 1001
+        > Package price     : 699 
+        > Packaga validity  : 365 days
+
+    3. Non-Prestigious 1 month         group_code: 1002
+        > Package price     : 149
+        > Packaga validity  : 30 days
+
+    4. Non-Prestigious 12 months       group_code: 1003
+        > Package price     : 549
+        > Packaga validity  : 365 days
+
+'''
+eg_coupon_groups = '''
+CREATE TABLE eg_coupon_groups (
+    ID SERIAL NOT NULL,
+    group_name VARCHAR(255) NOT NULL,
+    group_code VARCHAR(4) NOT NULL UNIQUE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    description TEXT NOT NULL,
+    PRIMARY KEY(ID)
+)
+'''
+
+'''
+A package can occur only ones in a group.
+This assumption is currently used in:
+    > Evaluating the coupon discount
+'''
+eg_coupongroup_package_map = '''
+CREATE TABLE eg_coupongroup_package_map (
+    ID SERIAL NOT NULL,
+    coupongroup_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    UNIQUE(coupongroup_id, package_id)
+);
+'''
+
+'''
+Column details:
+    > expiry_date: UTC datetime after which coupon is not valid.
+    > coupon_price: The price paid by user to purchase coupon
+        : ctype 3
+    > max_discount: Maximum discount that can be availed.
+    > min_cart_value: Minimum amount of the cart for the coupon to be applicable on
+        : ctype 1, 2
+    > total_issueable: Max overall amount of coupon issuable (independant of per user activation)
+    > activation_count: Current overall activation count (independant of per user activation)
+    > per_user_count: Max individual user activation possible
+    > percent_discount: Discount (in %) to be the applied on cart value
+        : ctype 1
+
+Coupon Specific details
+    ctype 3
+        1. Default expiry is set for 6 years
+
+Note:
+    1. Many column have been given 'NOT NULL' status to keep the new rows entry tight. Sometimes it makes no sense like keeping a default expiry date
+        for type 3 coupons as 6 years. But this is in an effort to keep any future entries of columns very strict
+'''
+eg_coupons = '''
+CREATE TABLE eg_coupons (
+    ID SERIAL NOT NULL,
+    coupongroup_id INTEGER NOT NULL,
+    coupon_type NUMERIC(1) NOT NULL,
+    coupon_name VARCHAR(255) NOT NULL,
+    coupon_code VARCHAR(10) NOT NULL UNIQUE,
+    coupon_price NUMERIC(7, 2) NOT NULL,
+    max_discount NUMERIC(7, 2) NOT NULL,
+    min_cart_value NUMERIC(7, 2) NOT NULL,
+    total_issueable NUMERIC(7) NOT NULL,
+    activation_count NUMERIC(7) NOT NULL DEFAULT 0,
+    per_user_count NUMERIC(3) NOT NULL,
+    percent_discount NUMERIC(3),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID)
+);
+'''
+
 # For testpackages that will be offered
 #   > validity is in days
-#   > pack type 1: passes
-#   > pack type 2: packages
+#   > pack type 1: packages
 #   > pack type 3: special passes (special cases like the one offered for Re.1)
 # Package visibility means who will be able to see
 # Like normal user permisssion 9 means minimal
@@ -279,10 +376,12 @@ CREATE TABLE eg_payment_temp_session (
     token VARCHAR(255) NOT NULL,
     txnid VARCHAR(255) NOT NULL,
     user_id INTEGER NOT NULL,
+    coupon_id INTEGER,
     package_id INTEGER NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_coupons(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
@@ -292,10 +391,12 @@ eg_payment_transactions = '''
 CREATE TABLE eg_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
+    coupon_id INTEGER,
     txnid VARCHAR(255) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_coupons(ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID)
 );
 '''

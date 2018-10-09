@@ -4,6 +4,8 @@ from os import getenv, mkdir, system
 import sys, re
 import asyncpg
 import logging
+from datetime import datetime
+from dateutil import tz
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -74,6 +76,10 @@ def replaceSupSub(x):
     for mat in matches:
         x = x.replace("((%s))"%mat, "<sub>%s</sub>"%mat)
     return x
+
+def getCurrentTime():
+    return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
 
 ################################
 

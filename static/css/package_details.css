@@ -230,3 +230,62 @@ body{
   float: unset;
 }
 }
+.check_circle_class {
+    display: inline-block;
+    transform: translateY(-15px);
+    margin-left: 17px;
+}
+.Ts_pay_total table {
+    color: #858585;
+    font-size: 17px;
+}
+.coupon_Apply .form-control {
+    height: 50px;
+    border-radius: 10px !important;
+    width: 233px !important;
+}
+.coupon_Apply .payment_remove_btn {
+    height: 24px !important;
+    padding: 1px 4px !important;
+    font-size: 11px !important;
+    position: absolute;
+    right: 12px;
+    bottom: 17px;
+    z-index: 999;
+}
+.coupon_Apply .btn:hover {
+    color: #4eb9f1;
+    background: transparent;
+}
+.check_circle_class b {
+  margin-left: 10px;
+  color: red;
+}
+.Ts_pay_total table {
+    font-family: 'Raleway-semibold';
+    text-align: right;
+}
+.Ts_pay_total table > tbody > tr > th {
+    color: #515151;
+    font-weight: normal;
+    font-size: 17px;
+    padding: 7px 10px;
+}
+.Ts_pay_total table > tbody > tr > td {
+    color: #000000;
+    font-size: 25px;
+}
+.Ts_pay_total table > tbody > tr > .Coupon_pay span {
+    border: 1px solid #d7d7d7;
+    border-radius: 10px;
+    display: block;
+    text-align: center;
+}
+.payment_table {
+  float: right;
+  margin-right: 20px;
+}
+.coupon_load {
+  background: lightgray;
+  position: absolute;
+}

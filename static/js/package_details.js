@@ -6,6 +6,13 @@
 		}
 		
 		$scope.product = [];
+		$scope.totalPrice = 0;
+		$scope.couponApplied = false;
+		$scope.couponResponse = {};
+		$scope.couponID = null;
+		$scope.coupon_code = null;
+		$scope.couponLoading = false;
+		$scope.couponError = "";
 		$scope.load = function () {
 			get_product_details();
 		}
@@ -13,6 +20,7 @@
 			$http({method:'GET', url:'/api/v1' + location.pathname, headers:{'Content-Type':'application/json'}}).then(function(response){
 				if (response.status == 200) {
 					$scope.product = JSON.parse(JSON.stringify(response.data));
+					$scope.totalPrice = $scope.product[2];
 				}
 			},
 	        function(error) {
@@ -21,6 +29,46 @@
 		}
 		$scope.pack_discount = function (price, orig_price) {
 			return Math.round(((orig_price-price)/orig_price)*100);
+		}
+		$scope.applyCoupon = function (couponCode) {
+			$scope.couponLoading = true;
+			$scope.couponError = "";
+			var req = {
+				method: 'POST',
+				url: '/api/v1/applyCouponAjax',
+				data: {
+					'pack_id': location.pathname.split('/')[3],
+					'coupon': couponCode
+				},
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			};
+			$http(req).then(function (response) {
+				var data = JSON.parse(JSON.stringify(response.data));
+				$scope.couponResponse = data;
+				if ($scope.couponResponse.status) {
+					$scope.totalPrice = $scope.product[2] - $scope.couponResponse.discount;
+					$scope.couponID = $scope.couponResponse.id;
+				}
+				else {
+					$scope.couponError = $scope.couponResponse.error;
+				}
+				$scope.coupon_code = couponCode;
+				$scope.couponApplied = true;
+				$scope.couponLoading = false;
+			},
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
+		}
+		$scope.removeCoupon = function () {
+			$scope.couponResponse = {};
+			$scope.totalPrice = $scope.product[2];
+			$scope.couponApplied = false;
+			$scope.coupon_code = null;
+			$scope.couponID = null;
+			$scope.couponError = "";
 		}
 	}]);
 })(angular);

@@ -58,6 +58,8 @@ class Application(tornado.web.Application):
             (r"/payment", handlers.api.PaymentHandler),
             (r"/payment/success", handlers.api.PaymentSuccess),
             (r"/payment/failure", handlers.api.PaymentFailure),
+            # API: Coupon
+            (r"/api/v1/applyCouponAjax", handlers.api.ApplyCouponAjax),
             ##################
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
