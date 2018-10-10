@@ -730,18 +730,24 @@ class TestReportSubmissionData(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (rigt/wrong), qstring, [option1, ...], correct_answer, user_input, explanation]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation]
         ]
         '''
         DS = []
         for sec in qdata['sec_details']:
-            if sec['sec_id'] != sec_id or not report_insight.get(sec_id):
-                continue
             rep = report_insight[sec_id]['user_input']
             for idx, que in enumerate(sec['sec_questions']):
-                if rep.get(que['qid']):
-                    explanation = answer.get(sec_id, dict()).get(que['qid'], "")[1]
-                    DS.append([idx+1, rep[que['qid']][0], que['q_string'], que['q_option'], rep[que['qid']][1], rep[que['qid']][2], explanation])
+                # Skip non-sections-of-interest
+                if sec['sec_id'] != sec_id:
+                    continue
+                # Below construct ensures that no exception is thrown when user didn't submit any data
+                answer_status = rep.get(que['qid'], [None])[0]
+                correct_answer = rep.get(que['qid'], [None, None])[1]
+                user_input = rep.get(que['qid'], [None, None, None])[2]
+                # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                explanation = answer.get(sec_id, dict()).get(que['qid'], [None, ""])[1]
+                # Update DS
+                DS.append([idx+1, answer_status, que['q_string'], que['q_option'], correct_answer, user_input, explanation])
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 
