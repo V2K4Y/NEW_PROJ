@@ -209,7 +209,7 @@
 							<div id="answer_view_physics" class="tab-pane fade in active">
 								<div class="mob_pf_ques_analysis_tab">
 									<button class="mob_pf_ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span ng-bind="$index+1"></span>
-								  		<span ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
+								  		<span ng-show="x[1]!=null" ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
 								  	</button>
 								</div>
 								<div class="mob_pf_ques_analysis_content">

@@ -7,7 +7,7 @@
 {% end %}
 
 {% block body %}
-<div class="IIT_JEELanding page" lang="en" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+<div class="IIT_JEELanding page" lang="en" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
 	<div ng-if="ajaxLoading" class="update_loading">
 		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
@@ -235,7 +235,7 @@
 							<div id="Physics" class="exm_reporttabcontent" ng-if="show_data.length>0">
 							  	<div class="ques_analysis_tab">
 								  	<button class="ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span ng-bind="$index+1"></span>
-								  		<span ng-class="x[1]==1 ? 'ques_attempt_mark ques_attempt_green_mark' : 'ques_attempt_mark'"></span>
+								  		<span ng-show="x[1]!=null" ng-class="x[1]==1 ? 'ques_attempt_mark ques_attempt_green_mark' : 'ques_attempt_mark'"></span>
 								  	</button>
 								  	<!-- <button class="ques_analysis_links"">2
 								  		<span class="ques_attempt_mark ques_attempt_green_mark"></span>
