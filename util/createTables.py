@@ -219,6 +219,23 @@ Group rules:
         > Package price     : 549
         > Packaga validity  : 365 days
 
+Testing Coupon Group (9xxx)
+    5. Testing Prestigious 1 month             group_code: 9000
+        > Package price     : 199 
+        > Packaga validity  : 30 days
+
+    6. TestingPrestigious 12 months            group_code: 9001
+        > Package price     : 699 
+        > Packaga validity  : 365 days
+
+    7. Testing Non-Prestigious 1 month         group_code: 9002
+        > Package price     : 149
+        > Packaga validity  : 30 days
+
+    8. Testing Non-Prestigious 12 months       group_code: 9003
+        > Package price     : 549
+        > Packaga validity  : 365 days
+
 '''
 eg_coupon_groups = '''
 CREATE TABLE eg_coupon_groups (

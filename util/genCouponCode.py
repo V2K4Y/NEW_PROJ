@@ -68,7 +68,7 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
 
     #######################
     # default coupon values
-    date_created = "10/Oct/2018 12:00:00 AM"
+    date_created = "12/Oct/2018 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     expiry_date  = "31/Dec/2024 11:59:59 PM"
     expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
@@ -76,7 +76,11 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
         '1000': [199, 30],
         '1001': [699, 365],
         '1002': [149, 30],
-        '1003': [549, 365]
+        '1003': [549, 365],
+        '9000': [199, 30],
+        '9001': [699, 365],
+        '9002': [149, 30],
+        '9003': [549, 365]
     }
     # Get group id from group code
     group_code_id_map = dict()
@@ -92,7 +96,7 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
     #######################
 
     for group_code, coupons in CODES.items():
-        if group_code not in ['1000', '1001', '1002', '1003']:
+        if group_code not in ['9000', '9001', '9002', '9003']:
             continue
 
         for coupon_code in coupons:
@@ -117,10 +121,10 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
 
 async def main():
     GEN_CONFIG = {
-        '1000': 100,
-        '1001': 100,
-        '1002': 400,
-        '1003': 400
+        '9000': 50,
+        '9001': 50,
+        '9002': 200,
+        '9003': 200
     }
     CODES = generateType3(GEN_CONFIG)
     if 0:
