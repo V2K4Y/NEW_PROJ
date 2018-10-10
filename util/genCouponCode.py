@@ -1,64 +1,169 @@
-import csv
+import csv, sys
 from uuid import uuid4
 from hashlib import sha256
+from datetime import datetime
+from dateutil import tz
+
+from dotenv import load_dotenv
+from os import getenv
+from os.path import dirname, join, exists
+
+dotenv_path = join(dirname(__file__), '../.env')
+load_dotenv(dotenv_path)
+
+import asyncpg, asyncio
+
+PG_CONFIG = {
+    'user': getenv('DB_USER'),
+    'pass': getenv('DB_PASS'),
+    'host': getenv('DB_HOST'),
+    'database': getenv('DB_NAME'),
+    'port': getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-def generate():
+def verify_codes_by_config(GEN_CONFIG, CODES):
+    total_demanded = sum(GEN_CONFIG.values())
+    unique_produced = set()
+    length_diversity = set()
+    for i in CODES.values():
+        unique_produced |= set(i)
+        for j in i:
+            length_diversity.add(len(j))
+
+    # Uniqueness check
+    if len(unique_produced) != total_demanded:
+        print("FAILED UNIQUENESS CHECK")
+        return False
+    print("PASSED UNIQUENESS CHECK")
+
+    # Length check
+    if len(length_diversity) != 1 or length_diversity.pop() != 10:
+        print("FAILED LENGTH CHECK")
+        return False
+    print("PASSED LENGTH CHECK")
+
+    return True
+
+
+def generateType3(GEN_CONFIG):
     def get_code(idx):
         code = "{0}_{1}".format(uuid4().hex, idx).strip()
         code = sha256(code.encode()).hexdigest().strip()[:10]
         return code
 
-    rows = [['No.', 'Exam Type', 'Duration (months)', 'Coupon Code']]
-    count = 1
+    #######################
+    # Generate
+    CODES = dict()
+    for group_code, count in GEN_CONFIG.items():
+        _c = [get_code(i) for i in range(count)]
+        CODES[group_code] = _c
+    return CODES
+
+
+async def insert_into_eg_coupons(CODES, db_commit=False):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
     #######################
-    total_issuable = 200
-    for idx in range(1, total_issuable+1):
-        code = get_code(idx)
-        if idx <= total_issuable/2:
-            rows.append((count, 'P', 1, code))
-        else:
-            rows.append((count, 'P', 12, code))
-        count += 1
+    # default coupon values
+    date_created = "10/Oct/2018 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+    expiry_date  = "31/Dec/2024 11:59:59 PM"
+    expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+    coupon_meta = {
+        '1000': [199, 30],
+        '1001': [699, 365],
+        '1002': [149, 30],
+        '1003': [549, 365]
+    }
+    # Get group id from group code
+    group_code_id_map = dict()
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            for gr_code in CODES.keys():
+                q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
+                gr_id = await connection.fetchval(q, gr_code)
+                if not gr_id:
+                    print("Error: NON-EXISTENT GROUP CODE")
+                    sys.exit()
+                group_code_id_map[gr_code] = gr_id
     #######################
 
-    #######################
-    total_issuable = 800
-    for idx in range(1, total_issuable+1):
-        code = get_code(idx)
-        if idx <= total_issuable/2:
-            rows.append((count, 'NP', 1, code))
-        else:
-            rows.append((count, 'NP', 12, code))
-        count += 1
-    #######################
+    for group_code, coupons in CODES.items():
+        if group_code not in ['1000', '1001', '1002', '1003']:
+            continue
 
-    with open('coupon.csv', 'w') as f:
-        writer = csv.writer(f, lineterminator='\n')
-        writer.writerows(rows)
+        for coupon_code in coupons:
+            coupongroup_id = group_code_id_map[group_code]
+            coupon_type = 3
+            coupon_name = 'October_' + group_code
+            coupon_price = 0
+            max_discount = coupon_meta[group_code][0]
+            min_cart_value = 0
+            total_issueable = 1
+            per_user_count = 1
+
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    # Insert into 'eg_coupons'
+                    if db_commit:
+                        q = '''INSERT INTO eg_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, expiry_date)
+                                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ID;'''
+                        await connection.fetchval(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, expiry_date)
+        print('Added %s GROUP %s COUPONS. GID: %s' % (len(coupons), group_code, group_code_id_map[group_code]))
 
 
-def verify():
-    codes = None
-    with open('coupon.csv', 'r') as f:
-        reader = csv.reader(f, lineterminator='\n')
-        codes = [r[3] for r in reader][1:]
-    len_check = set([len(i) for i in codes])
+async def main():
+    GEN_CONFIG = {
+        '1000': 100,
+        '1001': 100,
+        '1002': 400,
+        '1003': 400
+    }
+    CODES = generateType3(GEN_CONFIG)
+    if 0:
+        # We already had codes generated. So instead of following the codes generated by above function,
+        # we load the codes from csv.
+        CODES = {'1000': [], '1001': [], '1002':[], '1003': []}
+        # Read data in csv and enrich 'CODES'
+        with open('../coupons.csv', 'r') as f:
+            reader = csv.reader(f)
+            for row in enumerate(reader):
+                row = [i.strip() for i in row[1][0].split()]
+                if row == ['No.', 'Exam', 'Type', 'Duration', '(months)', 'Coupon', 'Code'] or not row:
+                    continue
 
-    # Length check
-    if len(len_check) != 1 or len_check.pop() != 10:
-        print("FAILED LENGTH CHECK")
+                if row[1] == 'P':
+                    if row[2] == '1':
+                        CODES['1000'].append(row[3])
+                    elif row[2] == '12':
+                        CODES['1001'].append(row[3])
+                    else:
+                        print('Error duration in csv:', repr(row[2]))
+                        sys.exit()
+                elif row[1] == 'NP':
+                    if row[2] == '1':
+                        CODES['1002'].append(row[3])
+                    elif row[2] == '12':
+                        CODES['1003'].append(row[3])
+                    else:
+                        print('Error duration in csv:', repr(row[2]))
+                        sys.exit()
+                else:
+                    print('Error category in csv:', row[1])
+                    sys.exit()
+ 
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
     else:
-        print("PASSED LENGTH CHECK")
-    
-    # Uniqueness check
-    if len(codes) != 1000:
-        print("FAILED UNIQUENESS CHECK")
-    else:
-        print("PASSED UNIQUENESS CHECK")
+        print('PROCESS PASSED')
+
+    await insert_into_eg_coupons(CODES, db_commit=False)
 
 
 if __name__ == '__main__':
-    generate()
-    verify()
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())
