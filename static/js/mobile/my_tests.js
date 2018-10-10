@@ -30,13 +30,18 @@
 
     TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', function ($scope, $sce, $http, $window, $location) {
 
-        $scope.updated_image = $scope.u_name = "";
+        $scope.updated_image = "";
+        $scope.u_name = "";
         $scope.blank_msg = "No Data";
         $scope.bought_test = 0;
         var id_s = 0;
-        $scope.user_data = $scope.test_details = {};
-        $scope.show_test_data = $scope.COI = [];
-        $scope.moreValue = $scope.profile_edit = $scope.update_conf = false;
+        $scope.user_data = {};
+        $scope.test_details = {};
+        $scope.show_test_data = [];
+        $scope.COI = [];
+        $scope.moreValue = false;
+        $scope.profile_edit = false;
+        $scope.update_conf = false;
         $scope.ajaxLoading = true;
         $scope.active_data = "attempted";
         $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
