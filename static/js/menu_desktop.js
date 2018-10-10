@@ -85,6 +85,10 @@ var TestSeries = angular.module('TestSeries', []);
         $scope.packageId = "";
         $scope.successCoupon = "";
         $scope.btnStatus = true;
+        function getCookie(key) {
+            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2] : null;
+        }
         $scope.red_link = function (pid) {
             window.location.href='/?pid='+pid;
         }
@@ -105,34 +109,38 @@ var TestSeries = angular.module('TestSeries', []);
         $scope.fetchRedeemPacks = function () {
             var couponCode = $scope.headerCouponCode;
             var req = {method:'POST',url:'/api/v1/couponPackagesAjax',data:{'coupon':couponCode},headers:{'Content-Type':'application/json'}};
-            
-            $http(req).then(function(response){
-                var data = response.data;
-                if (data.status) {
-                    var req = {
-                        method: 'GET',
-                        url: data.json_url,
-                        headers: {
-                            'Content-Type': 'application/json'
-                        }
-                    };
-                    $http(req).then(function(response){
-                        var data_j = response.data;
-                        $scope.couponResponse = data_j;
-                        $scope.rmodel_sub = 2;
-                        $scope.successCoupon = couponCode;
-                    },
-                    function(error) {
-                        console.log("Something went wrong! Please try again later!");
-                    });
-                }
-                else {
-                    $scope.errorMsg = data.error;
-                }
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
+            if (getCookie('eg_user')) {
+                $http(req).then(function(response){
+                    var data = response.data;
+                    if (data.status) {
+                        var req = {
+                            method: 'GET',
+                            url: data.json_url,
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        };
+                        $http(req).then(function(response){
+                            var data_j = response.data;
+                            $scope.couponResponse = data_j;
+                            $scope.rmodel_sub = 2;
+                            $scope.successCoupon = couponCode;
+                        },
+                        function(error) {
+                            console.log("Something went wrong! Please try again later!");
+                        });
+                    }
+                    else {
+                        $scope.errorMsg = data.error;
+                    }
+                },
+                function(error) {
+                    console.log("Something went wrong! Please try again later!");
+                });
+            }
+            else {
+                $scope.errorMsg = "Login Required!";
+            }
         }
         $scope.getPackCid = function(coupon_radio) {
             $scope.packageId = coupon_radio;
