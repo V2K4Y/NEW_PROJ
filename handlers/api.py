@@ -714,7 +714,7 @@ class TestReportSubmissionData(BaseHandler):
             async with connection.transaction():
                 q = '''
                     SELECT
-                       T.qdata, UR.report_insight
+                       T.qdata, T.answer, UR.report_insight
                     FROM
                         eg_tests AS T
                     INNER JOIN
@@ -722,11 +722,17 @@ class TestReportSubmissionData(BaseHandler):
                     ON
                         T.ID = UR.test_id
                     WHERE
-                        UR.ID = $1
+                        UR.ID = $1;
                     '''
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
+        answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
+        '''
+        [
+            [qno, 0/1 (rigt/wrong), qstring, [option1, ...], correct_answer, user_input, explanation]
+        ]
+        '''
         DS = []
         for sec in qdata['sec_details']:
             if sec['sec_id'] != sec_id or not report_insight.get(sec_id):
@@ -734,7 +740,8 @@ class TestReportSubmissionData(BaseHandler):
             rep = report_insight[sec_id]['user_input']
             for idx, que in enumerate(sec['sec_questions']):
                 if rep.get(que['qid']):
-                    DS.append([idx+1, rep[que['qid']][0], que['q_string'], que['q_option'], rep[que['qid']][1], rep[que['qid']][2]])
+                    explanation = answer.get(sec_id, dict()).get(que['qid'], "")[1]
+                    DS.append([idx+1, rep[que['qid']][0], que['q_string'], que['q_option'], rep[que['qid']][1], rep[que['qid']][2], explanation])
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 
@@ -1367,9 +1374,9 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
 
             # Check 4
             q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id=$2;"
-            used_coupon_count = await connection.fetchrow(q, current_user, coupon['id'])
+            used_coupon_count = await connection.fetchval(q, current_user, coupon['id'])
             log.info(" ## DB_CALL: Get the per user activation count for this coupon")
-            if used_coupon_count['count'] >= coupon['per_user_count']:
+            if used_coupon_count >= coupon['per_user_count']:
                 DS['error'] = "User limit for the coupons exceeded"
                 return DS
 
