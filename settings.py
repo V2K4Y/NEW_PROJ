@@ -88,7 +88,6 @@ def getCurrentTime():
 # Generate config for tornado
 async def get_config():
     return {
-        'debug': True,
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
