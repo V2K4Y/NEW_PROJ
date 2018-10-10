@@ -746,7 +746,7 @@ class TestReportSubmissionData(BaseHandler):
                 if correct_answer is None:
                     '''
                     > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
-                      because when later in case original answer is rectified, then it would make the current report analuysi wrong.
+                      because when later in case original answer is rectified, then it would make the current report analysis wrong.
                     > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
                       the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
                     '''
@@ -1385,7 +1385,7 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
 
             # Check 3
             if coupon['activation_count'] >= coupon['total_issueable']:
-                DS['error'] = "Coupons already used"
+                DS['error'] = "Coupon already used"
                 return DS
 
             # Check 4
@@ -1393,7 +1393,7 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
             used_coupon_count = await connection.fetchval(q, current_user, coupon['id'])
             log.info(" ## DB_CALL: Get the per user activation count for this coupon")
             if used_coupon_count >= coupon['per_user_count']:
-                DS['error'] = "User limit for the coupons exceeded"
+                DS['error'] = "User limit for the coupon exceeded"
                 return DS
 
             # Check 5
