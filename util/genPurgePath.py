@@ -7,7 +7,7 @@ def getNames(path):
         print(x)
 
 def main():
-    a = ['../static/css/*', '../static/css/mobile/* ', '../static/js/*', '../static/js/mobile/*']
+    a = ['../static/css/*', '../static/css/mobile/*', '../static/js/*', '../static/js/mobile/*']
     for i in a:
         getNames(i)
 
