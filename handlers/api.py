@@ -742,10 +742,20 @@ class TestReportSubmissionData(BaseHandler):
                     continue
                 # Below construct ensures that no exception is thrown when user didn't submit any data
                 answer_status = rep.get(que['qid'], [None])[0]
-                correct_answer = rep.get(que['qid'], [None, None])[1]
-                user_input = rep.get(que['qid'], [None, None, None])[2]
+                correct_answer = rep.get(que['qid'], ["", None])[1]
+                if correct_answer is None:
+                    '''
+                    > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                      because when later in case original answer is rectified, then it would make the current report analuysi wrong.
+                    > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                      the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                    '''
+                    orig_ans_arr = answer.get(sec_id, dict()).get(que['qid'], [[], ""])
+                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[0]) if val]
+                    correct_answer = orig_ans_arr_mod
+                user_input = rep.get(que['qid'], ["", "", None])[2]
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], [None, ""])[1]
+                explanation = answer.get(sec_id, dict()).get(que['qid'], [[], ""])[1]
                 # Update DS
                 DS.append([idx+1, answer_status, que['q_string'], que['q_option'], correct_answer, user_input, explanation])
         self.set_header("Content-Type", "application/json; charset=UTF-8")
