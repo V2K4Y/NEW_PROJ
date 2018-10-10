@@ -133,11 +133,12 @@ async def main(db_commit):
     print('Non-Pres ids:', len(NON_PREST_EXAMS_L1_IDS))
     #####################################################
 
+    # Testing Coupon Group (9xxx)
     #####################################################
     # Prestigious 1 month  - group_code: 1000
-    group_name = 'Prestigious 1 month'
-    group_code = '1000'
-    description = "This covers the exam packages of prestigious category for 1 month duration."
+    group_name = 'Testing Prestigious 1 month'
+    group_code = '9000'
+    description = "Testing coupons"
     max_discount = 199
     validity = 30
     async with pool.acquire() as connection:
@@ -154,9 +155,9 @@ async def main(db_commit):
 
     #####################################################
     # Prestigious 12 month - group_code: 1001
-    group_name = 'Prestigious 12 month'
-    group_code = '1001'
-    description = "This covers the exam packages of prestigious category for 12 month duration."
+    group_name = 'Testing Prestigious 12 month'
+    group_code = '9001'
+    description = "Testing coupons"
     max_discount = 699
     validity = 365
     async with pool.acquire() as connection:
@@ -173,9 +174,9 @@ async def main(db_commit):
 
     #####################################################
     # Non-Prestigious 1 month - group_code: 1003
-    group_name = 'Non-Prestigious 1 month'
-    group_code = '1002'
-    description = "This covers the exam packages of non-prestigious category for 12 month duration."
+    group_name = 'Testing Non-Prestigious 1 month'
+    group_code = '9002'
+    description = "Testing coupons"
     max_discount = 149
     validity = 30
     async with pool.acquire() as connection:
@@ -192,9 +193,9 @@ async def main(db_commit):
 
     #####################################################
     # Non-Prestigious 12 month - group_code: 1004
-    group_name = 'Non-Prestigious 12 month'
-    group_code = '1003'
-    description = "This covers the exam packages of non-prestigious category for 12 month duration."
+    group_name = 'Testing Non-Prestigious 12 month'
+    group_code = '9003'
+    description = "Testing coupons"
     max_discount = 549
     validity = 365
     async with pool.acquire() as connection:
