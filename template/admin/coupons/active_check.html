@@ -1,18 +1,26 @@
 {% extends ../admin_base.html %}
 
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+    }
+</style>
+{% end %}
+
 {% block body %}
-<div class="refresh" style="text-align: center;">
+<div class="band refresh">
     <a href="/admin/coupons_activecheck">Refresh</a>
 </div>
 <br>
-<div class="table">
+<div class="band table">
 <table border="1" width="1000" align="center">
     <tr>
-        <th>ID</th>
-        <th>Group Name</th>
-        <th>Group Code</th>
-        <th>Active Coupons in Group</th>
-        <th>Total Coupons Issued in Group</th>
+        <th style="text-align: center;">ID</th>
+        <th style="text-align: center;">Group Name</th>
+        <th style="text-align: center;">Group Code</th>
+        <th style="text-align: center;">Active Coupons in Group</th>
+        <th style="text-align: center;">Total Coupons Issued in Group</th>
     </tr>
     {% for ins in insight %}
     <tr>

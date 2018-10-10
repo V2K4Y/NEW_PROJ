@@ -7,7 +7,7 @@
         <th>Group Name</th>
         <th>Group Code</th>
         <th>Date Created (UTC)</th>
-        <th>Description</th>
+        <th style="text-align: center;">Description</th>
     </tr>
     {% for group in groups %}
     <tr>
@@ -15,7 +15,7 @@
         <td>{{ group['group_name'] }}</td>
         <td>{{ group['group_code'] }}</td>
         <td style="white-space: nowrap;">{{ group['date_created'] }}</td>
-        <td>{{ group['description'] }}</td>
+        <td style="text-align: center;">{{ group['description'] }}</td>
     </tr>
     {% end %}
 </table>
