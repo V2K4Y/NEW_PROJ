@@ -1,0 +1,25 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+    .tname {
+        font: 15px;
+        font-weight: bold;
+    }
+    span {
+        padding-right: 8px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div>
+    <ul>
+        <li><a href="/admin/coupons_groupcheck">Check Coupon Groups</a></li>
+        <li><a href="/admin/coupons_activecheck">Check Active Coupons</a></li>
+    </ul>
+</div>
+{% end %}

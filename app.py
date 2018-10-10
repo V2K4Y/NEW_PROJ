@@ -71,6 +71,10 @@ class Application(tornado.web.Application):
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/special_pass_stat", handlers.admin.SpecialPassStat),
+            # Admin handlers : Coupons
+            (r"/admin/coupons_home", handlers.admin.CouponsHome),
+            (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
+            (r"/admin/coupons_activecheck", handlers.admin.CouponsActiveCheck),
             # Admin handlers : Add / Rename taxonomy
             (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L3", handlers.admin.TaxonomyCreateL3),

@@ -1,0 +1,22 @@
+{% extends ../admin_base.html %}
+
+{% block body %}
+<table border="1" width="1000" align="center">
+    <tr>
+        <th>ID</th>
+        <th>Group Name</th>
+        <th>Group Code</th>
+        <th>Date Created (UTC)</th>
+        <th>Description</th>
+    </tr>
+    {% for group in groups %}
+    <tr>
+        <td>{{ group['id'] }}</td>
+        <td>{{ group['group_name'] }}</td>
+        <td>{{ group['group_code'] }}</td>
+        <td style="white-space: nowrap;">{{ group['date_created'] }}</td>
+        <td>{{ group['description'] }}</td>
+    </tr>
+    {% end %}
+</table>
+{% end %}

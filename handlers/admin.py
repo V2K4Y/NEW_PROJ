@@ -6,7 +6,7 @@ from uuid import uuid4
 from hashlib import sha256
 from settings import replaceImage, replaceSupSub
 from base64 import urlsafe_b64encode, urlsafe_b64decode
-
+from datetime import datetime
 
 async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
     if L2_id is None:
@@ -898,6 +898,77 @@ class TaxonomyReorder(BaseHandler):
                         q = "UPDATE eg_test_meta SET popularity=$1 WHERE ID=$2;"
                         await connection.execute(q, popularity, exid)
         return self.redirect("/admin/taxonomy_home")
+
+
+#################################################
+#################################################
+# Coupons
+
+class CouponsHome(BaseHandler):
+    @adminauthenticated
+    def get(self):
+        self.render("admin/coupons_home.html")
+
+
+class CouponsGroupCheck(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT * FROM eg_coupon_groups;"
+                groups = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Checking coupon groups in eg_coupon_groups")
+        _groups = []
+        for group in groups:
+            _groups.append({
+                'id': group['id'],
+                'group_name' : group['group_name'],
+                'group_code' : group['group_code'],
+                'date_created' : datetime.strftime(group['date_created'], "%d %b %Y %I:%M:%S %p"),
+                'description' : group['description']
+            })
+        self.render("admin/coupons/group_check.html", groups=_groups)
+
+
+class CouponsActiveCheck(BaseHandler):
+    @adminauthenticated
+    async def get(self):
+        insight = []
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                        CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
+                    FROM
+                        eg_coupon_groups AS CG
+                    INNER JOIN (
+                        SELECT
+                            coupongroup_id , COUNT(coupongroup_id) AS total_count
+                        FROM
+                            eg_coupons
+                        GROUP BY
+                            coupongroup_id
+                    ) AS TC
+                    ON
+                        TC.coupongroup_id = CG.ID
+                    INNER JOIN (
+                        SELECT
+                            coupongroup_id , COUNT(coupongroup_id) AS active_count
+                        FROM
+                            eg_coupons
+                        WHERE
+                            activation_count < total_issueable
+                        AND
+                            expiry_date > now() AT TIME ZONE 'UTC'
+                        GROUP BY
+                            coupongroup_id
+                    ) AS AC
+                    ON
+                        AC.coupongroup_id = CG.ID;
+                    '''
+                insight = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
+        self.render("admin/coupons/active_check.html", insight=insight)
 
 
 #################################################

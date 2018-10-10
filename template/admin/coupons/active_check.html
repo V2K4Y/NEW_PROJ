@@ -1,0 +1,28 @@
+{% extends ../admin_base.html %}
+
+{% block body %}
+<div class="refresh" style="text-align: center;">
+    <a href="/admin/coupons_activecheck">Refresh</a>
+</div>
+<br>
+<div class="table">
+<table border="1" width="1000" align="center">
+    <tr>
+        <th>ID</th>
+        <th>Group Name</th>
+        <th>Group Code</th>
+        <th>Active Coupons in Group</th>
+        <th>Total Coupons Issued in Group</th>
+    </tr>
+    {% for ins in insight %}
+    <tr>
+        <td>{{ ins['id'] }}</td>
+        <td>{{ ins['group_name'] }}</td>
+        <td>{{ ins['group_code'] }}</td>
+        <td>{{ ins['active_count'] }}</td>
+        <td>{{ ins['total_count'] }}</td>
+    </tr>
+    {% end %}
+</table>
+
+{% end %}
