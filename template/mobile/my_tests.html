@@ -8,7 +8,7 @@
 {% end %}
 
 {% block body %}
-	<div class="mob_profile_page" ng-app="UserProfileApp" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
+	<div class="mob_profile_page" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
 		<div ng-show="update_conf || ajaxLoading" class="update_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 		</div>

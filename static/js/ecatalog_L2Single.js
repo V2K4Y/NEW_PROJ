@@ -1,7 +1,6 @@
 (function () {
-var testdetailsapp = angular.module('TestDetailsApp', []);
 
-testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', function($scope, $sce, $http, $window, $anchorScroll, $location){
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', function($scope, $sce, $http, $window, $anchorScroll, $location){
 
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);

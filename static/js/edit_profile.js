@@ -1,6 +1,6 @@
 (function () {
-	var EditProfile = angular.module('EditProfileApp', []);
-	EditProfile.controller('EditProfileCtrl', ['$scope', '$http', function($scope, $http){
+    
+	TestSeries.controller('EditProfileCtrl', ['$scope', '$http', function($scope, $http){
 		$scope.user_data = {};
 		$scope.allStates = [];
 		$scope.allCities = [];

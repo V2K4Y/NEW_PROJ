@@ -1,11 +1,10 @@
 (function () {
-var testdetailsapp = angular.module('TestDetailsApp', []);
 
-testdetailsapp.config(['$locationProvider',function($locationProvider) {
+TestSeries.config(['$locationProvider',function($locationProvider) {
     $locationProvider.html5Mode(true);
 }]);
 
-testdetailsapp.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$timeout', function($scope, $sce, $http, $window, $anchorScroll, $location, $timeout){
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$timeout', function($scope, $sce, $http, $window, $anchorScroll, $location, $timeout){
 
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);

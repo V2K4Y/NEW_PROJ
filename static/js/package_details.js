@@ -1,6 +1,6 @@
 (function(){
-	var paymentapp = angular.module("paymentApp", []);
-	paymentapp.controller('paymentCtrl', ['$scope', '$sce', '$http', '$window', function($scope, $sce, $http, $window){
+	
+	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$window', function($scope, $sce, $http, $window){
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
 		}

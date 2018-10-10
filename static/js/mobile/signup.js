@@ -1,6 +1,6 @@
 (function() {
-	var signup = angular.module("signupApp", ['ngAnimate','ngCookies']);
-	signup.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', function($scope, $http, $interval, $window){
+	
+	TestSeries.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', function($scope, $http, $interval, $window){
 		$scope.signup_process = 0;
 		$scope.rr = $scope.r_diss = $scope.otp_ = $scope.signup_ = $scope.signupfinal_ = 0;
 		$scope.timer = 60;

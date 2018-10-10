@@ -1,12 +1,12 @@
 (function() {
 
-var AllTest = angular.module('AllTestApp', ['ngAnimate']);
 
-AllTest.config(['$locationProvider',function($locationProvider) {
+
+TestSeries.config(['$locationProvider',function($locationProvider) {
     $locationProvider.html5Mode(true);
 }]);
 
-AllTest.run(['$rootScope', '$sce', function($rootScope, $sce) {
+TestSeries.run(['$rootScope', '$sce', function($rootScope, $sce) {
     $rootScope.toTrustedHTML = function(html) {
         return $sce.trustAsHtml(html);
     }
@@ -18,7 +18,7 @@ AllTest.run(['$rootScope', '$sce', function($rootScope, $sce) {
     }
 }]);
 
-AllTest.filter("ucwords", function () {
+TestSeries.filter("ucwords", function () {
     return function (input){
         if(input) {
             input = input.replace("_", " ");
@@ -30,7 +30,7 @@ AllTest.filter("ucwords", function () {
     }    
 });
 
-AllTest.service('anchorSmoothScroll', function(){
+TestSeries.service('anchorSmoothScroll', function(){
     
     this.scrollTo = function(eID) {
         var startY = currentYPosition();
@@ -76,7 +76,7 @@ AllTest.service('anchorSmoothScroll', function(){
     };
     
 });
-AllTest.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', function($scope, $http, $timeout, anchorSmoothScroll, $location){
+TestSeries.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', function($scope, $http, $timeout, anchorSmoothScroll, $location){
     $scope.testData = {};
     $scope.showData = {};
     $scope.ajaxLoading = false;

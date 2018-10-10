@@ -1,7 +1,6 @@
 (function() {
-var SinglePage = angular.module('SingleApp', []);
 
-SinglePage.controller('SingleCtrl', ['$scope', '$http', function($scope, $http){
+TestSeries.controller('SingleCtrl', ['$scope', '$http', function($scope, $http){
 	$scope.allData = [];
 	$scope.showData = {};
 	$scope.currentIndex = 0;

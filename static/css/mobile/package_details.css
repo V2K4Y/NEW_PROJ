@@ -191,3 +191,27 @@ body{
 .Mob_tS_payHeading,.Mob_ts_price {
   display: inline-block;
 }
+.payment_table {
+    font-family: 'Raleway-semibold';
+    text-align: right;
+    color: #858585;
+    font-size: 17px;
+    margin-right: 20px;
+}
+.payment_table > tbody > tr > th {
+    color: #515151;
+    font-weight: normal;
+    font-size: 17px;
+    padding: 7px 10px;
+}
+.payment_table > tbody > tr > td {
+    color: #000000;
+    font-size: 21px;
+}
+.payment_table > tbody > tr > td span {
+    border: 1px solid #d7d7d7;
+    border-radius: 10px;
+    padding: 2px 8px;
+    display: block;
+    text-align: center;
+}

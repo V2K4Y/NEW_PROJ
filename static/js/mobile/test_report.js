@@ -1,12 +1,11 @@
 (function() {
 
-    var TestReport = angular.module('TestReportApp', ['ngAnimate']);
     
-    TestReport.config(['$locationProvider',function($locationProvider) {
+    TestSeries.config(['$locationProvider',function($locationProvider) {
         $locationProvider.html5Mode(true);
     }]);
     
-    TestReport.run(['$rootScope', '$sce', function($rootScope, $sce) {
+    TestSeries.run(['$rootScope', '$sce', function($rootScope, $sce) {
         $rootScope.toTrustedHTML = function(html) {
             return $sce.trustAsHtml(html);
         }
@@ -18,7 +17,7 @@
         }
     }]);
     
-    TestReport.filter("ucwords", function () {
+    TestSeries.filter("ucwords", function () {
         return function (input){
             if(input) {
                 input = input.replace("_", " ");
@@ -30,7 +29,7 @@
         }    
     });
     
-    TestReport.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
+    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
     
         $scope.ajaxLoading = true;
         $scope.reviewed = true;
@@ -66,7 +65,6 @@
             $http(req).then(function(result){
                 if (result.status == 200) {
                     $scope.report_data = JSON.parse(JSON.stringify(result.data));
-                    console.log($scope.report_data);
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                         $scope.p_analytics_data[i] = {
                             "name": $scope.report_data.scorecard[i][0],

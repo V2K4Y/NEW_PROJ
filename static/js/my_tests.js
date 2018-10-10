@@ -1,12 +1,10 @@
 (function () {
 
-    var UserProfile = angular.module('UserProfileApp', ['ngAnimate']);
-
-    UserProfile.config(['$locationProvider', function ($locationProvider) {
+    TestSeries.config(['$locationProvider', function ($locationProvider) {
         $locationProvider.html5Mode(true);
     }]);
 
-    UserProfile.run(['$rootScope', '$sce', function ($rootScope, $sce) {
+    TestSeries.run(['$rootScope', '$sce', function ($rootScope, $sce) {
         $rootScope.toTrustedHTML = function (html) {
             return $sce.trustAsHtml(html);
         }
@@ -18,7 +16,7 @@
         }
     }]);
 
-    UserProfile.filter("ucwords", function () {
+    TestSeries.filter("ucwords", function () {
         return function (input) {
             if (input) {
                 input = input.replace("_", " ");
@@ -30,7 +28,7 @@
         }
     });
 
-    UserProfile.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', function ($scope, $sce, $http, $window, $location) {
+    TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', function ($scope, $sce, $http, $window, $location) {
 
         $scope.updated_image = $scope.u_name = "";
         $scope.blank_msg = "No Data";

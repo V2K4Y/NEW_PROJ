@@ -361,3 +361,177 @@ color: #b6261e;
 .hm_page_header {
 	box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
+.redeem_egticket {
+	cursor: pointer;
+}
+
+.TS_PromoMmodal {
+	display: none;
+    position: fixed; 
+    z-index: 1; 
+    padding-top: 100px; 
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto; 
+    background-color: rgb(0,0,0); 
+    background-color: rgba(0,0,0,0.4); 
+}
+.TS_PromoMmodal_content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  width: 32%;
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s;
+  border-radius: 11px;
+  padding: 45px 52px 50px 52px;
+}
+@-webkit-keyframes animatetop {
+    from {top:-300px; opacity:0} 
+    to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+    from {top:-300px; opacity:0}
+    to {top:0; opacity:1}
+}
+.coupon_close {
+  color: #000;
+  float: right;
+  font-size: 45px;
+  font-weight: bold;
+  position: absolute;
+  right: -27px;
+  top: -42px;
+  z-index: 9999999;
+}
+.coupon_close:hover,
+.coupon_close:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+.TS_PromoMmodal_header {
+  position: relative;
+}
+.TS_PromoMmodal_body {
+
+}
+.TS_promo_heading {
+  color: #060912;
+  font-family: 'Raleway-semibold';
+  text-align: center;
+  line-height: 41px;
+  margin: 0 0 0 0;
+}
+.TS_code_enter_form .form-control {
+  width: 70%;
+  margin: 35px auto 41px;
+  height: 55px;
+  border: 1px solid #d3d6df;
+  box-shadow: unset;
+  border-radius: 10px;
+}
+.TS_code_enter_form .form-control::placeholder {
+  color: #696969;
+  font-size: 20px;
+}
+.Ts_code_submit {
+  background: #43c45f;
+  border: 1px solid #43c45f;
+  padding: 9px 26px;
+  color: #fff;
+  font-family: 'Raleway-semibold';
+  font-size: 21px;
+  outline: none;
+}
+.Ts_code_submit:hover {
+  background: #3bae54;
+  border: 1px solid #3bae54;
+}
+.ts_unlock_test_list {
+  list-style: none;
+  padding: 20px 0 20px 0;
+  height: 328px;
+  overflow-y: auto;
+  margin: 0 -17px 34px -23px;
+}
+.ts_unlock_test_list li {
+  border-radius: 10px;
+  padding: 4px 5px;
+  cursor: pointer;
+}
+.ts_unlock_test_list li a {
+  color: #060912;
+  text-decoration: none;
+  font-family: raleway-semibold;
+  font-size: 16px;
+  display: block;
+  padding: 6px 9px;
+  outline: none !important;
+}
+.ts_unlock_test_list > li > a:hover {
+    color: #309cdc;
+    background-color: #f8f8f8 !important;
+}
+.Ts_code_unlock_btn .btn-primary[disabled]{
+  background: #d7d7d7;
+  border: 1px solid #d7d7d7;
+  color: #888888;
+}
+
+.TS_promoCode_part_3 img {
+  margin: 23px auto 39px;
+}
+.promosuccess_text {
+  text-align: center;
+  color: #060a13;
+  font-size: 29px;
+  line-height: 34px;
+  margin: 0px 0 39px 0;
+}
+.unlock_text_heading {
+  margin: -22px 0 0px -17px;
+  text-align: left;
+  font-size: 25px;
+  line-height: unset;
+}
+.ts_unlock_test_open {
+  padding: 0 0 0 7px;
+}
+.ts_unlock_test_open > li {
+  width: auto !important;
+  padding: 7px 0 2px 0;
+  display: inline-block;
+  margin: 4px 3px 4px 0;
+}
+.ts_unlock_test_open > li > input {
+    visibility:hidden;
+}
+.ts_unlock_test_open > li > label {
+    cursor: pointer;
+    background-color: #f6f6f6 !important;
+  border: 1px solid #d7d7d7;
+  border-radius: 50px !important;
+  padding: 3px 11px !important;
+  color: #3e3e3e !important;
+  text-decoration: none;
+}
+.ts_unlock_test_open > li > label:hover {
+  background-color: #e6f9ff !important;
+  border: 1px solid #00bff3;
+  color: #298ed6 !important;
+}
+.ts_unlock_test_open > li > input:checked + label {
+     background-color: #e6f9ff !important;
+  border: 1px solid #00bff3;
+  color: #298ed6 !important;
+}
+.couAdiv {
+	float: right;
+}

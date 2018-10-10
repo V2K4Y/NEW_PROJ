@@ -499,3 +499,176 @@ border-radius:10px;
   background-color: rgba(0,0,0,0.6);
   z-index: 999;
 }
+.TSMoB_PromoMmodal {
+  display: none;
+    position: fixed; 
+    z-index: 1; 
+    padding-top: 100px; 
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto; 
+    background-color: rgb(0,0,0); 
+    background-color: rgba(0,0,0,0.4); 
+}
+.TSMoB_PromoMmodal_content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  width: 88%;
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s;
+  border-radius: 11px;
+  padding: 20px 22px 47px 22px;
+}
+@-webkit-keyframes animatetop {
+    from {top:-300px; opacity:0} 
+    to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+    from {top:-300px; opacity:0}
+    to {top:0; opacity:1}
+}
+.TSMoB_coupon_close {
+  color: #000;
+  float: right;
+  font-size: 39px;
+  font-weight: bold;
+  position: absolute;
+  right: -7px;
+  top: -24px;
+  z-index: 9999999;
+}
+.TSMoB_coupon_close:hover,
+.TSMoB_coupon_close:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+.TSMoB_PromoMmodal_header {
+  position: relative;
+}
+.TSMoB_PromoMmodal_body {
+
+}
+.TSMoB_promo_heading {
+    color: #060912;
+    font-family: 'Raleway-semibold';
+    line-height: 28px;
+    font-size: 22px;
+    text-align: center;
+    width: 97%;
+}
+.TSMoB_code_enter_form .form-control {
+  width: 70%;
+  margin: 35px auto 41px;
+  height: 48px;
+  border: 1px solid #d3d6df;
+  box-shadow: unset;
+  border-radius: 10px;
+}
+.TSMoB_code_enter_form .form-control::placeholder {
+  color: #696969;
+  font-size: 18px;
+}
+.TSMoB_code_submit {
+  background: #43c45f;
+  border: 1px solid #43c45f;
+  padding: 6px 17px;
+  color: #fff;
+  font-family: 'Raleway-semibold';
+  font-size: 17px;
+  outline: none;
+}
+.TSMoB_code_submit:hover {
+  background: #3bae54;
+  border: 1px solid #3bae54;
+}
+.TSMoB_unlock_test_list {
+  list-style: none;
+  padding: 20px 0 20px 0;
+  overflow-y: auto;
+  height: 300px;
+}
+.TSMoB_unlock_test_list li {
+  border-radius: 10px;
+  padding: 4px 5px;
+  cursor: pointer;
+}
+.TSMoB_unlock_test_list li a {
+  color: #060912;
+  text-decoration: none;
+  font-family: raleway-semibold;
+  font-size: 16px;
+  display: block;
+  padding: 6px 9px;
+  outline: none !important;
+}
+.TSMoB_unlock_test_list > li > a:hover {
+  color: #309cdc;
+  background-color: #f8f8f8 !important;
+}
+.TSMoB_code_unlock_btn .btn-primary[disabled]{
+  background: #d7d7d7;
+  border: 1px solid #d7d7d7;
+  color: #888888;
+}
+.TSMoB_promoCode_part_3 img {
+  margin: 21px auto 31px;
+}
+.TSMoB_promosuccess_text {
+  text-align: center;
+  color: #060a13;
+  font-size: 20px;
+  line-height: 24px;
+  margin: 0px 0 27px 0;
+}
+.ts_unlock_test_open {
+  padding: 0 0 0 7px;
+}
+.ts_unlock_test_open > li {
+  width: auto !important;
+  padding: 7px 0 2px 0;
+  display: inline-block;
+  margin: 4px 3px 4px 0;
+}
+.ts_unlock_test_open > li > input {
+    visibility:hidden;
+}
+.ts_unlock_test_open > li > label {
+    cursor: pointer;
+    background-color: #f6f6f6 !important;
+  border: 1px solid #d7d7d7;
+  border-radius: 50px !important;
+  padding: 3px 11px !important;
+  color: #3e3e3e !important;
+  text-decoration: none;
+}
+.ts_unlock_test_open > li > label:hover {
+  background-color: #e6f9ff !important;
+  border: 1px solid #00bff3;
+  color: #298ed6 !important;
+}
+.ts_unlock_test_open > li > input:checked + label {
+     background-color: #e6f9ff !important;
+  border: 1px solid #00bff3;
+  color: #298ed6 !important;
+}
+a.MobTs_Promo_code {
+   text-decoration: none;
+   position: absolute;
+   top: 48%;
+   transform: translateY(-50%);
+   right: 60px;
+   font-size: 16px;
+   outline: none;
+   color: #838383;
+   font-family: raleway-semibold;
+}
+.couAdiv {
+  float: right;
+}

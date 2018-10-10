@@ -28,7 +28,7 @@
 {% end %}
 
 {% block body %}
-<div ng-app="AllTestApp" ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
+<div ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
 	<div ng-show="update_conf || ajaxLoading" class="update_loading">
 		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>

@@ -7,7 +7,7 @@
 {% end %}
 
 {% block body %}
-	<div class="mobTS_payment_Page" ng-app="paymentApp" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
+	<div class="mobTS_payment_Page" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12">
@@ -35,24 +35,61 @@
 						<h3 class="Mob_tS_payHeading">Validity(Days):</h3>
 						<span class="Mob_ts_price" ng-bind="product[4]"></span>
 					</div>
-					<div class="Mob_tS_product_name" ng-if="false">
+					<div class="Mob_tS_product_name">
 						<span class="paycoupon_text">Got a coupon code</span>
-			      		<form class="navbar-form coupon_Apply">
+
+						<form class="navbar-form coupon_Apply" ng-if="!couponApplied">
 						    <div class="input-group add-on">
-						      	<input class="form-control" name="srch-term" id="srch-term" type="text">
+						      	<input class="form-control" type="text" ng-model="coupon_code">
 						      	<div class="input-group-btn">
-						       	 	<button class="btn btn-default" type="submit">Apply</button>
+						       	 	<button ng-disabled="!coupon_code" class="btn btn-default" type="button" ng-click="applyCoupon(coupon_code)">Apply</button>
 						      	</div>
 						    </div>
 						</form>
+
+			      		<form class="navbar-form coupon_Apply" ng-if="couponApplied">
+						    <div class="input-group add-on">
+						      	<input disabled="disabled" class="form-control" type="text" ng-model="coupon_code">
+						      	<div class="input-group-btn">
+						       	 	<button ng-click="removeCoupon()" type="button" class="btn btn-default payment_remove_btn">Remove</button>
+						      	</div>
+						    </div>
+						</form>
+
+						<span class="check_circle_class">
+							<span ng-if="couponResponse.status && couponApplied">
+				       	 		<i class="text-success fa fa-2x fa-check-circle"></i>
+				       	 		<b class="text-success">Coupon applied successfully.</b>
+				       	 	</span>
+			       	 		<i ng-if="!couponResponse.status && couponApplied" class="text-danger fa fa-2x fa-times-circle"></i><b ng-if="!couponResponse.status" ng-bind="couponError"></b>
+			       	 	</span>
 					</div>
-					<div class="Mob_tS_product_name">
-						<p class="TS_total">Total Amount payable: <span ng-bind="'₹ '+product[2]"></span></p>
+					<div class="Mob_tS_product_name" ng-if="!couponApplied || !couponResponse.status">
+						<p class="TS_total">Total Amount payable: <span ng-bind="'₹ '+totalPrice"></span></p>
 					</div>
+					<div colspan="2" class="Ts_pay_total" ng-if="couponApplied && couponResponse.status">
+		      			<table class="payment_table">
+							<tbody>
+								<tr>
+									<th>Total Amount:</th>
+									<td ng-bind="'₹ '+product[2]" class="ng-binding"></td>
+								</tr>
+								<tr>
+									<th>Coupon Discount:</th>
+									<td ng-bind="'- ₹ '+couponResponse.discount" class="ng-binding"></td>
+								</tr>
+								<tr>
+									<th>Total Amount payable:</th>
+									<td class="ng-binding Coupon_pay"><span ng-bind="'₹ '+totalPrice"></span></td>
+								</tr>
+							</tbody>
+						</table>
+		      		</div>
 				</div>
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<form method="post" action="/payment">
 						<input type="hidden" name="pack_id" ng-value="product[5]">
+						<input type="hidden" name="coupon_code" ng-value="coupon_code">
 						<button type="submit" class="mob_Ts_pay_Proceed center-block">Proceed to Payment</button>
 					</form>
 				</div>

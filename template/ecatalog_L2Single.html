@@ -7,7 +7,7 @@
 {% end %}
 
 {% block body %}
-	<div class="IIT_JEELanding page" ng-app="TestDetailsApp" ng-controller="TestDetailsCtrl" ng-init="load()">
+	<div class="IIT_JEELanding page" ng-controller="TestDetailsCtrl" ng-init="load()">
 		<div ng-if="ajaxLoading" class="update_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 		</div>

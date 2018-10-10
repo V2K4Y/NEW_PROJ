@@ -1,3 +1,4 @@
+var TestSeries = angular.module('TestSeries', []);
 (function () {
 	jQuery(document).ready(function($) {
 		function getCookie(key) {
@@ -76,5 +77,71 @@
             $( this ).find(".Ts_more_sublist").slideToggle();
             $( this ).children('a').toggleClass('active');
         });
+        $('.TSMoB_PromoMmodal').css('display', 'block');
     });
+
+    TestSeries.controller('MenuCtrl', ['$scope', '$http', function($scope, $http){
+        $scope.rmodel = false;
+        $scope.rmodel_sub = 1;
+        $scope.couponResponse = [];
+        $scope.errorMsg = "";
+        $scope.packageId = "";
+        $scope.successCoupon = "";
+        $scope.btnStatus = true;
+        $scope.red_link = function (pid) {
+            window.location.href='/?pid='+pid;
+        }
+        $scope.open_redeem_promo = function () {
+            $scope.rmodel = true;
+            $scope.rmodel_sub = 1;
+        }
+        $scope.close_rmodel_sub = function () {
+            $scope.rmodel = false;
+            $scope.rmodel_sub = 1;
+            $scope.headerCouponCode = null;
+            $scope.couponResponse = [];
+            $scope.errorMsg = "";
+            $scope.packageId = "";
+            $scope.successCoupon = "";
+            $scope.btnStatus = true;
+        }
+        $scope.fetchRedeemPacks = function () {
+            var couponCode = $scope.headerCouponCode;
+            var req = {method:'POST',url:'/api/v1/couponPackagesAjax',data:{'coupon':couponCode},headers:{'Content-Type':'application/json'}};
+            
+            $http(req).then(function(response){
+                var data = response.data;
+                if (data.status) {
+                    var req = {
+                        method: 'GET',
+                        url: data.json_url,
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    };
+                    $http(req).then(function(response){
+                        var data_j = response.data;
+                        $scope.couponResponse = data_j;
+                        $scope.rmodel_sub = 2;
+                        $scope.successCoupon = couponCode;
+                    },
+                    function(error) {
+                        console.log("Something went wrong! Please try again later!");
+                    });
+                }
+                else {
+                    $scope.errorMsg = data.error;
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        $scope.getPackCid = function(coupon_radio) {
+            $scope.packageId = coupon_radio;
+            if ($scope.packageId) {
+                $scope.btnStatus = false;
+            }
+        }
+    }]);
 })();
