@@ -4,10 +4,10 @@
     <body>
     </body>
     <script>
-        function post(path, params) {
+        function post(params) {
             var form = document.createElement("form");
             form.setAttribute("method", 'POST');
-            form.setAttribute("action", path);
+            form.setAttribute("action", '{{ data["surl"] }}');
             for(var key in params) {
                 if(params.hasOwnProperty(key)) {
                     var hiddenField = document.createElement("input");
@@ -21,11 +21,11 @@
             form.submit();   
         }
         data = {
-            txnid: '{{ txnid }}',
+            txnid: '{{ data["txnid"] }}',
             status: 'success',
-            amount: {{ amount }}
+            amount: {{ data["amount"] }}
         }
     // Call on load
-    window.onload = post('{{surl}}', data);
+    window.onload = post(data);
     </script>
 </html>

@@ -1531,9 +1531,10 @@ class PaymentHandler(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
 
             if final_amount == 0:
-                return self.render("coupon_payment_transition.html", surl='/payment/success', txnid=data['txnid'], amount=final_amount)
+                data['surl'] = '/payment/success'   # Changing url to keep local testing easy, otherwise it will render with mainsite url
+                return self.render("coupon_payment_transition.html", data=data)
             else:
-                self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
+                return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
 
 
 class PaymentSuccess(BaseHandler):
@@ -1573,6 +1574,7 @@ class PaymentSuccess(BaseHandler):
                 self.render("payment_success.html")
             else:
                 self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
+                self.write("No matching txnid found in database: %s" % txnid)
 
 
 class PaymentFailure(BaseHandler):
