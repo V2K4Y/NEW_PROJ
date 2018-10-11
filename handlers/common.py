@@ -8,6 +8,10 @@ from settings import seo_transform
 
 class Login(BaseHandler):
     def get(self):
+        # If user already logged in, redirect to homepage
+        if self.current_user is not None:
+            return self.redirect("/")
+        # login.js will take care of any 'next' argument appened in url
         if self.isMobile():
             self.render("mobile/login.html")
         else:

@@ -3,6 +3,16 @@
         $scope.load = function () {
             $scope.loadder();
         }
+        function getUrlVars(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return unescape(vars[arg]);
+            }
+            return "/";
+        }
         $scope.loadder = function () {
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -23,7 +33,7 @@
                 if (response.status == 200) {
                     if (response.data == 1) {
                         $scope.logedin = 1;
-                        $window.location.href = '/';
+                        $window.location.href = getUrlVars("next");
                     }
                     else {
                         $scope.logedin = 2;
