@@ -60,7 +60,7 @@ def replaceImage(x, old_name, new_path):
         1. Find any text in between {{ }}
         2. If the string `old_name` exists in the matched group, replace the entire match with new_path
     '''
-    new_name = '<img src="{0}" class="img-responsive">'.format(new_path)
+    new_name = '<img src="{0}" class="img-responsive" style="display: inline;">'.format(new_path)
     for mat in re.findall("{{.*?}}", x):
         if old_name in mat:
             x = x.replace(mat, new_name)
