@@ -47,7 +47,7 @@
                 <div class="textbox_heading">
                     OPTION {{ idx + 1 }}:
                 </div>
-                <div class="option">
+                <div class="option option_textarea">
                     <textarea name="option{{idx}}" id="editable-option{{idx}}" required>{{ q_data['options'][idx] }}</textarea>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                 <div class="textbox_heading">
                     OPTION {{ idx + 1 }}:
                 </div>
-                <div class="option">
+                <div class="option option_textarea">
                     <textarea name="option{{idx}}" id="editable-option{{idx}}" required></textarea>
                 </div>
             </div>
@@ -85,10 +85,10 @@
         </select>
     </div>
     <div>
-        <div class="explanation" style="text-align: center; padding-top: 20px;">
+        <div class="explanation_head" style="text-align: center; padding-top: 20px;">
             <span style="border-bottom: 3px red dashed; font-style: oblique; color: gray;">EXPLANATION</span>
         </div>
-        <div class="option">
+        <div class="option explanation_textarea">
             <textarea name="explanation" id="editable-explanation">{% if q_data['q_no'] is not None %}{{ q_data['answer'][1] }}{% end %}</textarea>
         </div>
     </div>
@@ -124,14 +124,12 @@
             output.innerHTML += '<li>' + input.files.item(i).name + '</li>';
         }
         output.innerHTML += '</ul>';
-}
+    }
     // Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
     // This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
     // Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
     {% if (q_data['q_no'] is None) or (not any(q_data['answer'][0])) %}
     document.getElementById('answer').selectedIndex = -1;
     {% end %}
-</script>
-
 </script>
 {% end %}

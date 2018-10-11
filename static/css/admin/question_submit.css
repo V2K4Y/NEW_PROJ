@@ -4,8 +4,15 @@
 }
 
 .question .trumbowyg-box,
-.question .trumbowyg-editor {
-    min-height: 120px;
+.question .trumbowyg-editor,
+.explanation_textarea .trumbowyg-box,
+.explanation_textarea .trumbowyg-editor {
+    min-height: 175px;
+}
+
+.option_textarea .trumbowyg-box,
+.option_textarea .trumbowyg-editor {
+    min-height: 75px;
 }
 
 .option {

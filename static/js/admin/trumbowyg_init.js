@@ -1,8 +1,8 @@
 // Slide toggle for explanation function
-$(".explanation").click(function () {
+$(".explanation_head").click(function () {
     $(this).parent().find('.option').slideToggle();
 });
-$(".explanation").click();
+$(".explanation_head").click();
 
 function btnFunc(x) {
     x = x.split('*');
