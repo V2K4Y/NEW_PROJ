@@ -19,14 +19,16 @@
         <th style="text-align: center;">ID</th>
         <th style="text-align: center;">Group Name</th>
         <th style="text-align: center;">Group Code</th>
-        <th style="text-align: center;">Active Coupons in Group</th>
-        <th style="text-align: center;">Total Coupons Issued in Group</th>
+        <th style="text-align: center;">Used Coupons</th>
+        <th style="text-align: center;">Active Coupons</th>
+        <th style="text-align: center;">Total Coupons Issued</th>
     </tr>
     {% for ins in insight %}
     <tr>
         <td>{{ ins['id'] }}</td>
         <td>{{ ins['group_name'] }}</td>
         <td>{{ ins['group_code'] }}</td>
+        <td>{{ ins['total_count'] - ins['active_count'] }}</td>
         <td>{{ ins['active_count'] }}</td>
         <td>{{ ins['total_count'] }}</td>
     </tr>
