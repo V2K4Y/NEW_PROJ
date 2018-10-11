@@ -10,6 +10,8 @@ from datetime import timedelta
 import random
 import os
 from settings import seo_transform, getCurrentTime
+from base64 import urlsafe_b64encode, urlsafe_b64decode
+import urllib
 
 async def L1Details(pool, L0_id):
     async with pool.acquire() as connection:
@@ -1446,7 +1448,6 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
 
 # Ajax to get packages applicable against the entered coupon
 class CouponPackagesAjax(BaseHandler):
-    @authenticated
     async def post(self):
         DS = {
             'status': False,
@@ -1485,7 +1486,7 @@ class CouponPackagesAjax(BaseHandler):
 
         # Check 3
         if coupon['activation_count'] >= coupon['total_issueable']:
-            DS['error'] = "Coupons already used"
+            DS['error'] = "Coupon already used"
             return self.write(DS)
         
         DS['status'] = True
@@ -1503,12 +1504,57 @@ class CouponApplyAjax(BaseHandler):
         DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], int(pack_id), coupon_code, self.current_user)
         self.write(DS)
 
+
+'''
+This page is called after redirection from login page, which was itself redircted at,
+when user entered the coupon code, and selected package when not logged-in.
+In such cases 'coupon_code' and 'pack_id' are encoded in the url.
+'''
+class PaymentTransitionNologin(BaseHandler):
+    @authenticated
+    async def get(self):
+        argument_data = await self.sanitize_input(self.get_argument("adat"))
+        # Decode url encoding
+        argument_data = urllib.parse.unquote(argument_data)
+        # Decode b64 encoding
+        argument_data = urlsafe_b64decode(argument_data.encode()).decode()
+        # Render with data
+        coupon_code, pack_id = argument_data.split('|||')
+        data = {
+            'url': '/payment',
+            'coupon_code': coupon_code,
+            'pack_id': pack_id
+        }
+        self.render("payment_transition_nologin.html", data=data)
+
+
 '''
 > Payment Intermediate Handler. Initiated when the user has clicked on "Procced to Payment" on package description page.
-> When coupon is applied, and the amount gets 0, payment gateway is bypassed, and package is unloacked directly
+    : POST
+> When coupon is applied, and the amount gets 0, payment gateway is bypassed, and package is unlocked directly
+    : POST
 > When coupon is applied, and amount in non-zero, payment gateway is called with remaining amount
+    : POST
+> When user is not logged, still PaymentHandler can be invoked, but only with GET which will encode the submitted data in URL,
+  and redirect to login, which will later get redircetd to PaymentTransitionNologin
+    : GET
 '''
 class PaymentHandler(BaseHandler):
+    '''
+    When user is not-logged in, and successfully verifies the coupon for package purchase.
+    The submitted data gets encoded in url, and set for redirection on login page.
+    '''
+    async def get(self):
+        if self.current_user is None:
+            coupon_code = await self.sanitize_input(self.get_argument("coupon_code"))
+            pack_id = await self.sanitize_input(self.get_argument("pack_id"))
+            argument_data = "%s|||%s" % (coupon_code, pack_id)
+            argument_data = urlsafe_b64encode(argument_data.encode()).decode()
+            next_argument = "/payment_transition_nologin?adat=%s" % argument_data
+            return self.redirect("/login?next=%s" % urllib.parse.quote_plus(next_argument))
+        else:
+            return self.write("<h1>Invalid Flow</h1>")
+
     @authenticated
     async def post(self):
         coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))

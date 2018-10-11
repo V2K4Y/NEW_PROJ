@@ -56,6 +56,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment
             (r"/payment", handlers.api.PaymentHandler),
+            (r"/payment_transition_nologin", handlers.api.PaymentTransitionNologin),
             (r"/payment/success", handlers.api.PaymentSuccess),
             (r"/payment/failure", handlers.api.PaymentFailure),
             # API: Coupon

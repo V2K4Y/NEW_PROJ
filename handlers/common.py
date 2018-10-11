@@ -11,7 +11,7 @@ class Login(BaseHandler):
         # If user already logged in, redirect to homepage
         if self.current_user is not None:
             return self.redirect("/")
-        # login.js will take care of any 'next' argument appened in url
+        # login.js will take care of any 'next' argument appended in url
         if self.isMobile():
             self.render("mobile/login.html")
         else:

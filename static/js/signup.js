@@ -100,7 +100,17 @@
                 console.log("Something went wrong! Please try again later!");
             });
 		}
-
+		// function to decode and get query argument in url based on key, if present
+		function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
 		$scope.signup_last = function () {
 			var coi_ids = [];
 			for (var i = 0; i < $scope.COI.length; i++) {
@@ -114,7 +124,17 @@
 					$scope.signupfinal_ = 0;
 					if (response.status == 200) {
 						if (response.data == 1) {
-							$window.location.href = '/login';
+							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+							$http(req).then(function(response) {
+								if (response.status == 200) {
+									if (response.data == 1) {
+										$window.location.href = getUrlArgument("next");
+									}
+								}
+							},
+							function(error) {
+								console.log("Something went wrong in auto login after signup! Please try again later!");
+							});
 						}
 					}
 				},

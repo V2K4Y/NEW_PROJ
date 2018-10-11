@@ -4,16 +4,6 @@
         $scope.load = function () {
             $scope.loadder();
         }
-        function getUrlVars(arg) {
-            var vars = {};
-            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
-                vars[key] = value;
-            });
-            if (arg in vars) {
-                return unescape(vars[arg]);
-            }
-            return "/";
-        }
         $scope.loadder = function () {
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -23,6 +13,17 @@
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
+        }
+        // function to decode and get query argument in url based on key, if present
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
         }
         $scope.signin = function() {
             $scope.sl = 1;
@@ -34,7 +35,7 @@
                 if (response.status == 200) {
                     if (response.data == 1) {
                         $scope.logedin = 1;
-                        $window.location.href = getUrlVars("next");
+                        $window.location.href = getUrlArgument("next");
                     }
                     else {
                         $scope.logedin = 2;
@@ -108,7 +109,11 @@
             });
         }
         $scope.createSignup = function () {
-            var url = "<change>";
+            var url = "/signup"
+            next = getUrlArgument("next");
+            if (next != "") {
+                url = "/signup" + "?next=" + encodeURIComponent(next)
+            }
             return url;
         }
     }]);
