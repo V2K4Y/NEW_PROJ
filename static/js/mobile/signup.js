@@ -164,5 +164,14 @@
 				console.log("Something went wrong! Please try again later!");
 			});
 		}
+		// In case if user is in between the non-login payment state, and wants to go-back to signin, and continue with non-login signin cycle
+		$scope.createLogin = function () {
+            var url = "/login"
+            next = getUrlArgument("next");
+            if (next != "") {
+                url = "/login" + "?next=" + encodeURIComponent(next)
+            }
+            return url;
+        }
 	}]);
 })(angular);
