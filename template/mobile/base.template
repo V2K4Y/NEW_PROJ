@@ -92,7 +92,7 @@
                                 </ul> 
                             </li>
                         </ul>
-                        <form method="post" action="/payment">
+                        <form method="{{! (isLoggedIn() ? 'POST' : 'GET') }}" action="/payment">
                             <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
                             <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
                             <button ng-disabled="btnStatus" class="btn btn-primary center-block TSMoB_code_submit TSMoB_code_unlock_btn" type="submit">Unlock now</button>

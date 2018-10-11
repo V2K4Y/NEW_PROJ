@@ -92,6 +92,9 @@ var TestSeries = angular.module('TestSeries', []);
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
+        $scope.isLoggedIn = function () {
+            return getCookie('eg_user') ? true : false;
+        }
         $scope.red_link = function (pid) {
             window.location.href='/?pid='+pid;
         }
@@ -112,7 +115,6 @@ var TestSeries = angular.module('TestSeries', []);
         $scope.fetchRedeemPacks = function () {
             var couponCode = $scope.headerCouponCode;
             var req = {method:'POST',url:'/api/v1/couponPackagesAjax',data:{'coupon':couponCode},headers:{'Content-Type':'application/json'}};
-            if (getCookie('eg_user')) {
                 $http(req).then(function(response){
                     var data = response.data;
                     if (data.status) {
@@ -140,10 +142,6 @@ var TestSeries = angular.module('TestSeries', []);
                 function(error) {
                     console.log("Something went wrong! Please try again later!");
                 });
-            }
-            else {
-                $scope.errorMsg = "Login Required!";
-            }
         }
         $scope.getPackCid = function(coupon_radio) {
             $scope.packageId = coupon_radio;

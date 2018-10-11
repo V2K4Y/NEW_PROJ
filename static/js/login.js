@@ -106,5 +106,9 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+        $scope.createSignup = function () {
+            var url = "<change>";
+            return url;
+        }
     }]);
 })(angular);
