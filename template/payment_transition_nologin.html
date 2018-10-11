@@ -1,0 +1,30 @@
+<html>
+    <head>
+    </head>
+    <body>
+    </body>
+    <script>
+        function post(params) {
+            var form = document.createElement("form");
+            form.setAttribute("method", 'POST');
+            form.setAttribute("action", '{{ data["url"] }}');
+            for(var key in params) {
+                if(params.hasOwnProperty(key)) {
+                    var hiddenField = document.createElement("input");
+                    hiddenField.setAttribute("type", "hidden");
+                    hiddenField.setAttribute("name", key);
+                    hiddenField.setAttribute("value", params[key]);
+                    form.appendChild(hiddenField);
+                }
+            }
+            document.body.appendChild(form);
+            form.submit();   
+        }
+        data = {
+            coupon_code: '{{ data["coupon_code"] }}',
+            pack_id: '{{ data["pack_id"] }}'
+        }
+    // Call on load
+    window.onload = post(data);
+    </script>
+</html>
