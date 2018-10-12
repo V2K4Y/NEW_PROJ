@@ -33,7 +33,7 @@
             <div class="menu_overlay"></div>
             <div class="mob_ts_main_menu">
                 <a target="_self" itemprop="url" href="/"> <img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla Logo" class="lazyloading"></a>
-                <a ng-click="open_redeem_promo()" class="MobTs_Promo_code">Promocode</a>
+                <a ng-click="open_redeem_promo()" class="MobTs_Promo_code">Promo Code</a>
                 <span class="mobQS_mobbars">&#9776;</span>
                 <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">
                     <a href="javascript:void(0)" class="mobQS_closebtn"></a>
