@@ -364,42 +364,48 @@ class EC_L4(BaseHandler):
 class TestLoad(BaseHandler):
     @authenticated
     async def get(self, test_id):
+        if not test_id.isdigit():
+            return self.write('<h1>Invalid test_id</h1>')
+        
+        test_id = int(test_id)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Check if a previous test exists in test session of same user
-                token = await connection.fetchval('SELECT test_token FROM eg_test_session WHERE user_id=%s AND test_id=%s' %
-                                                  (self.current_user, test_id))
+                token = await connection.fetchval("SELECT test_token FROM eg_test_session WHERE user_id=$1 AND test_id=$2;",
+                                                  self.current_user, test_id)
                 ############################################
                 # If an already started test exists, decide what has to be done.
                 # Currently just removing that token.
                 if token:
-                    q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (
-                        self.current_user, test_id)
-                    await connection.execute(q)
+                    q = "DELETE FROM eg_test_session WHERE user_id=$1 AND test_id=$2;"
+                    await connection.execute(q, self.current_user, test_id)
                     self.settings['log'].info(
                         " ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
                 ############################################
 
                 # Set the test session token in eg-test_session
-                token = await IOLoop.current().run_in_executor(None, uuid4)
-                token = token.hex
-                q = "INSERT INTO eg_test_session (user_id, user_name, test_id, test_token) VALUES (%s, '%s', %s, '%s')" % (
-                    self.current_user, self.current_user_name, test_id, token)
-                await connection.execute(q)
+                token = uuid4().hex
+                q = "INSERT INTO eg_test_session (user_id, user_name, test_id, test_token) VALUES ($1, $2, $3, $4);"
+                await connection.execute(q, self.current_user, self.current_user_name, test_id, token)
                 self.settings['log'].info(
                     " ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
-                q = "SELECT qdata FROM eg_tests WHERE ID=%s" % test_id
-                res = await connection.fetchrow(q)
+                q = "SELECT test_name, qdata FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(
                     " ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
         # Preparing data for dispatch
-        data = [escape.json_decode(res[0])]
-        # In tcy_questions this test_id corresponds to the js_filename from where it was picked.
-        # Its only used for internal purpose and should never be exposed.
+        data = [escape.json_decode(res['qdata'])]
+        '''
+        > In tcy_questions this test_id corresponds to the js_filename from where it was picked.
+          Its only used for internal purpose and should never be exposed.
+        > The test_name that exists inside qdata is useless, and shouldn't be referred. That key will be deleted
+          The test_name that exists as column should be used, all the time.
+        '''
         data[0]['test_id'] = test_id
+        data[0]['test_name'] = res['test_name']
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         # Setting cookie
         cookie_data = "%s;%s" % (self.current_user, token)
