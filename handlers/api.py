@@ -777,7 +777,7 @@ class PackageInfoByTransaction(BaseHandler):
     async def get(self):
         tid = self.get_argument('tid')
         if not tid.isdigit():
-            return '<h1>Invalid tid</h1>'
+            return self.write('<h1>Invalid tid</h1>')
 
         # Aggregates transaction details & L2_ids unlockable by package id bought by user, using the transaction id
         async with self.settings['pool'].acquire() as connection:
@@ -812,6 +812,8 @@ class PackageInfoByTransaction(BaseHandler):
                     '''
                 res = await connection.fetch(q, self.current_user, int(tid))
                 self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
+        if not res:
+            return self.write('<h1>Don`t be a smart-ass. You didn`t make this transaction</h1>')
 
         # Transaction / Package details
         validity = int(res[0]['validity'])
