@@ -66,7 +66,7 @@
                             <h2 class="TS_promo_heading">Please enter your promo code below</h2>
                             <form class="TS_code_enter_form">
                                 <div class="form-group">
-                                    <input type="text" class="form-control" placeholder="eg. 43$***" ng-model="headerCouponCode">
+                                    <input type="text" class="form-control" placeholder="eg. a65hw6eg43" ng-model="headerCouponCode">
                                 </div>
                                  <button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()">Submit</button>
                             </form>
