@@ -39,6 +39,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/profile/passwordupdate", handlers.api.PasswordUpdate),
             # API: Mytests page
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
+            (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
             # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),

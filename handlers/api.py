@@ -6,7 +6,7 @@ import aiohttp
 from uuid import uuid4
 from hashlib import sha512
 from dateutil import tz
-from datetime import timedelta
+from datetime import datetime, timedelta
 import random
 import os
 from settings import seo_transform, getCurrentTime
@@ -772,6 +772,81 @@ class SubmitReviewData(BaseHandler):
 ###########################################################################################
 # My Tests Page
 
+class PackageInfoByTransaction(BaseHandler):
+    @authenticated
+    async def get(self):
+        tid = self.get_argument('tid')
+        if not tid.isdigit():
+            return '<h1>Invalid tid</h1>'
+
+        # Aggregates transaction details & L2_ids unlockable by package id bought by user, using the transaction id
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                        DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
+                    FROM
+                        eg_examid_package_map AS EPM
+                    INNER JOIN
+                        eg_exams AS E
+                    ON
+                        E.ID = EPM.exam_id
+                    INNER JOIN (
+                        SELECT
+                            EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
+                        FROM
+                            eg_user_id_package_map AS UIPM
+                        INNER JOIN
+                            eg_exam_packages AS EP
+                        ON
+                            EP.ID = UIPM.package_id
+                        INNER JOIN
+                            eg_payment_transactions AS PT
+                        ON
+                            UIPM.transaction_id = PT.ID
+                        WHERE
+                            UIPM.user_id=$1 AND UIPM.transaction_id = $2
+                    ) AS DD
+                    ON
+                        DD.package_id = EPM.package_id;
+                    '''
+                res = await connection.fetch(q, self.current_user, int(tid))
+                self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
+
+        # Transaction / Package details
+        validity = int(res[0]['validity'])
+        date_bought = res[0]['date_started']
+        txnid = res[0]['txnid']
+        date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
+        date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
+        date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
+        rem_timedelta = date_expires_utc_aware - datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+        if rem_timedelta.total_seconds() > 0:
+            rem_time =  "%s days %s hours" % (rem_timedelta.days, divmod(rem_timedelta.seconds, 3600)[0])
+        else:
+            rem_time = "Expired"
+        TD = [
+                ['Purchased Date', date_bought_ist],
+                ['Validity', "%s days" % validity],
+                ['Remaining Time', rem_time],
+                ['Transaction ID', txnid]
+            ]
+
+        # Tests unlockable by package
+        # Generate the count of tests per L2, and its respective link based on the activated package
+        # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
+        if rem_timedelta.total_seconds() > 0:
+            L2_ids = [r['l2_id'] for r in res]
+            L2_details = await L2Details(self.settings['pool'], L1_id=None, L2_ids=L2_ids)
+        else:
+            L2_details = []
+
+        # Prepare and return final DS
+        DS = [TD, L2_details]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(DS))
+
+
 class MyTestsAttempted(BaseHandler):
     '''
     This gathers tests given by user & also the packages bought by them.
@@ -784,42 +859,43 @@ class MyTestsAttempted(BaseHandler):
             async with connection.transaction():
                 # Aggregate tests given by user
                 q = '''
-                    SELECT test.test_name, test.sect_data, test.duration, report.ID FROM eg_tests AS test
-                    INNER JOIN (
-                        SELECT ID, test_id FROM eg_user_report WHERE user_id=%s ORDER BY date_submitted DESC
-                    ) AS report
-                    ON test.ID = report.test_id
-                    ''' % self.current_user
-                attempted = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Aggregating test data by user %s." % self.current_user)
-                # Aggregates packages bought by user
-                q = '''
                     SELECT
-                        EP.pack_name, EP.validity, AGG.txnid, AGG.amount, AGG.date_started
-                    FROM 
-                        eg_exam_packages AS EP
+                        test.test_name, test.sect_data, test.duration, report.ID
+                    FROM
+                        eg_tests AS test
                     INNER JOIN (
                         SELECT
-                            PT.txnid, PT.amount, UIP.package_id, UIP.date_started
-                        FROM
-                            eg_payment_transactions AS PT
-                        INNER JOIN
-                            eg_user_id_package_map AS UIP
-                        ON
-                            PT.ID = UIP.transaction_id
+                            ID, test_id FROM eg_user_report
                         WHERE
-                            UIP.user_id = $1
-                    ) AS AGG
+                            user_id=$1
+                        ORDER BY
+                            date_submitted DESC
+                    ) AS report
                     ON
-                        EP.ID = AGG.package_id
+                        test.ID = report.test_id;
+                    '''
+                attempted = await connection.fetch(q, self.current_user)
+                self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
+                # Get data of packages bought
+                q = '''
+                    SELECT
+                        EP.pack_name, UIPM.transaction_id
+                    FROM
+                        eg_user_id_package_map AS UIPM
+                    INNER JOIN
+                        eg_exam_packages AS EP
+                    ON
+                        UIPM.package_id = EP.ID
+                    WHERE
+                        user_id=$1
                     ORDER BY
-                        AGG.date_started DESC;
+                        UIPM.date_started DESC;
                     '''
                 bought = await connection.fetch(q, self.current_user)
-                self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user %s." % self.current_user)
+                self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
 
         DS = {
-            'attempted': ['Attempted', []],            # [Test Paper-1, questions_count, total_marks, total_time]
+            'attempted': ['Attempted', []],
             'bought': ['Packages Bought', []]
         }
 
@@ -834,15 +910,10 @@ class MyTestsAttempted(BaseHandler):
 
         # For packages bought
         for x in bought:
-            date_bought = x['date_started']
-            validity = int(x['validity'])
-            date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
-            date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
-            date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
-            date_expires_ist = date_expires_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
-            DS['bought'][1].append([
-                x['pack_name'], [['Validity', "%s days" % validity], ['Purchased Date', date_bought_ist], ['Expires On', date_expires_ist], ['Transaction ID', x['txnid']]]
-            ])
+            # DS['bought'][1] = ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
+            DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
+
+        # Return final DS
         self.write(DS)
 
 
