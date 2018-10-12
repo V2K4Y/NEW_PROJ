@@ -30,12 +30,12 @@ async def L1Details(pool, L0_id):
     return L1
 
 
-async def L2Details(pool, L1_id):
+async def L2Details(pool, L1_id, L2_ids=None):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=%s' % L1_id
-            L2_res = await connection.fetch(q)
-            L2_ids = [str(x['id']) for x in L2_res]
+            if L2_ids is None:
+                q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
+                L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
             q = '''
                 SELECT
                     ID,
@@ -59,33 +59,23 @@ async def L2Details(pool, L1_id):
                             section_id
                         ) AS L5 ON L4.ID = L5.section_id
                         WHERE
-                        L4.exam_id IN (%s)
+                        L4.exam_id = ANY($1::int[])
                         GROUP BY
                         L4.exam_id
                     ) AS L3 ON eg_exams.ID = L3.exam_id
                 WHERE level=2;
-                    ''' % ','.join(L2_ids)
-            res = await connection.fetch(q)
+                '''
+            res = await connection.fetch(q, L2_ids)
 
     # Preparing data in standard L2 format
     L2 = []
-    if res:
-        # Seo friendly conversion of url is also taken care here
-        for x in res:
-            L2.append({
-                'name': x['exam_name'],
-                'url': '/tests/%s/%s' % (x['id'],  seo_transform(x['exam_name'])),
-                'total': int(x['total'])
-            })
-    else:
-        # This happens when no tests are in `eg_tests` for the given L1_id.
-        # Hence to handle the empty cases, because of the way query is designed, we fill with 0.
-        for x in L2_res:
-            L2.append({
-                'name': x['exam_name'],
-                'url': None,
-                'total': 0
-            })
+    for x in res:
+        # [name, url, total]
+        L2.append([
+            x['exam_name'],
+            '/tests/%s/%s' % (x['id'],  seo_transform(x['exam_name'])),
+            int(x['total'])
+        ])
     return L2
 
 
@@ -263,7 +253,7 @@ class EC_L1(BaseHandler):
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], L1_id)
+        data = await L2Details(self.settings['pool'], int(L1_id))
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 

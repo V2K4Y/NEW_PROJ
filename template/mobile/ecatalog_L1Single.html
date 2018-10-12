@@ -19,10 +19,10 @@
 				</div>
 				<div class="col-xs-12">
 					<ul class="Mob_slctExam_list">
-						<li class="Mob_slctExam_Name" ng-repeat="x in allData" ng-init="($index==0)?show=true:show=false" ng-class="(show==true)?'active':''"><a href="javascript:void(0);" ng-click="show=!show"><span ng-bind="x.name" title="{{!x.name}}"></span><i class="fa" ng-class="(show==true)?'fa-angle-down':'fa-angle-right'" aria-hidden="true"></i></a>
+						<li class="Mob_slctExam_Name" ng-repeat="x in allData" ng-init="($index==0)?show=true:show=false" ng-class="(show==true)?'active':''"><a href="javascript:void(0);" ng-click="show=!show"><span ng-bind="x[0]" title="{{!x[0]}}"></span><i class="fa" ng-class="(show==true)?'fa-angle-down':'fa-angle-right'" aria-hidden="true"></i></a>
 				   			<div class="Mob_slctExam_list_explore" ng-show="show">
 				   				<div class="Mob_slctExam_detail">
-				   					<p class="Mob_slctExam_nob" ng-bind="x.total+' Tests'"></p>
+				   					<p class="Mob_slctExam_nob" ng-bind="x[2]+' Tests'"></p>
 					   				<p class="mob_minimize" ng-if="false">Prepare for your exams with best online test series platform. We offer more than 500 exams covering every topic of your syllabus. 	Go ahead, platform, analyse and improve. Bank PO/Clerk Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 									Vestibulum laoreet, nunc eget laoreet sagittis,
 									quam ligula sodales orci, congue imperdiet eros tortor ac lectus.
@@ -31,7 +31,7 @@
 									Integer varius egestas vestibulum.
 									Nullam a dolor arcu, ac tempor elit. Donec.
 									</p>
-									<a target="_self" ng-href="{{!x.url}}">
+									<a target="_self" ng-href="{{!x[1]}}">
 										<button class="btn btn-primary center-block Mob_attempt_testBtn">Attempt Test Now</button>
 									</a>
 				   				</div>
