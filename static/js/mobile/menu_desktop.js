@@ -149,5 +149,8 @@ var TestSeries = angular.module('TestSeries', []);
                 $scope.btnStatus = false;
             }
         }
+        $scope.unlockCouponCode = function () {
+            $scope.rmodel_sub = 3;
+        }
     }]);
 })();

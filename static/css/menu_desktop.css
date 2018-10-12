@@ -368,7 +368,7 @@ color: #b6261e;
 .TS_PromoMmodal {
 	display: none;
     position: fixed; 
-    z-index: 1; 
+    z-index: 15; 
     padding-top: 100px; 
     left: 0;
     top: 0;
@@ -479,6 +479,10 @@ color: #b6261e;
     color: #309cdc;
     background-color: #f8f8f8 !important;
 }
+.ts_unlock_test_list > li > a.active {
+    color: #309cdc;
+    background-color: #f8f8f8 !important;
+}
 .Ts_code_unlock_btn .btn-primary[disabled]{
   background: #d7d7d7;
   border: 1px solid #d7d7d7;
@@ -534,4 +538,15 @@ color: #b6261e;
 }
 .couAdiv {
 	float: right;
+}
+.Ts_cnfrm_block {
+    text-align: center;
+}
+.Ts_cnfrmtn_btn {
+    display: inline-block;
+    margin-right: 10px;
+}
+.Ts_cnfrmtn_noBtn {
+    background-color: #c9302c;
+    border-color: #761c19;
 }

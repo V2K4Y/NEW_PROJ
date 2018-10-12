@@ -502,7 +502,7 @@ border-radius:10px;
 .TSMoB_PromoMmodal {
   display: none;
     position: fixed; 
-    z-index: 1; 
+    z-index: 15; 
     padding-top: 100px; 
     left: 0;
     top: 0;
@@ -612,6 +612,10 @@ border-radius:10px;
   color: #309cdc;
   background-color: #f8f8f8 !important;
 }
+.TSMoB_unlock_test_list > li > a.active {
+  color: #309cdc;
+  background-color: #f8f8f8 !important;
+}
 .TSMoB_code_unlock_btn .btn-primary[disabled]{
   background: #d7d7d7;
   border: 1px solid #d7d7d7;
@@ -671,4 +675,15 @@ a.MobTs_Promo_code {
 }
 .couAdiv {
   float: right;
+}
+.TSMOB_cnfrm_block {
+    text-align: center;
+}
+.TSMOB_cnfrmtn_btn {
+    display: inline-block;
+    margin-right: 10px;
+}
+.TSMOB_cnfrmtn_noBtn {
+    background-color: #c9302c;
+    border-color: #761c19;
 }
