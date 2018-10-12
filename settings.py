@@ -36,6 +36,19 @@ if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
 ################################
 
 ################################
+# Generate config for tornado
+async def get_config():
+    return {
+        'template_path': join(dirname(__file__), 'template'),
+        'static_path': join(dirname(__file__), 'static'),
+        'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
+        'cookie_secret': getenv('COOKIE_SECRET'),
+        'login_url': "/signup",
+        'log': logging.getLogger()
+    }
+################################
+
+################################
 '''
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
@@ -80,21 +93,6 @@ def replaceSupSub(x):
 
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
-
-
-################################
-
-################################
-# Generate config for tornado
-async def get_config():
-    return {
-        'template_path': join(dirname(__file__), 'template'),
-        'static_path': join(dirname(__file__), 'static'),
-        'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
-        'cookie_secret': getenv('COOKIE_SECRET'),
-        'login_url': "/login",
-        'log': logging.getLogger()
-    }
 ################################
 
 ################################
@@ -121,23 +119,6 @@ async def generate_menu():
                 y = '<li><a href="%s">%s</a></li>' % (url, i[1])
                 drp_string += y
             b = b % (x[1], x[0], drp_string)
-        return b
-
-    def mobile_base(x):
-        b = '''
-            <li class="Ts_menu_back">
-                <a class="l0_name" title="%s">%s<i aria-hidden="true" class="fa fa-angle-right"></i></a>
-                <ul class="exam_list_two ts_mob_examlist_one">
-                %s
-                </ul>
-            </li>
-            '''
-        drp_string = ""
-        for i in x[2]:
-            url = "/ecatalog/%s/%s" % (i[0], seo_transform(i[1]))
-            y = '<li><a href="%s">%s</a></li>' % (url, i[1])
-            drp_string += y
-        b = b % (x[1], x[1], drp_string)
         return b
 
     # Get L1 & L2

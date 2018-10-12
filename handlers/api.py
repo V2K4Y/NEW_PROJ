@@ -813,7 +813,7 @@ class PackageInfoByTransaction(BaseHandler):
                 res = await connection.fetch(q, self.current_user, int(tid))
                 self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
         if not res:
-            return self.write('<h1>Don`t be a smart-ass. You didn`t make this transaction</h1>')
+            return self.write('<h1>Don`t be a smart-ass. You didn`t make this transaction.</h1>')
 
         # Transaction / Package details
         validity = int(res[0]['validity'])
@@ -1612,9 +1612,12 @@ class PaymentHandler(BaseHandler):
             coupon_code = await self.sanitize_input(self.get_argument("coupon_code"))
             pack_id = await self.sanitize_input(self.get_argument("pack_id"))
             argument_data = "%s|||%s" % (coupon_code, pack_id)
+            # b64 encode
             argument_data = urlsafe_b64encode(argument_data.encode()).decode()
-            next_argument = "/payment_transition_nologin?adat=%s" % argument_data
-            return self.redirect("/login?next=%s" % urllib.parse.quote_plus(next_argument))
+            # url encode
+            next_argument = urllib.parse.quote_plus("/payment_transition_nologin?adat=%s" % argument_data)
+            # create redirect
+            return self.redirect("/signup?next=%s" % next_argument)
         else:
             return self.write("<h1>Invalid Flow</h1>")
 
