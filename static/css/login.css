@@ -385,3 +385,11 @@ button.sign_in_btn[disabled] {
 .fp_cl {
   cursor: pointer;
 }
+.sign_in_group .show_password {
+  display: block;
+  position: absolute;
+  right: 25px;
+  top: 10px;
+  font-size: 20px;
+  cursor: pointer;
+}

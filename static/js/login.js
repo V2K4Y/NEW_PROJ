@@ -115,5 +115,10 @@
             }
             return url;
         }
+
+        $scope.togglePass = false;
+        $scope.togglePassword = function () {
+            $scope.togglePass = !$scope.togglePass;
+        }
     }]);
 })(angular);

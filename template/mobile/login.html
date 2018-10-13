@@ -28,7 +28,8 @@
 							<label>Phone no./Email *</label>
 						</div>
 						<div class="sign_in_group">  
-							<input type="password" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':(((sign_in_user.password.$touched && sign_in_user.password.$invalid)) ? '1px solid red' : '')}" required>
+							<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':(((sign_in_user.password.$touched && sign_in_user.password.$invalid)) ? '1px solid red' : '')}" required>
+							<span class="show_password" ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 							<span class="sign_in_highlight"></span>
 							<span class="sign_in_bar"></span>
 							<label>Password *</label>
