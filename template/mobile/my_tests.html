@@ -36,7 +36,7 @@
 					<div class="mob_prof_test_series_score" ng-if="!ajaxLoading">
 						<div class="tab-content">
 							<div class="tab-pane fade in active">
-								<div class="mob_prof_profile_test_paper" ng-show="bought_test == 0">
+								<div class="mob_prof_profile_test_paper" ng-if="bought_test == 0">
 									<div ng-if="!(show_test_data[1].length > 0)">
 										<center><h3 ng-bind="blank_msg"></h3></center>
 									</div>
@@ -51,37 +51,43 @@
 									</div>	
 								</div>
 							</div>
+
 							<!--  package start-->
-							<div id="TS_bought" ng-show="bought_test == 1">
+							<div id="TS_bought" ng-if="bought_test == 1">
 								<div ng-if="!(show_test_data[1].length > 0)">
 									<center><h3 ng-bind="blank_msg"></h3></center>
 								</div>
-								<div class="profile_test_paper" ng-if="show_test_data[1].length > 0">
-									<div ng-repeat="x in show_test_data[1]" ng-show="(($index > 3) ? moreValue : true)" ng-init="$index>0?showValue=false:showValue=true">
-										<div class="mob_prof_exam_course_test_paper" ng-click="showValue=!showValue">
-											<div class="mob_prof_exam_course_test_paper_name">
+								<div ng-if="show_test_data[1].length > 0">
+									<div class="MoB_profile_test_paper" ng-repeat="x in show_test_data[1]" ng-show="(($index > 3) ? moreValue : true)" ng-init="showPackModel=false;showExams=false">
+										<div class="MoB_tS_Package" ng-click="getPackModel(x[1], $index, $event);showExams=changePackModel(showExams, $event)">
+											<div class="MoB_tS_PackageName">
 												<h3 ng-bind="x[0]"></h3>
+												<div class="MoB_TSpackage_exp_modal">
+													<span ng-click="getPackModel(x[1], $index, $event);showPackModel=showPackModel=changePackModel(showPackModel, $event, $index)">
+														<i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;<ins>Package info</ins>
+													</span>
+													<div class="MoB_TSpackage_open" id="TSpackage_modal" ng-if=" x[2].length>0 && closeAnother==$index">
+														<ul class="MoB_tS_Package_informtn">
+															<li ng-repeat="y in x[2]"><span ng-bind="y[0]+':'"></span><span ng-bind="y[1]"></span></li>
+														</ul>
+														<div ng-if="false" class="MoB_Ts_modal_receipt">
+															<a href="">Receipt</a>
+														</div>
+													</div>
+												</div>
 											</div>
-											<div class="mob_prof_test_paper_start">
-												<p class="mob_prof_TS_package_detail"><i ng-class="showValue?'fa-angle-up fa':'fa-angle-down fa'"></i></p>
+											<div class="MoB_tS_Package_arrow">
+												<p><span ng-class="showExams && x[3].length>0?'fa-angle-up fa':'fa-angle-down fa'"></span></p>
 											</div>
 										</div>
-										<div class="TS_package_hidden_content" style="" ng-show="showValue">
-										  	<div class="mob_prof_TS_package_hidden_div">
-												<div class="mob_prof_tS_package_amount">
-													<h3>Detail</h3>
-													<div class="mob_prof_package_amount_details">
-														<table class="table table-bordered mob_prof_package_amount_table">
-														   <tbody>
-														      	<tr ng-repeat="y in x[1]">
-																	<td ng-repeat="y1 in y" ng-bind="y1"></td>
-																</tr>
-														   	</tbody>
-														</table>
-														<a target="_self" ng-href="{{!x[2]}}">
-															<button type="button" class="mob_prof_sch_counselling mob_prof_package_recipt_btn ">Receipt</button>
-														</a>
-													</div>
+										<div class="MoB_tS_Package_content_open" ng-show="showExams">
+											<div ng-if="x[3].length>0" class="MoB_tS_Package_nameDetail" ng-repeat="z in x[3]">
+												<div class="MoB_tS_NamePackage">
+													<h3 ng-bind="z[0]"></h3>
+													<p ng-bind="z[2]+ 'Tests'"></p>
+												</div>
+												<div class="MoB_tS_NamePackage_attempt">
+													<a target="_self" ng-href="{{! z[1] }}">Attempt</a>
 												</div>
 											</div>
 										</div>
@@ -89,6 +95,7 @@
 								</div>
 							</div>
 							<!-- package end -->
+
 							<div class="test_exam_load_more" ng-if="show_test_data[1].length > 4" ng-show="moreValue == false">
 								<a ng-if="bought_test == 0" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 4"></span> More Test<span ng-if="show_test_data[1].length > 5">s</span> +</a>
 

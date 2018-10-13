@@ -40,6 +40,8 @@
         $scope.ajaxLoading = true;
         $scope.active_data = "attempted";
         $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
+        $scope.subLoad = "";
+        $scope.closeAnother = null;
 
         $scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard", false);
@@ -80,13 +82,11 @@
                     'Content-Type': 'application/json'
                 }
             };
-
             $http(req).then(function (response) {
                 if (response.status == 200) {
                     $scope.test_details = JSON.parse(JSON.stringify(response.data));
-
                     if ($scope.test_details.attempted[1].length > 0) {
-                        $scope.show_test_data = $scope.test_details.attempted;;
+                        $scope.show_test_data = $scope.test_details.attempted;
                     }
                     $scope.ajaxLoading = false;
                     if ($location.search().type && id_s == 0) {
@@ -239,6 +239,50 @@
         }
         $scope.clear_pass = function () {
             $scope.old_password = $scope.u_password = $scope.u_c_password = null;
+        }
+        $scope.getPackModel = function (tid, index_id, event) {
+            var fetchTarget = true;
+            if( (event.target.localName == 'i' || event.target.localName == 'ins') && (event.currentTarget.localName != 'span') ) {
+                fetchTarget = false;
+            }
+            if(event.target.parentElement.parentElement.id == 'TSpackage_modal') {
+                fetchTarget = false;
+            }
+
+            if ($scope.test_details.bought[1][index_id][2].length == 0 && fetchTarget) {
+                var req = {
+                    method: 'GET',
+                    url: '/api/v1/mytests/transaction_details?tid=' + tid,
+                    headers: {
+                        'Content-Type' : 'application/json'
+                    }                
+                };
+                $http(req).then(function (response) {
+                    var data = response.data;
+                    $scope.test_details.bought[1][index_id][2] = data[0];
+                    $scope.test_details.bought[1][index_id][3] = data[1];
+                    $scope.show_test_data = $scope.test_details.bought;
+                });
+            }
+        }
+        $scope.changePackModel = function (arg, event, index_id) {
+            if( (event.target.localName == 'i' || event.target.localName == 'ins') && (event.currentTarget.localName != 'span') ) {
+                return arg; 
+            }
+            else {
+                if(event.target.id != 'TSpackage_modal' && event.target.parentElement.parentElement.id != 'TSpackage_modal' && event.target.parentElement.parentElement.parentElement.id != 'TSpackage_modal') {
+                    if ($scope.closeAnother == index_id) {
+                        $scope.closeAnother = null;
+                    }
+                    else {
+                        $scope.closeAnother = index_id;
+                    }
+                    return !arg;
+                }
+                else {
+                    return arg;
+                }
+            }
         }
     }]);
 })(angular);

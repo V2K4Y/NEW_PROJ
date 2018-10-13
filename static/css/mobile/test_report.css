@@ -433,7 +433,8 @@ label.star:before {
 	margin: 36px 0 30px 0;
 }
 .mob_pf_Ts_solution_list li {
-	padding: 12px 10px 12px 30px;
+    padding: 12px 10px 12px 15px;
+    margin: 0 0 10px 0;
 }
 .mob_pf_Ts_solution_list .mob_pf_ts_right_ans {
 	border: 1px solid #a8f0b7;
@@ -443,10 +444,10 @@ label.star:before {
 	background: #ffefef;
 	border: 1px solid #fdc8c8;
 }
-.mob_pf_Ts_solution_list .mob_pf_ts_wrong_ans .mob_pf_solution_wrong_ans,
+/*.mob_pf_Ts_solution_list .mob_pf_ts_wrong_ans .mob_pf_solution_wrong_ans,
 .mob_pf_Ts_solution_list .mob_pf_ts_right_ans .mob_pf_solution_right_ans {
 	float: right;	
-}
+}*/
 .mob_pf_Ts_solution_list .mob_pf_ts_wrong_ans .mob_pf_solution_wrong_ans{
 	color: #fe6464;
 }
@@ -500,6 +501,21 @@ label.star:before {
 }
 .mob_pf_answer_view {
 	margin-top: 27px;
+}
+.mob_pf_Ts_solution_list > li span {
+	display: inline-flex;
+}
+.mob_pf_Ts_solution_list > li .mob_pf_solution_nob {
+	width: 11%;
+}
+.mob_pf_Ts_solution_list > li .mob_pf_TsSolution_Ans {
+	width: 87%;
+}
+.mob_pf_Ts_solution_list .mob_pf_ts_wrong_ans .mob_pf_solution_wrong_ans,
+.mob_pf_Ts_solution_list .mob_pf_ts_right_ans .mob_pf_solution_right_ans {
+	padding: 0 0 0 24px;
+	margin: 6px 0 0 0;
+	display: block;
 }
 @media only screen and (max-device-width: 667px) and (orientation: landscape){
 .mob_pf_test_report_marks {
