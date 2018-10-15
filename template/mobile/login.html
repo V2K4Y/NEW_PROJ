@@ -20,7 +20,7 @@
 				<div class="section_first">
 					<h3>Please enter the details below</h3>
 					<h3 class="text-danger" ng-show="logedin==2">Wrong Credentials!!</h3>
-					<form id="sign_in_user"  data-empty="">
+					<form id="sign_in_user" method="post" name="sign_in_user">
 						<div class="sign_in_group">      
 							<input type="text" name="username" pattern=".{1,80}" ng-model="username" autocomplete="username" ng-style="{'border-bottom':(((sign_in_user.username.$touched && sign_in_user.username.$invalid)) ? '1px solid red' : '')}" required>
 							<span class="sign_in_highlight"></span>
@@ -28,14 +28,14 @@
 							<label>Phone no./Email *</label>
 						</div>
 						<div class="sign_in_group">  
-							<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':(((sign_in_user.password.$touched && sign_in_user.password.$invalid)) ? '1px solid red' : '')}" required>
+							<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':(((sign_in_user.password.$touched && !password)) ? '1px solid red' : '')}" required>
 							<span class="show_password" ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 							<span class="sign_in_highlight"></span>
 							<span class="sign_in_bar"></span>
 							<label>Password *</label>
 						</div>
-						<a ng-click="fp=1" class="fp_cl">Forgot Password?</a>
-						<button type="button" ng-disabled="((sl==1 || !username || !password) ? true : false)" class="sign_in_btn" ng-click="signin()">SIGN IN<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-show="((sl==0 || sl==null)?true:false)"><span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+						<a class="fp_cl"><span ng-click="fp=1">Forgot Password?</span></a>
+						<button type="button" class="sign_in_btn" ng-click="signin()">SIGN IN<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-show="((sl==0 || sl==null)?true:false)"><span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 					</form>
 					<div class="new_member">
 						<p>New Member?</p>

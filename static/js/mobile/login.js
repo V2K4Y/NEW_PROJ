@@ -1,5 +1,4 @@
 (function() {
-    
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', function($scope, $http, $window, $interval){
         $scope.load = function () {
             $scope.loadder();
@@ -26,25 +25,30 @@
             return "";
         }
         $scope.signin = function() {
-            $scope.sl = 1;
-            $scope.logedin = 0;
-            var f_data = {"username": $scope.username,"password": $scope.password};
-            var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
-            $http(req).then(function(response){
-                $scope.sl = 0;
-                if (response.status == 200) {
-                    if (response.data == 1) {
-                        $scope.logedin = 1;
-                        $window.location.href = getUrlArgument("next");
+            if($scope.username && $scope.password && $scope.sl == 0) {
+                $scope.sl = 1;
+                $scope.logedin = 0;
+                var f_data = {"username": $scope.username,"password": $scope.password};
+                var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+                $http(req).then(function(response){
+                    $scope.sl = 0;
+                    if (response.status == 200) {
+                        if (response.data == 1) {
+                            $scope.logedin = 1;
+                            $window.location.href = getUrlArgument("next");
+                        }
+                        else {
+                            $scope.logedin = 2;
+                        }
                     }
-                    else {
-                        $scope.logedin = 2;
-                    }
-                }
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
+                },
+                function(error) {
+                    console.log("Something went wrong! Please try again later!");
+                });
+            }
+            else {
+                return false;
+            }
         }
         $scope.send_otp = function (){
             phone = $scope.phone_no;
