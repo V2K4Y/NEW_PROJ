@@ -107,7 +107,7 @@
 								        	<td ng-bind="$index+1"></td>
 								        	<td ng-bind="sec['sec_name']"></td>
 								        	<td ng-bind="sec['sec_questions'].length"></td>
-								        	<td ng-bind="sec['sec_questions'].length*sec['q_mark']"></td>
+								        	<td ng-bind="sec['sec_questions'].length*sec['q_mark'] | ceil"></td>
 								        	<td><span ng-bind="sec['neg_mark']"></span>/<span ng-bind="sec['q_mark']"></span></td>
 								      </tr>
 								   </tbody>

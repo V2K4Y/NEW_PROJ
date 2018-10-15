@@ -34,6 +34,11 @@
 	        return $sce.trustAsResourceUrl(val);
 	    };
 	}]);
+	QuestionPaper.filter('ceil', function() {
+	    return function(input) {
+	        return Math.ceil(input);
+	    };
+	});
 	QuestionPaper.directive('iframeSetDimensionsOnload', [function(){
 		return {
 		    restrict: 'A',
