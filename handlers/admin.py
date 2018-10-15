@@ -762,7 +762,7 @@ class TaxonomyCreateL5(BaseHandler):
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_tests with new Test: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta (ID, origin_source) VALUES ($1, 2);"
+                q = "INSERT INTO eg_test_meta (ID, origin_source, visible) VALUES ($1, 2, false);"
                 await connection.execute(q, L5_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         self.redirect("/admin/taxonomy_create/L5")
