@@ -82,10 +82,10 @@ async def L2Details(pool, L1_id, L2_ids=None):
 async def L4Details(pool, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=%s AND level=4 ORDER BY popularity;" % L3_id
-            res = await connection.fetch(q)
+            q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;"
+            res = await connection.fetch(q, L3_id)
     L4 = []
-    L4_ids = [str(x['id']) for x in res]
+    L4_ids = [x['id'] for x in res]
     if L4_ids:
         L5 = await L5Details(pool, L4_ids, exam_available, user_has_pass)
         for x in res:
@@ -118,11 +118,11 @@ async def L5Details(pool, L4_ids, exam_available, user_has_pass):
                 ON
                     ET.ID = ETM.ID
                 WHERE
-                    section_id IN (%s)
+                    section_id = ANY($1::int[])
                 ORDER BY
                     ETM.popularity;
-                ''' % ','.join(L4_ids)
-            res = await connection.fetch(q)
+                '''
+            res = await connection.fetch(q, L4_ids)
     # Preparing data in standard L5 format
     L5 = dict()
     for x in res:
@@ -160,7 +160,6 @@ Important point to know is that
       Whereas a non-type 3 can activate all the tests in that L2
 '''
 async def checkExamSpassAvailability(log, pool, user_id, L2_id):
-    print('## L2_id', L2_id)
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
@@ -180,12 +179,12 @@ async def checkExamSpassAvailability(log, pool, user_id, L2_id):
                     FROM
                         eg_user_id_package_map
                     WHERE
-                        user_id = %s
+                        user_id = $1
                 )
             AND
-                EPM.exam_id = %s
-            ''' % (user_id, L2_id)
-            res = await connection.fetch(q)
+                EPM.exam_id = $2;
+            '''
+            res = await connection.fetch(q, user_id, L2_id)
             log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
     exam_available, user_has_pass = False, None
     '''
@@ -260,6 +259,10 @@ class EC_L2(BaseHandler):
 
 class EC_L3(BaseHandler):
     async def get(self, L2_id):
+        if not L2_id.isdigit():
+            return self.write("<h1>Invalid Value</h1>")
+        L2_id = int(L2_id)
+
         data = {
             'name': '',
             'tests_taken': 0,
@@ -285,7 +288,7 @@ class EC_L3(BaseHandler):
                         ES.level = 3
                     ORDER BY ES.popularity;
                     '''
-                res = await connection.fetch(q, int(L2_id))
+                res = await connection.fetch(q, L2_id)
                 stat = [0, 0]                           # [tests_available, tests_taken]
                 q1 = '''
                 SELECT
@@ -303,10 +306,10 @@ class EC_L3(BaseHandler):
                     ) AS L5
                 ON L4.ID = L5.section_id
                 WHERE
-                    L4.exam_id =  %s
+                    L4.exam_id = $1
                 GROUP BY
                     L4.exam_id
-                ''' % L2_id
+                '''
                 q2 = '''
                 SELECT
                     SUM(test_submitted_count)
@@ -318,13 +321,13 @@ class EC_L3(BaseHandler):
                         FROM
                             eg_tests AS ET
                         INNER JOIN (
-                            SELECT ID FROM eg_sections WHERE exam_id = %s AND level=4
+                            SELECT ID FROM eg_sections WHERE exam_id = $1 AND level=4
                         ) AS ES
                         ON ET.section_id = ES.ID
                     );
-                ''' % L2_id
-                stat[0] = int(await connection.fetchval(q1))
-                stat[1] = int(await connection.fetchval(q2))
+                '''
+                stat[0] = int(await connection.fetchval(q1, L2_id))
+                stat[1] = int(await connection.fetchval(q2, L2_id))
                 exam_available, user_has_pass = False, False
                 # If the user is logged in we check if he has bought the package so that tests are available
                 if self.current_user:
@@ -340,12 +343,15 @@ class EC_L3(BaseHandler):
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, x['id']),
                 'name': x['section_name'],
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], data['L3'][0]['url'].split('/')[-1], exam_available, user_has_pass)
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], res[0]['id'], exam_available, user_has_pass)
         self.write(data)
 
 
 class EC_L4(BaseHandler):
     async def get(self, L2_id, L3_id):
+        if not L2_id.isdigit() or not L3_id.isdigit():
+            return self.write("<h1>Invalid Value</h1>")
+        L2_id, L3_id = int(L2_id), int(L3_id)
         # If the user if logged in we check if he has bought the package so that tests are available
         # which are in general locked. Which is why we are catching L2_id in EC_L4.
         exam_available, user_has_pass = False, False
