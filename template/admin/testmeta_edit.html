@@ -38,7 +38,7 @@
         <span>
             <span>
                 <h4 class='taxonomy_indent'>Level 0</h4>
-                <select id='L0' name='L0' onchange="Order(this.value, 'L0');" onfocus="this.selectedIndex = -1;" required>
+                <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required>
                 </select>
             </span>
         </span>
@@ -46,35 +46,35 @@
             <span>
                 <span>
                     <h4 class='taxonomy_indent'>Level 1</h4>
-                    <select id='L1' name='L1' onchange="Order(this.value, 'L1');" onfocus="this.selectedIndex = -1;" required>
+                    <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required>
                     </select>
                 </span>
             </span>
             <span>
                 <span>
                     <h4 class='taxonomy_indent'>Level 2</h4>
-                    <select id='L2' name='L2' onchange="Order(this.value, 'L2');" onfocus="this.selectedIndex = -1;" required>
+                    <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required>
                     </select>
                 </span>
             </span>
             <span>
                 <span>
                     <h4 class='taxonomy_indent'>Level 3</h4>
-                    <select id='L3' name='L3' onchange="Order(this.value, 'L3');" onfocus="this.selectedIndex = -1;" required>
+                    <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required>
                     </select>
                 </span>
             </span>
             <span>
                 <span>
                     <h4 class='taxonomy_indent'>Level 4</h4>
-                    <select id='L4' name='L4' onchange="Order(this.value, 'L4');" onfocus="this.selectedIndex = -1;" required>
+                    <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;" required>
                     </select>
                 </span>
             </span>
             <span>
                 <span>
                     <h4 class='taxonomy_indent'>Level 5</h4>
-                    <select id='L5' name='L5' onchange="Order(this.value, 'L5');" onfocus="this.selectedIndex = -1;" required>
+                    <select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" onfocus="this.selectedIndex = -1;" required>
                     </select>
                 </span>
             </span>
@@ -96,6 +96,13 @@
                 <label class="check_box">
                     Special Pass Applicable:
                     <input type="checkbox" name="pass_applicable" value="1" id="pass_applicable">
+                </label>
+            </span>
+            <br>
+            <span>
+                <label class="check_box">
+                    Test Visible:
+                    <input type="checkbox" name="visible" value="1" id="visible">
                 </label>
             </span>
         </div>
@@ -123,8 +130,8 @@
                 obj = document.getElementById(id);
                 obj.innerHTML = options;
 
-                console.log(">> 68 :", id, "cookie value", getCookies()[id])
-                c_val = getCookies()[id];
+                console.log(">> 68 :", id, "cookie value", getCookies()["qs_" + id])
+                c_val = getCookies()["qs_" + id];
                 if (c_val) {
                     obj.value = c_val;
                 } else {
@@ -218,22 +225,22 @@
     // Sets the cookie for the callee, and calls cascade clear.
     function Order(selectVal, level) {
         console.log(level, selectVal);
-        if (level != "L5")
+        if (level != "qs_L5")
             document.cookie = level + "=" + selectVal;
 
-        if (level == "L0") {
+        if (level == "qs_L0") {
             cascadeClear(0);
         }
-        else if (level == "L1") {
+        else if (level == "qs_L1") {
             cascadeClear(1);
         }
-        else if (level == "L2") {
+        else if (level == "qs_L2") {
             cascadeClear(2);
         }
-        else if (level == "L3") {
+        else if (level == "qs_L3") {
             cascadeClear(3);
         }
-        else if (level == "L4") {
+        else if (level == "qs_L4") {
             cascadeClear(4);
         }
         // This function is also added in Ajax, because L5 actually gets unchecked in ajax.
@@ -257,6 +264,7 @@
         if (L5.selectedIndex == -1) {
             document.getElementById("test_free").checked = false;
             document.getElementById("pass_applicable").checked = false;
+            document.getElementById("visible").checked = false;
             document.getElementById("meta_tags").setAttribute("hidden", true);
             console.log("html hidden: 230");
         } else {
@@ -267,7 +275,7 @@
                 if (this.readyState == 4 && this.status == 200) {
                     var data = JSON.parse(this.responseText);
                     // First check if keys are present
-                    if ('test_free' in data && 'pass_applicable' in data) {
+                    if ('test_free' in data && 'pass_applicable' in data && 'visible' in data) {
                         if (data['test_free']) {
                             console.log("test_free : checked");
                             document.getElementById("test_free").checked = true;
@@ -282,9 +290,17 @@
                             console.log("pass_applicable : unchecked");
                             document.getElementById("pass_applicable").checked = false;
                         }
+                        if (data['visible']) {
+                            console.log("visible : checked");
+                            document.getElementById("visible").checked = true;
+                        } else {
+                            console.log("visible : unchecked");
+                            document.getElementById("visible").checked = false;
+                        }
                     } else {
                         document.getElementById("test_free").checked = false;
                         document.getElementById("pass_applicable").checked = false;
+                        document.getElementById("visible").checked = false;
                         document.getElementById("meta_tags").setAttribute("hidden", true);
                         console.log("html hidden: 259");
                     }

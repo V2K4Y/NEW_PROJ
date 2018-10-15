@@ -121,12 +121,16 @@ CREATE TABLE eg_login_session (
         ----------------------------
         2       |   content team
         19      |   tcy
+    > visible: If set to false the test won't be visible to general users
+        Main intention behind this is to keep the test invisible, as content team is adding questions.
+        Only after the test is totally created, it should be visible to users.
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
     ID INTEGER NOT NULL,
     test_submitted_count INTEGER DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
+    visible BOOLEAN NOT NULL DEFAULT TRUE,
     pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
     origin_source NUMERIC(2) NOT NULL,
     popularity integer DEFAULT 0,

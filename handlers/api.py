@@ -119,6 +119,8 @@ async def L5Details(pool, L4_ids, exam_available, user_has_pass):
                     ET.ID = ETM.ID
                 WHERE
                     section_id = ANY($1::int[])
+                AND
+                    visible = true
                 ORDER BY
                     ETM.popularity;
                 '''
