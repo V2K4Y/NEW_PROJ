@@ -87,12 +87,14 @@
 															<i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;<ins>Package info</ins>
 														</span>
 														<div class="TSpackage_open" id="TSpackage_modal" ng-if=" x[2].length>0 && closeAnother==$index">
-															<ul class="tS_Package_informtn">
-																<li ng-repeat="y in x[2]"><span ng-bind="y[0]+':'"></span><span ng-bind="y[1]"></span></li>
-															</ul>
-															<div ng-if="false" class="Ts_modal_receipt">
-																<a target="_self" ng-href="{{!x[2]}}">Receipt</a>
-															</div>
+															<table class="table Package_informtn_tble" border="1">
+	                                                            <tbody>
+	                                                                <tr ng-repeat="y in x[2]">
+	                                                                	<th ng-bind="y[0]+':'"></th>
+	                                                                	<td ng-bind="y[1]"></td>
+	                                                                </tr>
+	                                                            </tbody>
+	                                                        </table>
 														</div>
 													</div>
 												</div>
@@ -104,7 +106,7 @@
 												<div ng-if="x[3].length>0" class="tS_Package_nameDetail" ng-repeat="z in x[3]">
 													<div class="tS_NamePackage">
 														<h3 ng-bind="z[0]"></h3>
-														<p ng-bind="z[2]+ 'Tests'"></p>
+														<p ng-bind="z[2]+ ' Tests'"></p>
 													</div>
 													<div class="tS_NamePackage_attempt">
 														<a target="_self" ng-href="{{! z[1] }}">Attempt</a>

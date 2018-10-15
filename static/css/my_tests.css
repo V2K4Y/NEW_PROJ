@@ -625,3 +625,15 @@ ul.TS_breadcrumb_div li a {
 ul.TS_breadcrumb_div li a:hover {
     color: #fff;
 }
+.Package_informtn_tble {
+	margin: 0 0 0 0;
+	word-break: break-all;
+}
+.Package_informtn_tble > tbody > tr > th {
+	border-top: none;
+	width: 42%;
+}
+.Package_informtn_tble > tbody > tr > td {
+	border-top: none;
+	width: 57%;
+}

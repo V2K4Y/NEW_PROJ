@@ -1723,3 +1723,16 @@ ul.report_breadcrumb li a:hover {
   background: #f2f2f2;
 }
 /*package css end*/
+
+.MOB_Package_informtn_tble {
+	margin: 0 0 0 0;
+	word-break: break-all;
+}
+.MOB_Package_informtn_tble > tbody > tr > th {
+	border-top: none;
+	width: 42%;
+}
+.MOB_Package_informtn_tble > tbody > tr > td {
+	border-top: none;
+	width: 57%;
+}
