@@ -24,14 +24,24 @@ var TestSeries = angular.module('TestSeries', []);
         });
         $(".mobQS_mobbars").click(function () {
             $("#mobQ_mobSidenav").css('width', '276px');
-            $(".mobQS_closebtn").css('right', '278px');
-            $(".mobQS_closebtn").css('transition', 'right 0.4s ease');
+            // $(".mobQS_closebtn").css('right', '278px');
+            // $(".mobQS_closebtn").css('transition', 'right 0.4s ease');
             $('.menu_overlay').css('display', 'block');
         });
-        $(".mobQS_closebtn").click(function () {
-            $("#mobQ_mobSidenav").css('width', '0');
-            $(".mobQS_closebtn").css('right', '');
-            $('.menu_overlay').css('display', 'none');
+        // $(".mobQS_closebtn").click(function () {
+        //     $("#mobQ_mobSidenav").css('width', '0');
+        //     $(".mobQS_closebtn").css('right', '');
+        //     $('.menu_overlay').css('display', 'none');
+        // });
+        $(document).click(function (e) {
+            if ($("#mobQ_mobSidenav").width() > 0) {
+                $("#mobQ_mobSidenav").css('width', '0');
+                // $(".mobQS_closebtn").css('right', '');
+                $('.menu_overlay').css('display', 'none');
+            }
+        });
+        $("#mobQ_mobSidenav").click(function (e) {
+            e.stopPropagation();
         });
         $("#exams_tab").click(function() {
             $(this).find('i.fa').toggleClass('fa-angle-down').toggleClass('fa-angle-up');
@@ -55,7 +65,7 @@ var TestSeries = angular.module('TestSeries', []);
         btn.onclick = function() {
             modal.style.display = "block";
             $("#mobQ_mobSidenav").css('width', '0');
-            $(".mobQS_closebtn").css('right', '');
+            // $(".mobQS_closebtn").css('right', '');
             $('.menu_overlay').css('display', 'none');
         }
 

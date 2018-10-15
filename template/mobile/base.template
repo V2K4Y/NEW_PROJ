@@ -65,9 +65,9 @@
         ##$$%%_mobile
         <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel">
             <div class="TSMoB_PromoMmodal_content">
-                <div class="TSMoB_PromoMmodal_header">
+                <!-- <div class="TSMoB_PromoMmodal_header">
                     <span class="TSMoB_coupon_close" ng-click="close_rmodel_sub()">&times;</span>
-                </div>
+                </div> -->
                 <div class="TSMoB_PromoMmodal_body">
                     <div class="TSMoB_promoCode_part_1" ng-show="rmodel_sub==1">
                         <h2 class="TSMoB_promo_heading">Please enter your promo code below</h2>
