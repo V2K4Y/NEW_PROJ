@@ -31,7 +31,7 @@ async def marks_varialtions():
     insight = {'q_mark': set(), 'neg_mark': set()}
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID FROM eg_tests;"
+            q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID WHERE ETM.origin_source=2;"
             L5_ids = [i['id'] for i in await connection.fetch(q)]
             batch_size, N = 500, len(L5_ids)
             for st_idx in range(0, len(L5_ids), batch_size):
@@ -39,11 +39,15 @@ async def marks_varialtions():
                 q = "SELECT ID, qdata FROM eg_tests WHERE ID = ANY($1::int[]);"
                 L5s = await connection.fetch(q, L5_ids[st_idx : st_idx + batch_size])
                 for L5 in L5s:
+                    print(repr(L5['id']))
+                    if L5['id'] != 3401:
+                        continue
                     OVERALL_L5s.add(L5['id'])
                     qdata = json.loads(L5['qdata'])
                     for sec in qdata['sec_details']:
                         q_mark, neg_mark = sec['q_mark'], sec['neg_mark']
                         insight['q_mark'].add(q_mark)
+                        print(q_mark)
                         insight['neg_mark'].add(neg_mark)
             print("Progress: 100", " "*20)
     print(len(OVERALL_L5s))
@@ -78,8 +82,11 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
-            # Until some errors are fixed, we cannot do it for all sources
-            q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID WHERE ETM.origin_source=2;"
+            '''
+            Until some errors are fixed, we cannot do it for all test papers, as key errors will arise
+                > Key errors arise because when converting from sec_name to sec_id, same name lead to key error
+            '''
+            q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID;"
             L5_ids = [i['id'] for i in await connection.fetch(q)]
             batch_size, N = 500, len(L5_ids)
             for st_idx in range(0, len(L5_ids), batch_size):
@@ -87,23 +94,29 @@ async def main():
                 q = "SELECT ID, qdata, sect_data FROM eg_tests WHERE ID = ANY($1::int[]);"
                 L5s = await connection.fetch(q, L5_ids[st_idx : st_idx + batch_size])
                 for L5 in L5s:
-                    orig_values = OrderedDict()
-                    qdata = json.loads(L5['qdata'])
-                    sect_data = json.loads(L5['sect_data'])
-                    r1 = get_orig_ordered_data(sect_data)
-                    for sec in qdata['sec_details']:
-                        q_mark = sec['q_mark']
-                        total_marks = len(sec['sec_questions']) * dec_rational_bridge(q_mark)
-                        sect_data[sec['sec_id']]['q_mark'] = round(total_marks)
-                    r2 = get_orig_ordered_data(sect_data)
-                    sect_data = json.dumps(sect_data)
-                    if r1 != r2:
-                        print(r1, '\n-------------------\n', r2, '\n===========================\n')
-                    q = "UPDATE eg_tests SET sect_data=$1 WHERE ID=$2;"
-                    await connection.execute(q, sect_data, L5['id'])
+                    try:
+                        qdata = json.loads(L5['qdata'])
+                        sect_data = json.loads(L5['sect_data'])
+                        or_1 = get_orig_ordered_data(sect_data)
+                        for sec in qdata['sec_details']:
+                            q_mark = sec['q_mark']
+                            total_marks = len(sec['sec_questions']) * dec_rational_bridge(q_mark)
+                            sect_data[sec['sec_id']]['q_mark'] = round(total_marks)
+                        or_2 = get_orig_ordered_data(sect_data)
+                        sect_data = json.dumps(sect_data)
+                        if or_1 != or_2:
+                            print(or_1, '\n-------------------\n', or_2, '\n===========================\n')
+                            q = "UPDATE eg_tests SET sect_data=$1 WHERE ID=$2;"
+                            await connection.execute(q, sect_data, L5['id'])
+                    except KeyError:
+                        pass
+
             print("Progress: 100", " "*20)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main())
+    if 1:
+        loop.run_until_complete(main())
+    else:
+        loop.run_until_complete(marks_varialtions())
 
