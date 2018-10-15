@@ -117,6 +117,7 @@ def adminauthenticated(method):
 '''
 level 7: For content team with only responsibility to:
    01. QuestionSubmit
+   02. RenderTest
 '''
 def userLevel7(method):
     @functools.wraps(method)

@@ -73,6 +73,7 @@ class Application(tornado.web.Application):
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/special_pass_stat", handlers.admin.SpecialPassStat),
+            (r"/admin/render_test", handlers.admin.RenderTest),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),

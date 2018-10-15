@@ -569,6 +569,23 @@ class TaxonomyCreateHome(BaseHandler):
         self.render("admin/taxonomy_home.html")
 
 
+class RenderTest(BaseHandler):
+    '''
+    The main idea behind this is to assist the content team in viewing tests,
+    that aren't visible to the world, but should be reviewed before it goes live.
+    '''
+    @userLevel7
+    def get(self):
+        self.render("admin/render_test.html")
+    
+    @userLevel7
+    def post(self):
+        L5_id = self.get_body_argument('L5')
+        if not L5_id.isdigit():
+            return self.write("<h1>Invalid Value</h1>")
+        self.redirect("/testapp/%s" % L5_id)
+
+
 #################################################
 #################################################
 # Create Taxonomy
