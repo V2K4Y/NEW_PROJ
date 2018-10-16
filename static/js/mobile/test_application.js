@@ -135,6 +135,7 @@
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
 					$scope.sections = $scope.test_data['sec_details'];
+					//console.log($scope.sections);
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					// console.log($scope.show_questions);
@@ -151,6 +152,7 @@
 							'counterAT':0,
 							'counterNV':$scope.sections[i].sec_questions.length
 						}
+						$scope.sections[i].lastCounter = 1;
 					}
 					$scope.ajaxLoading = false;
 				}
@@ -181,7 +183,13 @@
 		$scope.load_questions = function (arg) {
 			$scope.show_questions = $scope.sections[arg];
 			$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-			$scope.change_counter('res');
+			if ($scope.sections[arg].lastCounter == 1 || $scope.sections[arg].sec_questions.length < $scope.sections[arg].lastCounter) {
+				$scope.change_counter('res');
+			}
+			else {
+				$scope.q_no_count = $scope.sections[arg].lastCounter;
+				$scope.show_pin_q($scope.sections[arg].lastCounter, $scope.sections[arg].sec_id, $scope.sections[arg].sec_questions[$scope.sections[arg].lastCounter-1].qid);
+			}
 		}
 	
 		$scope.show_pin_q = function(q_index, sec_id, qid) {
@@ -192,6 +200,7 @@
 			if (index_id == -1) {
 				$scope.save_answers(sec_id, qid, "ch_none", 4);
 			}
+			$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
 		}
 	
 		$scope.save_next = function(sec_id, arg, question_id, ans_count, save_on = 0) {
@@ -213,11 +222,14 @@
 				$scope.change_counter('inc');
 			}
 			$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
+			$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg+2;
+			//console.log($scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter);
 		}
 	
 		$scope.q_prev = function(arg) {
 			$scope.show_single_question = $scope.show_questions['sec_questions'][arg-1];
 			$scope.change_counter('dec');
+			$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg;
 		}
 	
 		$scope.save_answers = function(sec_id, question_id, answer_key, ans_count) {
