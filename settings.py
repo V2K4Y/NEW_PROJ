@@ -102,7 +102,7 @@ async def generate_menu():
     # Base that would be repeated
     def desktop_base(x, y):
         if y ==0:
-            b =  '''<li><a href="/?pid=%s">%s<i class="fa fa-angle-right"></i></a></li>'''
+            b =  '''<li><a target="_self" href="/?pid=%s">%s<i class="fa fa-angle-right"></i></a></li>'''
             b = b % (x[0], x[1])
         else:
             b = '''
@@ -116,7 +116,7 @@ async def generate_menu():
             drp_string = ""
             for i in x[2]:
                 url = "/ecatalog/%s/%s" % (i[0], seo_transform(i[1]))
-                y = '<li><a href="%s">%s</a></li>' % (url, i[1])
+                y = '<li><a target="_self" href="%s">%s</a></li>' % (url, i[1])
                 drp_string += y
             b = b % (x[1], x[0], drp_string)
         return b
