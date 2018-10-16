@@ -1,3 +1,10 @@
+'''
+Main idea behind this utility were to fix 2 issues
+    1. When some keys went missing due to the repeated section name, they went missing in sect_data of eg_tests as well.
+    2. Dut to the non-ending fraction, overall total marks for a question paper were not coming in true sense.
+So this utility creates a fresh entry for the column "sect_data" in eg_tests.
+'''
+
 from dotenv import load_dotenv
 from os import getenv
 from os.path import dirname, join, exists
@@ -97,17 +104,19 @@ async def main():
                     try:
                         qdata = json.loads(L5['qdata'])
                         sect_data = json.loads(L5['sect_data'])
+                        new_section_data = dict()
                         or_1 = get_orig_ordered_data(sect_data)
                         for sec in qdata['sec_details']:
                             q_mark = sec['q_mark']
                             total_marks = len(sec['sec_questions']) * dec_rational_bridge(q_mark)
-                            sect_data[sec['sec_id']]['q_mark'] = round(total_marks)
-                        or_2 = get_orig_ordered_data(sect_data)
-                        sect_data = json.dumps(sect_data)
+                            new_section_data[sec['sec_id']] = {'q_mark': round(total_marks), 'q_count': len(sec['sec_questions'])}
+                        or_2 = get_orig_ordered_data(new_section_data)
+                        new_section_data = json.dumps(new_section_data)
                         if or_1 != or_2:
+                            # or_1 & or_2 serves to see the visual difference between the original & new sectional data.
                             print(or_1, '\n-------------------\n', or_2, '\n===========================\n')
                             q = "UPDATE eg_tests SET sect_data=$1 WHERE ID=$2;"
-                            await connection.execute(q, sect_data, L5['id'])
+                            await connection.execute(q, new_section_data, L5['id'])
                     except KeyError:
                         pass
 
