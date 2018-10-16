@@ -263,7 +263,6 @@ async def generate_coupon_group_json():
                         order[r['l0_name']].append((r['l1_name'], r['package_id']))
                     else:
                         order[r['l0_name']] = [(r['l1_name'], r['package_id'])]
-                #print(json.dumps(order, indent=4))
                 dmp_data = [[key, value] for key, value in order.items()]
                 with open('static/json/coupgrp_%s.json' % grp['id'], 'w') as f: 
                     f.write(json.dumps(dmp_data))

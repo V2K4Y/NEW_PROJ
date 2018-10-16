@@ -112,10 +112,11 @@ async def init():
     '''
     Does the common initial housework.
         > Generate tornado config from settings
+        > Generate base.html from base.template for the static menu
         > Generate various static json
     '''
     config = await settings.get_config()                    # Get config
-    await settings.generate_menu()                          # Generate staic menu for testseries
+    await settings.generate_menu()                          # Generate base.html with staic menu
     await settings.generate_coupon_group_json()             # Generate coupon group popup json
     await settings.generate_external_common_menu_json()     # Generate taxonomy data for external common homepage
     return config
