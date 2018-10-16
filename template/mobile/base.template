@@ -65,15 +65,15 @@
         ##$$%%_mobile
         <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel">
             <div class="TSMoB_PromoMmodal_content">
-                <!-- <div class="TSMoB_PromoMmodal_header">
+                <div class="TSMoB_PromoMmodal_header">
                     <span class="TSMoB_coupon_close" ng-click="close_rmodel_sub()">&times;</span>
-                </div> -->
+                </div>
                 <div class="TSMoB_PromoMmodal_body">
                     <div class="TSMoB_promoCode_part_1" ng-show="rmodel_sub==1">
-                        <h2 class="TSMoB_promo_heading">Please enter your promo code below</h2>
+                        <h2 class="TSMoB_promo_heading">Please enter your Promo Code below</h2>
                         <form class="TSMoB_code_enter_form">
                             <div class="form-group">
-                                <input type="text" class="form-control" placeholder="eg. a65hw6eg43" ng-model="headerCouponCode">
+                                <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
                             </div>
                             <button  ng-disabled="!headerCouponCode" class="btn btn-primary center-block TSMoB_code_submit" ng-click="fetchRedeemPacks()">Submit</button>
                         </form>
