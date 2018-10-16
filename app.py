@@ -108,15 +108,29 @@ class Application(tornado.web.Application):
         self.listen(port, address='127.0.0.1')
 
 
+async def init():
+    '''
+    Does the common initial housework.
+        > Generate tornado config from settings
+        > Generate various static json
+    '''
+    config = await settings.get_config()                    # Get config
+    await settings.generate_menu()                          # Generate staic menu for testseries
+    await settings.generate_coupon_group_json()             # Generate coupon group popup json
+    await settings.generate_external_common_menu_json()     # Generate taxonomy data for external common homepage
+    return config
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('-p', '--port', type=int, default=8000)
     args = parser.parse_args()
 
-    config = tornado.ioloop.IOLoop.current().run_sync(settings.get_config)          # Get config
-    tornado.ioloop.IOLoop.current().run_sync(settings.generate_menu)                # Generate staic menu
-    tornado.ioloop.IOLoop.current().run_sync(settings.generate_coupon_group_json)   # Generate coupon group popup json
-    application = Application(config, args.port)                                    # Start application
+    # Initialize state and static resources
+    config = tornado.ioloop.IOLoop.current().run_sync(init)
+    # Start application
+    application = Application(config, args.port)
+    # Start eventloop
     try:
         tornado.ioloop.IOLoop.current().start()
     except KeyboardInterrupt:

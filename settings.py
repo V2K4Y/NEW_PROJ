@@ -269,3 +269,40 @@ async def generate_coupon_group_json():
                     f.write(json.dumps(dmp_data))
 
 ################################
+# Generate static json for the common homepage under development
+
+async def generate_external_common_menu_json():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    DATA = {
+        'L0': [],
+        'L1': dict(),
+        'L2': dict()
+    }
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # L0
+            q = "SELECT ID, exam_name FROM eg_exams WHERE level=0 ORDER BY popularity;"
+            L0s = await connection.fetch(q)
+            for L0 in L0s:
+                url = "/?pid=%s" % L0['id']
+                DATA['L0'].append([L0['exam_name'], url, L0['id']])
+                DATA['L1'][L0['id']] = []
+            # L1
+            for L0_id in DATA['L1'].keys():
+                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity;"
+                L1s = await connection.fetch(q, L0_id)
+                for L1 in L1s:
+                    url = "/ecatalog/%s/%s" % (L1['id'], seo_transform(L1['exam_name']))
+                    DATA['L1'][L0_id].append([L1['exam_name'], url, L1['id']])
+                    DATA['L2'][L1['id']] = []
+            # L2
+            for L1_id in DATA['L2'].keys():
+                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity;"
+                L2s = await connection.fetch(q, L1_id)
+                for L2 in L2s:
+                    url = "/tests/%s/%s" % (L2['id'],  seo_transform(L2['exam_name']))
+                    DATA['L2'][L1_id].append([L2['exam_name'], url])
+    with open('static/json/external_common_menu.json', 'w') as f:
+        f.write(json.dumps(DATA))
+
+################################
