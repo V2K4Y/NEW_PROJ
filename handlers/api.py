@@ -1395,17 +1395,29 @@ class Signup_ST3(BaseHandler):
 
 class EC_UnlockAjax(BaseHandler):
     async def get(self, L2_id):
+        if not L2_id.isdigit():
+            return self.write("<h1>Invalid Value</h1>")
+        L2_id = int(L2_id)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                '''
+                Below order by ensures that the if package exists for both L1 & L2,
+                then all L1 will exist together with sorting based on days, instead of getting mixed with
+                L2 also having the same validity.
+                '''
                 q = '''
                     SELECT
                         *
                     FROM 
                         eg_exam_packages
                     WHERE 
-                        ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = %s) AND visibility=9;
-                    ''' % L2_id
-                res = await connection.fetch(q)
+                        ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
+                    AND
+                        visibility=9
+                    ORDER BY
+                        pack_name, validity;
+                    '''
+                res = await connection.fetch(q, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
         DS = []
         for x in res:
