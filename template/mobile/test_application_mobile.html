@@ -73,7 +73,7 @@
 								<div class="ts_inst_gn_heading ts_inst_link_div_left">
 								</div>
 								<div class="ts_inst_lang ts_inst_link_div_left">
-									<button type="button" class="btn ts_inst_link_btn ts_inst_previous" ng-click="nis('next')">Next</button>		
+									<button type="button" class="btn ts_inst_link_btn ts_inst_next" ng-click="nis('next')">Next</button>		
 								</div>
 							</div>
 						</div>
@@ -137,13 +137,13 @@
 									<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
 								</div>
 								<div class="ts_inst_lang ts_inst_link_div_left">
-									<button ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test()">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
+									<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test()">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-				<div class="col-xs-12 col-sm-3 col-md-3 ts_inst_right">
+				<div ng-if="false" class="col-xs-12 col-sm-3 col-md-3 ts_inst_right">
 					<div class="ts_inst_profile_img">
 						<img ng-src="{{!user_data.profile_image}}" alt="image">
 						<p class="ts_inst_profile_user" ng-bind="user_data.name"></p>
@@ -153,6 +153,73 @@
 		</div>
 	</div>
 	<div class="mobQS_ques_paper_view" ng-if="test_status != 0">
+		<div class="kill_menu" ng-show="openSide" ng-click="openSide=false"></div>
+		<div id="mobQ_mySidenav" class="mobQS_sidenav" ng-style="{width:((openSide==true)?'276px':'0')}">
+			<a class="mobQS_closebtn" ng-click="openSide=false">&times;</a>
+		 	<div class="mobQS_ques_data">
+		 		<div class="col-xs-12">
+		 			<div class="dropdown">
+					    <button class="btn btn-primary mobQs_drpdwnbttn" type="button" data-toggle="dropdown">
+					    	<p ng-bind="show_questions.sec_name"></p>
+					    </button>
+					</div>
+		 		</div>
+		 		<div class="col-xs-12">
+		 			<div class="mobQS_quest_nobs_details">
+						<p>Questions</p>
+						<ul class="mobQS_question_nob_list">
+							<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
+						</ul>
+						<ul class="mobQS_ques_ans_details">
+							<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
+							<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Solve Later</li>
+							<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Attempted</li>
+							<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
+						</ul>
+					</div>
+		 		</div>
+		 		<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></span></button>
+		 		  <!-- Modal content start -->
+				<div class="mBques_reviewModal" ng-if="testSubmitted">
+				  	<div class="mBques_review_modal-content">
+				    	<div class="mBques_review_modal-header">
+					      	<h3>Test Summary</h3>
+					      	<p>Your answer have been saved successfully
+					      		please take few moments to review this summary
+					      	</p>
+				    	</div>
+				   		<div class="mBques_review_modal-body">
+					      	<table class="table mBques_review_tabel">
+								<tbody>
+							    <tr>
+							        <th>No. of questions</th>
+							        <td><span ng-bind="total_counter.total"></span></td>
+							    </tr>
+							    <tr>
+							        <th>Answered</th>
+							        <td><span ng-bind="total_counter.attempted"></span></td>
+							    </tr>
+							    <tr>
+							        <th>Not Answered</th>
+							        <td><span ng-bind="total_counter.not_attempted"></span></td>
+							    </tr>
+							    <tr>
+							        <th>Marked for review</th>
+							        <td><span ng-bind="total_counter.solve_later"></span></td>
+							    </tr>
+							    <tr>
+							        <th>Not visited</th>
+							        <td><span ng-bind="total_counter.not_visited"></span></td>
+							     </tr>
+							</tbody>
+							</table>
+							<button  class="btn center-block mB_review_proceed" ng-click="proceedToMyTest()">Proceed</button>
+				    	</div>
+			  		</div>
+				</div>
+			<!-- Modal content end--> 
+		 	</div>
+		</div>
 		<div class="mobQS_ques_paper_head">
 			<div class="container">
 				<div class="row">
@@ -164,73 +231,7 @@
 					</div>
 					<div class="col-xs-1 mobQS_paper_head_rgt">
 						<ul class="mobQS_top_link">
-							<li><span class="mobQS_bars" ng-click="openSide=true">&#9776;</span>
-								<div id="mobQ_mySidenav" class="mobQS_sidenav" ng-style="{width:((openSide==true)?'276px':'0')}">
-								  	<a class="mobQS_closebtn" ng-click="openSide=false">&times;</a>
-								 	<div class="mobQS_ques_data">
-								 		<div class="col-xs-12">
-								 			<div class="dropdown">
-											    <button class="btn btn-primary mobQs_drpdwnbttn" type="button" data-toggle="dropdown">
-											    	<p ng-bind="show_questions.sec_name"></p>
-											    </button>
-	 										</div>
-								 		</div>
-								 		<div class="col-xs-12">
-								 			<div class="mobQS_quest_nobs_details">
-												<p>Questions</p>
-												<ul class="mobQS_question_nob_list">
-													<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
-												</ul>
-												<ul class="mobQS_ques_ans_details">
-													<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
-													<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Solve Later</li>
-													<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Attempted</li>
-													<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
-												</ul>
-											</div>
-								 		</div>
-								 		<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></span></button>
-								 		  <!-- Modal content start -->
-										<div class="mBques_reviewModal" ng-if="testSubmitted">
-										  	<div class="mBques_review_modal-content">
-										    	<div class="mBques_review_modal-header">
-											      	<h3>Test Summary</h3>
-											      	<p>Your answer have been saved successfully
-											      		please take few moments to review this summary
-											      	</p>
-										    	</div>
-										   		<div class="mBques_review_modal-body">
-											      	<table class="table mBques_review_tabel">
-														<tbody>
-													    <tr>
-													        <th>No. of questions</th>
-													        <td><span ng-bind="total_counter.total"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Answered</th>
-													        <td><span ng-bind="total_counter.attempted"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Not Answered</th>
-													        <td><span ng-bind="total_counter.not_attempted"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Marked for review</th>
-													        <td><span ng-bind="total_counter.solve_later"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Not visited</th>
-													        <td><span ng-bind="total_counter.not_visited"></span></td>
-													     </tr>
-													</tbody>
-													</table>
-													<button  class="btn center-block mB_review_proceed" ng-click="proceedToMyTest()">Proceed</button>
-										    	</div>
-									  		</div>
-										</div>
-									<!-- Modal content end--> 
-								 	</div>
-								</div>
+							<li><span class="mobQS_bars" ng-click="openSide=true">&#9776;</span>	
 							</li>
 						</ul>
 					</div>

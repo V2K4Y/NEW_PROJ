@@ -149,6 +149,9 @@ ul.ques_paper_breadcrumb li a:hover {
   font-family: 'Raleway-semibold';
   white-space: pre-wrap;
 }
+.ques_heading_text > span img {
+  max-width: 100%;
+}
 ul.quest_ans_click {
   margin: 0;
   padding: 0;
@@ -366,8 +369,8 @@ ul.quest_ans_click li img, p {
 }
 .ts_inst_scroll_div {
   padding: 0px 15px;
-  height: 570px;
-  overflow-y: auto;
+  /*height: 570px;
+  overflow-y: auto;*/
 }
 .ts_inst_lang .select2.select2-container {
   width: 24% !important;
@@ -471,20 +474,25 @@ ul.quest_ans_click li img, p {
   outline: none !important;
 }
 .ts_inst_previous {
-  color: #b1b4bf;
-  background: #eeeff1;
+  color: #5d5d5d;
+  background: #dfdfdf;
+  border: 1px #b7b7b7;
 }
 .ts_inst_begin_btn {
-  background: #97dcd2;
-  color: #fff;
+  opacity: 1 !important;
+}
+.ts_inst_begin_btn {
+  color: #5d5d5d;
+  background: #dfdfdf;
+  border: 1px #b7b7b7;
 }
 .ts_inst_previous:hover {
-  background: #d7d7d7;
-  color: #868686;
+  background: #44c45e;
+  color: white;
 }
-.ts_inst_begin_btn:hover {
-  background: #45c0ae;
-  color: #fff;
+.ts_inst_begin_btn.active {
+  background: #44c45e;
+  color: white;
 }
 .ts_inst_profile_img {
   background: #f3f3f3;

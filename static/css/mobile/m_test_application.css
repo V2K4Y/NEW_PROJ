@@ -201,7 +201,7 @@ ul.mobQS_quest_ans_click li {
 }
 .mobQS_sidenav {
   width: 0;
-  position: absolute;
+  position: fixed;
   z-index: 99999;
   top: 0;
   background-color: #495271;
@@ -347,8 +347,8 @@ ul.mobQS_quest_ans_click li {
 }
 .ts_inst_scroll_div {
   padding: 0px 15px;
-  height: 570px;
-  overflow-y: auto;
+  /*height: 570px;
+  overflow-y: auto;*/
 }
 .ts_inst_lang .select2.select2-container {
   width: 24% !important;
@@ -452,20 +452,25 @@ ul.mobQS_quest_ans_click li {
   outline: none !important;
 }
 .ts_inst_previous {
-  color: #b1b4bf;
-  background: #eeeff1;
+  color: #5d5d5d;
+  background: #dfdfdf;
+  border: 1px #b7b7b7;
 }
 .ts_inst_begin_btn {
-  background: #97dcd2;
-  color: #fff;
+  opacity: 1 !important;
+}
+.ts_inst_begin_btn {
+  color: #5d5d5d;
+  background: #dfdfdf;
+  border: 1px #b7b7b7;
 }
 .ts_inst_previous:hover {
-  background: #d7d7d7;
-  color: #868686;
+  background: #44c45e;
+  color: white;
 }
-.ts_inst_begin_btn:hover {
-  background: #45c0ae;
-  color: #fff;
+.ts_inst_begin_btn.active {
+  background: #44c45e;
+  color: white;
 }
 .ts_inst_profile_img {
   background: #f3f3f3;
@@ -653,4 +658,12 @@ ul.mobQS_quest_ans_click li {
 .mB_review_proceed:hover{
   background: #38a750;
   color: #fff
+}
+.kill_menu {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: #131010;
+  z-index: 999;
+  opacity: 0.8;
 }
