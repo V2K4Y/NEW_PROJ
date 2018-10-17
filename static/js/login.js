@@ -101,7 +101,7 @@
             var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 if (response.status == 200) {
-                    if (response.data == 1) {
+                    if (response.data.status) {
                         $scope.s = "Success";
                         set_timer(60);
                     }
