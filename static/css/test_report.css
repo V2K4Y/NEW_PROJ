@@ -409,6 +409,9 @@ label.star:before {
 .Ts_ques_solution {
 	font-family: 'Raleway-Medium';
 }
+.Ts_ques_solution > p > span > img {
+	max-width: 100%;
+}
 .ts_repo_left_part h3 {
 	margin: 0px 0 11px 0;
 	color: #717171;

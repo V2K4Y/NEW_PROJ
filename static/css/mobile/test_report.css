@@ -406,7 +406,7 @@ label.star:before {
 	font-family: 'Raleway-Medium';
 }
 .mob_pf_Ts_ques_solution > p > span > img {
-	width: 100%;
+	max-width: 100%;
 }
 .mob_pf_ts_repo_left_part h3 {
 	margin: 0px 0 11px 0;
