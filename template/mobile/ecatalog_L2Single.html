@@ -30,7 +30,7 @@
 							<div ng-if="zero_L5" class="tst_exam_topic_papers">
 								<center><h3>Coming Soon</h3></center>
 							</div>
-							<div class="mobEx_tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index > 1) ? moreValue : true)">
+							<div class="mobEx_tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
 								<div class="mobEx_tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue">
 									<div class="TS_free_ribbon" ng-if="sub.free>0">
             							<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Tests</span>
@@ -60,8 +60,8 @@
 									</div>
 								</div>
 							</div>
-							<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 2)" ng-click="show_all_data()" ng-show="moreValue == false">
-								<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - 2"></span> More Chapter<span ng-if="sub_data.L4.length > 3">s</span> +</a>
+							<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data()" ng-show="moreValue == false">
+								<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - 10"></span> More Chapter<span ng-if="sub_data.L4.length > 11">s</span> +</a>
 							</div>
 							<div id="unlockTest">&nbsp;</div>
 						</div>

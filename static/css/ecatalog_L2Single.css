@@ -74,6 +74,7 @@ body{
 .exam_course_test_paper {
   border-bottom: 1px solid #dcd7d7;
   padding: 8px 15px 7px 15px;
+  cursor: pointer;
  /* display: none;*/
 }
 .quest_paper_nobtabcontent {

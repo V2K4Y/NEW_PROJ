@@ -328,7 +328,10 @@ ul.chapter_name_link li ,.ques_atmt_time li,.quest_nobs_details p{
 .question_paper_layout {
   margin-top: 25px;
 }
-ul.quest_ans_click li img, p {
+ul.quest_ans_click li img {
+  display: inline;
+}
+ul.quest_ans_click li p {
   display: inline;
 }
 .ts_inst_page {
