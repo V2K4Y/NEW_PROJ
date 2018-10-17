@@ -169,16 +169,25 @@
 						<p>Questions</p>
 						<ul class="mobQS_question_nob_list">
 							<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
-						</ul>
+						</ul><!-- 
 						<ul class="mobQS_ques_ans_details">
 							<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
 							<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Solve Later</li>
 							<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Attempted</li>
 							<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
-						</ul>
+						</ul> -->
 					</div>
 		 		</div>
-		 		<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></span></button>
+		 		<div class="col-xs-12 mobQS_btmDiv">
+					<ul class="mobQS_ques_ans_details">
+						<li><span class="green ng-binding" ng-bind="show_questions.counterN.counterAT">0</span>Attempted</li>
+						<li><span class="yellow ng-binding" ng-bind="show_questions.counterN.counterSL">0</span>Solve Later</li>
+						<li><span class="ng-binding" ng-bind="show_questions.counterN.counterNV">40</span>Not Attempted</li>
+						<li><span class="red ng-binding" ng-bind="show_questions.counterN.counterNA">0</span>Not Answered</li>
+					</ul>
+					<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'" class="ng-binding">Submit Test</span></button>
+				</div>
+		 		<!-- <button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></span></button> -->
 		 		  <!-- Modal content start -->
 				<div class="mBques_reviewModal" ng-if="testSubmitted">
 				  	<div class="mBques_review_modal-content">

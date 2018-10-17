@@ -209,6 +209,7 @@ ul.mobQS_quest_ans_click li {
   transition: 0.5s;
   padding-top: 60px;
   right: 0;
+  height: 100%;
 }
 .mobQS_sidenav .mobQS_closebtn {
   position: absolute;
@@ -246,11 +247,11 @@ ul.mobQS_quest_ans_click li {
     background: #5ec279;
     color: #fff;
 }
-.mobQS_ques_ans_details {
+/*.mobQS_ques_ans_details {
   padding-left: 0px;
   list-style-type: none;
   padding-top: 15px;
-}
+}*/
 .mobQS_ques_ans_details li {
   width: 49%;
   display: inline-block;
@@ -666,4 +667,15 @@ ul.mobQS_quest_ans_click li {
   background: #131010;
   z-index: 999;
   opacity: 0.8;
+}
+.mobQS_btmDiv {
+   position: absolute;
+   bottom: 0;
+   padding: 0 0 0 0;
+}
+
+.mobQS_ques_ans_details {
+   list-style-type: none;
+   padding: 17px 13px 4px 15px;
+   margin: 0 0 0 0;
 }
