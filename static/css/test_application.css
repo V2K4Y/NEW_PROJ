@@ -122,6 +122,8 @@ ul.ques_paper_breadcrumb li a:hover {
   transition: 0.3s;
   font-size: 18px;
   font-family: 'Raleway-semibold';
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 .exam_topictab button:hover {
   color: #fff;

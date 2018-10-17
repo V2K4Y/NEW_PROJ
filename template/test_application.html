@@ -178,7 +178,7 @@
 					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">
 						<div class="exam_topictab">
 							<h3>Chapters</h3>
-							<button ng-init="sec_count=0" ng-repeat="sec in sections" class="exam_topictablinks" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name']" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
+							<button title="{{!sec['sec_name']}}" ng-init="sec_count=0" ng-repeat="sec in sections" class="exam_topictablinks" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name']" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
 						</div>
 					</div>
 					<div class="col-xs-12 col-sm-5 col-md-7 topic_questions">
