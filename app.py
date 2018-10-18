@@ -102,7 +102,8 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
             (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages),
             (r"/admin/updateAjaxSpecialPackageList", handlers.admin.updateAjaxSpecialPackageList),
-            (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder)
+            (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder),
+            (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         self.listen(port, address='127.0.0.1')

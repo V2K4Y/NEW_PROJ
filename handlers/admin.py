@@ -1266,3 +1266,24 @@ class updateAjaxTaxonomyReorder(BaseHandler):
         ids = urlsafe_b64encode(escape.json_encode([r['id'] for r in res]).encode()).decode()
         base = base % (temp, ids)
         self.write(base)
+
+
+class updateAjaxUserInfo(BaseHandler):
+    @userLevel6
+    async def get(self):
+        uid = self.get_argument('uid')
+        if not uid.isdigit():
+            return "<h1>Invalid Value</h1>"
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT * FROM eg_users WHERE ID=$1;"
+                res = await connection.fetchrow(q, int(uid))
+        data = '''
+        <table border="1" width="400" align="center">
+            <tr><td>Name</td><td>%s</td></tr>
+            <tr><td>Email</td><td>%s</td></tr>
+            <tr><td>Phone</td><td>%s</td></tr>
+        </table>
+        <br>
+        ''' % (res['user_name'], res['user_email'], res['user_phone'])
+        self.write(data)
