@@ -55,7 +55,7 @@
 					<div class="tspattern_desktop_view">
 						<div class="col-xs-12 col-sm-3 col-md-3">
 							<div class="quest_paper_tab">
-								<button class="quest_topictablinks" ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)"></button>
+								<button class="quest_topictablinks" ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)" title="{{! x.name }}"></button>
 							</div>
 						</div>
 						<div class="col-xs-12 col-sm-6 col-md-6 exam_course_test_section">
