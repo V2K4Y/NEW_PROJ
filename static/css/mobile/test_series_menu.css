@@ -499,18 +499,24 @@ border-radius:10px;
   background-color: rgba(0,0,0,0.6);
   z-index: 999;
 }
+.menu_overlay_coupon {
+  position: fixed;
+  width: 100%;
+  top: 0;
+  height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  opacity: 0.8;
+  z-index: 999;
+}
 .TSMoB_PromoMmodal {
   display: none;
     position: fixed; 
-    z-index: 15; 
+    z-index: 9999; 
     padding-top: 100px; 
     left: 0;
     top: 0;
     width: 100%;
-    height: 100%;
     overflow: auto; 
-    background-color: rgb(0,0,0); 
-    background-color: rgba(0,0,0,0.4); 
 }
 .TSMoB_PromoMmodal_content {
   position: relative;
@@ -578,11 +584,11 @@ border-radius:10px;
 .TSMoB_code_submit {
   background: #43c45f;
   border: 1px solid #43c45f;
-  padding: 6px 17px;
+  padding: 6px 8px;
   color: #fff;
   font-family: 'Raleway-semibold';
-  font-size: 17px;
-  outline: none;
+  font-size: 15px;
+  outline: none !important;
 }
 .TSMoB_code_submit:hover {
   background: #3bae54;
@@ -635,22 +641,24 @@ border-radius:10px;
   padding: 0 0 0 7px;
 }
 .ts_unlock_test_open > li {
-  width: auto !important;
   padding: 7px 0 2px 0;
-  display: inline-block;
+  display: block;
   margin: 4px 3px 4px 0;
 }
 .ts_unlock_test_open > li > input {
     visibility:hidden;
+    display: none;
 }
 .ts_unlock_test_open > li > label {
-    cursor: pointer;
-    background-color: #f6f6f6 !important;
+  cursor: pointer;
+  background-color: #f6f6f6 !important;
   border: 1px solid #d7d7d7;
-  border-radius: 50px !important;
-  padding: 3px 11px !important;
-  color: #3e3e3e !important;
+  border-radius: 5px;
+  padding: 1px 11px !important;
+  color: #000000;
   text-decoration: none;
+  font-weight: normal;
+  width: 100%;
 }
 .ts_unlock_test_open > li > label:hover {
   background-color: #e6f9ff !important;
@@ -658,7 +666,7 @@ border-radius:10px;
   color: #298ed6 !important;
 }
 .ts_unlock_test_open > li > input:checked + label {
-     background-color: #e6f9ff !important;
+  background-color: #e6f9ff !important;
   border: 1px solid #00bff3;
   color: #298ed6 !important;
 }
@@ -686,4 +694,55 @@ a.MobTs_Promo_code {
 .TSMOB_cnfrmtn_noBtn {
     background-color: #c9302c;
     border-color: #761c19;
+}
+.test_openExam_name,.test_openExam_catg{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.test_openExam_name {
+  font-family: 'Raleway-semibold';
+  font-size: 15px;
+}
+.test_openExam_catg {
+  font-family: 'Raleway-Medium';
+  font-size: 12px;
+}
+.TSMoB_attention span {
+  display: inline-flex;
+}
+.TSMoB_Attention_imG {
+  height: 30px;
+  transform: translateY(11px);
+  margin: 0 0 0 15px;
+}
+.TSMoB_attentionText {
+  color: #010101;
+  font-family: raleway-medium;
+  font-size: 20px;
+}
+.TSMoB_attentionText span {
+  font-family: raleway-semibold;
+  font-size: 22px;
+}
+.TSMoB_warningBtn {
+  padding: 24px 0 0 0;
+}
+.TSMoB_warningBtn_left,.TSMoB_warningBtn_right {
+  width: 49%;
+  display: inline-block;
+}
+.TSMoB_warningBtn_left {
+  text-align: left;
+}
+.TSMoB_warningBtn_right {
+  text-align: right;
+}
+.TSMoB_Btn_think {
+  background: #e34f4f;
+  border: 1px solid #e34f4f;
+}
+.TSMoB_Btn_think:hover {
+  background: #d54b4b;
+  border: 1px solid #d54b4b;
 }

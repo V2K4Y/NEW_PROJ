@@ -75,7 +75,7 @@
                         d += $scope.report_data.scorecard[i][4];
                         e += $scope.report_data.scorecard[i][5];
                         f += $scope.report_data.scorecard[i][6];
-    
+                        
                         g += $scope.report_data.comparison.topper[i][1];
                         h += $scope.report_data.comparison.topper[i][4];
                         hh += $scope.report_data.comparison.topper[i][5];

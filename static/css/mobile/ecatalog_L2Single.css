@@ -30,10 +30,10 @@ body{
   display: inline-block;
 }
 .mobExm_selected_ExamName{
-  width: 42%;
+  width: 74%;
 }
 .mobExm_selected_examNob {
-    width: 56%;
+    width: 25%;
     text-align: right;
 }
 .mobExm_selected_heading {

@@ -85,6 +85,7 @@ var TestSeries = angular.module('TestSeries', []);
         $scope.packageId = "";
         $scope.successCoupon = "";
         $scope.btnStatus = true;
+        $scope.selectedPack = [];
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
@@ -94,6 +95,11 @@ var TestSeries = angular.module('TestSeries', []);
         }
         $scope.red_link = function (pid) {
             window.location.href='/?pid='+pid;
+        }
+        $scope.checkCouponClick = function (event) {
+            if (event.target.className == 'TS_PromoMmodal') {
+                $scope.close_rmodel_sub();
+            }
         }
         $scope.open_redeem_promo = function () {
             $scope.rmodel = true;
@@ -108,6 +114,7 @@ var TestSeries = angular.module('TestSeries', []);
             $scope.packageId = "";
             $scope.successCoupon = "";
             $scope.btnStatus = true;
+            $scope.selectedPack = [];
         }
         $scope.fetchRedeemPacks = function () {
             var couponCode = $scope.headerCouponCode;
@@ -145,9 +152,27 @@ var TestSeries = angular.module('TestSeries', []);
             if ($scope.packageId) {
                 $scope.btnStatus = false;
             }
+            $scope.selectPack(coupon_radio);
         }
         $scope.unlockCouponCode = function () {
             $scope.rmodel_sub = 3;
+        }
+        $scope.sanL2 = function (L2Data) {
+            return L2Data.join(', ');
+        }
+        $scope.checkInArray = function (name) {
+            if (name == 'Civil Services (Prelims)' || name == 'Engineering All India' || name == 'UG Medical Entrance (NEET, AIIMS, JIPMER)') {
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
+        $scope.selectPack = function (data) {
+            var hId = 'radioH'+data;
+            var pId = 'radioP'+data;
+            $scope.selectedPack[0] = document.getElementById(hId).innerText;
+            $scope.selectedPack[1] = document.getElementById(pId).innerText;
         }
     }]);
 })();
