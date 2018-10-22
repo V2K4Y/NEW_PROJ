@@ -231,7 +231,7 @@ async def generate_coupon_group_json():
                         L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id
                     FROM (
                         SELECT
-                            DISTINCT ON (EPM.package_id) EPM.package_id, EPM.exam_id
+                            EPM.package_id, EPM.exam_id
                         FROM
                             eg_coupongroup_package_map AS CPM
                         INNER JOIN
@@ -254,18 +254,22 @@ async def generate_coupon_group_json():
                     ON
                         L0.ID = L1.parent_id
                     ORDER BY
-                        L0.popularity, L1.popularity;
+                        L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
                     '''
                 res = await connection.fetch(q, grp['id'])
                 order = OrderedDict()
                 for r in res:
                     if r['l0_name'] in order:
-                        order[r['l0_name']].append((r['l1_name'], r['package_id']))
+                        if r['package_id'] in order[r['l0_name']]:
+                            order[r['l0_name']][r['package_id']][2].append(r['l2_name'])
+                        else:
+                            order[r['l0_name']][r['package_id']] = [r['l1_name'], r['package_id'], [r['l2_name']]]
                     else:
-                        order[r['l0_name']] = [(r['l1_name'], r['package_id'])]
-                dmp_data = [[key, value] for key, value in order.items()]
+                        order[r['l0_name']] = OrderedDict([(r['package_id'], [r['l1_name'], r['package_id'], [r['l2_name']]])])
+                dmp_data = [[key, *list(value.values())] for key, value in order.items()]
                 with open('static/json/coupgrp_%s.json' % grp['id'], 'w') as f: 
                     f.write(json.dumps(dmp_data))
+
 
 ################################
 # Generate static json for the common homepage under development
