@@ -34,7 +34,7 @@
 					<h3 class="report_exam_name_heading" ng-bind="report_data.test_details.L5"></h3>
 					<div class="test_report_marks_nob">
 						<div class="test_report_marks">
-							<h3><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score"></span></h3>
+							<h3><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></span></h3>
 							<p>Score</p>
 						</div>
 						<div class="test_report_marks">
@@ -94,7 +94,7 @@
 							</div>
 							<div class="student_report_nob_name">
 								<p class="tst_report_stdnt" ng-bind="lead[0]"></p>
-								<p class="tst_report_totalmarks" ng-bind="lead[1]+'/'+your_data['Overall'].total_score"></p>
+								<p class="tst_report_totalmarks"><span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></span></p>
 							</div>
 						</div>
 					</div>
@@ -105,7 +105,7 @@
 						<div class="exm_report_tab">
 							<div class="exm_reporttablinks" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
 								<h4 ng-bind="z[0]"></h4>
-								<p><span ng-bind="z[2]"></span> Questions</p>
+								<p><span ng-bind="z[3]"></span> Questions</p>
 							</div>
 						</div>
 					</div>
@@ -181,7 +181,7 @@
 											<tbody>
 												<tr>
 													<th>You</th>
-													<td ng-bind="comparison_data.you.your_score+'/'+comparison_data.you.total_score"></td>
+													<td><span ng-bind="comparison_data.you.your_score"></span>/<span ng-bind="comparison_data.you.total_score | ceil"></span></td>
 													<td ng-bind="comparison_data.you.accuracy+'%'"></td>
 													<td ng-bind="comparison_data.you.correct"></td>
 													<td ng-bind="comparison_data.you.incorrect"></td>
@@ -189,7 +189,7 @@
 												</tr>
 												<tr>
 													<th>Topper</th>
-													<td ng-bind="comparison_data.topper.score+'/'+comparison_data.topper.total_score"></td>
+													<td><span ng-bind="comparison_data.topper.score"></span>/<span ng-bind="comparison_data.topper.total_score | ceil"></span></td>
 													<td ng-bind="comparison_data.topper.accuracy+'%'"></td>
 													<td ng-bind="comparison_data.topper.correct"></td>
 													<td ng-bind="comparison_data.topper.incorrect"></td>

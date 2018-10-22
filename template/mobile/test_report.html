@@ -28,7 +28,7 @@
 										</div>
 										<div class="mobPf_student_report_nob_name">
 											<p class="mobPf_tst_report_stdnt" ng-bind="lead[0]"></p>
-											<p class="mobPf_tst_report_totalmarks" ng-bind="lead[1]+'/'+your_data['Overall'].total_score"></p>
+											<p class="mobPf_tst_report_totalmarks"><span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></span></p>
 										</div>
 									</div>
 						        </div>
@@ -42,7 +42,7 @@
 				<div class="mob_pf_report_scroll">
 					<div class="mob_pf_test_report_marks_nob">
 						<div class="mob_pf_test_report_marks">
-							<h3 ng-bind="your_data['Overall'].your_score+'/'+your_data['Overall'].total_score"></h3>
+							<h3><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></span></h3>
 							<p>score</p>
 						</div>
 						<div class="mob_pf_test_report_marks">
@@ -149,7 +149,7 @@
 								   	<tbody>
 										<tr>
 											<th>You</th>
-											<td ng-bind="comparison_data.you.your_score+'/'+comparison_data.you.total_score"></td>
+											<td><span ng-bind="comparison_data.you.your_score"></span>/<span ng-bind="comparison_data.you.total_score | ceil"></span></td>
 											<td ng-bind="comparison_data.you.accuracy+'%'"></td>
 											<td ng-bind="comparison_data.you.correct"></td>
 											<td ng-bind="comparison_data.you.incorrect"></td>
@@ -157,7 +157,7 @@
 										</tr>
 										<tr>
 											<th>Topper</th>
-											<td ng-bind="comparison_data.topper.score+'/'+comparison_data.topper.total_score"></td>
+											<td><span ng-bind="comparison_data.topper.score"></span>/<span ng-bind="comparison_data.topper.total_score | ceil"></span></td>
 											<td ng-bind="comparison_data.topper.accuracy+'%'"></td>
 											<td ng-bind="comparison_data.topper.correct"></td>
 											<td ng-bind="comparison_data.topper.incorrect"></td>

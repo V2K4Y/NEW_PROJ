@@ -27,6 +27,11 @@
             return input; 
         }    
     });
+    TestSeries.filter('ceil', function() {
+        return function(input) {
+            return Math.ceil(input);
+        };
+    });
     
     TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
     
