@@ -509,7 +509,7 @@ border-radius:10px;
   z-index: 999;
 }
 .TSMoB_PromoMmodal {
-  display: none;
+    display: none;
     position: fixed; 
     z-index: 9999; 
     padding-top: 100px; 

@@ -374,6 +374,7 @@ color: #b6261e;
   z-index: 999;
 }
 .TS_PromoMmodal {
+	display: none;
     position: fixed; 
     z-index: 9999; 
     padding-top: 100px; 
