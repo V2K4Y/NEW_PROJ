@@ -68,7 +68,8 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
 
     #######################
     # default coupon values
-    date_created = "12/Oct/2018 12:00:00 AM"
+    #date_created = "10/Oct/2018 12:00:00 AM"
+    date_created = "22/Oct/2018 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     expiry_date  = "31/Dec/2024 11:59:59 PM"
     expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
@@ -95,36 +96,35 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
                 group_code_id_map[gr_code] = gr_id
     #######################
 
-    for group_code, coupons in CODES.items():
-        if group_code not in ['9000', '9001', '9002', '9003']:
-            continue
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            for group_code, coupons in CODES.items():
+                if group_code not in ['1000', '1001', '1002', '1003']:
+                    continue
 
-        for coupon_code in coupons:
-            coupongroup_id = group_code_id_map[group_code]
-            coupon_type = 3
-            coupon_name = 'October_' + group_code
-            coupon_price = 0
-            max_discount = coupon_meta[group_code][0]
-            min_cart_value = 0
-            total_issueable = 1
-            per_user_count = 1
-
-            async with pool.acquire() as connection:
-                async with connection.transaction():
+                for coupon_code in coupons:
+                    coupongroup_id = group_code_id_map[group_code]
+                    coupon_type = 3
+                    coupon_name = 'October_' + group_code
+                    coupon_price = 0
+                    max_discount = coupon_meta[group_code][0]
+                    min_cart_value = 0
+                    total_issueable = 1
+                    per_user_count = 1
                     # Insert into 'eg_coupons'
                     if db_commit:
                         q = '''INSERT INTO eg_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, expiry_date)
                                             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ID;'''
-                        await connection.fetchval(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, expiry_date)
-        print('Added %s GROUP %s COUPONS. GID: %s' % (len(coupons), group_code, group_code_id_map[group_code]))
+                        await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, expiry_date)
+                print('Added %s GROUP %s COUPONS. GID: %s' % (len(coupons), group_code, group_code_id_map[group_code]))
 
 
 async def main():
     GEN_CONFIG = {
-        '9000': 50,
-        '9001': 50,
-        '9002': 200,
-        '9003': 200
+        '1000': 1000,
+        '1001': 1000,
+        '1002': 1000,
+        '1003': 1000
     }
     CODES = generateType3(GEN_CONFIG)
     if 0:

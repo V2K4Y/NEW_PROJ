@@ -24,7 +24,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def getCouponsByGroupCode(gcode):
+async def getCouponsByGroupCode(gcode, date_created):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -38,37 +38,42 @@ async def getCouponsByGroupCode(gcode):
                 ON
                     C.coupongroup_id = CG.ID
                 WHERE
-                    CG.group_code=$1;
+                    CG.group_code=$1
+                AND
+                    C.date_created=$2;
                 '''
-            res = [i['coupon_code'] for i in await connection.fetch(q, gcode)]
+            res = [i['coupon_code'] for i in await connection.fetch(q, gcode, date_created)]
     return res
 
 
 async def main():
     rows = []
     
+    date_created = "22/Oct/2018 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+
     rows.append(['No.', 'Exam Category', 'Duration (month)', 'Coupon Code'])
-    gcode = '9000'
-    codes = await getCouponsByGroupCode(gcode)
+    gcode = '1000'
+    codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
         rows.append([len(rows), 'P', 1, i])
     
-    gcode = '9001'
-    codes = await getCouponsByGroupCode(gcode)
+    gcode = '1001'
+    codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
         rows.append([len(rows), 'P', 12, i])
 
-    gcode = '9002'
-    codes = await getCouponsByGroupCode(gcode)
+    gcode = '1002'
+    codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
         rows.append([len(rows), 'NP', 1, i])
 
-    gcode = '9003'
-    codes = await getCouponsByGroupCode(gcode)
+    gcode = '1003'
+    codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
         rows.append([len(rows), 'NP', 12, i])
 
-    with open('test_coupons.csv', 'w') as f:
+    with open('coupons.csv', 'w') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerows(rows)
 
