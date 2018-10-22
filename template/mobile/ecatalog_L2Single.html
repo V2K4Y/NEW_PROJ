@@ -33,11 +33,11 @@
 							<div class="mobEx_tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
 								<div class="mobEx_tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue">
 									<div class="TS_free_ribbon" ng-if="sub.free>0">
-            							<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Tests</span>
+            							<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Test<span ng-if="sub.free>1">s</span></span>
           							</div>
 									<div class="mobEx_tst_exam_topic_name_lft" ng-style="{'margin-top':(sub.free>0)?'20px':''}">
 										<h3 ng-style="{color:((showValue == true) ? '#46c55e' : '')}"><b ng-bind="sub.name"></b></h3>
-										<p><span ng-bind="sub.L5.length"></span> Test Papers</p>
+										<p><span ng-bind="sub.L5.length"></span> Test Paper<span ng-if="sub.L5.length>1">s</span></p>
 									</div>
 									<div class="mobEx_tst_exam_topic_name_right">
 										<p class="mobEx_hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>

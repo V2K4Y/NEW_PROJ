@@ -67,11 +67,11 @@
 									<div class="exam_course_test_paper tst_exam_topic_name"
 									ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue">
 										<div class="TS_free_ribbon" ng-if="sub.free>0">
-                							<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Tests</span>
+                							<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Test<span ng-if="sub.free>1">s</span></span>
               							</div>
 										<div class="tst_exam_topic_name_lft" ng-style="{'margin-top':(sub.free>0)?'20px':''}">
-											<h3 ng-style="{color:((showValue == true) ? '#46c55e' : '')}"><b ng-bind="sub.name"></b></h3>
-											<p><span ng-bind="sub.L5.length"></span> Test Papers</p>
+											<h3 ng-style="{color:((showValue == true) ? '#46c55e' : '')}"><b title="{{!sub.name}}" ng-bind="sub.name"></b></h3>
+											<p><span ng-bind="sub.L5.length"></span> Test Paper<span ng-if="sub.L5.length>1">s</span></p>
 										</div>
 										<div class="tst_exam_topic_name_right">
 											<p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
@@ -80,7 +80,7 @@
 									<div class="quest_paper_nobtabcontent" ng-style="{'padding-left':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? '' : '10px'}" ng-show="showValue">
 										<div class="exam_course_test_paper" ng-repeat="paper in sub.L5">
 											<div class="exam_course_test_paper_name">
-												<h3 ng-bind="paper[0]"></h3>
+												<h3 title="{{!paper[0]}}" ng-bind="paper[0]"></h3>
 												<p><span ng-bind="paper[1]"></span> Question&nbsp;|&nbsp; <span ng-bind="paper[2]"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
 											</div>
 											<div class="exam_course_test_paper_start">
