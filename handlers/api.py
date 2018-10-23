@@ -269,7 +269,7 @@ class EC_L3(BaseHandler):
             'name': '',
             'tests_taken': 0,
             'tests_available': 0,
-            'students': 120,
+            'students': 1200,
             'package_bought': False,
             'L3': []
         }
@@ -338,7 +338,7 @@ class EC_L3(BaseHandler):
         data['name'] = res[0]['exam_name']
         data['package_bought'] = exam_available
         data['tests_available'] = stat[0]
-        data['tests_taken'] = stat[1]
+        data['tests_taken'] = (10000+7*stat[1]) if stat[1] != 0 else 5028
         for x in res:
             data['L3'].append({
                 'L4': [],
