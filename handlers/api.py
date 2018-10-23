@@ -13,6 +13,7 @@ from settings import seo_transform, getCurrentTime
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 import urllib
 
+
 async def L1Details(pool, L0_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -621,6 +622,10 @@ class TestEvaluation(BaseHandler):
 class TestReport(BaseHandler):
     @authenticated
     async def get(self, rid):
+        if not rid.isdigit():
+            return self.write("Invalid data value")
+        rid = int(rid)
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Get current report insight from eg_user_report
@@ -629,36 +634,38 @@ class TestReport(BaseHandler):
                     FROM
                         eg_tests AS T
                     INNER JOIN (
-                        SELECT * FROM eg_user_report AS R WHERE R.ID=%s
+                        SELECT * FROM eg_user_report AS R WHERE R.ID=$1
                     ) AS UR
                     ON
                         T.ID = UR.test_id;
-                    ''' % rid
-                res_user_report = await connection.fetchrow(q)
+                    '''
+                res_user_report = await connection.fetchrow(q, rid)
                 self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
                 '''
                 Calculate rank for current user for the given test.
                 For users with same score, higher rank is given to the one that submitted lastest
                 This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
                 '''
-                q = "SELECT count(1)+1 AS rank FROM eg_ranker WHERE (marks_scored > %s OR (marks_scored = %s AND date_submitted > '%s')) AND test_id = %s;" % (
-                    res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
-                rank = await connection.fetchval(q)
+                q = "SELECT count(1)+1 AS rank FROM eg_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;"
+                rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
                 self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
-                q = "SELECT count(1) FROM eg_ranker WHERE test_id = %s;" % res_user_report['test_id']
-                total_unique_aspirants = await connection.fetchval(q)
+                q = "SELECT count(1) FROM eg_ranker WHERE test_id = $1;"
+                total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
+
                 # Calculating leaderboard data
-                q = '''SELECT ID, user_name, sc.marks_scored 
+                q = '''SELECT ID, user_name, sc.marks_scored, sc.report_id
                     FROM eg_users
                     INNER JOIN (
-                    SELECT user_id, marks_scored FROM eg_ranker WHERE test_id = %s ORDER BY marks_scored DESC LIMIT 15
+                    SELECT user_id, marks_scored, report_id FROM eg_ranker WHERE test_id = $1 LIMIT $2
                     ) AS sc ON
-                    ID = sc.user_id''' % res_user_report['test_id']
-                leaderboard = await connection.fetch(q)
+                    ID = sc.user_id ORDER BY sc.marks_scored DESC;'''
+                leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+
                 # Get topperdata from eg_user_report
-                q = "SELECT report_insight, time_taken FROM eg_user_report WHERE user_id=%s AND test_id=%s;" % (leaderboard[0][0], res_user_report['test_id'])
-                topper_report = await connection.fetchrow(q)
+                q = "SELECT report_insight, time_taken FROM eg_user_report WHERE id=$1;"
+                topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
                 self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
+
         DS = {
             'test_details' : {
                 'tid': res_user_report['test_id'],
