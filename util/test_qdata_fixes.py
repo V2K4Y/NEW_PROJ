@@ -1,0 +1,168 @@
+'''
+The main idea behind this utility is to dump the ID from "eg_tests" which have unicode escape sequence.
+Many escape sequences are valid, but many are invalid, because the original js file encoding was not "utf8".
+
+So I wrote a utility in tcy repository "dumpQdata.py", which basically analyes the dump produced by PHASE 1 of this file.
+It then checks the original JS file for it true encoding, converts it into UTF8, so that node can read it, and then passes through,
+the usual "exam_dump.js" which create the dump for PHASE 2 for "dumpQdata.py", which then creates the dump for PHASE 2 of "test_qdata_fixes.py".
+
+This script also takes care of the fact, that actual question and options string existing in database would have absolute paths pointing to some unique file.
+So while replacing the string, this is taken care by the function "replacePreserveDataLinks()", which compares the old & new string and keeps the data
+link preserved.
+'''
+
+from dotenv import load_dotenv
+from os import getenv
+from os.path import dirname, join, exists
+import requests
+from collections import OrderedDict
+
+dotenv_path = join(dirname(__file__), '../.env')
+load_dotenv(dotenv_path)
+
+
+import asyncpg
+import json, re, time, pickle
+import asyncio
+
+
+PG_CONFIG = {
+    'user': getenv('DB_USER'),
+    'pass': getenv('DB_PASS'),
+    'host': getenv('DB_HOST'),
+    'database': getenv('DB_NAME'),
+    'port': getenv('DB_PORT')
+}
+
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+async def main(phase, BANNED_L5_section_ids):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID WHERE ET.section_id != ALL($1::int[]) AND ETM.origin_source = 19;"
+            L5_ids = [i['id'] for i in await connection.fetch(q, BANNED_L5_section_ids)]
+
+            if phase == 'PHASE_1':
+                PHASE_1_DS = dict()
+                last_update = time.time()
+                for idx_L5, L5_id in enumerate(L5_ids):
+                    q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                    qdata = json.loads(await connection.fetchval(q, L5_id))
+
+                    hex_present = False
+                    for sec in qdata['sec_details']:
+                        hex_present = re.findall(r"(\\x[a-fA-F0-9][a-fA-F0-9])+", sec['sec_name'])
+                        for que in sec['sec_questions']:
+                            q_string = que['q_string']
+                            q_option = que['q_option']
+                            hex_present = re.findall(r"(\\x[a-fA-F0-9][a-fA-F0-9])+", repr(q_string))
+                            if not hex_present:
+                                hex_present = any(map(lambda x: re.findall(r"(\\x[a-fA-F0-9][a-fA-F0-9])+", repr(x)), q_option))
+                            if hex_present:
+                                break
+
+                    if hex_present:
+                        PHASE_1_DS[L5_id] = qdata['test_id']
+
+                    if time.time() - last_update > 2:
+                        last_update = time.time()
+                        print("Progress:", round(idx_L5/len(L5_ids)*100, 2), " "*10, end='\r')
+                print(" "*50, end='\r')
+                print("Progress: 100")
+
+                print('Files with hex:', len(PHASE_1_DS.keys()))
+                print('Pure Files:', len(L5_ids)-len(PHASE_1_DS.keys()))
+
+                with open('PHASE1_DS.dat', 'wb') as f:
+                    pickle.dump(PHASE_1_DS, f)
+
+    if phase == 'PHASE_2':
+        def replacePreserveDataLinks(node_string, database_string, txx):
+            regex = "[\w.&-]+\/[\w.]+"
+            # dom1 = "(http[\w:\/\/.]+tcyonline\.com\/onlinetest\/"
+            dom1 = r"(http[\w:\/\/.]+tcyonline\.com\/onlinetest\/%s)|(\/onlinetest\/%s)" % (regex, regex)
+            dom2 = r"(https\:\/\/testseries\.edugorilla\.com\/static/\media\/qdump\/%s)" % regex
+
+            node_matches = [next(filter(None, i)) for i in re.findall(dom1, node_string) if i]    # Because of 2 groups in regex, 1 will be empty and other present.
+            database_matches = re.findall(dom2, database_string)
+
+            # This check ensures that any tcyonline similar occurence doesn't bypass given regex, so we are safe about the nature of expression
+            if 'tcyonline.com' in node_string and not node_matches:
+                print('Unknown regex || node_string:', txx)
+                print(node_string.encode())
+                print('-------------')
+                print(database_string.encode())
+                print('=============\n')
+                return database_string
+
+            # This check ensures that any testseries.edugorilla.com similar occurence doesn't bypass given regex, so we are safe about the nature of expression
+            if 'testseries.edugorilla.com' in database_string and not database_matches:
+                print('Unknown regex || database_string:', txx)
+                print(node_string.encode())
+                print('-------------')
+                print(database_string.encode())
+                print('=============\n')
+                return database_string
+
+            # Ensures that all matches occur analogously in both strings
+            if len(node_matches) != len(database_matches):
+                print('$$$$$$$$$$$$\nError')
+                print(node_string, '\n', node_matches, '\n@@@@@@@@@@@@@@@')
+                print(database_string, '\n', database_matches, '\n************', '\n')
+                return database_string
+
+            # Start replacement
+            node_string_original = node_string
+            for idx in range(len(node_matches)):
+                node_string = node_string.replace(node_matches[idx], database_matches[idx])
+
+            #print(node_string_original.encode(), '\n*****\n', database_string.encode(), '\n^^^^^^^^^^^^^^\n', sep='')
+            return node_string
+
+        with open('PHASE2_DS.dat', 'rb') as f:
+            PHASE2_DS = pickle.load(f)
+
+        N, last_update = len(PHASE2_DS.keys()), time.time()
+        #print(json.dumps(PHASE2_DS, indent=4))
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                for idx_L5, L5_id in enumerate(PHASE2_DS):
+
+                    # Read data from database
+                    q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                    qdata = json.loads(await connection.fetchval(q, int(L5_id)))
+
+                    # Modify Data
+                    for idx_sec, sec in enumerate(qdata['sec_details']):
+                        sec['sec_name'] = PHASE2_DS[L5_id][idx_sec]['sec_name']
+                        for idx_que, que in enumerate(sec['sec_questions']):
+                            node_qdata = PHASE2_DS[L5_id][idx_sec]['sec_questions'][idx_que][0]
+                            node_qoption = PHASE2_DS[L5_id][idx_sec]['sec_questions'][idx_que][1]
+                            que['q_string'] = replacePreserveDataLinks(node_string=node_qdata, database_string=que['q_string'], txx="qstring")
+                            que['q_option'] = [replacePreserveDataLinks(node_string=node_qoption[idx_opt], database_string=opt, txx="qoption") for idx_opt, opt in enumerate(que['q_option'])]
+
+                    # Update Database
+                    qdata = json.dumps(qdata)
+
+                    q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
+                    await connection.execute(q, qdata, int(L5_id))
+
+                    if time.time() - last_update > 0.5:
+                        last_update = time.time()
+                        print("Progress:", round(idx_L5/N*100, 2), " "*10, end='\r')
+
+                print(" "*50, end='\r')
+                print("Progress: 100")
+
+
+if __name__ == '__main__':
+     # These section ids belong to the Olympiad section, whicg arent yet visible. So they can have urls having tcy online in them
+    BANNED_L5_section_ids = [14214, 14215, 14217, 14218, 14221, 14222, 14224, 14225, 14229, 14231, 14232, 14235]
+
+    phase = 'PHASE_2'
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main(phase, BANNED_L5_section_ids))
