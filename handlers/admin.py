@@ -731,7 +731,7 @@ class TaxonomyCreateL5(BaseHandler):
 
             # Check if next name exists. Also keep a check on max section
             next_name = self.get_body_argument('sect_name_%s' % sec_count, None)
-            if next_name is None or sec_count >= 5:
+            if next_name is None or sec_count >= 6:
                 break
 
         for sd in sec_details:
