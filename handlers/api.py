@@ -571,16 +571,15 @@ class TestEvaluation(BaseHandler):
         insight = escape.json_encode(insight)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "DELETE FROM eg_test_session WHERE user_id=%s AND test_id=%s" % (user_id, test_id)
-                await connection.execute(q)
+                q = "DELETE FROM eg_test_session WHERE user_id=$1 AND test_id=$2;"
+                await connection.execute(q, user_id, test_id)
                 self.settings['log'].info(" ## DB_CALL: Deleted test_session from database after successfull submission.")
-                q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=%s" % (test_id)
-                await connection.execute(q)
+                q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;"
+                await connection.execute(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
-                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken) VALUES (%s, %s, '%s', %s, %s) RETURNING ID, date_submitted;" % (
-                    user_id, test_id, insight, marks_scored_total, submitted_data['test_time'])
-                res = await connection.fetchrow(q)
-                report_id, date_submitted = res['id'], res['date_submitted']
+                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken, date_submitted) VALUES ($1, $2, $3, $4, $5, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;"
+                res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'])
+                report_id, date_submitted = res['id'], res['date_submitted']        #  The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
         self.clear_cookie("eg_test_session")
         self.settings['log'].info(" >> Test session cookie clear header set.")
@@ -599,19 +598,17 @@ class TestEvaluation(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # First check if it requires update
-                q = "SELECT marks_scored FROM eg_ranker WHERE user_id=%s AND test_id=%s" % (user_id, test_id)
-                res = await connection.fetchval(q)
+                q = "SELECT marks_scored FROM eg_ranker WHERE user_id=$1 AND test_id=$2;"
+                res = await connection.fetchval(q, user_id, test_id)
                 self.settings['log'].info(" ## DB_CALL: Getting best score from eg_ranker for update check.")
                 if res is None:
                     # This means it is the first time this user has given the test
-                    q = "INSERT INTO eg_ranker (user_id, test_id, report_id, marks_scored, time_taken, date_submitted) VALUES(%s, %s, %s, %s, %s, '%s');" % (
-                        user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'], date_submitted)
-                    await connection.execute(q)
+                    q = "INSERT INTO eg_ranker (user_id, test_id, report_id, marks_scored, time_taken, date_submitted) VALUES($1, $2, $3, $4, $5, $6);"
+                    await connection.execute(q, user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'], date_submitted)
                     self.settings['log'].info(" ## DB_CALL: First time the test was given. Updated in eg_ranker.")
                 else:
-                    q = "UPDATE eg_ranker SET report_id=%s, marks_scored=%s, time_taken=%s, date_submitted=now() AT TIME ZONE 'UTC' WHERE user_id=%s AND test_id=%s;" % (
-                        report_id, marks_scored_total, submitted_data['test_time'], user_id, test_id)
-                    await connection.execute(q)
+                    q = "UPDATE eg_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE user_id=$5 AND test_id=$6;"
+                    await connection.execute(q, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, user_id, test_id)
                     self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
         ##########################
 
@@ -645,6 +642,9 @@ class TestReport(BaseHandler):
                 Calculate rank for current user for the given test.
                 For users with same score, higher rank is given to the one that submitted lastest
                 This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+
+                Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
+                In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
                 '''
                 q = "SELECT count(1)+1 AS rank FROM eg_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;"
                 rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
