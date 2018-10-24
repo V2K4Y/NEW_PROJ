@@ -38,6 +38,58 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+async def check_file_with_unicode_hex():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    def bytesStringReplace(x):
+        x = repr(x)
+        match = re.search(r"(\\x[a-fA-F0-9][a-fA-F0-9])+", x)
+        if match:
+            x[:match.span()[0]] + match.group(0).encode('latin1').decode('utf8') + y[match.span()[1]:]
+
+    hex_present_files = 0
+    last_update = time.time()
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "SELECT ID FROM eg_tests;"
+            L5_ids = [i['id'] for i in await connection.fetch(q)]
+
+            for idx_L5, L5_id in enumerate(L5_ids):
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                qdata = json.loads(await connection.fetchval(q, L5_id))
+
+                hex_present = False
+                for idx_sec, sec in enumerate(qdata['sec_details']):
+                    for idx_que, que in enumerate(sec['sec_questions']):
+                        q_string = que['q_string']
+                        q_option = que['q_option']
+                        match = re.findall(r"(\\x[a-fA-F0-9][a-fA-F0-9])+", repr(q_string))
+                        if match:
+                            '''
+                            with open('encoding_test.txt', 'a', encoding='utf-8') as f:
+                                print(repr(q_string))
+                                q_string.encode('latin1').decode('utf-8')
+                                f.write("{0}\n-----------\n{1}\n=================\n\n".format("", ""))
+                            '''
+                            print("L5_id: %s, Sec_name: %s, Q_no:%s" % (L5_id, sec['sec_name'], idx_que+1))
+                            print('===================')
+                            print(repr(q_string.encode()))
+                            print('===================\n')
+                            hex_present = True
+                            break
+                    if hex_present:
+                        break
+                if hex_present:
+                    hex_present_files += 1
+
+                if time.time() - last_update > 2:
+                    last_update = time.time()
+                    print("Progress: %s | Present Count: %s" % (round(idx_L5/len(L5_ids)*100, 2), hex_present_files), ' '*10, end='\r')
+
+    print(' '*50, end='\r')
+    print('Total files with hex:', hex_present_files)
+
+
 async def main(phase, BANNED_L5_section_ids):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
