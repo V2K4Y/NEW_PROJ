@@ -63,7 +63,7 @@
 								<div ng-if="zero_L5" class="tst_exam_topic_papers">
 									<center><h3>Coming Soon</h3></center>
 								</div>
-								<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
+								<div class="tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
 									<div class="exam_course_test_paper tst_exam_topic_name"
 									ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue">
 										<div class="TS_free_ribbon" ng-if="sub.free>0">
@@ -114,7 +114,7 @@
 				<div id="unlockTest">&nbsp;</div>
 				<div class="row testSunlock">
 					<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper" ng-if="pk">
-						<h3 class="testSunlock_heading">Unlock All Test</h3>
+						<h3 class="testSunlock_heading">Unlock All Tests</h3>
 						<p class="testSunlock_text">Choose Any Pack and Start Preparing</p>
 						<div ng-if="ajaxLoadingPk">
 							<center><h2 class="test-primary">Loading....</h2></center>
