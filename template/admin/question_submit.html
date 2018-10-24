@@ -41,6 +41,10 @@
                 <textarea id="editable-question" name="question" required>{% if q_data['q_no'] is not None %}{{ q_data['q_string'] }}{% end %}</textarea>
             </div>
         </div>
+        <!--
+            Not all questions have same option. Hence when a question is edited, "q_no" will not be None
+            And the options will be decided dynamically.
+        -->
         {% if q_data['q_no'] is not None %}
             {% for idx, opt in enumerate(q_data['options']) %}
             <div>
@@ -70,6 +74,10 @@
         <select name='answer' id='answer' required>
             {% if q_data['q_no'] is not None %}
                 {% for idx, opt in enumerate(q_data['options']) %}
+                <!--
+                    Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
+                    It keeps things robust, even when the answer array happens to be shorter than options array.
+                -->
                     {% if idx < len(q_data['answer'][0]) and q_data['answer'][0][idx] %}
                     <option value="{{ idx }}" selected>OPTION {{ idx + 1 }}</option>
                     {% else %}
@@ -99,6 +107,11 @@
     <div class="answer" style="text-align: center; padding-top: 25px;">
         <input type="submit">
     </div>
+    <!--
+        Below part is very crucial to determine what happens in the POST request.
+        Instead of relying on the argument "q_no" present in URL, the below value is used to tell the server which is the actual number.
+        Thus it is decided at the time of page rendering when GET request happened with "q_no", and not at the time of page submit.
+    -->
     {% if q_data['q_no'] is not None %}
         <select name='q_no' hidden>
             <option value="{{ q_data['q_no'] }}">123</option>

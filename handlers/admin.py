@@ -452,7 +452,7 @@ class QuestionSubmit(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                await updateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, qstring, options, q_answer_array, explanation, q_no)
+                await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, qstring, options, q_answer_array, explanation, q_no)
             except Exception:
                 return self.write("<h1>Something went wrong: Error Code - 121</h1>")
             return self.redirect("/admin/q_submit")
@@ -460,7 +460,7 @@ class QuestionSubmit(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def updateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answer_array, explanation, q_no):
+async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answer_array, explanation, q_no):
     q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1"
     async with pool.acquire() as connection:
         async with connection.transaction():
