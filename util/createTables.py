@@ -165,7 +165,7 @@ CREATE TABLE eg_user_report (
     marks_scored NUMERIC(5, 2) NOT NULL,
     time_taken NUMERIC(5) NOT NULL,
     test_rating NUMERIC(1) DEFAULT 0,
-    date_submitted TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
@@ -174,11 +174,13 @@ CREATE TABLE eg_user_report (
 
 
 ############################
-# For calculating rank
+'''
+For calculating rank:
 
-# The only point of this table is to maintain the maximum marks obtaiened by a user for a given test
-# This helps to calculate accurate rank, and not take into account multipla submission of same test by a user
-
+The only point of this table is to maintain the maximum marks obtaiened by a user for a given test.
+This helps to calculate accurate rank, and not take into account multiple submission of same test by a user.
+Hence primary key is (user_id, test_id)
+'''
 eg_ranker = '''
 CREATE TABLE eg_ranker (
     user_id INTEGER NOT NULL,
@@ -186,7 +188,7 @@ CREATE TABLE eg_ranker (
     report_id INTEGER NOT NULL,
     marks_scored NUMERIC(5, 2) NOT NULL,
     time_taken NUMERIC(5) NOT NULL,
-    date_submitted TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(user_id, test_id),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
