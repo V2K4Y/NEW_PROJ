@@ -1,14 +1,14 @@
-var TestSeries = angular.module('TestSeries', []);
+var TestSeries = angular.module('TestSeries', ['ngAnimate']);
 (function () {
-	jQuery(document).ready(function($) {
-		function getCookie(key) {
+    jQuery(document).ready(function($) {
+        function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
         if (getCookie('eg_user') !== null) {
-        	$(".myaccountbtn").show();
-        	$(".loginbtn").hide();
-        	$(".signupbtn").hide();
+            $(".myaccountbtn").show();
+            $(".loginbtn").hide();
+            $(".signupbtn").hide();
             $("#signup_big_btn").hide();
             $("#join_now").css("visibility", "hidden");
         }
@@ -78,6 +78,7 @@ var TestSeries = angular.module('TestSeries', []);
     });
 
     TestSeries.controller('MenuCtrl', ['$scope', '$http', function($scope, $http){
+
         $scope.rmodel = false;
         $scope.rmodel_sub = 1;
         $scope.couponResponse = [];
@@ -86,6 +87,7 @@ var TestSeries = angular.module('TestSeries', []);
         $scope.successCoupon = "";
         $scope.btnStatus = true;
         $scope.selectedPack = [];
+        $scope.showCouponData = [];
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
@@ -97,7 +99,7 @@ var TestSeries = angular.module('TestSeries', []);
             window.location.href='/?pid='+pid;
         }
         $scope.checkCouponClick = function (event) {
-            if (event.target.className == 'TS_PromoMmodal') {
+            if (event.target.className == 'TSMoB_PromoMmodal') {
                 $scope.close_rmodel_sub();
             }
         }
@@ -115,6 +117,7 @@ var TestSeries = angular.module('TestSeries', []);
             $scope.successCoupon = "";
             $scope.btnStatus = true;
             $scope.selectedPack = [];
+            $scope.showCouponData = [];
         }
         $scope.fetchRedeemPacks = function () {
             var couponCode = $scope.headerCouponCode;
@@ -151,6 +154,13 @@ var TestSeries = angular.module('TestSeries', []);
             $scope.packageId = coupon_radio;
             if ($scope.packageId) {
                 $scope.btnStatus = false;
+                var index_id = $scope.couponResponse.findIndex(a_key => a_key[1] === $scope.packageId);
+                if (index_id > -1) {
+                    $scope.showCouponData = $scope.couponResponse[index_id][2];
+                }
+                else {
+                    $scope.showCouponData = [];
+                }
             }
             $scope.selectPack(coupon_radio);
         }
@@ -170,9 +180,9 @@ var TestSeries = angular.module('TestSeries', []);
         }
         $scope.selectPack = function (data) {
             var hId = 'radioH'+data;
-            var pId = 'radioP'+data;
+            // var pId = 'radioP'+data;
             $scope.selectedPack[0] = document.getElementById(hId).innerText;
-            $scope.selectedPack[1] = document.getElementById(pId).innerText;
+            // $scope.selectedPack[1] = document.getElementById(pId).innerText;
         }
     }]);
 })();

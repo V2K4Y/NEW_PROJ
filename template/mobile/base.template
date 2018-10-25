@@ -82,25 +82,26 @@
                     </div>
                     <div class="TSMoB_promoCode_part_2" ng-show="rmodel_sub==2">
                         <h2 class="TSMoB_promo_heading">Select your test package and unlock it</h2>
-                        <ul class="TSMoB_unlock_test_list">
-                            <li class="Ts_coupon_exm_name" ng-repeat="x in couponResponse" ng-init="x[1].length==1 && checkInArray(x[1][0][0])?exCouPac=true:exCouPac=false">
-                                <a ng-class="exCouPac?'active':''" ng-show="x[1].length>0 && !checkInArray(x[1][0][0])" href="javascript:void(0);" ng-click="exCouPac=!exCouPac"><span ng-bind="x[0]"></span><span class="couAdiv"><i ng-class="!exCouPac?'fa fa-angle-down':'fa fa-angle-up'"></i></span></a> 
-                                <ul class="ts_unlock_test_open" style="display: block;" ng-show="exCouPac">
-                                    <li ng-repeat="y in x[1]">
-                                        <input type='radio' ng-value='y[1]' name='coupon_radio' id="{{!'radio'+y[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
-                                        <label for="{{!'radio'+y[1]}}">
-                                            <h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]" id="{{!'radioH'+y[1]}}"></h4>
-                                            <p class="test_openExam_catg" title="{{!sanL2(y[2])}}" ng-bind="sanL2(y[2])" id="{{!'radioP'+y[1]}}"></p>
-                                        </label>
-                                    </li>
-                                </ul> 
+                        <ul class="TSMoB_unlock_test_list style_scroll">
+                            <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
+                                <input type='radio' ng-value='x[1]' name='coupon_radio' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
+                                <label for="{{!'radio'+x[1]}}">
+                                    <h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]" id="{{!'radioH'+x[1]}}"></h4>
+                               </label>
                             </li>
                         </ul>
-                        <button ng-disabled="btnStatus" class="btn btn-primary center-block TSMoB_code_submit TSMoB_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
+                        <div class="TSMoB_unlock_subtest style_scroll" ng-hide="btnStatus">
+                            <div class="unlock_subtestName" ng-repeat="y in showCouponData">
+                                <h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
+                                <p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
+                            </div>
+                        </div>
+                        <button ng-hide="btnStatus" ng-disabled="btnStatus" class="btn btn-primary center-block TSMoB_code_submit TSMoB_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
                     </div>
+
                     <div class="TSMoB_promoCode_part_3" ng-show="rmodel_sub==3">
                         <p class="TSMoB_attentionText">You will not be able to change the package after this!</p>
-                        <p class="TSMoB_attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span> ({{!selectedPack[1]}})</p>
+                        <p class="TSMoB_attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
 
                         <form method="{{! (isLoggedIn() ? 'POST' : 'GET') }}" action="/payment">
                             <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >

@@ -1,13 +1,13 @@
-var TestSeries = angular.module('TestSeries', []);
+var TestSeries = angular.module('TestSeries', ['ngAnimate']);
 (function () {
-	jQuery(document).ready(function($) {
-		function getCookie(key) {
+    jQuery(document).ready(function($) {
+        function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
         if (getCookie('eg_user') !== null) {
-        	$(".logout_btn").show();
-        	$(".login_signup").hide();
+            $(".logout_btn").show();
+            $(".login_signup").hide();
             $("#signup_big_btn").hide();
             $("#join_now").css("visibility", "hidden");
         }
@@ -100,6 +100,7 @@ var TestSeries = angular.module('TestSeries', []);
         $scope.successCoupon = "";
         $scope.btnStatus = true;
         $scope.selectedPack = [];
+        $scope.showCouponData = [];
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
@@ -129,6 +130,7 @@ var TestSeries = angular.module('TestSeries', []);
             $scope.successCoupon = "";
             $scope.btnStatus = true;
             $scope.selectedPack = [];
+            $scope.showCouponData = [];
         }
         $scope.fetchRedeemPacks = function () {
             var couponCode = $scope.headerCouponCode;
@@ -165,6 +167,13 @@ var TestSeries = angular.module('TestSeries', []);
             $scope.packageId = coupon_radio;
             if ($scope.packageId) {
                 $scope.btnStatus = false;
+                var index_id = $scope.couponResponse.findIndex(a_key => a_key[1] === $scope.packageId);
+                if (index_id > -1) {
+                    $scope.showCouponData = $scope.couponResponse[index_id][2];
+                }
+                else {
+                    $scope.showCouponData = [];
+                }
             }
             $scope.selectPack(coupon_radio);
         }
@@ -183,10 +192,11 @@ var TestSeries = angular.module('TestSeries', []);
             }
         }
         $scope.selectPack = function (data) {
+            console.log(hId);
             var hId = 'radioH'+data;
-            var pId = 'radioP'+data;
+            // var pId = 'radioP'+data;
             $scope.selectedPack[0] = document.getElementById(hId).innerText;
-            $scope.selectedPack[1] = document.getElementById(pId).innerText;
+            // $scope.selectedPack[1] = document.getElementById(pId).innerText;
         }
     }]);
 })();
