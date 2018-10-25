@@ -143,6 +143,7 @@ async def generate_menu():
     data.sort(key = lambda x: x[3])
     for d in data:
         d[2].sort(key=lambda x: x[1])
+
     ##################
     # Generate Desktop Menu HTML
     menu_desktop = '''
@@ -257,16 +258,19 @@ async def generate_coupon_group_json():
                         L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
                     '''
                 res = await connection.fetch(q, grp['id'])
+                if not res:
+                    continue
+
                 order = OrderedDict()
                 for r in res:
                     if r['l0_name'] in order:
-                        if r['package_id'] in order[r['l0_name']]:
-                            order[r['l0_name']][r['package_id']][2].append(r['l2_name'])
+                        if r['l1_name'] in order[r['l0_name']][1]:
+                            order[r['l0_name']][1][r['l1_name']].append(r['l2_name'])
                         else:
-                            order[r['l0_name']][r['package_id']] = [r['l1_name'], r['package_id'], [r['l2_name']]]
+                            order[r['l0_name']][1][r['l1_name']] = [r['l2_name']]
                     else:
-                        order[r['l0_name']] = OrderedDict([(r['package_id'], [r['l1_name'], r['package_id'], [r['l2_name']]])])
-                dmp_data = [[key, [*list(value.values())]] for key, value in order.items()]
+                        order[r['l0_name']] = [r['package_id'], OrderedDict([(r['l1_name'], [r['l2_name']])])]
+                dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
                 with open('static/json/coupgrp_%s.json' % grp['id'], 'w') as f: 
                     f.write(json.dumps(dmp_data))
 
