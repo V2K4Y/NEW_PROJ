@@ -23,6 +23,8 @@ CREATE TABLE eg_exams (
 );
 '''
 
+
+
 eg_sections = '''
 CREATE TABLE eg_sections (
     ID SERIAL NOT NULL,
@@ -36,6 +38,8 @@ CREATE TABLE eg_sections (
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
 '''
+
+
 
 eg_tests = '''
 CREATE TABLE eg_tests (
@@ -54,9 +58,9 @@ CREATE TABLE eg_tests (
 
 ############################
 # For user-management
-#   > Access level is for deciding the rights associated with user
-#   > Currently a normal user starts at 9
-#   > Main admin is at 0
+#   • Access level is for deciding the rights associated with user
+#   • Currently a normal user starts at 9
+#   • Main admin is at 0
 eg_users = '''
 CREATE TABLE eg_users (
     ID SERIAL NOT NULL,
@@ -69,12 +73,14 @@ CREATE TABLE eg_users (
 );
 '''
 
+
+
 # Currently defined meta_keys
-#   > city
-#   > state
-#   > qualification     - Highest Qualification
-#   > coi               - Ids of L1 which user choose
-#   > profile_pic
+#   • city
+#   • state
+#   • qualification     - Highest Qualification
+#   • coi               - Ids of L1 which user choose
+#   • profile_pic
 eg_usermeta = '''
 CREATE TABLE eg_usermeta (
     ID SERIAL NOT NULL,
@@ -85,6 +91,8 @@ CREATE TABLE eg_usermeta (
     FOREIGN KEY (user_id) REFERENCES eg_users(ID)
 );
 '''
+
+
 
 eg_login_session = '''
 CREATE TABLE eg_login_session (
@@ -102,26 +110,26 @@ CREATE TABLE eg_login_session (
 ############################
 '''
  For test / report management and related metrics
-    > test_free is kept exclusively in test_meta after certain thoughts:
+    • test_free is kept exclusively in test_meta after certain thoughts:
         1. User logged in
-            > Free tests
-            > Unavailable Tests / All available test (Either is possible, not both)
+            • Free tests
+            • Unavailable Tests / All available test (Either is possible, not both)
             (Above is based on the discussion after pricing model)
         2. User not logged in
-            > Free tests
-            > Unavailable Test
+            • Free tests
+            • Unavailable Test
         To simpify the query & improve performance free test is kept outside the package offered cases.
         Otherwise it would have to referred from the package information & weather the user owns that package or not.
-    > Because some students were offered 50 tests for Re. 1, we are keeping an exclusive parameter,
+    • Because some students were offered 50 tests for Re. 1, we are keeping an exclusive parameter,
       pass_applicable.
       For those students, that had the packages bought, for this this field can be used to show special packages.
-    > Column 'origin_source' keeps a track of original source where the test came from, to debug later.
+    • Column 'origin_source' keeps a track of original source where the test came from, to debug later.
       Below are the codes, and their meaning:
         code    |   meaning
         ----------------------------
         2       |   content team
         19      |   tcy
-    > visible: If set to false the test won't be visible to general users
+    • visible: If set to false the test won't be visible to general users
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
 '''
@@ -139,6 +147,8 @@ CREATE TABLE eg_test_meta (
 );
 '''
 
+
+
 # Whenenver a test is started, a corrsponding test token is set in database as well as cookie, which is verified when the test
 # is submitted later on, and then removed subsequently
 
@@ -155,6 +165,7 @@ CREATE TABLE eg_test_session (
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );
 '''
+
 
 eg_user_report = '''
 CREATE TABLE eg_user_report (
@@ -203,44 +214,44 @@ CREATE TABLE eg_ranker (
 
 '''
 Defined groups in eg_coupon_groups:
-    1. Prestigious 1 month             group_code: 1000
-    2. Prestigious 12 months           group_code: 1001
-    3. Non-Prestigious 1 month         group_code: 1002
-    4. Non-Prestigious 12 months       group_code: 1003
+    1. Prestigious 1 month                      group_code: 1000
+    2. Prestigious 12 months                    group_code: 1001
+    3. Non-Prestigious 1 month                  group_code: 1002
+    4. Non-Prestigious 12 months                group_code: 1003
 
 Group rules:
-    1. Prestigious 1 month             group_code: 1000
-        > Package price     : 199 
-        > Packaga validity  : 30 days
+    1. Prestigious 1 month                      group_code: 1000
+        • Package price     : 199 
+        • Packaga validity  : 30 days
 
-    2. Prestigious 12 months           group_code: 1001
-        > Package price     : 699 
-        > Packaga validity  : 365 days
+    2. Prestigious 12 months                    group_code: 1001
+        • Package price     : 699 
+        • Packaga validity  : 365 days
 
-    3. Non-Prestigious 1 month         group_code: 1002
-        > Package price     : 149
-        > Packaga validity  : 30 days
+    3. Non-Prestigious 1 month                  group_code: 1002
+        • Package price     : 149
+        • Packaga validity  : 30 days
 
-    4. Non-Prestigious 12 months       group_code: 1003
-        > Package price     : 549
-        > Packaga validity  : 365 days
+    4. Non-Prestigious 12 months                group_code: 1003
+        • Package price     : 549
+        • Packaga validity  : 365 days
 
 Testing Coupon Group (9xxx)
-    5. Testing Prestigious 1 month             group_code: 9000
-        > Package price     : 199 
-        > Packaga validity  : 30 days
+    5. Testing Prestigious 1 month              group_code: 9000
+        • Package price     : 199 
+        • Packaga validity  : 30 days
 
-    6. TestingPrestigious 12 months            group_code: 9001
-        > Package price     : 699 
-        > Packaga validity  : 365 days
+    6. TestingPrestigious 12 months             group_code: 9001
+        • Package price     : 699 
+        • Packaga validity  : 365 days
 
-    7. Testing Non-Prestigious 1 month         group_code: 9002
-        > Package price     : 149
-        > Packaga validity  : 30 days
+    7. Testing Non-Prestigious 1 month          group_code: 9002
+        • Package price     : 149
+        • Packaga validity  : 30 days
 
-    8. Testing Non-Prestigious 12 months       group_code: 9003
-        > Package price     : 549
-        > Packaga validity  : 365 days
+    8. Testing Non-Prestigious 12 months        group_code: 9003
+        • Package price     : 549
+        • Packaga validity  : 365 days
 
 '''
 eg_coupon_groups = '''
@@ -254,10 +265,12 @@ CREATE TABLE eg_coupon_groups (
 )
 '''
 
+
+
 '''
 A package can occur only ones in a group.
 This assumption is currently used in:
-    > Evaluating the coupon discount
+    • Evaluating the coupon discount
 '''
 eg_coupongroup_package_map = '''
 CREATE TABLE eg_coupongroup_package_map (
@@ -271,18 +284,19 @@ CREATE TABLE eg_coupongroup_package_map (
 );
 '''
 
+
 '''
 Column details:
-    > expiry_date: UTC datetime after which coupon is not valid.
-    > coupon_price: The price paid by user to purchase coupon
+    • expiry_date: UTC datetime after which coupon is not valid.
+    • coupon_price: The price paid by user to purchase coupon
         : ctype 3
-    > max_discount: Maximum discount that can be availed.
-    > min_cart_value: Minimum amount of the cart for the coupon to be applicable on
+    • max_discount: Maximum discount that can be availed.
+    • min_cart_value: Minimum amount of the cart for the coupon to be applicable on
         : ctype 1, 2
-    > total_issueable: Max overall amount of coupon issuable (independant of per user activation)
-    > activation_count: Current overall activation count (independant of per user activation)
-    > per_user_count: Max individual user activation possible
-    > percent_discount: Discount (in %) to be the applied on cart value
+    • total_issueable: Max overall amount of coupon issuable (independant of per user activation)
+    • activation_count: Current overall activation count (independant of per user activation)
+    • per_user_count: Max individual user activation possible
+    • percent_discount: Discount (in %) to be the applied on cart value
         : ctype 1
 
 Coupon Specific details
@@ -314,12 +328,47 @@ CREATE TABLE eg_coupons (
 );
 '''
 
-# For testpackages that will be offered
-#   > validity is in days
-#   > pack type 1: packages
-#   > pack type 3: special passes (special cases like the one offered for Re.1)
-# Package visibility means who will be able to see
-# Like normal user permisssion 9 means minimal
+
+'''
+For testpackages that will be offered
+    • validity is in days
+
+"pack_type"
+    • 1: normal packages visible & buyable from testseries website
+    • 2: packages created for nontestseries purposes. These are not visible at testseries website
+    • 3: packages for special passes (special cases like the one offered for Re.1)
+
+"level_applicable" implies the level on which the package is applicable
+    • 0: Applicable on level 0
+    • 1: Applicable on level 1
+    • 2: Applicable on level 2
+
+"exam_id" is a little controversial concept.
+    • Its nature has to be really understood well, and is very intrinsic to how packages are created.
+      We know that whatever packages are created, ultimately they map onto L2 in the table "eg_examid_package_map"
+
+      Whenever a package is created at L0 & L1, they cover just 1 child at L0 & L1 repectively.
+      That has been the design till now. So few concepts that arise from this is
+        • If a package at L1 has to cover all the L1 in that L0, better create the package at parent L0
+
+      So as of now, when a L1 package is created it will cover only 1 L1. Therefore we are keeping the column "exam_id",
+      as integer so that foreign key contraint can be established.
+      The day this design will cease to exist, we have to keep this column as JSON string, removing the constraint on it.
+
+    • Now as you might think, why we need this column.
+      The only point of this column is to auto-update entries in "eg_examid_package_map" using a utility, when
+        • new L1 is created in L0
+        • new L2 is created in L1
+      Whenever above event happens, it makes the entries in "eg_examid_package_map" out of sync, compared to the time,
+      when the package was created, and mapping was established in latter.
+
+      So auto-update will be achieved using the entry in "exam_id"
+
+"visibility" implies whether the normal users will be able to see.
+But even if the package is not visible, it can be bought by coupons, that activate it directly.
+    • 9: Visible to normal users like in UI
+    • 0: Non-visibe in UI
+'''
 eg_exam_packages = '''
 CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
@@ -329,10 +378,14 @@ CREATE TABLE eg_exam_packages (
     price NUMERIC(7, 2) NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
     validity NUMERIC(4) NOT NULL,
+    level_applicable NUMERIC(1) NOT NULL,
+    exam_id INTEGER NOT NULL,
     visibility NUMERIC(1) DEFAULT 9,
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
 '''
+
 
 # For mapping ids in eg_exams & eg_exam_package.
 # This isn't stored as meta is because that wouldn't allow for a foreign key mapping
