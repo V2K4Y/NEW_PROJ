@@ -212,7 +212,7 @@ async def main(phase, BANNED_L5_section_ids):
 
 
 if __name__ == '__main__':
-     # These section ids belong to the Olympiad section, whicg arent yet visible. So they can have urls having tcy online in them
+    # These section ids belong to the Olympiad section, whicg arent yet visible. So they can have urls having tcy online in them
     BANNED_L5_section_ids = [14214, 14215, 14217, 14218, 14221, 14222, 14224, 14225, 14229, 14231, 14232, 14235]
 
     phase = 'PHASE_2'

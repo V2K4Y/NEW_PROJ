@@ -70,10 +70,9 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
 
     #######################
     # default coupon values
-    #date_created = "10/Oct/2018 12:00:00 AM"
-    date_created = "22/Oct/2018 12:00:00 AM"
+    date_created = "26/Oct/2018 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
-    expiry_date  = "31/Dec/2024 11:59:59 PM"
+    expiry_date  = "31/Dec/2026 11:59:59 PM"
     expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     coupon_meta = {
         '1000': [199, 30],
@@ -166,7 +165,7 @@ async def main(db_commit):
     else:
         print('PROCESS PASSED')
 
-    await insert_into_eg_coupons(CODES)
+    await insert_into_eg_coupons(CODES, db_commit)
 
 
 if __name__ == '__main__':
