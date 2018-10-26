@@ -590,6 +590,36 @@ class RenderTest(BaseHandler):
 #################################################
 # Create Taxonomy
 
+class TaxonomyCreateL1(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/taxonomy/taxonomy_create_L1.html")
+
+    @userLevel6
+    async def post(self):
+        L0_id = self.get_body_argument('L0')
+        L1_name = self.get_body_argument('L1_name')
+
+        # Checks
+        if not L0_id.isdigit():
+            return self.write("<h1>Invalid L0_id</h1>")
+        # Conversion
+        L0_id = int(L0_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=1;"
+                count = await connection.fetchval(q, L1_name, L0_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_name)
+                if count > 0:
+                    return self.write("<h1>L1_name '%s' already exists for L0_id: %s</h1>" % (L1_name, L0_id))
+
+                # If unique then add
+                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1);"
+                await connection.execute(q, L1_name, L0_id)
+        self.redirect("/admin/taxonomy_home")
+
 
 class TaxonomyCreateL2(BaseHandler):
     @userLevel6
@@ -603,7 +633,7 @@ class TaxonomyCreateL2(BaseHandler):
 
         # Checks
         if not L1_id.isdigit():
-            return self.write("<h1>Invalid L2_id</h1>")
+            return self.write("<h1>Invalid L1_id</h1>")
         # Conversion
         L1_id = int(L1_id)
 
@@ -803,6 +833,41 @@ class TaxonomyCreateL5(BaseHandler):
 #################################################
 # Rename Taxonomy
 
+class TaxonomyRenameL1(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/taxonomy/taxonomy_rename_L1.html")
+
+    @userLevel6
+    async def post(self):
+        L0_id = self.get_body_argument('L0')
+        L1_id = self.get_body_argument('L1')
+        L1_new_name = self.get_body_argument('L1_new_name')
+
+        # Checks
+        if not L0_id.isdigit():
+            return self.write("<h1>Invalid L0_id</h1>")
+        if not L1_id.isdigit():
+            return self.write("<h1>Invalid L1_id</h1>")
+        # Conversion
+        L0_id = int(L0_id)
+        L1_id = int(L1_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=1;"
+                count = await connection.fetchval(q, L1_new_name, L0_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_new_name)
+                if count > 0:
+                    return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L1_new_name, L0_id))
+
+                # If unique then add
+                q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
+                await connection.execute(q, L1_new_name, L1_id)
+        self.redirect("/admin/taxonomy_home")
+
+
 class TaxonomyRenameL2(BaseHandler):
     @userLevel6
     def get(self):
@@ -816,6 +881,8 @@ class TaxonomyRenameL2(BaseHandler):
 
         # Checks
         if not L1_id.isdigit():
+            return self.write("<h1>Invalid L1_id</h1>")
+        if not L2_id.isdigit():
             return self.write("<h1>Invalid L2_id</h1>")
         # Conversion
         L1_id = int(L1_id)
@@ -952,7 +1019,9 @@ class TaxonomyRenameL5(BaseHandler):
 class TaxonomyReorder(BaseHandler):
     @userLevel6
     def get(self):
-        if self.get_argument('L2', None) is not None:
+        if self.get_argument('L1', None) is not None:
+            return self.render("admin/taxonomy/taxonomy_reorder_L1.html")
+        elif self.get_argument('L2', None) is not None:
             return self.render("admin/taxonomy/taxonomy_reorder_L2.html")
         elif self.get_argument('L3', None) is not None:
             return self.render("admin/taxonomy/taxonomy_reorder_L3.html")
@@ -971,6 +1040,10 @@ class TaxonomyReorder(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                if key == 'L1':
+                    for exid, popularity in data:
+                        q = "UPDATE eg_exams SET popularity=$1 WHERE ID=$2;"
+                        await connection.execute(q, popularity, exid)
                 if key == 'L2':
                     for exid, popularity in data:
                         q = "UPDATE eg_exams SET popularity=$1 WHERE ID=$2;"
@@ -1297,7 +1370,10 @@ class updateAjaxTaxonomyReorder(BaseHandler):
         res = None
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                if self.get_argument('L1_id', None) is not None:
+                if self.get_argument('L0_id', None) is not None:
+                    q = "SELECT ID, exam_name AS name, popularity FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity;"
+                    res = await connection.fetch(q, int(self.get_argument('L0_id')))
+                elif self.get_argument('L1_id', None) is not None:
                     q = "SELECT ID, exam_name AS name, popularity FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity;"
                     res = await connection.fetch(q, int(self.get_argument('L1_id')))
                 elif self.get_argument('L2_id', None) is not None:

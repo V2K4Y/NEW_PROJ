@@ -1,0 +1,70 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<form action="/admin/taxonomy_reorder?key=L1" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="L0_action(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="band">
+        <div id="data">
+        </div>
+    </div>
+    <div class="band">
+        <input type="submit" value="Update">
+    </div>
+</form>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = updateL0();
+    // When a valid cookie exists, L0_action will not be called, and text box will not filled.
+    // So assuming that the L0 gets filled within 500 ms, text box will be filled automatically.
+    setTimeout(function() { fill(); }, 500);
+    // Ajax get data
+    function ajaxGetData(url) {
+        var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                obj = document.getElementById('data');
+                obj.innerHTML = this.responseText;
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+        return true;
+    }
+    // Function logic responsible to fill L1 names with popularity
+    function fill() {
+        key = 'L0';
+        obj = document.getElementById(key);
+        if (obj.selectedIndex != -1) {
+            url = "/admin/updateAjaxTaxonomyReorder?" + key + "_id=" + obj.value;
+            ajaxGetData(url);
+        }
+    }
+    // Wrapping Order for case specific L0 action
+    function L0_action(arg1, arg2) {
+        fill();
+        // This line should be lowest, as any error in it can stop JS execution for previous lines
+        Order(arg1, arg2);
+    }
+</script>
+{% end %}
