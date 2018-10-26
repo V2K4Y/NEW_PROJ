@@ -17,8 +17,8 @@ import urllib
 async def L1Details(pool, L0_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 AND parent_id=%s ORDER BY exam_name;" % L0_id
-            L1_res = await connection.fetch(q)
+            q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 AND parent_id=$1 ORDER BY popularity;"
+            L1_res = await connection.fetch(q, L0_id)
     L1 = []
     for x in L1_res:
         url = '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))
