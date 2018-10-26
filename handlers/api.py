@@ -39,32 +39,37 @@ async def L2Details(pool, L1_id, L2_ids=None):
                 L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
             q = '''
                 SELECT
-                    ID,
-                    exam_name,
+                    L2.ID,
+                    L2.exam_name,
                     L3.total AS total
-                    FROM
-                    eg_exams
-                    INNER JOIN (
-                        SELECT
+                FROM
+                    eg_exams AS L2
+                INNER JOIN (
+                    SELECT
                         L4.exam_id,
                         SUM(L5.total) AS total
-                        FROM
+                    FROM
                         eg_sections AS L4
-                        INNER JOIN(
-                            SELECT
+                    INNER JOIN(
+                        SELECT
                             section_id,
                             COUNT(*) AS total
-                            FROM
+                        FROM
                             eg_tests
-                            GROUP BY
-                            section_id
-                        ) AS L5 ON L4.ID = L5.section_id
-                        WHERE
-                        L4.exam_id = ANY($1::int[])
                         GROUP BY
+                            section_id
+                    ) AS L5
+                    ON
+                        L4.ID = L5.section_id
+                    WHERE
+                        L4.exam_id = ANY($1::int[])
+                    GROUP BY
                         L4.exam_id
-                    ) AS L3 ON eg_exams.ID = L3.exam_id
-                WHERE level=2;
+                ) AS L3
+                ON
+                    L2.ID = L3.exam_id
+                WHERE
+                    L2.level=2;
                 '''
             res = await connection.fetch(q, L2_ids)
 
@@ -241,14 +246,16 @@ class EC_L0(BaseHandler):
                 'L1': [],
                 'id': x['id'],
             })
-        data['L0'][0]['L1'] = await L1Details(self.settings['pool'], data['L0'][0]['url'].split('/')[-1])
+        data['L0'][0]['L1'] = await L1Details(self.settings['pool'], res[0]['id'])
         self.write(escape.json_encode(data))
 
 
 class EC_L1(BaseHandler):
     async def get(self, L0_id):
+        if not L0_id.isdigit():
+            return self.write("<h1>Invalid Value</h1>")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
-        data = await L1Details(self.settings['pool'], L0_id)
+        data = await L1Details(self.settings['pool'], int(L0_id))
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
