@@ -88,6 +88,15 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
             $( this ).children('a').toggleClass('active');
         });
         $('.TSMoB_PromoMmodal').css('display', 'block');
+        $("#mob_ts_mobNob").click( function () {
+            $("#mob_ts_mobNob_modal").toggle();
+        });
+        $(document).click(function (event) {
+            if (event.target.className == "fa fa-phone" || event.target.id == "phoneText") {
+                return;
+            }
+            $("#mob_ts_mobNob_modal").hide();
+        });
     });
 
     TestSeries.controller('MenuCtrl', ['$scope', '$http', function($scope, $http){

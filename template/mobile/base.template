@@ -34,6 +34,16 @@
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="mob_ts_main_menu">
                 <a target="_self" itemprop="url" href="/"> <img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla Logo" class="lazyloading"></a>
+                <!-- mobile nob css start -->
+                <div class="mob_ts_Phone_modal">
+                    <a href="" id="mob_ts_mobNob">
+                        <i class="fa fa-phone" aria-hidden="true"></i>
+                    </a>
+                    <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal">
+                        <a href="tel:+91-94100-07819"><p id="phoneText">+91-94100-07819</p></a>
+                    </div>
+                </div>
+                <!-- mobile nob css start -->
                 <a ng-click="open_redeem_promo()" class="MobTs_Promo_code">Promo Code</a>
                 <span class="mobQS_mobbars">&#9776;</span>
                 <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">

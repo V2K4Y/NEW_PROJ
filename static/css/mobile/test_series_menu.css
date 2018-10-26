@@ -35,11 +35,11 @@ body{
   box-shadow: 0 0 4px 1px #545454;
 }
 .mob_ts_main_menu > a {
-  display: inline-block;
+  /*display: inline-block;*/
   outline: none;
 }
 .mob_ts_main_menu > a > img {
-  width: 60%;
+  width: 30%;
 }
 .mob_ts_ask_btn {
   color: #fff;
@@ -775,3 +775,75 @@ a.MobTs_Promo_code {
   background-color: #9da2af8a;
   border-radius: 10px;
 }
+ /* mobile nob css start*/
+.mob_ts_Phone_modal .fa {
+  background: #066ef3;
+  color: #fff;
+  border-radius: 50%;
+  height: 26px;
+  width: 26px;
+  line-height: 26px;
+  text-align: center;
+  font-size: 13px;
+}
+.mob_ts_main_menu .mob_ts_Phone_modal {
+  border: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 162px;
+}
+.mob_ts_Phone_modal .mob_ts_mob_nob_modal {
+  display: none;
+  width: 165px;
+  color: #7d7d7d;
+  padding: 7px 9px;
+  position: absolute;
+  z-index: 9999999;
+  background: #fff;
+  box-sizing: border-box;
+  border: 1px solid #e1e1e1;
+  margin: 6px auto 0;
+  box-shadow: 0 4px 8px 0 rgba(194, 185, 185, 0.08),0 6px 20px 0 rgba(24, 24, 24, 0.1);
+  right: -108px;
+  text-align: center;
+}
+.mob_ts_Phone_modal .mob_ts_mob_nob_modal p {
+  letter-spacing: 1px;
+  font-family: 'calibri,calibriregular';
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 0px;
+  color: gray;
+}
+.mob_ts_Phone_modal .mob_ts_mob_nob_modal::after, .mob_ts_Phone_modal .mob_ts_mob_nob_modal::before {
+  bottom: 100%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+  left: 26%;
+}
+.mob_ts_Phone_modal .mob_ts_mob_nob_modal:after {
+    border-color: rgba(255, 255, 255, 0);
+    border-bottom-color: #fff;
+    border-width: 10px;
+    margin-left: -10px;
+}
+.mob_ts_Phone_modal .mob_ts_mob_nob_modal:before {
+    border-color: rgba(225, 225, 225, 0);
+    border-bottom-color: #e1e1e1;
+    border-width: 11px;
+    margin-left: -11px;
+}
+.mob_ts_Phone_modal .show {
+    visibility: visible;
+    -webkit-animation: fadeIn 1s;
+    animation: fadeIn 1s;
+}
+#mob_ts_mobNob_modal a:hover {
+  text-decoration: none;
+}
+/*mobile nob css end*/
