@@ -19,9 +19,14 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 
 import sys
+from datetime import datetime
+from dateutil import tz
 
 
 async def insert_into_eg_coupongroup_package_map(pool, GID, L0_id, validity):
+    # GID will be None, when db_commit=False.
+    if GID is None:
+        return
     async with pool.acquire() as connection:
         async with connection.transaction():
             # Get package id
@@ -40,7 +45,8 @@ async def main(db_commit):
 
     # Prestigious Exams
     PREST_EXAMS = ['Civil Services', 'Engineering Entrance', 'Medical']
-
+    date_created = "26/Oct/2018 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
     async with pool.acquire() as connection:
@@ -72,9 +78,9 @@ async def main(db_commit):
     validity = 30
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_coupon_groups (group_name, group_code, description) VALUES ($1, $2, $3) RETURNING ID;"
+            q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description) VALUES ($1, $2, $3, $4) RETURNING ID;"
             if db_commit:
-                GID = await connection.fetchval(q, group_name, group_code, description)
+                GID = await connection.fetchval(q, group_name, group_code, date_created, description)
             else:
                 GID = None
     # Insert into 'eg_coupongroup_package_map'
@@ -90,9 +96,9 @@ async def main(db_commit):
     validity = 365
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_coupon_groups (group_name, group_code, description) VALUES ($1, $2, $3) RETURNING ID;"
+            q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description) VALUES ($1, $2, $3, $4) RETURNING ID;"
             if db_commit:
-                GID = await connection.fetchval(q, group_name, group_code, description)
+                GID = await connection.fetchval(q, group_name, group_code, date_created, description)
             else:
                 GID = None
     # Insert into 'eg_coupongroup_package_map'
@@ -108,9 +114,9 @@ async def main(db_commit):
     validity = 30
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_coupon_groups (group_name, group_code, description) VALUES ($1, $2, $3) RETURNING ID;"
+            q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description) VALUES ($1, $2, $3, $4) RETURNING ID;"
             if db_commit:
-                GID = await connection.fetchval(q, group_name, group_code, description)
+                GID = await connection.fetchval(q, group_name, group_code, date_created, description)
             else:
                 GID = None
     # Insert into 'eg_coupongroup_package_map'
@@ -126,9 +132,9 @@ async def main(db_commit):
     validity = 365
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_coupon_groups (group_name, group_code, description) VALUES ($1, $2, $3) RETURNING ID;"
+            q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description) VALUES ($1, $2, $3, $4) RETURNING ID;"
             if db_commit:
-                GID = await connection.fetchval(q, group_name, group_code, description)
+                GID = await connection.fetchval(q, group_name, group_code, date_created, description)
             else:
                 GID = None
     # Insert into 'eg_coupongroup_package_map'
