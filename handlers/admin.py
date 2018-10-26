@@ -952,7 +952,9 @@ class TaxonomyRenameL5(BaseHandler):
 class TaxonomyReorder(BaseHandler):
     @userLevel6
     def get(self):
-        if self.get_argument('L3', None) is not None:
+        if self.get_argument('L2', None) is not None:
+            return self.render("admin/taxonomy/taxonomy_reorder_L2.html")
+        elif self.get_argument('L3', None) is not None:
             return self.render("admin/taxonomy/taxonomy_reorder_L3.html")
         elif self.get_argument('L4', None) is not None:
             return self.render("admin/taxonomy/taxonomy_reorder_L4.html")
@@ -969,7 +971,11 @@ class TaxonomyReorder(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                if key == 'L3':
+                if key == 'L2':
+                    for exid, popularity in data:
+                        q = "UPDATE eg_exams SET popularity=$1 WHERE ID=$2;"
+                        await connection.execute(q, popularity, exid)
+                elif key == 'L3':
                     for exid, popularity in data:
                         q = "UPDATE eg_sections SET popularity=$1 WHERE ID=$2;"
                         await connection.execute(q, popularity, exid)
@@ -1291,7 +1297,16 @@ class updateAjaxTaxonomyReorder(BaseHandler):
         res = None
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                if self.get_argument('L4_id', None) is not None:
+                if self.get_argument('L1_id', None) is not None:
+                    q = "SELECT ID, exam_name AS name, popularity FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity;"
+                    res = await connection.fetch(q, int(self.get_argument('L1_id')))
+                elif self.get_argument('L2_id', None) is not None:
+                    q = "SELECT ID, section_name AS name, popularity FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity;"
+                    res = await connection.fetch(q, int(self.get_argument('L2_id')))
+                elif self.get_argument('L3_id', None) is not None:
+                    q = "SELECT ID, section_name AS name, popularity FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;"
+                    res = await connection.fetch(q, int(self.get_argument('L3_id')))
+                elif self.get_argument('L4_id', None) is not None:
                     q = '''
                     SELECT
                         ET.ID, ET.test_name AS name, ETM.popularity
@@ -1306,12 +1321,7 @@ class updateAjaxTaxonomyReorder(BaseHandler):
                     ORDER BY ETM.popularity;
                     '''
                     res = await connection.fetch(q, int(self.get_argument('L4_id')))
-                elif self.get_argument('L3_id', None) is not None:
-                    q = "SELECT ID, section_name AS name, popularity FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;"
-                    res = await connection.fetch(q, int(self.get_argument('L3_id')))
-                elif self.get_argument('L2_id', None) is not None:
-                    q = "SELECT ID, section_name AS name, popularity FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity;"
-                    res = await connection.fetch(q, int(self.get_argument('L2_id')))
+
         base = '''
         <table border="1" width="1000" align="center">
             <tr>

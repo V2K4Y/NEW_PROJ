@@ -55,7 +55,7 @@
         xmlhttp.send();
         return true;
     }
-    // Function logic responsible to fill L5_new_name
+    // Function logic responsible to fill L3 names with popularity
     function fill() {
         key = 'L2';
         obj = document.getElementById(key);
@@ -64,7 +64,7 @@
             ajaxGetData(url);
         }
     }
-    // Wrapping Order for case specific L4 action
+    // Wrapping Order for case specific L2 action
     function L2_action(arg1, arg2) {
         fill();
         // This line should be lowest, as any error in it can stop JS execution for previous lines
