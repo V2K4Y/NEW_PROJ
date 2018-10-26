@@ -164,6 +164,9 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
                 });
         }
         $scope.getPackCid = function(coupon_radio) {
+            if (!coupon_radio) {
+                return;
+            }
             $scope.packageId = coupon_radio;
             if ($scope.packageId) {
                 $scope.btnStatus = false;
@@ -192,7 +195,6 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
             }
         }
         $scope.selectPack = function (data) {
-            console.log(hId);
             var hId = 'radioH'+data;
             // var pId = 'radioP'+data;
             $scope.selectedPack[0] = document.getElementById(hId).innerText;

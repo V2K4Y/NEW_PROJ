@@ -99,7 +99,7 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
             window.location.href='/?pid='+pid;
         }
         $scope.checkCouponClick = function (event) {
-            if (event.target.className == 'TSMoB_PromoMmodal') {
+            if (event.target.className == 'TS_PromoMmodal') {
                 $scope.close_rmodel_sub();
             }
         }
@@ -151,6 +151,9 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
                 });
         }
         $scope.getPackCid = function(coupon_radio) {
+            if (!coupon_radio) {
+                return;
+            }
             $scope.packageId = coupon_radio;
             if ($scope.packageId) {
                 $scope.btnStatus = false;

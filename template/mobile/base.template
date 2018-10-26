@@ -84,8 +84,8 @@
                         <h2 class="TSMoB_promo_heading">Select your test package and unlock it</h2>
                         <ul class="TSMoB_unlock_test_list style_scroll">
                             <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
-                                <input type='radio' ng-value='x[1]' name='coupon_radio' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
-                                <label for="{{!'radio'+x[1]}}">
+                                <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
+                                <label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
                                     <h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]" id="{{!'radioH'+x[1]}}"></h4>
                                </label>
                             </li>
