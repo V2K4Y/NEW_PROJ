@@ -590,6 +590,38 @@ class RenderTest(BaseHandler):
 #################################################
 # Create Taxonomy
 
+
+class TaxonomyCreateL2(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/taxonomy/taxonomy_create_L2.html")
+
+    @userLevel6
+    async def post(self):
+        L1_id = self.get_body_argument('L1')
+        L2_name = self.get_body_argument('L2_name')
+
+        # Checks
+        if not L1_id.isdigit():
+            return self.write("<h1>Invalid L2_id</h1>")
+        # Conversion
+        L1_id = int(L1_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=2;"
+                count = await connection.fetchval(q, L2_name, L1_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_name)
+                if count > 0:
+                    return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_name, L1_id))
+
+                # If unique then add
+                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2);"
+                await connection.execute(q, L2_name, L1_id)
+        self.redirect("/admin/taxonomy_home")
+
+
 class TaxonomyCreateL3(BaseHandler):
     @userLevel6
     def get(self):
@@ -770,6 +802,39 @@ class TaxonomyCreateL5(BaseHandler):
 #################################################
 #################################################
 # Rename Taxonomy
+
+class TaxonomyRenameL2(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/taxonomy/taxonomy_rename_L2.html")
+
+    @userLevel6
+    async def post(self):
+        L1_id = self.get_body_argument('L1')
+        L2_id = self.get_body_argument('L2')
+        L2_new_name = self.get_body_argument('L2_new_name')
+
+        # Checks
+        if not L1_id.isdigit():
+            return self.write("<h1>Invalid L2_id</h1>")
+        # Conversion
+        L1_id = int(L1_id)
+        L2_id = int(L2_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_exams WHERE exam_name=$1 AND parent_id=$2 AND level=2;"
+                count = await connection.fetchval(q, L2_new_name, L1_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_new_name)
+                if count > 0:
+                    return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_new_name, L1_id))
+
+                # If unique then add
+                q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
+                await connection.execute(q, L2_new_name, L2_id)
+        self.redirect("/admin/taxonomy_home")
+
 
 class TaxonomyRenameL3(BaseHandler):
     @userLevel6
