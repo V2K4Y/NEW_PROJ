@@ -590,12 +590,16 @@ class RenderTest(BaseHandler):
 #################################################
 # Create Taxonomy
 
+'''
+L1 & L2 should be kept admin authenticaed because, any name chamge at this level would also
+require package name updates, which content team is not aware of.
+'''
 class TaxonomyCreateL1(BaseHandler):
-    @userLevel6
+    @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L1.html")
 
-    @userLevel6
+    @adminauthenticated
     async def post(self):
         L0_id = self.get_body_argument('L0')
         L1_name = self.get_body_argument('L1_name')
@@ -622,11 +626,11 @@ class TaxonomyCreateL1(BaseHandler):
 
 
 class TaxonomyCreateL2(BaseHandler):
-    @userLevel6
+    @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L2.html")
 
-    @userLevel6
+    @adminauthenticated
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_name = self.get_body_argument('L2_name')
@@ -833,12 +837,16 @@ class TaxonomyCreateL5(BaseHandler):
 #################################################
 # Rename Taxonomy
 
+'''
+L1 & L2 should be kept admin authenticaed because, any name chamge at this level would also
+require package name updates, which content team is not aware of.
+'''
 class TaxonomyRenameL1(BaseHandler):
-    @userLevel6
+    @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L1.html")
 
-    @userLevel6
+    @adminauthenticated
     async def post(self):
         L0_id = self.get_body_argument('L0')
         L1_id = self.get_body_argument('L1')
@@ -869,11 +877,11 @@ class TaxonomyRenameL1(BaseHandler):
 
 
 class TaxonomyRenameL2(BaseHandler):
-    @userLevel6
+    @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L2.html")
 
-    @userLevel6
+    @adminauthenticated
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_id = self.get_body_argument('L2')

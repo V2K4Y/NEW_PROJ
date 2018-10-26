@@ -136,15 +136,17 @@ level 6: For content team head with reponsibility to:
    04. TestMetaEdit
    05. PackageAllot
    06. TaxonomyCreateHome
-   07. TaxonomyCreateL2
    08. TaxonomyCreateL3
    08. TaxonomyCreateL4
    10. TaxonomyCreateL5
-   11. TaxonomyRenameL2
    12. TaxonomyRenameL3
    13. TaxonomyRenameL4
    14. TaxonomyRenameL5
    15. TaxonomyReorder
+
+Note:
+L1 & L2 should be kept admin authenticaed because, any name chamge at this level would also
+require package name updates, which content team is not aware of.
 '''
 def userLevel6(method):
     @functools.wraps(method)
