@@ -40,7 +40,7 @@
                  ##$$%%%_desktop_model
                  <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
                     <li class="tS_Phone_modal">
-                        <a id="phoneMenu" href="tel:+91-94100-07819"><i class="fa fa-phone" aria-hidden="true"></i> +91-94100-07819</a>
+                        <a id="phoneMenu" href="tel:+91-63932-16806"><i class="fa fa-phone" aria-hidden="true"></i> +91-63932-16806</a>
                     </li>
                     <li>
                         <a ng-click="open_redeem_promo()" class="redeem_egticket">Promo Code</a>
