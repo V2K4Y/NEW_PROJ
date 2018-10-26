@@ -45,7 +45,7 @@ async def main(db_commit):
 
     # Prestigious Exams
     PREST_EXAMS = ['Civil Services', 'Engineering Entrance', 'Medical']
-    date_created = "26/Oct/2018 12:00:00 AM"
+    date_created = "27/Oct/2018 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
@@ -72,9 +72,9 @@ async def main(db_commit):
     # Testing Coupon Group (9xxx)
     #####################################################
     # Prestigious 1 month  - group_code: 1000
-    group_name = 'Prestigious 1 month'
-    group_code = '1000'
-    description = "This covers the exam packages of prestigious category for 1 month duration."
+    group_name = 'Testing Category Prestigious 1 month'
+    group_code = '9000'
+    description = "Testing Category: This covers the exam packages of prestigious category for 1 month duration."
     validity = 30
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -90,9 +90,9 @@ async def main(db_commit):
 
     #####################################################
     # Prestigious 12 month - group_code: 1001
-    group_name = 'Prestigious 12 month'
-    group_code = '1001'
-    description = "This covers the exam packages of prestigious category for 12 month duration."
+    group_name = 'Testing Category Prestigious 12 month'
+    group_code = '9001'
+    description = "Testing Category: This covers the exam packages of prestigious category for 12 month duration."
     validity = 365
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -108,9 +108,9 @@ async def main(db_commit):
 
     #####################################################
     # Non-Prestigious 1 month - group_code: 1002
-    group_name = 'Non-Prestigious 1 month'
-    group_code = '1002'
-    description = "This covers the exam packages of non-prestigious category for 12 month duration."
+    group_name = 'Testing Category Non-Prestigious 1 month'
+    group_code = '9002'
+    description = "Testing Category: This covers the exam packages of non-prestigious category for 12 month duration."
     validity = 30
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -126,9 +126,9 @@ async def main(db_commit):
 
     #####################################################
     # Non-Prestigious 12 month - group_code: 1003
-    group_name = 'Non-Prestigious 12 month'
-    group_code = '1003'
-    description = "This covers the exam packages of non-prestigious category for 12 month duration."
+    group_name = 'Testing Category Non-Prestigious 12 month'
+    group_code = '9003'
+    description = "Testing Category: This covers the exam packages of non-prestigious category for 12 month duration."
     validity = 365
     async with pool.acquire() as connection:
         async with connection.transaction():
