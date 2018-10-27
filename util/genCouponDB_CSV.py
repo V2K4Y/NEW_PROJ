@@ -49,29 +49,29 @@ async def getCouponsByGroupCode(gcode, date_created):
 async def main():
     rows = []
     
-    date_created = "22/Oct/2018 12:00:00 AM"
+    date_created = "27/Oct/2018 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
 
-    rows.append(['No.', 'Exam Category', 'Duration (month)', 'Coupon Code'])
-    gcode = '1000'
+    rows.append(['No.', 'Group Code', 'Exam Category', 'Duration (month)', 'Coupon Code'])
+    gcode = '9000'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), 'P', 1, i])
+        rows.append([len(rows), gcode, 'P', 1, i])
     
-    gcode = '1001'
+    gcode = '9001'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), 'P', 12, i])
+        rows.append([len(rows), gcode, 'P', 12, i])
 
-    gcode = '1002'
+    gcode = '9002'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), 'NP', 1, i])
+        rows.append([len(rows), gcode, 'NP', 1, i])
 
-    gcode = '1003'
+    gcode = '9003'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), 'NP', 12, i])
+        rows.append([len(rows), gcode, 'NP', 12, i])
 
     with open('coupons.csv', 'w') as f:
         writer = csv.writer(f, lineterminator='\n')

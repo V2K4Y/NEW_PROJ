@@ -4,7 +4,7 @@ Many escape sequences are valid, but many are invalid, because the original js f
 
 So I wrote a utility in tcy repository "dumpQdata.py", which basically analyes the dump produced by PHASE 1 of this file.
 It then checks the original JS file for it true encoding, converts it into UTF8, so that node can read it, and then passes through,
-the usual "exam_dump.js" which create the dump for PHASE 2 for "dumpQdata.py", which then creates the dump for PHASE 2 of "test_qdata_fixes.py".
+the usual "exam_dump.js" which create the dump for PHASE 2 for "dumpQdata.py", which then creates the dump for PHASE 2 of "test_qdata_fixes_unicode.py".
 
 This script also takes care of the fact, that actual question and options string existing in database would have absolute paths pointing to some unique file.
 So while replacing the string, this is taken care by the function "replacePreserveDataLinks()", which compares the old & new string and keeps the data
