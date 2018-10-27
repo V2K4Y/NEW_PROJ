@@ -149,7 +149,6 @@ ul.ques_paper_breadcrumb li a:hover {
 }
 .ques_heading_text span {
   font-family: 'Raleway-semibold';
-  white-space: pre-wrap;
 }
 .ques_heading_text > span img {
   max-width: 100%;
@@ -173,7 +172,6 @@ ul.quest_ans_click li {
   font-weight: normal;
   margin-bottom: 0px;
   display: inline;
-  white-space: pre-wrap;
 }
 .ans_reponse {
   background: #d2d8e4;
