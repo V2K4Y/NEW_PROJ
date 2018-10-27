@@ -1419,7 +1419,7 @@ class updateAjaxTaxonomyReorder(BaseHandler):
         '''
         temp = ""
         for row in res:
-            temp += '<tr><td>{0}</td><td>{1}</td><td><input type="number" name="{0}" value={2} min="-500" max="500" step="1" required></span></td></tr>'.format(
+            temp += '<tr><td>{0}</td><td>{1}</td><td><input type="number" name="{0}" value={2} min="-500" max="1000" step="1" required></span></td></tr>'.format(
                 row['id'], row['name'], row['popularity']
             )
         ids = urlsafe_b64encode(escape.json_encode([r['id'] for r in res]).encode()).decode()
