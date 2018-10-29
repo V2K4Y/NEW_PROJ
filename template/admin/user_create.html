@@ -1,0 +1,124 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Create User</title>
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 25px;
+        font-family: monospace;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div>
+    <form action="/admin/user_create" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+        <div class="band">
+            Name:
+            <input type="text" name="user_name" required>
+        </div>
+        <div class="band">
+            Phone:
+            <input type="number" name="user_phone" min="1000000000" max="9999999999" required>
+        </div>
+        <div class="band">
+            Email:
+            <input type="email" name="user_email" required>
+        </div>
+        <div class="band">
+            Password:
+            <input type="password" name="user_pass" minlength=6 required>
+        </div>
+        <div class="band state">
+            State:
+            <select name="state" id="state" onchange="updateCities()" required>
+            </select>
+        </div>
+        <div class="band city">
+            City:
+            <select name="city" id="city" required>
+            </select>
+        </div>
+        <div class="band qualification">
+            Qualification:
+            <select name="qualification" id="qualification" required>
+                <option>High School</option>
+                <option>Intermediate</option>
+                <option>Diploma</option>
+                <option>Graduate</option>
+                <option>Post Graduate</option>
+            </select>
+        </div>
+        <div class="band">
+                <input type="submit" value="Create User">
+        </div>
+    </form>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    state_city_data = {};
+    state_id_name_map = {};
+    window.onload = init();
+
+    function ajax(url, callback) {
+        var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function () {
+            if (this.readyState == 4 && this.status == 200) {
+                var myArr = JSON.parse(this.responseText);
+                callback(myArr);
+            }
+        }
+        xmlhttp.open("GET", url, true);
+        xmlhttp.send();
+    }
+
+    function init() {
+        // State callback
+        url = '/static/json/states.json';
+        ajax(url, stateCallback);
+        document.getElementById("qualification").selectedIndex = -1;
+    }
+    function stateCallback(states) {
+        state_dropdown_html = "";
+        for (var i=0; i<states.length; ++i) {
+            state_id_name_map[states[i].id] = states[i].name;
+            state_city_data[states[i].name] = [];
+            state_dropdown_html += `<option value="${states[i].name}"> ${states[i].name}</option>`;
+        }
+        document.getElementById("state").innerHTML = state_dropdown_html;
+        document.getElementById("state").selectedIndex = -1;
+
+        // City Callback
+        url = '/static/json/cities.json';
+        ajax(url, cityCallback);
+    }
+    function cityCallback(cities) {
+        for (var i=0; i<cities.length; ++i) {
+            state_id = cities[i].state_id;
+            if (state_id in state_id_name_map) {
+                state_name = state_id_name_map[state_id];
+                if (state_name in state_city_data) {
+                    state_city_data[state_name].push(cities[i].name);
+                } else {
+                    console.error('>> "state_name" not in "state_city_data" ->', state_name);
+                }
+            } else {
+                console.error('>> "state_id" not in "state_id_name_map" ->', state_id);
+            }
+        }
+    };
+    function updateCities() {
+        city_dropdown_html = "";
+        city_array = state_city_data[document.getElementById("state").value];
+        for (var i=0; i < city_array.length; ++i) {
+            city_dropdown_html += `<option value="${city_array[i]}"> ${city_array[i]}</option>`;
+        }
+        document.getElementById("city").innerHTML = city_dropdown_html;
+        document.getElementById("city").selectedIndex = -1;
+    }
+
+</script>
+{% end %}

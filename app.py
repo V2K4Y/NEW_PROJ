@@ -66,6 +66,7 @@ class Application(tornado.web.Application):
             ##################
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
+            (r"/admin/user_create", handlers.admin.UserCreate),
             (r"/admin/package_create", handlers.admin.PackageCreate),
             (r"/admin/package_view", handlers.admin.PackageView),
             (r"/admin/package_edit", handlers.admin.PackageEdit),

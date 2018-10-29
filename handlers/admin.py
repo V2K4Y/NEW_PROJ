@@ -125,6 +125,47 @@ class HomePage(BaseHandler):
         self.render("admin/homepage.html")
 
 
+class UserCreate(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/user_create.html")
+
+    @userLevel6
+    async def post(self):
+        user_name = await self.sanitize_input(self.get_body_argument('user_name'))
+        user_phone = self.get_body_argument('user_phone')
+        user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+        user_pass = await self.sanitize_input(self.get_body_argument('user_pass'))
+        state = self.get_body_argument('state')
+        city = self.get_body_argument('city')
+        qualification = self.get_body_argument('qualification')
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Phone Check
+                q = "SELECT COUNT(1) FROM eg_users WHERE user_phone=$1;"
+                if await connection.fetchval(q, user_phone):
+                    self.settings['log'].info(" >> Phone number already registered with user.")
+                    return self.write('<h1>Phone number already registered with user.</h1>')
+                # Email Check
+                q = "SELECT COUNT(1) FROM eg_users WHERE user_email=$1;"
+                if await connection.fetchval(q, user_email):
+                    self.settings['log'].info(" >> Email already registered with user.")
+                    return self.write('<h1>Email already registered with user.</h1>')
+                ####################################
+                # Insert into eg_users
+                q = "INSERT INTO eg_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone)
+                # Insert into eg_usermeta
+                q = "INSERT INTO eg_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', $2), \
+                                                                                    ($1, 'state', $3), \
+                                                                                    ($1, 'qualification', $4), \
+                                                                                    ($1, 'coi', '[]'), \
+                                                                                    ($1, 'profile_pic', '');"
+                await connection.execute(q, uid, city, state, qualification)
+        self.redirect("/admin")
+
+
 class PackageCreate(BaseHandler):
     @adminauthenticated
     def get(self):
