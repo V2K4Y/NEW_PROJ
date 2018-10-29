@@ -116,9 +116,9 @@ body{
   font-size: 16px;
   font-family: 'Calibri';
 }
-.mobQS_ques_heading_text span {
+/* .mobQS_ques_heading_text span {
   font-family: 'Raleway-semibold';
-}
+} */
 .mobQS_ques_heading_text > span img {
   max-width: 100%;
 }

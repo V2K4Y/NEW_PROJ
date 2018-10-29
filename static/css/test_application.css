@@ -147,9 +147,9 @@ ul.ques_paper_breadcrumb li a:hover {
   color: #434544;
   font-size: 16px;
 }
-.ques_heading_text span {
+/* .ques_heading_text span {
   font-family: 'Raleway-semibold';
-}
+} */
 .ques_heading_text > span img {
   max-width: 100%;
 }
