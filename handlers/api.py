@@ -68,8 +68,8 @@ async def L2Details(pool, L1_id, L2_ids=None):
                 ) AS L3
                 ON
                     L2.ID = L3.exam_id
-                WHERE
-                    L2.level=2;
+                ORDER BY
+                    L2.popularity;
                 '''
             res = await connection.fetch(q, L2_ids)
 
