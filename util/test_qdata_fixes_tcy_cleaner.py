@@ -13,7 +13,7 @@ load_dotenv(dotenv_path)
 
 
 import asyncpg
-import json, re
+import json, re, time
 import asyncio
 
 
@@ -119,7 +119,8 @@ async def main(BANNED_L5_section_ids):
         async with connection.transaction():
             q = "SELECT ID FROM eg_tests WHERE section_id != ALL($1::int[]);"
             L5_ids = await connection.fetch(q, BANNED_L5_section_ids)
-            for L5 in L5_ids:
+            last_update = time.time()
+            for idx_L5, L5 in enumerate(L5_ids):
                 # Get data
                 q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
                 res = await connection.fetchrow(q, L5['id'])
@@ -133,6 +134,10 @@ async def main(BANNED_L5_section_ids):
                 qdata = json.dumps(qdata)
                 q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
                 await connection.execute(q, qdata, L5['id'])
+                if time.time() - last_update > 2:
+                    last_update = time.time()
+                    print('Progress:', round(idx_L5/len(L5_ids)*100, 2), end='\r')
+            print('Progress:', 100, ' '*50)
 
 
 if __name__ == '__main__':
@@ -140,7 +145,7 @@ if __name__ == '__main__':
     BANNED_L5_section_ids = [14214, 14215, 14217, 14218, 14221, 14222, 14224, 14225, 14229, 14231, 14232, 14235]
 
     loop = asyncio.get_event_loop()
-    if 0:
+    if 1:
         # Display for general info of occurences of TCY. This just for analyzing patterns, and bound to have non-meaningful cases like "bankruptcy"
         loop.run_until_complete(display_in_general_tcy_presence(BANNED_L5_section_ids))
     else:
