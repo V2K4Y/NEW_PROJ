@@ -100,6 +100,7 @@
 								        	<th>No. of Question</th>
 								        	<th>Maximum Marks</th>
 								        	<th>Negative Marks</th>
+								        	<th>Positive Marks</th>
 								    	</tr>
 								   </thead>
 								   <tbody>
@@ -107,8 +108,17 @@
 								        	<td ng-bind="$index+1"></td>
 								        	<td ng-bind="sec['sec_name']"></td>
 								        	<td ng-bind="sec['sec_questions'].length"></td>
-								        	<td ng-bind="sec['sec_questions'].length*sec['q_mark'] | ceil"></td>
-								        	<td><span ng-bind="sec['neg_mark']"></span>/<span ng-bind="sec['q_mark']"></span></td>
+								        	<td ng-bind="sec.sec_set.max_marks"></td>
+								        	<td>
+								        		<li ng-repeat="x in sec.sec_set.dist_neg">
+								        			<span ng-bind="x[2]"></span><br /><span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
+								        		</li>
+								        	</td>
+								        	<td>
+								        		<li ng-repeat="y in sec.sec_set.dist_pos">
+								        			<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
+								        		</li>
+								        	</td>
 								      </tr>
 								   </tbody>
 	  							</table>
@@ -255,7 +265,7 @@
 									<h5>Q.<span ng-bind="q_no_count"></span>/<span ng-bind="show_questions.sec_questions.length"></span></h5>
 								</div>
 								<div class="mobQS_ques_start_head_rgt">
-									<p><span class="ts_marking positive">+<span ng-bind="show_questions.q_mark"></span></span></span> <span class="ts_marking negative">-<span ng-bind="show_questions.neg_mark"></span></span><span class="_star" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-style="{color:((get_stat_of_question(show_questions.sec_id, show_single_question['qid']).background=='yellow')?'yellow':'')}">&#9733;</span></p>
+									<p><span class="ts_marking positive">+<span ng-bind="show_single_question['max_marks']"></span></span></span> <span class="ts_marking negative">-<span ng-bind="show_single_question['neg_marks']"></span></span><span class="_star" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-style="{color:((get_stat_of_question(show_questions.sec_id, show_single_question['qid']).background=='yellow')?'yellow':'')}">&#9733;</span></p>
 								</div>
 							</div>
 							<div ng-if="show_single_question['fname']">

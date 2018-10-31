@@ -152,6 +152,7 @@
 							'counterAT':0,
 							'counterNV':$scope.sections[i].sec_questions.length
 						}
+						$scope.sections[i].sec_set = json_data[1][$scope.sections[i]['sec_id']];
 						$scope.sections[i].lastCounter = 1;
 					}
 					$scope.ajaxLoading = false;

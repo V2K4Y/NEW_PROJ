@@ -120,6 +120,7 @@
 									        	<th>No. of Question</th>
 									        	<th>Maximum Marks</th>
 									        	<th>Negative Marks</th>
+									        	<th>Positive Marks</th>
 									    	</tr>
 									   </thead>
 									   <tbody>
@@ -127,8 +128,17 @@
 									        	<td ng-bind="$index+1"></td>
 									        	<td ng-bind="sec['sec_name']"></td>
 									        	<td ng-bind="sec['sec_questions'].length"></td>
-									        	<td ng-bind="sec['sec_questions'].length*sec['q_mark'] | ceil"></td>
-									        	<td><span ng-bind="sec['neg_mark']"></span>/<span ng-bind="sec['q_mark']"></span></td>
+									        	<td ng-bind="sec.sec_set.max_marks"></td>
+									        	<td>
+									        		<li ng-repeat="x in sec.sec_set.dist_neg">
+									        			<span ng-bind="x[2]"></span><br /><span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
+									        		</li>
+									        	</td>
+									        	<td>
+									        		<li ng-repeat="y in sec.sec_set.dist_pos">
+									        			<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
+									        		</li>
+									        	</td>
 									      </tr>
 									   </tbody>
 		  							</table>
@@ -191,7 +201,7 @@
 							</div>
 							<div class="col-xs-12 col-sm-6 col-md-6 exam_time">
 								<ul class="nav navbar-nav navbar-right ques_atmt_time">
-							      <li>Marks: <span ng-bind="show_questions['q_mark']"></span></li>
+							      <li>Marks: <span ng-bind="show_single_question['max_marks']"></span></li>
 							      <li>Time Left: <span ng-bind="display_time"></span></li>
 	    						</ul>
 							</div>
