@@ -233,10 +233,10 @@ class EC_L0(BaseHandler):
                 stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests;")
         # Preparing data from standard L1 format
         data = {
-            'users_month': 500000,
+            'users_month': 512500,
             'exams_covered': stat[0],
             'tests_available': stat[1],
-            'questions_attempted': 2000000,
+            'questions_attempted': 2199000,
             'L0': []
         }
         for x in res:
