@@ -11,13 +11,6 @@
 
 {% block body %}
 <div ng-controller="loginCtrl" ng-cloak ng-init="load()">
-	<!-- <div class="container-fluid" id="login_banner">
-		<div class="container" style="margin-top: 66px;">
-			<div class="col-md-12 signin_heading">
-				<h2 style="font-family: 'Roboto Slab';font-weight: 700;font-size: 4em; margin-top: 10px;">SIGN IN</h2>
-			</div>
-		</div>
-	</div> -->
 	<div class="container-fluid" id="login_background_img">
 		<div class="container">
 			<div class="col-xs-12 col-sm-12 col-md-12 signin_heading">
@@ -27,7 +20,7 @@
 				<div class="section_first">
 					<h3>Please enter the details below</h3>
 					<h3 class="text-danger" ng-show="logedin==2">Wrong Credentials!!</h3>
-					<form id="sign_in_user" method="post" name="sign_in_user">
+					<form id="sign_in_user" method="post" name="sign_in_user" ng-submit="signin()">
 						<div class="sign_in_group">      
 							<input type="text" name="username" pattern=".{1,80}" ng-model="username" autocomplete="username" ng-style="{'border-bottom':(((sign_in_user.username.$touched && sign_in_user.username.$invalid)) ? '1px solid red' : '')}" required>
 							<span class="sign_in_highlight"></span>
@@ -42,7 +35,7 @@
 							<label>Password *</label>
 						</div>
 						<a ng-click="fp=1" class="fp_cl">Forgot Password?</a>
-						<button type="button" class="sign_in_btn" ng-click="signin()">SIGN IN<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-show="((sl==0 || sl==null)?true:false)"><span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+						<button type="submit" class="sign_in_btn">SIGN IN<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-show="((sl==0 || sl==null)?true:false)"><span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 					</form>
 					<div class="new_member">
 						<p>New Member?</p>
@@ -60,21 +53,21 @@
 							<center class="text-danger">
 								<p ng-if="o_data.error" ng-bind="o_data.error"></p>
 							</center>
-							<form>
+							<form ng-submit="send_otp()">
 								<div class="form-group">
 									<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="phone_no" placeholder="Enter the Phone No. Please">
 								</div>
-								<button ng-disabled="((!phone_no || rot==1) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()">Submit<span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+								<button ng-disabled="((!phone_no || rot==1) ? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 							</form> 
 						</div>
 						<div class="test_series_modal-body" ng-show="ph==1">
 							<p>We've sent you an OTP on your phone, Please enter the OTP to verify yourself.</p>
-							<form>
+							<form ng-submit="verify_otp()">
 								<div class="form-group">
 									<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
 									<p class="text-danger" ng-bind="wrong_otp"></p>
 							</div>
-								<button ng-disabled="((!otp || rot_v==1)? true : false)" type="button" class="btn btn-default" ng-click="verify_otp()">Submit<span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+								<button ng-disabled="((!otp || rot_v==1)? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 								<button ng-disabled="timer !== '(0)'" type="button" class="btn btn-default" ng-click="resend_otp()">Resend OTP<span ng-show="rot_r==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span><span ng-hide="timer === '(0)'" ng-bind="timer"></span></button> <b ng-bind="s"></b>
 							</form> 
 						</div>
