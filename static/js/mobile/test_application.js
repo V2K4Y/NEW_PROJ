@@ -215,8 +215,22 @@
 			$scope.save_answers(sec_id, question_id, $scope.answer_key, ans_count);
 	
 			if ($scope.show_questions['sec_questions'].length <= arg+1) {
-				$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-				$scope.change_counter('res');
+				var secIndex = $scope.sections.findIndex(a_key => a_key.sec_id==sec_id);
+				if (secIndex+1 == $scope.sections.length) {
+					if(save_on == 0) {
+						$timeout(function () {
+							$scope.btn_submit_test();
+						},500);
+					}
+					else {
+						$scope.show_single_question = $scope.show_questions['sec_questions'][0];
+						$scope.change_counter('res');
+					}
+				}
+				else {
+					$scope.load_questions(secIndex+1);
+					$scope.change_counter('res');
+				}
 			}
 			else {
 				$scope.show_single_question = $scope.show_questions['sec_questions'][arg+1];
