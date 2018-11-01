@@ -28,7 +28,7 @@ body{
 }
 .exam_course_details {
   width: 80%;
-  margin: 0px auto;
+  margin: 0px auto;287
   padding-bottom: 20px;
 }
 .exam_course_heading {
@@ -291,7 +291,6 @@ body{
   font-family: raleway-medium;
   margin-bottom: 5px;
   white-space: normal;
-  word-break: break-all;
 }
 .testS_paper_price {
   color: #060814;
