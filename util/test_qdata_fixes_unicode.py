@@ -134,10 +134,51 @@ async def main(phase, BANNED_L5_section_ids):
 
     if phase == 'PHASE_2':
         def replacePreserveDataLinks(node_string, database_string, txx):
-            regex = "[\w.&-]+\/[\w.]+"
-            # dom1 = "(http[\w:\/\/.]+tcyonline\.com\/onlinetest\/"
-            dom1 = r"(http[\w:\/\/.]+tcyonline\.com\/onlinetest\/%s)|(\/onlinetest\/%s)" % (regex, regex)
-            dom2 = r"(https\:\/\/testseries\.edugorilla\.com\/static/\media\/qdump\/%s)" % regex
+            regex = "[\w.+()&-]+\/[\w.]+"
+            '''
+            Capturing groups:
+                For JS File string:
+                    1. (http[\w:\/\/.]+tcyonline\.com\/(onlinetest\/%s|latex\/[\w%.\?=]+))
+                        1.1. onlinetest\/[\w.+()&-]+\/[\w.]+
+                        1.2. latex\/[\w%.?=]+
+                            Allowed characters in regex:
+                                \w
+                                .
+                                +
+                                ?
+                                =
+                            E.g: 
+                                https://www.tcyonline.com/latex/index.php?q=%5Cfrac%7B19%7D%7B58%7D%5C%3A%20of%20%5Cfrac%7B4%7D%7B10%7D%5C%3A%20of%20%5C%3A%201015
+                    2. (\/onlinetest\/[\w.+()&-]+\/[\w.]+)
+
+                    3. [\w.+()&-]+\/[\w.]+
+                        Above regex can have following characters in parent part:
+                            \w
+                            .
+                            &
+                            -
+                            +
+                            (
+                            )
+                        E.g:
+                            1. https://www.tcyonline.com/onlinetest/+2level(50)/wbqf53363_900.png
+
+                For DB string:
+                    > Things should be obvious with: /[\w]+\/[\w.?%=]+
+
+                    1. [\w.]+
+                        This is known to be a hexadecimal. Also in some cases "." appears. So it handles those cases.
+
+                    2. [\w.?%=]+
+                        Earlier only r"[\w.]" was used  in this part to accomodate hexadecimal and extension "."
+                        But then some urls were encountered that were not properly formed from tcy URL like below:
+                            https://testseries.edugorilla.com/static/media/qdump/4ed6e7337ab0fb1b7b19b23c7880f825/d32b0a8dd443840d24a7c707058e9614.php?q=%5cfrac%7b19%7d%7b58%7d%5c%3a%20of%20%5cfrac%7b4%7d%7b10%7d%5c%3a%20of%20%5c%3a%201015 
+
+                        This is actually an incorrect conversion of URL occuring in JS File string
+            '''
+
+            dom1 = r"(http[\w:\/\/.]+tcyonline\.com\/(onlinetest\/{0}|latex\/[\w%.?=]+))|(\/onlinetest\/{0})".format(regex)
+            dom2 = r"https\:\/\/testseries\.edugorilla\.com\/static\/media\/qdump\/[\w.]+\/[\w.?%=]+"
 
             node_matches = [next(filter(None, i)) for i in re.findall(dom1, node_string) if i]    # Because of 2 groups in regex, 1 will be empty and other present.
             database_matches = re.findall(dom2, database_string)
