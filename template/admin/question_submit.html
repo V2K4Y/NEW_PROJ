@@ -34,8 +34,48 @@
         <div>
             <br>
             <br>
+            <div class="que_marking" style="padding-left: 10%; font-weight: bold;">
+                <span>
+                    +ve
+                    <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');" onfocus="this.selectedIndex = -1;" required>
+                        {% if q_data['q_no'] is not None %}
+                            <!--
+                                In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                will not be triggered.
+                                So below renderd part will not be overwritten.
+                            -->
+                            {% for mp in q_data['slug_pos'] %}
+                                    <option value="{{ mp }}" {% if mp == q_data['max_marks'] %}selected{% end %}>
+                                        {{ mp }}
+                                    </option>
+                            {% end %}
+                        {% end %}
+                    </select>
+                </span>
+                &nbsp;&nbsp;&nbsp;
+                <span>
+                    <span style="color: red">-ve</span>
+                    <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');" onfocus="this.selectedIndex = -1;" required>
+                        {% if q_data['q_no'] is not None %}
+                            <!--
+                                In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                will not be triggered.
+                                So below renderd part will not be overwritten.
+                            -->
+                            {% for mn in q_data['slug_neg'] %}
+                                <option value="{{ mn }}" {% if mn == q_data['neg_marks'] %}selected{% end %}>
+                                    {{ mn }}
+                                </option>
+                            {% end %}
+                        {% end %}
+                    </select>
+                </span>
+            </div>
             <div class="textbox_heading">
-                <u>Question</u>
+                <u>Question</u>:
+                <b>
+                    <span id="displayed_q_no">{% if q_data['q_no'] is not None %}{{ q_data['q_no']+1 }}{% end %}</span>
+                </b>
             </div>
             <div class="question">
                 <textarea id="editable-question" name="question" required>{% if q_data['q_no'] is not None %}{{ q_data['q_string'] }}{% end %}</textarea>
@@ -108,12 +148,16 @@
         <input type="submit">
     </div>
     <!--
-        Below part is very crucial to determine what happens in the POST request.
-        Instead of relying on the argument "q_no" present in URL, the below value is used to tell the server which is the actual number.
-        Thus it is decided at the time of page rendering when GET request happened with "q_no", and not at the time of page submit.
+        Below part having id "hidden_q_no" is very crucial.
+            1. It helps to determine what happens in the POST request.
+               Instead of relying on the argument "q_no" present in URL, the below value is used to tell the server which is the actual number.
+               Thus it is decided at the time of page rendering when GET request happened with "q_no", and not at the time of page submit.
+
+            2. It is also used in "js/admin/question_submit_taxonomy_update.js", to prevent executing the function "updateL5_SectionMarksCallback()",
+               which would otherwise overwrite the marks data already rendred & selected in the html.
     -->
     {% if q_data['q_no'] is not None %}
-        <select name='q_no' hidden>
+        <select name='q_no' id="hidden_q_no" hidden>
             <option value="{{ q_data['q_no'] }}">123</option>
         </select>
     {% end %}
@@ -128,7 +172,7 @@
 <script src="{{ static_url('js/admin/trumbowyg_init.js') }}"></script>
 <script>
     window.onload = updateL0();
-    function updateList () {
+    function updateList() {
         var input = document.getElementById('file');
         var output = document.getElementById('fileList');
 
@@ -138,9 +182,11 @@
         }
         output.innerHTML += '</ul>';
     }
-    // Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
-    // This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
-    // Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
+    /*
+    Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
+    This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
+    Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
+    */
     {% if (q_data['q_no'] is None) or (not any(q_data['answer'][0])) %}
     document.getElementById('answer').selectedIndex = -1;
     {% end %}

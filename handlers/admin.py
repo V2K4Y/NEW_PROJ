@@ -383,8 +383,12 @@ class QuestionSubmit(BaseHandler):
             'q_no': None,
             'q_string': None,
             'options': None,
-            'answer': None
-            }
+            'answer': None,
+            'max_marks': None,
+            'neg_marks': None,
+            'slug_pos': None,
+            'slug_neg': None
+        }
         q_no = self.get_argument('q_no', None)
         if q_no is not None:
             if not q_no.isnumeric():
@@ -402,19 +406,25 @@ class QuestionSubmit(BaseHandler):
             ##########
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT qdata, answer FROM eg_tests WHERE ID=$1;"
+                    q = "SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;"
                     res = await connection.fetchrow(q, int(L5_id))
                     self.settings['log'].info(" ## DB_CALL: Getting q_data, q_string of L5_id: %s" % L5_id)
             if res:
                 qdata = escape.json_decode(res['qdata'])
+                sect_data = escape.json_decode(res['sect_data'])
                 answer = escape.json_decode(res['answer'])
                 for section in qdata['sec_details']:
                     if section['sec_id'] == sec_id:
                         if 0 <= q_no < len(section['sec_questions']):
                             # update q_data
-                            q_data['q_string'] = section['sec_questions'][q_no]['q_string']
-                            q_data['options'] = [opt for opt in  section['sec_questions'][q_no]['q_option']]
+                            que = section['sec_questions'][q_no]
+                            q_data['q_string'] = que['q_string']
+                            q_data['options'] = [opt for opt in  que['q_option']]
                             q_data['answer'] = answer[sec_id][section['sec_questions'][q_no]['qid']]
+                            q_data['max_marks'] = que['max_marks']
+                            q_data['neg_marks'] = que['neg_marks']
+                            q_data['slug_pos'] = sect_data[sec_id]['slug_pos']
+                            q_data['slug_neg'] = sect_data[sec_id]['slug_neg']
                         else:
                             q_data['q_no'] = None
                             return self.write("<h1>Incorrect question number</h1>")
@@ -423,6 +433,8 @@ class QuestionSubmit(BaseHandler):
     @userLevel7
     async def post(self):
         # Question level data
+        max_marks = self.get_body_argument('max_marks')
+        neg_marks = self.get_body_argument('neg_marks')
         qstring = self.get_body_argument('question')
         option0 = self.get_body_argument('option0')
         option1 = self.get_body_argument('option1')
@@ -445,12 +457,22 @@ class QuestionSubmit(BaseHandler):
         # Basic checks
         if len(options) < 4:
             return self.write("<h1>Incorrect options length</h1>")
-        if not answer_input.isnumeric():
+        if not answer_input.isdigit():
             return self.write("<h1>Incorrect answer_input</h1>")
-        if not L5.isnumeric():
+        if not L5.isdigit():
             return self.write("<h1>Incorrect L5</h1>")
-        if q_no is not None and not q_no.isnumeric():
+        if q_no is not None and not q_no.isdigit():
             return self.write("<h1>Incorrect q_no</h1>")
+        try:
+            # This conversion should be the same as followed in util/autoUpdateSectData.py
+            max_marks = round(float(max_marks), 2)
+            if max_marks.is_integer():
+                max_marks = int(max_marks)
+            neg_marks = round(float(neg_marks), 2)
+            if neg_marks.is_integer():
+                neg_marks = int(neg_marks)
+        except:
+            return self.write("<h1>Incorrect Question Marking QuestionSubmit()</h1>")
 
         # answer reshaping
         q_answer_array = [0] * len(options)
@@ -493,15 +515,19 @@ class QuestionSubmit(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, qstring, options, q_answer_array, explanation, q_no)
+                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
+                if not resp[0]:
+                    return self.write(resp[1])
             except Exception:
+                import traceback
+                traceback.print_exc()
                 return self.write("<h1>Something went wrong: Error Code - 121</h1>")
             return self.redirect("/admin/q_submit")
         else:
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answer_array, explanation, q_no):
+async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
     q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1"
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -513,31 +539,40 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_an
     sect_data = escape.json_decode(res['sect_data'])
     ##########################
 
+    ##########################
+    # max_marks & neg_marks check, as taken place is util/autoUpdateSectData.py
+    if max_marks not in sect_data[L5_Section]['slug_pos'] or neg_marks not in sect_data[L5_Section]['slug_neg']:
+        return (0, "<h1>Incorrect Question Marking addUpdateQuestion()</h1>")
+    ##########################
+
     for section in qdata['sec_details']:
         sec_id = section['sec_id']
         if sec_id == L5_Section:
             if q_no is not None:
                 # For editing a question ('q_no' is not 'None' in these cases)
                 if 0 <= q_no < len(section['sec_questions']):
-                    qid = section['sec_questions'][q_no]['qid']
-                    section['sec_questions'][q_no] = {
-                        'q_string': qstring,
-                        'q_option': options,
-                        'qid': qid
-                    }
-                    answer[sec_id][qid] = [q_answer_array, explanation]
+                    que = section['sec_questions'][q_no]
+                    que['max_marks'] = max_marks
+                    que['neg_marks'] = neg_marks
+                    que['q_string'] = qstring
+                    que['q_option'] = options
+                    answer[sec_id][que['qid']] = [q_answer_array, explanation]
+                else:
+                    return (0, "<h1>Incorrect Question Number</h1>")
             else:
                 # For inserting a question
                 qid = uuid4().hex
                 section['sec_questions'].append({
+                    'qid': qid,
                     'q_string': qstring,
                     'q_option': options,
-                    'qid': qid
+                    'max_marks': max_marks,
+                    'neg_marks': neg_marks
                 })
                 answer[sec_id][qid] = [q_answer_array, explanation]
-                # Update 'q_count' & 'q_mark' in sect_data
+                # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
-                sect_data[sec_id]['q_mark'] += section['q_mark']
+                sect_data[sec_id]['max_marks'] += max_marks
 
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
@@ -551,6 +586,7 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_an
                     else:
                         log.info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
             break
+    return (1, "<h1>Updated</h1>")
 
 
 class QuestionDelete(BaseHandler):
@@ -584,10 +620,10 @@ class QuestionDelete(BaseHandler):
                         break
                 if del_idx is not None:
                     # Pop the question
-                    section['sec_questions'].pop(del_idx)
-                    # Update 'q_count' & 'q_mark' in sect_data
+                    pq = section['sec_questions'].pop(del_idx)
+                    # Update 'q_count' & 'max_marks' in sect_data
                     sect_data[L5_Section]['q_count'] -= 1
-                    sect_data[L5_Section]['q_mark'] -= section['q_mark']
+                    sect_data[L5_Section]['max_marks'] -= pq['max_marks']
                     break
 
         # Delete in 'answer'
@@ -824,16 +860,35 @@ class TaxonomyCreateL5(BaseHandler):
             #   > Then check if its integer.
             #       > If integer, then convert to integer
             #       > Else, round the float to 2 decimal places
-            mark_pos = float(mark_pos)
-            mark_neg = float(mark_neg)
-            if mark_pos.is_integer():
-                mark_pos = int(mark_pos)
-            else: mark_pos = round(mark_pos, 2)
-            if mark_neg.is_integer():
-                mark_neg = int(mark_neg)
-            else: mark_neg = round(mark_neg, 2)
+            try:
+                mark_pos_variations = [float(mp) for mp in mark_pos.split(',')]
+                mark_neg_variations = [float(mp) for mp in mark_neg.split(',')]
+            except:
+                return self.write("<h1>Invalid character present in section name: %s</h1>" % sec_name)
+            # Pos Marks check
+            for idx_mp, mp in enumerate(mark_pos_variations):
+                if mp <= 0:
+                    return self.write("<h1>+ve marks should be non-zero.</h1>")
+                elif mp > 5:
+                    return self.write("<h1>+ve marks cannot be more than 5.</h1>")
+                else:
+                    if mp.is_integer():
+                        mark_pos_variations[idx_mp] = int(mp)
+                    else:
+                        mark_pos_variations[idx_mp] = round(mp, 2)
+            # Neg Marks check
+            for idx_mn, mn in enumerate(mark_neg_variations):
+                if mn < 0:
+                    return self.write("<h1>-ve marks cannot be negative.</h1>")
+                elif mn > 5:
+                    return self.write("<h1>-ve marks cannot be more than 5.</h1>")
+                else:
+                    if mn.is_integer():
+                        mark_neg_variations[idx_mn] = int(mn)
+                    else:
+                        mark_neg_variations[idx_mn] = round(mn, 2)
             # Append
-            sec_details.append([sec_name, mark_pos, mark_neg])
+            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations])
             sec_count += 1
 
             # Check if next name exists. Also keep a check on max section
@@ -846,14 +901,19 @@ class TaxonomyCreateL5(BaseHandler):
             per_sect_qdata = {
                 'sec_id': sec_id,
                 'sec_name': sd[0],
-                'q_mark': sd[1],
-                'neg_mark': sd[2],
                 'sec_questions': []
             }
             # Update qdata
             L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
             # Update sect_data
-            L5_DATA['sect_data'][sec_id] = {'q_mark': 0, 'q_count': 0}
+            L5_DATA['sect_data'][sec_id] = {
+                'max_marks': 0,
+                'q_count': 0,
+                'dist_pos': [],
+                'dist_neg': [],
+                'slug_pos': sd[1],
+                'slug_neg': sd[2]
+            }
             # Update answer
             L5_DATA['answer'][sec_id] = dict()
 
@@ -1276,6 +1336,25 @@ class UpdateAjaxL5_Section(BaseHandler):
         qdata = escape.json_decode(data['qdata'])
         sec_id_name_mapping = [(sec['sec_id'], sec['sec_name']) for sec in qdata['sec_details']]
         self.write(escape.json_encode(sec_id_name_mapping))
+
+
+class UpdateAjaxL5_SectionMarks(BaseHandler):
+    @userLevel7
+    async def get(self):
+        L5_id = self.get_argument('L5_id')
+        L5_Section = self.get_argument('L5_Section')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT sect_data FROM eg_tests WHERE ID=$1;"
+                sect_data = await connection.fetchval(q, int(L5_id))
+                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
+        sect = escape.json_decode(sect_data)[L5_Section]
+        data = {
+            'slug_pos': sect['slug_pos'],
+            'slug_neg': sect['slug_neg'],
+            'curr_que': sect['q_count']+1
+        }
+        self.write(data)
 
 
 class UpdateAjaxL5_SectionQuestion(BaseHandler):

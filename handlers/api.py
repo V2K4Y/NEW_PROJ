@@ -139,7 +139,7 @@ async def L5Details(pool, L4_ids, exam_available, user_has_pass):
         # Caluctate total questions & marks
         for val in sect_data.values():
             questions += val['q_count']
-            marks += val['q_mark']
+            marks += val['max_marks']
         '''
         Find if the test is available
            > 0: not available
@@ -407,13 +407,13 @@ class TestLoad(BaseHandler):
                     " ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
-                q = "SELECT test_name, qdata FROM eg_tests WHERE ID=$1;"
+                q = "SELECT test_name, qdata, sect_data FROM eg_tests WHERE ID=$1;"
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(
                     " ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
         # Preparing data for dispatch
-        data = [escape.json_decode(res['qdata'])]
+        data = [escape.json_decode(res['qdata']), escape.json_decode(res['sect_data'])]
         '''
         > In tcy_questions this test_id corresponds to the js_filename from where it was picked.
           Its only used for internal purpose and should never be exposed.
@@ -496,21 +496,23 @@ class TestEvaluation(BaseHandler):
         # 1. test evaluation : db call to get qdata & answers
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT qdata, answer FROM eg_tests WHERE ID=%s' % test_id
-                res = await connection.fetchrow(q)
+                q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
+                res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
         ##########################
         # 2. test evaluation: date reshaping for quick evaluation
         org_answers = escape.json_decode(res['answer'])
-        ####
-        '''
-        sec_meta_details = {
-            'sec_id_1': ['sec_name', neg_mark, q_mark],
-            'sec_id_2': ['sec_name', neg_mark, q_mark]
-        }
-        '''
-        sec_meta_details = {x['sec_id']: [x['sec_name'], x['neg_mark'], x['q_mark']]
-                           for x in escape.json_decode(res['qdata'])['sec_details']}
+        sec_meta_data = escape.json_decode(res['sect_data'])
+        qdata_reformed = {
+                            x['sec_id']: {
+                                        'sec_name': x['sec_name'],
+                                        'sec_questions': {
+                                            y['qid']: [y['max_marks'], y['neg_marks']]
+                                            for y in x['sec_questions']
+                                        }
+                             }
+                            for x in escape.json_decode(res['qdata'])['sec_details']
+                        }
         submitted_data_reformed = {x['sec_id']: {y['qid']: y for y in x['sec_data']}
                                    for x in submitted_data['user_input']}
         ##########################
@@ -519,15 +521,15 @@ class TestEvaluation(BaseHandler):
         for sec_id in org_answers.keys():
             # Sectional Loop
             insight[sec_id] = {
-                'sec_name': sec_meta_details[sec_id][0],
+                'sec_name': qdata_reformed[sec_id]['sec_name'],
                 'not_visited': 0,
                 'not_answered': 0,
                 'solve_later': 0,
                 'correct': 0,
                 'wrong': 0,
                 'marks_scored': 0,
-                'total_marks': 0,
-                'total_questions': 0,
+                'total_marks': sec_meta_data[sec_id]['max_marks'],
+                'total_questions': sec_meta_data[sec_id]['q_count'],
                 'user_input': dict()        # {'qid_1': [0, [1], [2]], 'qid_2': [1, [3], [3]]}  # [correct/wrong, [orig_ans], [wrong_answer]]
             }
             # Question Loop
@@ -551,20 +553,17 @@ class TestEvaluation(BaseHandler):
                                 break
                         if all_correct:
                             insight[sec_id]['correct'] += 1
+                            insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
                             insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr']]
                         else:
                             insight[sec_id]['wrong'] += 1
+                            insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
                             insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr']]
                     else:
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
                         elif user_input['q_state'] == 0:
                             insight[sec_id]['not_answered'] += 1
-            insight[sec_id]['marks_scored'] = sec_meta_details[sec_id][2] * insight[sec_id]['correct'] - \
-                sec_meta_details[sec_id][1] * insight[sec_id]['wrong']
-            insight[sec_id]['total_marks'] = sec_meta_details[sec_id][2] * \
-                len(org_answers[sec_id].keys())
-            insight[sec_id]['total_questions'] = len(org_answers[sec_id].keys())
             marks_scored_total += insight[sec_id]['marks_scored']
         ##########################
 
@@ -935,7 +934,7 @@ class MyTestsAttempted(BaseHandler):
             questions, marks = 0, 0
             for val in sect_data.values():
                 questions += val['q_count']
-                marks += val['q_mark']
+                marks += val['max_marks']
             DS['attempted'][1].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
 
         # For packages bought

@@ -73,6 +73,57 @@ function updateL5_Section(callback = false) {
     var url = "/admin/updateAjaxL5_Section?L5_id=" + L5_id;
     ajax(url, "L5_Section", callback)
 }
+function updateL5_SectionMarks(callback = false) {
+    L5_id = document.getElementById("L5").value;
+    L5_Section = document.getElementById("L5_Section").value;
+    if (!L5_Section)
+        return;
+    /*
+    When the question is getting edited, then the marking section is pre-rendered. So we don't need to update,
+    as by default it should be highlighting the stored data, instead of cookie data.
+    And whether question is getting "added" or "edited", it can be distinguished by the respective "absence" or "presence" of id: "hidden_q_no"
+    */
+    hidden_q_obj = document.getElementById("hidden_q_no");
+    if (hidden_q_obj)
+        return;
+    url = "/admin/updateAjaxL5_SectionMarks?L5_id="+ L5_id +"&L5_Section=" + L5_Section;
+    customSectionAjax(url, updateL5_SectionMarksCallback);
+}
+function updateL5_SectionMarksCallback(data) {
+    function objUpdate(id, arr) {
+        obj = document.getElementById(id);
+        var options = "";
+        for (var idx = 0; idx < arr.length; ++idx) {
+            child = arr[idx];
+            options += `<option value="${child}">${child}</option>`;
+        }
+        obj.innerHTML = options;
+        c_val = getCookies()["qs_" + id];
+        if (c_val) {
+            obj.value = c_val;
+        } else {
+            obj.selectedIndex = -1;
+        }
+    }
+    // +ve mark update
+    objUpdate("max_marks", data.slug_pos);
+    // -ve mark update
+    objUpdate("neg_marks", data.slug_neg);
+    // Update displayed question number
+    document.getElementById("displayed_q_no").innerHTML = data.curr_que
+}
+// Custom section ajax is used as it doesn't fit into the style of execution of original ajax() also defined here.
+function customSectionAjax(url, call_back) {
+    var xmlhttp = new XMLHttpRequest();
+    xmlhttp.onreadystatechange = function () {
+        if (this.readyState == 4 && this.status == 200) {
+            var data = JSON.parse(this.responseText);
+            call_back(data);
+        }
+    }
+    xmlhttp.open("GET", url, true);
+    xmlhttp.send();
+}
 // This helps to call the next in the chain, if any time update is called with callback set to 'true'
 function chain(level) {
     console.log(">> 112:", level);
@@ -94,11 +145,14 @@ function chain(level) {
     else if (level == "L5") {
         updateL5_Section(true);
     }
+    else if (level == "L5_Section") {
+        updateL5_SectionMarks(true);
+    }
 }
 // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
 function cascadeClear(cidx) {
-    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'];
-    var f = [updateL1, updateL2, updateL3, updateL4, updateL5, updateL5_Section]
+    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks'];
+    var f = [updateL1, updateL2, updateL3, updateL4, updateL5, updateL5_Section, updateL5_SectionMarks]
     for (var idx = cidx; idx < o.length; idx++) {
         if (idx == cidx)
             f[idx]();
@@ -131,6 +185,9 @@ function Order(selectVal, level) {
     }
     else if (level == "qs_L5") {
         cascadeClear(5);
+    }
+    else if (level == "qs_L5_Section") {
+        cascadeClear(6);
     }
 }
 function getCookies() {
