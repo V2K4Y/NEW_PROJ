@@ -13,7 +13,7 @@ from hashlib import sha256
 from bs4 import BeautifulSoup
 from shutil import copyfile, rmtree
 
-dotenv_path = join(dirname(__file__), '../.env')
+dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 PG_CONFIG = {

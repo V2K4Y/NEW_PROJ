@@ -12,7 +12,7 @@ import csv
 from hashlib import sha256
 import random
 
-dotenv_path = join(dirname(__file__), '../.env')
+dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 import asyncpg

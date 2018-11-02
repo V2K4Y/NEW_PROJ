@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from os import getenv
 from os.path import dirname, join, exists
 
-dotenv_path = join(dirname(__file__), '../.env')
+dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 import asyncpg, asyncio

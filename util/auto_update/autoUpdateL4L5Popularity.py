@@ -7,7 +7,7 @@ import json
 import asyncio
 import json, pickle
 
-dotenv_path = join(dirname(__file__), '../.env')
+dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 PG_CONFIG = {

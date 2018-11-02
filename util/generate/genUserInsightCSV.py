@@ -7,7 +7,7 @@ from hashlib import sha256
 import random
 from werkzeug.utils import secure_filename
 
-dotenv_path = join(dirname(__file__), '../.env')
+dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 import asyncpg
