@@ -121,11 +121,12 @@ body{
   border-radius: 50%;
 }
 .eg_welcome_user {
-  color: #fefeff;
-  font-size: 19px;
-  font-weight: 500;
-  font-family: 'Raleway-semibold';
-  margin: 20px 0 14px 0;
+   color: #fefeff;
+   font-size: 19px;
+   font-weight: 500;
+   font-family: 'Raleway-semibold';
+   margin: 12px 0 14px 0;
+   display: block;
 }
 #eg_user_links {
   margin: 25px 0 13px 0;
