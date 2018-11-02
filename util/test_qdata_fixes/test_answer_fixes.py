@@ -223,7 +223,7 @@ async def main(phase):
 
 async def generate_answer_array():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    L5_id = 2509
+    L5_id = 1501
 
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -279,7 +279,7 @@ if __name__ == '__main__':
         print('\nPHASE:', phase, end='\n\n')
         loop.run_until_complete(main(phase))
     else:
-        if 0:
+        if 1:
             loop.run_until_complete(generate_answer_array())
         else:
             loop.run_until_complete(missing_answers_analytics())
