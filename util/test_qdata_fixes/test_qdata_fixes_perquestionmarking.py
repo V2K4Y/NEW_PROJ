@@ -199,11 +199,11 @@ async def main(phase, db_commit):
 
         JS_FIDS = list(set(JS_FIDS))
         # Dump y.json to be used by exam_dump.js
-        with open('../../tcy_online/dmp/y.json', 'w', encoding='utf-8') as f:
+        with open('../../../tcy_online/dmp/y.json', 'w', encoding='utf-8') as f:
             f.write(json.dumps({'idontcare': JS_FIDS}))
 
     if phase == 'PHASE_2':
-        with open('../../tcy_online/dmp/JSON_MEGA.json', 'r', encoding='utf-8') as f:
+        with open('../../../tcy_online/dmp/JSON_MEGA.json', 'r', encoding='utf-8') as f:
             JSON_MEGA = json.loads(f.read())
 
         def confirmQuestionSimilarity(que_node, que_db, verbose=False):
@@ -243,10 +243,12 @@ async def main(phase, db_commit):
                     #####################################################
                     # Update "qdata"
                     if L5['origin_source'] == 19:
+                        '''
                         # There are some exceptional cases where URL was not formed correctly, due to which its tcyonline URL is not correctly escaped.
                         # Therefore these tests also have broken links
                         if qdata['test_id'] == '185207':
                             continue
+                        '''
                         ND = JSON_MEGA['idontcare'][qdata['test_id']]
                         for idx_sec, sec in enumerate(qdata['sec_details']):
                             # Delete the keys "q_mark" & "neg_mark" that exist at section level. Their nature as shown in JS file is unknown
@@ -262,7 +264,7 @@ async def main(phase, db_commit):
                                     print("ERROR: Question didn't match")
                                     print('L5_id:', L5_id)
                                     print('JS file_id:', qdata['test_id'])
-                                    print('JS filepath:', glob.glob('../../tcy_online/dmp/js/*/%s.js' % qdata['test_id'])[0].replace("\\", '/'))
+                                    print('JS filepath:', glob.glob('../../../tcy_online/dmp/js/*/%s.js' % qdata['test_id'])[0].replace("\\", '/'))
                                     print('Section:', sec['sec_name'])
                                     print('Qno.:', idx_que+1)
                                     print('********************\n')
