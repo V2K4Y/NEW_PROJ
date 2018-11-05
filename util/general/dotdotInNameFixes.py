@@ -1,4 +1,10 @@
 
+'''
+The main idea behind this utility is to fix the '...' in L3 names.
+So it generates a recursive tree from TCY website uptill L3 after feeding it with L1 url on TCY.
+For each call to "getL3OnTcyPerUrl()", it dumps a JSON, which can be used by "perL1DbUpdate()" to correct the corresponding name.
+'''
+
 from dotenv import load_dotenv
 from os import getenv, makedirs
 from os.path import dirname, join, exists
@@ -82,47 +88,10 @@ def getL3OnTcyPerUrl(url, json_path, verbose=False):
         f.write(json.dumps(INSIGHT, indent=3))
 
 
-async def showNamesWithDot():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = '''
-            SELECT
-                L1.ID as L1_id, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.total
-            FROM
-                eg_exams AS L1
-            INNER JOIN
-                eg_exams AS L2
-            ON
-                L2.parent_id = L1.ID
-            INNER JOIN (
-                SELECT
-                    exam_id, COUNT(1) AS total
-                FROM
-                    eg_sections
-                WHERE
-                    section_name LIKE '%...%'
-                AND
-                    level=3
-                GROUP BY
-                    exam_id
-            ) AS L3
-            ON
-                L3.exam_id = L2.ID
-            AND
-                L2.level=2
-            AND
-                L1.level=1
-            ORDER BY
-                total DESC;
-            '''
-
-
-async def perL1DbUpdate(L1_id, json_path, db_commit):
+async def perL1DbUpdate(pool, L1_id, json_path, db_commit):
     with open(json_path, 'r', encoding='utf-8') as f:
         raw_data = json.loads(f.read())
 
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=2;"
@@ -146,10 +115,11 @@ async def perL1DbUpdate(L1_id, json_path, db_commit):
 
 
 async def main(DMP_PATH, BATCHES, db_commit):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     for bat in BATCHES:
         print('##', bat[1])
         json_path = "%s/%s.txt" % (DMP_PATH, secure_filename(bat[1]))
-        await perL1DbUpdate(bat[0], json_path, db_commit)
+        await perL1DbUpdate(pool, bat[0], json_path, db_commit)
         print('======================================\n')
 
 
