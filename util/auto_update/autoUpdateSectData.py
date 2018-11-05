@@ -106,7 +106,7 @@ async def main(db_commit, verbose=False):
             def get_cat_marking_data_format(marks):
                 # This conversion should be the same as followed in handlers/admin.py in POST request for function "QuestionSubmit()"
                 xx1 = dec_rational_bridge(marks)
-                xx2 = float(round(xx1, 2))
+                xx2 = float(round(xx1, int(getenv('MARKS_MAX_DECIMAL_PLACES'))))
                 if xx2.is_integer():
                     return int(xx2)
                 return xx2

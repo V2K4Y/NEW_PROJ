@@ -465,10 +465,10 @@ class QuestionSubmit(BaseHandler):
             return self.write("<h1>Incorrect q_no</h1>")
         try:
             # This conversion should be the same as followed in util/autoUpdateSectData.py
-            max_marks = round(float(max_marks), 2)
+            max_marks = round(float(max_marks), int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             if max_marks.is_integer():
                 max_marks = int(max_marks)
-            neg_marks = round(float(neg_marks), 2)
+            neg_marks = round(float(neg_marks), int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             if neg_marks.is_integer():
                 neg_marks = int(neg_marks)
         except:
@@ -875,7 +875,7 @@ class TaxonomyCreateL5(BaseHandler):
                     if mp.is_integer():
                         mark_pos_variations[idx_mp] = int(mp)
                     else:
-                        mark_pos_variations[idx_mp] = round(mp, 2)
+                        mark_pos_variations[idx_mp] = round(mp, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             # Neg Marks check
             for idx_mn, mn in enumerate(mark_neg_variations):
                 if mn < 0:
@@ -886,7 +886,7 @@ class TaxonomyCreateL5(BaseHandler):
                     if mn.is_integer():
                         mark_neg_variations[idx_mn] = int(mn)
                     else:
-                        mark_neg_variations[idx_mn] = round(mn, 2)
+                        mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             # Append
             sec_details.append([sec_name, mark_pos_variations, mark_neg_variations])
             sec_count += 1
