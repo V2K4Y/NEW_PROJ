@@ -140,7 +140,8 @@ if __name__ == '__main__':
         [258, '	CMA Foundation', 'https://www.tcyonline.com/exam-preparation/878672/cma-foundation'],
         [244, 'Commerce', 'https://www.tcyonline.com/exam-preparation/100796/commerce'],
         [13, 'BBA Entrance', 'https://www.tcyonline.com/exam-preparation-bba-bbs-bca-preparation-test-and-practice-sets-and-study-materials/100552/bba-entrance-bca-entrance'],
-        [68, 'Railways (RRB)', 'https://www.tcyonline.com/exam-preparation-free-railways-online-practice-and-preparation-tests/101039/railways-rrb']
+        [68, 'Railways (RRB)', 'https://www.tcyonline.com/exam-preparation-free-railways-online-practice-and-preparation-tests/101039/railways-rrb'],
+        [256, 'CS - Foundation', 'https://www.tcyonline.com/exam-preparation/862679/cs-foundation']
     ]
 
     DMP_PATH = 'dmp/json'
