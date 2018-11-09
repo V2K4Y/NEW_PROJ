@@ -34,10 +34,11 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
-    data = []
+    data_with_signup_date = []
+    data_without_signup_date = []
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT user_email, user_phone FROM eg_users;"
+            q = "SELECT user_name, user_email, user_phone FROM eg_users;"
             users = await connection.fetch(q)
             for user in users:
                 q = "SELECT * FROM eg_signup_temp_session WHERE user_email=$1 AND user_phone=$2;"
@@ -47,15 +48,19 @@ async def main():
                     temp_sess = sorted(temp_sess, key=lambda x: x['date_created'].timestamp(), reverse=True)[0]
                     signup_date_utc = temp_sess['date_created'].replace(tzinfo=tz.gettz('UTC'))
                     signup_date_local = signup_date_utc.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
-                    data.append([ temp_sess['user_name'], temp_sess['user_email'], temp_sess['user_phone'], signup_date_local])
+                    data_with_signup_date.append([ temp_sess['user_name'], temp_sess['user_email'], temp_sess['user_phone'], signup_date_local])
+                else:
+                    # These were system generated users, that bypassed going through the table: eg_signup_temp_session
+                    data_without_signup_date.append([user['user_name'], user['user_email'], user['user_phone'], 'NA'])
 
     # Sort by new signup
-    data.sort(key=lambda x: datetime.strptime(x[-1], "%d %b %Y, %I:%M:%S %p"), reverse=True)
+    data_with_signup_date.sort(key=lambda x: datetime.strptime(x[-1], "%d %b %Y, %I:%M:%S %p"), reverse=True)
     with open('users.csv', 'w', encoding='utf-8') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['Name', 'Email', 'Phone', 'Signup Date, Time'])
         writer.writerow([])
-        writer.writerows(data)
+        writer.writerows(data_with_signup_date)
+        writer.writerows(data_without_signup_date)
 
 
 if __name__ == '__main__':
