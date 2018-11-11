@@ -1,0 +1,141 @@
+<html>
+<base href="/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<head>
+    <link rel="icon" href="{{ static_url('images/favicon-32x32.png') }}" sizes="32x32" />
+    <link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="{{ static_url('css/test_series_common.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/test_series_menu.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/test_report.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.4.1/jspdf.debug.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
+    <script src="{{ static_url('js/test_report_pdf.js') }}"></script>
+</head>
+
+<!--Min width 800px prevents any horizontal scroll of iframe-->
+<body style="width: 90%; padding-top: 10px; padding-left: 5%; min-width: 800px;" onload="pdf_init()">
+    <div id="myProgress" style="width: 100%; background-color: #ddd;">
+        <div id="myBar" style="width: 1%; height: 30px; background-color: #4CAF50;">
+        </div>
+    </div>
+    <br>
+    <div id="report_page">
+        <div class="test_report_start">
+            <div class="container">
+                <div class="row test_perform">
+                    <h3 class="tst_report_pr_heading">My Performance</h3>
+                    <div class="col-xs-12 col-sm-12 col-md-12 test_report_deatils">
+                        <h3 class="report_exam_name_heading" id="2500"></h3>
+                        <div class="test_report_marks_nob">
+                            <div class="test_report_marks">
+                                <h3><span id="2503"></span>/<span id="2506"></span></h3>
+                                <p>Score</p>
+                            </div>
+                            <div class="test_report_marks">
+                                <h3><span id="2509"></span>%</h3>
+                                <p>Accuracy</p>
+                            </div>
+                            <div class="test_report_marks">
+                                <h3><span id="2512"></span>/<span id="2515"></span></h3>
+                                <p>AIR</p>
+                            </div>
+                            <div class="test_report_marks">
+                                <h3><span id="2518"></span>%</h3>
+                                <p>Percentage</p>
+                            </div>
+                            <div class="test_report_marks">
+                                <h3><span id="2521"></span>%</h3>
+                                <p>Percentile</p>
+                            </div>
+                        </div>
+                        <div class="test_report_ques_atmpt">
+                            <div class="ques_atmpt_detail ques_atmpt_seprator">
+                                <h4>Attempted</h4>
+                                <p><span id="2524"></span> out of <span id="2527"></span></p>
+                            </div>
+                            <div class="ques_atmpt_detail ques_atmpt_seprator">
+                                <h4>Correct</h4>
+                                <p><span id="2530"></span> out of <span id="2533"></span></p>
+                            </div>
+                            <div class="ques_atmpt_detail ques_atmpt_seprator">
+                                <h4>Incorrect</h4>
+                                <p><span id="2536"></span> out of <span id="2539"></span></p>
+                            </div>
+                            <div class="ques_atmpt_detail ques_atmpt_seprator">
+                                <h4>Not Attempted</h4>
+                                <p><span id="2542"></span></p>
+                            </div>
+                            <div class="ques_atmpt_detail ques_atmpt_seprator">
+                                <h4>Not Visited</h4>
+                                <p><span id="2545"></span></p>
+                            </div>
+                            <div class="ques_atmpt_detail">
+                                <h4>Time Taken/Ques</h4>
+                                <p><span id="2548"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row report_analysis">
+                    <div class="col-xs-12 col-sm-4 col-md-4">
+                        <div class="test_join_student">
+                            <div class="report_leader">
+                                <h4>Leaderboard</h4>
+                            </div>
+                            <div id="2551">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-8 col-md-8">
+                        <div class="ts_report_first">
+                            <div class="test_series_score">
+                                <div class="series_score_heading">
+                                    <div class="ts_repo_left_part">
+                                        <h4>Scorecard</h4>
+                                    </div>
+                                </div>
+                                <div class="test_series_marks">
+                                    <table class="table tst_marks_table">
+                                        <thead>
+                                            <tr>
+                                                <th>Section Name</th>
+                                                <th>Total</th>
+                                                <th>Attempted</th>
+                                                <th>Correct</th>
+                                                <th>Accuracy</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="2554">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="test_series_score test_series_score_space">
+                                <div class="series_score_heading">
+                                    <h4>Comparison</h4>
+                                </div>
+                                <div class="series_best_score">
+                                    <p>Best Score - <span id="2557"></span>&nbsp;|&nbsp;
+                                        Avg. Score - <span id="2560"></span>&nbsp;|&nbsp;Your
+                                        Score - <span id="2563"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="data_elements">
+    </div>
+    <div id="pdf_elements">
+    </div>
+    <div id="iframe_count" hidden>0</div>
+</body>
+</html>

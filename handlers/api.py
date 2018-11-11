@@ -781,6 +781,63 @@ class TestReportSubmissionData(BaseHandler):
         self.write(escape.json_encode(DS))
 
 
+class TestReportDataForPdf(BaseHandler):
+    @authenticated
+    async def get(self):
+        report_id = self.get_argument('rid')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                       T.qdata, T.answer, UR.report_insight
+                    FROM
+                        eg_tests AS T
+                    INNER JOIN
+                        eg_user_report AS UR
+                    ON
+                        T.ID = UR.test_id
+                    WHERE
+                        UR.ID = $1;
+                    '''
+                res = await connection.fetchrow(q, int(report_id))
+        qdata = escape.json_decode(res['qdata'])
+        answer = escape.json_decode(res['answer'])
+        report_insight = escape.json_decode(res['report_insight'])
+        '''
+        [
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation]
+        ]
+        '''
+        DS = []
+        for sec in qdata['sec_details']:
+            DS.append([sec['sec_name'], []])
+            sec_id = sec['sec_id']
+            rep = report_insight[sec_id]['user_input']
+            for idx, que in enumerate(sec['sec_questions']):
+                fid = que.get('fid', None)
+                fname = que.get('fname', None)
+                # Below construct ensures that no exception is thrown when user didn't submit any data
+                answer_status = rep.get(que['qid'], [None])[0]
+                correct_answer = rep.get(que['qid'], ["", None])[1]
+                if correct_answer is None:
+                    '''
+                    > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                      because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                    > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                      the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                    '''
+                    orig_ans_arr = answer.get(sec_id, dict()).get(que['qid'], [[], ""])
+                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[0]) if val]
+                    correct_answer = orig_ans_arr_mod
+                user_input = rep.get(que['qid'], ["", "", None])[2]
+                # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                explanation = answer.get(sec_id, dict()).get(que['qid'], [[], ""])[1]
+                # Update DS
+                DS[-1][1].append([idx+1, answer_status, que['q_string'], que['q_option'], correct_answer, user_input, explanation, fid, fname])
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(DS))
+
+
 class SubmitReviewData(BaseHandler):
     @authenticated
     async def post(self):

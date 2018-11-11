@@ -286,6 +286,9 @@
 							<h6 ng-if="report_data.test_details.rating">You have already reviewed!</h6>
 						</div>
 					</div>
+					<div style="text-align: center; padding-top: 20px;">
+						<button style="border-radius: 50px; color: black; font-weight: bold;" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])">Print PDF</button>
+					</div>
 				</div>
 			</div>
 		</div>

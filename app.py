@@ -20,6 +20,7 @@ class Application(tornado.web.Application):
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
             (r"/my_report/\d+/\d+", handlers.common.MyReport),
+            (r"/my_report/pdf/\d+", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             ##################
             # API : Ecatalog
@@ -34,6 +35,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
+            (r"/api/v1/mytests/test_report_data_for_pdf", handlers.api.TestReportDataForPdf),
             # API: Profile Edit
             (r"/api/v1/profile/profileupdate", handlers.api.ProfileUpdate),
             (r"/api/v1/profile/passwordupdate", handlers.api.PasswordUpdate),

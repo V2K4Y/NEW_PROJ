@@ -168,6 +168,12 @@ class MyReport(BaseHandler):
             self.render("test_report.html")
 
 
+class MyReportPDF(BaseHandler):
+    @authenticated
+    def get(self):
+        self.render("test_report_pdf.html")
+
+
 ##############################################
 # Buy exam package
 
