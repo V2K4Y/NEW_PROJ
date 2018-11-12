@@ -1,3 +1,8 @@
+'''
+This utility generates the CSV for the coupons, by taking input the coupon group.
+The main idea was to create the CSV for all the testing coupons by group, so that it can be manageably distributed to people.
+'''
+
 import csv, sys
 from uuid import uuid4
 from hashlib import sha256
@@ -30,6 +35,7 @@ async def getCouponsByGroupCode(gcode, date_created):
         async with connection.transaction():
             q = '''
                 SELECT
+                    C.ID,
                     C.coupon_code
                 FROM
                     eg_coupons AS C
@@ -40,9 +46,11 @@ async def getCouponsByGroupCode(gcode, date_created):
                 WHERE
                     CG.group_code=$1
                 AND
-                    C.date_created=$2;
+                    C.date_created=$2
+                ORDER BY
+                    C.ID;
                 '''
-            res = [i['coupon_code'] for i in await connection.fetch(q, gcode, date_created)]
+            res = [(i['id'], i['coupon_code']) for i in await connection.fetch(q, gcode, date_created)]
     return res
 
 
@@ -52,26 +60,26 @@ async def main():
     date_created = "27/Oct/2018 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
 
-    rows.append(['No.', 'Group Code', 'Exam Category', 'Duration (month)', 'Coupon Code'])
+    rows.append(['No.', 'ID', 'Group Code', 'Exam Category', 'Duration (month)', 'Coupon Code'])
     gcode = '9000'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), gcode, 'P', 1, i])
+        rows.append([len(rows), i[0], gcode, 'P', 1, i[1]])
     
     gcode = '9001'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), gcode, 'P', 12, i])
+        rows.append([len(rows), i[0], gcode, 'P', 12, i[1]])
 
     gcode = '9002'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), gcode, 'NP', 1, i])
+        rows.append([len(rows), i[0], gcode, 'NP', 1, i[1]])
 
     gcode = '9003'
     codes = await getCouponsByGroupCode(gcode, date_created)
     for i in codes:
-        rows.append([len(rows), gcode, 'NP', 12, i])
+        rows.append([len(rows), i[0], gcode, 'NP', 12, i[1]])
 
     with open('coupons.csv', 'w') as f:
         writer = csv.writer(f, lineterminator='\n')
