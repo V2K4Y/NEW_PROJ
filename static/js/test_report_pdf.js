@@ -5,7 +5,7 @@ It makes me believe that there is a higher good, that we can all touch with our 
 */
 
 
-var MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT = 1800;
+var MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT = 1750;
 
 function pdf_init() {
     report_id = location.pathname.split('/')[3];
@@ -198,15 +198,12 @@ function generateQuestionsHTML(json_data) {
     //***************************************************************
     //***************************************************************
     $.each(json_data, function (idx_sec, sec_data) {
-        if (idx_sec > 0) {
-            return;
-        }
         html = getNewSectionHeading(sec_data[0]);
+        if (idx_sec > 0) {
+            html = `<br><br><br>${html}`
+        }
         appendToCurrent(html);
         $.each(sec_data[1], function (idx_que, que) {
-            if (idx_que > 10) {
-                return;
-            }
             html_que = "";
             // Question Number
             html = `<h3 class="ques_heading_nob">Question ${que[0]}:</h3>`;
