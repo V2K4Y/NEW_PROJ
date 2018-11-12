@@ -77,7 +77,7 @@ function report_page_updates(json_data) {
             html += `
             <div class="student_report_name">
                 <div class="student_report_nob">
-                    <p>${index+1}</p>
+                    <b>${index+1}</b>
                 </div>
                 <div class="student_report_nob_name">
                     <p class="tst_report_stdnt">${lead[0]}</p>
@@ -115,18 +115,18 @@ function postIframeAction(obj) {
 }
 
 function generatePageFooter() {
-    return `<div class="pdf_footer">
-                <div style="margin: auto; width: 40%;">
+    return `<div class="pdf_footer" style="text-align: center;">
+                <div style="display: inline-block;">
                     <div style="display:table;">
                         <span style="display:table-cell; vertical-align:middle;">
-                            &nbsp;<img src="/static/images/200x70.png" class="img-responsive" alt="logo"><br>
+                            &nbsp;<img src="/static/images/200x70.png" alt="logo"><br>
                             <span style="font-size: 60%">Copyright © 2018 EduGorilla Community Pvt. Ltd.</span>
                         </span>
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         <span style="display:table-cell; vertical-align:middle;">
-                            <img src="/static/images/mail_15.png">&nbsp;hello@edugorilla.com
+                            <img src="/static/images/mail_15.png">&nbsp;&nbsp;hello@edugorilla.com
                             <br>
-                            <img src="/static/images/url_15.png">&nbsp;https://testseries.edugorilla.com/
+                            <img src="/static/images/url_15.png">&nbsp;&nbsp;https://testseries.edugorilla.com/
                         </span>
                 </div>
                 </div>
@@ -186,9 +186,7 @@ function generateQuestionsHTML(json_data) {
             html = `
                 <ul class="Ts_solution_list" style="margin: auto;">
                     <li class="${opt_class}" style="margin-bottom: auto;">
-                        <span class="solution_nob">(${idx_opt + 1})</span>
-                        &nbsp;
-                        <span class="TsSolution_Ans">${que[3][idx_opt]}</span>
+                        <span class="solution_nob">(${idx_opt + 1})</span><span class="TsSolution_Ans">${que[3][idx_opt]}</span>
                         ${option_tag}
                     </li>
                 </ul>`;
@@ -265,14 +263,21 @@ function generatePDFElement(total_data_elements) {
         }
         $(`#pdf_element_${pdf_element_id} .ts_ques_detail`).append(obj.html());
     }
-    // Generate PDF element
+    // Generate PDF element for report page
+    genNewPdfPage();
+    appendToCurrentPage($('#report_page'));
+    // Generate PDF element for normal questions page
     genNewPdfPage();
     for (var data_element_id = 0; data_element_id < total_data_elements; data_element_id++) {
         obj = $(`#jj_${data_element_id}`);
         appendToCurrentPage(obj);
     }
-    // Give time for DOM update
-    setTimeout(function () { genPdf(pdf_element_id) }, 1000);
+    // Clear the old content, and give slight time gap for DOM update, then start the "genPdf" callback.
+    setTimeout(function () {
+        $('#report_page').html('');
+        $('#data_elements').html('');
+        genPdf(pdf_element_id);
+    }, 1000);
 }
 
 
@@ -287,29 +292,13 @@ function genPdf(total_pdf_elements) {
     var margin = 10;
     //***************************************************************
     function normalizeFooter(obj_id) {
-    if ($(obj_id).height() < MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT) {
-        var extra_height_needed = Math.floor(MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT - $(obj_id).height());
-        $(`${obj_id} .pdf_footer`).prepend(`<div style="min-height: ${extra_height_needed}px;"></div>`);
+        if ($(obj_id).height() < MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT) {
+            var extra_height_needed = Math.floor(MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT - $(obj_id).height());
+            $(`${obj_id} .pdf_footer`).prepend(`<div style="min-height: ${extra_height_needed}px;"></div>`);
         }
     }
-    /*
-    Follow the below algo:
-        1. Append footer to the first page
-        2. Normalize all footer that would be appended
-        2. Render first page with height dimenion as of original HTML to prevent unusual elongation.
-            Also its safe to do so, because it has to end in 1 page only, unlike other data elements
-        3. Start the callbakk for remaining pages
-    */
-    obj_id = '#report_page'
-    $(obj_id).append(generatePageFooter());
-    normalizeFooter(obj_id);
-    html2canvas($(obj_id)[0], { allowTaint: true }).then(function (canvas) {
-        canvas.getContext('2d');
-        console.log(canvas.height + "  " + canvas.width);
-        var imgData = canvas.toDataURL("image/jpeg", 1.0);
-        pdf.addImage(imgData, 'JPG', margin, margin, page_width - margin * 2, page_height - margin * 2);
-        perPageCallback(0);
-    });
+    // Fotter has to be normalized as pages are appended
+    perPageCallback(0);
     //***************************************************************
     function perPageCallback(curr_pdf_page) {
         if (curr_pdf_page > total_pdf_elements) {
@@ -325,7 +314,9 @@ function genPdf(total_pdf_elements) {
                 canvas.getContext('2d');
                 console.log(canvas.height + "  " + canvas.width);
                 var imgData = canvas.toDataURL("image/jpeg", 1.0);
-                pdf.addPage();
+                if (curr_pdf_page > 0) {
+                    pdf.addPage();
+                }
                 pdf.addImage(imgData, 'JPG', margin, margin, page_width - margin * 2, page_height - margin * 2);
                 // Update Counter
                 current_progress += progress_step_counter;
