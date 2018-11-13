@@ -974,7 +974,7 @@ class TaxonomyRenameL1(BaseHandler):
                 # If unique then add
                 q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L1_new_name, L1_id)
-        self.redirect("/admin/taxonomy_home")
+        self.redirect("/admin/taxonomy_rename/L1")
 
 
 class TaxonomyRenameL2(BaseHandler):
@@ -1009,7 +1009,7 @@ class TaxonomyRenameL2(BaseHandler):
                 # If unique then add
                 q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L2_new_name, L2_id)
-        self.redirect("/admin/taxonomy_home")
+        self.redirect("/admin/taxonomy_rename/L2")
 
 
 class TaxonomyRenameL3(BaseHandler):
@@ -1044,7 +1044,7 @@ class TaxonomyRenameL3(BaseHandler):
                 # If unique then update
                 q = "UPDATE eg_sections SET section_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L3_new_name, L3_id)
-        self.redirect("/admin/taxonomy_home")
+        self.redirect("/admin/taxonomy_rename/L3")
 
 
 class TaxonomyRenameL4(BaseHandler):
@@ -1079,7 +1079,7 @@ class TaxonomyRenameL4(BaseHandler):
                 # If unique then update
                 q = "UPDATE eg_sections SET section_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L4_new_name, L4_id)
-        self.redirect("/admin/taxonomy_home")
+        self.redirect("/admin/taxonomy_rename/L4")
 
 
 class TaxonomyRenameL5(BaseHandler):
@@ -1118,7 +1118,7 @@ class TaxonomyRenameL5(BaseHandler):
                 '''
                 q = "UPDATE eg_tests SET test_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L5_new_name, L5_id)
-        self.redirect("/admin/taxonomy_home")
+        self.redirect("/admin/taxonomy_rename/L5")
 
 
 #################################################
