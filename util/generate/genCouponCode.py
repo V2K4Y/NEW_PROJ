@@ -24,6 +24,52 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+EXPIRY_DATE  = "31/Dec/2026 11:59:59 PM"
+EXPIRY_DATE = datetime.strptime(EXPIRY_DATE, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+GROUP_META = {
+        # group_code: [price, validity]
+        '1000': [199, 30],
+        '1001': [699, 365],
+        '1002': [99, 30],
+        '1003': [499, 365],
+        '1004': [199, 30],
+        '1005': [99, 30],
+        '9000': [199, 30],
+        '9001': [699, 365],
+        '9002': [99, 30],
+        '9003': [499, 365],
+        '9004': [199, 30],
+        '9005': [99, 30]
+}
+
+
+def enrich_by_codes_from_CSV(CODES):
+    # Read data in csv and enrich 'CODES'
+    with open('../coupons.csv', 'r') as f:
+        reader = csv.reader(f)
+        rows = [r for r in reader][1:]
+        for row in rows:
+            if row[1] == 'P':
+                if row[2] == '1':
+                    CODES['1000'].append(row[3])
+                elif row[2] == '12':
+                    CODES['1001'].append(row[3])
+                else:
+                    print('Error duration in csv:', repr(row[2]))
+                    sys.exit()
+            elif row[1] == 'NP':
+                if row[2] == '1':
+                    CODES['1002'].append(row[3])
+                elif row[2] == '12':
+                    CODES['1003'].append(row[3])
+                else:
+                    print('Error duration in csv:', repr(row[2]))
+                    sys.exit()
+            else:
+                print('Error category in csv:', row[1])
+                sys.exit()
+
+
 def verify_codes_by_config(GEN_CONFIG, CODES):
     total_demanded = sum(GEN_CONFIG.values())
     unique_produced = set()
@@ -65,26 +111,7 @@ def generate_codes_by_config(GEN_CONFIG):
     return CODES
 
 
-async def insert_into_eg_coupons(CODES, db_commit=False):
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-
-    #######################
-    # default coupon values
-    date_created = "27/Oct/2018 12:00:00 AM"
-    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
-    expiry_date  = "31/Dec/2026 11:59:59 PM"
-    expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
-    coupon_meta = {
-        '1000': [199, 30],
-        '1001': [699, 365],
-        '1002': [99, 30],
-        '1003': [499, 365],
-        '9000': [199, 30],
-        '9001': [699, 365],
-        '9002': [99, 30],
-        '9003': [499, 365]
-    }
-    # Get group id from group code
+async def get_group_code_id_map(pool, CODES):
     group_code_id_map = dict()
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -92,35 +119,36 @@ async def insert_into_eg_coupons(CODES, db_commit=False):
                 q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
                 gr_id = await connection.fetchval(q, gr_code)
                 if not gr_id:
-                    print("Error: NON-EXISTENT GROUP CODE")
+                    print("ERROR: NON-EXISTENT GROUP CODE")
                     sys.exit()
                 group_code_id_map[gr_code] = gr_id
-    #######################
+    return group_code_id_map
+
+
+async def insert_into_eg_coupons(CODES, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    # Get group id from group code
+    group_code_id_map = await get_group_code_id_map(pool, CODES)
 
     async with pool.acquire() as connection:
         async with connection.transaction():
             for group_code, coupons in CODES.items():
-                if group_code not in ['9000', '9001', '9002', '9003']:
-                    continue
-
+                if group_code not in GROUP_META.keys():
+                    print('ERROR: Invalid coupon code')
+                    sys.exit()
                 for coupon_code in coupons:
                     coupongroup_id = group_code_id_map[group_code]
-                    coupon_type = 3
-                    coupon_name = 'October_' + group_code
-                    coupon_price = 0
-                    max_discount = coupon_meta[group_code][0]
-                    min_cart_value = 0
-                    total_issueable = 1
-                    per_user_count = 1
+                    coupon_name = name_prefix + '_' + group_code
+                    max_discount = GROUP_META[group_code][0]
                     # Insert into 'eg_coupons'
                     if db_commit:
-                        q = '''INSERT INTO eg_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, expiry_date)
+                        q = '''INSERT INTO eg_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, EXPIRY_DATE)
                                             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ID;'''
-                        await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, expiry_date)
+                        await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, EXPIRY_DATE)
                 print('Added %s GROUP %s COUPONS. GID: %s' % (len(coupons), group_code, group_code_id_map[group_code]))
 
 
-async def main(db_commit):
+async def main_type_3(db_commit):
     GEN_CONFIG = {
         '9000': 200,
         '9001': 200,
@@ -129,45 +157,66 @@ async def main(db_commit):
     }
 
     if 0:
-        # We already had codes generated. So instead of following the codes generated by above function,
-        # we load the codes from csv.
+        # In case when codes were already generated, and need to be re-entered from CSV, use as below.
+        # This was required when codes were sent for printing, and needed to be preserved in table post certain schema changes.
         CODES = {'1000': [], '1001': [], '1002':[], '1003': []}
-        # Read data in csv and enrich 'CODES'
-        with open('../coupons.csv', 'r') as f:
-            reader = csv.reader(f)
-            rows = [r for r in reader][1:]
-            for row in rows:
-                if row[1] == 'P':
-                    if row[2] == '1':
-                        CODES['1000'].append(row[3])
-                    elif row[2] == '12':
-                        CODES['1001'].append(row[3])
-                    else:
-                        print('Error duration in csv:', repr(row[2]))
-                        sys.exit()
-                elif row[1] == 'NP':
-                    if row[2] == '1':
-                        CODES['1002'].append(row[3])
-                    elif row[2] == '12':
-                        CODES['1003'].append(row[3])
-                    else:
-                        print('Error duration in csv:', repr(row[2]))
-                        sys.exit()
-                else:
-                    print('Error category in csv:', row[1])
-                    sys.exit()
+        enrich_by_codes_from_CSV(CODES)
     else:
         CODES = generate_codes_by_config(GEN_CONFIG)
- 
+
+    # Code verification
     if not verify_codes_by_config(GEN_CONFIG, CODES):
         print("PROCESS FAILED")
         sys.exit()
     else:
         print('PROCESS PASSED')
 
-    await insert_into_eg_coupons(CODES, db_commit)
+    # default coupon values
+    date_created = "27/Oct/2018 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+    coupon_type = 3
+    coupon_price = 0
+    min_cart_value = 0
+    total_issueable = 1
+    per_user_count = 1
+    name_prefix = 'October'
+    # Insert into 'eg_coupons'
+    await insert_into_eg_coupons(CODES, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
+
+
+async def main_type_4(db_commit):
+    GEN_CONFIG = {
+        '1004': 5,
+        '1005': 5
+    }
+
+    CODES = generate_codes_by_config(GEN_CONFIG)
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
+    else:
+        print('PROCESS PASSED')
+
+    # Code verification
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
+    else:
+        print('PROCESS PASSED')
+
+    # default coupon values
+    date_created = "18/Nov/2018 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    coupon_type = 4
+    coupon_price = 0
+    min_cart_value = 0
+    total_issueable = 25000
+    per_user_count = 1
+    name_prefix = 'November'
+    # Insert into 'eg_coupons'
+    await insert_into_eg_coupons(CODES, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
 
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(db_commit=False))
+    loop.run_until_complete(main_type_4(db_commit=False))
