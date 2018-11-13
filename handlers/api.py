@@ -1520,6 +1520,11 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
         'status': False,
         'discount': 0
     }
+
+    if current_user is None:
+        DS['error'] = "User login required"
+        return DS
+
     async with pool.acquire() as connection:
         async with connection.transaction():
             #############################
@@ -1551,9 +1556,9 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
 
             # Check 4
             q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id=$2;"
-            used_coupon_count = await connection.fetchval(q, current_user, coupon['id'])
+            per_user_count = await connection.fetchval(q, current_user, coupon['id'])
             log.info(" ## DB_CALL: Get the per user activation count for this coupon")
-            if used_coupon_count >= coupon['per_user_count']:
+            if per_user_count >= coupon['per_user_count']:
                 DS['error'] = "User limit for the coupon exceeded"
                 return DS
 
@@ -1592,7 +1597,7 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
             DS['discount'] = coupon['max_discount']
         else:
             DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
-    elif coupon['coupon_type'] == 3:
+    elif coupon['coupon_type'] in [3, 4]:
         DS['status'] = True
         DS['discount'] = package['price']
     else:
@@ -1625,13 +1630,18 @@ class CouponPackagesAjax(BaseHandler):
                 q = "SELECT * FROM eg_coupons WHERE coupon_code=$1;"
                 coupon = await connection.fetchrow(q, coupon_code)
                 self.settings['log'].info(" ## DB_CALL: Get the coupon details for c_code: %s" % coupon_code)
-        
+                if coupon and self.current_user is not None and coupon['coupon_type'] == 4:
+                    # Check if 'per_user_count' is within total activations made by the current user
+                    q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id=$2;"
+                    per_user_count = await connection.fetchval(q, self.current_user, coupon['id'])
+                    self.settings['log'].info(" ## DB_CALL: Get the per user activation count for this coupon")
+
         '''
-        Preliminary 3 checks (as of now, the popoup is exclusively used for type 3 coupon, so if package is not decide,
-        below 3 checks are sufficient)
+        Checks
             1. Check if coupon code is valid
-            2. Check if coupon has expired
-            3. Check user independant 'activation_count' & 'total_issueable'
+            2. For a type 4 coupon check per user activation count
+            3. Check if coupon has expired
+            4. Check user independant 'activation_count' & 'total_issueable'
         '''
         # Check 1
         if not coupon:
@@ -1639,11 +1649,21 @@ class CouponPackagesAjax(BaseHandler):
             return self.write(DS)
 
         # Check 2
+        if coupon['coupon_type'] == 4:
+            if self.current_user is None:
+                DS['error'] = 'Please login to use this coupon'
+                return self.write(DS)
+            else:
+                if per_user_count >= coupon['per_user_count']:
+                    DS['error'] = "You have already used this coupon"
+                    return self.write(DS)
+
+        # Check 3
         if getCurrentTime() >= coupon['expiry_date']:
             DS['error'] = "The coupon has expired"
             return self.write(DS)
 
-        # Check 3
+        # Check 4
         if coupon['activation_count'] >= coupon['total_issueable']:
             DS['error'] = "Coupon already used"
             return self.write(DS)
