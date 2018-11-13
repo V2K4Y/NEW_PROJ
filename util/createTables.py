@@ -286,6 +286,26 @@ CREATE TABLE eg_coupongroup_package_map (
 
 
 '''
+Coupon Types:
+    ## Type 3
+        • This is a fixed discount type coupon meant for general audience and is directly mapped
+          to a coupon group, which has the list of packages it can unlock.
+        • It has "total_issueable" value 1, making it usable only ones in its lifetime.
+        • Also it can be applied even before login, as "total_issueable" == "per_user_count",
+          hence per user activation check can be bypassed.
+        • Coupongroups listed under this are:
+            > Prestigious 1, 12             : 1000, 1001
+            > Non-Prestigious 1, 12         : 1002, 1003
+            > Testing Prestigious 1, 12     : 9000, 9001
+            > Testing Non-Prestigious 1, 12 : 9002, 9003
+
+    ## Type 4
+        • This is a fixed discount type coupon meant for online campaigns and is directly mapped
+          to a coupon group, which has the list of packages it can unlock.
+        • It has "total_issueable" value 25000, making it usable multiple times in its lifetime.
+        • It cannot be applied without login because "total_issueable" != "per_user_count" as "per_user_count" == 1
+          Hence login is a must here unlike Type 3, because per user activation check has to be done.
+
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
     • coupon_price: The price paid by user to purchase coupon
