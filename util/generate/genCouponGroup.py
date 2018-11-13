@@ -47,9 +47,15 @@ async def insert_into_eg_coupongroup_package_map_l0(connection, GID, L0_id, vali
     # Get package id
     q = "SELECT ID FROM eg_exam_packages WHERE level_applicable=0 AND exam_id=$1 AND validity=$2;"
     packages = await connection.fetch(q, L0_id, validity)
-    if len(packages) != 1:
-        print('ERROR: MULTIPLE PACKAGE FOUND')
+    if len(packages) > 1:
+        print('>> ERROR: MULTIPLE PACKAGES FOUND, L0_id: {0} & validity: {1}'.format(L0_id, validity))
+        print(packages)
         sys.exit()
+    elif len(packages) == 0:
+        print('>> ERROR: NO PACKAGE FOUND, L0_id: {0} & validity: {1}'.format(L0_id, validity))
+        print('L0 packages need to be created for this L0_id.')
+        return
+
     # Update eg_coupongroup_package_map
     q = "INSERT INTO eg_coupongroup_package_map (coupongroup_id, package_id) VALUES ($1, $2);"
     await connection.execute(q, GID, packages[0]['id'])
@@ -166,7 +172,7 @@ async def main_type_4(db_commit):
     description = "This covers all the non-prestigious exam packages at level 0, and holds Type 4 coupon. It can therefore be activated many number of times, but only ones per user."
     validity = 30
     # Create group
-    await create_coupongroup(pool, PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)
+    await create_coupongroup(pool, NON_PREST_EXAMS_L0_IDS, group_name, group_code, description, date_created, validity, db_commit)
     #####################################################
 
 

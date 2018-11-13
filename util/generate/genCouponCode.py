@@ -186,8 +186,8 @@ async def main_type_3(db_commit):
 
 async def main_type_4(db_commit):
     GEN_CONFIG = {
-        '1004': 5,
-        '1005': 5
+        '1004': 1,
+        '1005': 1
     }
 
     CODES = generate_codes_by_config(GEN_CONFIG)
