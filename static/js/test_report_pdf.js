@@ -4,13 +4,12 @@ The output of those 150 attempts are preserved for historical significance --- f
 It makes me believe that there is a higher good, that we can all touch with our continuous efforts.
 */
 
-
 var MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT = 1750;
 
 function pdf_init() {
-    report_id = location.pathname.split('/')[3];
-    url_report_page = "/api/v1/testapp/testreport/" + report_id
-    url_questions_page = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
+    var report_id = location.pathname.split('/')[3];
+    var url_report_page = "/api/v1/testapp/testreport/" + report_id
+    var url_questions_page = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
     $.getJSON(url_report_page, function (json_data) {
         report_page_updates(json_data);
         $.getJSON(url_questions_page, function (json_data) {
@@ -29,11 +28,11 @@ function report_page_updates(json_data) {
         return min + " Min " + ((sec>0) ? sec + " Sec": "");
     }
 
-    report_data = json_data;
+    var report_data = json_data;
     var your_data = [];
     var topper_data = [];
     var comparison_data = {}
-    var a = b = c = d = e = f = g = h = hh = hhh = 0;
+    var a = 0; var b = 0; var c = 0; var d = 0; var e = 0; var f = 0; var g = 0; var h = 0; var hh = 0; var hhh = 0;
     for (var i = 0; i < report_data.scorecard.length; i++) {
         a += report_data.scorecard[i][1];
         b += report_data.scorecard[i][2];
@@ -72,7 +71,7 @@ function report_page_updates(json_data) {
     $("#2545").html(your_data['Overall'].not_visited);
     $("#2548").html(your_data['Overall'].avg_time);
     $("#2551").html(function() {
-        html = ""
+        var html = ""
         $.each(report_data.leaderboard, function(index, lead) {
             html += `
             <div class="student_report_name">
@@ -89,7 +88,7 @@ function report_page_updates(json_data) {
         return html;
     });
     $("#2554").html(function () {
-        html = "";
+        var html = "";
         $.each(report_data.scorecard, function(_, x) {
             html += `
                 <tr">
@@ -183,7 +182,7 @@ function generateQuestionsHTML(json_data) {
         for (var idx_opt = 0; idx_opt < que[3].length; ++idx_opt) {
             var opt_class = (que[4].indexOf(idx_opt) > -1) ? 'ts_right_ans' : ((que[1] == 0) && (que[5].indexOf(String(idx_opt)) > -1) ? 'ts_wrong_ans' : '');
             var option_tag = (opt_class == '') ? '' : (opt_class == 'ts_right_ans' ? `<span class="solution_right_ans">Correct Answer</span>` : `<span class="solution_wrong_ans">Wrong Answer</span>`);
-            html = `
+            var html = `
                 <ul class="Ts_solution_list" style="margin: auto;">
                     <li class="${opt_class}" style="margin-bottom: auto;">
                         <span class="solution_nob">(${idx_opt + 1})</span><span class="TsSolution_Ans">${que[3][idx_opt]}</span>
@@ -196,13 +195,13 @@ function generateQuestionsHTML(json_data) {
     //***************************************************************
     //***************************************************************
     $.each(json_data, function (idx_sec, sec_data) {
-        html = getNewSectionHeading(sec_data[0]);
+        var html = getNewSectionHeading(sec_data[0]);
         if (idx_sec > 0) {
             html = `<br><br><br>${html}`
         }
         appendToCurrent(html);
         $.each(sec_data[1], function (idx_que, que) {
-            html_que = "";
+            var html_que = "";
             // Question Number
             html = `<h3 class="ques_heading_nob">Question ${que[0]}:</h3>`;
             appendToCurrent(html);
@@ -224,7 +223,7 @@ function generateQuestionsHTML(json_data) {
 }
 
 function generatePDFElementcallback(iframe_count, total_data_elements) {
-    current_val = $("#iframe_count").html();
+    var current_val = $("#iframe_count").html();
     console.log(`current_val: ${current_val}  |||   iframe_count: ${iframe_count}`)
     if (current_val != iframe_count) {
         setTimeout(function () { generatePDFElementcallback(iframe_count, total_data_elements); }, 10);
@@ -241,7 +240,7 @@ function generatePDFElement(total_data_elements) {
 
     function genNewPdfPage() {
         pdf_element_id += 1
-        wrapped_html = `
+        var wrapped_html = `
                     <div id="pdf_element_${pdf_element_id}">
                         <div class="ts_ques_detail">
                         </div>
@@ -269,7 +268,7 @@ function generatePDFElement(total_data_elements) {
     // Generate PDF element for normal questions page
     genNewPdfPage();
     for (var data_element_id = 0; data_element_id < total_data_elements; data_element_id++) {
-        obj = $(`#jj_${data_element_id}`);
+        var obj = $(`#jj_${data_element_id}`);
         appendToCurrentPage(obj);
     }
     // Clear the old content, and give slight time gap for DOM update, then start the "genPdf" callback.
@@ -282,7 +281,7 @@ function generatePDFElement(total_data_elements) {
 
 
 function genPdf(total_pdf_elements) {
-    pdf = new jsPDF('p', 'pt', 'a4');
+    var pdf = new jsPDF('p', 'pt', 'a4');
     var current_progress = 30;
     document.getElementById("myBar").style.width = `${current_progress}%`;
     var progress_step_counter = Math.ceil((100-current_progress)/(total_pdf_elements+1));
@@ -307,7 +306,7 @@ function genPdf(total_pdf_elements) {
             // Delete extra elements
             $(`#data_elements`).html("");
         } else {
-            obj_id = `#pdf_element_${curr_pdf_page}`;
+            var obj_id = `#pdf_element_${curr_pdf_page}`;
             normalizeFooter(obj_id);
             html2canvas($(obj_id)[0], { allowTaint: true }).then(function (canvas) {
                 // Generate pdf
