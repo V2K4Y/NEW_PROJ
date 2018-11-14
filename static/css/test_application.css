@@ -226,6 +226,8 @@ ul.chapter_name_link li ,.ques_atmt_time li,.quest_nobs_details p{
   text-align: center;
 }
 .ques_user_image img{
+  width: 73px;
+  height: 73px;
   border-radius: 50%;
 }
 .ques_user_name {
