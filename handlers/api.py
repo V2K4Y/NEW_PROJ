@@ -472,8 +472,8 @@ class TestEvaluation(BaseHandler):
         ################
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                res = await connection.fetchrow("SELECT test_token, user_id, user_name, test_id FROM eg_test_session WHERE user_id=%s AND test_token='%s'" %
-                                                (c_user_id, c_token))
+                q = "SELECT test_token, user_id, user_name, test_id FROM eg_test_session WHERE user_id=$1 AND test_token=$2;"
+                res = await connection.fetchrow(q, c_user_id, c_token)
                 self.settings['log'].info(
                     " ## DB_CALL: For test submit authentication, getting test session cookie from database.")
         if res:
@@ -845,7 +845,7 @@ class SubmitReviewData(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
         # Check rating value
-        if not data['report_id'].isdigit() and data['rating'].isdigit() and int(data['rating']) <= 5:
+        if not isinstance(data['report_id'], int) or not data['rating'].isdigit() or int(data['rating']) > 5:
             return self.write("Invalid data value")
         # Update database
         async with self.settings['pool'].acquire() as connection:
@@ -1023,14 +1023,14 @@ class MyTestsProfileCard(BaseHandler):
                     eg_usermeta AS UM
                 ON
                     U.ID = UM.user_id
-                WHERE U.ID=%s;''' % self.current_user
-                res = await connection.fetch(q)
+                WHERE U.ID=$1;'''
+                res = await connection.fetch(q, self.current_user)
                 meta = {x['meta_key']: x['meta_value'] for x in res}
-                coi = ','.join(map(str, escape.json_decode(meta['coi'])))
+                coi = escape.json_decode(meta['coi'])
                 # Getting exam name as we had only ids stored
                 if coi:
-                    q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID IN (%s)" % coi
-                    coi = await connection.fetch(q)
+                    q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID = ANY($1::int[]);"
+                    coi = await connection.fetch(q, coi)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
         DS = {
@@ -1062,8 +1062,7 @@ class ProfileUpdate(BaseHandler):
             filehandle = self.request.files['profile_pic'][0]
             filename = filehandle['filename']
             extension = os.path.splitext(filename)[1]
-            token = await IOLoop.current().run_in_executor(None, uuid4)
-            token = token.hex
+            token = uuid4().hex
             img_filename = token + extension
             file_abspath = "%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), img_filename)
             with open(file_abspath, 'wb') as f:
@@ -1072,19 +1071,19 @@ class ProfileUpdate(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Updating contents for eg_user
-                q = "UPDATE eg_users SET user_name='%s' WHERE ID=%s" % (name, self.current_user)
-                await connection.execute(q)
+                q = "UPDATE eg_users SET user_name=$1 WHERE ID=$2;"
+                await connection.execute(q, name, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Updated username for user %s." % self.current_user)
                 # If new profile pic is in POST body & old profile_pic also exists, delete old image from disk.
                 if self.request.files.get('profile_pic'):
-                    q = "SELECT meta_value FROM eg_usermeta WHERE user_id=%s AND meta_key='profile_pic'" % (self.current_user)
-                    old_filename = await connection.fetchval(q)
+                    q = "SELECT meta_value FROM eg_usermeta WHERE user_id=$1 AND meta_key='profile_pic';"
+                    old_filename = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Checking old profile_pic usermata.")
                     if old_filename:
                         os.remove("%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), old_filename))
                         self.settings['log'].info(" >> Old profile picture deleted from disk.")
-                    q = "UPDATE eg_usermeta SET meta_value='%s' WHERE user_id=%s AND meta_key='profile_pic';" % (img_filename, self.current_user)
-                    await connection.execute(q)
+                    q = "UPDATE eg_usermeta SET meta_value=$1 WHERE user_id=$2 AND meta_key='profile_pic';"
+                    await connection.execute(q, img_filename, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Updated profile pic meta for user %s." % self.current_user)
                 else:
                     self.settings['log'].info(" >> No profile pic uploaded.")
@@ -1093,13 +1092,13 @@ class ProfileUpdate(BaseHandler):
                     UPDATE eg_usermeta AS UM
                     SET meta_value = T.meta_value
                     FROM (VALUES
-                        ('city', '{1}'),
-                        ('state', '{2}'),
-                        ('coi', '{3}')
+                        ('city', $1),
+                        ('state', $2),
+                        ('coi', $3)
                     ) AS T (meta_key, meta_value)
-                    WHERE UM.user_id = {0} AND UM.meta_key = T.meta_key
-                    '''.format(self.current_user, city, state, escape.json_encode(coi))
-                await connection.execute(q)
+                    WHERE UM.user_id = $4 AND UM.meta_key = T.meta_key
+                    '''
+                await connection.execute(q, city, state, escape.json_encode(coi), self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Updated remaing usermeta for user %s" % self.current_user)
         self.write("1")
 
@@ -1144,16 +1143,16 @@ class LoginHandler(BaseHandler):
             async with connection.transaction():
                 if username.isdigit():
                     # Login using mobile number
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_phone='%s' AND user_pass='%s';" % (username, hpassword)
-                    self.settings['log'].info(" >> Using phone as username.")
+                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_phone=$1 AND user_pass=$2;"
+                    res = await connection.fetchrow(q, username, hpassword)
+                    self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
                 else:
                     # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_email='%s' AND user_pass='%s';" % (username, hpassword)
-                    self.settings['log'].info(" >> Using email as username.")
-                res = await connection.fetchrow(q)
-                self.settings['log'].info(" ## DB_CALL: To verify username & password")
+                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_email=$1 AND user_pass=$2;"
+                    res = await connection.fetchrow(q, username, hpassword)
+                    self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
-            await self.set_current_user(res['id'], res['user_name'], int(res['access_level']))
+            await self.set_current_user(res['id'], res['user_name'], res['access_level'])
             return self.write('1')
         else:
             return self.write('0')
@@ -1205,8 +1204,7 @@ class ForgotPassword_ST1(BaseHandler):
                         resp_body['error'] = 'No such number exists with any user.'
                         return self.write(resp_body)
                     else:
-                        token = await IOLoop.current().run_in_executor(None, uuid4)
-                        token = token.hex
+                        token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
                         q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);"
                         await connection.execute(q, token, otp, "", "", "", mobile_no)
@@ -1310,8 +1308,7 @@ class Signup_ST1(BaseHandler):
                     return self.write(resp_body)
 
         # Generating token that will be associated with OTP & email
-        token = await IOLoop.current().run_in_executor(None, uuid4)
-        token = token.hex
+        token = uuid4().hex
         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1743,20 +1740,24 @@ class PaymentHandler(BaseHandler):
     async def post(self):
         coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
         pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
+        if not pack_id.isdigit():
+            return self.write("<h1>Invalid pack_id</h1>")
+        
+        pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], int(pack_id), coupon_code, self.current_user)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], pack_id, coupon_code, self.current_user)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_users WHERE id=%s;" % self.current_user
-                user = await connection.fetchrow(q)
+                q = "SELECT * FROM eg_users WHERE ID=$1;"
+                user = await connection.fetchrow(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
-                q = "SELECT * FROM eg_exam_packages WHERE ID=%s;" % pack_id
-                package = await connection.fetchrow(q)
+                q = "SELECT * FROM eg_exam_packages WHERE ID=$1;"
+                package = await connection.fetchrow(q, pack_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
 
         if package:

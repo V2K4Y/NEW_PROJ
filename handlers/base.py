@@ -15,8 +15,8 @@ class BaseHandler(RequestHandler):
             user_id, c_token = cookie_data.decode().split(";")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT token, user_name, access_level, user_id FROM eg_login_session WHERE user_id=%s;" % user_id
-                    res = await connection.fetchrow(q)
+                    q = "SELECT token, user_name, access_level, user_id FROM eg_login_session WHERE user_id=$1;"
+                    res = await connection.fetchrow(q, int(user_id))    # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
                     self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
             if res and res['token'] == c_token:
                 self.current_user = res['user_id']
@@ -50,15 +50,14 @@ class BaseHandler(RequestHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Delete any pre-existing token for that user
-                q = "DELETE FROM eg_login_session WHERE user_id=%s" % user_id
-                await connection.execute(q)
+                q = "DELETE FROM eg_login_session WHERE user_id=$1;"
+                await connection.execute(q, user_id)
                 # Set the new token for that user
                 # Asynchronicity unverified, hence running in executor
                 token = await IOLoop.current().run_in_executor(None, uuid4)
                 token = token.hex
-                q = "INSERT INTO eg_login_session (user_id, user_name, token, access_level) VALUES(%s, '%s', '%s', %s);" % (
-                    user_id, user_name, token, access_level)
-                await connection.execute(q)
+                q = "INSERT INTO eg_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);"
+                await connection.execute(q, user_id, user_name, token, access_level)
         cookie_data = "%s;%s" % (user_id, token)
         self.set_secure_cookie("eg_user", cookie_data, expires_days=0.25)
 
@@ -69,8 +68,8 @@ class BaseHandler(RequestHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Delete any pre-existing token for that user
-                    q = "DELETE FROM eg_login_session WHERE user_id=%s" % user_id
-                    await connection.execute(q)
+                    q = "DELETE FROM eg_login_session WHERE user_id=$1;"
+                    await connection.execute(q, int(user_id))
             # Expire the cookie
             self.clear_cookie("eg_user")
 
