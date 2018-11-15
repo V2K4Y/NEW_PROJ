@@ -18,6 +18,7 @@ dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
 
 PG_CONFIG = {
+    'debug': True,
     'user': getenv('DB_USER'),
     'pass': getenv('DB_PASS'),
     'host': getenv('DB_HOST'),
@@ -27,15 +28,16 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-################################
+################################################################################################################################
 # ENSURE BASIC MEDIA FOLDER STRUCTURE
 if not exists(getenv("USER_MEDIA_PATH")):
     mkdir(getenv("USER_MEDIA_PATH"))
 if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
     mkdir(getenv("USER_MEDIA_IMAGE_PATH"))
-################################
+################################################################################################################################
 
-################################
+
+################################################################################################################################
 # Generate config for tornado
 async def get_config():
     return {
@@ -46,13 +48,18 @@ async def get_config():
         'login_url': "/signup",
         'log': logging.getLogger()
     }
-################################
+################################################################################################################################
 
-################################
+
+################################################################################################################################
 '''
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
-Hence trying to keep it as light as possible.
+Hence trying to keep it as light as possible. Listed below are those functions:
+    1. seo_transform()  : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    2. replaceImage()   : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    3. replaceSupSub()  : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    4. getCurrentTime() : Used to get the current UTC aware datetime object
 '''
 
 def seo_transform(x):
@@ -93,12 +100,21 @@ def replaceSupSub(x):
 
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
-################################
+################################################################################################################################
 
-################################
-# Create base.html from base.template after creating static menu
 
-async def generate_menu():
+################################################################################################################################
+'''
+Below functions initialize various states, that are critical for application while running.
+They are listed below:
+    1. generate_menu()                      :   Create base.html from base.template having the updated static menu
+    2. generate_coupon_group_json()         :   Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+    3. generate_external_common_menu_json() :   Generates the JSON for testseries menu shown in the edugorilla.com
+'''
+
+#################################################################
+# 1. Create base.html from base.template having the updated static menu
+async def generate_menu(pool):
     # Base that would be repeated
     def desktop_base(x, y):
         if y ==0:
@@ -122,7 +138,6 @@ async def generate_menu():
         return b
 
     # Get L1 & L2
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT * FROM eg_exams WHERE level=0;"
@@ -212,15 +227,11 @@ async def generate_menu():
         f.write(html)
     with open('template/mobile/base.html', 'w') as f_m:
         f_m.write(html_m)
+#################################################################
 
-################################
-
-################################
-# Generate static json for the various coupon groups
-
-async def generate_coupon_group_json():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-
+#################################################################
+# 2. Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+async def generate_coupon_group_json(pool):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT ID FROM eg_coupon_groups;"
@@ -273,13 +284,11 @@ async def generate_coupon_group_json():
                 dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
                 with open('static/json/coupgrp_%s.json' % grp['id'], 'w') as f: 
                     f.write(json.dumps(dmp_data))
+#################################################################
 
-
-################################
-# Generate static json for the common homepage under development
-
-async def generate_external_common_menu_json():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+#################################################################
+# 3. Generates the JSON for testseries menu shown in the edugorilla.com
+async def generate_external_common_menu_json(pool):
     DATA = {
         'L0': [],
         'L1': dict(),
@@ -311,5 +320,6 @@ async def generate_external_common_menu_json():
                     DATA['L2'][L1_id].append([L2['exam_name'], url])
     with open('static/json/external_common_menu.json', 'w') as f:
         f.write(json.dumps(DATA))
+#################################################################
 
-################################
+################################################################################################################################
