@@ -134,6 +134,7 @@ function generatePageFooter() {
 }
 
 function generateQuestionsHTML(json_data) {
+    // data_element_id index count starts from 0
     // Member variables
     var data_element_id = 0;
     var iframe_count = 0;
@@ -235,6 +236,7 @@ function generatePDFElementcallback(iframe_count, total_data_elements) {
 }
 
 function generatePDFElement(total_data_elements) {
+    // pdf_element_id index count starts from 0
     var pdf_element_id = -1;
     console.log('Page max height:', MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT);
 
@@ -275,16 +277,17 @@ function generatePDFElement(total_data_elements) {
     setTimeout(function () {
         $('#report_page').html('');
         $('#data_elements').html('');
-        genPdf(pdf_element_id);
+        genPdf(pdf_element_id+1);
     }, 1000);
 }
 
 
-function genPdf(total_pdf_elements) {
+function genPdf(total_pdf_pages) {
+    // Page index count starts from 1
     var pdf = new jsPDF('p', 'pt', 'a4');
     var current_progress = 30;
     document.getElementById("myBar").style.width = `${current_progress}%`;
-    var progress_step_counter = Math.ceil((100-current_progress)/(total_pdf_elements+1));
+    var progress_step_counter = Math.ceil((100-current_progress)/(total_pdf_pages));
     // Get original a4 dimensions to be used later
     var page_width = pdf.internal.pageSize.getWidth();
     var page_height = pdf.internal.pageSize.getHeight();
@@ -297,23 +300,23 @@ function genPdf(total_pdf_elements) {
         }
     }
     // Fotter has to be normalized as pages are appended
-    perPageCallback(0);
+    perPageCallback(1);
     //***************************************************************
     function perPageCallback(curr_pdf_page) {
-        if (curr_pdf_page > total_pdf_elements) {
+        if (curr_pdf_page > total_pdf_pages) {
             console.log('saved');
             pdf.save("report.pdf");
             // Delete extra elements
             $(`#data_elements`).html("");
         } else {
-            var obj_id = `#pdf_element_${curr_pdf_page}`;
+            var obj_id = `#pdf_element_${curr_pdf_page-1}`;
             normalizeFooter(obj_id);
             html2canvas($(obj_id)[0], { allowTaint: true }).then(function (canvas) {
                 // Generate pdf
                 canvas.getContext('2d');
                 console.log(canvas.height + "  " + canvas.width);
                 var imgData = canvas.toDataURL("image/jpeg", 1.0);
-                if (curr_pdf_page > 0) {
+                if (curr_pdf_page > 1) {
                     pdf.addPage();
                 }
                 pdf.addImage(imgData, 'JPG', margin, margin, page_width - margin * 2, page_height - margin * 2);
