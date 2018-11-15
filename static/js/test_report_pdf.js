@@ -1,22 +1,122 @@
 /*
-This is a really beautiful and magical piece of code, written after non-stop codig of 19 hrs and around 150 progressive attempts.
+This is a really beautiful and magical piece of code.
+Its first version was written after non-stop codig of 19 hrs and around 150 progressive attempts.
 The output of those 150 attempts are preserved for historical significance --- for me of-course :)
 It makes me believe that there is a higher good, that we can all touch with our continuous efforts.
+                                                            - 12 Nov 2018 (commit id: 224841fa4a9985e6d76a17b26bcb3a5930f47a71)
 */
 
+
+//#################################################
 var MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT = 1750;
+var MAX_QUE_PER_PDF = 18;
+var FILE_NAME_PREFIX = 'report';
+//#################################################
+
+
+var CURR_PDF_FILE_INDEX = 0;
+var REFORMED_DATA = null;       // Each element of array in this will correspond to 1 pdf file
+var SESSION_STORE_KEY_NAME = 'EDUGORILLA_PDF_DATA'
+var SESSION_STORE_AGE = 4       // In seconds
+var SECTION_CONTINUATION_SKIP_CODE = '%^&%';
+
 
 function pdf_init() {
-    var report_id = location.pathname.split('/')[3];
-    var url_report_page = "/api/v1/testapp/testreport/" + report_id
-    var url_questions_page = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
-    $.getJSON(url_report_page, function (json_data) {
-        report_page_updates(json_data);
-        $.getJSON(url_questions_page, function (json_data) {
-            generateQuestionsHTML(json_data);
+    centerProgressArea();
+    if(sessionStorageDataCheckAndRestore()) {
+        // Start rendering remaining part
+        generateQuestionsHTML();
+    } else {
+        var report_id = getReportIdFromUrl();
+        var url_report_page = "/api/v1/testapp/testreport/" + report_id
+        var url_questions_page = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
+        $.getJSON(url_report_page, function (json_data) {
+            $('#report_page').html(getReportPage());
+            report_page_updates(json_data);
+            $.getJSON(url_questions_page, function (json_data) {
+                // Reform data before starting the process
+                REFORMED_DATA = splitDataByQueCount(json_data);
+                generateQuestionsHTML();
+            });
+        });
+    }
+}
+
+
+function centerProgressArea() {
+    var obj = $('#progress_area');
+    var screen_height = window.innerHeight;
+    var padding_needed = Math.round((screen_height-obj.height())/2);
+    obj.css('padding-top',`${padding_needed-20}px`);    // Slight adjustment to accomodate for #page_count
+    obj.css('padding-bottom',`${padding_needed}px`);
+}
+
+/**************************************************//**************************************************/
+/*
+Authenticating whether session storage saved data belongs to the last call in continuity is exteremely important.
+Otherwise pages can go missing, or wrong data will get dumped in PDF.
+It can happen when something went wrong in between or user cancelled process before the last page got saved.
+And because the last save action is responsible for cleaning the storage, so, existing data needs to be authenticated.
+Currently it is authenticated by 2 checks:
+    1. Report ID should match
+    2. Its age should be less than SESSION_STORE_AGE
+        (Session storage is saved just before reloading. And with False reload parameter, browser cache will surely be used.
+         Hence the whole reload process should happen very quickly. Still we are taking a margin of SESSION_STORE_AGE just in case if the device is super slow, and takes time to load.)
+*/
+function sessionStorageDataCheckAndRestore() {
+    if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
+        var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
+        var time_gap = (new Date().getTime() - sess_json.DUMP_TIME)/1000;
+        if (sess_json.REPORT_ID == getReportIdFromUrl() && time_gap < SESSION_STORE_AGE) {
+            REFORMED_DATA = sess_json.REFORMED_DATA;
+            CURR_PDF_FILE_INDEX = sess_json.CURR_PDF_FILE_INDEX;
+            console.log(`>> Session data restored after partial progress (${CURR_PDF_FILE_INDEX}/${REFORMED_DATA.length}) :: Time gap - ${time_gap}`);
+            return true;
+        }
+        console.log(">> Session data deleted (Old junk data found)");
+        sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
+    }
+    console.log(">> No session data found");
+    return false;
+}
+function sessionStorageDumpData() {
+    var sess_json = JSON.stringify({
+            'REPORT_ID': location.pathname.split('/')[3],
+            'CURR_PDF_FILE_INDEX': CURR_PDF_FILE_INDEX,
+            'REFORMED_DATA': REFORMED_DATA,
+            'DUMP_TIME': (new Date()).getTime()
+        });
+    sessionStorage.setItem(SESSION_STORE_KEY_NAME, sess_json);
+    console.log(`>> Session data dumped after partial progress (${CURR_PDF_FILE_INDEX}/${REFORMED_DATA.length})`);
+}
+function splitDataByQueCount(json_data) {
+    var reformed_data = []
+    var curr_page = [];
+    var curr_page_que_count = 0;
+    $.each(json_data, function (idx_sec, sec_data) {
+        curr_page.push([sec_data[0], []]);
+        $.each(sec_data[1], function(idx_que, que) {
+            if (curr_page_que_count >= MAX_QUE_PER_PDF) {
+                reformed_data.push(curr_page);
+                // SECTION_CONTINUATION_SKIP_CODE will help to distinguish between real section & a continued one.
+                curr_page = [[SECTION_CONTINUATION_SKIP_CODE, []]];
+                curr_page_que_count = 0;
+            }
+            curr_page[curr_page.length-1][1].push(que);
+            curr_page_que_count += 1
         });
     });
+    if (curr_page_que_count) {
+        reformed_data.push(curr_page);
+    }
+    console.log(reformed_data);
+    return reformed_data;
 }
+function getReportIdFromUrl() {
+    return location.pathname.split('/')[3];
+}
+/**************************************************//**************************************************/
+
 
 function report_page_updates(json_data) {
     function nu_ex(arg) {
@@ -108,9 +208,9 @@ function report_page_updates(json_data) {
 }
 
 function postIframeAction(obj) {
-        obj.style.height = obj.contentWindow.document.body.scrollHeight + 10 + 'px';
-        obj.style.width = obj.contentWindow.document.body.scrollWidth + 10 + 'px';
-        $("#iframe_count").html(parseInt($("#iframe_count").html()) + 1);
+    obj.style.height = obj.contentWindow.document.body.scrollHeight + 30 + 'px';
+    //obj.style.width = obj.contentWindow.document.body.scrollWidth + 30 + 'px';
+    $("#iframe_count").html(parseInt($("#iframe_count").html()) + 1);
 }
 
 function generatePageFooter() {
@@ -133,7 +233,9 @@ function generatePageFooter() {
             `
 }
 
-function generateQuestionsHTML(json_data) {
+function generateQuestionsHTML() {
+    $('#page_count').html(`Generating file ${CURR_PDF_FILE_INDEX+1} of ${REFORMED_DATA.length}`);
+    var json_data = REFORMED_DATA[CURR_PDF_FILE_INDEX];
     // data_element_id index count starts from 0
     // Member variables
     var data_element_id = 0;
@@ -151,7 +253,7 @@ function generateQuestionsHTML(json_data) {
         if (que[8]) {
             iframe_count += 1;
             return `
-                <iframe src="/static/media/qdump/${que[7]}/${que[8]}" onload="postIframeAction(this)">
+                <iframe src="/static/media/qdump/${que[7]}/${que[8]}" width="100%" frameBorder="0" onload="postIframeAction(this)">
                     <p>Your browser does not support iframes.</p>
                 </iframe><br><br>`;
         }
@@ -196,11 +298,15 @@ function generateQuestionsHTML(json_data) {
     //***************************************************************
     //***************************************************************
     $.each(json_data, function (idx_sec, sec_data) {
-        var html = getNewSectionHeading(sec_data[0]);
-        if (idx_sec > 0) {
-            html = `<br><br><br>${html}`
+        // No need to write section name if its a continuation of same section in next file. Section continuation is marked by variable: SECTION_CONTINUATION_SKIP_CODE
+        if (sec_data[0] != SECTION_CONTINUATION_SKIP_CODE) {
+            var html = getNewSectionHeading(sec_data[0]);
+            // Attach additional space between sections
+            if (idx_sec > 0) {
+                html = `<br><br><br>${html}`
+            }
+            appendToCurrent(html);
         }
-        appendToCurrent(html);
         $.each(sec_data[1], function (idx_que, que) {
             var html_que = "";
             // Question Number
@@ -219,7 +325,7 @@ function generateQuestionsHTML(json_data) {
             appendToCurrent(html);
         });
     });
-    document.getElementById("myBar").style.width = "10%";
+    document.getElementById("progress_bar").style.width = "10%";
     generatePDFElementcallback(String(iframe_count), data_element_id);
 }
 
@@ -230,7 +336,7 @@ function generatePDFElementcallback(iframe_count, total_data_elements) {
         setTimeout(function () { generatePDFElementcallback(iframe_count, total_data_elements); }, 10);
     }
     else {
-        document.getElementById("myBar").style.width = "20%";
+        document.getElementById("progress_bar").style.width = "20%";
         generatePDFElement(total_data_elements);
     }
 }
@@ -264,9 +370,11 @@ function generatePDFElement(total_data_elements) {
         }
         $(`#pdf_element_${pdf_element_id} .ts_ques_detail`).append(obj.html());
     }
-    // Generate PDF element for report page
-    genNewPdfPage();
-    appendToCurrentPage($('#report_page'));
+    // Generate report page only if its first file
+    if(CURR_PDF_FILE_INDEX == 0) {
+        genNewPdfPage();
+        appendToCurrentPage($('#report_page'));
+    }
     // Generate PDF element for normal questions page
     genNewPdfPage();
     for (var data_element_id = 0; data_element_id < total_data_elements; data_element_id++) {
@@ -275,6 +383,7 @@ function generatePDFElement(total_data_elements) {
     }
     // Clear the old content, and give slight time gap for DOM update, then start the "genPdf" callback.
     setTimeout(function () {
+        // Clean unrequired DOM
         $('#report_page').html('');
         $('#data_elements').html('');
         genPdf(pdf_element_id+1);
@@ -286,7 +395,7 @@ function genPdf(total_pdf_pages) {
     // Page index count starts from 1
     var pdf = new jsPDF('p', 'pt', 'a4');
     var current_progress = 30;
-    document.getElementById("myBar").style.width = `${current_progress}%`;
+    document.getElementById("progress_bar").style.width = `${current_progress}%`;
     var progress_step_counter = Math.ceil((100-current_progress)/(total_pdf_pages));
     // Get original a4 dimensions to be used later
     var page_width = pdf.internal.pageSize.getWidth();
@@ -304,10 +413,29 @@ function genPdf(total_pdf_pages) {
     //***************************************************************
     function perPageCallback(curr_pdf_page) {
         if (curr_pdf_page > total_pdf_pages) {
-            console.log('saved');
-            pdf.save("report.pdf");
-            // Delete extra elements
-            $(`#data_elements`).html("");
+            $('#pdf_elements').html('');
+            $('#iframe_count').html('0');
+            if (REFORMED_DATA.length == 1) {
+                var file_name = `${FILE_NAME_PREFIX}.pdf`;
+                console.log('saved file:', file_name);
+                $('#page_count').html(`Process completed. Total ${REFORMED_DATA.length} file generated.`)
+                pdf.save(file_name);
+            } else {
+                var file_name = `${FILE_NAME_PREFIX}_${CURR_PDF_FILE_INDEX+1}.pdf`;
+                console.log('saved file:', file_name);
+                pdf.save(file_name);
+                CURR_PDF_FILE_INDEX += 1;
+                // Don't stop until all files are rendered
+                if (CURR_PDF_FILE_INDEX < REFORMED_DATA.length) {
+                    sessionStorageDumpData();
+                    location.reload();
+                } else {
+                    sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
+                    $('#page_count').html(`Process completed. Total ${REFORMED_DATA.length} files generated.`)
+                    console.log('>> Session data cleaned after 100% progress');
+                    
+                }
+            }
         } else {
             var obj_id = `#pdf_element_${curr_pdf_page-1}`;
             normalizeFooter(obj_id);
@@ -322,10 +450,121 @@ function genPdf(total_pdf_pages) {
                 pdf.addImage(imgData, 'JPG', margin, margin, page_width - margin * 2, page_height - margin * 2);
                 // Update Counter
                 current_progress += progress_step_counter;
-                document.getElementById("myBar").style.width = `${Math.min(100, current_progress)}%`;
+                document.getElementById("progress_bar").style.width = `${Math.min(100, current_progress)}%`;
                 // Initiate callback
                 perPageCallback(curr_pdf_page + 1);
             });
         }
     }
+}
+
+
+function getReportPage() {
+    return `
+    <div class="test_report_start">
+        <div class="container">
+            <div class="row test_perform">
+                <h3 class="tst_report_pr_heading">My Performance</h3>
+                <div class="col-xs-12 col-sm-12 col-md-12 test_report_deatils">
+                    <h3 class="report_exam_name_heading" id="2500"></h3>
+                    <div class="test_report_marks_nob">
+                        <div class="test_report_marks">
+                            <h3><span id="2503"></span>/<span id="2506"></span></h3>
+                            <p>Score</p>
+                        </div>
+                        <div class="test_report_marks">
+                            <h3><span id="2509"></span>%</h3>
+                            <p>Accuracy</p>
+                        </div>
+                        <div class="test_report_marks">
+                            <h3><span id="2512"></span>/<span id="2515"></span></h3>
+                            <p>AIR</p>
+                        </div>
+                        <div class="test_report_marks">
+                            <h3><span id="2518"></span>%</h3>
+                            <p>Percentage</p>
+                        </div>
+                        <div class="test_report_marks">
+                            <h3><span id="2521"></span>%</h3>
+                            <p>Percentile</p>
+                        </div>
+                    </div>
+                    <div class="test_report_ques_atmpt">
+                        <div class="ques_atmpt_detail ques_atmpt_seprator">
+                            <h4>Attempted</h4>
+                            <p><span id="2524"></span> out of <span id="2527"></span></p>
+                        </div>
+                        <div class="ques_atmpt_detail ques_atmpt_seprator">
+                            <h4>Correct</h4>
+                            <p><span id="2530"></span> out of <span id="2533"></span></p>
+                        </div>
+                        <div class="ques_atmpt_detail ques_atmpt_seprator">
+                            <h4>Incorrect</h4>
+                            <p><span id="2536"></span> out of <span id="2539"></span></p>
+                        </div>
+                        <div class="ques_atmpt_detail ques_atmpt_seprator">
+                            <h4>Not Attempted</h4>
+                            <p><span id="2542"></span></p>
+                        </div>
+                        <div class="ques_atmpt_detail ques_atmpt_seprator">
+                            <h4>Not Visited</h4>
+                            <p><span id="2545"></span></p>
+                        </div>
+                        <div class="ques_atmpt_detail">
+                            <h4>Time Taken/Ques</h4>
+                            <p><span id="2548"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row report_analysis">
+                <div class="col-xs-12 col-sm-4 col-md-4">
+                    <div class="test_join_student">
+                        <div class="report_leader">
+                            <h4>Leaderboard</h4>
+                        </div>
+                        <div id="2551">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-12 col-sm-8 col-md-8">
+                    <div class="ts_report_first">
+                        <div class="test_series_score">
+                            <div class="series_score_heading">
+                                <div class="ts_repo_left_part">
+                                    <h4>Scorecard</h4>
+                                </div>
+                            </div>
+                            <div class="test_series_marks">
+                                <table class="table tst_marks_table">
+                                    <thead>
+                                        <tr>
+                                            <th>Section Name</th>
+                                            <th>Total</th>
+                                            <th>Attempted</th>
+                                            <th>Correct</th>
+                                            <th>Accuracy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="2554">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="test_series_score test_series_score_space">
+                            <div class="series_score_heading">
+                                <h4>Comparison</h4>
+                            </div>
+                            <div class="series_best_score">
+                                <p>Best Score - <span id="2557"></span>&nbsp;|&nbsp;
+                                    Avg. Score - <span id="2560"></span>&nbsp;|&nbsp;Your
+                                    Score - <span id="2563"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    `
 }
