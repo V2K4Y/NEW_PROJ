@@ -19,6 +19,7 @@ import asyncpg
 import json
 import asyncio
 from fractions import Fraction
+import traceback, sys
 
 
 PG_CONFIG = {
@@ -128,6 +129,10 @@ async def main(db_commit, verbose=False):
                     new_section_data = dict()
                     or_1 = get_orig_ordered_data(sect_data)
                     for sec in qdata['sec_details']:
+                        if not len(sec['sec_questions']):
+                            # This prevents exception when questions are still being uploaded and the section is entirely empty
+                            continue
+
                         cat_marking_bag_pos, last_pos  = [], get_cat_marking_data_format(sec['sec_questions'][0]['max_marks'])
                         cat_marking_bag_neg, last_neg  = [], get_cat_marking_data_format(sec['sec_questions'][0]['neg_marks'])
 
