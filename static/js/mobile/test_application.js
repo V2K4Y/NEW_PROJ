@@ -64,6 +64,12 @@
 		var typeAns = "";
 		$scope.testSubmitted = false;
 		$scope.total_counter = {'total':0,'attempted':0,'not_attempted':0,'not_visited':0,'solve_later':0};
+		$scope.viewLang = "ENG";
+		$scope.defaultLang = "ENG";
+
+		$scope.changeLang = function (arg) {
+			$scope.viewLang = arg;
+		}
 		
 		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");

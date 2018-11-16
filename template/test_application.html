@@ -66,28 +66,47 @@
 									<h2 class="ts_inst_heading">Instruction</h2>
 									<div class="ts_instlng_slct_div">
 										<div class="ts_inst_gn_heading">
-											<h4><ins>General Instructions:</ins></h4>
+											<h4 ng-if="viewLang=='ENG'"><ins>General Instructions:</ins></h4>
+											<h4 ng-if="viewLang=='HIN'"><ins>सामान्य निर्देश:</ins></h4>
 										</div>
 										<div class="ts_inst_lang">
 											<span>View in: &nbsp;
-												<select class="TS_exam_lang" >
-									            <option>English</option>
-							      			</select>
-						      			</span>
+												<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
+									            	<option value="ENG">English</option>
+									            	<option value="HIN">हिन्दी</option>
+							      				</select>
+						      				</span>
 										</div>
 									</div>
-									<ol class="ts_inst_list">
-										<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
-										<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
-										<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
-										</li>
-									</ol>
-									<ul class="ts_inst_quest_instrcn">
-										<li><span style="background-color: green;" class="iid"></span><span>You have answered the question yet.</span></li>
-										<li><span style="background-color: red;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
-										<li><span style="background-color: yellow;" class="iid"></span><span>You have not answered the question but have marked as solve later.</span></li>
-										<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
-									</ul>
+									<div ng-if="viewLang=='ENG'">
+										<ol class="ts_inst_list">
+											<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
+											<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
+											<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
+											</li>
+										</ol>
+										<ul class="ts_inst_quest_instrcn">
+											<li><span style="background-color: green;" class="iid"></span><span>You have answered the question yet.</span></li>
+											<li><span style="background-color: red;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
+											<li><span style="background-color: yellow;" class="iid"></span><span>You have not answered the question but have marked as solve later.</span></li>
+											<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
+										</ul>
+									</div>
+
+									<div ng-if="viewLang=='HIN'">
+										<ol class="ts_inst_list">
+											<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
+											<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
+											<li>स्क्रीन के दाईं ओर प्रदर्शित प्रश्न पैलेट के निम्नलिखित प्रतीकों में से किसी एक का उपयोग करके आप प्रत्येक प्रश्न की स्थिति देख सकते हैं:
+											</li>
+										</ol>
+										<ul class="ts_inst_quest_instrcn">
+											<li><span style="background-color: green;" class="iid"></span><span>आपने सवाल का जवाब दिया है।</span></li>
+											<li><span style="background-color: red;" class="iid"></span><span>आपने अभी तक सवाल का जवाब नहीं दिया है।</span></li>
+											<li><span style="background-color: yellow;" class="iid"></span><span>आपने प्रश्न का उत्तर नहीं दिया है लेकिन बाद में हल के रूप में चिह्नित किया है।</span></li>
+											<li><span style="background-color: white;" class="iid"></span><span>आपने अभी तक सवाल नहीं देखा है।</span></li>
+										</ul>
+									</div>
 								</div>
 								<div class="ts_inst_link_div">
 									<div class="ts_inst_gn_heading ts_inst_link_div_left">
@@ -102,18 +121,20 @@
 									<h2 class="ts_inst_heading ts_inst_othr_headng">other Instruction</h2>
 									<div class="ts_instlng_slct_div">
 										<div class="ts_inst_gn_heading">
-											<p>Read the following instructions carefully.</p>
+											<p ng-if="viewLang=='ENG'">Read the following instructions carefully.</p>
+											<p ng-if="viewLang=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
 										</div>
 										<div class="ts_inst_lang">
 											<span>View in: &nbsp;
-												<select class="TS_exam_lang" >
-									            <option>English</option>
-							      			</select>
-						      			</span>
+												<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
+									            	<option value="ENG">English</option>
+									            	<option value="HIN">हिन्दी</option>
+							      				</select>
+											</span>
 										</div>
 									</div>
 									<table class="table table-bordered ts_inst_marks_table">
-									   <thead>
+									   <thead ng-if="viewLang=='ENG'">
 									    	<tr>
 									        	<th>Sr No.</th>
 									        	<th>Section Name</th>
@@ -121,6 +142,16 @@
 									        	<th>Maximum Marks</th>
 									        	<th>Negative Marks</th>
 									        	<th>Positive Marks</th>
+									    	</tr>
+									   </thead>
+									   <thead ng-if="viewLang=='HIN'">
+									    	<tr>
+									        	<th>अनु क्रमांक</th>
+									        	<th>अनुभाग का नाम</th>
+									        	<th>अनुभाग का नाम</th>
+									        	<th>अधिकतम अंक</th>
+									        	<th>नकारात्मक अंक</th>
+									        	<th>सकारात्मक अंक</th>
 									    	</tr>
 									   </thead>
 									   <tbody>
@@ -142,22 +173,28 @@
 									      </tr>
 									   </tbody>
 		  							</table>
-		  							<ol class="ts_inst_list">
+		  							<ol class="ts_inst_list" ng-if="viewLang=='ENG'">
 										<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
 										<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
-										<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
-										</li>
+									</ol>
+									<ol class="ts_inst_list" ng-if="viewLang=='HIN'">
+										<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
+										<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
 									</ol>
 									<div class="ts_inst_seprator_line"></div>
-									<div class="ts_inst_lang ts_inst_begin_exm">
-										<span>Choose your default language &nbsp;
-											<select class="TS_exam_lang" >
-									            <option>English</option>
+									<!-- <div class="ts_inst_lang ts_inst_begin_exm">
+										<span><span ng-if="viewLang=='ENG'">Choose your default language</span><span ng-if="viewLang=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span> &nbsp;
+											<select class="TS_exam_lang" ng-model="defaultLang">
+									            <option value="ENG">English</option>
+									            <option value="HIN">हिन्दी</option>
 							      			</select>
 					      				</span>
-									</div>
-									<p class="default_lang_text">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
-									<label class="ts_inst_cnfrm_text">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.
+									</div> -->
+									<p class="default_lang_text" ng-if="viewLang=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
+									<p class="default_lang_text" ng-if="viewLang=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
+									<label class="ts_inst_cnfrm_text">
+										<span ng-if="viewLang=='ENG'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
+										<span ng-if="viewLang=='HIN'">मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।</span>
 										<input type="checkbox" ng-model="terms_condition">
 										<span class="cnfrm_text_checkmark"></span>
 									</label>
