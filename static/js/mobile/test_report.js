@@ -33,6 +33,19 @@
             return Math.ceil(input);
         };
     });
+    TestSeries.directive('iframeSetDimensionsOnload', [function(){
+        return {
+            restrict: 'A',
+            link: function(scope, element, attrs){
+                element.on('load', function(){
+                       var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
+                       var iFrameWidth = '100%';
+                       element.css('width', iFrameWidth);
+                       element.css('height', iFrameHeight);
+                })
+            }
+        }
+    }]);
     
     TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
     

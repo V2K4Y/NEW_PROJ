@@ -244,6 +244,13 @@
 								<div>
 								  	<div class="Ts_ques_solution">
 								  		<h3>Question <span ng-bind="current_index+1"></span>:</h3>
+
+								  		<div ng-if="show_single_data[8]">
+											<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
+								  				<p>Your browser does not support iframes.</p>
+											</iframe>
+										</div>
+
 								  		<p> <span ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
 								  		<ul class="Ts_solution_list">
 								  			<li ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span> <span class="solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span><span class="solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong Answer</span></li>
