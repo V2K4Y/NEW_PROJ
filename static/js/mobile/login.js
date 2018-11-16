@@ -24,11 +24,11 @@
             }
             return "";
         }
-        $scope.signin = function() {
-            if($scope.username && $scope.password && $scope.sl == 0) {
+        $scope.signin = function(formName) {
+            if($scope.sl == 0) {
                 $scope.sl = 1;
                 $scope.logedin = 0;
-                var f_data = {"username": $scope.username,"password": $scope.password};
+                var f_data = {"username": formName.$$element[0][0].value,"password": formName.$$element[0][1].value};
                 var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
                 $http(req).then(function(response){
                     $scope.sl = 0;
