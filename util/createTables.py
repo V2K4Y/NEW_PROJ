@@ -318,6 +318,9 @@ Column details:
     • per_user_count: Max individual user activation possible
     • percent_discount: Discount (in %) to be the applied on cart value
         : ctype 1
+    • local_id: This is the number printed in the Coupon hardcopy.
+                It assists the operatins team to know the coupons used in a range of loacl_id.
+                It starts with a larger offset, and hence not in sync with primary key
 
 Coupon Specific details
     ctype 3
@@ -343,6 +346,7 @@ CREATE TABLE eg_coupons (
     percent_discount NUMERIC(3),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    local_id INTEGER,
     PRIMARY KEY(ID),
     FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID)
 );
