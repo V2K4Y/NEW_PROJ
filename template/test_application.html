@@ -26,6 +26,7 @@
 	</script>
 </head>
 <body>
+	<div class="report_back_style" ng-if="showReport"></div>
 	<div style="background:#0a0a0a9e;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">
     	<div class="modal-dialog">
     		<div class="modal-content">
@@ -118,7 +119,7 @@
 							</div>
 							<div class="instruction_div_second" ng-if="ins_step == 1">
 								<div class="ts_inst_scroll_div">
-									<h2 class="ts_inst_heading ts_inst_othr_headng">other Instruction</h2>
+									<h2 class="ts_inst_heading ts_inst_othr_headng">Other Instruction</h2>
 									<div class="ts_instlng_slct_div">
 										<div class="ts_inst_gn_heading">
 											<p ng-if="viewLang=='ENG'">Read the following instructions carefully.</p>
@@ -296,6 +297,50 @@
 								<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
 							</ul>
 							<div class="row">
+								<!-- report popup start -->
+								<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+									<button class="btn center-block tSquestR_btn" ng-click="showReport=true">REPORT QUESTION</button>
+									<div id="ReportQuesModal" class="modal ts_reportQModel" ng-show="showReport" style="display: block;">
+										<div class="modal-dialog">
+										    <div class="modal-content">
+										      	<div class="modal-header">
+										        	<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
+										      	</div>
+										      	<div class="modal-body">
+										        	<div class="Ts_report_blog">
+										        		<form method="post" ng-submit="reportQuestion(reportType, commentBox)">
+															<div class="ts_select_reprt">
+																<select class="Select_report" ng-model="reportType" required="required">
+																	<option></option>
+														            <option value="1">Wrong Question</option>
+														            <option value="2">Wrong Options</option>
+														            <option value="3">Incomplete Question</option>
+														            <option value="4">Incorrect Grammar</option>
+														            <option value="5">Question out of syllabus</option>
+														            <option value="6">Question on old pattern</option>
+														            <option value="7">Repeated Question</option>
+											      				</select>
+												      		</div>
+												      		<div class="form-group Ts_report_input">
+															  	<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+															</div>
+															 <div class="report_submit">
+															 	<b ng-if="reportOn">
+															 		<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle-o"></i> Success</span>
+
+															 		<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
+															 	</b>
+															 	<button type="submit">Submit Report</button>
+															 </div>
+														</form>
+										        	</div>
+										      	</div>
+										    </div>
+										</div>
+									</div>
+								</div>
+								<!-- report popup end -->
+
 								<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
 									<button type="submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></span></button>
 
@@ -346,24 +391,5 @@
 		</div>
 	</div>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
-<script type="text/javascript">
-	$(document).ready(function() {
-  		$('.exam_select').select2();
-  	});
- //  	function openexam(evt, examtopic_name) {
- //    var i, tabcontent, tablinks;
- //    tabcontent = document.getElementsByClassName("exam_topic_content");
- //    for (i = 0; i < tabcontent.length; i++) {
- //        tabcontent[i].style.display = "none";
- //    }
- //    tablinks = document.getElementsByClassName("exam_topictablinks");
- //    for (i = 0; i < tablinks.length; i++) {
- //        tablinks[i].className = tablinks[i].className.replace(" active", "");
- //    }
- //    document.getElementById(examtopic_name).style.display = "block";
- //    evt.currentTarget.className += " active";
-	// }
-	// document.getElementById("defaultOpen").click();
-</script>
 </body>
 </html>

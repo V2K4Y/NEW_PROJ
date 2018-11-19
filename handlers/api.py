@@ -855,6 +855,70 @@ class SubmitReviewData(BaseHandler):
         self.write("1")
 
 
+class QuestionErrorReport(BaseHandler):
+    @authenticated
+    async def post(self):
+        error_type = ["Wrong Question", "Wrong Options", "Incomplete Question", "Incorrect Grammar", "Question out of syllabus", "Question on old pattern", "Repeated Question"]
+        DS = {
+            'status':True,
+            'error':''
+        }
+        comment = "No Description"
+        user_result = ""
+        data = escape.json_decode(self.request.body)
+        # Check if comment is null or not
+        if 'comment' in data:
+            comment = await self.sanitize_input(data['comment'])
+        # Check question id, test id and report key null or not
+        if all (key in data for key in ('qid', 'test_id', 'report_key', 'sec_id')):
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    '''
+                    Check if the same data is in database or not.
+                    If the data is already in database then send error message.
+                    '''
+                    q = "SELECT count(1) FROM eg_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;"
+                    res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
+
+                    if res_count == 0:
+                        # Insert the data into the database
+                        q = "INSERT INTO eg_report_question (user_id, test_id, q_id, sec_id, dropdown_code, comment, date_submitted, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
+                        result = await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2)
+                        
+                        # Fetch user data
+                        q = "SELECT user_name, user_email, user_phone FROM eg_users WHERE id=$1;"
+                        user_result = await connection.fetchrow(q, self.current_user)
+                    else:
+                        DS['status'] = False
+                        DS['error'] = "You have already reported!"
+
+            if user_result:
+                '''
+                Create a ticket in Freshdesk
+                To understand the parameters, please read the freshdesk api documentation
+                '''
+                url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
+                headers = {'Content-Type':'application/json'}
+                ticket = {
+                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section ID:- " + str(data['sec_id']) + ", Question ID:- " + str(data['qid']) + ")",
+                    'description': comment,
+                    'name': user_result['user_name'],
+                    'email': user_result['user_email'],
+                    'phone': user_result['user_phone'],
+                    'priority': 1,
+                    'status': 2
+                }
+                # Calling FRESHDESK api to create ticket
+                async with aiohttp.ClientSession() as session:
+                    await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+        else:
+            DS['status'] = False
+            DS['error'] = "Insufficient Report"
+
+        self.write(DS)
+
+
+
 ###########################################################################################
 # My Tests Page
 

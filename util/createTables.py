@@ -502,6 +502,27 @@ CREATE TABLE eg_payment_transactions (
 '''
 ############################
 
+'''
+For report question
+'''
+
+eg_report_question = '''
+CREATE TABLE eg_report_question (
+    ID SERIAL,
+    user_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    q_id VARCHAR(255) NOT NULL,
+    sec_id VARCHAR(255) NOT NULL,
+    dropdown_code INTEGER NOT NULL,
+    comment TEXT,
+    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    status NUMERIC(1) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+);
+'''
+
 
 
 async def main(PG_CONFIG):
@@ -525,6 +546,7 @@ async def main(PG_CONFIG):
             await connection.execute(eg_payment_transactions)
             await connection.execute(eg_user_id_package_map)
             await connection.execute(eg_payment_temp_session)
+            await connection.execute(eg_report_question)
 
 
 if __name__ == '__main__':

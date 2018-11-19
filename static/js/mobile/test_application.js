@@ -64,6 +64,9 @@
 		var typeAns = "";
 		$scope.testSubmitted = false;
 		$scope.total_counter = {'total':0,'attempted':0,'not_attempted':0,'not_visited':0,'solve_later':0};
+		$scope.reportOn = false;
+		$scope.reportStatus = false;
+		$scope.errorMSG = "";
 		$scope.viewLang = "ENG";
 		$scope.defaultLang = "ENG";
 
@@ -97,6 +100,12 @@
 						$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
 					}, 1000);
 		        }
+		        jQuery(document).ready(function($) {
+			  		$('.Select_report').select2({
+			    		placeholder: "Select your problem",
+			    		dropdownParent: $("#mobQS_ReportQuesModal")
+					});
+			  	});
         	},
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -254,6 +263,7 @@
 		}
 	
 		$scope.save_answers = function(sec_id, question_id, answer_key, ans_count) {
+			$scope.reportOn = false;
 			$scope.answer_key = answer_key.replace('ch_', '');
 			$scope.temp_ans_arr = [];
 			if ($scope.answer_key === "none") {
@@ -446,6 +456,35 @@
 				$scope.total_counter['not_visited'] += $scope.sections[i].counterN.counterNV;
 				$scope.total_counter['solve_later'] += $scope.sections[i].counterN.counterSL;
 			}
+		}
+		$scope.reportQuestion = function (reportType, commentBox) {
+			$scope.reportOn = false;
+			$scope.reportStatus = false;
+			var req = {
+				method: 'POST',
+				url: '/api/v1/testapp/questionerrorreport',
+				data: {
+					'qid': $scope.show_single_question.qid,
+					'test_id': $scope.test_data['test_id'],
+					'report_key': reportType,
+					'comment': commentBox,
+					'sec_id': $scope.show_questions.sec_id
+				},
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			};
+			$http(req).then(function (response) {
+				console.log(response.data.status);
+				if (response.data.status) {
+					$scope.reportStatus = true;
+				}
+				$scope.errorMSG = response.data.error;
+				$scope.reportOn = true;
+			},
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
 		}
 	}]);
 })(angular);

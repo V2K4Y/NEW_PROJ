@@ -679,3 +679,100 @@ ul.mobQS_quest_ans_click li {
    padding: 17px 13px 4px 15px;
    margin: 0 0 0 0;
 }
+/*report popup start*/
+.mobQS_questR_btn {
+  background: transparent;
+  border: 1px solid #c0b7b7;
+  color: #fff !important;
+  padding: 7px 8px;
+  font-size: 16px;
+  font-family: 'Raleway-Medium';
+  outline: none !important;
+  width: 100%;
+  border-radius: 0px;
+  margin: 7px auto 19px;
+}
+.mobQS_reportQModel .modal-content {
+  padding: 18px 15px 7px 24px;
+}
+.mobQS_reportQModel {
+  top: 17%;
+  text-align: left;
+}
+.mobQS_reportQModel .modal-header {
+  border-bottom: unset;
+  position: relative;
+}
+.mobQS_reportQModel .close {
+  opacity: 1;
+  font-size: 38px;
+  position: absolute;
+  right: 3px;
+  top: -10px;
+}
+.mobQS_select_reprt .select2.select2-container.select2-container--default {
+  max-width: 100%;
+  min-width: 97%;
+}
+.mobQS_select_reprt .select2-selection.select2-selection--single {
+  height: 39px;
+  border-radius: 0px;
+  border: 1px solid #ebebeb;
+}
+.mobQS_select_reprt .select2-selection__placeholder {
+  color: #b7b7b7;
+  font-style: italic;
+}
+.mobQS_select_reprt .select2-container--default .select2-selection--single .select2-selection__rendered {
+  line-height: 36px;
+  font-size: 16px;
+  color: #2f9cdb;
+  background: #f8f8f8;
+}
+.mobQS_select_reprt .select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 12px;
+  width: 12px;
+  position: absolute;
+  top: 11px;
+  right: 10px;
+  pointer-events: none;
+  border: solid #bababa;
+  border-top-width: medium;
+  border-right-width: medium;
+  border-bottom-width: medium;
+  border-left-width: medium;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  -webkit-transform: rotate(45deg);
+}
+.mobQS_select_reprt .select2-container--default .select2-selection--single .select2-selection__arrow b {
+  display: none;
+}
+.mobQS_report_input .form-control {
+  margin: 27px 0 0 0;
+  border-radius: 0px;
+  border: 1px solid #ebebeb;
+  box-shadow: unset;
+  max-width: 97%;
+  min-width: 97%;
+  font-size: 16px;
+}
+.mobQS_report_input .form-control::placeholder {
+  color: #b6b3b3;
+  font-family: 'Raleway-Medium';
+}
+.mobQS_report_submit {
+  text-align: right;
+  padding: 0 16px 0 13px;
+}
+.mobQS_report_submit button {
+  background: #bc1f18;
+  border: 1px solid #bc1f18;
+  border-radius: 5px;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 16px;
+  font-family: 'Raleway-Medium';
+  margin: 6px 0 4px 0;
+}
+/*report popup end*/
