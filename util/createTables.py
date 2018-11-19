@@ -16,8 +16,8 @@ CREATE TABLE eg_exams (
     ID SERIAL NOT NULL,
     exam_name VARCHAR(255) NOT NULL,
     level NUMERIC(1) NOT NULL,
-    parent_id integer,
-    popularity integer DEFAULT 0,
+    parent_id INTEGER,
+    popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
 );
@@ -29,9 +29,9 @@ eg_sections = '''
 CREATE TABLE eg_sections (
     ID SERIAL NOT NULL,
     section_name VARCHAR(255) NOT NULL,
-    parent_id integer,
-    exam_id integer,
-    popularity integer DEFAULT 0,
+    parent_id INTEGER,
+    exam_id INTEGER NOT NULL,
+    popularity INTEGER NOT NULL DEFAULT 0,
     level NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
@@ -49,7 +49,7 @@ CREATE TABLE eg_tests (
     answer TEXT NOT NULL,
     sect_data TEXT NOT NULL,
     duration VARCHAR(10) NOT NULL,
-    section_id integer,
+    section_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
 );
@@ -68,7 +68,7 @@ CREATE TABLE eg_users (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
     user_phone VARCHAR(10) UNIQUE NOT NULL,
-    access_level NUMERIC(1) DEFAULT 9,
+    access_level NUMERIC(1) NOT NULL DEFAULT 9,
     PRIMARY KEY (ID)
 );
 '''
@@ -84,7 +84,7 @@ CREATE TABLE eg_users (
 eg_usermeta = '''
 CREATE TABLE eg_usermeta (
     ID SERIAL NOT NULL,
-    user_id integer,
+    user_id INTEGER NOT NULL,
     meta_key VARCHAR(255) NOT NULL,
     meta_value TEXT NOT NULL,
     PRIMARY KEY (ID),
@@ -97,7 +97,7 @@ CREATE TABLE eg_usermeta (
 eg_login_session = '''
 CREATE TABLE eg_login_session (
     ID SERIAL NOT NULL,
-    user_id integer,
+    user_id INTEGER NOT NULL,
     user_name VARCHAR(255) NOT NULL,
     access_level NUMERIC(1) NOT NULL,
     token VARCHAR(255) NOT NULL,
@@ -136,12 +136,12 @@ CREATE TABLE eg_login_session (
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
     ID INTEGER NOT NULL,
-    test_submitted_count INTEGER DEFAULT 0,
+    test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     visible BOOLEAN NOT NULL DEFAULT TRUE,
     pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
     origin_source NUMERIC(2) NOT NULL,
-    popularity integer DEFAULT 0,
+    popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
@@ -175,7 +175,7 @@ CREATE TABLE eg_user_report (
     report_insight TEXT NOT NULL,
     marks_scored NUMERIC(5, 2) NOT NULL,
     time_taken NUMERIC(5) NOT NULL,
-    test_rating NUMERIC(1) DEFAULT 0,
+    test_rating NUMERIC(1) NOT NULL DEFAULT 0,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
@@ -404,7 +404,7 @@ CREATE TABLE eg_exam_packages (
     validity NUMERIC(4) NOT NULL,
     level_applicable NUMERIC(1) NOT NULL,
     exam_id INTEGER NOT NULL,
-    visibility NUMERIC(1) DEFAULT 9,
+    visibility NUMERIC(1) NOT NULL DEFAULT 9,
     PRIMARY KEY (ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
@@ -432,7 +432,7 @@ CREATE TABLE eg_user_id_package_map (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
-    transaction_id INTEGER,
+    transaction_id INTEGER NOT NULL,
     date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
@@ -514,7 +514,7 @@ CREATE TABLE eg_report_question (
     q_id VARCHAR(255) NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     dropdown_code INTEGER NOT NULL,
-    comment TEXT,
+    user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
