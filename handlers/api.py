@@ -882,7 +882,7 @@ class QuestionErrorReport(BaseHandler):
 
                     if res_count == 0:
                         # Insert the data into the database
-                        q = "INSERT INTO eg_report_question (user_id, test_id, q_id, sec_id, dropdown_code, comment, date_submitted, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
+                        q = "INSERT INTO eg_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
                         result = await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2)
                         
                         # Fetch user data
