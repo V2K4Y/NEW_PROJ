@@ -1177,13 +1177,13 @@ class TaxonomyReorder(BaseHandler):
 # Coupons
 
 class CouponsHome(BaseHandler):
-    @adminauthenticated
+    @userLevel6
     def get(self):
         self.render("admin/coupons_home.html")
 
 
 class CouponsGroupCheck(BaseHandler):
-    @userLevel7
+    @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1203,7 +1203,7 @@ class CouponsGroupCheck(BaseHandler):
 
 
 class CouponsActiveCount(BaseHandler):
-    @userLevel7
+    @userLevel6
     async def get(self):
         insight = []
         async with self.settings['pool'].acquire() as connection:
@@ -1244,11 +1244,11 @@ class CouponsActiveCount(BaseHandler):
 
 
 class CouponCheckBySerialRange(BaseHandler):
-    @userLevel7
+    @userLevel6
     async def get(self):
         self.render("admin/coupons/checkbyrange.html")
 
-    @userLevel7
+    @userLevel6
     async def post(self):
         serial_start = self.get_argument('serial_start')
         serial_end = self.get_argument('serial_end')
