@@ -486,5 +486,8 @@
 	            console.log("Something went wrong! Please try again later!");
 	        });
 		}
+		$scope.nbspToSpace = function(html) {
+			return html.replace(/&nbsp;/g, ' ');
+		}
 	}]);
 })(angular);

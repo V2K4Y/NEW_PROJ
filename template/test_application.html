@@ -252,7 +252,7 @@
 								</iframe>
 							</div>
 
-							<p class="ques_heading_text">&nbsp; <span ng-bind-html="toTrustedHTML(show_single_question['q_string'])"></span></p>
+							<p class="ques_heading_text">&nbsp; <span ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['q_string']))"></span></p>
 							<ul class="quest_ans_click" ng-repeat="ans in show_single_question['q_option']">
 								<li><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
 							</ul>
@@ -381,7 +381,6 @@
 										    </div>
 								  		</div>
 									</div>
-
 								</div>
 							</div>
 						</div>
