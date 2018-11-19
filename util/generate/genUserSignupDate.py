@@ -49,10 +49,17 @@ async def main():
                     temp_sess = sorted(temp_sess, key=lambda x: x['date_created'].timestamp(), reverse=True)[0]
                     signup_date_utc = temp_sess['date_created'].replace(tzinfo=tz.gettz('UTC'))
                     signup_date_local = signup_date_utc.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
-                    # Check if any non promotional coupon was activated (coupons that are not 'EG100' & 'EG150')
-                    q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND (coupon_id NOT IN (10315, 10316) OR coupon_id IS NULL);"
-                    non_promotional_coupons_activated = await connection.fetchval(q, user['id'])
-                    data_with_signup_date.append([user['id'], temp_sess['user_name'], temp_sess['user_email'], temp_sess['user_phone'], signup_date_local, non_promotional_coupons_activated])
+                    '''
+                    Aggregate transactiosn insight
+                        1. Check if promotional coupon was used, i.e. 'EG100' & 'EG150'
+                        2. Count transactions that happened without promotional coupon
+                    '''
+                    q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id IN (10315, 10316);"
+                    promotional_coupons_activated = await connection.fetchval(q, user['id'])
+                    q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1;"
+                    total_transactions = await connection.fetchval(q, user['id'])
+                    # Update array
+                    data_with_signup_date.append([user['id'], temp_sess['user_name'], temp_sess['user_email'], temp_sess['user_phone'], signup_date_local, total_transactions - promotional_coupons_activated, promotional_coupons_activated])
                 else:
                     # These were system generated users, that bypassed going through the table: eg_signup_temp_session
                     data_without_signup_date.append([user['id'], user['user_name'], user['user_email'], user['user_phone'], 'NA'])
@@ -62,7 +69,7 @@ async def main():
     data_with_signup_date.sort(key=lambda x: datetime.strptime(x[4], "%d %b %Y, %I:%M:%S %p"), reverse=True)
     with open('users.csv', 'w', encoding='utf-8') as f:
         writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(['User ID', 'Name', 'Email', 'Phone', 'Signup Date, Time', 'Non (EG150 & EG100) coupons activated'])
+        writer.writerow(['User ID', 'Name', 'Email', 'Phone', 'Signup Date, Time', 'Non (EG150 & EG100) transactions made', 'EG150 & EG100 coupons used'])
         writer.writerow([])
         writer.writerows(data_with_signup_date)
         writer.writerows(data_without_signup_date)
