@@ -1183,7 +1183,7 @@ class CouponsHome(BaseHandler):
 
 
 class CouponsGroupCheck(BaseHandler):
-    @adminauthenticated
+    @userLevel7
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1202,8 +1202,8 @@ class CouponsGroupCheck(BaseHandler):
         self.render("admin/coupons/group_check.html", groups=_groups)
 
 
-class CouponsActiveCheck(BaseHandler):
-    @adminauthenticated
+class CouponsActiveCount(BaseHandler):
+    @userLevel7
     async def get(self):
         insight = []
         async with self.settings['pool'].acquire() as connection:
@@ -1240,8 +1240,37 @@ class CouponsActiveCheck(BaseHandler):
                     '''
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-        self.render("admin/coupons/active_check.html", insight=insight)
+        self.render("admin/coupons/active_count.html", insight=insight)
 
+
+class CouponCheckBySerialRange(BaseHandler):
+    @userLevel7
+    async def get(self):
+        self.render("admin/coupons/checkbyrange.html")
+
+    @userLevel7
+    async def post(self):
+        serial_start = self.get_argument('serial_start')
+        serial_end = self.get_argument('serial_end')
+        # Check 1
+        if not serial_start.isdigit() or not serial_end.isdigit():
+            return self.write("<h1>Invalid Serial values</h1>")
+        serial_start, serial_end = int(serial_start), int(serial_end)
+        # Check 2
+        if serial_start > serial_end:
+            return self.write("<h1>Start ID cannot be more than End ID</h1>")
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT * FROM eg_coupons WHERE local_id >= $1 AND local_id <= $2 ORDER BY local_id;"
+                res = await connection.fetch(q, serial_start, serial_end)
+        data = []
+        for r in res:
+            # '1' signifies that coupon is used
+            if r['activation_count'] >= r['total_issueable']:
+                data.append([r['local_id'], 1])
+            else:
+                data.append([r['local_id'], 0])
+        self.write(escape.json_encode(data))
 
 #################################################
 #################################################

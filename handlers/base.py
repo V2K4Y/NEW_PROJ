@@ -143,6 +143,9 @@ level 6: For content team head with reponsibility to:
    14. TaxonomyRenameL5
    15. TaxonomyReorder
    16. UserCreate
+   17. CouponsActiveCount
+   18. CouponsGroupCheck
+   19. CouponCheckBySerialRange
 Note:
 L1 & L2 should be kept admin authenticaed because, any name chamge at this level would also
 require package name updates, which content team is not aware of.
