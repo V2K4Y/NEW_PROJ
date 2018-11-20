@@ -193,7 +193,7 @@ This helps to calculate accurate rank, and not take into account multiple submis
 Hence primary key is (user_id, test_id)
 '''
 eg_ranker = '''
-CREATE TABLE eg_ranker (
+CREATE TABLE eg_%s_ranker (
     user_id INTEGER NOT NULL,
     test_id INTEGER NOT NULL,
     report_id INTEGER NOT NULL,
@@ -201,9 +201,9 @@ CREATE TABLE eg_ranker (
     time_taken NUMERIC(5) NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(user_id, test_id),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
-    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
-    FOREIGN KEY (report_id) REFERENCES eg_user_report(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID),
+    FOREIGN KEY (report_id) REFERENCES eg_%s_user_report(ID)
 );
 '''
 
@@ -554,12 +554,12 @@ CREATE TABLE eg_whitelabel_clients (
 async def addMainTables(pool):
     async with pool.acquire() as connection:
         async with connection.transaction():
+            await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_exams)
             await connection.execute(eg_exam_packages)
             await connection.execute(eg_examid_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
-            await connection.execute(eg_whitelabel_clients)
 
 
 async def addWhiteLabelClient(pool):
@@ -594,6 +594,7 @@ async def addWhiteLabelClient(pool):
             await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_report_question % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_ranker % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_coupons % eg_hosttable_prefix)
             await connection.execute(eg_payment_temp_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))

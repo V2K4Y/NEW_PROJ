@@ -88,12 +88,12 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
 async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, section_name FROM eg_%s_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;" % self.eg_hosttable_prefix
+            q = "SELECT ID, section_name FROM eg_%s_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;" % eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
     L4 = []
     L4_ids = [x['id'] for x in res]
     if L4_ids:
-        L5 = await L5Details(pool, L4_ids, exam_available, user_has_pass)
+        L5 = await L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_pass)
         for x in res:
             L4.append({
                 'L5': L5.get(x['id'], []),
@@ -102,7 +102,7 @@ async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_p
     return L4
 
 
-async def L5Details(pool, L4_ids, exam_available, user_has_pass):
+async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_pass):
     '''
     Following are the cases
         1. User logged in
@@ -118,9 +118,9 @@ async def L5Details(pool, L4_ids, exam_available, user_has_pass):
             q = '''SELECT
                     ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable
                 FROM
-                    eg_tests AS ET
+                    eg_%s_tests AS ET
                 INNER JOIN
-                    eg_test_meta AS ETM
+                    eg_%s_test_meta AS ETM
                 ON
                     ET.ID = ETM.ID
                 WHERE
@@ -129,7 +129,7 @@ async def L5Details(pool, L4_ids, exam_available, user_has_pass):
                     visible = true
                 ORDER BY
                     ETM.popularity;
-                '''
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q, L4_ids)
     # Preparing data in standard L5 format
     L5 = dict()
@@ -331,11 +331,11 @@ class EC_L3(BaseHandler):
                         FROM
                             eg_%s_tests AS ET
                         INNER JOIN (
-                            SELECT ID FROM eg_sections WHERE exam_id = $1 AND level=4
+                            SELECT ID FROM eg_%s_sections WHERE exam_id = $1 AND level=4
                         ) AS ES
                         ON ET.section_id = ES.ID
                     );
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 stat[0] = int(await connection.fetchval(q1, L2_id))
                 stat[1] = int(await connection.fetchval(q2, L2_id))
                 exam_available, user_has_pass = False, False
@@ -604,16 +604,16 @@ class TestEvaluation(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # First check if it requires update
-                q = "SELECT marks_scored FROM eg_ranker WHERE user_id=$1 AND test_id=$2;"
+                q = "SELECT marks_scored FROM eg_%s_ranker WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
                 res = await connection.fetchval(q, user_id, test_id)
                 self.settings['log'].info(" ## DB_CALL: Getting best score from eg_ranker for update check.")
                 if res is None:
                     # This means it is the first time this user has given the test
-                    q = "INSERT INTO eg_ranker (user_id, test_id, report_id, marks_scored, time_taken, date_submitted) VALUES($1, $2, $3, $4, $5, $6);"
+                    q = "INSERT INTO eg_%s_ranker (user_id, test_id, report_id, marks_scored, time_taken, date_submitted) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, user_id, test_id, report_id, marks_scored_total, submitted_data['test_time'], date_submitted)
                     self.settings['log'].info(" ## DB_CALL: First time the test was given. Updated in eg_ranker.")
                 else:
-                    q = "UPDATE eg_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE user_id=$5 AND test_id=$6;"
+                    q = "UPDATE eg_%s_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE user_id=$5 AND test_id=$6;" % self.eg_hosttable_prefix
                     await connection.execute(q, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, user_id, test_id)
                     self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
         ##########################
@@ -635,13 +635,13 @@ class TestReport(BaseHandler):
                 q = '''
                     SELECT T.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
                     FROM
-                        eg_tests AS T
+                        eg_%s_tests AS T
                     INNER JOIN (
-                        SELECT * FROM eg_user_report AS R WHERE R.ID=$1
+                        SELECT * FROM eg_%s_user_report AS R WHERE R.ID=$1
                     ) AS UR
                     ON
                         T.ID = UR.test_id;
-                    '''
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res_user_report = await connection.fetchrow(q, rid)
                 self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
                 '''
@@ -652,23 +652,23 @@ class TestReport(BaseHandler):
                 Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
                 In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
                 '''
-                q = "SELECT count(1)+1 AS rank FROM eg_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;"
+                q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
                 rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
                 self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
-                q = "SELECT count(1) FROM eg_ranker WHERE test_id = $1;"
+                q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
                 total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
 
                 # Calculating leaderboard data
                 q = '''SELECT ID, user_name, sc.marks_scored, sc.report_id
-                    FROM eg_users
+                    FROM eg_%s_users
                     INNER JOIN (
-                    SELECT user_id, marks_scored, report_id FROM eg_ranker WHERE test_id = $1 LIMIT $2
+                    SELECT user_id, marks_scored, report_id FROM eg_%s_ranker WHERE test_id = $1 LIMIT $2
                     ) AS sc ON
-                    ID = sc.user_id ORDER BY sc.marks_scored DESC;'''
+                    ID = sc.user_id ORDER BY sc.marks_scored DESC;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
 
                 # Get topperdata from eg_user_report
-                q = "SELECT report_insight, time_taken FROM eg_user_report WHERE id=$1;"
+                q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
                 topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
                 self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
 
@@ -737,12 +737,12 @@ class TestReportSubmissionData(BaseHandler):
                     FROM
                         eg_%s_tests AS T
                     INNER JOIN
-                        eg_user_report AS UR
+                        eg_%s_user_report AS UR
                     ON
                         T.ID = UR.test_id
                     WHERE
                         UR.ID = $1;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
