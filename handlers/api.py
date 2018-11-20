@@ -49,18 +49,19 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                         L4.exam_id,
                         SUM(L5.total) AS total
                     FROM
-                        eg_%s_sections AS L4
+                        eg_sections AS L4
                     INNER JOIN(
                         SELECT
                             section_id,
                             COUNT(*) AS total
                         FROM
-                            eg_%s_tests
+                            eg_tests
                         GROUP BY
                             section_id
                     ) AS L5
                     ON
                         L4.ID = L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                     WHERE
                         L4.exam_id = ANY($1::int[])
                     GROUP BY
@@ -70,7 +71,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                     L2.ID = L3.exam_id
                 ORDER BY
                     L2.popularity;
-                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                ''' % eg_hosttable_prefix
             res = await connection.fetch(q, L2_ids)
 
     # Preparing data in standard L2 format
@@ -88,8 +89,20 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
 async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, section_name FROM eg_%s_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;" % eg_hosttable_prefix
+            q = '''
+                SELECT
+                    ID, section_name
+                FROM
+                    eg_sections AS ES
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
+                WHERE
+                    ES.parent_id=$1
+                AND
+                    ES.level=4
+                ORDER BY ES.popularity;
+                ''' % eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
+
     L4 = []
     L4_ids = [x['id'] for x in res]
     if L4_ids:
@@ -118,9 +131,9 @@ async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_
             q = '''SELECT
                     ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable
                 FROM
-                    eg_%s_tests AS ET
+                    eg_tests AS ET
                 INNER JOIN
-                    eg_%s_test_meta AS ETM
+                    eg_test_meta AS ETM
                 ON
                     ET.ID = ETM.ID
                 WHERE
@@ -129,7 +142,7 @@ async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_
                     visible = true
                 ORDER BY
                     ETM.popularity;
-                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                ''' % eg_hosttable_prefix
             res = await connection.fetch(q, L4_ids)
     # Preparing data in standard L5 format
     L5 = dict()
@@ -230,7 +243,7 @@ class EC_L0(BaseHandler):
                 res = await connection.fetch(q)
                 stat = [0, 0]           # [exams_covered, tests_available]
                 stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams WHERE level=2;")
-                stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_%s_tests;" % self.eg_hosttable_prefix)
+                stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id;" % self.eg_hosttable_prefix)
         # Preparing data from standard L1 format
         data = {
             'users_month': 512500,
@@ -283,15 +296,16 @@ class EC_L3(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                # Getting stats data for tests_available & tests_taken
+                # Get a general list
                 q = '''
                     SELECT
                         ES.ID,
                         ES.section_name,
                         E.exam_name
                     FROM
-                        eg_%s_sections AS ES
+                        eg_sections AS ES
                     INNER JOIN eg_exams AS E ON E.ID = ES.exam_id
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
                     WHERE
                         ES.exam_id = $1
                     AND
@@ -299,18 +313,20 @@ class EC_L3(BaseHandler):
                     ORDER BY ES.popularity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, L2_id)
+                # Getting stats data for tests_available & tests_taken
                 stat = [0, 0]                           # [tests_available, tests_taken]
                 q1 = '''
                 SELECT
                     SUM(L5.total) AS total
                 FROM
-                    eg_%s_sections AS L4
+                    eg_sections AS L4
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                 INNER JOIN(
                         SELECT
                         section_id,
                         COUNT(*) AS total
                         FROM
-                        eg_%s_tests
+                        eg_tests
                         GROUP BY
                         section_id
                     ) AS L5
@@ -319,23 +335,23 @@ class EC_L3(BaseHandler):
                     L4.exam_id = $1
                 GROUP BY
                     L4.exam_id
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % self.eg_hosttable_prefix
                 q2 = '''
                 SELECT
                     SUM(test_submitted_count)
                 FROM
-                    eg_%s_test_meta
+                    eg_test_meta
                 WHERE 
                     ID in (
                         SELECT ET.ID
                         FROM
-                            eg_%s_tests AS ET
+                            eg_tests AS ET
                         INNER JOIN (
-                            SELECT ID FROM eg_%s_sections WHERE exam_id = $1 AND level=4
+                            SELECT ID FROM eg_%s_section_subscription = $1 AND level=4
                         ) AS ES
                         ON ET.section_id = ES.ID
                     );
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % self.eg_hosttable_prefix
                 stat[0] = int(await connection.fetchval(q1, L2_id))
                 stat[1] = int(await connection.fetchval(q2, L2_id))
                 exam_available, user_has_pass = False, False
@@ -407,7 +423,7 @@ class TestLoad(BaseHandler):
                     " ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
-                q = "SELECT test_name, qdata, sect_data FROM eg_%s_tests WHERE ID=$1;" % self.eg_hosttable_prefix
+                q = "SELECT test_name, qdata, sect_data FROM eg_tests WHERE ID=$1;"
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(
                     " ## DB_CALL: Got test question data for test_id = %s" % test_id)

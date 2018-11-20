@@ -1,3 +1,5 @@
+
+
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
 ##
@@ -8,8 +10,8 @@ CREATE DATABASE edugorilla_db_3
 '''
 
 
-############################
-# For basic taxonomy
+################################################################################################################
+# For basic taxonomy & global content
 
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -23,10 +25,8 @@ CREATE TABLE eg_exams (
 );
 '''
 
-
-
 eg_sections = '''
-CREATE TABLE eg_%s_sections (
+CREATE TABLE eg_sections (
     ID SERIAL NOT NULL,
     section_name VARCHAR(255) NOT NULL,
     parent_id INTEGER,
@@ -34,15 +34,13 @@ CREATE TABLE eg_%s_sections (
     popularity INTEGER NOT NULL DEFAULT 0,
     level NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (parent_id) REFERENCES eg_%s_sections(ID),
+    FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
 '''
 
-
-
 eg_tests = '''
-CREATE TABLE eg_%s_tests (
+CREATE TABLE eg_tests (
     ID SERIAL NOT NULL,
     test_name VARCHAR(255) NOT NULL,
     qdata TEXT NOT NULL,
@@ -51,63 +49,10 @@ CREATE TABLE eg_%s_tests (
     duration VARCHAR(10) NOT NULL,
     section_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (section_id) REFERENCES eg_%s_sections(ID)
+    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
 );
 '''
 
-
-############################
-# For user-management
-#   • Access level is for deciding the rights associated with user
-#   • Currently a normal user starts at 9
-#   • Main admin is at 0
-eg_users = '''
-CREATE TABLE eg_%s_users (
-    ID SERIAL NOT NULL,
-    user_name VARCHAR(255) NOT NULL,
-    user_pass VARCHAR(255) NOT NULL,
-    user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_phone VARCHAR(10) UNIQUE NOT NULL,
-    access_level NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID)
-);
-'''
-
-
-
-# Currently defined meta_keys
-#   • city
-#   • state
-#   • qualification     - Highest Qualification
-#   • coi               - Ids of L1 which user choose
-#   • profile_pic
-eg_usermeta = '''
-CREATE TABLE eg_%s_usermeta (
-    ID SERIAL NOT NULL,
-    user_id INTEGER NOT NULL,
-    meta_key VARCHAR(255) NOT NULL,
-    meta_value TEXT NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
-);
-'''
-
-
-
-eg_login_session = '''
-CREATE TABLE eg_%s_login_session (
-    ID SERIAL NOT NULL,
-    user_id INTEGER NOT NULL,
-    user_name VARCHAR(255) NOT NULL,
-    access_level NUMERIC(1) NOT NULL,
-    token VARCHAR(255) NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
-);
-'''
-
-
-############################
 '''
  For test / report management and related metrics
     • test_free is kept exclusively in test_meta after certain thoughts:
@@ -134,7 +79,7 @@ CREATE TABLE eg_%s_login_session (
         Only after the test is totally created, it should be visible to users.
 '''
 eg_test_meta = '''
-CREATE TABLE eg_%s_test_meta (
+CREATE TABLE eg_test_meta (
     ID INTEGER NOT NULL,
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
@@ -143,12 +88,75 @@ CREATE TABLE eg_%s_test_meta (
     origin_source NUMERIC(2) NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
-    FOREIGN KEY (ID) REFERENCES eg_%s_tests(ID)
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+);
+'''
+################################################################################################################
+
+################################################################################################################
+# For local client subscriptions
+
+eg_section_subscription = '''
+CREATE TABLE eg_%s_section_subscription (
+    ID INTEGER NOT NULL,
+    level NUMERIC(1) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_sections(ID)
+);
+'''
+
+################################################################################################################
+
+
+############################
+# For user-management
+#   • Access level is for deciding the rights associated with user
+#   • Currently a normal user starts at 9
+#   • Main admin is at 0
+eg_users = '''
+CREATE TABLE eg_%s_users (
+    ID SERIAL NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    user_pass VARCHAR(255) NOT NULL,
+    user_email VARCHAR(255) UNIQUE NOT NULL,
+    user_phone VARCHAR(10) UNIQUE NOT NULL,
+    access_level NUMERIC(1) NOT NULL DEFAULT 9,
+    PRIMARY KEY (ID)
+);
+'''
+
+# Currently defined meta_keys
+#   • city
+#   • state
+#   • qualification     - Highest Qualification
+#   • coi               - Ids of L1 which user choose
+#   • profile_pic
+eg_usermeta = '''
+CREATE TABLE eg_%s_usermeta (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    meta_key VARCHAR(255) NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 
 
+eg_login_session = '''
+CREATE TABLE eg_%s_login_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    access_level NUMERIC(1) NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+);
+'''
 
+
+############################
 # Whenenver a test is started, a corrsponding test token is set in database as well as cookie, which is verified when the test
 # is submitted later on, and then removed subsequently
 
@@ -162,7 +170,7 @@ CREATE TABLE eg_%s_test_session (
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
-    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID)
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );
 '''
 
@@ -179,7 +187,7 @@ CREATE TABLE eg_%s_user_report (
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
-    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID)
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );
 '''
 
@@ -202,7 +210,7 @@ CREATE TABLE eg_%s_ranker (
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(user_id, test_id),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
-    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (report_id) REFERENCES eg_%s_user_report(ID)
 );
 '''
@@ -517,7 +525,7 @@ CREATE TABLE eg_%s_report_question (
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
@@ -556,6 +564,9 @@ async def addMainTables(pool):
         async with connection.transaction():
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_exams)
+            await connection.execute(eg_sections)
+            await connection.execute(eg_tests)
+            await connection.execute(eg_test_meta)
             await connection.execute(eg_exam_packages)
             await connection.execute(eg_examid_package_map)
             await connection.execute(eg_coupon_groups)
@@ -588,13 +599,11 @@ async def addWhiteLabelClient(pool):
             await connection.execute(eg_users % eg_hosttable_prefix)
             await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_login_session % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_sections % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_tests % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_test_meta % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_report_question % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_ranker % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_section_subscription % eg_hosttable_prefix)
+            await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_report_question % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_ranker % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_coupons % eg_hosttable_prefix)
             await connection.execute(eg_payment_temp_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
