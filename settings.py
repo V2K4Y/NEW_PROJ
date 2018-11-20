@@ -46,6 +46,7 @@ async def get_config():
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'login_url': "/signup",
+        'whitelabel_clientlist': dict(),
         'log': logging.getLogger()
     }
 ################################################################################################################################
@@ -110,6 +111,7 @@ They are listed below:
     1. generate_menu()                      :   Create base.html from base.template having the updated static menu
     2. generate_coupon_group_json()         :   Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
     3. generate_external_common_menu_json() :   Generates the JSON for testseries menu shown in the edugorilla.com
+    4. initializeWhiteLabelClientConfig()   :   Initializes whilelabel client list critical for in-memory quick access throughout the application
 '''
 
 #################################################################
@@ -320,6 +322,18 @@ async def generate_external_common_menu_json(pool):
                     DATA['L2'][L1_id].append([L2['exam_name'], url])
     with open('static/json/external_common_menu.json', 'w') as f:
         f.write(json.dumps(DATA))
+#################################################################
+
+#################################################################
+# 4. Initializes whilelabel client list critical for in-memory quick access throughout the application
+async def initializeWhiteLabelClientConfig(config):
+    async with config['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "SELECT * FROM eg_whitelabel_clients;"
+            res = await connection.fetch(q)
+    keys = ['id', 'brand_name', 'brand_email', 'brand_phone', 'brand_logo_url']
+    for client in res:
+        config['whitelabel_clientlist'][client['domain']] = {k:client[k] for k in keys}
 #################################################################
 
 ################################################################################################################################

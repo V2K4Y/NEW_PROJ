@@ -1,7 +1,7 @@
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
 ##
-CREATE DATABASE edugorilla_db
+CREATE DATABASE edugorilla_db_3
     WITH ENCODING='UTF8'
     OWNER='edugorilla_user'
     CONNECTION LIMIT=-1;
@@ -26,7 +26,7 @@ CREATE TABLE eg_exams (
 
 
 eg_sections = '''
-CREATE TABLE eg_sections (
+CREATE TABLE eg_%s_sections (
     ID SERIAL NOT NULL,
     section_name VARCHAR(255) NOT NULL,
     parent_id INTEGER,
@@ -34,7 +34,7 @@ CREATE TABLE eg_sections (
     popularity INTEGER NOT NULL DEFAULT 0,
     level NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
+    FOREIGN KEY (parent_id) REFERENCES eg_%s_sections(ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
 '''
@@ -42,7 +42,7 @@ CREATE TABLE eg_sections (
 
 
 eg_tests = '''
-CREATE TABLE eg_tests (
+CREATE TABLE eg_%s_tests (
     ID SERIAL NOT NULL,
     test_name VARCHAR(255) NOT NULL,
     qdata TEXT NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE eg_tests (
     duration VARCHAR(10) NOT NULL,
     section_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
+    FOREIGN KEY (section_id) REFERENCES eg_%s_sections(ID)
 );
 '''
 
@@ -62,7 +62,7 @@ CREATE TABLE eg_tests (
 #   • Currently a normal user starts at 9
 #   • Main admin is at 0
 eg_users = '''
-CREATE TABLE eg_users (
+CREATE TABLE eg_%s_users (
     ID SERIAL NOT NULL,
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
@@ -82,27 +82,27 @@ CREATE TABLE eg_users (
 #   • coi               - Ids of L1 which user choose
 #   • profile_pic
 eg_usermeta = '''
-CREATE TABLE eg_usermeta (
+CREATE TABLE eg_%s_usermeta (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     meta_key VARCHAR(255) NOT NULL,
     meta_value TEXT NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 
 
 
 eg_login_session = '''
-CREATE TABLE eg_login_session (
+CREATE TABLE eg_%s_login_session (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     user_name VARCHAR(255) NOT NULL,
     access_level NUMERIC(1) NOT NULL,
     token VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 
@@ -134,7 +134,7 @@ CREATE TABLE eg_login_session (
         Only after the test is totally created, it should be visible to users.
 '''
 eg_test_meta = '''
-CREATE TABLE eg_test_meta (
+CREATE TABLE eg_%s_test_meta (
     ID INTEGER NOT NULL,
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
@@ -143,7 +143,7 @@ CREATE TABLE eg_test_meta (
     origin_source NUMERIC(2) NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
-    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+    FOREIGN KEY (ID) REFERENCES eg_%s_tests(ID)
 );
 '''
 
@@ -153,7 +153,7 @@ CREATE TABLE eg_test_meta (
 # is submitted later on, and then removed subsequently
 
 eg_test_session = '''
-CREATE TABLE eg_test_session (
+CREATE TABLE eg_%s_test_session (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     user_name VARCHAR(255) NOT NULL,
@@ -161,14 +161,14 @@ CREATE TABLE eg_test_session (
     test_token VARCHAR(255) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
-    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID)
 );
 '''
 
 
 eg_user_report = '''
-CREATE TABLE eg_user_report (
+CREATE TABLE eg_%s_user_report (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     test_id INTEGER NOT NULL,
@@ -178,8 +178,8 @@ CREATE TABLE eg_user_report (
     test_rating NUMERIC(1) NOT NULL DEFAULT 0,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
-    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID)
 );
 '''
 
@@ -331,7 +331,7 @@ Note:
         for type 3 coupons as 6 years. But this is in an effort to keep any future entries of columns very strict
 '''
 eg_coupons = '''
-CREATE TABLE eg_coupons (
+CREATE TABLE eg_%s_coupons (
     ID SERIAL NOT NULL,
     coupongroup_id INTEGER NOT NULL,
     coupon_type NUMERIC(1) NOT NULL,
@@ -410,7 +410,6 @@ CREATE TABLE eg_exam_packages (
 );
 '''
 
-
 # For mapping ids in eg_exams & eg_exam_package.
 # This isn't stored as meta is because that wouldn't allow for a foreign key mapping
 # Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
@@ -428,16 +427,16 @@ CREATE TABLE eg_examid_package_map (
 # Again a user can have multiple packs
 # As the primary key is unique, this can allow same package to be bought by the user multiple times
 eg_user_id_package_map = '''
-CREATE TABLE eg_user_id_package_map (
+CREATE TABLE eg_%s_user_id_package_map (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     transaction_id INTEGER NOT NULL,
     date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (transaction_id) REFERENCES eg_payment_transactions(ID)
+    FOREIGN KEY (transaction_id) REFERENCES eg_%s_payment_transactions(ID)
 );
 '''
 
@@ -446,7 +445,7 @@ CREATE TABLE eg_user_id_package_map (
 # For temporary token generated during signups
 
 eg_signup_temp_session = '''
-CREATE TABLE eg_signup_temp_session (
+CREATE TABLE eg_%s_signup_temp_session (
     ID SERIAL NOT NULL,
     token VARCHAR(255) NOT NULL,
     otp NUMERIC(6) NOT NULL,
@@ -471,7 +470,7 @@ This will be kept for a limited lifetime, and will be cleaned after the user has
 Thus its prsence can serve to keep a track of unsuccessfull payment, so that user can continue if anything went wrong in between.
 '''
 eg_payment_temp_session = '''
-CREATE TABLE eg_payment_temp_session (
+CREATE TABLE eg_%s_payment_temp_session (
     ID SERIAL NOT NULL,
     token VARCHAR(255) NOT NULL,
     txnid VARCHAR(255) NOT NULL,
@@ -480,15 +479,15 @@ CREATE TABLE eg_payment_temp_session (
     package_id INTEGER NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID),
-    FOREIGN KEY (coupon_id) REFERENCES eg_coupons(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
 
 # If the transactions are successfull, they will have an entry in here
 eg_payment_transactions = '''
-CREATE TABLE eg_payment_transactions (
+CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
@@ -496,8 +495,8 @@ CREATE TABLE eg_payment_transactions (
     amount NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
-    FOREIGN KEY (coupon_id) REFERENCES eg_coupons(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 ############################
@@ -507,7 +506,7 @@ For report question
 '''
 
 eg_report_question = '''
-CREATE TABLE eg_report_question (
+CREATE TABLE eg_%s_report_question (
     ID SERIAL,
     user_id INTEGER NOT NULL,
     test_id INTEGER NOT NULL,
@@ -518,35 +517,98 @@ CREATE TABLE eg_report_question (
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_users(ID)
+    FOREIGN KEY (test_id) REFERENCES eg_%s_tests(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 
 
+################################################################################################################
+# Whitelabel clients
+
+
+'''
+Column Details
+    • brand_name        :   Will be shown on website
+    • brand_email       :   Will be shown on website
+    • brand_phone       :   Will be shown on website
+    • brand_logo_url    :   Will be shown on website
+    • domain            :   Will be used internally
+
+'''
+eg_whitelabel_clients = '''
+CREATE TABLE eg_whitelabel_clients (
+    ID SERIAL NOT NULL,
+    domain VARCHAR(255) UNIQUE NOT NULL,
+    brand_name VARCHAR(255) NOT NULL,
+    brand_email VARCHAR(255) UNIQUE NOT NULL,
+    brand_phone VARCHAR(10) UNIQUE NOT NULL,
+    brand_logo_url VARCHAR(255) UNIQUE NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+################################################################################################################
+
+
+async def addMainTables(pool):
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            await connection.execute(eg_exams)
+            await connection.execute(eg_exam_packages)
+            await connection.execute(eg_examid_package_map)
+            await connection.execute(eg_coupon_groups)
+            await connection.execute(eg_coupongroup_package_map)
+            await connection.execute(eg_whitelabel_clients)
+
+
+async def addWhiteLabelClient(pool):
+    domain = 'localhost:8888'
+    brand_name = 'Local Testing'
+    brand_email = 'local@testing.com'
+    brand_phone = '1234567890'
+    brand_logo_url = 'JJJ'
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            #=================================
+            # Update eg_whitelabel_clients
+            q = '''
+                INSERT INTO eg_whitelabel_clients
+                    (domain, brand_name, brand_email, brand_phone, brand_logo_url)
+                VALUES
+                    ($1, $2, $3, $4, $5)
+                RETURNING ID;
+                '''
+            eg_hosttable_prefix = await connection.fetchval(q, domain, brand_name, brand_email, brand_phone, brand_logo_url)
+            #=================================
+
+            #=================================
+            # Create remaining tables
+            await connection.execute(eg_users % eg_hosttable_prefix)
+            await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_login_session % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_sections % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_tests % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_test_meta % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_report_question % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_coupons % eg_hosttable_prefix)
+            await connection.execute(eg_payment_temp_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
+            #=================================
+
 
 async def main(PG_CONFIG):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            # Create new tables
-            await connection.execute(eg_exams)
-            await connection.execute(eg_sections)
-            await connection.execute(eg_tests)
-            await connection.execute(eg_users)
-            await connection.execute(eg_usermeta)
-            await connection.execute(eg_login_session)
-            await connection.execute(eg_test_meta)
-            await connection.execute(eg_test_session)
-            await connection.execute(eg_user_report)
-            await connection.execute(eg_ranker)
-            await connection.execute(eg_exam_packages)
-            await connection.execute(eg_examid_package_map)
-            await connection.execute(eg_signup_temp_session)
-            await connection.execute(eg_payment_transactions)
-            await connection.execute(eg_user_id_package_map)
-            await connection.execute(eg_payment_temp_session)
-            await connection.execute(eg_report_question)
+    await addMainTables(pool)
+    #### Add data in main tables
+    # Put here
+    ############################
+    await addWhiteLabelClient(pool)
 
 
 if __name__ == '__main__':

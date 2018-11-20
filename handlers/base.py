@@ -9,13 +9,25 @@ from hashlib import sha256
 
 class BaseHandler(RequestHandler):
     # Over-riding the default behaviour as our authentication requires async call
+    # Also making host authentication common part of all routes
     async def prepare(self):
+        '''
+        Overriding prepare() for acheieving 2 objectives
+            1. Async Behaviour: Against the default behaviour, our prepare is async
+            2. Host Authentication: For whitelabelling
+        '''
+        # Host authentication
+        hostname = self.request.headers.get('Host')
+        self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')
+        if self.eg_hosttable_prefix is None:
+            raise HTTPError(403, "Host not authenticated")
+        # Cookie authentication
         cookie_data = self.get_secure_cookie("eg_user", max_age_days=0.25)
         if cookie_data:
             user_id, c_token = cookie_data.decode().split(";")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT token, user_name, access_level, user_id FROM eg_login_session WHERE user_id=$1;"
+                    q = "SELECT token, user_name, access_level, user_id FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
                     res = await connection.fetchrow(q, int(user_id))    # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
                     self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
             if res and res['token'] == c_token:
@@ -50,13 +62,13 @@ class BaseHandler(RequestHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Delete any pre-existing token for that user
-                q = "DELETE FROM eg_login_session WHERE user_id=$1;"
+                q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
                 await connection.execute(q, user_id)
                 # Set the new token for that user
                 # Asynchronicity unverified, hence running in executor
                 token = await IOLoop.current().run_in_executor(None, uuid4)
                 token = token.hex
-                q = "INSERT INTO eg_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);"
+                q = "INSERT INTO eg_%s_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
                 await connection.execute(q, user_id, user_name, token, access_level)
         cookie_data = "%s;%s" % (user_id, token)
         self.set_secure_cookie("eg_user", cookie_data, expires_days=0.25)
@@ -68,7 +80,7 @@ class BaseHandler(RequestHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Delete any pre-existing token for that user
-                    q = "DELETE FROM eg_login_session WHERE user_id=$1;"
+                    q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, int(user_id))
             # Expire the cookie
             self.clear_cookie("eg_user")
