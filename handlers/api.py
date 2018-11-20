@@ -31,7 +31,7 @@ async def L1Details(pool, L0_id):
     return L1
 
 
-async def L2Details(pool, L1_id, L2_ids=None):
+async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
     async with pool.acquire() as connection:
         async with connection.transaction():
             if L2_ids is None:
@@ -49,13 +49,13 @@ async def L2Details(pool, L1_id, L2_ids=None):
                         L4.exam_id,
                         SUM(L5.total) AS total
                     FROM
-                        eg_sections AS L4
+                        eg_%s_sections AS L4
                     INNER JOIN(
                         SELECT
                             section_id,
                             COUNT(*) AS total
                         FROM
-                            eg_tests
+                            eg_%s_tests
                         GROUP BY
                             section_id
                     ) AS L5
@@ -70,7 +70,7 @@ async def L2Details(pool, L1_id, L2_ids=None):
                     L2.ID = L3.exam_id
                 ORDER BY
                     L2.popularity;
-                '''
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q, L2_ids)
 
     # Preparing data in standard L2 format
@@ -85,10 +85,10 @@ async def L2Details(pool, L1_id, L2_ids=None):
     return L2
 
 
-async def L4Details(pool, L3_id, exam_available, user_has_pass):
+async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;"
+            q = "SELECT ID, section_name FROM eg_%s_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;" % self.eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
     L4 = []
     L4_ids = [x['id'] for x in res]
@@ -230,7 +230,7 @@ class EC_L0(BaseHandler):
                 res = await connection.fetch(q)
                 stat = [0, 0]           # [exams_covered, tests_available]
                 stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams WHERE level=2;")
-                stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests;")
+                stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_%s_tests;" % self.eg_hosttable_prefix)
         # Preparing data from standard L1 format
         data = {
             'users_month': 512500,
@@ -262,7 +262,7 @@ class EC_L1(BaseHandler):
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], int(L1_id))
+        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, int(L1_id))
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
@@ -290,27 +290,27 @@ class EC_L3(BaseHandler):
                         ES.section_name,
                         E.exam_name
                     FROM
-                        eg_sections AS ES
+                        eg_%s_sections AS ES
                     INNER JOIN eg_exams AS E ON E.ID = ES.exam_id
                     WHERE
                         ES.exam_id = $1
                     AND
                         ES.level = 3
                     ORDER BY ES.popularity;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, L2_id)
                 stat = [0, 0]                           # [tests_available, tests_taken]
                 q1 = '''
                 SELECT
                     SUM(L5.total) AS total
                 FROM
-                    eg_sections AS L4
+                    eg_%s_sections AS L4
                 INNER JOIN(
                         SELECT
                         section_id,
                         COUNT(*) AS total
                         FROM
-                        eg_tests
+                        eg_%s_tests
                         GROUP BY
                         section_id
                     ) AS L5
@@ -319,23 +319,23 @@ class EC_L3(BaseHandler):
                     L4.exam_id = $1
                 GROUP BY
                     L4.exam_id
-                '''
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 q2 = '''
                 SELECT
                     SUM(test_submitted_count)
                 FROM
-                    eg_test_meta
+                    eg_%s_test_meta
                 WHERE 
                     ID in (
                         SELECT ET.ID
                         FROM
-                            eg_tests AS ET
+                            eg_%s_tests AS ET
                         INNER JOIN (
                             SELECT ID FROM eg_sections WHERE exam_id = $1 AND level=4
                         ) AS ES
                         ON ET.section_id = ES.ID
                     );
-                '''
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 stat[0] = int(await connection.fetchval(q1, L2_id))
                 stat[1] = int(await connection.fetchval(q2, L2_id))
                 exam_available, user_has_pass = False, False
@@ -353,7 +353,7 @@ class EC_L3(BaseHandler):
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, x['id']),
                 'name': x['section_name'],
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], res[0]['id'], exam_available, user_has_pass)
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], exam_available, user_has_pass)
         self.write(data)
 
 
@@ -368,7 +368,7 @@ class EC_L4(BaseHandler):
         # If the user is logged in we check if he has bought the package so that tests are available
         if self.current_user:
             exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.current_user, L2_id)
-        data = await L4Details(self.settings['pool'], L3_id, exam_available, user_has_pass)
+        data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, L3_id, exam_available, user_has_pass)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
@@ -387,13 +387,13 @@ class TestLoad(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Check if a previous test exists in test session of same user
-                token = await connection.fetchval("SELECT test_token FROM eg_test_session WHERE user_id=$1 AND test_id=$2;",
+                token = await connection.fetchval("SELECT test_token FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix,
                                                   self.current_user, test_id)
                 ############################################
                 # If an already started test exists, decide what has to be done.
                 # Currently just removing that token.
                 if token:
-                    q = "DELETE FROM eg_test_session WHERE user_id=$1 AND test_id=$2;"
+                    q = "DELETE FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, test_id)
                     self.settings['log'].info(
                         " ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
@@ -401,13 +401,13 @@ class TestLoad(BaseHandler):
 
                 # Set the test session token in eg-test_session
                 token = uuid4().hex
-                q = "INSERT INTO eg_test_session (user_id, user_name, test_id, test_token) VALUES ($1, $2, $3, $4);"
+                q = "INSERT INTO eg_%s_test_session (user_id, user_name, test_id, test_token) VALUES ($1, $2, $3, $4);" % self.eg_hosttable_prefix
                 await connection.execute(q, self.current_user, self.current_user_name, test_id, token)
                 self.settings['log'].info(
                     " ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
-                q = "SELECT test_name, qdata, sect_data FROM eg_tests WHERE ID=$1;"
+                q = "SELECT test_name, qdata, sect_data FROM eg_%s_tests WHERE ID=$1;" % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(
                     " ## DB_CALL: Got test question data for test_id = %s" % test_id)
@@ -472,7 +472,7 @@ class TestEvaluation(BaseHandler):
         ################
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT test_token, user_id, user_name, test_id FROM eg_test_session WHERE user_id=$1 AND test_token=$2;"
+                q = "SELECT test_token, user_id, user_name, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, c_user_id, c_token)
                 self.settings['log'].info(
                     " ## DB_CALL: For test submit authentication, getting test session cookie from database.")
@@ -496,7 +496,7 @@ class TestEvaluation(BaseHandler):
         # 1. test evaluation : db call to get qdata & answers
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
+                q = 'SELECT qdata, sect_data, answer FROM eg_%s_tests WHERE ID=$1;' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
         ##########################
@@ -577,13 +577,13 @@ class TestEvaluation(BaseHandler):
         insight = escape.json_encode(insight)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "DELETE FROM eg_test_session WHERE user_id=$1 AND test_id=$2;"
+                q = "DELETE FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
                 await connection.execute(q, user_id, test_id)
                 self.settings['log'].info(" ## DB_CALL: Deleted test_session from database after successfull submission.")
-                q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;"
+                q = "UPDATE eg_%s_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;" % self.eg_hosttable_prefix
                 await connection.execute(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
-                q = "INSERT INTO eg_user_report (user_id, test_id, report_insight, marks_scored, time_taken, date_submitted) VALUES ($1, $2, $3, $4, $5, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;"
+                q = "INSERT INTO eg_%s_user_report (user_id, test_id, report_insight, marks_scored, time_taken, date_submitted) VALUES ($1, $2, $3, $4, $5, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'])
                 report_id, date_submitted = res['id'], res['date_submitted']        #  The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
@@ -735,14 +735,14 @@ class TestReportSubmissionData(BaseHandler):
                     SELECT
                        T.qdata, T.answer, UR.report_insight
                     FROM
-                        eg_tests AS T
+                        eg_%s_tests AS T
                     INNER JOIN
                         eg_user_report AS UR
                     ON
                         T.ID = UR.test_id
                     WHERE
                         UR.ID = $1;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
@@ -793,14 +793,14 @@ class TestReportDataForPdf(BaseHandler):
                     SELECT
                        T.qdata, T.answer, UR.report_insight
                     FROM
-                        eg_tests AS T
+                        eg_%s_tests AS T
                     INNER JOIN
-                        eg_user_report AS UR
+                        eg_%s_user_report AS UR
                     ON
                         T.ID = UR.test_id
                     WHERE
                         UR.ID = $1;
-                    '''
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
@@ -850,7 +850,7 @@ class SubmitReviewData(BaseHandler):
         # Update database
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_user_report SET test_rating=$1 WHERE ID=$2;"
+                q = "UPDATE eg_%s_user_report SET test_rating=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                 await connection.execute(q, int(data['rating']), int(data['report_id']))
         self.write("1")
 
@@ -877,16 +877,16 @@ class QuestionErrorReport(BaseHandler):
                     Check if the same data is in database or not.
                     If the data is already in database then send error message.
                     '''
-                    q = "SELECT count(1) FROM eg_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;"
+                    q = "SELECT count(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
                     res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
 
                     if res_count == 0:
                         # Insert the data into the database
-                        q = "INSERT INTO eg_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
+                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
                         result = await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2)
                         
                         # Fetch user data
-                        q = "SELECT user_name, user_email, user_phone FROM eg_users WHERE id=$1;"
+                        q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
                         user_result = await connection.fetchrow(q, self.current_user)
                     else:
                         DS['status'] = False
@@ -945,13 +945,13 @@ class PackageInfoByTransaction(BaseHandler):
                         SELECT
                             EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
                         FROM
-                            eg_user_id_package_map AS UIPM
+                            eg_%s_user_id_package_map AS UIPM
                         INNER JOIN
                             eg_exam_packages AS EP
                         ON
                             EP.ID = UIPM.package_id
                         INNER JOIN
-                            eg_payment_transactions AS PT
+                            eg_%s_payment_transactions AS PT
                         ON
                             UIPM.transaction_id = PT.ID
                         WHERE
@@ -959,7 +959,7 @@ class PackageInfoByTransaction(BaseHandler):
                     ) AS DD
                     ON
                         DD.package_id = EPM.package_id;
-                    '''
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user, int(tid))
                 self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
         if not res:
@@ -989,7 +989,7 @@ class PackageInfoByTransaction(BaseHandler):
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
         if rem_timedelta.total_seconds() > 0:
             L2_ids = [r['l2_id'] for r in res]
-            L2_details = await L2Details(self.settings['pool'], L1_id=None, L2_ids=L2_ids)
+            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, L1_id=None, L2_ids=L2_ids)
         else:
             L2_details = []
 
@@ -1014,10 +1014,10 @@ class MyTestsAttempted(BaseHandler):
                     SELECT
                         test.test_name, test.sect_data, test.duration, report.ID
                     FROM
-                        eg_tests AS test
+                        eg_%s_tests AS test
                     INNER JOIN (
                         SELECT
-                            ID, test_id FROM eg_user_report
+                            ID, test_id FROM eg_%s_user_report
                         WHERE
                             user_id=$1
                         ORDER BY
@@ -1025,7 +1025,7 @@ class MyTestsAttempted(BaseHandler):
                     ) AS report
                     ON
                         test.ID = report.test_id;
-                    '''
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 attempted = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
                 # Get data of packages bought
@@ -1033,7 +1033,7 @@ class MyTestsAttempted(BaseHandler):
                     SELECT
                         EP.pack_name, UIPM.transaction_id
                     FROM
-                        eg_user_id_package_map AS UIPM
+                        eg_%s_user_id_package_map AS UIPM
                     INNER JOIN
                         eg_exam_packages AS EP
                     ON
@@ -1042,7 +1042,7 @@ class MyTestsAttempted(BaseHandler):
                         user_id=$1
                     ORDER BY
                         UIPM.date_started DESC;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 bought = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
 
@@ -1082,12 +1082,12 @@ class MyTestsProfileCard(BaseHandler):
                 SELECT
                     *
                 FROM
-                    eg_users AS U
+                    eg_%s_users AS U
                 INNER JOIN
-                    eg_usermeta AS UM
+                    eg_%s_usermeta AS UM
                 ON
                     U.ID = UM.user_id
-                WHERE U.ID=$1;'''
+                WHERE U.ID=$1;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user)
                 meta = {x['meta_key']: x['meta_value'] for x in res}
                 coi = escape.json_decode(meta['coi'])
@@ -1135,25 +1135,25 @@ class ProfileUpdate(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Updating contents for eg_user
-                q = "UPDATE eg_users SET user_name=$1 WHERE ID=$2;"
+                q = "UPDATE eg_%s_users SET user_name=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                 await connection.execute(q, name, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Updated username for user %s." % self.current_user)
                 # If new profile pic is in POST body & old profile_pic also exists, delete old image from disk.
                 if self.request.files.get('profile_pic'):
-                    q = "SELECT meta_value FROM eg_usermeta WHERE user_id=$1 AND meta_key='profile_pic';"
+                    q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id=$1 AND meta_key='profile_pic';" % self.eg_hosttable_prefix
                     old_filename = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Checking old profile_pic usermata.")
                     if old_filename:
                         os.remove("%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), old_filename))
                         self.settings['log'].info(" >> Old profile picture deleted from disk.")
-                    q = "UPDATE eg_usermeta SET meta_value=$1 WHERE user_id=$2 AND meta_key='profile_pic';"
+                    q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE user_id=$2 AND meta_key='profile_pic';" % self.eg_hosttable_prefix
                     await connection.execute(q, img_filename, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Updated profile pic meta for user %s." % self.current_user)
                 else:
                     self.settings['log'].info(" >> No profile pic uploaded.")
                 # Updating for eg_usermeta
                 q = '''
-                    UPDATE eg_usermeta AS UM
+                    UPDATE eg_%s_usermeta AS UM
                     SET meta_value = T.meta_value
                     FROM (VALUES
                         ('city', $1),
@@ -1161,7 +1161,7 @@ class ProfileUpdate(BaseHandler):
                         ('coi', $3)
                     ) AS T (meta_key, meta_value)
                     WHERE UM.user_id = $4 AND UM.meta_key = T.meta_key
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 await connection.execute(q, city, state, escape.json_encode(coi), self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Updated remaing usermeta for user %s" % self.current_user)
         self.write("1")
@@ -1176,13 +1176,13 @@ class PasswordUpdate(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 h_old_pass = self.hash_password(old_pass)
-                q = "SELECT user_pass FROM eg_users WHERE ID=$1;"
+                q = "SELECT user_pass FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                 res = await connection.fetchval(q, self.current_user)
                 # Check if old password is matching
                 if res == h_old_pass:
                     # Update eg_users
                     h_new_pass = self.hash_password(new_pass)
-                    q = "UPDATE eg_users SET user_pass=$1 WHERE ID=$2;"
+                    q = "UPDATE eg_%s_users SET user_pass=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, h_new_pass, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Password successfully updated fro user %s" % self.current_user)
                     return self.write("1")
@@ -1207,12 +1207,12 @@ class LoginHandler(BaseHandler):
             async with connection.transaction():
                 if username.isdigit():
                     # Login using mobile number
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_phone=$1 AND user_pass=$2;"
+                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_phone=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
                     res = await connection.fetchrow(q, username, hpassword)
                     self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
                 else:
                     # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_email=$1 AND user_pass=$2;"
+                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_email=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
                     res = await connection.fetchrow(q, username, hpassword)
                     self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
@@ -1261,7 +1261,7 @@ class ForgotPassword_ST1(BaseHandler):
             # Check if any user exists with this phone
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT COUNT(1) AS total FROM eg_users WHERE user_phone=$1"
+                    q = "SELECT COUNT(1) AS total FROM eg_%s_users WHERE user_phone=$1" % self.eg_hosttable_prefix
                     res = await connection.fetchval(q, mobile_no)
                     self.settings['log'].info(" ## DB_CALL: Checking of the phone exists with any user.")
                     if not res:
@@ -1270,7 +1270,7 @@ class ForgotPassword_ST1(BaseHandler):
                     else:
                         token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                        q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);"
+                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                         await connection.execute(q, token, otp, "", "", "", mobile_no)
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
         else:
@@ -1300,8 +1300,8 @@ class ForgotPassword_ST2(BaseHandler):
             token = cookie_data.decode()
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT otp, user_phone FROM eg_signup_temp_session WHERE token='%s';" % token
-                    res = await connection.fetchrow(q)
+                    q = "SELECT otp, user_phone FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
                     # user_otp will be string
@@ -1312,7 +1312,7 @@ class ForgotPassword_ST2(BaseHandler):
                         password = self.hash_password(user_otp + user_otp[::-1])[:10]
                         hpassword = self.hash_password(password)
                         # Update the hashed password in Database
-                        q = "UPDATE eg_users SET user_pass=$1 WHERE user_phone=$2"
+                        q = "UPDATE eg_%s_users SET user_pass=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
                         await connection.execute(q, hpassword, res['user_phone'])
                         # Send the raw password to user via message
                         await sendOTP(password, res['user_phone'], m_type=2)
@@ -1357,15 +1357,15 @@ class Signup_ST1(BaseHandler):
         # Checking if email / phone already exist with any user
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT COUNT(1) FROM eg_users WHERE user_phone='%s';" % mobile_no
-                flag = await connection.fetchval(q)
+                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                flag = await connection.fetchval(q, mobile_no)
                 if flag:
                     resp_body['error'] = 'Phone number already registered with user.'
                     self.settings['log'].info(" >> Phone number already registered with user.")
                     return self.write(resp_body)
 
-                q = "SELECT COUNT(1) FROM eg_users WHERE user_email='%s';" % email
-                flag = await connection.fetchval(q)
+                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                flag = await connection.fetchval(q, email)
                 if flag:
                     resp_body['error'] = 'Email already registered with user.'
                     self.settings['log'].info(" >> Email already registered with user.")
@@ -1376,9 +1376,9 @@ class Signup_ST1(BaseHandler):
         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ('%s', %s, '%s', '%s', '%s', '%s');" % (token, otp, full_name, hpassword, email, mobile_no)
+                q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                 self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
-                await connection.execute(q)
+                await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no)
 
         # Sending OTP / verification link to phone & email
         await sendOTP(otp, mobile_no, m_type=1)
@@ -1402,8 +1402,8 @@ class Signup_ResendOTP(BaseHandler):
             token = cookie_data.decode()
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT user_phone, otp FROM eg_signup_temp_session WHERE token='%s';" % token
-                    res = await connection.fetchrow(q)
+                    q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
                         await sendOTP(res['otp'], res['user_phone'], m_type=1)
@@ -1427,8 +1427,8 @@ class Signup_ST2(BaseHandler):
             token = cookie_data.decode()
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT otp FROM eg_signup_temp_session WHERE token='%s';" % token
-                    res = await connection.fetchval(q)
+                    q = "SELECT otp FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchval(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
                     # user_otp will be string
@@ -1479,35 +1479,31 @@ class Signup_ST3(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Get session data
-                    q = "SELECT * FROM eg_signup_temp_session WHERE token='%s';" % token
-                    res = await connection.fetchrow(q)
+                    q = "SELECT * FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, token)
                     if res:
                         # Insert into eg_user
                         self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                         q = '''
                         INSERT INTO
-                            eg_users (
-                                user_name, user_pass, user_email, user_phone
-                            )
-                        VALUES (
-                            '%s', '%s', '%s', '%s'
-                        )
+                            eg_%s_users (user_name, user_pass, user_email, user_phone)
+                        VALUES ($1, $2, $3, $4)
                         RETURNING
                             ID;
-                        ''' % (res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
-                        uid = await connection.fetchval(q)
+                        ''' % self.eg_hosttable_prefix
+                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         # Insert remaining data into eg_user_meta
                         q = '''
                         INSERT INTO
-                            eg_usermeta (user_id, meta_key, meta_value)
+                            eg_%s_usermeta (user_id, meta_key, meta_value)
                         VALUES
                             ({0}, 'city', '{1}'),
                             ({0}, 'state', '{2}'),
                             ({0}, 'qualification', '{3}'),
                             ({0}, 'coi', '{4}'),
                             ({0}, 'profile_pic', '');
-                        '''.format(uid, city, state, qualification, L1_ids)
+                        '''.format(uid, city, state, qualification, L1_ids) % self.eg_hosttable_prefix
                         await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
@@ -1551,7 +1547,7 @@ class EC_UnlockAjax(BaseHandler):
                         pack_name, validity;
                     '''
                 res = await connection.fetch(q, L2_id)
-                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
+                self.settings['log'].info(" ## DB_CALL: Getting Package information for tagged for L2_id %s." % L2_id)
         DS = []
         for x in res:
             p = [x['pack_name'], float(x['price']), float(x['orig_price']), int(x['validity']), "/cart/exam_package/%s" % x['id']]
@@ -1564,8 +1560,8 @@ class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_exam_packages WHERE ID=%s;" % pack_id
-                res = await connection.fetchrow(q)
+                q = "SELECT * FROM eg_exam_packages WHERE ID=$1;"
+                res = await connection.fetchrow(q, pack_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
         DS = [res['pack_name'], res['description'], float(res['price']), float(res['orig_price']), int(res['validity']), pack_id]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
@@ -1576,7 +1572,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_code, current_user):
     DS = {
         'id': None,
         'error': None,
@@ -1600,7 +1596,7 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
                 5. Check if given package id is applicable on given coupon
             '''
             # Check 1
-            q = "SELECT * FROM eg_coupons WHERE coupon_code=$1;"
+            q = "SELECT * FROM eg_%s_coupons WHERE coupon_code=$1;" % eg_hosttable_prefix
             coupon = await connection.fetchrow(q, coupon_code.lower())
             log.info(" ## DB_CALL: Get the coupon details for c_code: %s" % coupon_code)
             if not coupon:
@@ -1618,7 +1614,7 @@ async def checkCouponDiscount(pool, log, pack_id, coupon_code, current_user):
                 return DS
 
             # Check 4
-            q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id=$2;"
+            q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE user_id=$1 AND coupon_id=$2;" % eg_hosttable_prefix
             per_user_count = await connection.fetchval(q, current_user, coupon['id'])
             log.info(" ## DB_CALL: Get the per user activation count for this coupon")
             if per_user_count >= coupon['per_user_count']:
@@ -1690,12 +1686,12 @@ class CouponPackagesAjax(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_coupons WHERE coupon_code=$1;"
+                q = "SELECT * FROM eg_%s_coupons WHERE coupon_code=$1;" % self.eg_hosttable_prefix
                 coupon = await connection.fetchrow(q, coupon_code)
                 self.settings['log'].info(" ## DB_CALL: Get the coupon details for c_code: %s" % coupon_code)
                 if coupon and self.current_user is not None and coupon['coupon_type'] == 4:
                     # Check if 'per_user_count' is within total activations made by the current user
-                    q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id=$2;"
+                    q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE user_id=$1 AND coupon_id=$2;" % self.eg_hosttable_prefix
                     per_user_count = await connection.fetchval(q, self.current_user, coupon['id'])
                     self.settings['log'].info(" ## DB_CALL: Get the per user activation count for this coupon")
 
@@ -1743,7 +1739,7 @@ class CouponApplyAjax(BaseHandler):
         data = escape.json_decode(self.request.body)
         pack_id = await self.sanitize_input(data["pack_id"])
         coupon_code = await self.sanitize_input(data["coupon"])
-        DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], int(pack_id), coupon_code, self.current_user)
+        DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, int(pack_id), coupon_code, self.current_user)
         self.write(DS)
 
 
@@ -1810,14 +1806,14 @@ class PaymentHandler(BaseHandler):
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], pack_id, coupon_code, self.current_user)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, pack_id, coupon_code, self.current_user)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_users WHERE ID=$1;"
+                q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                 user = await connection.fetchrow(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
                 q = "SELECT * FROM eg_exam_packages WHERE ID=$1;"
@@ -1844,7 +1840,7 @@ class PaymentHandler(BaseHandler):
             # Updating the temporary transaction data in eg_payment_temp_session
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_payment_temp_session (token, txnid, user_id, coupon_id, package_id) VALUES ($1, $2, $3, $4, $5);"
+                    q = "INSERT INTO eg_%s_payment_temp_session (token, txnid, user_id, coupon_id, package_id) VALUES ($1, $2, $3, $4, $5);" % self.eg_hosttable_prefix
                     await connection.execute(q, token, data['txnid'], self.current_user, coupon_id, package['id'])
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
 
@@ -1872,21 +1868,21 @@ class PaymentSuccess(BaseHandler):
         if status == 'success':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "DELETE FROM eg_payment_temp_session WHERE txnid=$1 RETURNING *;"
+                    q = "DELETE FROM eg_%s_payment_temp_session WHERE txnid=$1 RETURNING *;" % self.eg_hosttable_prefix
                     temp_session = await connection.fetchrow(q, txnid)
                     self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % txnid)
             if temp_session:
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         # Updaing eg_payment_transactions
-                        q = "INSERT INTO eg_payment_transactions (user_id, coupon_id, txnid, amount) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                        q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, amount) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
                         transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], txnid, amount)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
                         # Update coupon used count
-                        q = "UPDATE eg_coupons SET activation_count = activation_count+1 WHERE ID=$1;"
+                        q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
                         await connection.execute(q, temp_session['coupon_id'])
                         # Updating eg_user_id_package_map
-                        q = "INSERT INTO eg_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);"
+                        q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                         await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
                 self.render("payment_success.html")
