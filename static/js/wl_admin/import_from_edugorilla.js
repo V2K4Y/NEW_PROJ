@@ -1,7 +1,7 @@
 /*
     This is not a piece of code, but a piece of magic.
     Let it embrace your life, and you will feel the joy of love again.
-                                            - 21 Nov 2018
+                                            - 21 Nov 2018 (commit id: ca21ac871624305558cbd427c534e2619015215e)
 */
 
 "use strict";
@@ -156,16 +156,23 @@ function chaninClean(idx_start, triggered_by_activate_action = false) {
     /*
     Cases:
         1. In normal cases, chainCLean() would be called by single button click. Hence it should always check for unchecking the activate all switch
-            Because if it was activated by activateAction(), then any click on a single button of same card should deactivate it.
-        2. Howevere chainCLean() can also be triggered by activateAction(), where the expected behavious shoudl be:
-            > Hide all items in next
-            In all other cases, it should do the following:
-            > Show the next in chain
-            > Activate the switch of next indicating that all are selected, if no-one disturbs it
-            > In general uncheck the activateAction() switch of current
+           Because if it was activated by activateAction(), then any click on a single button of same card should deactivate it.
+           Hence it should do the following:
+                > Show the next in chain
+                > Activate the switch of next indicating that all are selected, if no-one disturbs it
+                > In general uncheck the activateAction() switch of current card
+
+        2. However chainCLean() can also be triggered by activateAction(), where the expected behavious should be:
+                > Hide all items in next card
+                > Uncheck the default triggered active switch of next card (otherwise the submit test will fail)
+                > Remove active from any button in next card (otherwise the submit test will fail)
     */
     if (triggered_by_activate_action) {
+        $(`#L${idx_start+1} div:eq(2) div input`).prop('checked', false);
         $(`#L${idx_start + 1}`).parent().hide();
+        $(`#L${idx_start+1} div:eq(1)`).find('button').each(function(_, node){
+            $(node).removeClass("active");
+        });
     } else {
         $(`#L${idx_start + 1}`).parent().show();
         $(`#L${idx_start+1} div:eq(2) div input`).click();
@@ -206,7 +213,6 @@ function submit() {
                 local_idx = parseInt($(node).attr('id'));
             }
         });
-        console.log(':', [local_count, local_idx]);
         return [local_count, local_idx];
     }
     var data = {'all_active_count': 0, 'check_stat': null, 'single_active_check_passed': true};
