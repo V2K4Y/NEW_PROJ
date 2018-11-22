@@ -6,6 +6,8 @@
 
 "use strict";
 window.onload = updateNextCard(-1, null);
+var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
+var STORE_AGE = 4;       // In seconds
 
 function btnAction(obj) {
     /*
@@ -137,26 +139,30 @@ function chainClean(curr_level, triggered_by_activate_action = false) {
     }
 }
 
-function submit() {
+function verifySelectionsConfirmSubmit() {
     /*
     If (the submit was triggered after checking any of the "Activate all",):
         send the id of the previous activated card.
     Else:
         send the id of last activated card
-    Note: These have to be done only after checks, for unknown corner cases, reason why "check_count" & "check_stat" is used
+    Note: These have to be done only after checks to prevent unknown corner cases, reason why "check_count" & "check_stat" is used
     */
     function getActiveButtonIndex(buttons) {
         var local_count = 0;
         var local_idx = null;
+        var name = null;
         buttons.each(function (idx_btn, node) {
             if ($(node).hasClass('active')) {
                 local_count += 1;
                 local_idx = parseInt($(node).attr('id').split('_')[1]);
+                name = $(node).text().trim();
             }
         });
-        return [local_count, local_idx];
+        return [local_count, local_idx, name];
     }
+    // Verifying Selections
     var data = { 'all_active_count': 0, 'check_stat': null, 'single_active_check_passed': true };
+    var last_btn_name = null;
     for (var idx_card = 0; idx_card <= 4; idx_card++) {
         if ($(`#L${idx_card} div:eq(2) div input`).prop('checked')) {
             if (idx_card == 0) {
@@ -166,6 +172,7 @@ function submit() {
                 var buttons = $(`#L${idx_card - 1} button`);
                 var local_stat = getActiveButtonIndex(buttons);
                 data.check_stat = [idx_card - 1, local_stat[1]];
+                last_btn_name = local_stat[2];
             }
             data.all_active_count += 1;
         } else {
@@ -173,6 +180,7 @@ function submit() {
             var local_stat = getActiveButtonIndex(buttons);
             if (local_stat[0] == 1) {
                 data.check_stat = [idx_card, local_stat[1]];
+                last_btn_name = local_stat[2];
             } else if (local_stat[1] > 1) {
                 data.single_active_check_passed = false;
                 break;
@@ -188,19 +196,48 @@ function submit() {
     if (data.all_active_count > 1 || !data.single_active_check_passed || !data.check_stat) {
         alert('Somethinhg went wrong.');
     } else {
-        var url = "/api/v1/wl_admin/content_import_ajax";
-        $.ajax({
-            type: 'POST',
-            url: url,
-            data: JSON.stringify(data),
-            contentType: 'application/json',
-            dataType: 'json',
-            success: function () {
-                window.location = "/wl_admin";
-            },
-            error: function (xhr, status, err) {
-                alert('Somethinhg went wrong.');
-            }
-        });
+        // Update the modal text
+        if (data.check_stat[0] == -1) {
+            $('#optional_yyzz').hide();
+            $('#xxyy').html("all the EduGorilla hosted exams");
+        } else {
+            $('#optional_yyzz').show();
+            $('#xxyy').html(last_btn_name);
+        }
+        // Dump the data locally
+        $('#quantum_hypocrisy_in_parallel_universe').html(JSON.stringify(data));
+        // Activate the modal
+        $('#dangerModal').modal("show");
     }
+}
+
+function submitAction() {
+    var url = "/api/v1/wl_admin/content_import_ajax";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: $('#quantum_hypocrisy_in_parallel_universe').html(),
+        contentType: 'application/json',
+        dataType: 'json',
+        success: function () {
+            // Hide the modal
+            $('#dangerModal').modal("hide");
+            window.location = "/wl_admin";
+            // Dump in session to be shown at next page
+            sessionStorageDumpData("Successfully imported");
+        },
+        error: function (xhr, status, err) {
+            alert('Somethinhg went wrong.');
+        }
+    });
+}
+
+function sessionStorageDumpData(msg) {
+    var sess_json = JSON.stringify({
+            'MSG': msg,
+            'DUMP_TIME': (new Date()).getTime(),
+            'STORE_AGE': STORE_AGE
+        });
+    sessionStorage.setItem(SESSION_STORE_KEY_NAME, sess_json);
+    console.log(`>> Session data dumped after partial progress (${CURR_PDF_FILE_INDEX}/${REFORMED_DATA.length})`);
 }

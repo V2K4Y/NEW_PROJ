@@ -1,5 +1,17 @@
 {% extends base.html %}
 
+{% block resources_header %}
+<style>
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-md-2 col-sm-4">
@@ -25,4 +37,31 @@
         </div>
     </div>
 </div>
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script>
+    window.onload = sessionStorageDataCheckAndRestore();
+    // General quick solution just for demo, to be replaced
+    function sessionStorageDataCheckAndRestore() {
+        var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
+        var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
+        var time_gap = (new Date().getTime() - sess_json.DUMP_TIME) / 1000;
+        console.log('time gap:', time_gap);
+        if (time_gap < sess_json.STORE_AGE) {
+            $(".egAlertTop strong").html(sess_json.MSG);
+            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+        }
+        sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
+    }
+</script>
 {% end %}

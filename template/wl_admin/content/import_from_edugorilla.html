@@ -58,10 +58,38 @@
 </div>
 <div class="row justify-content-center" style="display: none;" id="mySubmit">
     <div class="col-4 col-sm-4 col-md-1">
-        <button class="btn btn-pill btn-block btn-success" onclick="submit()">Submit</button>
+        <button class="btn btn-pill btn-block btn-success" onclick="verifySelectionsConfirmSubmit()">Submit</button>
     </div>
 </div>
-<br>
+
+<!-- Modal -->
+<div class="row" style="z-index: 999999;">
+    <div class="modal fade" id="dangerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
+        aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Confirm Import</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>This will import&nbsp;<span id="xxyy" style="font-weight: bold; text-decoration: underline;"></span>
+                        <span id="optional_yyzz">and all its descendents</span>&nbsp;!
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" type="button" onclick="submitAction();">Import</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                </div>
+                <div id="quantum_hypocrisy_in_parallel_universe" style="display: none;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% end %}
 
 {% block resources_footer %}
