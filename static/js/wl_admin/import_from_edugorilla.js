@@ -7,151 +7,113 @@
 "use strict";
 window.onload = init();
 function init() {
-    chaninClean(-1);
-    getL0();
+    updateNextCard(-1, null);
 }
-// #####################################################
-function getL0() {
-    //chaninClean(-1);
-    var url = "/api/v1/wl_admin/content_import_ajax";
+
+function btnAction(obj) {
+    /*
+    If the btn is already active, no need to call below. This saves un-necessary API call.
+    Only in 1 case this has to be differentitated, when the all are active with triggered switch. In such cases,
+    we can enter the below block after checking the state of activate_all switch.
+    Hence switch in same card level should always be deactivated in general by single button click.
+    */
+    var curr_level = parseInt($(obj).attr('id').split('_')[0][1]);
+    var activate_switch = $(`#L${curr_level} div:eq(2) div input`);
+    if (!$(obj).hasClass("active") || activate_switch.prop('checked')) {
+        console.log("level:", curr_level);
+        // Remove active from all
+        $(`#L${curr_level}`).find('button').each(function (_, node) {
+            $(node).removeClass("active");
+        });
+        // Activate current
+        $(obj).addClass("active");
+        // General deactivation of switch
+        activate_switch.prop('checked', false);
+        // Update the next card
+        var id = $(obj).attr('id').split('_')[1];
+        updateNextCard(curr_level, id);
+    }
+    // Show submit only after a button action or activate all (submit is hidden in general)
+    $('#mySubmit').show();
+}
+
+function updateNextCard(caller_level, id) {
+    if (id == null) {
+        // This happens only for the first call
+        var url = "/api/v1/wl_admin/content_import_ajax";
+    } else {
+        var url = `/api/v1/wl_admin/content_import_ajax?L${caller_level}_id=` + id;
+    }
+    var curr_level = caller_level + 1;
     $.getJSON(url, function (json_data) {
+        // Update card buttons
         var temp = "";
         $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L0_${node[0]}" onclick="L0_action(this)">${node[1]}</button>`;
+            temp += getBtnElement(curr_level, node);
         });
-        $('#L0 div:eq(1)').html(temp);
-        activateAll('L0');
+        $(`#L${curr_level} div:eq(1)`).html(temp);
+        // Show the overall card
+        $(`#L${curr_level}`).parent().show();
+        // Add activate button
+        $(`#L${curr_level} div:eq(2)`).html(getSwitchElement());
+        if (id != null) {
+            // Activate all buttons as general propoerty except first call
+            $(`#L${curr_level} div:eq(2) input`).click();
+            // Chain clean next cards
+            chainClean(curr_level);
+        }
     });
 }
-function L0_action(obj) {
-    // Remove active from all
-    $('#L0').find('button').each(function (_, node) {
-        $(node).removeClass("active");
-    });
-    // Activate current
-    $(obj).addClass("active");
-    // Load L1
-    getL1($(obj).attr("id"));
+
+function getBtnElement(level, node) {
+    return `
+        <button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L${level}_${node[0]}" onclick="btnAction(this)">
+            ${node[1]}
+        </button>`;
 }
-// #####################################################
-function getL1(L0_id) {
-    L0_id = L0_id.split('_')[1];
-    var url = "/api/v1/wl_admin/content_import_ajax?L0_id=" + L0_id;
-    $.getJSON(url, function (json_data) {
-        var temp = "";
-        $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L1_${node[0]}" onclick="L1_action(this)">${node[1]}</button>`;
-        });
-        $('#L1 div:eq(1)').html(temp);
-        activateAll('L1');
-        chaninClean(0);
-    });
-}
-function L1_action(obj) {
-    // Remove active from all
-    $('#L1').find('button').each(function (_, node) {
-        $(node).removeClass("active");
-    });
-    // Activate current
-    $(obj).addClass("active");
-    // Load L2
-    getL2($(obj).attr("id"));
-}
-// #####################################################
-function getL2(L1_id) {
-    L1_id = L1_id.split('_')[1];
-    var url = "/api/v1/wl_admin/content_import_ajax?L1_id=" + L1_id;
-    $.getJSON(url, function (json_data) {
-        var temp = "";
-        $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L2_${node[0]}" onclick="L2_action(this)">${node[1]}</button>`;
-        });
-        $('#L2 div:eq(1)').html(temp);
-        activateAll('L2');
-        chaninClean(1);
-    });
-}
-function L2_action(obj) {
-    // Remove active from all
-    $('#L2').find('button').each(function (_, node) {
-        $(node).removeClass("active");
-    });
-    // Activate current
-    $(obj).addClass("active");
-    // Load L3
-    getL3($(obj).attr("id"));
-}
-// #####################################################
-function getL3(L2_id) {
-    L2_id = L2_id.split('_')[1];
-    var url = "/api/v1/wl_admin/content_import_ajax?L2_id=" + L2_id;
-    $.getJSON(url, function (json_data) {
-        var temp = "";
-        $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L3_${node[0]}" onclick="L3_action(this)">${node[1]}</button>`;
-        });
-        $('#L3 div:eq(1)').html(temp);
-        activateAll('L3');
-        chaninClean(2);
-    });
-}
-function L3_action(obj) {
-    // Remove active from all
-    $('#L3').find('button').each(function (_, node) {
-        $(node).removeClass("active");
-    });
-    // Activate current
-    $(obj).addClass("active");
-    // Load L4
-    getL4($(obj).attr("id"));
-}
-// #####################################################
-function getL4(L3_id) {
-    L3_id = L3_id.split('_')[1];
-    var url = "/api/v1/wl_admin/content_import_ajax?L3_id=" + L3_id;
-    $.getJSON(url, function (json_data) {
-        var temp = "";
-        $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L4_${node[0]}" onclick="L4_action(this)">${node[1]}</button>`;
-        });
-        $('#L4 div:eq(1)').html(temp);
-        activateAll('L4');
-        chaninClean(3);
-    });
-}
-function L4_action(obj) {
-    // Remove active from all
-    $('#L4').find('button').each(function (_, node) {
-        $(node).removeClass("active");
-    });
-    // Activate current
-    $(obj).addClass("active");
-    chaninClean(4);
-}
-// #####################################################
-function activateAll(id) {
-    var btn = `
+
+function getSwitchElement() {
+    return `
         <div class="row" style="margin-top: 6px;">
             <div class="col-6 col-sm-6 col-md-6 text-right">
                 <b>Activate all</b>
             </div>
             <div class="col-6 col-sm-6 col-md-6 text-left">
                 <label class="switch switch-label switch-pill switch-primary">
-                    <input class="switch-input" type="checkbox" onclick="activateAction(this);">
+                    <input class="switch-input" type="checkbox" onclick="activateSwitchAction(this);">
                     <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                 </label>
             </div>
         </div>
         `;
-    $(`#${id} div:eq(2)`).html(btn);
 }
-function chaninClean(idx_start, triggered_by_activate_action = false) {
-    // Add complete mark in current
-    $(`#L${idx_start} div:eq(0) span:eq(0)`).html('<i class="nav-icon cui-task"></i>&nbsp;&nbsp;');
-    // Add star mark in next
-    $(`#L${idx_start+1} div:eq(0) span:eq(0)`).html(`<i class="nav-icon cui-star"></i>&nbsp;&nbsp;`);
-    // Clean next of next ids after a change happens at current idx
-    for (var idx = idx_start + 2; idx <= 4; idx++) {
+
+function activateSwitchAction(obj) {
+    var buttons = $(obj).parent().parent().parent().parent().parent().find('div.card-body').find('button');
+    if ($(obj).prop('checked')) {
+        // Activate all for current
+        $(buttons).each(function (_, node) {
+            $(node).addClass("active");
+        });
+        // Clean all cards at next level & explictly tell chainClean() not to uncheck the switch
+        var curr_level = parseInt($(buttons[0]).parent().parent().attr('id').split('_')[0][1]);
+        chainClean(curr_level, true);
+    } else {
+        $(buttons).each(function (_, node) {
+            $(node).removeClass("active");
+        });
+    }
+    // Show submit only after a button action or activate all (submit is hidden in general)
+    $('#mySubmit').show();
+}
+
+function chainClean(curr_level, triggered_by_activate_action = false) {
+    // Add complete mark in previous
+    $(`#L${curr_level - 1} div:eq(0) span:eq(0)`).html('<i class="nav-icon cui-task"></i>&nbsp;&nbsp;');
+    // Add star mark in current
+    $(`#L${curr_level} div:eq(0) span:eq(0)`).html(`<i class="nav-icon cui-star"></i>&nbsp;&nbsp;`);
+    // Clean all cards after curr_level
+    for (var idx = curr_level + 1; idx <= 4; idx++) {
         $(`#L${idx} div:eq(1)`).html('');
         $(`#L${idx} div:eq(2)`).html('');
         $(`#L${idx} div:eq(0) span:eq(0)`).html('');
@@ -160,46 +122,24 @@ function chaninClean(idx_start, triggered_by_activate_action = false) {
     /*
     Cases:
         1. In normal cases, chainCLean() would be called by single button click. Hence it should always check for unchecking the activate all switch
-           Because if it was activated by activateAction(), then any click on a single button of same card should deactivate it.
+           Because if it was activated by activateSwitchAction(), then any click on a single button of same card should deactivate it.
            Hence it should do the following:
-                > Show the next in chain
                 > Activate the switch of next indicating that all are selected, if no-one disturbs it
-                > In general uncheck the activateAction() switch of current card
 
-        2. However chainCLean() can also be triggered by activateAction(), where the expected behavious should be:
-                > Hide all items in next card
+        2. However chainCLean() can also be triggered by activateSwitchAction(), where the expected behavious should be:
                 > Uncheck the default triggered active switch of next card (otherwise the submit test will fail)
                 > Remove active from any button in next card (otherwise the submit test will fail)
     */
     if (triggered_by_activate_action) {
-        $(`#L${idx_start+1} div:eq(2) div input`).prop('checked', false);
-        $(`#L${idx_start + 1}`).parent().hide();
-        $(`#L${idx_start+1} div:eq(1)`).find('button').each(function(_, node){
+        $(`#L${curr_level + 1} div:eq(2) div input`).prop('checked', false);
+        $(`#L${curr_level + 1} div:eq(1)`).find('button').each(function (_, node) {
             $(node).removeClass("active");
         });
     } else {
-        $(`#L${idx_start + 1}`).parent().show();
-        $(`#L${idx_start+1} div:eq(2) div input`).click();
-        $(`#L${idx_start} div:eq(2) div input`).prop('checked', false);
+        $(`#L${curr_level + 1} div:eq(2) div input`).click();
     }
 }
-function activateAction(obj) {
-    var buttons = $(obj).parent().parent().parent().parent().parent().find('div.card-body').find('button');
-    if ($(obj).prop('checked')) {
-        // Activate all for current
-        $(buttons).each(function (_, node) {
-            $(node).addClass("active");
-        });
-        // Clean next html & explictly tell chainClean() not to uncheck the switch
-        var id_index = parseInt($(buttons[0]).parent().parent().attr('id')[1]);
-        chaninClean(id_index, true);
-    } else {
-        $(buttons).each(function (_, node) {
-            $(node).removeClass("active");
-        });
-    }
-}
-// #####################################################
+
 function submit() {
     /*
     If (the submit was triggered after checking any of the "Activate all",):
@@ -219,7 +159,7 @@ function submit() {
         });
         return [local_count, local_idx];
     }
-    var data = {'all_active_count': 0, 'check_stat': null, 'single_active_check_passed': true};
+    var data = { 'all_active_count': 0, 'check_stat': null, 'single_active_check_passed': true };
     for (var idx_card = 0; idx_card <= 4; idx_card++) {
         if ($(`#L${idx_card} div:eq(2) div input`).prop('checked')) {
             if (idx_card == 0) {
@@ -228,7 +168,7 @@ function submit() {
                 // Get the id of the previous checked card
                 var buttons = $(`#L${idx_card - 1} button`);
                 var local_stat = getActiveButtonIndex(buttons);
-                data.check_stat = [idx_card-1, local_stat[1]];
+                data.check_stat = [idx_card - 1, local_stat[1]];
             }
             data.all_active_count += 1;
         } else {
