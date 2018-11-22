@@ -39,9 +39,9 @@ function btnAction(obj) {
 function updateNextCard(caller_level, id) {
     if (id == null) {
         // This happens only for the first call
-        var url = "/api/v1/wl_admin/content_import_ajax";
+        var url = "/api/v1/wl_admin/ajax_content_import";
     } else {
-        var url = `/api/v1/wl_admin/content_import_ajax?L${caller_level}_id=` + id;
+        var url = `/api/v1/wl_admin/ajax_content_import?L${caller_level}_id=` + id;
     }
     var curr_level = caller_level + 1;
     $.getJSON(url, function (json_data) {
@@ -212,7 +212,7 @@ function verifySelectionsConfirmSubmit() {
 }
 
 function submitAction() {
-    var url = "/api/v1/wl_admin/content_import_ajax";
+    var url = "/api/v1/wl_admin/ajax_content_import";
     $.ajax({
         type: 'POST',
         url: url,

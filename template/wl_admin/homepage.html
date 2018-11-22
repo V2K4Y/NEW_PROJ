@@ -18,7 +18,7 @@
         <div class="card">
             <div class="card-body text-center">
                 <div class="text-muted small text-uppercase font-weight-bold">Users</div>
-                <div class="text-value-lg py-3">0</div>
+                <div class="text-value-lg py-3" id="user_count">0</div>
                 <div class="h1 text-muted text-center mb-4">
                     <i class="icon-people"></i>
                 </div>
@@ -29,7 +29,7 @@
         <div class="card">
             <div class="card-body text-center">
                 <div class="text-muted small text-uppercase font-weight-bold">Tests Available</div>
-                <div class="text-value-lg py-3">0</div>
+                <div class="text-value-lg py-3" id="test_count">0</div>
                 <div class="h1 text-muted text-center mb-4">
                     <i class="cui-file"></i>
                 </div>
@@ -49,19 +49,5 @@
 {% end %}
 
 {% block resources_footer %}
-<script>
-    window.onload = sessionStorageDataCheckAndRestore();
-    // General quick solution just for demo, to be replaced
-    function sessionStorageDataCheckAndRestore() {
-        var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
-        var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
-        var time_gap = (new Date().getTime() - sess_json.DUMP_TIME) / 1000;
-        console.log('time gap:', time_gap);
-        if (time_gap < sess_json.STORE_AGE) {
-            $(".egAlertTop strong").html(sess_json.MSG);
-            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
-        }
-        sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
-    }
-</script>
+<script src="{{ static_url('js/wl_admin/homepage.js') }}"></script>
 {% end %}

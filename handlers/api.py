@@ -91,7 +91,7 @@ async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_p
         async with connection.transaction():
             q = '''
                 SELECT
-                    ID, section_name
+                    ES.ID, ES.section_name
                 FROM
                     eg_sections AS ES
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
@@ -142,7 +142,7 @@ async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_
                     visible = true
                 ORDER BY
                     ETM.popularity;
-                ''' % eg_hosttable_prefix
+                '''
             res = await connection.fetch(q, L4_ids)
     # Preparing data in standard L5 format
     L5 = dict()
@@ -239,10 +239,10 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT ID, exam_name FROM eg_exams WHERE level=0 ORDER BY popularity;'
+                q = 'SELECT EE.ID, EE.exam_name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=0 ORDER BY EE.popularity;' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
                 stat = [0, 0]           # [exams_covered, tests_available]
-                stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams WHERE level=2;")
+                stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=2;" % self.eg_hosttable_prefix)
                 stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id;" % self.eg_hosttable_prefix)
         # Preparing data from standard L1 format
         data = {
@@ -259,7 +259,8 @@ class EC_L0(BaseHandler):
                 'L1': [],
                 'id': x['id'],
             })
-        data['L0'][0]['L1'] = await L1Details(self.settings['pool'], res[0]['id'])
+        if data['L0']:
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], res[0]['id'])
         self.write(escape.json_encode(data))
 
 
@@ -347,11 +348,10 @@ class EC_L3(BaseHandler):
                         FROM
                             eg_tests AS ET
                         INNER JOIN (
-                            SELECT ID FROM eg_%s_section_subscription = $1 AND level=4
-                        ) AS ES
-                        ON ET.section_id = ES.ID
-                    );
-                ''' % self.eg_hosttable_prefix
+                            SELECT ES.ID FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID WHERE ES.exam_id = $1 AND ES.level=4
+                        ) AS ES_x
+                        ON ET.section_id = ES_x.ID
+                );''' % self.eg_hosttable_prefix
                 stat[0] = int(await connection.fetchval(q1, L2_id))
                 stat[1] = int(await connection.fetchval(q2, L2_id))
                 exam_available, user_has_pass = False, False
@@ -512,7 +512,7 @@ class TestEvaluation(BaseHandler):
         # 1. test evaluation : db call to get qdata & answers
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT qdata, sect_data, answer FROM eg_%s_tests WHERE ID=$1;' % self.eg_hosttable_prefix
+                q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
         ##########################
@@ -596,7 +596,7 @@ class TestEvaluation(BaseHandler):
                 q = "DELETE FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
                 await connection.execute(q, user_id, test_id)
                 self.settings['log'].info(" ## DB_CALL: Deleted test_session from database after successfull submission.")
-                q = "UPDATE eg_%s_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;" % self.eg_hosttable_prefix
+                q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;"
                 await connection.execute(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
                 q = "INSERT INTO eg_%s_user_report (user_id, test_id, report_insight, marks_scored, time_taken, date_submitted) VALUES ($1, $2, $3, $4, $5, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
@@ -651,13 +651,13 @@ class TestReport(BaseHandler):
                 q = '''
                     SELECT T.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
                     FROM
-                        eg_%s_tests AS T
+                        eg_tests AS T
                     INNER JOIN (
                         SELECT * FROM eg_%s_user_report AS R WHERE R.ID=$1
                     ) AS UR
                     ON
                         T.ID = UR.test_id;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 res_user_report = await connection.fetchrow(q, rid)
                 self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
                 '''
@@ -751,14 +751,14 @@ class TestReportSubmissionData(BaseHandler):
                     SELECT
                        T.qdata, T.answer, UR.report_insight
                     FROM
-                        eg_%s_tests AS T
+                        eg_tests AS T
                     INNER JOIN
                         eg_%s_user_report AS UR
                     ON
                         T.ID = UR.test_id
                     WHERE
                         UR.ID = $1;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
@@ -809,14 +809,14 @@ class TestReportDataForPdf(BaseHandler):
                     SELECT
                        T.qdata, T.answer, UR.report_insight
                     FROM
-                        eg_%s_tests AS T
+                        eg_tests AS T
                     INNER JOIN
                         eg_%s_user_report AS UR
                     ON
                         T.ID = UR.test_id
                     WHERE
                         UR.ID = $1;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
@@ -1030,7 +1030,7 @@ class MyTestsAttempted(BaseHandler):
                     SELECT
                         test.test_name, test.sect_data, test.duration, report.ID
                     FROM
-                        eg_%s_tests AS test
+                        eg_tests AS test
                     INNER JOIN (
                         SELECT
                             ID, test_id FROM eg_%s_user_report
@@ -1041,7 +1041,7 @@ class MyTestsAttempted(BaseHandler):
                     ) AS report
                     ON
                         test.ID = report.test_id;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 attempted = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
                 # Get data of packages bought

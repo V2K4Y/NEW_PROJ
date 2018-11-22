@@ -1,6 +1,12 @@
 from .base import BaseHandler, adminauthenticated, userLevel7, userLevel6
 from tornado.web import escape, HTTPError
 
+
+class HomePage(BaseHandler):
+    def get(self):
+        self.render("wl_admin/homepage.html")
+
+
 class ImportFromEduGorilla(BaseHandler):
     def get(self):
         self.render("wl_admin/content/import_from_edugorilla.html")
@@ -14,6 +20,24 @@ class ContentUpload(BaseHandler):
 class ContentDelete(BaseHandler):
     def get(self):
         self.render("wl_admin/content/content_delete.html")
+
+
+##################################################################################################
+##################################################################################################
+# AJAX Handlers
+
+
+class ajaxHomePage(BaseHandler):
+    async def get(self):
+        test_count, user_count = 0, 0
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT COUNT(1) FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4);" % self.eg_hosttable_prefix
+                test_count = await connection.fetchval(q)
+                q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
+                user_count = await connection.fetchval(q)
+        data = {'user_count': user_count, 'test_count': test_count}
+        self.write(data)
 
 
 async def chain_subscribe(pool, eg_hosttable_prefix, data):
@@ -115,7 +139,7 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
 
 
-class ContentImportAjax(BaseHandler):
+class ajaxContentImport(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -198,7 +222,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
 
 
-class ContentDeleteAjax(BaseHandler):
+class ajaxContentDelete(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():

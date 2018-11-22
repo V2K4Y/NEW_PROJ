@@ -186,7 +186,3 @@ class PackageDetails(BaseHandler):
             self.render("package_details.html")
 
 ##############################################
-
-class Test(BaseHandler):
-    def get(self):
-        self.render("wl_admin/homepage.html")

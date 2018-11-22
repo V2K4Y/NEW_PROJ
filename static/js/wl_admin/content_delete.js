@@ -34,9 +34,9 @@ function updateNextCard(caller_level, id) {
     console.log('updateNextCard caller_level', caller_level);
     if (id == null) {
         // This happens only for the first call
-        var url = "/api/v1/wl_admin/content_delete_ajax";
+        var url = "/api/v1/wl_admin/ajax_content_delete";
     } else {
-        var url = `/api/v1/wl_admin/content_delete_ajax?L${caller_level}_id=` + id;
+        var url = `/api/v1/wl_admin/ajax_content_delete?L${caller_level}_id=` + id;
     }
     var curr_level = caller_level + 1;
     console.log('updateNextCard curr_level', curr_level);
@@ -64,7 +64,7 @@ function crossAction(obj) {
 }
 
 function deleteAction() {
-    var url = "/api/v1/wl_admin/content_delete_ajax";
+    var url = "/api/v1/wl_admin/ajax_content_delete";
     $.ajax({
         type: 'POST',
         url: url,
