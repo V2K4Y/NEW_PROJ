@@ -1,7 +1,7 @@
 /*
     If you didn't feel the magic in the previous one,
     just taste this one, and I guarantee, you will find your homely love we all long for.
-                                                - 23 Nov 2018
+                                                - 23 Nov 2018 (commit id: 69c4b60f10f5ae48fb39ef755309130ab9bf510a)
 */
 
 "use strict";
@@ -14,11 +14,10 @@ function btnAction(obj) {
         2. Helps to differentiate, whether cross was clicked exclusively or button in general,
            as 2 onclick event listeners are acting in overlapped area
     */
+   var curr_level = parseInt($(obj).attr('id').split('_')[0][1]);
     if (!$(obj).hasClass("active")) {
-        var level = parseInt($(obj).attr('id').split('_')[0][1]);
-        console.log("level:", level);
-        // Remove active & cross from all exce
-        $(`#L${level}`).find('button').each(function (_, node) {
+        // Remove active & cross from all
+        $(`#L${curr_level}`).find('button').each(function (_, node) {
             $(node).removeClass("active");
             $(node).find('span:eq(1)').hide();
         });
@@ -27,7 +26,7 @@ function btnAction(obj) {
         // Unhide cross
         $(obj).find('span:eq(1)').show();
         var id = $(obj).attr('id').split('_')[1];
-        updateNextCard(level, id);
+        updateNextCard(curr_level, id);
     }
 }
 
@@ -46,10 +45,9 @@ function updateNextCard(caller_level, id) {
         $.each(json_data, function (_, node) {
             temp += getBtnElement(curr_level, node);
         });
-        console.log('updated', `#L${curr_level} div:eq(1)`);
         $(`#L${curr_level} div:eq(1)`).html(temp);
         $(`#L${curr_level}`).parent().show();
-        if (id != null)
+        if (id != null) 
             chainClean(curr_level);
     });
 }

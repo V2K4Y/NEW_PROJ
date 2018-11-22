@@ -5,10 +5,7 @@
 */
 
 "use strict";
-window.onload = init();
-function init() {
-    updateNextCard(-1, null);
-}
+window.onload = updateNextCard(-1, null);
 
 function btnAction(obj) {
     /*
