@@ -17,7 +17,7 @@ function getL0() {
     $.getJSON(url, function (json_data) {
         var temp = "";
         $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="${node[0]}" onclick="L0_action(this)">${node[1]}</button>`;
+            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L0_${node[0]}" onclick="L0_action(this)">${node[1]}</button>`;
         });
         $('#L0 div:eq(1)').html(temp);
         activateAll('L0');
@@ -35,11 +35,12 @@ function L0_action(obj) {
 }
 // #####################################################
 function getL1(L0_id) {
+    L0_id = L0_id.split('_')[1];
     var url = "/api/v1/wl_admin/content_import_ajax?L0_id=" + L0_id;
     $.getJSON(url, function (json_data) {
         var temp = "";
         $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="${node[0]}" onclick="L1_action(this)">${node[1]}</button>`;
+            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L1_${node[0]}" onclick="L1_action(this)">${node[1]}</button>`;
         });
         $('#L1 div:eq(1)').html(temp);
         activateAll('L1');
@@ -58,11 +59,12 @@ function L1_action(obj) {
 }
 // #####################################################
 function getL2(L1_id) {
+    L1_id = L1_id.split('_')[1];
     var url = "/api/v1/wl_admin/content_import_ajax?L1_id=" + L1_id;
     $.getJSON(url, function (json_data) {
         var temp = "";
         $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="${node[0]}" onclick="L2_action(this)">${node[1]}</button>`;
+            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L2_${node[0]}" onclick="L2_action(this)">${node[1]}</button>`;
         });
         $('#L2 div:eq(1)').html(temp);
         activateAll('L2');
@@ -81,11 +83,12 @@ function L2_action(obj) {
 }
 // #####################################################
 function getL3(L2_id) {
+    L2_id = L2_id.split('_')[1];
     var url = "/api/v1/wl_admin/content_import_ajax?L2_id=" + L2_id;
     $.getJSON(url, function (json_data) {
         var temp = "";
         $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="${node[0]}" onclick="L3_action(this)">${node[1]}</button>`;
+            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L3_${node[0]}" onclick="L3_action(this)">${node[1]}</button>`;
         });
         $('#L3 div:eq(1)').html(temp);
         activateAll('L3');
@@ -104,11 +107,12 @@ function L3_action(obj) {
 }
 // #####################################################
 function getL4(L3_id) {
+    L3_id = L3_id.split('_')[1];
     var url = "/api/v1/wl_admin/content_import_ajax?L3_id=" + L3_id;
     $.getJSON(url, function (json_data) {
         var temp = "";
         $.each(json_data, function (_, node) {
-            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="${node[0]}" onclick="L4_action(this)">${node[1]}</button>`;
+            temp += `<button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L4_${node[0]}" onclick="L4_action(this)">${node[1]}</button>`;
         });
         $('#L4 div:eq(1)').html(temp);
         activateAll('L4');
@@ -210,7 +214,7 @@ function submit() {
         buttons.each(function (idx_btn, node) {
             if ($(node).hasClass('active')) {
                 local_count += 1;
-                local_idx = parseInt($(node).attr('id'));
+                local_idx = parseInt($(node).attr('id').split('_')[1]);
             }
         });
         return [local_count, local_idx];
