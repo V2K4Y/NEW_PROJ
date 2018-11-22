@@ -1,0 +1,237 @@
+from .base import BaseHandler, adminauthenticated, userLevel7, userLevel6
+from tornado.web import escape, HTTPError
+
+class ImportFromEduGorilla(BaseHandler):
+    def get(self):
+        self.render("wl_admin/content/import_from_edugorilla.html")
+
+
+class ContentUpload(BaseHandler):
+    def get(self):
+        self.render("wl_admin/content/upload_content.html")
+
+
+class ContentDelete(BaseHandler):
+    def get(self):
+        self.render("wl_admin/content/content_delete.html")
+
+
+async def chain_subscribe(pool, eg_hosttable_prefix, data):
+    print('Input Data:', data)
+    start_level, curr_id = data['check_stat'][0], data['check_stat'][1]
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            if start_level == -1:
+                # All subsctription
+                q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT ID, level FROM eg_exams WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                await connection.fetch(q)
+                q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                await connection.fetch(q)
+                print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
+            else:
+                '''
+                To make the things easier, the algorithm comprises of 3 steps
+                    2. Insert current selection & check for backtracking: This inserts current selection if non-existent
+                    1. Backtracking: This ensures that all the ancestors for current selection exist in subscription
+                    3. Insert descendents: This inserts all the children of current selection if non-existent
+                '''
+
+                '''
+                # STEP 1
+                --------
+                Insert current if non-existent
+                '''
+                if 0 <= start_level <= 2:
+                    q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_exam_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    res = await connection.fetch(q, curr_id, start_level)
+                elif 3 <= start_level <= 4:
+                    q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_section_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    res = await connection.fetch(q, curr_id, start_level)
+
+                '''
+                # STEP 2
+                --------
+                Backtracking and inserting if necessary :(
+                If current was non-existent, then parent's existence cannot be guaranteed always.
+                Also it should be backtracked because because a user can choose a descendent before an ancestor
+                '''
+                if len(res) == 0:
+                    # No backtracking required, as parent is guaranteed to exist because of child
+                    print('>> Current exam %s already exists at level %s. No backtracking required.' % (curr_id, start_level))
+                elif len(res) == 1:
+                    # Check if backtracking is required as current was missing, so could be ancestors if no other child is there.
+                    curr_level, backtrack_id = start_level, curr_id
+                    while curr_level > 0:
+                        if 1 <= curr_level <= 2:
+                            q = "INSERT INTO eg_%s_exam_subscription(ID, level) SELECT parent_id, $1 FROM eg_exams WHERE ID=$2 AND parent_id NOT IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                            backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
+                        elif curr_level == 3:
+                            q = "INSERT INTO eg_%s_exam_subscription(ID, level) SELECT exam_id, $1 FROM eg_sections WHERE ID=$2 AND exam_id NOT IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                            backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
+                        else:
+                            q = "INSERT INTO eg_%s_section_subscription(ID, level) SELECT parent_id, $1 FROM eg_sections WHERE ID=$2 AND parent_id NOT IN (SELECT ID FROM eg_%s_section_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                            backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
+                        if len(backtrack_id) == 0:
+                            print('>> Parent exist for curr_level %s. No more backtracking required.' % curr_level)
+                            break
+                        elif len(backtrack_id) == 1:
+                            print('>> Backtracked parent inserted at level %s for child at level %s: %s' % (curr_level-1, curr_level, backtrack_id))
+                            backtrack_id = backtrack_id[0]['id']
+                        else:
+                            print('>> ERROR: Impossible event occured')
+                            raise HTTPError(500)
+                        # Decrease level to goto previous state
+                        curr_level -= 1
+
+                # Increment level going downward
+                start_level += 1
+
+                '''
+                # STEP 3
+                --------
+                Forward-tracking :)
+                At this point its ensured that the current id at selected level & ancestors exists. So our task is to insert all the children ids in
+                the below level if they are non-existent.
+                '''
+                current_parent_ids = [curr_id]
+                print('>> Started forward tracking at level', start_level)
+                for curr_level in range(start_level, 5):
+                    if 1 <= curr_level <= 2:
+                        # Insert if not present
+                        q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT ID, level FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[]) AND ID NOT IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                        res = await connection.fetch(q, curr_level, current_parent_ids)
+                        print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
+                        # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
+                        # Update 'current_parent_ids' from previous level to current level ids
+                        q = "SELECT ID FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[]);"
+                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
+                    else:
+                        q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]) AND ID NOT IN (SELECT ID FROM eg_%s_section_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, 'exam_id' if curr_level == 3 else 'parent_id', eg_hosttable_prefix)
+                        res = await connection.fetch(q, curr_level, current_parent_ids)
+                        print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
+                        # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
+                        # Update 'current_parent_ids' from previous level to current level ids
+                        q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
+                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
+
+
+class ContentImportAjax(BaseHandler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if self.get_argument('L0_id', None) is not None:
+                    L0_id = self.get_argument('L0_id')
+                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity;;"
+                    res = await connection.fetch(q, int(L0_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
+                elif self.get_argument('L1_id', None) is not None:
+                    L1_id = self.get_argument('L1_id')
+                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity;;"
+                    res = await connection.fetch(q, int(L1_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
+                elif self.get_argument('L2_id', None) is not None:
+                    L2_id = self.get_argument('L2_id')
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity;;"
+                    res = await connection.fetch(q, int(L2_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
+                elif self.get_argument('L3_id', None) is not None:
+                    L3_id = self.get_argument('L3_id')
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;;"
+                    res = await connection.fetch(q, int(L3_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
+                else:
+                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
+                    res = await connection.fetch(q)
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
+        data = [(x['id'], x['name']) for x in res]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
+
+
+    async def post(self):
+        data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
+        '''
+        The three possibilities of data is mentioned below:
+            > Possibilities: {'all_active_count': 1, 'check_stat': [0, 524], 'single_active_check_passed': True}
+            > Possibilities: {'all_active_count': 0, 'check_stat': [4, 8665], 'single_active_check_passed': True}
+            > Possibilities: {'all_active_count': 1, 'check_stat': [-1, None], 'single_active_check_passed': True}
+        '''
+        print(data)
+        if (data['all_active_count'] > 1 or not data['single_active_check_passed']  or not data['check_stat']):
+            print('>> ERROR: Impossible event occured')
+            raise HTTPError(500)
+        else:
+            await chain_subscribe(self.settings['pool'], self.eg_hosttable_prefix, data)
+            return self.write("1")
+
+
+async def chain_delete(pool, eg_hosttable_prefix, data):
+    print('>> Chain delete:', data)
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            start_level, curr_id = data[0], data[1]
+            # Delete current
+            if 0 <= start_level <= 2:
+                q = "DELETE FROM eg_%s_exam_subscription WHERE level=$1 AND ID=$2 RETURNING ID;" % eg_hosttable_prefix
+                res = await connection.fetch(q, start_level, curr_id)
+            else:
+                q = "DELETE FROM eg_%s_section_subscription WHERE level=$1 AND ID=$2 RETURNING ID;" % eg_hosttable_prefix
+                res = await connection.fetch(q, start_level, curr_id)
+            if len(res) == 1:
+                print('>> Deleted at current level %s the id: %s' % (start_level, curr_id))
+            else:
+                print('>> ERROR: Impossible event occured')
+                raise HTTPError(500)
+            
+            # Increment level going downward
+            start_level += 1
+
+            # Delete descendents
+            current_parent_ids = [curr_id]
+            for curr_level in range(start_level, 5):
+                if 1 <= curr_level <= 2:
+                    q = "DELETE FROM eg_%s_exam_subscription WHERE ID IN (SELECT ID FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[])) RETURNING ID;" % eg_hosttable_prefix
+                    current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
+                else:
+                    q = "DELETE FROM eg_%s_section_subscription WHERE ID IN (SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[])) RETURNING ID;" % (eg_hosttable_prefix, ('exam_id' if curr_level == 3 else 'parent_id'))
+                    current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
+                print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
+
+
+class ContentDeleteAjax(BaseHandler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if self.get_argument('L0_id', None) is not None:
+                    L0_id = self.get_argument('L0_id')
+                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=1 ORDER BY EE.popularity;" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, int(L0_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
+                elif self.get_argument('L1_id', None) is not None:
+                    L1_id = self.get_argument('L1_id')
+                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=2 ORDER BY EE.popularity;" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, int(L1_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
+                elif self.get_argument('L2_id', None) is not None:
+                    L2_id = self.get_argument('L2_id')
+                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.exam_id=$1 AND ES.level=3 ORDER BY ES.popularity;" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, int(L2_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
+                elif self.get_argument('L3_id', None) is not None:
+                    L3_id = self.get_argument('L3_id')
+                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.parent_id=$1 AND ES.level=4 ORDER BY ES.popularity;" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, int(L3_id))
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
+                else:
+                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.level=0 ORDER BY EE.popularity;" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+                    self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
+        data = [(x['id'], x['name']) for x in res]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
+
+    async def post(self):
+        data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
+        if data:
+            await chain_delete(self.settings['pool'], self.eg_hosttable_prefix, data)
+        self.write("1")
