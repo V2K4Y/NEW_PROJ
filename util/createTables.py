@@ -96,9 +96,18 @@ CREATE TABLE eg_test_meta (
 ################################################################################################################
 # For local client subscriptions
 
+eg_exam_subscription = '''
+CREATE TABLE eg_%s_exam_subscription (
+    ID INTEGER UNIQUE NOT NULL,
+    level NUMERIC(1) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_exams(ID)
+);
+'''
+
 eg_section_subscription = '''
 CREATE TABLE eg_%s_section_subscription (
-    ID INTEGER NOT NULL,
+    ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_sections(ID)
@@ -596,10 +605,11 @@ async def addWhiteLabelClient(pool):
 
             #=================================
             # Create remaining tables
+            await connection.execute(eg_exam_subscription % eg_hosttable_prefix)
+            await connection.execute(eg_section_subscription % eg_hosttable_prefix)
             await connection.execute(eg_users % eg_hosttable_prefix)
             await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_login_session % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_section_subscription % eg_hosttable_prefix)
             await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_report_question % (eg_hosttable_prefix, eg_hosttable_prefix))

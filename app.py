@@ -23,6 +23,15 @@ class Application(tornado.web.Application):
             (r"/my_report/pdf/\d+", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             ##################
+            # WL Admin
+            (r"/wl_admin", handlers.common.Test),
+            (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
+            (r"/wl_admin/content/delete", handlers.wl_admin.ContentDelete),
+            (r"/wl_admin/content/upload", handlers.wl_admin.ContentUpload),
+            # WL Admin Ajax Handlers
+            (r"/api/v1/wl_admin/content_import_ajax", handlers.wl_admin.ContentImportAjax),
+            (r"/api/v1/wl_admin/content_delete_ajax", handlers.wl_admin.ContentDeleteAjax),
+            ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
             (r"/api/v1/ecatalog/L1/(\d+)", handlers.api.EC_L1),
