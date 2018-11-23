@@ -1906,7 +1906,8 @@ class ExamNameAjaxSearch(BaseHandler):
         DS = []
         data = escape.json_decode(self.request.body)
         if 'keyword' in data:
-            keyword = '%'+data['keyword'].lower()+'%'
+            keyword = await self.sanitize_input(data['keyword'])
+            keyword = '%'+keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT * FROM eg_exams WHERE exam_name ILIKE $1;"
