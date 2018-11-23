@@ -12,6 +12,11 @@ class ImportFromEduGorilla(BaseHandler):
         self.render("wl_admin/content/import_from_edugorilla.html")
 
 
+class UpdateSiteInfo(BaseHandler):
+    def get(self):
+        self.render("wl_admin/settings/update_site_info.html")
+
+
 class ContentUpload(BaseHandler):
     def get(self):
         self.render("wl_admin/content/upload_content.html")
@@ -25,6 +30,42 @@ class ContentDelete(BaseHandler):
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
+
+
+class ajaxUpdateSiteInfo(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
+        if data:
+            data = [[value, key, self.eg_hosttable_prefix] for key, value in data.items()]
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
+                    await connection.executemany(q, data)
+            return self.write("1")
+        else:
+            print('>> ERROR: Invalid argument')
+            raise HTTPError(500)
+
+    async def get(self):
+        res = None
+        if self.get_argument('company_details', None) is not None:
+            meta_keys = ['name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+        elif self.get_argument('url_details', None) is not None:
+            meta_keys = ['url_about_us', 'url_media', 'url_contact_us', 'url_we_are_hiring']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+        if res is None:
+            print('>> ERROR: Invalid argument')
+            raise HTTPError(500)
+        else:
+            data = {x['meta_key']:x['meta_value'] for x in res}
+            return self.write(data)
 
 
 class ajaxHomePage(BaseHandler):

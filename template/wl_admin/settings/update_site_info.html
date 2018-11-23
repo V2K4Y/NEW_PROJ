@@ -1,0 +1,164 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    .help-block {
+        font-style: italic;
+        font-size: 0.8em;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <strong>Company Details</strong></div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" method="post" enctype="multipart/form-data">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Brand Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="name_brand" type="text" name="name_brand" placeholder="Text">
+                            <span class="help-block">Your company's good name shown with logo</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Registered Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="name_registered" type="text" name="name_registered"
+                                placeholder="Text">
+                            <span class="help-block">Your company's official full name</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="number-input">Contact No</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="contact_no" name="contact_no" placeholder="Enter Number">
+                            <span class="help-block">Official number displayed on site</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="email-input">Email</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="contact_email" type="email" name="contact_email"
+                                placeholder="Enter Email">
+                            <span class="help-block">Official mail displayed on site</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="file-input">Header Logo Image</label>
+                        <div class="col-md-9">
+                            <input id="logo_header" type="file" name="logo_header">
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="file-input">Footer Logo Image</label>
+                        <div class="col-md-9">
+                            <input id="logo_footer" type="file" name="logo_footer">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" onclick="sendCompanyDetails();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetCompanyDetails();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>URLs
+                <small>absolute path</small>
+            </div>
+            <div class="card-body">
+                <div id="accordion" role="tablist">
+                    <div class="card">
+                        <div class="card-header" id="headingOne" role="tab">
+                            <h5 class="mb-0">
+                                <a data-toggle="collapse" href="#collapseOne" aria-expanded="false" aria-controls="collapseOne"
+                                    class="collapsed">About</a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="collapseOne" role="tabpanel" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+                                <div class="form-group row">
+                                    <label class="col-md-3 col-form-label" for="url-input">About Us</label>
+                                    <div class="col-md-9">
+                                        <input class="form-control" id="url_about_us" type="text" name="url_about_us"
+                                            placeholder="Enter URL">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 col-form-label" for="url-input">Media</label>
+                                    <div class="col-md-9">
+                                        <input class="form-control" id="url_media" type="text" name="url_media"
+                                            placeholder="Enter URL">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingTwo" role="tab">
+                            <h5 class="mb-0">
+                                <a class="collapsed" data-toggle="collapse" href="#collapseTwo" aria-expanded="false"
+                                    aria-controls="collapseTwo">Help</a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="collapseTwo" role="tabpanel" aria-labelledby="headingTwo" data-parent="#accordion">
+                            <div class="card-body">
+                                <div class="form-group row">
+                                    <label class="col-md-3 col-form-label" for="email-input">Contact</label>
+                                    <div class="col-md-9">
+                                        <input class="form-control" id="email-input" type="text" name="url_contact_us"
+                                            placeholder="Enter URL">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 col-form-label" for="email-input">We are hiring</label>
+                                    <div class="col-md-9">
+                                        <input class="form-control" id="email-input" type="text" name="url_we_are_hiring"
+                                            placeholder="Enter URL">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" onclick="sendUrlDetails();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetUrlDetails();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/settings/update_site_info.js') }}"></script>
+{% end %}
