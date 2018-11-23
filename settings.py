@@ -18,7 +18,6 @@ dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
 
 PG_CONFIG = {
-    'debug': True,
     'user': getenv('DB_USER'),
     'pass': getenv('DB_PASS'),
     'host': getenv('DB_HOST'),

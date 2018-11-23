@@ -2,9 +2,11 @@ from .base import BaseHandler
 import tornado.ioloop
 from tornado.web import authenticated
 from settings import seo_transform
+from datetime import datetime
 
 ##############################################
 # Login / Signup / Logout
+
 
 class Login(BaseHandler):
     def get(self):
@@ -13,9 +15,9 @@ class Login(BaseHandler):
             return self.redirect("/")
         # login.js will take care of any 'next' argument appended in url
         if self.isMobile():
-            self.render("mobile/login.html")
+            self.render("mobile/login.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("login.html")
+            self.render("login.html", r_data=self.eg_hosttable_meta)
 
 
 class Signup(BaseHandler):
@@ -25,9 +27,9 @@ class Signup(BaseHandler):
             return self.redirect("/")
         # signup.js will take care of any 'next' argument appended in url
         if self.isMobile():
-            self.render("mobile/signup.html")
+            self.render("mobile/signup.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("signup.html")
+            self.render("signup.html", r_data=self.eg_hosttable_meta)
 
 
 class Logout(BaseHandler):
@@ -43,9 +45,9 @@ class Logout(BaseHandler):
 class HomePage(BaseHandler):
     def get(self):
         if self.isMobile():
-            return self.render('mobile/homepage.html')
+            return self.render('mobile/homepage.html', r_data=self.eg_hosttable_meta)
         else:
-            return self.render('homepage.html')
+            return self.render('homepage.html', r_data=self.eg_hosttable_meta)
 
 
 class ECatalog_L1Single(BaseHandler):
@@ -70,16 +72,17 @@ class ECatalog_L1Single(BaseHandler):
                     L0.ID = L1.parent_id
                 '''
                 res = await connection.fetchrow(q, int(L1_id))
-                self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
+                self.settings['log'].info(
+                    " ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
         data = {
             'L0_id': res['l0_id'],
             'L0_name': res['l0_name'],
             'L1_name': res['l1_name']
         }
         if self.isMobile():
-            self.render('mobile/ecatalog_L1Single.html', data=data)
+            self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
-            self.render('ecatalog_L1Single.html', data=data)
+            self.render('ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
 
 
 class ECatalog_L2Single(BaseHandler):
@@ -87,7 +90,7 @@ class ECatalog_L2Single(BaseHandler):
         # This db call is solely to satisfy the apetite of breadcrumbs.
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q =  '''
+                q = '''
                 SELECT
                     L0.ID AS L0_id, L0.exam_name AS L0_name, L1.L1_id, L1.L1_name, L1.L2_name
                 FROM
@@ -112,7 +115,8 @@ class ECatalog_L2Single(BaseHandler):
                     L0.ID = L1.parent_id
                 '''
                 res = await connection.fetchrow(q, int(L2_id))
-                self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
+                self.settings['log'].info(
+                    " ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
         data = {
             'L0_id': res['l0_id'],
             'L0_name': res['l0_name'],
@@ -121,9 +125,9 @@ class ECatalog_L2Single(BaseHandler):
             'L2_name': res['l2_name']
         }
         if self.isMobile():
-            self.render('mobile/ecatalog_L2Single.html', data=data)
+            self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
-            self.render('ecatalog_L2Single.html', data=data)
+            self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 
 
 ##############################################
@@ -133,9 +137,9 @@ class TestApp(BaseHandler):
     @authenticated
     def get(self):
         if self.isMobile():
-            self.render('mobile/test_application_mobile.html')
+            self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:
-            self.render('test_application.html')
+            self.render('test_application.html', r_data=self.eg_hosttable_meta)
 
 
 ##############################################
@@ -145,27 +149,27 @@ class EditProfile(BaseHandler):
     @authenticated
     def get(self):
         if self.isMobile():
-            self.render("mobile/edit_profile.html")
+            self.render("mobile/edit_profile.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("edit_profile.html")
+            self.render("edit_profile.html", r_data=self.eg_hosttable_meta)
 
 
 class MyTests(BaseHandler):
     @authenticated
     def get(self):
         if self.isMobile():
-            self.render("mobile/my_tests.html")
+            self.render("mobile/my_tests.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("my_tests.html")
+            self.render("my_tests.html", r_data=self.eg_hosttable_meta)
 
 
 class MyReport(BaseHandler):
     @authenticated
     def get(self):
         if self.isMobile():
-            self.render("mobile/test_report.html")
+            self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("test_report.html")
+            self.render("test_report.html", r_data=self.eg_hosttable_meta)
 
 
 class MyReportPDF(BaseHandler):
@@ -181,8 +185,8 @@ class PackageDetails(BaseHandler):
     @authenticated
     def get(self, pack_id):
         if self.isMobile():
-            self.render("mobile/package_details.html")
+            self.render("mobile/package_details.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("package_details.html")
+            self.render("package_details.html", r_data=self.eg_hosttable_meta)
 
 ##############################################

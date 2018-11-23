@@ -180,7 +180,7 @@ Important point to know is that
       This is because type 3 can only activate a test in that L2
       Whereas a non-type 3 can activate all the tests in that L2
 '''
-async def checkExamSpassAvailability(log, pool, user_id, L2_id):
+async def checkExamSpassAvailability(log, pool, eg_hosttable_prefix, user_id, L2_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
@@ -198,13 +198,13 @@ async def checkExamSpassAvailability(log, pool, user_id, L2_id):
                     SELECT
                         package_id
                     FROM
-                        eg_user_id_package_map
+                        eg_%s_user_id_package_map
                     WHERE
                         user_id = $1
                 )
             AND
                 EPM.exam_id = $2;
-            '''
+            ''' % eg_hosttable_prefix
             res = await connection.fetch(q, user_id, L2_id)
             log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
     exam_available, user_has_pass = False, None
@@ -357,7 +357,7 @@ class EC_L3(BaseHandler):
                 exam_available, user_has_pass = False, False
                 # If the user is logged in we check if he has bought the package so that tests are available
                 if self.current_user:
-                    exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.current_user, L2_id)
+                    exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
         # Preparing Data for standard L3 format
         data['name'] = res[0]['exam_name']
         data['package_bought'] = exam_available
@@ -383,7 +383,7 @@ class EC_L4(BaseHandler):
         exam_available, user_has_pass = False, False
         # If the user is logged in we check if he has bought the package so that tests are available
         if self.current_user:
-            exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.current_user, L2_id)
+            exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
         data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, L3_id, exam_available, user_has_pass)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))

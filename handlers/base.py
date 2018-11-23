@@ -22,6 +22,7 @@ class BaseHandler(RequestHandler):
         if self.eg_hosttable_prefix is None:
             raise HTTPError(403, "Host not authenticated")
         # Cookie authentication
+        self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
         cookie_data = self.get_secure_cookie("eg_user", max_age_days=0.25)
         if cookie_data:
             user_id, c_token = cookie_data.decode().split(";")
