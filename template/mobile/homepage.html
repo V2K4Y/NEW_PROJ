@@ -28,154 +28,310 @@
 {% end %}
 
 {% block body %}
-<div ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
-	<div ng-show="update_conf || ajaxLoading" class="update_loading">
-		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
-	</div>
-	<div class="testSeries">
-		<div class="testSeies_head">
-			<div class="container">
-				<h3 class="tst_banner_text">DON’T PAY FOR TEST SERIES</h3>
-				<div class="row tst_explore_text">
-					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
-						<p>Perform</p>
-					</div>
-					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
-						<p>Analyse</p>
-					</div>
-					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator1">
-						<p>Improve</p>
-					</div>
-					<div class="col-xs-12 col-sm-12 col-md-12 tst_signup" id="signup_big_btn">
-						<a target="_self" href="/signup" class="test_signup_link">Sign up now to avail free test!</a>
-					</div>
-				</div>
-				<p class="tst_valid_offer">Offer Valid Till November 30, 2018 <span>HURRY!</span></p>
-			</div>
+	<div ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
+		<div ng-if="ajaxHomeLoading" class="update_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 		</div>
-		<div class="testSeies_ExamName">
-			<div class="container">
-				<div class="row tst_user_exam">
-					<div class="col-xs-3 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
-						<h2 ng-bind="testData.users_month.toLocaleString('en-IN')+'+'"></h2>
-						<p>Users per month</p>
-					</div>
-					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="testData.exams_covered.toLocaleString('en-IN')"></h2>
-						<p>Exams Covered</p>
-					</div>
-					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="testData.tests_available.toLocaleString('en-IN')"></h2>
-						<p>Tests Available</p>
-					</div>
-					<div class="col-xs-3 col-sm-3 col-md-3 tst_user_exam_nob">
-						<h2 ng-bind="testData.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
-						<p>Questions Attempted</p>
-					</div>
+		<div class="Mob_ts_homePage">
+			<div class="mbH_ts_header_seriesName" ng-init="examPanelStatus=true" ng-show="examPanelStatus">
+				<span class="mbH_header_seriesClose" ng-click="examPanelStatus=!examPanelStatus">&times;</span>
+				<div class="mbH_scrollmenu">
+					<a target="_self" href="/tests/290/jee-main---advanced">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="IIT-JEE">IIT-JEE</h4>
+							<hr>
+							<p>378 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/tests/300/neet">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="NEET">NEET</h4>
+							<hr>
+							<p>140 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/ecatalog/75/civil-services-prelims">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="UPSC">UPSC</h4>
+							<hr>
+							<p>246 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/tests/175/uttar-pradesh-public-service-commission-uppsc">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="UPPSC">UPPSC</h4>
+							<hr>
+							<p>14 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/ecatalog/59/bank-po-clerical">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="Bank PO / Clerk">Bank PO / Clerk</h4>
+							<hr>
+							<p>476 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/tests/83/ssc-cgl">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="SSC CGL">SSC CGL</h4>
+							<hr>
+							<p>119 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/tests/74/ssc-chsl-combined-higher-secondary-level">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="SSC CHSL">SSC CHSL</h4>
+							<hr>
+							<p>48 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/tests/2/cat">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="CAT">CAT</h4>
+							<hr>
+							<p>72 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/exams/railway/527">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="Railway">Railway</h4>
+							<hr>
+							<p>69 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/ecatalog/92/up-police">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="UP Police">UP Police</h4>
+							<hr>
+							<p>34 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/tests/91/teachers-eligibility-test-ctet-tet">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="UPTET / CTET">UPTET / CTET</h4>
+							<hr>
+							<p>86 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/ecatalog/125/cbse-ugc-net">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="UGC NET">UGC NET</h4>
+							<hr>
+							<p>91 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/exams/defence-police/517">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="Defence">Defence</h4>
+							<hr>
+							<p>175 Tests</p>
+						</span>
+					</a>
+					<a target="_self" href="/ecatalog/303/gate">
+						<span class="mbH_header_seriesNameCard">
+							<h4 title="GATE">GATE</h4>
+							<hr>
+							<p>403 Tests</p>
+						</span>
+					</a>
 				</div>
-				<div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="tst_series_heading">Online Test series & Free Speed Tests</h2>
-						<div class="tst_border_line"></div>
-						<p class="tst_series_text">Unlock your future by EG Test Series! We help you to prepare for all the competitive exams in India. Pick your course and get ready to WIN the race!</p>
-					</div>
-				</div>
-				<!-- exam name list in mob start -->
-                <div class="row mobile_ts_exam_view">
-                    <div class="col-xs-12">
-                        <ul class="mobts_exam_list">
-                            <li ng-repeat="x in testData.L0" ng-class="($index==currentShowIndex)?'active':''">
-                            	<span id="{{!x.id}}" style="padding-top: 70px"> &nbsp;</span>
-                            	<span ng-click="getSubData($index, x.url)">
-                            		<a><span class="mob_list_open" title={{!x.name}} ng-bind="x.name"></span> <i ng-class="(($index!==currentShowIndex)?'fa fa-angle-right':'fa fa-angle-down')"></i></a>
-                            	</span>
-                            	<div ng-show="$index == currentShowIndex">
-	                            	<div class="col-xs-12 mobts_exam_expand">
-										<div ng-show="!ajaxLoading">
-											<a ng-repeat="y in showData.L1" target="_self" ng-href="{{!y.url}}">
-			                                	<span class="tst_series_exam">
-			                                    	<span class="tst_series_exm_middle">
-			                                    		<h4 ng-bind="y.name"></h4>
-			                                    	</span>
-			                                	</span>
-			                                </a>
-		                                </div>
-	                             	</div>
-	                            </div>
-                          	</li>
-                       </ul>
-                    </div>
-                </div>
-                <!-- exam name list in mob end -->
 			</div>
-		</div>
-		<div class="testSeies_demo_slide">
-			<div class="container">
-				<div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="tst_series_heading">Why choose the BEST??</h2>
-						<div class="tst_border_line"></div>
-					</div>
-				</div>
-				<div class="row">
-					<div class="tstDemo_Slider" id="tstDemo_Slider">
-						<div class="col-md-12 MS-content">
-							<div class="item"> 
-								<div class="item_left_text">
-									<h3>Get Free Tests!</h3>
-									<p>Take a leap in your career by unlocking an extensive collection of test series covering the top exams of India. All this for free!</p>
-								</div>
-								<div class="item_right_image">
-									<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
-								</div>
-							</div>
-							<div class="item"> 
-								<div class="item_left_text">
-									<h3>Discuss it out here!</h3>
-									<p>Our user-friendly interactive forum provides you the platform to discuss typical questions and discover the tricks involved in solving them.</p>
-								</div>
-								<div class="item_right_image">
-									<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
-								</div>
-							</div>
-							<div class="item"> 
-								<div class="item_left_text">
-									<h3>No compromise with Quality!</h3>
-									<p>We believe that it’s not just enough to aim you must hit your target. That’s why we bring the best quality tests thoroughly researched and curated just for you.</p>
-								</div>
-								<div class="item_right_image">
-									<img src="{{ static_url('images/slideimage.png') }}" class="img-responsive " alt="slide_image">	
-								</div>
-							</div>
+			<div class="mbH_testSeies_head">
+				<div class="container">
+					<h3 class="mbH_tst_banner_text">Save your study time upto 40%</h3>
+					<div class="row mbH_tst_explore_text">
+						<div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator">
+							<p>Perform</p>
 						</div>
-						<div class="MS-controls">
-							<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-							<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+						<div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator">
+							<p>Analyse</p>
+						</div>
+						<div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator1">
+							<p>Improve</p>
 						</div>
 					</div>
+					<div class="row mbH_tST_ExamSearch">
+						<div class="col-xs-12 col-sm-12 col-md-12 mbH_tST_Search_bg">
+							<form class="mbH_testS_exam_search">
+							    <div class="input-group add-on">
+				      				<input ng-class="examSearchLoading?'loading':''" type="text" ng-model="examSearchText" type="text" class="form-control mbH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-keyup="examAjaxSearch(examSearchText)">
+				      				<div class="testS_examSearch_list" ng-show="examSearchStatus">
+				      					<ul class="mbH_Exam_nameList" ng-if="searchExamResult.length == 0">
+				      						<li class="Exam_name_li"><a href="">No Result Found</a></li>
+				      					</ul>
+				      					<ul class="mbH_Exam_nameList">
+				      						<li ng-repeat="x in searchExamResult" class="Exam_name_li" data-value="Engineering"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
+				      					</ul>
+				      				</div>
+							      	<div class="input-group-btn">
+							        	<button ng-click="examAjaxSearch(examSearchText)" class="btn btn-default" type="button"><img src="{{ static_url('images/Search.png') }}" class="img-responsive " alt="SearchImage"></button>
+							      	</div>
+							    </div>
+							</form>
+						</div>
+					</div>
 				</div>
 			</div>
-		</div>
-		<div class="tS_testimonial">
+			<!-- popup start -->
+    		<div class="mbH_TS_PromoMmodal" ng-show="L2PopUpStatus">
+			  	<div class="mbH_TS_PromoMmodal_content">
+			    	<div class="mbH_TS_PromoMmodal_header">
+			      		<span class="mbH_coupon_close" ng-click="toogleL2PopUp()">&times;</span>
+			    	</div>
+			    	<div class="mbH_TS_PromoMmodal_body">
+		      			<h2 class="mbH_TS_promo_heading unlock_text_heading" ng-bind="activeL1Name"></h2>
+		      			<ul class="mbH_ts_unlock_test_list">
+		      				<li class="mbH_Ts_coupon_exm_name" ng-repeat="x in showL2Datas">
+		      					<a ng-href="{{!x[1]}}" target="_self" ng-bind="x[0]"></a> 
+		                    </li>
+		      			</ul>
+			    	</div>
+			  	</div>
+			</div>
+    		<!-- popup end -->
+			<div class="mbH_testSeies_ExamName">
+				<div class="container">
+					<div class="row mbH_tst_user_exam">
+						<div class="col-xs-3 col-sm-3 col-md-3  mbH_tst_user_exam_nob  mbH_tst_user_exam_seprator">
+							<h2 ng-bind="allData.users_month.toLocaleString('en-IN')+'+'"></h2>
+							<p>Users per month</p>
+						</div>
+						<div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob mbH_tst_user_exam_seprator">
+							<h2 ng-bind="allData.exams_covered.toLocaleString('en-IN')"></h2>
+							<p>Exams Covered</p>
+						</div>
+						<div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob mbH_tst_user_exam_seprator">
+							<h2 ng-bind="allData.tests_available.toLocaleString('en-IN')+'+'"></h2>
+							<p>Tests Available</p>
+						</div>
+						<div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob">
+							<h2 ng-bind="allData.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
+							<p>Questions Attempted</p>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12 mbH_ts_stamp_div">
+							<div class="mbH_stamp_heading">
+								<h2 class="mbH_tst_series_heading">India's best Online Test Series</h2>
+								<div class="mbH_tst_border_line"></div>
+							</div>
+							<div class="mbH_stampImG">
+								<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
+							</div>
+						</div>
+					</div>
+					<!-- exam name list in mob start -->
+		            <div class="row mbH_mobile_ts_exam_view">
+		                <div class="col-xs-12">
+		                    <ul class="mbH_mobts_exam_list">
+		                        <li class="mbH_Ts_coupon_exm_name" ng-repeat="x in allData.L0" ng-init="$index==0?showL1=true:showL1=false;L0Index=$index">
+		                        	<span ng-click="getL1Data($index);showL1=!showL1">
+			                        	<a href="javascript:void(0);">
+			                        		<span class="mob_list_open" ng-bind="x.name"></span>
+			                        		<i ng-class="showL1 && x.L1.length>0?'fa fa-angle-up':'fa fa-angle-down'"></i>
+			                        	</a>
+			                        </span>
+									<ul class="mbH_ts_unlock_test_open" ng-show="showL1">
+			                            <li ng-repeat="y in x.L1">
+			                            	<a href="javascript:void(0);" ng-click="getL2Data(L0Index, $index)">
+			                            		<span class="mbHD_header_seriesName">
+			                            			<span class="mbHD_seriesName_center">
+			                            				<h4 ng-bind="y.name"></h4>
+			                            			</span>
+			                            		</span>
+			                            	</a>
+			                            </li>
+		                        	</ul> 
+		                        </li>
+		                   	</ul>
+		                </div>
+		            </div>
+		            <!-- exam name list in mob end -->
+				</div>
+			</div>
+			<div class="mbH_testSeies_demo_slide">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="mbH_tst_series_heading">Enormous collection of Expected Questions</h2>
+							<div class="mbH_tst_border_line"></div>
+							<p class="mbH_tst_series_text">We offer best solutions in online education by making best use of technology to help students learn and test themselves, at their convenience. Let’s discover them right now!</p>
+						</div>
+					</div>
+					<div class="row">
+						<div id="myCarousel" class="carousel slide mbH_tstDemo_Slider" data-ride="carousel">
+						    <ol class="carousel-indicators">
+							    <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
+							    <li data-target="#myCarousel" data-slide-to="1"></li>
+							    <li data-target="#myCarousel" data-slide-to="2"></li>
+						    </ol>
+						    <div class="carousel-inner">
+						      	<div class="item active">
+						      		<div class="mbH_item_right_image">
+										<img src="{{ static_url('images/Image1.png') }}" class="img-responsive " alt="ExamImage">
+									</div> 
+									<div class="mbH_item_left_text">
+										<h3>Unlock Free Tests!</h3>
+										<p>Take a leap in your career by unlocking an extensive collection of test series covering the top exams of India. All this for free!</p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="mbH_item_right_image">
+										<img src="{{ static_url('images/Image2.png') }}" class="img-responsive " alt="ExamImage">
+									</div> 
+									<div class="mbH_item_left_text">
+										<h3>Solutions Offered!</h3>
+										<p>Not just correct answers get a detailed explanation of all the questions. You can re-attempt the tests and work upon your weak areas. In addition, our interactive forum will provide you the platform to discuss all the typical questions.</p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="mbH_item_right_image">
+										<img src="{{ static_url('images/Image3.png') }}" class="img-responsive " alt="ExamImage">
+									</div> 
+									<div class="mbH_item_left_text">
+										<h3>No compromise with Quality!</h3>
+										<p>We believe that it’s not just enough to aim you must hit your target. That’s why we bring the best quality tests thoroughly researched and curated just for you.</p>
+									</div>
+								</div>
+						    </div>
+						</div>
+			  		</div>
+				</div>
+			</div>
+			<div class="mbH_testSeies_ExamName">
+				<div class="container">
+					<div class="row mbH_tst_successApp_detail">
+						<div class="col-xs-12  animation-element slide-left">
+							<img src="{{ static_url('images/Image4.png') }}" class="img-responsive " alt="slide_image">
+						</div>
+						<div class="col-xs-12 mbH_tst_successApp">
+							<h3>Personalised Performance Analysis</h3>
+							<h4 class="mbH_pers_text">"A virtual tutor to access your test"</h4>
+					      	<p>You cannot deny success when a ROBOT is your teacher!! A virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.</p>
+					      	<p>Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your All India Rank etc.</p>
+						</div>
+					</div>
+				</div>
+			</div>
 			<div class="container">
 				<div class="row">
-					<h2 class="tst_series_heading">Testimonials</h2>
-					<div class="tstStudent_Slider">
+					<h2 class="mbH_tst_series_heading">Testimonials</h2>
+					<div class="mbH_tstStudent_Slider">
 						<div class="col-md-12 MS-content">
-							<div class="item"> 
-								<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">	
+							<div class="item">
+								<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">
 								<p class="tst_review">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
 								<h3  class="tst_student_name">Reena Raj</h3>
 								<p class="tst_examname">SSC CGL 2017</p>
 							</div>
 							<div class="item"> 
-								<img src="{{ static_url('images/pr.png') }}" class="img-responsive " alt="student_image">	
+								<img src="{{ static_url('images/pr.png') }}" class="img-responsive " alt="student_image">
 								<p class="tst_review">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
 								<h3  class="tst_student_name">Aman Rai</h3>
 								<p class="tst_examname">IIT-JEE 2018</p>
 							</div>
 							<div class="item"> 
-								<img src="{{ static_url('images/ma.png') }}" class="img-responsive " alt="student_image">	
+								<img src="{{ static_url('images/ma.png') }}" class="img-responsive " alt="student_image">
 								<p class="tst_review">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
 								<h3  class="tst_student_name">Prerna Yadav </h3>
 								<p class="tst_examname">UPSC Aspirant</p>
@@ -188,95 +344,216 @@
 					</div>
 				</div>
 			</div>
-		</div>
-		<div class="tst_series_join_student">
-			<div class="container">
-				<div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-12 tst_join_student">
-						<h2 class="tst_join_text">
-							Trusted By <span>57,62,000+ students</span> across India
-						</h2>
-						<button id="join_now" class="btn btn-primary center-block tst_join_btn" ng-click="re_si()">JOIN NOW</button>
+			<div class="mbH_tst_series_join_student">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12 mbH_tst_join_student">
+							<h2 class="mbH_tst_join_text">
+								Trusted By <span>6,00,000+ students</span> across India
+							</h2>
+							<button id="join_now" class="btn btn-primary center-block mbH_tst_join_btn" ng-click="re_si()">JOIN NOW</button>
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-		<div class="tS_testimonial">
-			<div class="container tst_media_coverage">
+			<div class="mbH_tS_mda">
+				<div class="container mbH_tst_media_coverage">
+					<div class="row">
+						<div class="col-md-12">
+							<h5 class="mbH_tst_media_text">Our Partners</h5>
+						</div>
+						<div class="mbH_partner_logo_Slider">
+							<div class="col-md-12 MS-content">
+								<div class="item"> 
+								<a target="_self" href="https://market.edugorilla.com/vendors/career-point-kota/"><img src="{{ static_url('images/logo_2.png') }}" class="img-responsive " alt="partner-logo"></a>	
+								</div>
+								<div class="item"> 
+								<a target="_self" href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/"><img src="{{ static_url('images/logo_1.png') }}" class="img-responsive " alt="partner-logo"></a>
+								</div>
+								<div class="item"> 
+								<a target="_self" href="https://edugorilla.com/partner/acet/"><img src="{{ static_url('images/acet-footer.png') }}" class="img-responsive " alt="partner-logo"></a>	
+								</div>
+								<div class="item"> 
+								<a target="_self" href="https://market.edugorilla.com/vendors/motion-education-private-limited/"><img src="{{ static_url('images/photo.jpg') }}" class="img-responsive " alt="partner-logo"></a>	
+								</div>
+								<div class="item"> 
+								<a target="_self" href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/"><img src="{{ static_url('images/raoiit1.png') }}" class="img-responsive " alt="partner-logo"></a>		
+								</div>
+								<div class="item"> 
+								<a target="_self" href="https://market.edugorilla.com/vendors/avanti-store/"><img src="{{ static_url('images/logo_5.png') }}" class="img-responsive " alt="partner-logo"></a>
+								</div>
+								<div class="item"> 
+								<a target="_self" href="#"><img src="{{ static_url('images/bansalc-2.jpg') }}" class="img-responsive " alt="partner-logo"></a>
+								</div>
+							</div>
+							<div class="MS-controls">
+								<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+								<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="container mbH_tS_testimonial">
 				<div class="row">
 					<div class="col-md-12">
-						<h5 class="tst_media_text">Our Partners</h5>
+						<h5 class="mbH_tst_media_text">As Seen On</h5>
 					</div>
-					<div class="partner_logo_Slider">
-						<div class="col-md-12 MS-content">
-							<div class="item"> 
-							<a target="_self" href="https://market.edugorilla.com/vendors/career-point-kota/"><img src="{{ static_url('images/logo_2.png') }}" class="img-responsive " alt="partner-logo"></a>	
-							</div>
-							<div class="item"> 
-							<a target="_self" href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/"><img src="{{ static_url('images/logo_1.png') }}" class="img-responsive " alt="partner-logo"></a>
-							</div>
-							<div class="item"> 
-							<a target="_self" href="https://edugorilla.com/partner/acet/"><img src="{{ static_url('images/acet-footer.png') }}" class="img-responsive " alt="partner-logo"></a>	
-							</div>
-							<div class="item"> 
-							<a target="_self" href="https://market.edugorilla.com/vendors/motion-education-private-limited/"><img src="{{ static_url('images/photo.jpg') }}" class="img-responsive " alt="partner-logo"></a>	
-							</div>
-							<div class="item"> 
-							<a target="_self" href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/"><img src="{{ static_url('images/raoiit1.png') }}" class="img-responsive " alt="partner-logo"></a>		
-							</div>
-							<div class="item"> 
-							<a target="_self" href="https://market.edugorilla.com/vendors/avanti-store/"><img src="{{ static_url('images/logo_5.png') }}" class="img-responsive " alt="partner-logo"></a>
-							</div>
-							<div class="item"> 
-							<a target="_self" href="#"><img src="{{ static_url('images/bansalc-2.jpg') }}" class="img-responsive " alt="partner-logo"></a>
-							</div>
-						</div>
-						<div class="MS-controls">
-							<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-							<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
-						</div>
+					<div class="col-xs-2 col-sm-2 col-md-2 mbH_hm_media_img">
+						<a target="_self" href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
+							<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-2 col-sm-2 col-md-2 mbH_hm_media_img">
+						<a target="_self" href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
+							<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-2 col-sm-2 col-md-2 mbH_hm_media_img">
+						<a target="_self" href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
+							<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-2 col-sm-2 col-md-2 mbH_hm_media_img">
+						<a target="_self" href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
+							<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-2 col-sm-2 col-md-2 mbH_hm_media_img">
+						<a target="_self" href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
+							<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
+					</div>
+					<div class="col-xs-2 col-sm-2 col-md-2 mbH_hm_media_img">
+						<a target="_self" href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
+							<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
+						</a>	
 					</div>
 				</div>
 			</div>
+			<a id="back2Top" title="Back to top" href="#">&#10148;</a>
 		</div>
-		<div class="container tst_media_coverage">
-			<div class="row">
-				<div class="col-md-12">
-					<h5 class="tst_media_text">As Seen On</h5>
-				</div>
-				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-					<a target="_self" href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/">
-						<img src="{{ static_url('images/4-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-					<a target="_self" href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/">
-						<img src="{{ static_url('images/3-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-					<a target="_self" href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/">
-						<img src="{{ static_url('images/6-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-					<a target="_self" href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/">
-						<img src="{{ static_url('images/5.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-					<a target="_self" href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/">
-						<img src="{{ static_url('images/2-1.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-				<div class="col-xs-2 col-sm-2 col-md-2 hm_media_img">
-					<a target="_self" href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/">
-						<img src="{{ static_url('images/yourstr-1-300x225-300x225.png') }}" class="img-responsive " alt="media-logo">
-					</a>	
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
-<script>jQuery(document).ready(function($){$("#tstDemo_Slider").multislider({interval:5000,slideAll:true});$(".partner_logo_Slider").multislider({interval:5000,slideAll:true});$(".tstStudent_Slider").multislider({interval:5000,slideAll:true});});</script>
+<script src="{{ static_url('js/multislider.js') }}"></script>
+<script type="text/javascript">
+	jQuery(document).ready(function($) {
+		$(".mbH_tst_media_coverage").multislider({interval:5000,slideAll:true});
+		$(".mbH_tstStudent_Slider").multislider({interval:5000,slideAll:true});
+	});
+//left slide
+	var $animation_elements = $('.animation-element');
+	var $window = $(window);
+
+	function check_if_in_view() {
+	  	var window_height = $window.height();
+	  	var window_top_position = $window.scrollTop();
+	  	var window_bottom_position = (window_top_position + window_height);
+ 
+  		$.each($animation_elements, function() {
+		var $element = $(this);
+		var element_height = $element.outerHeight();
+		var element_top_position = $element.offset().top;
+		var element_bottom_position = (element_top_position + element_height);
+ 
+    //check to see if this current container is within viewport
+    	if ((element_bottom_position >= window_top_position) &&
+        	(element_top_position <= window_bottom_position)) {
+     			 $element.addClass('in-view');
+    		} else {
+      			$element.removeClass('in-view');
+    		}
+  		});
+	}
+
+	$window.on('scroll resize', check_if_in_view);
+	$window.trigger('scroll');
+
+	$(".mbH_TS_PromoMmodal").show();
+// //exam open
+// 		// $(".mbH_ts_unlock_test_open").hide();
+//         $(".mbH_Ts_coupon_exm_name").show();
+        
+//         $('.mbH_Ts_coupon_exm_name').click(function(){
+//             $( this ).find(".mbH_ts_unlock_test_open").slideToggle();
+//         });
+// //sub exam popup
+//         var modal = document.getElementById('mbH_TS_coupon_modal');
+// 		var btn = document.getElementById("mbH_TS_promo_code");
+// 		var span = document.getElementsByClassName("mbH_coupon_close")[0];
+// 		btn.onclick = function() {
+// 		    modal.style.display = "block";
+// 		}
+// 		span.onclick = function() {
+// 		    modal.style.display = "none";
+// 		}
+// 		window.onclick = function(event) {
+// 		    if (event.target == modal) {
+// 		        modal.style.display = "none";
+// 		    }
+// 		}
+// 		//slider
+// 		$('.mbH_partner_logo_Slider').multislider({
+// 		   interval: 4000,
+// 		   slideAll: true,
+// 		   duration: 1500
+//  		});
+//  		$('.mbH_tstStudent_Slider').multislider({
+// 		   	duration: 1500,
+// 			interval: 4000,
+// 			slideAll: true
+//  		});
+//  		//input box dropdown
+//  		$('.mbH_Exam_nameList').hide();
+
+// 			$(document).on('click', function(e) {
+// 			    if ( $(e.target).closest('.mbH_examCourseBox').length ) {
+// 			        $(".mbH_Exam_nameList").show();
+// 			    }else if ( ! $(e.target).closest('.mbH_Exam_nameList').length ) {
+// 			        $('.mbH_Exam_nameList').hide();
+// 			    }
+// 			});
+
+// 			$(".mbH_Exam_nameList").on("click","a", function(e){
+// 			    e.preventDefault();
+// 			    var $this = $(this).parent();
+// 			    $this.addClass("select").siblings().removeClass("select");
+// 			    $(".mbH_examCourseBox").val($this.data("value"));
+// 			})
+
+// 			$("form[name=size-form]").submit(function(e) {
+// 			    if ($(this).find("li.select").length == 0) {
+// 			        alert( "Please select exam." );
+// 			        e.preventDefault();
+// 			    }
+// 			});
+
+// 			$(document).on('blur', 'input', function(e) {
+// 			    var $t = $(e.currentTarget);
+// 			    $t.addClass('loading');
+// 			    $.ajax({
+// 			        url: $t.data('ajax'),
+// 			        success: function(data) {
+// 			            //dostuff
+// 			            $t.removeClass('loading');
+// 			        }
+// 				});
+// 			});
+// 			/*Scroll to top when arrow up clicked BEGIN*/
+// 			$(window).scroll(function() {
+// 			    var height = $(window).scrollTop();
+// 			    if (height > 100) {
+// 			        $('#back2Top').fadeIn();
+// 			    } else {
+// 			        $('#back2Top').fadeOut();
+// 			    }
+// 			});
+// 			$(document).ready(function() {
+// 			    $("#back2Top").click(function(event) {
+// 			        event.preventDefault();
+// 			        $("html, body").animate({ scrollTop: 0 }, "slow");
+// 			        return false;
+// 			    });
+
+// 			});
+//  			/*Scroll to top when arrow up clicked END*/
+</script>	
 {% end %}

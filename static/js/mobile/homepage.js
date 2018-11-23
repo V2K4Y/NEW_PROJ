@@ -1,151 +1,178 @@
 (function() {
+    TestSeries.config(['$locationProvider',function($locationProvider) {
+        $locationProvider.html5Mode(true);
+    }]);
 
-TestSeries.config(['$locationProvider',function($locationProvider) {
-    $locationProvider.html5Mode(true);
-}]);
+    TestSeries.run(['$rootScope', '$sce', function($rootScope, $sce) {
+        $rootScope.toTrustedHTML = function(html) {
+            return $sce.trustAsHtml(html);
+        }
 
-TestSeries.run(['$rootScope', '$sce', function($rootScope, $sce) {
-    $rootScope.toTrustedHTML = function(html) {
-        return $sce.trustAsHtml(html);
-    }
+        $rootScope.min_converter = function(sec_) {
+            var min = Math.floor(sec_/60);
+            var sec = Math.floor(sec_ - (min*60));
+            return min + " Min " + ((sec>0) ? sec + " Sec": "");
+        }
+    }]);
 
-    $rootScope.min_converter = function(sec_) {
-        var min = Math.floor(sec_/60);
-        var sec = Math.floor(sec_ - (min*60));
-        return min + " Min " + ((sec>0) ? sec + " Sec": "");
-    }
-}]);
+    TestSeries.filter("ucwords", function () {
+        return function (input){
+            if(input) {
+                input = input.replace("_", " ");
+                input = input.toLowerCase().replace(/\b[a-z]/g, function(letter) {
+                    return letter.toUpperCase();
+                });
+            }
+            return input; 
+        }    
+    });
 
-TestSeries.filter("ucwords", function () {
-    return function (input){
-        if(input) {
-            input = input.replace("_", " ");
-            input = input.toLowerCase().replace(/\b[a-z]/g, function(letter) {
-                return letter.toUpperCase();
+    TestSeries.service('anchorSmoothScroll', function(){
+        
+        this.scrollTo = function(eID) {
+            var startY = currentYPosition();
+            var stopY = elmYPosition(eID);
+            var distance = stopY > startY ? stopY - startY : startY - stopY;
+            if (distance < 100) {
+                scrollTo(0, stopY); return;
+            }
+            var speed = 20;//Math.round(distance / 100);
+            // if (speed >= 20) speed = 20;
+            // console.log(speed);
+            var step = Math.round(distance / 25);
+            var leapY = stopY > startY ? startY + step : startY - step;
+            var timer = 0;
+            if (stopY > startY) {
+                for ( var i=startY; i<stopY; i+=step ) {
+                    setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
+                    leapY += step; if (leapY > stopY) leapY = stopY; timer++;
+                } return;
+            }
+            for ( var i=startY; i>stopY; i-=step ) {
+                setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
+                leapY -= step; if (leapY < stopY) leapY = stopY; timer++;
+            }
+            
+            function currentYPosition() {
+                if (self.pageYOffset) return self.pageYOffset;
+                if (document.documentElement && document.documentElement.scrollTop)
+                    return document.documentElement.scrollTop;
+                if (document.body.scrollTop) return document.body.scrollTop;
+                return 0;
+            }
+            
+            function elmYPosition(eID) {
+                var elm = document.getElementById(eID);
+                var y = elm.offsetTop;
+                var node = elm;
+                while (node.offsetParent && node.offsetParent != document.body) {
+                    node = node.offsetParent;
+                    y += node.offsetTop;
+                } return y;
+            }
+
+        };
+        
+    });
+
+    TestSeries.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', '$q', function($scope, $http, $timeout, anchorSmoothScroll, $location, $q){
+        $scope.allData = {};
+        $scope.showL2Datas = [];
+        $scope.L2PopUpStatus = false;
+        $scope.activeL1Name = "";
+        $scope.ajaxHomeLoading = true;
+        $scope.examSearchStatus = false;
+        $scope.searchExamResult = [];
+        var ajaxSerchOngoing = false;
+        var canceller = $q.defer();
+        $scope.examSearchLoading = false;
+        $scope.load = function () {
+            $scope.getData("GET", "/api/v1/ecatalog/L0", "all", 0, 0);
+        }
+        $scope.getData = function (method, url, type, L0_indexId, L1_indexId) {
+            $scope.ajaxHomeLoading = true;
+            var req = {
+                method: method,
+                url: url,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response) {
+                var data = response.data;
+                if (type == 'all') {
+                    $scope.allData = data;
+                }
+                else if (type == 'L1') {
+                    $scope.allData.L0[L0_indexId].L1 = data;
+                }
+                else if (type =='L2') {
+                    $scope.allData.L0[L0_indexId].L1[L1_indexId].L2 = data;
+                    $scope.showL2Datas = $scope.allData.L0[L0_indexId].L1[L1_indexId].L2;
+                }
+                $scope.ajaxHomeLoading = false;
             });
         }
-        return input; 
-    }    
-});
-
-TestSeries.service('anchorSmoothScroll', function(){
-    
-    this.scrollTo = function(eID) {
-        var startY = currentYPosition();
-        var stopY = elmYPosition(eID);
-        var distance = stopY > startY ? stopY - startY : startY - stopY;
-        if (distance < 100) {
-            scrollTo(0, stopY); return;
-        }
-        var speed = 20; //Math.round(distance / 100);
-        // if (speed >= 20) speed = 20;
-        var step = Math.round(distance / 25);
-        var leapY = stopY > startY ? startY + step : startY - step;
-        var timer = 0;
-        if (stopY > startY) {
-            for ( var i=startY; i<stopY; i+=step ) {
-                setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
-                leapY += step; if (leapY > stopY) leapY = stopY; timer++;
-            } return;
-        }
-        for ( var i=startY; i>stopY; i-=step ) {
-            setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
-            leapY -= step; if (leapY < stopY) leapY = stopY; timer++;
-        }
-        
-        function currentYPosition() {
-            if (self.pageYOffset) return self.pageYOffset;
-            if (document.documentElement && document.documentElement.scrollTop)
-                return document.documentElement.scrollTop;
-            if (document.body.scrollTop) return document.body.scrollTop;
-            return 0;
-        }
-        
-        function elmYPosition(eID) {
-            var elm = document.getElementById(eID);
-            var y = elm.offsetTop;
-            var node = elm;
-            while (node.offsetParent && node.offsetParent != document.body) {
-                node = node.offsetParent;
-                y += node.offsetTop;
-            } return y;
-        }
-
-    };
-    
-});
-
-TestSeries.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', function($scope, $http, $timeout, anchorSmoothScroll, $location){
-    $scope.testData = {};
-    $scope.showData = {};
-    $scope.ajaxLoading = false;
-    $scope.update_conf = true;
-    $scope.currentIndex = 0;
-    $scope.currentShowIndex = 0;
-    $scope.load = function () {
-        $scope.getData("GET", "/api/v1/ecatalog/L0", "all", 0);
-    }
-    $scope.getData = function (method, url, type, indexId) {
-        $scope.ajaxLoading = true;
-        var req = {
-            method: method,
-            url: url,
-            headers: {
-                'Content-Type': 'application/json'
+        $scope.getL1Data = function (L0_indexId) {
+            $scope.currentL0Index = L0_indexId;
+            if ($scope.allData.L0[L0_indexId].L1.length == 0) {
+                $scope.getData("GET", "/api/v1/ecatalog/L1/"+$scope.allData.L0[L0_indexId].id, "L1", L0_indexId, 0);
             }
-        };
-        $http(req).then(function(response){
-            var data = response.data;
-            if (type == "all") {
-                $scope.testData = data;
-                $scope.showData = $scope.testData.L0[0];
-                $scope.update_conf = false;
-
-                var _id = $location.search().pid;
-                if (_id) {
-                    var index_id = $scope.testData.L0.findIndex(a_key => a_key.id === Number(_id));
-                    if (index_id > -1) {
-                        $scope.currentShowIndex = null;
-                        $scope.getSubData(index_id, $scope.testData.L0[index_id].url);
-                    }
-                }
+        }
+        $scope.getL2Data = function (L0_indexId, L1_indexId) {
+            $scope.activeL1Name = $scope.allData.L0[L0_indexId].L1[L1_indexId].name;
+            $scope.toogleL2PopUp();
+            if ($scope.allData.L0[L0_indexId].L1[L1_indexId].L2.length > 0) {
+                $scope.showL2Datas = $scope.allData.L0[L0_indexId].L1[L1_indexId].L2;
             }
             else {
-                $scope.testData.L0[indexId].L1 = data;
-                $scope.showData = $scope.testData.L0[indexId];
+               $scope.getData("GET", "/api/v1/ecatalog/L2/"+$scope.allData.L0[L0_indexId].L1[L1_indexId].id, "L2", L0_indexId, L1_indexId); 
             }
-            $scope.ajaxLoading = false;
-        },
-        function(error) {
-            console.log("Something went wrong! Please try again later!");
-        });
-    }
-    $scope.getSubData = function (indexId, url) {
-        $scope.currentIndex = indexId;
-        var checkIndex = ($scope.testData.L0[indexId].L1.length>0)?true:false;
-        if (checkIndex) {
-            $scope.showData = $scope.testData.L0[indexId];
         }
-        else {
-            $scope.getData("GET", url, "sub", indexId);
+        $scope.toogleL2PopUp = function () {
+            $scope.L2PopUpStatus = !$scope.L2PopUpStatus;
         }
-        $scope.toggleDiv(indexId);
-        $scope.goToScroll($scope.testData.L0[indexId].id);
-    }
-    $scope.goToScroll = function (_hash) {
-        var t = 100;
-        $timeout(function(){
-            $location.hash(_hash);
-            anchorSmoothScroll.scrollTo(_hash);
-        }, t);
-    }
-    $scope.toggleDiv = function (index) {
-        if ($scope.currentShowIndex == index) {
-            $scope.currentShowIndex = null;
+        $scope.examAjaxSearch = function (arg) {
+            if (arg.length < 3) {
+                $scope.examSearchStatus = false;
+                return;
+            }
+            if (ajaxSerchOngoing) {
+                canceller.resolve();
+                canceller = $q.defer();
+                ajaxSerchOngoing = false;
+                console.log(ajaxSerchOngoing);
+            }
+            
+            $scope.examSearchLoading = true;
+            var req = {
+                method: 'POST',
+                url: '/api/v1/ecatalog/examajaxsearch',
+                timeout: canceller.promise,
+                data: {
+                    'keyword': arg
+                }
+            }
+            ajaxSerchOngoing = true;
+            $http(req).then(function(response){
+                $scope.examSearchStatus = true;
+                ajaxSerchOngoing = false;
+                var data = response.data;
+                $scope.searchExamResult = [];
+                for (var i = 0; i < data.length; i++) {
+                    $scope.searchExamResult.push({
+                        name: data[i].name,
+                        url: data[i].url
+                    });
+                }
+                $scope.examSearchLoading = false;
+            },
+            function (error) {
+                console.log("..");
+            });
         }
-        else {
-            $scope.currentShowIndex = index;
+        $scope.re_si = function () {
+            window.location.href = '/signup';
         }
-    }
-}]);
+    }]);
 })(angular);

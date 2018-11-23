@@ -1,0 +1,29 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>{{ data['L0_name'] }} &#8211; EduGorilla</title>
+	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L0Single.css') }}">
+	<script src="{{ static_url('js/mobile/ecatalog_L0Single.js') }}"></script>
+{% end %}
+
+{% block body %}
+	<div class="Mob_slctExam" ng-controller="SingleCtrl" ng-init="load()" ng-cloak>
+		<div ng-if="ajaxLoading" class="update_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+		</div>
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+					<h2 class="Mob_slctExam_heading">{{ data['L0_name'] }}</h2>
+					<div class="Mob_slctExam_border_line"></div>
+				</div>
+				<div class="col-xs-12">
+					<ul class="Mob_slctExam_list">
+						<li class="Mob_slctExam_Name" ng-repeat="x in allData"><a href="{{!x.url}}"><span ng-bind="x.name" title="{{!x[0]}}"></span></a> 
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+{% end %}
