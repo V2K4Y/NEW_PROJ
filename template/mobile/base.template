@@ -33,14 +33,14 @@
             <div class="menu_overlay"></div>
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="mob_ts_main_menu">
-                <a target="_self" itemprop="url" href="/"> <img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla Logo" class="lazyloading"></a>
+                <a target="_self" itemprop="url" href="/"> <img src="{{ r_data['logo_header'] }}" alt="EduGorilla Logo" class="lazyloading"></a>
                 <!-- mobile nob css start -->
                 <div class="mob_ts_Phone_modal">
                     <a href="" id="mob_ts_mobNob">
                         <i class="fa fa-phone" aria-hidden="true"></i>
                     </a>
                     <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal">
-                        <a href="tel:+91-63932-16806"><p id="phoneText">+91-63932-16806</p></a>
+                        <a href="tel:{{ r_data['contact_no'] }}"><p id="phoneText"> {{ r_data['contact_no'] }}</p></a>
                     </div>
                 </div>
                 <!-- mobile nob css start -->
@@ -188,8 +188,8 @@
                     </ul>
                 </div>
                 <div class="eg_address_wrap">
-                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ static_url('images/testseries_footer_logo.png') }}" alt="EduGorilla" class="logo1"></a>
-                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></div>
+                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ r_data['logo_footer'] }}" alt="EduGorilla" class="logo1"></a>
+                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a></div>
                     <div class="info">
                         <b>Follow us at:</b>
                         <ul class="eg-footer-social">
@@ -204,17 +204,17 @@
             </div>
             <div class="eg_copyright_section">
                 <ul class="eg_copyright_menu">
-                    <li><a itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
+                    <li><a itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
+                    <li><a itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
                     <li><a itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
+                    <li><a itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
                     <li><a itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
                     <li><a itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
-                    <li><a itemprop="url" href="/sitemap_index.xml">Sitemap</a></li>
+                    <li><a itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
                 </ul>
                 <hr>
                 <div class="eg_copyright_text">
-                    <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                    <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                 </div>
             </div>      
         </div>
