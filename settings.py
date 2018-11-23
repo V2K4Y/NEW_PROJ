@@ -335,7 +335,7 @@ async def initializeWhiteLabelClientConfig(config):
     for client in res:
         dom = client['domain']
         if dom not in data:
-            data[dom] = {'id': client['id']}
+            data[dom] = {'id': client['client_id']}
         data[dom][client['meta_key']] = client['meta_value']
     config['whitelabel_clientlist'] = data
 #################################################################

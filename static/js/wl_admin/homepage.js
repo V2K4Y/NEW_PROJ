@@ -34,19 +34,23 @@ function updateStats() {
             data_vals.push(node[1]);
             bg_colors.push(getRandomColorHex2());
         });
-        var pieChart = new Chart($('#exam_dist'), {
-            type: 'pie',
-            data: {
-                datasets: [{
-                    data: data_vals,
-                    backgroundColor: bg_colors,
-                }],
-                labels: data_names
-            },
-            options: {
-                responsive: true
-            }
-        });
+        if (data_vals.length) {
+            var pieChart = new Chart($('#exam_dist'), {
+                type: 'pie',
+                data: {
+                    datasets: [{
+                        data: data_vals,
+                        backgroundColor: bg_colors,
+                    }],
+                    labels: data_names
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        } else {
+            $('#exam_dist').parent().html('<h2>No Data</h2>');
+        }
     });
 }
 
