@@ -603,7 +603,11 @@ async def addWhiteLabelClient(pool):
             ['url_about_us', ''],
             ['url_media', ''],
             ['url_contact_us', ''],
-            ['url_we_are_hiring', '']
+            ['url_we_are_hiring', ''],
+            ['url_disclaimer', ''],
+            ['url_terms_and_conditions', ''],
+            ['url_privacy_policy', ''],
+            ['url_sitemap', '']
     ]
 
     async with pool.acquire() as connection:
