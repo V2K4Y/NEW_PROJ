@@ -329,11 +329,15 @@ async def generate_external_common_menu_json(pool):
 async def initializeWhiteLabelClientConfig(config):
     async with config['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "SELECT * FROM eg_whitelabel_clients;"
+            q = "SELECT * FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;"
             res = await connection.fetch(q)
-    keys = ['id', 'brand_name', 'brand_email', 'brand_phone', 'brand_logo_url']
+    data = dict()
     for client in res:
-        config['whitelabel_clientlist'][client['domain']] = {k:client[k] for k in keys}
+        dom = client['domain']
+        if dom not in data:
+            data[dom] = {'id': client['id']}
+        data[dom][client['meta_key']] = client['meta_value']
+    config['whitelabel_clientlist'] = data
 #################################################################
 
 ################################################################################################################################

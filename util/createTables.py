@@ -546,23 +546,28 @@ CREATE TABLE eg_%s_report_question (
 
 '''
 Column Details
-    • brand_name        :   Will be shown on website
-    • brand_email       :   Will be shown on website
-    • brand_phone       :   Will be shown on website
-    • brand_logo_url    :   Will be shown on website
+    • api_key           :   For request authentication
     • domain            :   Will be used internally
-
 '''
 eg_whitelabel_clients = '''
 CREATE TABLE eg_whitelabel_clients (
     ID SERIAL NOT NULL,
+    api_key VARCHAR(255) UNIQUE NOT NULL,
     domain VARCHAR(255) UNIQUE NOT NULL,
-    brand_name VARCHAR(255) NOT NULL,
-    brand_email VARCHAR(255) UNIQUE NOT NULL,
-    brand_phone VARCHAR(10) UNIQUE NOT NULL,
-    brand_logo_url VARCHAR(255) UNIQUE NOT NULL,
     PRIMARY KEY (ID)
 );
+'''
+
+eg_whitelabel_client_meta = '''
+CREATE TABLE eg_whitelabel_client_meta (
+    ID SERIAL NOT NULL,
+    client_id INTEGER NOT NULL,
+    meta_key VARCHAR(25) NOT NULL,
+    meta_value VARCHAR(255) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(client_id, meta_key)
+)
 '''
 
 ################################################################################################################
@@ -572,6 +577,7 @@ async def addMainTables(pool):
     async with pool.acquire() as connection:
         async with connection.transaction():
             await connection.execute(eg_whitelabel_clients)
+            await connection.execute(eg_whitelabel_client_meta)
             await connection.execute(eg_exams)
             await connection.execute(eg_sections)
             await connection.execute(eg_tests)
@@ -583,26 +589,33 @@ async def addMainTables(pool):
 
 
 async def addWhiteLabelClient(pool):
+    # primary values
+    api_key = 'wqdqwfdeqfefcdc1646468'
     domain = 'localhost:8888'
-    brand_name = 'Local Testing'
-    brand_email = 'local@testing.com'
-    brand_phone = '1234567890'
-    brand_logo_url = 'JJJ'
+    # meta values
+    meta = [
+            ['name_brand', 'Local Testing'],
+            ['name_registered', 'local@testing.com'],
+            ['contact_no', '1234567890'],
+            ['contact_email', 'JJJ'],
+            ['logo_header', ''],
+            ['logo_footer', ''],
+            ['url_about_us', ''],
+            ['url_media', ''],
+            ['url_contact_us', ''],
+            ['url_we_are_hiring', '']
+    ]
 
     async with pool.acquire() as connection:
         async with connection.transaction():
             #=================================
-            # Update eg_whitelabel_clients
-            q = '''
-                INSERT INTO eg_whitelabel_clients
-                    (domain, brand_name, brand_email, brand_phone, brand_logo_url)
-                VALUES
-                    ($1, $2, $3, $4, $5)
-                RETURNING ID;
-                '''
-            eg_hosttable_prefix = await connection.fetchval(q, domain, brand_name, brand_email, brand_phone, brand_logo_url)
-            #=================================
-
+            # Update primary tables
+            q = "INSERT INTO eg_whitelabel_clients(api_key, domain) VALUES($1, $2) RETURNING ID;"
+            eg_hosttable_prefix = await connection.fetchval(q, api_key, domain)
+            # Update meta with client id
+            for x in meta: x.append(eg_hosttable_prefix)
+            q = "INSERT INTO eg_whitelabel_client_meta(meta_key, meta_value, client_id) VALUES($1, $2, $3);"
+            await connection.executemany(q, meta)
             #=================================
             # Create remaining tables
             await connection.execute(eg_exam_subscription % eg_hosttable_prefix)
