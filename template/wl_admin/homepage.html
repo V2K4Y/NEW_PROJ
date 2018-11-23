@@ -15,8 +15,8 @@
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-md-2 col-sm-4">
-        <div class="card">
-            <div class="card-body text-center">
+        <div class="card text-white bg-info text-center">
+            <div class="card-body">
                 <div class="text-muted small text-uppercase font-weight-bold">Users</div>
                 <div class="text-value-lg py-3" id="user_count">0</div>
                 <div class="h1 text-muted text-center mb-4">
@@ -26,13 +26,24 @@
         </div>
     </div>
     <div class="col-md-2 col-sm-4">
-        <div class="card">
-            <div class="card-body text-center">
+        <div class="card text-white bg-info text-center">
+            <div class="card-body">
                 <div class="text-muted small text-uppercase font-weight-bold">Tests Available</div>
                 <div class="text-value-lg py-3" id="test_count">0</div>
                 <div class="h1 text-muted text-center mb-4">
                     <i class="cui-file"></i>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-sm-6">
+        <div class="card">
+            <div class="card-header text-center">Tests Distribution
+            </div>
+            <div class="card-body">
+                    <canvas id="exam_dist" width="717" height="358" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;"></canvas>
             </div>
         </div>
     </div>
@@ -49,5 +60,6 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/homepage.js') }}"></script>
 {% end %}
