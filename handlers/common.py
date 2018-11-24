@@ -54,11 +54,11 @@ class ECatalog_L0Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT exam_name FROM eg_exams WHERE level=0 AND id=$1;"
-                res = await connection.fetchrow(q, int(L0_id))
+                res = await connection.fetchval(q, int(L0_id))
         if res:
-            if seo_transform(res['exam_name']) == L0_name.lower():
+            if seo_transform(res).lower() == L0_name.lower():
                 data = {
-                    'L0_name': res['exam_name']
+                    'L0_name': res
                 }
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data)
