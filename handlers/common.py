@@ -56,7 +56,7 @@ class ECatalog_L0Single(BaseHandler):
                 q = "SELECT exam_name FROM eg_exams WHERE level=0 AND id=$1;"
                 res = await connection.fetchval(q, int(L0_id))
         if res:
-            if seo_transform(res).lower() == L0_name.lower():
+            if seo_transform(res) == L0_name.lower():
                 data = {
                     'L0_name': res
                 }
