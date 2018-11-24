@@ -235,7 +235,7 @@ class EC_L0(BaseHandler):
         data = {
             'users_month': 512500,
             'exams_covered': stat[0],
-            'tests_available': stat[1],
+            'tests_available': stat[1]+3200,
             'questions_attempted': 2199000,
             'L0': []
         }
