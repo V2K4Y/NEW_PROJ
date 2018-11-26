@@ -236,22 +236,22 @@ class ajaxContentImport(BaseHandler):
             async with connection.transaction():
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
-                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity;;"
+                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity, exam_name;"
                     res = await connection.fetch(q, int(L0_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
-                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity;;"
+                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity, exam_name;"
                     res = await connection.fetch(q, int(L1_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity;;"
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity, section_name;"
                     res = await connection.fetch(q, int(L2_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity;;"
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity, section_name;"
                     res = await connection.fetch(q, int(L3_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
@@ -281,13 +281,19 @@ class ajaxContentImport(BaseHandler):
 
 
 async def chain_delete(pool, eg_hosttable_prefix, data):
+    '''
+    Its algorithm is as below:
+        1. Delete current
+        2. Delete parent if no siblings exist
+        3. Delete all descendents of current node
+    '''
     print('>> Chain delete:', data)
     # Based on this varible, the page will either reload, or choose to optionally hide a button
     parent_recursive_delete_happened = False
     async with pool.acquire() as connection:
         async with connection.transaction():
             start_level, start_id = data[0], data[1]
-            # Delete current
+            # STEP 1: Delete current
             if 0 <= start_level <= 2:
                 q = "DELETE FROM eg_%s_exam_subscription WHERE level=$1 AND ID=$2 RETURNING ID;" % eg_hosttable_prefix
                 res = await connection.fetch(q, start_level, start_id)
@@ -300,7 +306,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 print('>> ERROR: Impossible event occured (298)')
                 raise HTTPError(500)
 
-            # Recursively delete parent until siblings exist
+            # STEp 2: Recursively delete parent until siblings exist
             curr_level, curr_id  = start_level, start_id
             while True:
                 # Delete parent entry if no other sibling of current node exist
@@ -351,7 +357,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
             # Increment level going downward
             start_level += 1
 
-            # Delete descendents
+            # STEP 3: Delete descendents
             current_parent_ids = [start_id]
             for curr_level in range(start_level, 5):
                 if 1 <= curr_level <= 2:
@@ -371,22 +377,22 @@ class ajaxContentDelete(BaseHandler):
             async with connection.transaction():
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
-                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=1 ORDER BY EE.popularity;" % self.eg_hosttable_prefix
+                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=1 ORDER BY EE.popularity, EE.exam_name;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L0_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
-                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=2 ORDER BY EE.popularity;" % self.eg_hosttable_prefix
+                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=2 ORDER BY EE.popularity, EE.exam_name;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L1_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
-                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.exam_id=$1 AND ES.level=3 ORDER BY ES.popularity;" % self.eg_hosttable_prefix
+                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.exam_id=$1 AND ES.level=3 ORDER BY ES.popularity, ES.section_name;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L2_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
-                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.parent_id=$1 AND ES.level=4 ORDER BY ES.popularity;" % self.eg_hosttable_prefix
+                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.parent_id=$1 AND ES.level=4 ORDER BY ES.popularity, ES.section_name;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L3_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
