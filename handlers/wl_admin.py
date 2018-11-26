@@ -143,12 +143,15 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
                 await connection.fetch(q)
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
+                # Copy all the packages existing at L0
+                q = "INSERT INTO eg_%s_exam_package_wl_client (ID, description, price) SELECT ID, description, price FROM eg_exam_packages WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND level_applicable=0;"
             else:
                 '''
                 To make the things easier, the algorithm comprises of 3 steps
                     2. Insert current selection & check for backtracking: This inserts current selection if non-existent
                     1. Backtracking: This ensures that all the ancestors for current selection exist in subscription
                     3. Insert descendents: This inserts all the children of current selection if non-existent
+                    4. Copy all the packages for L0
                 '''
 
                 '''
@@ -229,6 +232,13 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                         q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
 
+                '''
+                # STEP 4: Add the packages from L0
+                '''
+                q = "INSERT INTO eg_%s_exam_package_wl_client(ID, description, price) SELECT ID, '_', price FROM eg_exam_packages WHERE level_applicable=0 AND ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND exam_id IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+                res = await connection.fetch(q)
+                print('>> Inherited following L0 packages:', res)
+
 
 class ajaxContentImport(BaseHandler):
     async def get(self):
@@ -286,6 +296,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
         1. Delete current
         2. Delete parent if no siblings exist
         3. Delete all descendents of current node
+        4. Delete any L0 package for a non-existent L0
     '''
     print('>> Chain delete:', data)
     # Based on this varible, the page will either reload, or choose to optionally hide a button
@@ -368,6 +379,11 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
             
+            # STEP 4: Deleting non-required L0 packages
+            q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID NOT IN (SELECT EEP.ID FROM eg_exam_packages AS EEP INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EEP.exam_id WHERE EES.level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+            res = await connection.fetch(q)
+            print('>> Deleted L0 local packages:', res)
+
     return parent_recursive_delete_happened
 
 

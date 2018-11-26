@@ -427,6 +427,18 @@ CREATE TABLE eg_exam_packages (
 );
 '''
 
+'''
+For storing only the local price & description of L0 packages to be sold by whitelabel clients
+'''
+eg_exam_package_wl_client = '''
+CREATE TABLE eg_%s_exam_package_wl_client (
+    ID INTEGER UNIQUE NOT NULL,
+    description TEXT NOT NULL,
+    price NUMERIC(7, 2) NOT NULL,
+    FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
+)
+'''
+
 # For mapping ids in eg_exams & eg_exam_package.
 # This isn't stored as meta is because that wouldn't allow for a foreign key mapping
 # Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
@@ -630,6 +642,7 @@ async def addWhiteLabelClient(pool):
             await connection.execute(eg_section_subscription % eg_hosttable_prefix)
             await connection.execute(eg_users % eg_hosttable_prefix)
             await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_exam_package_wl_client % eg_hosttable_prefix)
             await connection.execute(eg_login_session % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix))
