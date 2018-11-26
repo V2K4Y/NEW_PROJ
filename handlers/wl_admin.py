@@ -28,6 +28,11 @@ class ContentDelete(BaseHandler):
         self.render("wl_admin/content/content_delete.html")
 
 
+class PackagesView(BaseHandler):
+    def get(self):
+        self.render("wl_admin/packages/view.html")
+
+
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
@@ -433,4 +438,16 @@ class ajaxContentDelete(BaseHandler):
             else:
                 resp['action'] = 'no_reload'
         return self.write(resp)
-        
+
+
+class ajaxPackagesView(BaseHandler):
+    async def get(self):
+        data = []
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.orig_price, EEPWL.price, EEP.validity FROM eg_%s_exam_package_wl_client AS EEPWL INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id ORDER BY EE.popularity, EEP.validity;" % self.eg_hosttable_prefix
+                packages = await connection.fetch(q)
+                for pack in packages:
+                    data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], float(pack['orig_price']), float(pack['price']), int(pack['validity'])])
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
