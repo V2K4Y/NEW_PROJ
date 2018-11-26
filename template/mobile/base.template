@@ -33,14 +33,14 @@
             <div class="menu_overlay"></div>
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="mob_ts_main_menu">
-                <a target="_self" itemprop="url" href="/"> <img src="{{ static_url('images/200x70.png') }}" alt="EduGorilla Logo" class="lazyloading"></a>
+                <a target="_self" itemprop="url" href="/"> <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="lazyloading"></a>
                 <!-- mobile nob css start -->
                 <div class="mob_ts_Phone_modal">
                     <a href="" id="mob_ts_mobNob">
                         <i class="fa fa-phone" aria-hidden="true"></i>
                     </a>
                     <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal">
-                        <a href="tel:+91-63932-16806"><p id="phoneText">+91-63932-16806</p></a>
+                        <a href="tel:+91-{{ r_data['contact_no'] }}"><p id="phoneText">+91-{{ r_data['contact_no'] }}</p></a>
                     </div>
                 </div>
                 <!-- mobile nob css start -->
@@ -141,6 +141,7 @@
         <div class="school_footer">
             <h3 style="display: none;" itemprop="name">Footer</h3>
             <div class="eg_menu_row">
+                {% if r_data.get('whitelabel_priviledge_client') %}
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">ABOUT <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
@@ -187,16 +188,42 @@
                         <li><a itemprop="url" href="https://directory.edugorilla.com/my-listings/">My Listing</a></li>
                     </ul>
                 </div>
+                {% else %}
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">ABOUT <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <li><a itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
+                    </ul> 
+                </div>
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
+                    </ul> 
+                </div>
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">STUDENT <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <li><a itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
+                    </ul> 
+                </div>
+                <div class="eg_footer_meu_wrap">          
+                    <p class="eg_footer_menu_heading footer_heading">BUSINESS <i class="fa fa-angle-down"></i></p>
+                    <ul class="sub_menu">
+                        <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page1/">Advertise with us</a></li>
+                    </ul>
+                </div>
+                {% end %}
                 <div class="eg_address_wrap">
-                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ static_url('images/testseries_footer_logo.png') }}" alt="EduGorilla" class="logo1"></a>
-                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></div>
+                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1"></a>
+                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a></div>
                     <div class="info">
                         <b>Follow us at:</b>
                         <ul class="eg-footer-social">
-                            <li><a itemprop="sameAs" class="facebook_hover" href="https://facebook.com/edugorillacommunity" target="_blank"><i class="fa fa-facebook"></i></a></li>
-                            <li><a itemprop="sameAs" class="twitter_hover" href="https://twitter.com/edugorilla" target="_blank"><i class="fa fa-twitter"></i></a></li>
-                            <li><a itemprop="sameAs" class="google-plus_hover" href="https://plus.google.com/+EduGorilla" target="_blank"><i class="fa fa-google-plus"></i></a></li>
-                            <li><a itemprop="sameAs" class="linkedin_hover" href="https://www.linkedin.com/company/edugorilla-community" target="_blank">
+                            <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><i class="fa fa-facebook"></i></a></li>
+                            <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><i class="fa fa-twitter"></i></a></li>
+                            <li><a itemprop="sameAs" class="google-plus_hover" href="{{ r_data['url_googleplus'] }}" target="_blank"><i class="fa fa-google-plus"></i></a></li>
+                            <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank">
                             <i class="fa fa-linkedin"></i></a></li> 
                         </ul>
                     </div>

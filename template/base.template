@@ -36,12 +36,12 @@
            <div class="container">
               <nav class="navbar navbar-inverse hm_new_menu">
                  <div class="navbar-header">
-                    <a target="_self" class="navbar-brand" href="/"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo"></a>
+                    <a target="_self" class="navbar-brand" href="/"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="{{ r_data['name_brand'] }}"></a>
                  </div>
                  ##$$%%%_desktop_model
                  <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
                     <li class="tS_Phone_modal">
-                        <a id="phoneMenu" href="tel:+91-63932-16806"><i class="fa fa-phone" aria-hidden="true"></i> +91-63932-16806</a>
+                        <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
                     </li>
                     <li>
                         <a ng-click="open_redeem_promo()" class="redeem_egticket">Promo Code</a>
@@ -126,22 +126,23 @@
         {% block footer %}
         <div class="school_footer">
             <div class="container">
-                <div class="row menu_row"> 
+                <div class="row menu_row">
                     <div class="col-xs-12 col-sm-12 col-md-4">
                         <div class="addrss">
-                            <p><a target="_self" itemprop="url" href="/" rel="home"><img src="{{ static_url('images/testseries_footer_logo.png') }}" alt="EduGorilla" class="logo1"></a></p>
-                            <p class="info"><b>Mail:</b> &nbsp; <a target="_self" href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></p>
+                            <p><a target="_self" itemprop="url" href="/" rel="home"><img src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1"></a></p>
+                            <p class="info"><b>Mail:</b> &nbsp; <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a></p>
                             <div class="eg-footer-social">
                                 <ul class="social_link">
-                                    <li><a itemprop="sameAs" class="facebook_hover" href="https://facebook.com/edugorillacommunity" target="_blank"><i class="fa fa-facebook"></i></a></li>
-                                    <li><a itemprop="sameAs" class="twitter_hover" href="https://twitter.com/edugorilla" target="_blank"><i class="fa fa-twitter"></i></a></li>
-                                    <li><a itemprop="sameAs" class="google-plus_hover" href="https://plus.google.com/+EduGorilla" target="_blank"><i class="fa fa-google-plus"></i></a></li>
-                                    <li><a itemprop="sameAs" class="linkedin_hover" href="https://www.linkedin.com/company/edugorilla-community" target="_blank">
+                                    <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><i class="fa fa-facebook"></i></a></li>
+                                    <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><i class="fa fa-twitter"></i></a></li>
+                                    <li><a itemprop="sameAs" class="google-plus_hover" href="{{ r_data['url_googleplus'] }}" target="_blank"><i class="fa fa-google-plus"></i></a></li>
+                                    <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank">
                                     <i class="fa fa-linkedin"></i></a></li> 
                                 </ul>
                             </div>      
                         </div>                
                     </div>
+                    {% if r_data.get('whitelabel_priviledge_client') %}
                     <div class="col-xs-12 col-sm-6 col-md-2">          
                         <p class="footer_heading">ABOUT</p>
                         <ul class="sub_menu">
@@ -185,13 +186,40 @@
                             <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/my-listings/">My Listing</a></li>
                         </ul> 
                     </div>
+                    {% else %}
+                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                        <p class="footer_heading">ABOUT</p>
+                        <ul class="sub_menu">
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
+                        </ul> 
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                        <p class="footer_heading">HELP</p>
+                        <ul class="sub_menu">
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_contact_us'] }}">Contact</a></li>
+                        </ul> 
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                        <p class="footer_heading">STUDENT</p>
+                        <ul class="sub_menu">
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_blog'] }}">Blog</a></li>
+                        </ul> 
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                        <p class="footer_heading">BUSINESS</p>
+                        <ul class="sub_menu">
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}">Advertise with us</a></li>
+                        </ul>
+                    </div>
+                    {% end %}
                 </div>
                 <div class="row copyright_row">
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text">
-                        <p>Copyright Â© <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                        <p>Copyright Â© <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link">
                         <ul class="copyright_menu">
+                            {% if r_data.get('whitelabel_priviledge_client') %}
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
@@ -199,6 +227,12 @@
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
                             <li><a target="_blank" itemprop="url" href="/sitemap.xml">Sitemap</a></li>
+                            {% else %}
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
+                            {% end %}
                         </ul>
                     </div>
                 </div>      

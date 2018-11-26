@@ -115,7 +115,9 @@
                         }
                     }
                     $scope.activeL0 = $scope.allData.L0[0];
-                    $scope.getL2data(0);
+                    if($scope.allData.L0.length > 0) {
+                        $scope.getL2data(0);
+                    }
                 }
                 else if (type == 'L1') {
                     $scope.allData.L0[indexId].L1 = data;
