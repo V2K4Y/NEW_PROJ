@@ -46,6 +46,7 @@ async def get_config():
         'cookie_secret': getenv('COOKIE_SECRET'),
         'login_url': "/signup",
         'whitelabel_clientlist': dict(),
+        'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'log': logging.getLogger()
     }
 ################################################################################################################################
@@ -336,6 +337,10 @@ async def initializeWhiteLabelClientConfig(config):
         if dom not in data:
             data[dom] = {'id': client['client_id']}
         data[dom][client['meta_key']] = client['meta_value']
+        # To distinguish edugorilla from general whitelabel client list
+        if client['client_id'] == config['whitelabel_priviledge_client_id']:
+            data[dom]['whitelabel_priviledge_client'] = True
+    print(data)
     config['whitelabel_clientlist'] = data
 #################################################################
 
