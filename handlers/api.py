@@ -248,7 +248,7 @@ class EC_L0(BaseHandler):
         data = {
             'users_month': 512500,
             'exams_covered': stat[0],
-            'tests_available': stat[1],
+            'tests_available': stat[1]+3200,
             'questions_attempted': 2199000,
             'L0': []
         }
@@ -1910,3 +1910,31 @@ class PaymentSuccess(BaseHandler):
 class PaymentFailure(BaseHandler):
     def post(self):
         self.write("<h1>Damn ! The payment failed miserably.</h1>")
+
+
+# Ajax Exam Name Search
+class ExamNameAjaxSearch(BaseHandler):
+    async def post(self):
+        DS = []
+        data = escape.json_decode(self.request.body)
+        if 'keyword' in data:
+            keyword = await self.sanitize_input(data['keyword'])
+            keyword = '%'+keyword.lower()+'%'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_exams WHERE exam_name ILIKE $1;"
+                    res = await connection.fetch(q, keyword)
+            if res:
+                for x in res:
+                    url = ""
+                    if x[2] == 0:
+                        url = '/exams/%s/%s' % (seo_transform( x[1]), str(x[0]))
+                    if x[2] == 1:
+                        url = '/ecatalog/%s/%s' % (str(x[0]), seo_transform( x[1]))
+                    elif x[2] == 2:
+                        url = '/tests/%s/%s' % (str(x[0]), seo_transform( x[1]))
+                    DS.append({
+                        'name': x[1],
+                        'url': url
+                    })
+        self.write(escape.json_encode(DS))

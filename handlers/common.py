@@ -50,6 +50,23 @@ class HomePage(BaseHandler):
             return self.render('homepage.html', r_data=self.eg_hosttable_meta)
 
 
+class ECatalog_L0Single(BaseHandler):
+    async def get(self, L0_name, L0_id):
+        # This db call is solely to satisfy the apetite of breadcrumbs.
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT exam_name FROM eg_exams WHERE level=0 AND id=$1;"
+                res = await connection.fetchval(q, int(L0_id))
+        if res:
+            if seo_transform(res) == L0_name.lower():
+                data = {
+                    'L0_name': res
+                }
+            if self.isMobile():
+                self.render('mobile/ecatalog_L0Single.html', data=data)
+            else:
+                self.render('ecatalog_L0Single.html', data=data)
+
 class ECatalog_L1Single(BaseHandler):
     async def get(self, L1_id):
         # This db call is solely to satisfy the apetite of breadcrumbs.
@@ -76,6 +93,7 @@ class ECatalog_L1Single(BaseHandler):
                     " ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
         data = {
             'L0_id': res['l0_id'],
+            'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
             'L1_name': res['l1_name']
         }
@@ -119,6 +137,7 @@ class ECatalog_L2Single(BaseHandler):
                     " ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
         data = {
             'L0_id': res['l0_id'],
+            'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
             'L1_name': res['l1_name'],
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),

@@ -119,12 +119,12 @@ async def generate_menu(pool):
     # Base that would be repeated
     def desktop_base(x, y):
         if y ==0:
-            b =  '''<li><a target="_self" href="/?pid=%s">%s<i class="fa fa-angle-right"></i></a></li>'''
-            b = b % (x[0], x[1])
+            b =  '''<li><a target="_self" href="/exams/%s/%s">%s<i class="fa fa-angle-right"></i></a></li>'''
+            b = b % (seo_transform(x[1]), x[0], x[1])
         else:
             b = '''
                 <li class="Ts_more_exm_name">
-                    <a href="javascript:void(0);">%s <span style="float:right;" onclick="window.location.href='/?pid=%s';"><i class="fa fa-external-link"></i></span></a>
+                    <a href="javascript:void(0);">%s <span style="float:right;" onclick="window.location.href='/exams/%s/%s';"><i class="fa fa-external-link"></i></span></a>
                     <ul class="Ts_more_sublist" style="display: block;">
                         %s
                     </ul>
@@ -135,7 +135,7 @@ async def generate_menu(pool):
                 url = "/ecatalog/%s/%s" % (i[0], seo_transform(i[1]))
                 y = '<li><a target="_self" href="%s">%s</a></li>' % (url, i[1])
                 drp_string += y
-            b = b % (x[1], x[0], drp_string)
+            b = b % (x[1], seo_transform(x[1]), x[0], drp_string)
         return b
 
     # Get L1 & L2

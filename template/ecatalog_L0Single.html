@@ -1,0 +1,46 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>{{ data['L0_name'] }} &#8211; EduGorilla</title>
+	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L0Single.css') }}">
+	<script src="{{ static_url('js/ecatalog_L0Single.js') }}"></script>
+{% end %}
+
+{% block body %}
+	<div class="slct_exam_Page" ng-controller="SingleCtrl" ng-init="load()">
+		<div ng-if="ajaxLoading" class="update_loading">
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+		</div>
+		<!-- breadcrumb start -->
+		<div class="TSeries_Breadcrumb">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<ul class="TS_breadcrumb_div">
+						  	<li><a target="_self" href="/">Home</a></li>
+						  	<li><a target="_self">{{ data['L0_name'] }}</a></li>
+						</ul> 
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- breadcrumb end -->
+		<div class="container">
+			<div class="row add_margin_buttom">
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<h2 class="slct_exam_heading">{{ data['L0_name'] }}</h2>
+					<div class="slct_exam_border_line"></div>
+				</div>
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<a ng-repeat="x in allData" target="_self" ng-href="{{!x.url}}">
+						<span class="slct_exam_series_exam">
+							<span class="tst_exam_center">
+								<h4 ng-bind="x.name"></h4>
+							</span>
+						</span>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+{% end %}

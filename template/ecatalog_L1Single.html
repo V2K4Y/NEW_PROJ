@@ -18,7 +18,7 @@
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<ul class="TS_breadcrumb_div">
 						  	<li><a target="_self" href="/">Home</a></li>
-						  	<li><a target="_self" href="/?pid={{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
+						  	<li><a target="_self" href="/exams/{{ data['L0_url'] }}/{{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
 						  	<li>{{ data['L1_name'] }}</li>
 						</ul> 
 					</div>
@@ -44,19 +44,9 @@
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<div class="slct_exam_text_detail">
 						<h3 ng-bind="showData[0]"></h3>
-						
-							<p ng-if="false">Prepare for your exams with best online test series platform. We offer more than 500 exams covering every topic of your syllabus. 	Go ahead, platform, analyse and improve. Bank PO/Clerk Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-								Vestibulum laoreet, nunc eget laoreet sagittis,
-								quam ligula sodales orci, congue imperdiet eros tortor ac lectus.
-								Duis eget nisl orci. Aliquam mattis purus non mauris
-								blandit id luctus felis convallis.
-								Integer varius egestas vestibulum.
-								Nullam a dolor arcu, ac tempor elit. Donec.
-							</p>
+						<p ng-if="false"></p>
 						<a target="_self" ng-href="{{!showData[1]}}">
-							<button class="btn btn-primary center-block attempt_testBtn">
-	            				Attempt Test Now
-	        				</button>
+							<button class="btn btn-primary center-block attempt_testBtn">Attempt Test Now</button>
 	        			</a>
 					</div>
 				</div>
@@ -64,29 +54,29 @@
 		</div>
 	</div>
 	<script type="text/javascript">
-		$(function() {
-	  		var minimized_elements = $('p.minimize');
+		// $(function() {
+	 //  		var minimized_elements = $('p.minimize');
 
-			minimized_elements.each(function() {
-			    var t = $(this).text();
-			    if (t.length < 200) return;
+		// 	minimized_elements.each(function() {
+		// 	    var t = $(this).text();
+		// 	    if (t.length < 200) return;
 
-			    $(this).html(
-			      t.slice(0, 200) + '<span>... </span><a href="#" class="slct_exam_more">read more</a>' +
-			      '<span style="display:none;">' + t.slice(200, t.length) + ' <a href="#" class="less">Less</a></span>'
-			    );
+		// 	    $(this).html(
+		// 	      t.slice(0, 200) + '<span>... </span><a href="#" class="slct_exam_more">read more</a>' +
+		// 	      '<span style="display:none;">' + t.slice(200, t.length) + ' <a href="#" class="less">Less</a></span>'
+		// 	    );
 
-			});
-			 $('a.slct_exam_more', minimized_elements).click(function(event) {
-			    event.preventDefault();
-			    $(this).hide().prev().hide();
-			    $(this).next().show();
-			});
+		// 	});
+		// 	 $('a.slct_exam_more', minimized_elements).click(function(event) {
+		// 	    event.preventDefault();
+		// 	    $(this).hide().prev().hide();
+		// 	    $(this).next().show();
+		// 	});
 
-			$('a.less', minimized_elements).click(function(event) {
-			    event.preventDefault();
-			    $(this).parent().hide().prev().show().prev().show();
-			});
-		});
+		// 	$('a.less', minimized_elements).click(function(event) {
+		// 	    event.preventDefault();
+		// 	    $(this).parent().hide().prev().show().prev().show();
+		// 	});
+		// });
 	</script>
 {% end %}
