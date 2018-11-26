@@ -57,7 +57,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
                     res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
         elif self.get_argument('url_details', None) is not None:
-            meta_keys = ['url_about_us', 'url_media', 'url_contact_us', 'url_we_are_hiring', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_sitemap']
+            meta_keys = ['url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin']
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"

@@ -40,7 +40,7 @@ function resetCompanyDetails() {
 }
 
 function sendUrlDetails() {
-    var meta_keys = ['url_about_us', 'url_media', 'url_contact_us', 'url_we_are_hiring', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_sitemap'];
+    var meta_keys = ['url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'];
     var data = {};
     $.each(meta_keys, function(_, key) {
         data[key] =  $(`#${key}`).val();

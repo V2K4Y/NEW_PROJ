@@ -601,12 +601,16 @@ async def addWhiteLabelClient(pool):
             ['logo_header', ''],
             ['logo_footer', ''],
             ['url_about_us', ''],
-            ['url_media', ''],
             ['url_contact_us', ''],
-            ['url_we_are_hiring', ''],
             ['url_disclaimer', ''],
             ['url_terms_and_conditions', ''],
             ['url_privacy_policy', ''],
+            ['url_blog', ''],
+            ['url_advertise_with_us', ''],
+            ['url_facebook', ''],
+            ['url_twitter', ''],
+            ['url_googleplus', ''],
+            ['url_linkedin', ''],
             ['url_sitemap', '']
     ]
 
