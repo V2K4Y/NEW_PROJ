@@ -14,10 +14,10 @@ from base64 import urlsafe_b64encode, urlsafe_b64decode
 import urllib
 
 
-async def L1Details(pool, L0_id):
+async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 AND parent_id=$1 ORDER BY popularity, exam_name;"
+            q = "SELECT EE.ID, EE.exam_name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.level=1 AND EE.parent_id=$1 ORDER BY EE.popularity, EE.exam_name;" % eg_hosttable_prefix
             L1_res = await connection.fetch(q, L0_id)
     L1 = []
     for x in L1_res:
@@ -260,7 +260,7 @@ class EC_L0(BaseHandler):
                 'id': x['id'],
             })
         if data['L0']:
-            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], res[0]['id'])
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
         self.write(escape.json_encode(data))
 
 
@@ -269,7 +269,7 @@ class EC_L1(BaseHandler):
         if not L0_id.isdigit():
             return self.write("<h1>Invalid Value</h1>")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
-        data = await L1Details(self.settings['pool'], int(L0_id))
+        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id))
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
