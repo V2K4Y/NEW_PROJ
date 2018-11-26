@@ -1577,7 +1577,7 @@ class PackageDetailsAjax(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT * FROM eg_exam_packages WHERE ID=$1;"
-                res = await connection.fetchrow(q, pack_id)
+                res = await connection.fetchrow(q, int(pack_id))
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
         DS = [res['pack_name'], res['description'], float(res['price']), float(res['orig_price']), int(res['validity']), pack_id]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
