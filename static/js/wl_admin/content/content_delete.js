@@ -14,7 +14,7 @@ function btnAction(obj) {
         2. Helps to differentiate, whether cross was clicked exclusively or button in general,
            as 2 onclick event listeners are acting in overlapped area
     */
-   var curr_level = parseInt($(obj).attr('id').split('_')[0][1]);
+    var curr_level = parseInt($(obj).attr('id').split('_')[0][1]);
     if (!$(obj).hasClass("active")) {
         // Remove active & cross from all
         $(`#L${curr_level}`).find('button').each(function (_, node) {
@@ -47,7 +47,7 @@ function updateNextCard(caller_level, id) {
         });
         $(`#L${curr_level} div:eq(1)`).html(temp);
         $(`#L${curr_level}`).parent().show();
-        if (id != null) 
+        if (id != null)
             chainClean(curr_level);
     });
 }
@@ -71,19 +71,22 @@ function deleteAction() {
         data: $('#quantum_hypocrisy_in_parallel_universe').html(),
         contentType: 'application/json',
         dataType: 'json',
-        success: function () {
-            //window.location = "/wl_admin";
-            // Delete the button
-            var data = JSON.parse($('#quantum_hypocrisy_in_parallel_universe').html());
-            console.log('JSON data', data);
-            console.log('Deleteing:', `#L${data[0]}_${data[1]}`, $(`L${data[0]}_${data[1]}`));
-            $(`#L${data[0]}_${data[1]}`).remove();
-            // Clean next card
-            chainClean(data[0]);
-            // Hide the modal
-            $('#dangerModal').modal("hide");
-            // Show the success notification
-            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+        success: function (resp) {
+            console.log(resp);
+            if (resp.action == "reload") {
+                // This happens when in a recursive fashion, parent also gets deleted
+                window.location.reload();
+            } else {
+                // Delete the button
+                var data = JSON.parse($('#quantum_hypocrisy_in_parallel_universe').html());
+                $(`#L${data[0]}_${data[1]}`).remove();
+                // Clean next card
+                chainClean(data[0]);
+                // Hide the modal
+                $('#dangerModal').modal("hide");
+                // Show the success notification
+                $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+            }
             console.log("Successfully deleted");
         },
         error: function (xhr, status, err) {

@@ -133,7 +133,7 @@ class ajaxHomePage(BaseHandler):
 
 async def chain_subscribe(pool, eg_hosttable_prefix, data):
     print('Input Data:', data)
-    start_level, curr_id = data['check_stat'][0], data['check_stat'][1]
+    start_level, start_id = data['check_stat'][0], data['check_stat'][1]
     async with pool.acquire() as connection:
         async with connection.transaction():
             if start_level == -1:
@@ -158,10 +158,10 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 '''
                 if 0 <= start_level <= 2:
                     q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_exam_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                    res = await connection.fetch(q, curr_id, start_level)
+                    res = await connection.fetch(q, start_id, start_level)
                 elif 3 <= start_level <= 4:
                     q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_section_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                    res = await connection.fetch(q, curr_id, start_level)
+                    res = await connection.fetch(q, start_id, start_level)
 
                 '''
                 # STEP 2
@@ -172,10 +172,10 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 '''
                 if len(res) == 0:
                     # No backtracking required, as parent is guaranteed to exist because of child
-                    print('>> Current exam %s already exists at level %s. No backtracking required.' % (curr_id, start_level))
+                    print('>> Current exam %s already exists at level %s. No backtracking required.' % (start_id, start_level))
                 elif len(res) == 1:
                     # Check if backtracking is required as current was missing, so could be ancestors if no other child is there.
-                    curr_level, backtrack_id = start_level, curr_id
+                    curr_level, backtrack_id = start_level, start_id
                     while curr_level > 0:
                         if 1 <= curr_level <= 2:
                             q = "INSERT INTO eg_%s_exam_subscription(ID, level) SELECT parent_id, $1 FROM eg_exams WHERE ID=$2 AND parent_id NOT IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
@@ -208,7 +208,7 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 At this point its ensured that the current id at selected level & ancestors exists. So our task is to insert all the children ids in
                 the below level if they are non-existent.
                 '''
-                current_parent_ids = [curr_id]
+                current_parent_ids = [start_id]
                 print('>> Started forward tracking at level', start_level)
                 for curr_level in range(start_level, 5):
                     if 1 <= curr_level <= 2:
@@ -282,27 +282,77 @@ class ajaxContentImport(BaseHandler):
 
 async def chain_delete(pool, eg_hosttable_prefix, data):
     print('>> Chain delete:', data)
+    # Based on this varible, the page will either reload, or choose to optionally hide a button
+    parent_recursive_delete_happened = False
     async with pool.acquire() as connection:
         async with connection.transaction():
-            start_level, curr_id = data[0], data[1]
+            start_level, start_id = data[0], data[1]
             # Delete current
             if 0 <= start_level <= 2:
                 q = "DELETE FROM eg_%s_exam_subscription WHERE level=$1 AND ID=$2 RETURNING ID;" % eg_hosttable_prefix
-                res = await connection.fetch(q, start_level, curr_id)
+                res = await connection.fetch(q, start_level, start_id)
             else:
                 q = "DELETE FROM eg_%s_section_subscription WHERE level=$1 AND ID=$2 RETURNING ID;" % eg_hosttable_prefix
-                res = await connection.fetch(q, start_level, curr_id)
+                res = await connection.fetch(q, start_level, start_id)
             if len(res) == 1:
-                print('>> Deleted at current level %s the id: %s' % (start_level, curr_id))
+                print('>> Deleted at current level %s the id: %s' % (start_level, start_id))
             else:
-                print('>> ERROR: Impossible event occured')
+                print('>> ERROR: Impossible event occured (298)')
                 raise HTTPError(500)
-            
+
+            # Recursively delete parent until siblings exist
+            curr_level, curr_id  = start_level, start_id
+            while True:
+                # Delete parent entry if no other sibling of current node exist
+                if 1 <= curr_level <= 2:
+                    q = "SELECT COUNT(1) FROM eg_exams AS X1 INNER JOIN eg_%s_exam_subscription AS X2 ON X2.ID = X1.ID WHERE X1.parent_id = (SELECT parent_id FROM eg_exams WHERE level=$1 AND ID=$2);" % eg_hosttable_prefix
+                    siblings_count = await connection.fetchval(q, curr_level, curr_id)
+                    print('>> Sibling count at level %s:' % curr_level, siblings_count)
+                    if siblings_count == 0:
+                        q = "DELETE FROM eg_%s_exam_subscription WHERE level=$1 AND ID = (SELECT parent_id FROM eg_exams WHERE level=$2 AND ID=$3) RETURNING ID;" % eg_hosttable_prefix
+                        res = await connection.fetch(q, curr_level-1, curr_level, curr_id)
+                        if len(res) == 1:
+                            # Update curr_id to that of deleted parent
+                            curr_id = res[0]['id']
+                            parent_recursive_delete_happened = True
+                            print('>> Deleted parent id (%s) at level %s as no sibling existed at level: %s' % (res[0]['id'], curr_level-1, curr_level))
+                        else:
+                            print('>> ERROR: Impossible event occured (311):', res)
+                            raise HTTPError(500)
+                    else:
+                        print('>> Sibling exist at level %s, no need to delete parent at level: %s' % (curr_level, curr_level-1))
+                        break
+                elif 3 <= curr_level <= 4:
+                    parent_col_name = 'exam_id' if curr_level == 3 else 'parent_id'
+                    q = "SELECT COUNT(1) FROM eg_sections AS X1 INNER JOIN eg_%s_section_subscription AS X2 ON X2.ID = X1.ID WHERE X1.%s = (SELECT %s FROM eg_sections WHERE level=$1 AND ID=$2);" % (eg_hosttable_prefix, parent_col_name, parent_col_name)
+                    siblings_count = await connection.fetchval(q, curr_level, curr_id)
+                    print('>> Sibling count at level %s:' % curr_level, siblings_count)
+                    if siblings_count == 0:
+                        parent_table_name = 'exam' if curr_level == 3 else 'section'
+                        q = "DELETE FROM eg_%s_%s_subscription WHERE level=$1 AND ID = (SELECT %s FROM eg_sections WHERE level=$1 AND ID=$2)  RETURNING ID;" % (eg_hosttable_prefix, parent_table_name, parent_col_name)
+                        res = await connection.fetch(q, curr_level-1, curr_level, curr_id)
+                        print('>> Sibling count at level %s:', siblings_count)
+                        if len(res) == 1:
+                            # Update curr_id to that of deleted parent
+                            curr_id = res[0]['id']
+                            parent_recursive_delete_happened = True
+                            print('>> Deleted parent id (%s) at level %s as no sibling existed at level: %s' % (res[0]['id'], curr_level-1, curr_level))
+                        else:
+                            print('>> ERROR: Impossible event occured (3247):', res)
+                            raise HTTPError(500)
+                    else:
+                        print('>> Sibling exist at level %s, no need to delete parent at level: %s' % (curr_level, curr_level-1))
+                        break
+                else:
+                    # Invalid level
+                    break
+                curr_level -= 1
+
             # Increment level going downward
             start_level += 1
 
             # Delete descendents
-            current_parent_ids = [curr_id]
+            current_parent_ids = [start_id]
             for curr_level in range(start_level, 5):
                 if 1 <= curr_level <= 2:
                     q = "DELETE FROM eg_%s_exam_subscription WHERE ID IN (SELECT ID FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[])) RETURNING ID;" % eg_hosttable_prefix
@@ -311,6 +361,8 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     q = "DELETE FROM eg_%s_section_subscription WHERE ID IN (SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[])) RETURNING ID;" % (eg_hosttable_prefix, ('exam_id' if curr_level == 3 else 'parent_id'))
                     current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
+            
+    return parent_recursive_delete_happened
 
 
 class ajaxContentDelete(BaseHandler):
@@ -347,6 +399,16 @@ class ajaxContentDelete(BaseHandler):
 
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
+        resp = {'status': 0, 'action': None}
         if data:
-            await chain_delete(self.settings['pool'], self.eg_hosttable_prefix, data)
-        self.write("1")
+            parent_recursive_delete_happened = await chain_delete(self.settings['pool'], self.eg_hosttable_prefix, data)
+            resp['status'] = 1
+            if parent_recursive_delete_happened:
+                # In general page is not reloaded when a delete button is triggered, so that user can delete in continuity.
+                # However, in some cases when parents also start getting deleted, then page reload gets triggered.
+                resp['action'] = 'reload'
+                return self.write(resp)
+            else:
+                resp['action'] = 'no_reload'
+        return self.write(resp)
+        
