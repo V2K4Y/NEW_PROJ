@@ -28,7 +28,7 @@ function getTableRow(idx, node) {
         <td>₹ ${node[3]}</td>
         <td>₹ ${node[4]}</td>
         <td>${node[5]}</td>
-        <td style="min-width: 80px;">
+        <td style="min-width: 100px;">
             <input class="form-control" type="number" name="price" min="0" value="${node[4]}" step="0.01">
         </td>
         <td style="text-align: center;">
@@ -89,6 +89,8 @@ function updatePrice(obj) {
             success: function (resp) {
                 // Show the success notification
                 $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+                // Remove class if remaining from previous attemp
+                $(obj).parent().parent().find('input').removeClass("is-invalid");
             },
             error: function (xhr, status, err) {
                 $('.alert').alert();
