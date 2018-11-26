@@ -7,7 +7,7 @@ function init() {
 }
 
 function getPackagesData() {
-    var url = "/api/v1/wl_admin/ajax_package_view";
+    var url = "/api/v1/wl_admin/ajax_packages?view";
     $.getJSON(url, function (json_data) {
         var parsed_data = [];
         if (json_data) {
@@ -15,7 +15,6 @@ function getPackagesData() {
                 if ($(`#${node[1]}`).length == 0) {
                     $(`.data_area`).append(getCardElement(node));
                 }
-                console.log(`#${node[1]}`, $(`#${node[1]}`));
                 $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
             });
         }
