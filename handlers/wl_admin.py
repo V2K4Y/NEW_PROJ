@@ -1,6 +1,6 @@
 from .base import BaseHandler, userLevel4
 from tornado.web import escape, HTTPError
-from settings import initializeWhiteLabelClientConfig
+from settings import initializeWhiteLabelClientConfig, updateL0packDescription
 
 
 class HomePage(BaseHandler):
@@ -152,6 +152,7 @@ class ajaxHomePage(BaseHandler):
 
 
 async def chain_subscribe(pool, eg_hosttable_prefix, data):
+    # After all the changes packge description has to be updated
     print('Input Data:', data)
     start_level, start_id = data['check_stat'][0], data['check_stat'][1]
     async with pool.acquire() as connection:
@@ -260,6 +261,9 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 q = "INSERT INTO eg_%s_exam_package_wl_client(ID, description, price) SELECT ID, '__', price FROM eg_exam_packages WHERE level_applicable=0 AND ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND exam_id IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 print('>> Inherited following L0 packages:', res)
+            
+            # STEP 5: Update package description
+            await updateL0packDescription(connection, eg_hosttable_prefix)
 
 
 class ajaxContentImport(BaseHandler):
@@ -320,6 +324,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
         2. Delete parent if no siblings exist
         3. Delete all descendents of current node
         4. Delete any L0 package for a non-existent L0
+        5. Update package descriptions
     '''
     print('>> Chain delete:', data)
     # Based on this varible, the page will either reload, or choose to optionally hide a button
@@ -406,6 +411,10 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
             q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID NOT IN (SELECT EEP.ID FROM eg_exam_packages AS EEP INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EEP.exam_id WHERE EES.level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
             print('>> Deleted L0 local packages:', res)
+
+            # STEP 5: Update package description
+            await updateL0packDescription(connection, eg_hosttable_prefix)
+
 
     return parent_recursive_delete_happened
 

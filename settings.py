@@ -57,10 +57,11 @@ async def get_config():
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
 Hence trying to keep it as light as possible. Listed below are those functions:
-    1. seo_transform()  : This small child does the transformation of a string to a url friendly string worthy of being put in the url
-    2. replaceImage()   : Used for replacing uploaded image name with new random image name before question submit in admin.py
-    3. replaceSupSub()  : Used for replacing superscript & subscript shortcode before question submit in admin.py
-    4. getCurrentTime() : Used to get the current UTC aware datetime object
+    1. seo_transform()            : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    2. replaceImage()             : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    3. replaceSupSub()            : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    4. getCurrentTime()           : Used to get the current UTC aware datetime object
+    5. updateL0packDescription()  : To update the description in L0 packages based on the sunscribed content
 '''
 
 def seo_transform(x):
@@ -101,6 +102,48 @@ def replaceSupSub(x):
 
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+async def updateL0packDescription(connection, eg_hosttable_prefix):
+    # Get the active packages (as of now these are guaranteed to be L0 only)
+    q = "SELECT EEP.ID AS pack_id, EE.exam_name AS l0_name FROM eg_%s_exam_package_wl_client AS EEPWL INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id;" % eg_hosttable_prefix
+    packages = await connection.fetch(q)
+    for pack in packages:
+        # Get the L1 & L2 subscribed list whose name will come in description
+        q = '''
+            SELECT
+                L1.exam_name AS L1_name, L2.exam_name AS L2_name
+            FROM
+                eg_examid_package_map AS EPM
+            INNER JOIN
+                eg_%s_exam_subscription AS ES
+            ON ES.ID = EPM.exam_id
+            INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
+            INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+            WHERE
+                EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
+            ''' % eg_hosttable_prefix
+        L2_candidates = await connection.fetch(q, pack['pack_id'])
+        pack_name = pack['l0_name']
+        description = "Buy the best online tests available for %s in the lowest price.%s"
+        breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
+        L1_groups = [[L2_candidates[0]['l1_name'], []]]
+        for L2 in L2_candidates:
+            if L2['l1_name'] != L1_groups[-1][0]:
+                L1_groups.append([L2['l1_name'], []])
+            L1_groups[-1][1].append('<li>'+L2['l2_name']+'</li>')
+        breakdown_candidates = ""
+        for L1_g in L1_groups:
+            # For L1 with only 1 L2 no need for extra list
+            if len(L1_g[1]) == 1:
+                breakdown_candidates += "<li>%s</li>" % L1_g[0]
+            else:
+                breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (L1_g[0], ''.join(L1_g[1]))
+        breakdown = breakdown % breakdown_candidates
+        description = description % (pack_name, breakdown)
+        q = "UPDATE eg_%s_exam_package_wl_client SET description=$1 WHERE ID=$2;" % eg_hosttable_prefix
+        await connection.execute(q, description, pack['pack_id'])
+
+
 ################################################################################################################################
 
 
@@ -340,7 +383,6 @@ async def initializeWhiteLabelClientConfig(config):
         # To distinguish edugorilla from general whitelabel client list
         if client['client_id'] == config['whitelabel_priviledge_client_id']:
             data[dom]['whitelabel_priviledge_client'] = True
-    print(data)
     config['whitelabel_clientlist'] = data
 #################################################################
 
