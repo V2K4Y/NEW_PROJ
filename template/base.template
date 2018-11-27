@@ -38,7 +38,9 @@
                  <div class="navbar-header">
                     <a target="_self" class="navbar-brand" href="/"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="{{ r_data['name_brand'] }}"></a>
                  </div>
+                 {% if r_data.get('whitelabel_priviledge_client') %}
                  ##$$%%%_desktop_model
+                 {% end %}
                  <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
                     <li class="tS_Phone_modal">
                         <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
@@ -46,7 +48,9 @@
                     <li>
                         <a ng-click="open_redeem_promo()" class="redeem_egticket">Promo Code</a>
                     </li>
+                    {% if r_data.get('whitelabel_priviledge_client') %}
                     ##$$%%_desktop
+                    {% end %}
                     <li class="loginbtn"><a target="_self" href="/login">Login</a></li>
                     <li class="signupbtn"><a target="_self" href="/signup">Sign Up</a> </li>
                     <li class="TS_div_logout myaccountbtn">
@@ -215,7 +219,7 @@
                 </div>
                 <div class="row copyright_row">
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text">
-                        <p>Copyright Â© <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
+                        <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link">
                         <ul class="copyright_menu">

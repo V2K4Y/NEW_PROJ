@@ -73,7 +73,9 @@
             </div>
         </div>
         <div class="menu_overlay"></div>
+        {% if r_data.get('whitelabel_priviledge_client') %}
         ##$$%%_mobile
+        {% end %}
         <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
             <div class="TSMoB_PromoMmodal_content">
                 <div class="TSMoB_PromoMmodal_header">
@@ -241,7 +243,7 @@
                 </ul>
                 <hr>
                 <div class="eg_copyright_text">
-                    <p>Copyright Â© <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                    <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
                 </div>
             </div>      
         </div>
