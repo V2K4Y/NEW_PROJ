@@ -1910,7 +1910,7 @@ class ExamNameAjaxSearch(BaseHandler):
             keyword = '%'+keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_exams WHERE exam_name ILIKE $1;"
+                    q = "SELECT * FROM eg_exams WHERE (exam_name ILIKE $1 AND ( (level  <> 1) OR  (level = 1 AND parent_id IS NOT NULL) ) );"
                     res = await connection.fetch(q, keyword)
             if res:
                 for x in res:
