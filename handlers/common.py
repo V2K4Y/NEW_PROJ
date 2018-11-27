@@ -63,9 +63,9 @@ class ECatalog_L0Single(BaseHandler):
                     'L0_name': res
                 }
             if self.isMobile():
-                self.render('mobile/ecatalog_L0Single.html', data=data)
+                self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
-                self.render('ecatalog_L0Single.html', data=data)
+                self.render('ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
 
 class ECatalog_L1Single(BaseHandler):
     async def get(self, L1_id):

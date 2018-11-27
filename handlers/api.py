@@ -1928,7 +1928,7 @@ class ExamNameAjaxSearch(BaseHandler):
             keyword = '%'+keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_exams WHERE exam_name ILIKE $1;"
+                    q = "SELECT * FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.exam_name ILIKE $1;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q, keyword)
             if res:
                 for x in res:
