@@ -281,7 +281,7 @@
 			</div>
 		</div> -->
 		<!-- package chart end -->
-
+		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="testSeies_media_coverage">
 			<div class="container tst_media_coverage">
 				<div class="row">
@@ -359,6 +359,7 @@
 				</div>
 			</div>
 		</div>
+		{% end %}
 	</div>
 	<script>jQuery(document).ready(function($){$(".partner_logo_Slider").multislider({interval:5000,slideAll:true});});</script>
 {% end %}

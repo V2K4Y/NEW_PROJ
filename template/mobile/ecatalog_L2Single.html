@@ -90,6 +90,7 @@
 				</div>
 			</div>
 		</div>
+		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="mobEx_testSeies_media_coverage">
 			<div class="container mobEx_tst_media_coverage">
   				<div class="row">
@@ -168,6 +169,7 @@
 		  	</div>
   		</div>		
 	</div>
+	{% end %}
 	<div hidden>
 		<p id="L0_id">{{ data['L0_id'] }}</p>
 		<p id="L0_name">{{ data['L0_name'] }}</p>
