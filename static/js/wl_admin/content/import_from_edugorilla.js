@@ -239,5 +239,4 @@ function sessionStorageDumpData(msg) {
             'STORE_AGE': STORE_AGE
         });
     sessionStorage.setItem(SESSION_STORE_KEY_NAME, sess_json);
-    console.log(`>> Session data dumped after partial progress (${CURR_PDF_FILE_INDEX}/${REFORMED_DATA.length})`);
 }

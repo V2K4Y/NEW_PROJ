@@ -1,9 +1,26 @@
 "use strict";
+var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
+var STORE_AGE = 4;       // In seconds
 
 window.onload = init();
 
 function init() {
     getPackagesData();
+    sessionStorageDataCheckAndRestore();
+}
+
+function sessionStorageDataCheckAndRestore() {
+    var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
+    if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
+        var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
+        var time_gap = (new Date().getTime() - sess_json.DUMP_TIME) / 1000;
+        console.log('time gap:', time_gap);
+        if (time_gap < sess_json.STORE_AGE) {
+            $(".egAlertTop strong").html(sess_json.MSG);
+            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+        }
+        sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
+    }
 }
 
 function getPackagesData() {
@@ -25,9 +42,9 @@ function getTableRow(idx, node) {
     return `
     <tr id="${node[0]}">
         <td>${idx}.</td>
+        <td>${node[5]}</td>
         <td>₹ ${node[3]}</td>
         <td>₹ ${node[4]}</td>
-        <td>${node[5]}</td>
         <td style="min-width: 100px;">
             <input class="form-control" type="number" name="price" min="0" value="${node[4]}" step="0.01">
         </td>
@@ -45,7 +62,7 @@ function getCardElement(node) {
             <div class="card-header">
                 <h5 class="mb-0">
                     <button class="btn btn-link">
-                        <b>${node[2]}</b>
+                        <b>${node[2]} all tests bundle</b>
                     </button>
                 </h5>
             </div>
@@ -55,10 +72,10 @@ function getCardElement(node) {
                     <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
                         <thead>
                             <tr>
-                                <th>No.</th>
+                                <th>Package No.</th>
+                                <th>Validity (days)</th>
                                 <th>Original Price</th>
                                 <th>Current Price</th>
-                                <th>Validity (days)</th>
                                 <th>New Price</th>
                                 <th></th>
                             </tr>
@@ -91,6 +108,9 @@ function updatePrice(obj) {
                 $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
                 // Remove class if remaining from previous attemp
                 $(obj).parent().parent().find('input').removeClass("is-invalid");
+                // Dump in session to be shown after page reload
+                sessionStorageDumpData("Successfully Updated");
+                window.location.reload();
             },
             error: function (xhr, status, err) {
                 $('.alert').alert();
@@ -100,4 +120,13 @@ function updatePrice(obj) {
     } else {
         $(obj).parent().parent().find('input').addClass("is-invalid");
     }
+}
+
+function sessionStorageDumpData(msg) {
+    var sess_json = JSON.stringify({
+            'MSG': msg,
+            'DUMP_TIME': (new Date()).getTime(),
+            'STORE_AGE': STORE_AGE
+        });
+    sessionStorage.setItem(SESSION_STORE_KEY_NAME, sess_json);
 }

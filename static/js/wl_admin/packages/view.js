@@ -25,9 +25,9 @@ function getTableRow(idx, node) {
     return `
     <tr id="${node[0]}">
         <td>${idx}.</td>
+        <td>${node[5]}</td>
         <td>₹ ${node[3]}</td>
         <td>₹ ${node[4]}</td>
-        <td>${node[5]}</td>
         <td>
             <span class="badge badge-success">Active</span>
         </td>
@@ -41,7 +41,7 @@ function getCardElement(node) {
             <div class="card-header">
                 <h5 class="mb-0">
                     <button class="btn btn-link">
-                        <b>${node[2]}</b>
+                        <b>${node[2]} all tests bundle</b>
                     </button>
                 </h5>
             </div>
@@ -51,10 +51,10 @@ function getCardElement(node) {
                 <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
                     <thead>
                         <tr>
-                            <th>No.</th>
+                            <th>Package No.</th>
+                            <th>Validity (days)</th>
                             <th>Original Price</th>
                             <th>Current Price</th>
-                            <th>Validity (days)</th>
                             <th>Status</th>
                         </tr>
                     </thead>

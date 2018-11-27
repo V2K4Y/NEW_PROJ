@@ -33,15 +33,16 @@ class ContentDelete(BaseHandler):
         self.render("wl_admin/content/content_delete.html")
 
 
-class Packages(BaseHandler):
+class PackagesView(BaseHandler):
     @userLevel4
     def get(self):
-        if self.get_argument('view', None) is not None:
-            self.render("wl_admin/packages/view.html")
-        elif self.get_argument('edit_price', None) is not None:
-            self.render("wl_admin/packages/edit_price.html")
-        else:
-            raise HTTPError(404)
+        return self.render("wl_admin/packages/view.html")
+
+
+class PackagesEditPrice(BaseHandler):
+    @userLevel4
+    def get(self):
+        return self.render("wl_admin/packages/edit_price.html")
 
 
 ##################################################################################################

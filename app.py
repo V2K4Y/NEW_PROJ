@@ -29,7 +29,8 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
             (r"/wl_admin/content/delete", handlers.wl_admin.ContentDelete),
             (r"/wl_admin/content/upload", handlers.wl_admin.ContentUpload),
-            (r"/wl_admin/packages", handlers.wl_admin.Packages),
+            (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
+            (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
