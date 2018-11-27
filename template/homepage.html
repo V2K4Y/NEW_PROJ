@@ -188,16 +188,16 @@
 					<div class="col-xs-12 col-sm-12 col-md-12 tST_Search_bg">
 						<form class="testS_exam_search">
 							<div class="input-group add-on">
-								  <input ng-class="examSearchLoading?'loading':''" type="text" ng-model="examSearchText" class="form-control" placeholder="e.g. BITSAT, Bank, MBA" ng-keyup="examAjaxSearch(examSearchText)">
-								  <div class="testS_examSearch_list" ng-show="examSearchStatus">
-									  <ul class="TSExam_nameList" ng-if="searchExamResult.length == 0">
-										  <li class="Exam_name_li"><a href="">No Result Found</a></li>
-									  </ul>
-									  <ul class="TSExam_nameList">
-										  <li ng-repeat="x in searchExamResult" class="Exam_name_li" title="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
-									  </ul>
-								  </div>
-								  <div class="input-group-btn">
+								<input ng-class="examSearchLoading?'loading':''" type="text" ng-model="examSearchText" class="form-control" placeholder="{% if r_data.get('whitelabel_priviledge_client') %}e.g. BITSAT, Bank, MBA{% else %}Search exam by name{% end %}" ng-keyup="examAjaxSearch(examSearchText)">
+								<div class="testS_examSearch_list" ng-show="examSearchStatus">
+									<ul class="TSExam_nameList" ng-if="searchExamResult.length == 0">
+										<li class="Exam_name_li"><a href="">No Result Found</a></li>
+									</ul>
+									<ul class="TSExam_nameList">
+										<li ng-repeat="x in searchExamResult" class="Exam_name_li" title="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
+									</ul>
+								</div>
+								<div class="input-group-btn">
 									<button class="btn btn-default" type="button" ng-click="examAjaxSearch(examSearchText)"><img src="{{ static_url('images/Search.png') }}" class="img-responsive " alt="SearchImage"></button>
 									<!-- <div class="modal fade TS_Search_Modal">
 										<div class="modal-dialog">

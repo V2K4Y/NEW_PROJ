@@ -156,7 +156,7 @@
 						<div class="col-xs-12 col-sm-12 col-md-12 mbH_tST_Search_bg">
 							<form class="mbH_testS_exam_search">
 							    <div class="input-group add-on">
-				      				<input ng-class="examSearchLoading?'loading':''" type="text" ng-model="examSearchText" type="text" class="form-control mbH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-keyup="examAjaxSearch(examSearchText)">
+				      				<input ng-class="examSearchLoading?'loading':''" type="text" ng-model="examSearchText" type="text" class="form-control mbH_examCourseBox" placeholder="{% if r_data.get('whitelabel_priviledge_client') %}e.g. BITSAT, Bank, MBA{% else %}Search exam by name{% end %}" ng-keyup="examAjaxSearch(examSearchText)">
 				      				<div class="testS_examSearch_list" ng-show="examSearchStatus">
 				      					<ul class="mbH_Exam_nameList" ng-if="searchExamResult.length == 0">
 				      						<li class="Exam_name_li"><a href="">No Result Found</a></li>
