@@ -171,3 +171,15 @@ def userLevel6(method):
             return method(self, *args, **kwargs)
         raise HTTPError(403, "Not admin authenticated")
     return wrapper
+
+
+'''
+level 5: For whitelabel admins
+'''
+def userLevel4(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if self.current_user and int(self.access_level) <= 4:
+            return method(self, *args, **kwargs)
+        raise HTTPError(403, "Not admin authenticated")
+    return wrapper

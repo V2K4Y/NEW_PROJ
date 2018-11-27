@@ -1,34 +1,40 @@
-from .base import BaseHandler, adminauthenticated, userLevel7, userLevel6
+from .base import BaseHandler, userLevel4
 from tornado.web import escape, HTTPError
 from settings import initializeWhiteLabelClientConfig
 
 
 class HomePage(BaseHandler):
+    @userLevel4
     def get(self):
         self.render("wl_admin/homepage.html")
 
 
 class ImportFromEduGorilla(BaseHandler):
+    @userLevel4
     def get(self):
         self.render("wl_admin/content/import_from_edugorilla.html")
 
 
 class UpdateSiteInfo(BaseHandler):
+    @userLevel4
     def get(self):
         self.render("wl_admin/settings/update_site_info.html")
 
 
 class ContentUpload(BaseHandler):
+    @userLevel4
     def get(self):
         self.render("wl_admin/content/upload_content.html")
 
 
 class ContentDelete(BaseHandler):
+    @userLevel4
     def get(self):
         self.render("wl_admin/content/content_delete.html")
 
 
 class Packages(BaseHandler):
+    @userLevel4
     def get(self):
         if self.get_argument('view', None) is not None:
             self.render("wl_admin/packages/view.html")
@@ -44,6 +50,7 @@ class Packages(BaseHandler):
 
 
 class ajaxUpdateSiteInfo(BaseHandler):
+    @userLevel4
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         if data:
@@ -58,6 +65,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
             print('>> ERROR: Invalid argument')
             raise HTTPError(500)
 
+    @userLevel4
     async def get(self):
         res = None
         if self.get_argument('company_details', None) is not None:
@@ -81,6 +89,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
 
 
 class ajaxHomePage(BaseHandler):
+    @userLevel4
     async def get(self):
         test_count, user_count = 0, 0
         async with self.settings['pool'].acquire() as connection:
@@ -253,6 +262,7 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
 
 
 class ajaxContentImport(BaseHandler):
+    @userLevel4
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -284,7 +294,7 @@ class ajaxContentImport(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
-
+    @userLevel4
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         '''
@@ -400,6 +410,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
 
 
 class ajaxContentDelete(BaseHandler):
+    @userLevel4
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -431,6 +442,7 @@ class ajaxContentDelete(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
+    @userLevel4
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         resp = {'status': 0, 'action': None}
@@ -448,6 +460,7 @@ class ajaxContentDelete(BaseHandler):
 
 
 class ajaxPackages(BaseHandler):
+    @userLevel4
     async def get(self):
         if self.get_argument('view', None) is not None:
             data = []
@@ -461,7 +474,8 @@ class ajaxPackages(BaseHandler):
             self.write(escape.json_encode(data)) 
         else:
             raise HTTPError(404)
-    
+
+    @userLevel4
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         if data:
