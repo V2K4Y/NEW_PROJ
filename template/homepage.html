@@ -251,7 +251,9 @@
 					<p id="scroll" style="scroll-behavior:smooth"></p>
 					<div class="col-xs-12 col-sm-12 col-md-12 ts_stamp_div">
 						<h2 class="tst_series_heading">India's best Online Test Series</h2>
+						{% if r_data.get('whitelabel_priviledge_client') %}
 						<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
+						{% end %}
 						<div class="tst_border_line"></div>
 					</div>
 				</div>
@@ -259,7 +261,7 @@
 					<div class="col-sm-12 col-md-12">
 						<ul class="nav nav-tabs Onln_TS_Name">
 							<li ng-repeat="l0First in allL0TopNames" ng-click="getL1Data($index)" ng-class="currentL0Index==$index?'active':''"><a ng-bind="l0First" title="{{!l0First}}"></a></li>
-							<li class="TS_onln_examLink" onclick="TS_onln_more()" ng-class="currentL0Index>6?'active':''"><a>more...</a>
+							<li class="TS_onln_examLink" onclick="TS_onln_more()" ng-class="currentL0Index>6?'active':''" ng-if="allL0LastNames.length>0"><a>more...</a>
 								<div class="TS_onln_more_open" id="TS_onln_more_modal">
 									<ul class="Ts_Onln_exmShow">
 										<li ng-repeat="l0Last in allL0LastNames" ng-click="getL1Data($index+7)" ng-class="currentL0Index==$index+7?'active':''"><a ng-bind="l0Last" title="{{!l0Last}}"></a></li>
@@ -317,19 +319,27 @@
 									<p>Take a leap in your career by unlocking an extensive collection of test series covering the top exams of India. All this for free!</p>
 								</div>
 								<div class="item_right_image">
+									{% if r_data.get('whitelabel_priviledge_client') %}
 									<img src="{{ static_url('images/Image1.png') }}" class="img-responsive " alt="ExamImage">
+									{% else %}
+									<img src="{{ static_url('images/Image1_wl.png') }}" class="img-responsive " alt="ExamImage">
+									{% end %}
 								</div>
 							</div>
-							<div class="item"> 
+							<div class="item">
 								<div class="item_left_text">
 									<h3>Solutions Offered!</h3>
 									<p>Not just correct answers get a detailed explanation of all the questions. You can re-attempt the tests and work upon your weak areas. In addition, our interactive forum will provide you the platform to discuss all the typical questions.</p>
 								</div>
 								<div class="item_right_image">
+									{% if r_data.get('whitelabel_priviledge_client') %}
 									<img src="{{ static_url('images/Image2.png') }}" class="img-responsive " alt="ExamImage">
+									{% else %}
+									<img src="{{ static_url('images/Image2_wl.png') }}" class="img-responsive " alt="ExamImage">
+									{% end %}
 								</div>
 							</div>
-							<div class="item"> 
+							<div class="item">
 								<div class="item_left_text">
 									<h3>No compromise with Quality!</h3>
 									<p>We believe that it’s not just enough to aim you must hit your target. That’s why we bring the best quality tests thoroughly designed and tested by IIT-IIM alumni.</p>
@@ -347,12 +357,16 @@
 			<div class="container">
 				<div class="row tst_successApp_detail">
 					<div class="col-xs-12 col-sm-6 col-md-6 animation-element slide-left">
+						{% if r_data.get('whitelabel_priviledge_client') %}
 						<img src="{{ static_url('images/Image4.png') }}" class="img-responsive " alt="slide_image">
+						{% else %}
+						<img src="{{ static_url('images/Image4_wl.png') }}" class="img-responsive " alt="slide_image">
+						{% end %}
 					</div>
 					<div class="col-xs-12 col-sm-6 col-md-6 tst_successApp">
 						<h3>PERSONALIZED PERFORMANCE ANALYSIS</h3>
 						  <p>Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.</p>
-						  <p>Get  this innovative learning experience only on EduGorilla Test Series!!</p>
+						  <p>Get  this innovative learning experience only on {{ r_data['name_brand'] }} Test Series!!</p>
 					</div>
 				</div>
 			</div>

@@ -217,9 +217,11 @@
 								<h2 class="mbH_tst_series_heading">India's best Online Test Series</h2>
 								<div class="mbH_tst_border_line"></div>
 							</div>
+							{% if r_data.get('whitelabel_priviledge_client') %}
 							<div class="mbH_stampImG">
 								<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
 							</div>
+							{% end %}
 						</div>
 					</div>
 					<!-- exam name list in mob start -->
@@ -270,7 +272,11 @@
 						    <div class="carousel-inner">
 						      	<div class="item active">
 						      		<div class="mbH_item_right_image">
+										{% if r_data.get('whitelabel_priviledge_client') %}
 										<img src="{{ static_url('images/Image1.png') }}" class="img-responsive " alt="ExamImage">
+										{% else %}
+										<img src="{{ static_url('images/Image1_wl.png') }}" class="img-responsive " alt="ExamImage">
+										{% end %}
 									</div> 
 									<div class="mbH_item_left_text">
 										<h3>Get Free Tests!</h3>
@@ -279,7 +285,11 @@
 								</div>
 								<div class="item">
 									<div class="mbH_item_right_image">
+										{% if r_data.get('whitelabel_priviledge_client') %}
 										<img src="{{ static_url('images/Image2.png') }}" class="img-responsive " alt="ExamImage">
+										{% else %}
+										<img src="{{ static_url('images/Image2_wl.png') }}" class="img-responsive " alt="ExamImage">
+										{% end %}
 									</div> 
 									<div class="mbH_item_left_text">
 										<h3>Solutions Offered!</h3>
@@ -304,13 +314,17 @@
 				<div class="container">
 					<div class="row mbH_tst_successApp_detail">
 						<div class="col-xs-12  animation-element slide-left">
+							{% if r_data.get('whitelabel_priviledge_client') %}
 							<img src="{{ static_url('images/Image4.png') }}" class="img-responsive " alt="slide_image">
+							{% else %}
+							<img src="{{ static_url('images/Image4_wl.png') }}" class="img-responsive " alt="slide_image">
+							{% end %}
 						</div>
 						<div class="col-xs-12 mbH_tst_successApp">
 							<h3>PERSONALIZED PERFORMANCE ANALYSIS</h3>
 							<h4 class="mbH_pers_text">"A virtual tutor to access your test"</h4>
 					      	<p>Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.</p>
-					      	<p>Get  this innovative learning experience only on EduGorilla Test Series!!</p>
+					      	<p>Get  this innovative learning experience only on {{ r_data['name_brand'] }} Test Series!!</p>
 						</div>
 					</div>
 				</div>
