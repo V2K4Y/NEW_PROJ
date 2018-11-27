@@ -3,7 +3,7 @@
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
 ##
-CREATE DATABASE edugorilla_db_3
+CREATE DATABASE edugorilla_db
     WITH ENCODING='UTF8'
     OWNER='edugorilla_user'
     CONNECTION LIMIT=-1;
@@ -600,16 +600,15 @@ async def addMainTables(pool):
             await connection.execute(eg_coupongroup_package_map)
 
 
-async def addWhiteLabelClient(pool):
+async def addWhiteLabelClient(pool, domain):
     # primary values
     api_key = 'wqdqwfdeqfefcdc1646468'
-    domain = 'localhost:8888'
     # meta values
     meta = [
-            ['name_brand', 'Local Testing'],
-            ['name_registered', 'local@testing.com'],
+            ['name_brand', 'Testing'],
+            ['name_registered', 'Testing'],
             ['contact_no', '1234567890'],
-            ['contact_email', 'JJJ'],
+            ['contact_email', 'test@example.com'],
             ['logo_header', ''],
             ['logo_footer', ''],
             ['url_about_us', ''],
@@ -658,11 +657,14 @@ async def addWhiteLabelClient(pool):
 
 async def main(PG_CONFIG):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    await addMainTables(pool)
-    #### Add data in main tables
-    # Put here
-    ############################
-    await addWhiteLabelClient(pool)
+    if 0:
+        await addMainTables(pool)
+        #### Add data in main tables
+        # Put here
+        ############################
+    else:
+        domain = "careerbreeder.com"
+        await addWhiteLabelClient(pool, domain)
 
 
 if __name__ == '__main__':
