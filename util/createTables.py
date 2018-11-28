@@ -600,9 +600,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupongroup_package_map)
 
 
-async def addWhiteLabelClient(pool, domain):
-    # primary values
-    api_key = 'wqdqwfdeqfefcdc1646468'
+async def addWhiteLabelClient(pool, domain, api_key):
     # meta values
     meta = [
             ['name_brand', 'Testing'],
@@ -663,8 +661,9 @@ async def main(PG_CONFIG):
         # Put here
         ############################
     else:
+        api_key = uuid4().hex
         domain = "careerbreeder.com"
-        await addWhiteLabelClient(pool, domain)
+        await addWhiteLabelClient(pool, domain, api_key)
 
 
 if __name__ == '__main__':
@@ -673,6 +672,7 @@ if __name__ == '__main__':
     from dotenv import load_dotenv
     from os import getenv
     from os.path import dirname, join, exists
+    from uuid import uuid4
 
     dotenv_path = join(dirname(__file__), '../.env')
     load_dotenv(dotenv_path)
