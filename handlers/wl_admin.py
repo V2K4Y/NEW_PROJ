@@ -47,6 +47,12 @@ class PackagesEditPrice(BaseHandler):
         return self.render("wl_admin/packages/edit_price.html")
 
 
+class CouponsStatus(BaseHandler):
+    @userLevel4
+    def get(self):
+        return self.render("wl_admin/coupons/status.html")
+
+
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
@@ -60,8 +66,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
         data = []
         # Pick normal keys
         for key in self.request.body_arguments.keys():
-            # If no files are uploaded, then file name come in body_arguments itself.
-            # In such cases it should explicitly be rejected, as it can overwrite known valiue with empty string
+            # If no files are uploaded, then file name comes in body_arguments.
+            # In such cases it should explicitly be rejected, as it can overwrite known value with empty string
             if key in file_meta_keynames:
                 continue
             value = await self.sanitize_input(self.get_body_argument(key))
@@ -501,7 +507,7 @@ class ajaxPackages(BaseHandler):
                     for pack in packages:
                         data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], float(pack['orig_price']), float(pack['price']), int(pack['validity'])])
             self.set_header("Content-Type", "application/json; charset=UTF-8")
-            self.write(escape.json_encode(data)) 
+            self.write(escape.json_encode(data))
         else:
             raise HTTPError(404)
 
@@ -517,3 +523,46 @@ class ajaxPackages(BaseHandler):
                 return self.write("1")
         else:
             raise HTTPError(404)
+
+
+class ajaxCouponStatus(BaseHandler):
+    @userLevel4
+    async def get(self):
+        data = []
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT
+                        CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
+                    FROM
+                        eg_coupon_groups AS CG
+                    INNER JOIN (
+                        SELECT
+                            coupongroup_id , COUNT(coupongroup_id) AS total_count
+                        FROM
+                            eg_%s_coupons
+                        GROUP BY
+                            coupongroup_id
+                    ) AS TC
+                    ON
+                        TC.coupongroup_id = CG.ID
+                    INNER JOIN (
+                        SELECT
+                            coupongroup_id , COUNT(coupongroup_id) AS active_count
+                        FROM
+                            eg_%s_coupons
+                        WHERE
+                            activation_count < total_issueable
+                        AND
+                            expiry_date > now() AT TIME ZONE 'UTC'
+                        GROUP BY
+                            coupongroup_id
+                    ) AS AC
+                    ON
+                        AC.coupongroup_id = CG.ID;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            insight = await connection.fetch(q)
+            self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
+        data = [[ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']] for ins in insight]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))

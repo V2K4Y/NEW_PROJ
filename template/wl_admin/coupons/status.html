@@ -1,0 +1,23 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> Coupon Allotment</div>
+            <div class="card-body">
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center; white-space: nowrap;">
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/coupons/status.js') }}"></script>
+{% end %}
