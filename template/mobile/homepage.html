@@ -456,8 +456,14 @@
 <script src="{{ static_url('js/multislider.js') }}"></script>
 <script type="text/javascript">
 	jQuery(document).ready(function($) {
-		$(".mbH_tst_media_coverage").multislider({interval:5000,slideAll:true});
-		$(".mbH_tstStudent_Slider").multislider({interval:5000,slideAll:true});
+		if(document.getElementsByClassName("mbH_tS_mda").length>0){
+		console.log(1);
+			$(".mbH_tst_media_coverage").multislider({interval:5000,slideAll:true});
+		}
+		if(document.getElementsByClassName("mbH_tstStudent_Slider").length>0){
+		console.log(2);
+			$(".mbH_tstStudent_Slider").multislider({interval:5000,slideAll:true});
+		}
 	});
 //left slide
 	var $animation_elements = $('.animation-element');
