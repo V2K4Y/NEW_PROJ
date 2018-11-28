@@ -39,7 +39,8 @@ body{
   outline: none;
 }
 .mob_ts_main_menu > a > img {
-  width: 30%;
+	max-width: 107px;
+	max-height: 37px;
 }
 .mob_ts_ask_btn {
   color: #fff;
