@@ -1,6 +1,8 @@
 from .base import BaseHandler, userLevel4
 from tornado.web import escape, HTTPError
 from settings import initializeWhiteLabelClientConfig, updateL0packDescription
+import os
+from uuid import uuid4
 
 
 class HomePage(BaseHandler):
@@ -53,18 +55,36 @@ class PackagesEditPrice(BaseHandler):
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel4
     async def post(self):
-        data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
-        if data:
-            data = [[value, key, self.eg_hosttable_prefix] for key, value in data.items()]
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
-                    await connection.executemany(q, data)
-            await initializeWhiteLabelClientConfig(self.settings)
-            return self.write("1")
-        else:
-            print('>> ERROR: Invalid argument')
-            raise HTTPError(500)
+        # While reading make sure to exclude file keys
+        file_meta_keynames = ['logo_header', 'logo_footer']
+        data = []
+        # Pick normal keys
+        for key in self.request.body_arguments.keys():
+            # If no files are uploaded, then file name come in body_arguments itself.
+            # In such cases it should explicitly be rejected, as it can overwrite known valiue with empty string
+            if key in file_meta_keynames:
+                continue
+            value = await self.sanitize_input(self.get_body_argument(key))
+            data.append([value, key, self.eg_hosttable_prefix])
+        # Pick file keys if present
+        for fmt in file_meta_keynames:
+            if self.request.files.get(fmt):
+                filehandle = self.request.files[fmt][0]
+                filename = filehandle['filename']
+                extension = os.path.splitext(filename)[1]
+                token = uuid4().hex
+                img_filename = token + extension
+                file_abspath = "%s/%s" % (os.getenv("WHITELABEL_IMAGE_PATH"), img_filename)
+                with open(file_abspath, 'wb') as f:
+                    f.write(filehandle['body'])
+                    self.settings['log'].info(" >> File successfully written to disk.")
+                data.append([file_abspath, fmt, self.eg_hosttable_prefix])
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
+                await connection.executemany(q, data)
+        await initializeWhiteLabelClientConfig(self.settings)
+        return self.write("1")
 
     @userLevel4
     async def get(self):

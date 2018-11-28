@@ -33,6 +33,8 @@ if not exists(getenv("USER_MEDIA_PATH")):
     mkdir(getenv("USER_MEDIA_PATH"))
 if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
     mkdir(getenv("USER_MEDIA_IMAGE_PATH"))
+if not exists(getenv("WHITELABEL_IMAGE_PATH")):
+    mkdir(getenv("WHITELABEL_IMAGE_PATH"))
 ################################################################################################################################
 
 
