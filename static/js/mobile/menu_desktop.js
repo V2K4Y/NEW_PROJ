@@ -97,9 +97,16 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
             }
             $("#mob_ts_mobNob_modal").hide();
         });
+        $(".mobEx_Ts_search").click(function(event) {
+            $(".TS_Search_Modal_head").show();
+        });
+        $(".TS_Search_Modal_head>.close").click(function(event) {
+            $(".TS_Search_Modal_head").hide();
+        });
+        $(".TS_Search_Modal_head .testS_examSearch_list").show();
     });
 
-    TestSeries.controller('MenuCtrl', ['$scope', '$http', function($scope, $http){
+    TestSeries.controller('MenuCtrl', ['$scope', '$http', '$q', function($scope, $http, $q){
 
         $scope.rmodel = false;
         $scope.rmodel_sub = 1;
@@ -110,6 +117,13 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
         $scope.btnStatus = true;
         $scope.selectedPack = [];
         $scope.showCouponData = [];
+
+        $scope.examSearchStatusHead = false;
+        $scope.searchExamResultHead = [];
+        var ajaxSerchOngoing = false;
+        var canceller = $q.defer();
+        $scope.examSearchLoadingHead = false;
+
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
@@ -208,6 +222,45 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
             // var pId = 'radioP'+data;
             $scope.selectedPack[0] = document.getElementById(hId).innerText;
             // $scope.selectedPack[1] = document.getElementById(pId).innerText;
+        }
+        $scope.examAjaxSearchHead = function (arg) {
+            if (arg.length < 3) {
+                $scope.examSearchStatusHead = false;
+                return;
+            }
+            if (ajaxSerchOngoing) {
+                canceller.resolve();
+                canceller = $q.defer();
+                ajaxSerchOngoing = false;
+                console.log(ajaxSerchOngoing);
+            }
+            
+            $scope.examSearchLoadingHead = true;
+            var req = {
+                method: 'POST',
+                url: '/api/v1/ecatalog/examajaxsearch',
+                timeout: canceller.promise,
+                data: {
+                    'keyword': arg
+                }
+            }
+            ajaxSerchOngoing = true;
+            $http(req).then(function(response){
+                $scope.examSearchStatusHead = true;
+                ajaxSerchOngoing = false;
+                var data = response.data;
+                $scope.searchExamResultHead = [];
+                for (var i = 0; i < data.length; i++) {
+                    $scope.searchExamResultHead.push({
+                        name: data[i].name,
+                        url: data[i].url
+                    });
+                }
+                $scope.examSearchLoadingHead = false;
+            },
+            function (error) {
+                console.log("..");
+            });
         }
     }]);
 })();
