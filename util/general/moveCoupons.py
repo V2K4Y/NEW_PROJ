@@ -8,6 +8,7 @@ from os import getenv
 from os.path import dirname, join, exists, basename
 import asyncpg, asyncio
 from copy import deepcopy
+import pickle, sys
 
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -41,6 +42,8 @@ async def getCouponsDetailsFromOriginalSource(original_db, original_table, local
 
 
 async def updateTarget(target_db, target_client_id, coupons_reshaped):
+    print(' >> target_db:', target_db)
+    print(' >> target_client_id:', target_client_id)
     pg_local_config = deepcopy(PG_CONFIG)
     pg_local_config['database'] = target_db
     updateDSN(pg_local_config)
@@ -52,35 +55,73 @@ async def updateTarget(target_db, target_client_id, coupons_reshaped):
             await connection.executemany(q, coupons_reshaped)
 
 
-async def main(local_ids_to_copy):
-    original_db = 'edugorilla_db_3'
-    original_table = 'eg_coupons'
-    target_db = 'edugorilla_db'
-    target_client_id = 1
+def getRange(start, end):
+    my_list = [i for i in range(start, end+1)]
+    print(my_list, '\nTotal:', len(my_list), '\n')
+    return my_list
 
-    # Get coupons data from original
-    coupons_reshaped = await getCouponsDetailsFromOriginalSource(original_db, original_table, local_ids_to_copy)
-    # Dump extracted coupons into target
-    await updateTarget(target_db, target_client_id, coupons_reshaped)
+
+def duplicateCheck(x):
+    y = deepcopy(x)
+    uniques = set(local_ids_to_copy)
+    for un in uniques:
+        y.remove(un)
+    if len(y) == 0:
+        print('No duplicates. Check passed.')
+    else:
+        print('\n\nDulicates are:', y)
+        print('Check failed.')
+        sys.exit()
+
+
+async def main(action, original_db, original_table, target_db, target_client_id, local_ids_to_copy):
+    if action == 'dump':
+        # Dump coupons data from original
+        coupons_reshaped = await getCouponsDetailsFromOriginalSource(original_db, original_table, local_ids_to_copy)
+        with open('a.dat', 'wb') as f:
+            DS = {
+                'target_db': target_db,
+                'target_client_id': target_client_id,
+                'coupons_reshaped': coupons_reshaped
+            }
+            pickle.dump(DS, f)
+            print('Dumped locally from main table.')
+    elif action == 'restore':
+        # Restore extracted coupons into target
+        with open('a.dat', 'rb') as f:
+            DS = pickle.load(f)
+        await updateTarget(DS['target_db'], DS['target_client_id'], DS['coupons_reshaped'])
+        print('Data Restored to target.')
 
 
 if __name__ == '__main__':
+    ###############################################################
     local_ids_to_copy = []
-    local_ids_to_copy.extend([i for i in range(503001, 503011)])
-    local_ids_to_copy.extend([i for i in range(503095, 503101)])
-    local_ids_to_copy.extend([i for i in range(503061, 503069)])
-    local_ids_to_copy.extend([i for i in range(503084, 503089)])
-    local_ids_to_copy.extend([i for i in range(503013, 503017)])
-    local_ids_to_copy.extend([503093])
-    local_ids_to_copy.extend([503019, 503027, 503029, 503030, 503047, 503050])
+    local_ids_to_copy.extend(getRange(502001, 502003))
+    local_ids_to_copy.extend(getRange(502005, 502010))
+    local_ids_to_copy.extend(getRange(502051, 502058))
 
-    local_ids_to_copy.extend([i for i in range(503018, 503028)])
-    local_ids_to_copy.extend([503029, 503030])
-    local_ids_to_copy.extend([503047, 503048, 503049, 503050])
+    local_ids_to_copy.extend(getRange(502141, 502152))
+    local_ids_to_copy.extend(getRange(502070, 502090))
+    local_ids_to_copy.extend(getRange(502094, 502101))
+    local_ids_to_copy.extend(getRange(502091, 502093))
 
-    print(len(set(local_ids_to_copy)))
+    local_ids_to_copy.extend(getRange(502131, 502140))
+    local_ids_to_copy.extend(getRange(502102, 502110))
+    local_ids_to_copy.extend(getRange(502111, 502130))
 
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(local_ids_to_copy))
+    print('\nOverall unique coupons:', len(set(local_ids_to_copy)))
+    duplicateCheck(local_ids_to_copy)
+    ###############################################################
 
+    ###############################################################
+    original_db = 'edugorilla_db_3'
+    original_table = 'eg_coupons'
+    target_db = 'edugorilla_db_wl_test'
+    target_client_id = 4
+    ###############################################################
 
+    if 1:
+        action = 'restore'
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(main(action=action, original_db=original_db, original_table=original_table, target_db=target_db, target_client_id=target_client_id, local_ids_to_copy=local_ids_to_copy))
