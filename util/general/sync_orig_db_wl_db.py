@@ -1,3 +1,9 @@
+'''
+This utility is to sync the original database main tables with their copy whitelabel one.
+Its required because oprations table are still pushoing content into the main database,
+because their admin tool is still not ported to the new white label architecture.
+'''
+
 from dotenv import load_dotenv
 from os import getenv
 from os.path import dirname, join, exists, basename
@@ -122,10 +128,10 @@ async def main(original_db, target_db, db_commit):
                             q = "INSERT INTO %s(id, test_submitted_count, test_free, pass_applicable, origin_source, popularity, visible) VALUES($1, $2, $3, $4, $5, $6, $7);" % table_name
                             await connection.execute(q, level_row['id'], level_row['test_submitted_count'], level_row['test_free'], level_row['pass_applicable'], level_row['origin_source'], level_row['popularity'], level_row['visible'])
                         elif table_name == 'eg_exam_packages':
-                            q = "INSERT INTO %s(id, pack_name, pack_type, description, price, orig_price, validity, visibility, level_applicable, exam_id) VALUES($1, $2, $3, $4, $5, $6, $7);" % table_name
+                            q = "INSERT INTO %s(id, pack_name, pack_type, description, price, orig_price, validity, visibility, level_applicable, exam_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);" % table_name
                             await connection.execute(q, level_row['id'], level_row['pack_name'], level_row['pack_type'], level_row['description'], level_row['price'], level_row['orig_price'], level_row['validity'], level_row['visibility'], level_row['level_applicable'], level_row['exam_id'])
                         elif table_name == 'eg_examid_package_map':
-                            q = "INSERT INTO %s(id, exam_id, package_id);" % table_name
+                            q = "INSERT INTO %s(id, exam_id, package_id) VALUES($1, $2, $3);" % table_name
                             await connection.execute(q, level_row['id'], level_row['exam_id'], level_row['package_id'])
 
                     print(' # Successfully inserted')
