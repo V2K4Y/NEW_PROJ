@@ -33,12 +33,13 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
         //     $(".mobQS_closebtn").css('right', '');
         //     $('.menu_overlay').css('display', 'none');
         // });
-        $(document).click(function (e) {
+        $(document).on('click touchend', function (e) {
             if ($("#mobQ_mobSidenav").width() > 0) {
                 $("#mobQ_mobSidenav").css('width', '0');
                 // $(".mobQS_closebtn").css('right', '');
                 $('.menu_overlay').css('display', 'none');
             }
+            console.log(e);
         });
         $("#mobQ_mobSidenav").click(function (e) {
             e.stopPropagation();
@@ -76,6 +77,11 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
 
         // When the user clicks anywhere outside of the modal, close it
         window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+        window.ontouchend = function(event) {
             if (event.target == modal) {
                 modal.style.display = "none";
             }
