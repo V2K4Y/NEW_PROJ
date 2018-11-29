@@ -36,7 +36,9 @@ async def main(original_db, target_db, db_commit):
         'eg_exams': None,
         'eg_sections': None,
         'eg_tests': None,
-        'eg_test_meta': None
+        'eg_test_meta': None,
+        'eg_exam_packages': None,
+        'eg_examid_package_map': None
     }
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -59,7 +61,18 @@ async def main(original_db, target_db, db_commit):
             res = await connection.fetch(q)
             DS['eg_test_meta'] = res
             print(' | Dumped eg_test_meta')
+
+            q = "SELECT * FROM eg_exam_packages;"
+            res = await connection.fetch(q)
+            DS['eg_exam_packages'] = res
+            print(' | Dumped eg_exam_packages')
+
+            q = "SELECT * FROM eg_examid_package_map;"
+            res = await connection.fetch(q)
+            DS['eg_examid_package_map'] = res
+            print(' | Dumped eg_examid_package_map')
     ############################################################################################################################################
+
 
     ############################################################################################################################################
     print('\n\n=========================\nPHASE 2\n')
@@ -93,7 +106,7 @@ async def main(original_db, target_db, db_commit):
                 else:
                     print(' # No insertions, db_commit=False')
 
-            # Update eg_tests & eg_test_meta
+            # Update eg_tests, eg_test_meta, eg_exam_packages, eg_examid_package_map
             async def last_tables_fix(table_name):
                 q = "SELECT ID FROM %s;" % table_name
                 level_map = {ai['id']:ai for ai in await connection.fetch(q)}
@@ -105,9 +118,16 @@ async def main(original_db, target_db, db_commit):
                         if table_name == 'eg_tests':
                             q = "INSERT INTO %s(id, test_name, qdata, answer, sect_data, duration, section_id) VALUES($1, $2, $3, $4, $5, $6, $7);" % table_name
                             await connection.execute(q, level_row['id'], level_row['test_name'], level_row['qdata'], level_row['answer'], level_row['sect_data'], level_row['duration'], level_row['section_id'])
-                        else:
+                        elif table_name == 'eg_test_meta':
                             q = "INSERT INTO %s(id, test_submitted_count, test_free, pass_applicable, origin_source, popularity, visible) VALUES($1, $2, $3, $4, $5, $6, $7);" % table_name
                             await connection.execute(q, level_row['id'], level_row['test_submitted_count'], level_row['test_free'], level_row['pass_applicable'], level_row['origin_source'], level_row['popularity'], level_row['visible'])
+                        elif table_name == 'eg_exam_packages':
+                            q = "INSERT INTO %s(id, pack_name, pack_type, description, price, orig_price, validity, visibility, level_applicable, exam_id) VALUES($1, $2, $3, $4, $5, $6, $7);" % table_name
+                            await connection.execute(q, level_row['id'], level_row['pack_name'], level_row['pack_type'], level_row['description'], level_row['price'], level_row['orig_price'], level_row['validity'], level_row['visibility'], level_row['level_applicable'], level_row['exam_id'])
+                        elif table_name == 'eg_examid_package_map':
+                            q = "INSERT INTO %s(id, exam_id, package_id);" % table_name
+                            await connection.execute(q, level_row['id'], level_row['exam_id'], level_row['package_id'])
+
                     print(' # Successfully inserted')
                 else:
                     print(' # No insertions, db_commit=False')
@@ -119,6 +139,8 @@ async def main(original_db, target_db, db_commit):
             await fix_L0_L4('eg_sections', 4)
             await last_tables_fix('eg_tests')
             await last_tables_fix('eg_test_meta')
+            await last_tables_fix('eg_exam_packages')
+            await last_tables_fix('eg_examid_package_map')
 
     ############################################################################################################################################
 
