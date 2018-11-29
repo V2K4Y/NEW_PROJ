@@ -1212,8 +1212,8 @@ class LoginHandler(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
                 else:
                     # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE user_email=$1 AND user_pass=$2;"
-                    res = await connection.fetchrow(q, username, hpassword)
+                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE LOWER(user_email)=$1 AND user_pass=$2;"
+                    res = await connection.fetchrow(q, username.lower(), hpassword)
                     self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
