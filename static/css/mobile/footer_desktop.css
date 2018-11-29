@@ -1806,9 +1806,9 @@ body.eg_mobile_menu_expanded {
 	outline: none;
 }
 .eg_address_wrap img.logo1 {
-	width: 100%;
-	max-width: 100%;
-	outline: none;
+	max-width: 200px;
+    max-height: 63px;
+    outline: none;
 }
 .eg_address_wrap > .info {
 	color: #ffffff;

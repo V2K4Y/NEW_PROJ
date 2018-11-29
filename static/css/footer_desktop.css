@@ -873,6 +873,10 @@ h3.coming-soon-anchor {
 .addrss {
 	padding-top: 33px;
 }
+.addrss>p>a>img {
+	max-width: 200px;
+	max-height: 63px;
+}
 .info {
     margin-bottom: 17px;
     line-height: 10px;
