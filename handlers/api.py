@@ -241,15 +241,19 @@ class EC_L0(BaseHandler):
             async with connection.transaction():
                 q = 'SELECT EE.ID, EE.exam_name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=0 ORDER BY EE.popularity;' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
-                stat = [0, 0]           # [exams_covered, tests_available]
-                stat[0] = await connection.fetchval("SELECT COUNT(1) AS total FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=2;" % self.eg_hosttable_prefix)
-                stat[1] = await connection.fetchval("SELECT COUNT(1) as total FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id;" % self.eg_hosttable_prefix)
+                q = '''
+                    SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
+                        (SELECT COUNT(1) AS total_exams FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=2) AS x1,
+                        (SELECT COUNT(1) as total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id) AS x2,
+                        (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
         data = {
-            'users_month': 512500,
-            'exams_covered': stat[0],
-            'tests_available': stat[1]+3200,
-            'questions_attempted': 2199000,
+            'users_month': 512500 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
+            'exams_covered': stats['total_exams'],
+            'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
+            'questions_attempted': 2199000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
             'L0': []
         }
         for x in res:
