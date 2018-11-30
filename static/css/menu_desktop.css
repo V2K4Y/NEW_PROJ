@@ -712,3 +712,22 @@ color: #b6261e;
 	max-width: 200px;
 	max-height: 70px;
 }
+
+/*new*/
+
+.hm_new_menu .navbar-header {
+	height: 80px;
+	display: table;
+}
+.hm_new_menu .navbar-header .navbar-brand {
+	display: table-cell;
+	vertical-align: middle;
+	float: unset;
+}
+.hm_new_menu {
+	margin-bottom: 0px;
+}
+.hm_new_menu .hm_menu_right {
+	height: 57px !important;
+	margin-top: 23px !important;
+}
