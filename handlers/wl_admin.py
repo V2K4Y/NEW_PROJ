@@ -191,7 +191,7 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 await connection.fetch(q)
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
-                q = "INSERT INTO eg_%s_exam_package_wl_client (ID, '__', price) SELECT ID, description, price FROM eg_exam_packages WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND level_applicable=0 RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                q = "INSERT INTO eg_%s_exam_package_wl_client (ID, description, price) SELECT ID, description, price FROM eg_exam_packages WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND level_applicable=0 RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 print('>> Inherited following L0 packages:', res)
             else:

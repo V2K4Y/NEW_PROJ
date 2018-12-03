@@ -1652,12 +1652,8 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
                     EPWL.price
                 FROM
                     eg_coupongroup_package_map AS CPM
-                INNER JOIN
-                    eg_exam_packages AS EP
-                INNER JOIN
-                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                ON
-                    EP.ID = CPM.package_id
+                INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                 WHERE coupongroup_id=$1 AND package_id=$2;
                 ''' % eg_hosttable_prefix
             package = await connection.fetchrow(q, coupon['coupongroup_id'], pack_id)
