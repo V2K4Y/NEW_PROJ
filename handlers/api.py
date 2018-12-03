@@ -52,12 +52,13 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                         eg_sections AS L4
                     INNER JOIN(
                         SELECT
-                            section_id,
+                            ET.section_id,
                             COUNT(*) AS total
                         FROM
-                            eg_tests
-                        GROUP BY
-                            section_id
+                            eg_tests AS ET
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                        WHERE ETM.visible = true
+                        GROUP BY ET.section_id
                     ) AS L5
                     ON
                         L4.ID = L5.section_id
@@ -328,12 +329,13 @@ class EC_L3(BaseHandler):
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                 INNER JOIN(
                         SELECT
-                        section_id,
-                        COUNT(*) AS total
+                            ET.section_id,
+                            COUNT(*) AS total
                         FROM
-                        eg_tests
-                        GROUP BY
-                        section_id
+                            eg_tests AS ET
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                        WHERE ETM.visible = true
+                        GROUP BY ET.section_id
                     ) AS L5
                 ON L4.ID = L5.section_id
                 WHERE
