@@ -18,12 +18,12 @@ class BaseHandler(RequestHandler):
         '''
         # Host authentication
         hostname = self.request.headers.get('Host')
-        self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')
-        if self.eg_hosttable_prefix is None:
-            raise HTTPError(403, "Host not authenticated")
         # Redirection for www cannot be done at nginx level because there is no specific server name for the default server block
         # Hence as of now, handling it here
         hostname = hostname.replace('www.', '')
+        self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')
+        if self.eg_hosttable_prefix is None:
+            raise HTTPError(403, "Host not authenticated")
         # Cookie authentication
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
         cookie_data = self.get_secure_cookie("eg_user", max_age_days=0.25)
