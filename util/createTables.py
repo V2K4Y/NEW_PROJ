@@ -178,6 +178,7 @@ CREATE TABLE eg_user_report (
     marks_scored NUMERIC(5, 2) NOT NULL,
     time_taken NUMERIC(5) NOT NULL,
     test_rating NUMERIC(1) NOT NULL DEFAULT 0,
+    default_language VARCHAR(5) NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_users(ID),
