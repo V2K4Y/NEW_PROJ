@@ -190,14 +190,13 @@
 										<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
 									</ol>
 									<div class="ts_inst_seprator_line"></div>
-									<!-- <div class="ts_inst_lang ts_inst_begin_exm">
-										<span><span ng-if="viewLang=='ENG'">Choose your default language</span><span ng-if="viewLang=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span> &nbsp;
-											<select class="TS_exam_lang" ng-model="defaultLang">
-									            <option value="ENG">English</option>
-									            <option value="HIN">हिन्दी</option>
+									<div class="ts_inst_lang ts_inst_begin_exm">
+										<span><span ng-if="viewLangINS=='ENG'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span> &nbsp;
+											<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
+												<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 							      			</select>
 					      				</span>
-									</div> -->
+									</div>
 									<p class="default_lang_text" ng-if="viewLangINS=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
 									<p class="default_lang_text" ng-if="viewLangINS=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
 									<label class="ts_inst_cnfrm_text">

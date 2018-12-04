@@ -72,7 +72,9 @@
 		$scope.viewLangInt = 1;
 		$scope.totalLang = [];
 		$scope.viewLangINS = "ENG";
-
+		$scope.defaultLang = "ENG";
+		$scope.defaultLangINT = "1";
+		
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
 			if(arg=="ENG") {
@@ -95,7 +97,25 @@
 		
 		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
-        }
+		}
+		
+		$scope.changeDefaultLang = function(arg) {
+			$scope.defaultLang = arg;
+			$scope.viewLang = arg;
+			if(arg=="ENG") {
+				$scope.defaultLangINT = 1;
+			}
+			else if(arg=="HIN") {
+				$scope.defaultLangINT = 2;
+			}
+			else if(arg=="BIL") {
+				$scope.defaultLangINT = 3;
+			}
+			else {
+				$scope.defaultLangINT = 1;
+			}
+			$scope.viewLangInt = $scope.defaultLangINT;
+		}
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
@@ -195,6 +215,8 @@
 					$scope.viewLangInt = json_data[2][0];
 					$scope.viewLang = enLangChange($scope.viewLangInt, false);
 					$scope.viewLangINS = $scope.viewLang;
+					$scope.defaultLangINT = json_data[2][0];
+					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
 							'sec_id': $scope.sections[i].sec_id,
@@ -424,7 +446,8 @@
 				"test_id": $scope.test_data['test_id'],
 				"eg_user": "",
 				"test_time": $scope.t_con,
-				"user_input": $scope.user_input_arr
+				"user_input": $scope.user_input_arr,
+				"default_language": $scope.defaultLangINT
 			};
 			if ($scope.s == 0) {
 				var req = {
