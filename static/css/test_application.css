@@ -771,3 +771,6 @@ ul.quest_ans_click li p {
   z-index: 99;
 }
 /*report popup end*/
+.lang_option {
+  padding: 17px 16px;
+}

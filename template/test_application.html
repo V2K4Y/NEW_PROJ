@@ -46,12 +46,19 @@
 					<div class="col-xs-12 col-sm-2 col-md-2">
 					    <a href="/"> <img src="{{ static_url('images/200x70.png') }}" class="img-responsive" alt="logo" width="90%"></a>
 					</div>
-					<div class="col-xs-12 col-sm-8 col-md-8">
+					<div class="col-xs-12 col-sm-6 col-md-6">
 						<ul class="ques_paper_breadcrumb">
 							<li><span ng-bind="test_name"></a></li>
 						</ul>
 					</div>
-					<div class="col-xs-12 col-sm-2 col-md-2">
+					<div class="col-xs-12 col-sm-3 col-md-3">
+						<div class="lang_option" ng-show="test_status == 1">Select Language: &nbsp;
+							<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
+								<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
+							</select>
+						</div>
+					</div>
+					<div class="col-xs-12 col-sm-1 col-md-1">
 						<a onclick="history.back()" class="ques_my_test">Back</a>
 					</div>
 				</div>
@@ -67,19 +74,19 @@
 									<h2 class="ts_inst_heading">Instruction</h2>
 									<div class="ts_instlng_slct_div">
 										<div class="ts_inst_gn_heading">
-											<h4 ng-if="viewLang=='ENG'"><ins>General Instructions:</ins></h4>
-											<h4 ng-if="viewLang=='HIN'"><ins>सामान्य निर्देश:</ins></h4>
+											<h4 ng-if="viewLangINS=='ENG'"><ins>General Instructions:</ins></h4>
+											<h4 ng-if="viewLangINS=='HIN'"><ins>सामान्य निर्देश:</ins></h4>
 										</div>
 										<div class="ts_inst_lang">
 											<span>View in: &nbsp;
-												<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
-									            	<option value="ENG">English</option>
-									            	<option value="HIN">हिन्दी</option>
+												<select class="TS_exam_lang" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
+													<option value="ENG">English</option>
+													<option value="HIN">हिन्दी</option>
 							      				</select>
 						      				</span>
 										</div>
 									</div>
-									<div ng-if="viewLang=='ENG'">
+									<div ng-if="viewLangINS=='ENG'">
 										<ol class="ts_inst_list">
 											<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
 											<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
@@ -94,7 +101,7 @@
 										</ul>
 									</div>
 
-									<div ng-if="viewLang=='HIN'">
+									<div ng-if="viewLangINS=='HIN'">
 										<ol class="ts_inst_list">
 											<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
 											<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
@@ -122,20 +129,20 @@
 									<h2 class="ts_inst_heading ts_inst_othr_headng">Other Instruction</h2>
 									<div class="ts_instlng_slct_div">
 										<div class="ts_inst_gn_heading">
-											<p ng-if="viewLang=='ENG'">Read the following instructions carefully.</p>
-											<p ng-if="viewLang=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
+											<p ng-if="viewLangINS=='ENG'">Read the following instructions carefully.</p>
+											<p ng-if="viewLangINS=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
 										</div>
 										<div class="ts_inst_lang">
 											<span>View in: &nbsp;
-												<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
-									            	<option value="ENG">English</option>
-									            	<option value="HIN">हिन्दी</option>
-							      				</select>
+													<select class="TS_exam_lang" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
+														<option value="ENG">English</option>
+														<option value="HIN">हिन्दी</option>
+													</select>
 											</span>
 										</div>
 									</div>
 									<table class="table table-bordered ts_inst_marks_table">
-									   <thead ng-if="viewLang=='ENG'">
+									   <thead ng-if="viewLangINS=='ENG'">
 									    	<tr>
 									        	<th>Sr No.</th>
 									        	<th>Section Name</th>
@@ -145,7 +152,7 @@
 									        	<th>Positive Marks</th>
 									    	</tr>
 									   </thead>
-									   <thead ng-if="viewLang=='HIN'">
+									   <thead ng-if="viewLangINS=='HIN'">
 									    	<tr>
 									        	<th>अनु क्रमांक</th>
 									        	<th>अनुभाग का नाम</th>
@@ -158,7 +165,7 @@
 									   <tbody>
 									      <tr ng-repeat="sec in sections">
 									        	<td ng-bind="$index+1"></td>
-									        	<td ng-bind="sec['sec_name']"></td>
+									        	<td ng-bind="sec['sec_name'][viewLangInt]"></td>
 									        	<td ng-bind="sec['sec_questions'].length"></td>
 									        	<td ng-bind="sec.sec_set.max_marks"></td>
 									        	<td>
@@ -174,11 +181,11 @@
 									      </tr>
 									   </tbody>
 		  							</table>
-		  							<ol class="ts_inst_list" ng-if="viewLang=='ENG'">
+		  							<ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
 										<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
 										<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
 									</ol>
-									<ol class="ts_inst_list" ng-if="viewLang=='HIN'">
+									<ol class="ts_inst_list" ng-if="viewLangINS=='HIN'">
 										<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
 										<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
 									</ol>
@@ -191,11 +198,11 @@
 							      			</select>
 					      				</span>
 									</div> -->
-									<p class="default_lang_text" ng-if="viewLang=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
-									<p class="default_lang_text" ng-if="viewLang=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
+									<p class="default_lang_text" ng-if="viewLangINS=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
+									<p class="default_lang_text" ng-if="viewLangINS=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
 									<label class="ts_inst_cnfrm_text">
-										<span ng-if="viewLang=='ENG'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
-										<span ng-if="viewLang=='HIN'">मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।</span>
+										<span ng-if="viewLangINS=='ENG'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
+										<span ng-if="viewLangINS=='HIN'">मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।</span>
 										<input type="checkbox" ng-model="terms_condition">
 										<span class="cnfrm_text_checkmark"></span>
 									</label>
@@ -226,7 +233,7 @@
 					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">
 						<div class="exam_topictab">
 							<h3>Chapters</h3>
-							<button title="{{!sec['sec_name']}}" ng-init="sec_count=0" ng-repeat="sec in sections" class="exam_topictablinks" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name']" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
+							<button title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" class="exam_topictablinks" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name'][viewLangInt]" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
 						</div>
 					</div>
 					<div class="col-xs-12 col-sm-5 col-md-7 topic_questions">
@@ -234,7 +241,7 @@
 							<div class="col-xs-12 col-sm-6 col-md-6 chapter_name_breadcrumb">
 								<ul class="ques_paper_breadcrumb chapter_name_link">
 									<li><a target="_self" href="#">Chapter</a></li>
-									<li ng-bind="show_questions['sec_name']"></li>
+									<li ng-bind="show_questions['sec_name'][viewLangInt]"></li>
 								</ul>
 							</div>
 							<div class="col-xs-12 col-sm-6 col-md-6 exam_time">
@@ -246,14 +253,14 @@
 						</div>
 						<div id="GeneralPhysics" class="exam_topic_content">
 							<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
-							<div ng-if="show_single_question['fname']">
-								<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['fname'] }}" width="100%">
+							<div ng-if="show_single_question['que'][viewLangInt]['fname']">
+								<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
 								  <p>Your browser does not support iframes.</p>
 								</iframe>
 							</div>
 
-							<p class="ques_heading_text">&nbsp; <span ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['q_string']))"></span></p>
-							<ul class="quest_ans_click" ng-repeat="ans in show_single_question['q_option']">
+							<p class="ques_heading_text">&nbsp; <span ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></span></p>
+							<ul class="quest_ans_click" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option']">
 								<li><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
 							</ul>
 							<div class="row ques_reponse_btn">

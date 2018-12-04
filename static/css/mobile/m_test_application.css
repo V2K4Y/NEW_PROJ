@@ -39,6 +39,14 @@ body{
   color: #fff;
   font-family: 'Raleway-semibold';
 }
+.mobQS_paper_name > div {
+  color: #abb2cf;
+  font-family: 'Raleway-Medium';
+}
+.mobQS_paper_name > div > div > span {
+  color: #fff;
+  font-size: 20px;
+}
 .mobQS_paper_name p {
   color: #abb2cf;
   font-family: 'Raleway-Medium';
@@ -776,3 +784,9 @@ ul.mobQS_quest_ans_click li {
   margin: 6px 0 4px 0;
 }
 /*report popup end*/
+.padding_zero {
+  padding: 0;
+}
+.set_right {
+  text-align: right;
+}
