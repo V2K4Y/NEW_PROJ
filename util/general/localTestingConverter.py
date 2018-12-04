@@ -32,7 +32,7 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
  
-REPLACEMENT_URL = 'http://192.168.225.25:8000/'
+REPLACEMENT_URL = None
 
 def downloadMultimedia(DUMP_DIR, multimedia):
     def SAVE_MULTIMEDIA(url, fname, batch_percent):
@@ -173,9 +173,11 @@ async def updateImgPassageUrl(L5_id, db_commit):
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, qdata FROM eg_tests WHERE ID=$1;"
+            q = "SELECT ET.ID, ET.qdata, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
             res = await connection.fetchrow(q, L5_id)
             qdata = json.loads(res['qdata'])
+            # Choose the default language as the first one
+            lang_code = json.loads(res['lang_supported'])[0]
             for section in qdata['sec_details']:
                 for que in section['sec_questions']:
                     fname = que.get('fname', None)
@@ -183,8 +185,8 @@ async def updateImgPassageUrl(L5_id, db_commit):
                         fid = que['fid']
                         sauce = "%s/%s" % (fid, fname)
                         passage[sauce] = "%s/%s" % (fid, fname)
-                    que['q_string'] = findReplaceUrl(que['q_string'])
-                    que['q_option'] = [findReplaceUrl(i) for i in que['q_option']]
+                    que['que'][lang_code]['q_string'] = findReplaceUrl(que['que'][lang_code]['q_string'])
+                    que['que'][lang_code]['q_option'] = [findReplaceUrl(i) for i in que['que'][lang_code]['q_option']]
             qdata = json.dumps(qdata)
             if db_commit:
                 q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
@@ -227,7 +229,8 @@ def downloader(L5_id):
 
 
 if __name__ == '__main__':
-    L5_id = 5501
+    REPLACEMENT_URL = 'http://localhost:8888/'
+    L5_id = 159
     if 1:
         # Replace <img> src
         loop = asyncio.get_event_loop()
