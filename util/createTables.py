@@ -110,6 +110,7 @@ CREATE TABLE eg_login_session (
 ############################
 '''
  For test / report management and related metrics
+    • lang_supported holds the ids of languages that the current test is available in
     • test_free is kept exclusively in test_meta after certain thoughts:
         1. User logged in
             • Free tests
@@ -136,6 +137,7 @@ CREATE TABLE eg_login_session (
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
     ID INTEGER NOT NULL,
+    lang_supported VARCHAR(45) NOT NULL,
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     visible BOOLEAN NOT NULL DEFAULT TRUE,
