@@ -213,7 +213,9 @@
 					}
 					$scope.viewLangInt = json_data[2][0];
 					$scope.viewLang = enLangChange($scope.viewLangInt, false);
-					$scope.viewLangINS = $scope.viewLang;
+					if($scope.viewLang != 'BIL') {
+						$scope.viewLangINS = $scope.viewLang;
+					}
 					$scope.defaultLangINT = json_data[2][0];
 					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
