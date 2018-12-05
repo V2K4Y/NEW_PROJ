@@ -852,10 +852,14 @@ class TaxonomyCreateL5(BaseHandler):
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
         duration = self.get_body_argument('duration')
+        lang_supported = self.get_arguments('lang_supported')
 
         # Checks
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
+        # Verify all the keys in languages supported
+        if decodeLanguageCode(lang_supported) is None:
+            return self.write("<h1>Invalid language choosen</h1>")
 
         # Conversions 1
         L4_id = int(L4_id)
@@ -893,7 +897,7 @@ class TaxonomyCreateL5(BaseHandler):
         # Section count is variable. So keep iterating until the next in pattern is not found.
         sec_details, sec_count = [], 0
         while True:
-            sec_name = self.get_body_argument('sect_name_%s' % sec_count)
+            sec_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sec_count, ls)) for ls in lang_supported}
             mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
 
@@ -906,7 +910,7 @@ class TaxonomyCreateL5(BaseHandler):
                 mark_pos_variations = [float(mp) for mp in mark_pos.split(',')]
                 mark_neg_variations = [float(mp) for mp in mark_neg.split(',')]
             except:
-                return self.write("<h1>Invalid character present in section name: %s</h1>" % sec_name)
+                return self.write("<h1>Invalid marks in section name: %s</h1>" % next(iter(sec_name.values())))
             # Pos Marks check
             for idx_mp, mp in enumerate(mark_pos_variations):
                 if mp <= 0:
@@ -933,8 +937,8 @@ class TaxonomyCreateL5(BaseHandler):
             sec_details.append([sec_name, mark_pos_variations, mark_neg_variations])
             sec_count += 1
 
-            # Check if next name exists. Also keep a check on max section
-            next_name = self.get_body_argument('sect_name_%s' % sec_count, None)
+            # Check if next marks exists. Also keep a check on max section
+            next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)
             if next_name is None or sec_count >= 6:
                 break
 
@@ -971,8 +975,8 @@ class TaxonomyCreateL5(BaseHandler):
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_tests with new Test: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta (ID, origin_source, visible) VALUES ($1, 2, false);"
-                await connection.execute(q, L5_id)
+                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, 2, false, $2);"
+                await connection.execute(q, L5_id, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         self.redirect("/admin/taxonomy_create/L5")
 
