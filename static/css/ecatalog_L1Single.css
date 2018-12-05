@@ -186,3 +186,7 @@ ul.TS_breadcrumb_div li a:hover {
 .update_loading img {
   width: 4%;
 }
+
+.buttom_space {
+  margin-bottom: 100px;
+}

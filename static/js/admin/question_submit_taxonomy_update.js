@@ -95,7 +95,11 @@ function updateL5_SectionMarksCallback(data) {
         var options = "";
         for (var idx = 0; idx < arr.length; ++idx) {
             child = arr[idx];
-            options += `<option value="${child}">${child}</option>`;
+            if(id == 'lang_code') {
+                options += `<option value="${child[0]}">${child[1]}</option>`;
+            } else {
+                options += `<option value="${child}">${child}</option>`;
+            }
         }
         obj.innerHTML = options;
         c_val = getCookies()["qs_" + id];
@@ -109,8 +113,11 @@ function updateL5_SectionMarksCallback(data) {
     objUpdate("max_marks", data.slug_pos);
     // -ve mark update
     objUpdate("neg_marks", data.slug_neg);
+    // Update language choosen
+    objUpdate("lang_code", data.lang_supported);
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
+
 }
 // Custom section ajax is used as it doesn't fit into the style of execution of original ajax() also defined here.
 function customSectionAjax(url, call_back) {
@@ -151,7 +158,7 @@ function chain(level) {
 }
 // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
 function cascadeClear(cidx) {
-    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks'];
+    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code'];
     var f = [updateL1, updateL2, updateL3, updateL4, updateL5, updateL5_Section, updateL5_SectionMarks]
     for (var idx = cidx; idx < o.length; idx++) {
         if (idx == cidx)

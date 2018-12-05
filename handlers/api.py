@@ -429,13 +429,13 @@ class TestLoad(BaseHandler):
                     " ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
-                q = "SELECT test_name, qdata, sect_data FROM eg_tests WHERE ID=$1;"
+                q = "SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(
                     " ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
         # Preparing data for dispatch
-        data = [escape.json_decode(res['qdata']), escape.json_decode(res['sect_data'])]
+        data = [escape.json_decode(res['qdata']), escape.json_decode(res['sect_data']), escape.json_decode(res['lang_supported'])]
         '''
         > In tcy_questions this test_id corresponds to the js_filename from where it was picked.
           Its only used for internal purpose and should never be exposed.
@@ -523,16 +523,17 @@ class TestEvaluation(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
         ##########################
         # 2. test evaluation: date reshaping for quick evaluation
+        default_language = str(submitted_data['default_language'])
         org_answers = escape.json_decode(res['answer'])
         sec_meta_data = escape.json_decode(res['sect_data'])
         qdata_reformed = {
                             x['sec_id']: {
-                                        'sec_name': x['sec_name'],
+                                        'sec_name': x['sec_name'][default_language],
                                         'sec_questions': {
                                             y['qid']: [y['max_marks'], y['neg_marks']]
                                             for y in x['sec_questions']
                                         }
-                             }
+                            }
                             for x in escape.json_decode(res['qdata'])['sec_details']
                         }
         submitted_data_reformed = {x['sec_id']: {y['qid']: y for y in x['sec_data']}
@@ -552,7 +553,7 @@ class TestEvaluation(BaseHandler):
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
-                'user_input': dict()        # {'qid_1': [0, [1], [2]], 'qid_2': [1, [3], [3]]}  # [correct/wrong, [orig_ans], [wrong_answer]]
+                'user_input': dict()        # {'qid_1': [0, [1], [2], 1], 'qid_2': [1, [3], [3], 2]}  # [correct/wrong, [orig_ans], [wrong_answer], lang_code]
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
@@ -566,7 +567,8 @@ class TestEvaluation(BaseHandler):
                         To obtain correct score, all the option for that question need to be correct.
                         Also the answer array that is stored in eg_user_report is modified in accordance with the test report generation requirements.
                         '''
-                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[0]) if val]
+                        lang_code = str(user_input['lang_code'])
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
                         all_correct = True
                         for idx in user_input['ans_arr']:
                             idx = int(idx)
@@ -576,11 +578,11 @@ class TestEvaluation(BaseHandler):
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
-                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr']]
+                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
                         else:
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
-                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr']]
+                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
                     else:
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
@@ -605,8 +607,8 @@ class TestEvaluation(BaseHandler):
                 q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;"
                 await connection.execute(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
-                q = "INSERT INTO eg_%s_user_report (user_id, test_id, report_insight, marks_scored, time_taken, date_submitted) VALUES ($1, $2, $3, $4, $5, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'])
+                q = "INSERT INTO eg_%s_user_report (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted) VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language)
                 report_id, date_submitted = res['id'], res['date_submitted']        #  The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
         self.clear_cookie("eg_test_session")
@@ -754,16 +756,11 @@ class TestReportSubmissionData(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT
-                       T.qdata, T.answer, UR.report_insight
-                    FROM
-                        eg_tests AS T
-                    INNER JOIN
-                        eg_%s_user_report AS UR
-                    ON
-                        T.ID = UR.test_id
-                    WHERE
-                        UR.ID = $1;
+                    SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE UR.ID = $1;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
@@ -782,25 +779,35 @@ class TestReportSubmissionData(BaseHandler):
                 if sec['sec_id'] != sec_id:
                     continue
                 fid = que.get('fid', None)
-                fname = que.get('fname', None)
-                # Below construct ensures that no exception is thrown when user didn't submit any data
-                answer_status = rep.get(que['qid'], [None])[0]
-                correct_answer = rep.get(que['qid'], ["", None])[1]
-                if correct_answer is None:
-                    '''
-                    > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
-                      because when later in case original answer is rectified, then it would make the current report analysis wrong.
-                    > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
-                      the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
-                    '''
-                    orig_ans_arr = answer.get(sec_id, dict()).get(que['qid'], [[], ""])
-                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[0]) if val]
-                    correct_answer = orig_ans_arr_mod
-                user_input = rep.get(que['qid'], ["", "", None])[2]
+                # Keep the default language for questions that were not choosen by user
+                lang_code = res['default_language']
+                '''
+                > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                  Hence get is extensively used with proper return types
+                '''
+                if rep.get(que['qid']):
+                    answer_status  = rep[que['qid']][0]
+                    correct_answer = rep[que['qid']][1]
+                    user_input     = rep[que['qid']][2]
+                    lang_code      = rep[que['qid']][3]
+                    fname          = que['que'][lang_code].get('fname', None)
+                else:
+                    answer_status  = None
+                    correct_answer = None
+                    # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
+                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                    correct_answer   = orig_ans_arr_mod
+                    user_input       = None
+                    fname            = que['que'][lang_code].get('fname', None)
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], [[], ""])[1]
+                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS.append([idx+1, answer_status, que['q_string'], que['q_option'], correct_answer, user_input, explanation, fid, fname])
+                DS.append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname])
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 
@@ -812,16 +819,11 @@ class TestReportDataForPdf(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT
-                       T.qdata, T.answer, UR.report_insight
-                    FROM
-                        eg_tests AS T
-                    INNER JOIN
-                        eg_%s_user_report AS UR
-                    ON
-                        T.ID = UR.test_id
-                    WHERE
-                        UR.ID = $1;
+                    SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE UR.ID = $1;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(report_id))
         qdata = escape.json_decode(res['qdata'])
@@ -838,26 +840,39 @@ class TestReportDataForPdf(BaseHandler):
             sec_id = sec['sec_id']
             rep = report_insight[sec_id]['user_input']
             for idx, que in enumerate(sec['sec_questions']):
+                # Skip non-sections-of-interest
+                if sec['sec_id'] != sec_id:
+                    continue
                 fid = que.get('fid', None)
-                fname = que.get('fname', None)
-                # Below construct ensures that no exception is thrown when user didn't submit any data
-                answer_status = rep.get(que['qid'], [None])[0]
-                correct_answer = rep.get(que['qid'], ["", None])[1]
-                if correct_answer is None:
-                    '''
-                    > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
-                      because when later in case original answer is rectified, then it would make the current report analysis wrong.
-                    > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
-                      the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
-                    '''
-                    orig_ans_arr = answer.get(sec_id, dict()).get(que['qid'], [[], ""])
-                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[0]) if val]
-                    correct_answer = orig_ans_arr_mod
-                user_input = rep.get(que['qid'], ["", "", None])[2]
+                # Keep the default language for questions that were not choosen by user
+                lang_code = res['default_language']
+                '''
+                > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                  Hence get is extensively used with proper return types
+                '''
+                if rep.get(que['qid']):
+                    answer_status  = rep[que['qid']][0]
+                    correct_answer = rep[que['qid']][1]
+                    user_input     = rep[que['qid']][2]
+                    lang_code      = rep[que['qid']][3]
+                    fname          = que['que'][lang_code].get('fname', None)
+                else:
+                    answer_status  = None
+                    correct_answer = None
+                    # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
+                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                    correct_answer   = orig_ans_arr_mod
+                    user_input       = None
+                    fname            = que['que'][lang_code].get('fname', None)
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], [[], ""])[1]
+                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS[-1][1].append([idx+1, answer_status, que['q_string'], que['q_option'], correct_answer, user_input, explanation, fid, fname])
+                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname])
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 
@@ -1234,8 +1249,8 @@ class LoginHandler(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
                 else:
                     # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_email=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, username, hpassword)
+                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, username.lower(), hpassword)
                     self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
@@ -1930,7 +1945,7 @@ class ExamNameAjaxSearch(BaseHandler):
             keyword = '%'+keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.exam_name ILIKE $1;" % self.eg_hosttable_prefix
+                    q = "SELECT * FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE (EE.exam_name ILIKE $1 AND ( (level  <> 1) OR  (level = 1 AND parent_id IS NOT NULL) ));" % self.eg_hosttable_prefix
                     res = await connection.fetch(q, keyword)
             if res:
                 for x in res:

@@ -605,7 +605,7 @@ label.star:before {
     animation: fadeIn 1s;
 }
 
-.Ts_solution_list > li span {
+.Ts_solution_list > li > span {
 	display: inline-flex;
 }
 .Ts_solution_list > li .solution_nob {

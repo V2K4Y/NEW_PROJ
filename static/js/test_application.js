@@ -54,7 +54,8 @@
 	
 	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', function($scope, $interval, $http, $timeout, $window){
 	
-		$scope.user_input_arr = $scope.test_data = [];
+		$scope.test_data = [];
+		$scope.user_input_arr = [];
 		$scope.q_no_count = 1;
 		$scope.t_con = $scope.test_status = $scope.s = $scope.ins_step = 0;
 		$scope.ajaxLoading = false;
@@ -68,15 +69,53 @@
 		$scope.reportStatus = false;
 		$scope.errorMSG = "";
 		$scope.viewLang = "ENG";
+		$scope.viewLangInt = 1;
+		$scope.totalLang = [];
+		$scope.viewLangINS = "ENG";
 		$scope.defaultLang = "ENG";
-
+		$scope.defaultLangINT = "1";
+		
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
+			if(arg=="ENG") {
+				$scope.viewLangInt = 1;
+			}
+			else if(arg=="HIN") {
+				$scope.viewLangInt = 2;
+			}
+			else if(arg=="BIL") {
+				$scope.viewLangInt = 3;
+			}
+			else {
+				$scope.viewLang = 1;
+			}
+		}
+
+		$scope.changeLangINS = function (arg) {
+			$scope.viewLangINS = arg;
 		}
 		
 		$scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
-        }
+		}
+		
+		$scope.changeDefaultLang = function(arg) {
+			$scope.defaultLang = arg;
+			$scope.viewLang = arg;
+			if(arg=="ENG") {
+				$scope.defaultLangINT = 1;
+			}
+			else if(arg=="HIN") {
+				$scope.defaultLangINT = 2;
+			}
+			else if(arg=="BIL") {
+				$scope.defaultLangINT = 3;
+			}
+			else {
+				$scope.defaultLangINT = 1;
+			}
+			$scope.viewLangInt = $scope.defaultLangINT;
+		}
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
@@ -129,6 +168,24 @@
 				return "Don't reload this page!!";
 			}
 		}
+		var enLangChange = function (arg, arr) {
+			var a = "ENG",
+				b = "English";
+			if(arg == 1) {
+				a = "ENG";
+				b = "English";
+			}
+			else if(arg == 2) {
+				a = "HIN";
+				b = "हिन्दी";
+			}
+			else if(arg == 3) {
+				a = "BIL";
+				b = "Bi-Lingual";
+			}
+			return arr ? [a, b] : a;
+		}
+
 		$scope.get_test = function () {
 			$scope.ajaxLoading = true;
 			$scope.test_summ = [{"id":1, "name":"test1"}];
@@ -149,15 +206,19 @@
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
 					$scope.sections = $scope.test_data['sec_details'];
-					//console.log($scope.sections);
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-					// console.log($scope.show_questions);
-					// console.log($scope.show_single_question);
+					for(var i = 0; i < json_data[2].length; i++) {
+						$scope.totalLang.push(enLangChange(json_data[2][i], true));
+					}
+					$scope.viewLangInt = json_data[2][0];
+					$scope.viewLang = enLangChange($scope.viewLangInt, false);
+					$scope.viewLangINS = $scope.viewLang;
+					$scope.defaultLangINT = json_data[2][0];
+					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
 							'sec_id': $scope.sections[i].sec_id,
-							'sec_name': $scope.sections[i].sec_name,
 							'sec_data': []
 						});
 						$scope.sections[i].counterN = {
@@ -252,7 +313,6 @@
 			}
 			$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
 			$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg+2;
-			//console.log($scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter);
 		}
 	
 		$scope.q_prev = function(arg) {
@@ -266,16 +326,16 @@
 			$scope.answer_key = answer_key.replace('ch_', '');
 			$scope.temp_ans_arr = [];
 			if ($scope.answer_key === "none") {
-				var save_data = {'qid': question_id, 'q_state': 0};
+				var save_data = {'qid': question_id, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString()};
 				typeAns = 'NA';
 			}
 			else if ($scope.answer_key === "none_sl") {
-				var save_data = {'qid': question_id, 'q_state': 1};
+				var save_data = {'qid': question_id, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString()};
 				typeAns = 'SL';
 			}
 			else {
 				$scope.temp_ans_arr.push($scope.answer_key);
-				var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0};
+				var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString()};
 				typeAns = 'AT';
 			}
 	
@@ -385,7 +445,8 @@
 				"test_id": $scope.test_data['test_id'],
 				"eg_user": "",
 				"test_time": $scope.t_con,
-				"user_input": $scope.user_input_arr
+				"user_input": $scope.user_input_arr,
+				"default_language": $scope.defaultLangINT
 			};
 			if ($scope.s == 0) {
 				var req = {
@@ -474,7 +535,6 @@
 				}
 			};
 			$http(req).then(function (response) {
-				console.log(response.data.status);
 				if (response.data.status) {
 					$scope.reportStatus = true;
 				}

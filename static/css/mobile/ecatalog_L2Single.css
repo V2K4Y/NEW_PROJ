@@ -23,8 +23,8 @@ body{
  font-family: 'Raleway-Regular';
 }
 .mobExm_selected_name {
-  background-color: #474e6a;
-  padding: 20px 14px 14px 14px;
+  background-color: #ffffff;
+  padding: 10px 14px 10px 14px;
 }
 .mobExm_selected_ExamName,.mobExm_selected_examNob {
   display: inline-block;
@@ -38,7 +38,7 @@ body{
 }
 .mobExm_selected_heading {
   margin: 0;
-  color: #fff;
+  /*color: #fff;*/
   font-family: Roboto Slab;
   text-transform: uppercase;
   font-size: 21px;
@@ -371,4 +371,40 @@ body{
 }
 .update_loading img {
   width: 10%;
+}
+.mobEx_Series_Breadcrumb {
+ background-color: #495271;
+}
+ul.mobEx_breadcrumb_div {
+ padding: 8px 0px 8px 0;
+ list-style: none;
+ margin: 0;
+}
+ul.mobEx_breadcrumb_div li {
+ display: inline-block;
+ font-size: 14px;
+ color: #fefffd;
+ font-family: raleway-semibold;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+ max-width: 67px;
+}
+ul.mobEx_breadcrumb_div li a {
+ color: #c8c9ce;
+ text-decoration: none !important;
+ font-family: raleway-medium;
+}
+ul.mobEx_breadcrumb_div li + li::before {
+ padding: 0 4px 0 0px;
+ color: #e0dedf;
+ content: "\003e";
+}
+.mobEx_Ts_search {
+ text-align: right;
+ padding: 7px 7px 0 0px;
+}
+.mobEx_Ts_search a {
+ color: #c8c9ce;
+ font-size: 17px;
 }

@@ -64,6 +64,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     3. replaceSupSub()            : Used for replacing superscript & subscript shortcode before question submit in admin.py
     4. getCurrentTime()           : Used to get the current UTC aware datetime object
     5. updateL0packDescription()  : To update the description in L0 packages based on the sunscribed content
+    6. decodeLanguageCode() : Used to convert a list of language code into a dictionary of code & name
 '''
 
 def seo_transform(x):
@@ -145,6 +146,14 @@ async def updateL0packDescription(connection, eg_hosttable_prefix):
         q = "UPDATE eg_%s_exam_package_wl_client SET description=$1 WHERE ID=$2;" % eg_hosttable_prefix
         await connection.execute(q, description, pack['pack_id'])
 
+def decodeLanguageCode(x):
+    DS = []
+    for i in x:
+        if   i == '1': DS.append((i, 'English'))
+        elif i == '2': DS.append((i, 'Hindi'))
+        elif i == '3': DS.append((i, 'Eng-Hindi'))
+        else         : return None
+    return DS
 
 ################################################################################################################################
 

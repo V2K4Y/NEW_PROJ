@@ -62,9 +62,35 @@
                           </ul>
                        </div>
                     </li>
+                    <li class="searchFont" ng-click="showSearchModal=true">Search <i class="fa fa-search" aria-hidden="true"></i></li>
                  </ul>
               </nav>
            </div>
+           <div class="modal TS_Search_Modal_head" ng-show="showSearchModal">
+                <button type="button" class="close" ng-click="showSearchModal=false">&times;</button>
+                <div class="modal-dialog">
+                    <div class="modal-content headerModalBackground">
+                        <div class="modal-body">
+                            <form class="testS_exam_search">
+                                <div class="input-group add-on">
+                                    <input ng-class="examSearchLoadingHead?'loading':''" type="text" ng-model="examSearchTextHead" class="form-control input_border_search" placeholder="e.g. BITSAT, Bank, MBA" ng-keyup="examAjaxSearchHead(examSearchTextHead)">
+                                    <div class="testS_examSearch_list" ng-show="examSearchStatusHead">
+                                        <ul class="TSExam_nameList" ng-if="searchExamResultHead.length == 0">
+                                            <li class="Exam_name_li"><a href="">No Result Found</a></li>
+                                        </ul>
+                                        <ul class="TSExam_nameList">
+                                            <li ng-repeat="x in searchExamResultHead" class="Exam_name_li" title="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="input-group-btn">
+                                        <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead)"><img src="{{ static_url('images/Search.png') }}" class="img-responsive " alt="SearchImage"></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
            <div id="TS_coupon_modal" class="TS_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
                 <div class="TS_PromoMmodal_content">
                     <div class="TS_PromoMmodal_header">
@@ -247,6 +273,14 @@
     <!-- Load Facebook SDK for JavaScript -->
     <div id="fb-root"></div>
     <script>
+        window.fbAsyncInit = function() {
+            FB.init({
+                appId            : '1040517959329660',
+                autoLogAppEvents : true,
+                xfbml            : true,
+                version          : 'v2.4'
+            });
+        };
         (function(d, s, id) {
             var js, fjs = d.getElementsByTagName(s)[0];
             if (d.getElementById(id)) return;
@@ -257,6 +291,12 @@
     </script>
     <!-- Your customer chat code -->
     <div class="fb-customerchat" attribution=setup_tool page_id="238309496533338" theme_color="#0084ff" logged_in_greeting="Hi! How can we help you today?" logged_out_greeting="Hi! How can we help you today?"></div>
+    <script>
+        jQuery(document).ready(function($) {
+            $(".TS_Search_Modal_head").show();
+            $(".testS_examSearch_list").show();
+        });
+    </script>
 </body>
 
 </html>

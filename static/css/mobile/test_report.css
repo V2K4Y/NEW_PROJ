@@ -506,7 +506,7 @@ label.star:before {
 .mob_pf_answer_view {
 	margin-top: 27px;
 }
-.mob_pf_Ts_solution_list > li span {
+.mob_pf_Ts_solution_list > li > span {
 	display: inline-flex;
 }
 .mob_pf_Ts_solution_list > li .mob_pf_solution_nob {

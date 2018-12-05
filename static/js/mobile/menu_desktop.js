@@ -33,12 +33,13 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
         //     $(".mobQS_closebtn").css('right', '');
         //     $('.menu_overlay').css('display', 'none');
         // });
-        $(document).click(function (e) {
+        $(document).on('click touchend', function (e) {
             if ($("#mobQ_mobSidenav").width() > 0) {
                 $("#mobQ_mobSidenav").css('width', '0');
                 // $(".mobQS_closebtn").css('right', '');
                 $('.menu_overlay').css('display', 'none');
             }
+            console.log(e);
         });
         $("#mobQ_mobSidenav").click(function (e) {
             e.stopPropagation();
@@ -56,6 +57,11 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
         if(document.getElementById('more_examModal')) {
             modal = document.getElementById('more_examModal');
             window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            }
+            window.ontouchend = function(event) {
                 if (event.target == modal) {
                     modal.style.display = "none";
                 }
@@ -83,34 +89,6 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
                 }
         }
 
-        // // Get the modal
-        // var modal = document.getElementById('more_examModal');
-
-        // // Get the button that opens the modal
-        // var btn = document.getElementById("ex_exams");
-
-        // // Get the <span> element that closes the modal
-        // var span = document.getElementsByClassName("exam_popupclose")[0];
-
-        // // When the user clicks the button, open the modal 
-        // btn.onclick = function() {
-        //     modal.style.display = "block";
-        //     $("#mobQ_mobSidenav").css('width', '0');
-        //     // $(".mobQS_closebtn").css('right', '');
-        //     $('.menu_overlay').css('display', 'none');
-        // }
-
-        // // When the user clicks on <span> (x), close the modal
-        // span.onclick = function() {
-        //     modal.style.display = "none";
-        // }
-
-        // // When the user clicks anywhere outside of the modal, close it
-        // window.onclick = function(event) {
-        //     if (event.target == modal) {
-        //         modal.style.display = "none";
-        //     }
-        // }        
         $(".Ts_more_sublist").hide();
         $(".Ts_more_exm_name").show();
         
@@ -128,9 +106,16 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
             }
             $("#mob_ts_mobNob_modal").hide();
         });
+        $(".mobEx_Ts_search").click(function(event) {
+            $(".TS_Search_Modal_head").show();
+        });
+        $(".TS_Search_Modal_head>.close").click(function(event) {
+            $(".TS_Search_Modal_head").hide();
+        });
+        $(".TS_Search_Modal_head .testS_examSearch_list").show();
     });
 
-    TestSeries.controller('MenuCtrl', ['$scope', '$http', function($scope, $http){
+    TestSeries.controller('MenuCtrl', ['$scope', '$http', '$q', function($scope, $http, $q){
 
         $scope.rmodel = false;
         $scope.rmodel_sub = 1;
@@ -141,6 +126,13 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
         $scope.btnStatus = true;
         $scope.selectedPack = [];
         $scope.showCouponData = [];
+
+        $scope.examSearchStatusHead = false;
+        $scope.searchExamResultHead = [];
+        var ajaxSerchOngoing = false;
+        var canceller = $q.defer();
+        $scope.examSearchLoadingHead = false;
+
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
@@ -239,6 +231,45 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
             // var pId = 'radioP'+data;
             $scope.selectedPack[0] = document.getElementById(hId).innerText;
             // $scope.selectedPack[1] = document.getElementById(pId).innerText;
+        }
+        $scope.examAjaxSearchHead = function (arg) {
+            if (arg.length < 3) {
+                $scope.examSearchStatusHead = false;
+                return;
+            }
+            if (ajaxSerchOngoing) {
+                canceller.resolve();
+                canceller = $q.defer();
+                ajaxSerchOngoing = false;
+                console.log(ajaxSerchOngoing);
+            }
+            
+            $scope.examSearchLoadingHead = true;
+            var req = {
+                method: 'POST',
+                url: '/api/v1/ecatalog/examajaxsearch',
+                timeout: canceller.promise,
+                data: {
+                    'keyword': arg
+                }
+            }
+            ajaxSerchOngoing = true;
+            $http(req).then(function(response){
+                $scope.examSearchStatusHead = true;
+                ajaxSerchOngoing = false;
+                var data = response.data;
+                $scope.searchExamResultHead = [];
+                for (var i = 0; i < data.length; i++) {
+                    $scope.searchExamResultHead.push({
+                        name: data[i].name,
+                        url: data[i].url
+                    });
+                }
+                $scope.examSearchLoadingHead = false;
+            },
+            function (error) {
+                console.log("..");
+            });
         }
     }]);
 })();
