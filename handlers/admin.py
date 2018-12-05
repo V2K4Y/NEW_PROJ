@@ -589,10 +589,14 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, qstring, op
                        because of the design that independant of language all questions have the same id.
                        So insert means creation of new id, which can happen only ones, and all other language state have to be initialized with default.
                     4. To insert any other language of the same question, the same question has to be edited with "q_no" flag after choosing the correct language in the UI
+
+                Note after general discussion with content team, this flow is moderated to duplicate the data of current language,
+                into all other languages.
                 '''
                 # For inserting a question, generate DS that intializes state for all supported languages
                 que_dict, ans_dict = dict(), dict()
                 for lg in lang_supported:
+                    '''
                     if lg == lang_code:
                         # True value for language choosen
                         que_dict[lg] = {'q_string': qstring, 'q_option': options}
@@ -602,6 +606,10 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, qstring, op
                         que_dict[lg] = {'q_string': "", 'q_option': ["" for _ in options]}
                         # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
                         ans_dict[lg] = [[0 for _ in options], ""]
+                    '''
+                    # Duplicate data
+                    que_dict[lg] = {'q_string': qstring, 'q_option': options}
+                    ans_dict[lg] = [q_answer_array, explanation]
                 # Insert question
                 qid = uuid4().hex
                 section['sec_questions'].append({
