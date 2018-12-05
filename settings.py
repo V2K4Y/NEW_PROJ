@@ -108,7 +108,7 @@ def decodeLanguageCode(x):
         if   i == '1': DS.append((i, 'English'))
         elif i == '2': DS.append((i, 'Hindi'))
         elif i == '3': DS.append((i, 'Eng-Hindi'))
-        else         : return None
+        else         : return []
     return DS
 
 ################################################################################################################################
