@@ -70,6 +70,17 @@
                         {% end %}
                     </select>
                 </span>
+                <span style="padding-left: 70%">
+                    <select name='lang_code' id='lang_code' onchange="Order(this.value, 'qs_lang_code');" onfocus="this.selectedIndex = -1;" required>
+                        {% if q_data['q_no'] is not None %}
+                            {% for lang_key, lang_name in q_data['lang_supported'] %}
+                            <option value="{{ lang_key }}" {% if lang_key == q_data['lang_code'] %}selected{% end %}>
+                                {{ lang_name }}
+                            </option>
+                            {% end %}
+                        {% end %}
+                    </select>
+                </span>
             </div>
             <div class="textbox_heading">
                 <u>Question</u>:

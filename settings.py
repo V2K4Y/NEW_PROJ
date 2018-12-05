@@ -56,10 +56,11 @@ async def get_config():
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
 Hence trying to keep it as light as possible. Listed below are those functions:
-    1. seo_transform()  : This small child does the transformation of a string to a url friendly string worthy of being put in the url
-    2. replaceImage()   : Used for replacing uploaded image name with new random image name before question submit in admin.py
-    3. replaceSupSub()  : Used for replacing superscript & subscript shortcode before question submit in admin.py
-    4. getCurrentTime() : Used to get the current UTC aware datetime object
+    1. seo_transform()      : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    2. replaceImage()       : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    3. replaceSupSub()      : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    4. getCurrentTime()     : Used to get the current UTC aware datetime object
+    5. decodeLanguageCode() : Used to convert a list of language code into a dictionary of code & name
 '''
 
 def seo_transform(x):
@@ -100,6 +101,16 @@ def replaceSupSub(x):
 
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+def decodeLanguageCode(x):
+    DS = []
+    for i in x:
+        if   i == '1': DS.append((i, 'English'))
+        elif i == '2': DS.append((i, 'Hindi'))
+        elif i == '3': DS.append((i, 'Eng_Hindi'))
+        else         : return None
+    return DS
+
 ################################################################################################################################
 
 

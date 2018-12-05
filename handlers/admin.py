@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
-from settings import replaceImage, replaceSupSub
+from settings import replaceImage, replaceSupSub, decodeLanguageCode
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 
@@ -381,6 +381,8 @@ class QuestionSubmit(BaseHandler):
     async def get(self):
         q_data = {
             'q_no': None,
+            'lang_code': None,
+            'lang_supported': None,
             'q_string': None,
             'options': None,
             'answer': None,
@@ -395,39 +397,50 @@ class QuestionSubmit(BaseHandler):
                 return self.write("<h1>Incorrect question number</h1>")
             if not self.get_cookie('qs_L5').isnumeric():
                 return self.write("<h1>Incorrect L5_id</h1>")
-
+            if not self.get_cookie('qs_lang_code').isnumeric():
+                return self.write("<h1>Incorrect language_code</h1>")
             # operations team tally the question number with index that is shown in rendered interface
             # that index starts at 1. So accounting for that here
             q_no = int(q_no) - 1
             L5_id = int(self.get_cookie('qs_L5'))
             sec_id = self.get_cookie('qs_L5_Section')
+            lang_code = self.get_cookie('qs_lang_code')
             # update q_data
             q_data['q_no'] = q_no
             ##########
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;"
+                    q = "SELECT ET.qdata, ET.sect_data, ET.answer, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
                     res = await connection.fetchrow(q, int(L5_id))
                     self.settings['log'].info(" ## DB_CALL: Getting q_data, q_string of L5_id: %s" % L5_id)
             if res:
-                qdata = escape.json_decode(res['qdata'])
-                sect_data = escape.json_decode(res['sect_data'])
-                answer = escape.json_decode(res['answer'])
-                for section in qdata['sec_details']:
-                    if section['sec_id'] == sec_id:
-                        if 0 <= q_no < len(section['sec_questions']):
-                            # update q_data
-                            que = section['sec_questions'][q_no]
-                            q_data['q_string'] = que['q_string']
-                            q_data['options'] = [opt for opt in  que['q_option']]
-                            q_data['answer'] = answer[sec_id][section['sec_questions'][q_no]['qid']]
-                            q_data['max_marks'] = que['max_marks']
-                            q_data['neg_marks'] = que['neg_marks']
-                            q_data['slug_pos'] = sect_data[sec_id]['slug_pos']
-                            q_data['slug_neg'] = sect_data[sec_id]['slug_neg']
-                        else:
-                            q_data['q_no'] = None
-                            return self.write("<h1>Incorrect question number</h1>")
+                lang_supported = escape.json_decode(res['lang_supported'])
+                if lang_code in lang_supported:
+                    qdata = escape.json_decode(res['qdata'])
+                    sect_data = escape.json_decode(res['sect_data'])
+                    answer = escape.json_decode(res['answer'])
+                    for section in qdata['sec_details']:
+                        if section['sec_id'] == sec_id:
+                            if 0 <= q_no < len(section['sec_questions']):
+                                # update q_data
+                                que = section['sec_questions'][q_no]
+                                q_data['lang_supported'] = decodeLanguageCode(lang_supported)
+                                q_data['lang_code'] = lang_code
+                                q_data['q_string'] = que['que'][lang_code]['q_string']
+                                q_data['options'] = [opt for opt in  que['que'][lang_code]['q_option']]
+                                q_data['answer'] = answer[sec_id][section['sec_questions'][q_no]['qid']][lang_code]
+                                q_data['max_marks'] = que['max_marks']
+                                q_data['neg_marks'] = que['neg_marks']
+                                q_data['slug_pos'] = sect_data[sec_id]['slug_pos']
+                                q_data['slug_neg'] = sect_data[sec_id]['slug_neg']
+                                break
+                            else:
+                                q_data['q_no'] = None
+                                return self.write("<h1>Invalid question number</h1>")
+                else:
+                    return self.write("<h1>Invalid language</h1>")
+            else:
+                return self.write("<h1>Invalid test id</h1>")
         self.render("admin/question_submit.html", q_data=q_data)
 
     @userLevel7
@@ -446,6 +459,7 @@ class QuestionSubmit(BaseHandler):
         L1 = self.get_body_argument('L1')
         L5 = self.get_body_argument('L5')
         L5_Section = self.get_body_argument('L5_Section')
+        lang_code = self.get_body_argument('lang_code')
         q_no = self.get_body_argument('q_no', None)
         files = self.request.files.get('attachments')
 
@@ -463,6 +477,8 @@ class QuestionSubmit(BaseHandler):
             return self.write("<h1>Incorrect L5</h1>")
         if q_no is not None and not q_no.isdigit():
             return self.write("<h1>Incorrect q_no</h1>")
+        if not lang_code.isdigit():
+            return self.write("<h1>Incorrect language code</h1>")
         try:
             # This conversion should be the same as followed in util/autoUpdateSectData.py
             max_marks = round(float(max_marks), int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
@@ -475,7 +491,7 @@ class QuestionSubmit(BaseHandler):
             return self.write("<h1>Incorrect Question Marking QuestionSubmit()</h1>")
 
         # answer reshaping
-        q_answer_array = [0] * len(options)
+        q_answer_array = [0 for _ in options]
         q_answer_array[int(answer_input)] = 1
 
         if files:
@@ -515,7 +531,7 @@ class QuestionSubmit(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
+                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -527,8 +543,8 @@ class QuestionSubmit(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
-    q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1"
+async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
+    q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
     async with pool.acquire() as connection:
         async with connection.transaction():
             res = await connection.fetchrow(q, L5_id)
@@ -537,12 +553,16 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_an
     qdata = escape.json_decode(res['qdata'])
     answer = escape.json_decode(res['answer'])
     sect_data = escape.json_decode(res['sect_data'])
+    lang_supported = escape.json_decode(res['lang_supported'])
     ##########################
 
     ##########################
     # max_marks & neg_marks check, as taken place is util/autoUpdateSectData.py
     if max_marks not in sect_data[L5_Section]['slug_pos'] or neg_marks not in sect_data[L5_Section]['slug_neg']:
         return (0, "<h1>Incorrect Question Marking addUpdateQuestion()</h1>")
+    # Unknown language
+    if lang_code not in lang_supported:
+        return (0, "<h1>Invalid language</h1>")
     ##########################
 
     for section in qdata['sec_details']:
@@ -554,22 +574,44 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, qstring, options, q_an
                     que = section['sec_questions'][q_no]
                     que['max_marks'] = max_marks
                     que['neg_marks'] = neg_marks
-                    que['q_string'] = qstring
-                    que['q_option'] = options
-                    answer[sec_id][que['qid']] = [q_answer_array, explanation]
+                    que['que'][lang_code]['q_string'] = qstring
+                    que['que'][lang_code]['q_option'] = options
+                    answer[sec_id][que['qid']][lang_code] = [q_answer_array, explanation]
                 else:
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
-                # For inserting a question
+                '''
+                The general nature of question insert has to be understood properly.
+                For a multi-language question paper:
+                    1. The user selects a language in the UI and submits question
+                    2. A genuine insert with proper data will happen in that language choosen
+                    3. A deafult insert will happen for all other supported languages with a default value
+                       because of the design that independant of language all questions have the same id.
+                       So insert means creation of new id, which can happen only ones, and all other language state have to be initialized with default.
+                    4. To insert any other language of the same question, the same question has to be edited with "q_no" flag after choosing the correct language in the UI
+                '''
+                # For inserting a question, generate DS that intializes state for all supported languages
+                que_dict, ans_dict = dict(), dict()
+                for lg in lang_supported:
+                    if lg == lang_code:
+                        # True value for language choosen
+                        que_dict[lg] = {'q_string': qstring, 'q_option': options}
+                        ans_dict[lg] = [q_answer_array, explanation]
+                    else:
+                        # Default value for rest
+                        que_dict[lg] = {'q_string': "", 'q_option': ["" for _ in options]}
+                        # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
+                        ans_dict[lg] = [[0 for _ in options], ""]
+                # Insert question
                 qid = uuid4().hex
                 section['sec_questions'].append({
                     'qid': qid,
-                    'q_string': qstring,
-                    'q_option': options,
                     'max_marks': max_marks,
-                    'neg_marks': neg_marks
+                    'neg_marks': neg_marks,
+                    'que': que_dict
                 })
-                answer[sec_id][qid] = [q_answer_array, explanation]
+                # Insert answer
+                answer[sec_id][qid] = ans_dict
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
                 sect_data[sec_id]['max_marks'] += max_marks
@@ -1363,7 +1405,7 @@ class UpdateAjaxL5_Section(BaseHandler):
                 data = await connection.fetchrow(q, int(L5_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax for L5_id: %s" % L5_id)
         qdata = escape.json_decode(data['qdata'])
-        sec_id_name_mapping = [(sec['sec_id'], sec['sec_name']) for sec in qdata['sec_details']]
+        sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
         self.write(escape.json_encode(sec_id_name_mapping))
 
 
@@ -1374,14 +1416,16 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         L5_Section = self.get_argument('L5_Section')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT sect_data FROM eg_tests WHERE ID=$1;"
-                sect_data = await connection.fetchval(q, int(L5_id))
+                q = "SELECT ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
+                res = await connection.fetchrow(q, int(L5_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
-        sect = escape.json_decode(sect_data)[L5_Section]
+        sect = escape.json_decode(res['sect_data'])[L5_Section]
+        lang_supported = decodeLanguageCode(escape.json_decode(res['lang_supported']))
         data = {
             'slug_pos': sect['slug_pos'],
             'slug_neg': sect['slug_neg'],
-            'curr_que': sect['q_count']+1
+            'curr_que': sect['q_count']+1,
+            'lang_supported': lang_supported
         }
         self.write(data)
 
