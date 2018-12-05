@@ -866,7 +866,7 @@ class TaxonomyCreateL5(BaseHandler):
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
         # Verify all the keys in languages supported
-        if decodeLanguageCode(lang_supported) is None:
+        if not decodeLanguageCode(lang_supported):
             return self.write("<h1>Invalid language choosen</h1>")
 
         # Conversions 1
@@ -1416,9 +1416,12 @@ class UpdateAjaxL5_Section(BaseHandler):
                 q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
                 data = await connection.fetchrow(q, int(L5_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax for L5_id: %s" % L5_id)
-        qdata = escape.json_decode(data['qdata'])
-        sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
-        self.write(escape.json_encode(sec_id_name_mapping))
+        if data['qdata']:
+            qdata = escape.json_decode(data['qdata'])
+            sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
+            self.write(escape.json_encode(sec_id_name_mapping))
+        else:
+            return self.write("<h1>Invalid L5_id: %s</h1>" % L5_id)
 
 
 class UpdateAjaxL5_SectionMarks(BaseHandler):
