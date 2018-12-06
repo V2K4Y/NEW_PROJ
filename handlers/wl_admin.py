@@ -1,6 +1,6 @@
 from .base import BaseHandler, userLevel4
 from tornado.web import escape, HTTPError
-from settings import initializeWhiteLabelClientConfig, updateL0packDescription
+from settings import initializeWhiteLabelClientConfig, updateL0packDescription, decodeLanguageCode
 import os
 from uuid import uuid4
 
@@ -21,12 +21,6 @@ class UpdateSiteInfo(BaseHandler):
     @userLevel4
     def get(self):
         self.render("wl_admin/settings/update_site_info.html")
-
-
-class ContentUpload(BaseHandler):
-    @userLevel4
-    def get(self):
-        self.render("wl_admin/content/upload_content.html")
 
 
 class ContentDelete(BaseHandler):
@@ -51,6 +45,80 @@ class CouponsStatus(BaseHandler):
     @userLevel4
     def get(self):
         return self.render("wl_admin/coupons/status.html")
+
+
+class AddQuestion(BaseHandler):
+    @userLevel4
+    async def get(self):
+        q_data = {
+            'q_no': None,
+            'lang_code': None,
+            'lang_supported': None,
+            'q_string': None,
+            'options': None,
+            'answer': None,
+            'max_marks': None,
+            'neg_marks': None,
+            'slug_pos': None,
+            'slug_neg': None
+        }
+        q_no = self.get_argument('q_no', None)
+        if q_no is not None:
+            if not q_no.isnumeric():
+                return self.write("<h1>Incorrect question number</h1>")
+            if not self.get_cookie('qs_L5').isnumeric():
+                return self.write("<h1>Incorrect L5_id</h1>")
+            if not self.get_cookie('qs_lang_code').isnumeric():
+                return self.write("<h1>Incorrect language_code</h1>")
+            # operations team tally the question number with index that is shown in rendered interface
+            # that index starts at 1. So accounting for that here
+            q_no = int(q_no) - 1
+            L5_id = int(self.get_cookie('qs_L5'))
+            sec_id = self.get_cookie('qs_L5_Section')
+            lang_code = self.get_cookie('qs_lang_code')
+            # update q_data
+            q_data['q_no'] = q_no
+            ##########
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT ET.qdata, ET.sect_data, ET.answer, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
+                    res = await connection.fetchrow(q, int(L5_id))
+                    self.settings['log'].info(" ## DB_CALL: Getting q_data, q_string of L5_id: %s" % L5_id)
+            if res:
+                lang_supported = escape.json_decode(res['lang_supported'])
+                if lang_code in lang_supported:
+                    qdata = escape.json_decode(res['qdata'])
+                    sect_data = escape.json_decode(res['sect_data'])
+                    answer = escape.json_decode(res['answer'])
+                    for section in qdata['sec_details']:
+                        if section['sec_id'] == sec_id:
+                            if 0 <= q_no < len(section['sec_questions']):
+                                # update q_data
+                                que = section['sec_questions'][q_no]
+                                q_data['lang_supported'] = decodeLanguageCode(lang_supported)
+                                q_data['lang_code'] = lang_code
+                                q_data['q_string'] = que['que'][lang_code]['q_string']
+                                q_data['options'] = [opt for opt in  que['que'][lang_code]['q_option']]
+                                q_data['answer'] = answer[sec_id][section['sec_questions'][q_no]['qid']][lang_code]
+                                q_data['max_marks'] = que['max_marks']
+                                q_data['neg_marks'] = que['neg_marks']
+                                q_data['slug_pos'] = sect_data[sec_id]['slug_pos']
+                                q_data['slug_neg'] = sect_data[sec_id]['slug_neg']
+                                break
+                            else:
+                                q_data['q_no'] = None
+                                return self.write("<h1>Invalid question number</h1>")
+                else:
+                    return self.write("<h1>Invalid language</h1>")
+            else:
+                return self.write("<h1>Invalid test id</h1>")
+        return self.render("wl_admin/content/add_question.html", q_data=q_data)
+
+
+class AddCategory(BaseHandler):
+    @userLevel4
+    def get(self):
+        return self.render("wl_admin/content/add_category.html")
 
 
 ##################################################################################################
@@ -400,7 +468,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     print('>> Sibling count at level %s:' % curr_level, siblings_count)
                     if siblings_count == 0:
                         parent_table_name = 'exam' if curr_level == 3 else 'section'
-                        q = "DELETE FROM eg_%s_%s_subscription WHERE level=$1 AND ID = (SELECT %s FROM eg_sections WHERE level=$1 AND ID=$2)  RETURNING ID;" % (eg_hosttable_prefix, parent_table_name, parent_col_name)
+                        q = "DELETE FROM eg_%s_%s_subscription WHERE level=$1 AND ID = (SELECT %s FROM eg_sections WHERE level=$2 AND ID=$3)  RETURNING ID;" % (eg_hosttable_prefix, parent_table_name, parent_col_name)
                         res = await connection.fetch(q, curr_level-1, curr_level, curr_id)
                         print('>> Sibling count at level %s:', siblings_count)
                         if len(res) == 1:

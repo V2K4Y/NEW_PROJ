@@ -1,0 +1,299 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/admin/question_submit.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/add_question.css') }}">
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-12">
+        <form action="/admin/q_submit" method="POST" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col">
+                    <!-- TAXONOMY CARD -->
+                    <div class="card text-center card_001" style="display: none;">
+                        <div class="card-header">
+                            <i class="fa fa-align-justify"></i> Taxonomy
+                        </div>
+                        <div class="card-body">
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                                        <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;"
+                                            required></select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;"
+                                            required></select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;"
+                                            required></select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;"
+                                            required></select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;"
+                                            required></select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 5</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" onfocus="this.selectedIndex = -1;"
+                                            required></select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Section</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L5_Section' name='L5_Section' onchange="Order(this.value, 'qs_L5_Section');"
+                                            onfocus="this.selectedIndex = -1;" required></select>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QUESTION CARD -->
+                    <div class="card card_002" style="display: none;">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-4 col-lg-4">
+                                    <!-- Pull left for big screens else be in center -->
+                                    <div class="mt-2 text-center pull-left-md">
+                                        <span class="btn-sm btn-pill btn-danger">
+                                            <span>
+                                                Que No:
+                                            </span>
+                                            <span id="displayed_q_no">
+                                                {% if q_data['q_no'] is not None %}{{ q_data['q_no']+1}}
+                                                {% else %}
+                                                &nbsp;&nbsp;&nbsp;
+                                                {% end %}
+                                            </span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-4 col-lg-4">
+                                    <div class="text-center">
+                                        <button class="btn btn-ghost-danger taxonomy_body" type="button">
+                                            <i class="fa fa-language fa-lg"></i>
+                                            &nbsp;
+                                            <select name='lang_code' id='lang_code' onchange="Order(this.value, 'qs_lang_code');"
+                                                onfocus="this.selectedIndex = -1;" required>
+                                                {% if q_data['q_no'] is not None %}
+                                                {% for lang_key, lang_name in q_data['lang_supported'] %}
+                                                <option value="{{ lang_key }}" {% if lang_key==q_data['lang_code']
+                                                    %}selected{% end %}>
+                                                    {{ lang_name }}
+                                                </option>
+                                                {% end %}
+                                                {% end %}
+                                            </select>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-4 col-lg-4">
+                                    <!-- Pull right for big screens else be in center -->
+                                    <div class="mt-2 text-center pull-right-md">
+                                        <span>
+                                            +ve
+                                            <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
+                                                onfocus="this.selectedIndex = -1;" required>
+                                                {% if q_data['q_no'] is not None %}
+                                                <!--
+                                                                                            In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                                                            will not be triggered.
+                                                                                            So below renderd part will not be overwritten.
+                                                                                        -->
+                                                {% for mp in q_data['slug_pos'] %}
+                                                <option value="{{ mp }}" {% if mp==q_data['max_marks'] %}selected{% end
+                                                    %}>
+                                                    {{ mp }}
+                                                </option>
+                                                {% end %}
+                                                {% end %}
+                                            </select>
+                                        </span>
+                                        &nbsp;&nbsp;
+                                        <span>
+                                            <span style="color: red">-ve</span>
+                                            <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
+                                                onfocus="this.selectedIndex = -1;" required>
+                                                {% if q_data['q_no'] is not None %}
+                                                <!--
+                                                                                            In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                                                            will not be triggered.
+                                                                                            So below renderd part will not be overwritten.
+                                                                                        -->
+                                                {% for mn in q_data['slug_neg'] %}
+                                                <option value="{{ mn }}" {% if mn==q_data['neg_marks'] %}selected{% end
+                                                    %}>
+                                                    {{ mn }}
+                                                </option>
+                                                {% end %}
+                                                {% end %}
+                                            </select>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="question">
+                                <div class="textbox_heading">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Question</button>
+                                </div>
+                                <div>
+                                    <textarea id="editable-question" name="question" required>{% if q_data['q_no'] is not None %}{{ q_data['q_string'] }}{% end %}</textarea>
+                                </div>
+                            </div>
+                            <!--
+                                Not all questions have same option. Hence when a question is edited, "q_no" will not be None
+                                And the options will be decided dynamically.
+                            -->
+                            <div class="option">
+                                {% if q_data['q_no'] is not None %}
+                                {% for idx, opt in enumerate(q_data['options']) %}
+                                <div>
+                                    <div class="textbox_heading">
+                                        <button class="btn btn-sm btn-danger" type="button" disabled>OPTION {{ idx + 1
+                                            }}:</button>
+                                    </div>
+                                    <div class="option_textarea">
+                                        <textarea name="option{{idx}}" id="editable-option{{idx}}" required>{{ q_data['options'][idx] }}</textarea>
+                                    </div>
+                                </div>
+                                {% end %}
+                                {% else %}
+                                {% for idx in range(4) %}
+                                <div>
+                                    <div class="textbox_heading">
+                                        <button class="btn btn-sm btn-danger" type="button" disabled>OPTION {{ idx + 1
+                                            }}:</button>
+                                    </div>
+                                    <div class="option_textarea">
+                                        <textarea name="option{{idx}}" id="editable-option{{idx}}" required></textarea>
+                                    </div>
+                                </div>
+                                {% end %}
+                                {% end %}
+                            </div>
+                            <div class="answer" style="text-align: center;">
+                                <h4 style=" display: inline;">ANSWER</h4>&nbsp;&nbsp;;&nbsp;
+                                <select name='answer' id='answer' required>
+                                    {% if q_data['q_no'] is not None %}
+                                    {% for idx, opt in enumerate(q_data['options']) %}
+                                    <!--
+                                                        Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
+                                                        It keeps things robust, even when the answer array happens to be shorter than options array.
+                                                    -->
+                                    {% if idx < len(q_data['answer'][0]) and q_data['answer'][0][idx] %} <option value="{{ idx }}"
+                                        selected>OPTION
+                                        {{ idx + 1 }}</option>
+                                        {% else %}
+                                        <option value="{{ idx }}">OPTION {{ idx + 1 }}</option>
+                                        {% end %}
+                                        {% end %}
+                                        {% else %}
+                                        <option value="0">OPTION 1</option>
+                                        <option value="1">OPTION 2</option>
+                                        <option value="2">OPTION 3</option>
+                                        <option value="3">OPTION 4</option>
+                                        {% end %}
+                                </select>
+                            </div>
+                            <br>
+                            <div class="option">
+                                <div class="text-center" style="padding-bottom: 25px;" onclick="addExplanationAction(this)">
+                                    <button class="btn btn-pill btn-sm btn-danger" type="button">Add Explanation</button>
+                                </div>
+                                <div class="explanation_textarea" style="display: none;">
+                                    <div class="textbox_heading">
+                                        <button class="btn btn-sm btn-danger" type="button" disabled>Explanation</button>
+                                    </div>
+                                    <textarea name="explanation" id="editable-explanation">{% if q_data['q_no'] is not None %}{{ q_data['answer'][1] }}{% end %}</textarea>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <button class="btn btn-pill btn-sm btn-danger" type="button" onclick="addFileAction(this);">Add Images</button>
+                            </div>
+                            <div class="attachments text-center" style="display: none;">
+                                <input type="file" name="attachments" onchange="showAddedFiles()" id="file" multiple />
+                                <div class="text-center" id="fileList" style="display: none;">
+                                </div>
+                            </div>
+                            <div class="answer" style="text-align: center; padding-top: 25px;">
+                                <input type="submit">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <!--
+                Below part having id "hidden_q_no" is very crucial.
+                    1. It helps to determine what happens in the POST request.
+                    Instead of relying on the argument "q_no" present in URL, the below value is used to tell the server which is the actual number.
+                    Thus it is decided at the time of page rendering when GET request happened with "q_no", and not at the time of page submit.
+
+                    2. It is also used in "js/admin/question_submit_taxonomy_update.js", to prevent executing the function "updateL5_SectionMarksCallback()",
+                    which would otherwise overwrite the marks data already rendred & selected in the html.
+                -->
+                {% if q_data['q_no'] is not None %}
+                <select name='q_no' id="hidden_q_no" hidden>
+                    <option value="{{ q_data['q_no'] }}">123</option>
+                </select>
+                {% end %}
+            </div>
+        </form>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('node_modules/trumbowyg/dist/trumbowyg.min.js') }}"></script>
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/add_question.js') }}"></script>
+<script>
+/*
+Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
+This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
+Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
+*/
+{% if (q_data['q_no'] is None) or(not any(q_data['answer'][0])) %}
+document.getElementById('answer').selectedIndex = -1;
+{% end %}
+</script>
+{% end %}

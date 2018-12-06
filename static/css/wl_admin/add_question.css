@@ -1,0 +1,51 @@
+.question {
+    padding-left: 10%;
+    padding-right: 10%;
+}
+
+.question .trumbowyg-box,
+.question .trumbowyg-editor,
+.explanation_textarea .trumbowyg-box,
+.explanation_textarea .trumbowyg-editor {
+    min-height: 175px;
+}
+
+.option_textarea .trumbowyg-box,
+.option_textarea .trumbowyg-editor {
+    min-height: 75px;
+}
+
+.option {
+    padding-left: 20%;
+    padding-right: 20%;
+}
+
+.trumbowyg-box,
+.trumbowyg-editor {
+    min-height: 50px;
+}
+
+.taxonomy_body select {
+    border: none;
+    background: none;
+}
+select:focus {
+    outline: none;
+}
+.animated_long {
+  animation-duration: 2s;
+}
+/* Removes the gap between heading & body for text-area*/
+.textbox_heading {
+    margin-bottom: -18px;
+    text-align: left;
+}
+/* Medium devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+    .pull-left-md {
+        float: left;
+    }
+    .pull-right-md {
+        float: right;
+    }
+}

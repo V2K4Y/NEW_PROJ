@@ -1,3 +1,15 @@
+/*
+The code is magical & at the same time old.
+Some millennia ago, when the idea of creating a panel to input questions was born, the first target was to carry
+a zen like minimalism with no external library dependancy. That also excluded jQuery.
+Everything was written in pure Javascript and its first version looked as shown below:
+
+https://drive.google.com/file/d/1s7TBpCPPeZ9aNoGWACN8SbuL69pzK_Wr/view?usp=sharing
+
+Later jQuery was added to support more heavier frameworks. And below code remains to be ported to utilize that,
+and do the same things in less lines of code.
+*/
+
 function ajax(url, id, callback) {
     var xmlhttp = new XMLHttpRequest();
     xmlhttp.onreadystatechange = function () {
@@ -91,7 +103,6 @@ function updateL5_SectionMarks(callback = false) {
 }
 function updateL5_SectionMarksCallback(data) {
     function objUpdate(id, arr) {
-        obj = document.getElementById(id);
         var options = "";
         for (var idx = 0; idx < arr.length; ++idx) {
             child = arr[idx];
@@ -101,6 +112,7 @@ function updateL5_SectionMarksCallback(data) {
                 options += `<option value="${child}">${child}</option>`;
             }
         }
+        obj = document.getElementById(id);
         obj.innerHTML = options;
         c_val = getCookies()["qs_" + id];
         if (c_val) {
@@ -117,7 +129,8 @@ function updateL5_SectionMarksCallback(data) {
     objUpdate("lang_code", data.lang_supported);
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
-
+    // Show the Question card
+    $('.card_002').fadeIn(500);
 }
 // Custom section ajax is used as it doesn't fit into the style of execution of original ajax() also defined here.
 function customSectionAjax(url, call_back) {
@@ -158,15 +171,17 @@ function chain(level) {
 }
 // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
 function cascadeClear(cidx) {
-    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code'];
+    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code', 'card_002'];
     var f = [updateL1, updateL2, updateL3, updateL4, updateL5, updateL5_Section, updateL5_SectionMarks]
     for (var idx = cidx; idx < o.length; idx++) {
         if (idx == cidx)
             f[idx]();
         else {
             console.log(">> 118:", o[idx]);
-            sobj = document.getElementById(o[idx]);
-            sobj.innerHTML = "";
+            $(`#${o[idx]}`).html("");
+            if(o[idx] == 'card_002') {
+                $('.card_002').fadeOut(500);
+            }
         }
     }
 }
