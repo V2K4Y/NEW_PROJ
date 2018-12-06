@@ -1,8 +1,10 @@
 from .base import BaseHandler, userLevel4
 from tornado.web import escape, HTTPError
-from settings import initializeWhiteLabelClientConfig, updateL0packDescription, decodeLanguageCode
+from settings import replaceImage, replaceSupSub, decodeLanguageCode
+from settings import initializeWhiteLabelClientConfig, updateL0packDescription
 import os
 from uuid import uuid4
+from hashlib import sha256
 
 
 class HomePage(BaseHandler):
@@ -113,6 +115,199 @@ class AddQuestion(BaseHandler):
             else:
                 return self.write("<h1>Invalid test id</h1>")
         return self.render("wl_admin/content/add_question.html", q_data=q_data)
+
+    @userLevel4
+    async def post(self):
+        # Question level data
+        max_marks = self.get_body_argument('max_marks')
+        neg_marks = self.get_body_argument('neg_marks')
+        qstring = self.get_body_argument('question')
+        option0 = self.get_body_argument('option0')
+        option1 = self.get_body_argument('option1')
+        option2 = self.get_body_argument('option2')
+        option3 = self.get_body_argument('option3')
+        option4 = self.get_body_argument('option4', None)       # This is for some cases when certain questions can optionally have 5 options
+        answer_input = self.get_body_argument('answer')
+        explanation = self.get_body_argument('explanation')
+        L1 = self.get_body_argument('L1')
+        L5 = self.get_body_argument('L5')
+        L5_Section = self.get_body_argument('L5_Section')
+        lang_code = self.get_body_argument('lang_code')
+        q_no = self.get_body_argument('q_no', None)
+        files = self.request.files.get('attachments')
+
+        # Accounting for the optional option
+        options = [option0, option1, option2, option3]
+        if option4 is not None:
+            options.append(option4)
+        
+        # Basic checks
+        if len(options) < 4:
+            return self.write("<h1>Incorrect options length</h1>")
+        if not answer_input.isdigit():
+            return self.write("<h1>Incorrect answer_input</h1>")
+        if not L5.isdigit():
+            return self.write("<h1>Incorrect L5</h1>")
+        if q_no is not None and not q_no.isdigit():
+            return self.write("<h1>Incorrect q_no</h1>")
+        if not lang_code.isdigit():
+            return self.write("<h1>Incorrect language code</h1>")
+        try:
+            # This conversion should be the same as followed in util/autoUpdateSectData.py
+            max_marks = round(float(max_marks), int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+            if max_marks.is_integer():
+                max_marks = int(max_marks)
+            neg_marks = round(float(neg_marks), int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+            if neg_marks.is_integer():
+                neg_marks = int(neg_marks)
+        except:
+            return self.write("<h1>Incorrect Question Marking QuestionSubmit()</h1>")
+
+        # answer reshaping
+        q_answer_array = [0 for _ in options]
+        q_answer_array[int(answer_input)] = 1
+
+        if files:
+            def getFileHash(x):
+                if isinstance(x, str):
+                    fname, ext = os.path.splitext(x)
+                    fname = sha256((fname+fname[::-1]).encode()).hexdigest()[:32]
+                    ext = ext.lower()
+                    return fname+ext
+                raise IndexError
+
+            dump_path = "%s/%s" % (os.getenv("QUESTION_MEDIA_PATH"), getFileHash(L1))
+            if not os.path.exists(dump_path):
+                os.mkdir(dump_path)
+            for filehandle in files:
+                filename = filehandle['filename']
+                fid, ext = uuid4().hex, os.path.splitext(filename)[1]
+                new_filename = getFileHash(fid + ext)
+                new_path = "%s/%s" % (dump_path, new_filename)
+                with open(new_path, 'wb') as f:
+                    f.write(filehandle['body'])
+                self.settings['log'].info(" >> Saved new file at location: %s" % new_path)
+                ############################
+                qstring = replaceImage(qstring, filename, new_path)
+                options = [replaceImage(opt, filename, new_path) for opt in options]
+                explanation = replaceImage(explanation, filename, new_path)
+                ############################
+
+        # General superscript / subscript replacements
+        qstring = replaceSupSub(qstring)
+        options = [replaceSupSub(opt) for opt in options]
+        explanation = replaceSupSub(explanation)
+
+        if L5 and L5_Section and qstring and options and answer_input:
+            try:
+                if q_no is not None:
+                    # Safe for typeconversion, as their identity is already checked above
+                    q_no = int(q_no)
+                L5 = int(L5)
+                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
+                if not resp[0]:
+                    return self.write(resp[1])
+            except Exception:
+                return self.write("<h1>Something went wrong: Error Code - 121</h1>")
+            return self.redirect("/wl_admin/content/add_question")
+        else:
+            return self.write("<h1>Incorrect submission</h1>")
+
+
+async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
+    q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            res = await connection.fetchrow(q, L5_id)
+
+    ##########################
+    qdata = escape.json_decode(res['qdata'])
+    answer = escape.json_decode(res['answer'])
+    sect_data = escape.json_decode(res['sect_data'])
+    lang_supported = escape.json_decode(res['lang_supported'])
+    ##########################
+
+    ##########################
+    # max_marks & neg_marks check, as taken place is util/autoUpdateSectData.py
+    if max_marks not in sect_data[L5_Section]['slug_pos'] or neg_marks not in sect_data[L5_Section]['slug_neg']:
+        return (0, "<h1>Incorrect Question Marking addUpdateQuestion()</h1>")
+    # Unknown language
+    if lang_code not in lang_supported:
+        return (0, "<h1>Invalid language</h1>")
+    ##########################
+
+    for section in qdata['sec_details']:
+        sec_id = section['sec_id']
+        if sec_id == L5_Section:
+            if q_no is not None:
+                # For editing a question ('q_no' is not 'None' in these cases)
+                if 0 <= q_no < len(section['sec_questions']):
+                    que = section['sec_questions'][q_no]
+                    que['max_marks'] = max_marks
+                    que['neg_marks'] = neg_marks
+                    que['que'][lang_code]['q_string'] = qstring
+                    que['que'][lang_code]['q_option'] = options
+                    answer[sec_id][que['qid']][lang_code] = [q_answer_array, explanation]
+                else:
+                    return (0, "<h1>Incorrect Question Number</h1>")
+            else:
+                '''
+                The general nature of question insert has to be understood properly.
+                For a multi-language question paper:
+                    1. The user selects a language in the UI and submits question
+                    2. A genuine insert with proper data will happen in that language choosen
+                    3. A deafult insert will happen for all other supported languages with a default value
+                       because of the design that independant of language all questions have the same id.
+                       So insert means creation of new id, which can happen only ones, and all other language state have to be initialized with default.
+                    4. To insert any other language of the same question, the same question has to be edited with "q_no" flag after choosing the correct language in the UI
+
+                Note after general discussion with content team, this flow is moderated to duplicate the data of current language,
+                into all other languages.
+                '''
+                # For inserting a question, generate DS that intializes state for all supported languages
+                que_dict, ans_dict = dict(), dict()
+                for lg in lang_supported:
+                    '''
+                    if lg == lang_code:
+                        # True value for language choosen
+                        que_dict[lg] = {'q_string': qstring, 'q_option': options}
+                        ans_dict[lg] = [q_answer_array, explanation]
+                    else:
+                        # Default value for rest
+                        que_dict[lg] = {'q_string': "", 'q_option': ["" for _ in options]}
+                        # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
+                        ans_dict[lg] = [[0 for _ in options], ""]
+                    '''
+                    # Duplicate data
+                    que_dict[lg] = {'q_string': qstring, 'q_option': options}
+                    ans_dict[lg] = [q_answer_array, explanation]
+                # Insert question
+                qid = uuid4().hex
+                section['sec_questions'].append({
+                    'qid': qid,
+                    'max_marks': max_marks,
+                    'neg_marks': neg_marks,
+                    'que': que_dict
+                })
+                # Insert answer
+                answer[sec_id][qid] = ans_dict
+                # Update 'q_count' & 'max_marks' in sect_data
+                sect_data[sec_id]['q_count'] += 1
+                sect_data[sec_id]['max_marks'] += max_marks
+
+            qdata = escape.json_encode(qdata)
+            answer = escape.json_encode(answer)
+            sect_data = escape.json_encode(sect_data)
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                    await connection.execute(q, qdata, answer, sect_data, L5_id)
+                    if q_no is None:
+                        log.info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (q_no, L5_id))
+                    else:
+                        log.info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
+            break
+    return (1, "<h1>Updated</h1>")
 
 
 class AddCategory(BaseHandler):
