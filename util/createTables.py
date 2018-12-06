@@ -380,6 +380,7 @@ For testpackages that will be offered
 "pack_type"
     • 1: normal packages visible & buyable from testseries website
     • 2: packages created for nontestseries purposes. These are not visible at testseries website
+        (wait for this to update)
     • 3: packages for special passes (special cases like the one offered for Re.1)
 
 "level_applicable" implies the level on which the package is applicable
@@ -587,6 +588,12 @@ CREATE TABLE eg_whitelabel_client_meta (
 
 ################################################################################################################
 
+def getRandomPassword():
+    pwd = "%s%s" % (random.randint(1000, 9999), random.randint(1000, 9999))
+    return hash_pass(pwd)[:10]
+
+def hash_pass(x):
+    return sha256(x.encode()).hexdigest()[:32]
 
 async def addMainTables(pool):
     async with pool.acquire() as connection:
@@ -602,8 +609,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 
-
-async def addWhiteLabelClient(pool, domain, api_key):
+async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
     # meta values
     meta = [
             ['name_brand', 'Testing'],
@@ -655,18 +661,32 @@ async def addWhiteLabelClient(pool, domain, api_key):
             await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
             #=================================
 
+            if add_default_user:
+                user = {
+                    'user_name': 'Admin',
+                    'user_email': 'abc@edugorilla.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1234567890',
+                    'access_level': 4
+                }
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % eg_hosttable_prefix
+                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'])
+                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
+                                                                    ($1, 'state', '_ _ _'), \
+                                                                    ($1, 'qualification', '_ _ _'), \
+                                                                    ($1, 'coi', '[]'), \
+                                                                    ($1, 'profile_pic', '');" % eg_hosttable_prefix
+                await connection.execute(q, uid)
+                print('Admin Password:', user['user_pass'])
 
 async def main(PG_CONFIG):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     if 0:
         await addMainTables(pool)
-        #### Add data in main tables
-        # Put here
-        ############################
     else:
         api_key = uuid4().hex
-        domain = "careerbreeder.com"
-        await addWhiteLabelClient(pool, domain, api_key)
+        domain = "localhost:8888"
+        await addWhiteLabelClient(pool, domain, api_key, add_default_user=True)
 
 
 if __name__ == '__main__':
@@ -676,6 +696,8 @@ if __name__ == '__main__':
     from os import getenv
     from os.path import dirname, join, exists
     from uuid import uuid4
+    from hashlib import sha256
+    import random
 
     dotenv_path = join(dirname(__file__), '../.env')
     load_dotenv(dotenv_path)
