@@ -6,12 +6,28 @@ function init() {
 }
 
 function addExplanationAction(obj) {
-    $(obj).fadeOut(250);
-    $(obj).parent().find('.explanation_textarea').slideToggle();
+    $(obj).hide();
+    $('.explanation_textarea').fadeIn(500);
 }
 function addFileAction(obj) {
-    $(obj).parent().hide();
-    $('.attachments').fadeIn(500);
+    $(obj).hide();
+    $('.attachments').parent().fadeIn(500);
+}
+function checkAllHidden(obj) {
+    /*
+    When both the btns (Add Explanation & Images) are hidden, there is an extra space available beacuse of div: text-center
+    This functions keeps a check, that if all buttons in it are hidden, then entire div gets hidden to prevent extra space floating around.
+    */
+    var btns = $(obj).find('button');
+    var hidden_count = 0;
+    $.each(btns, function(_, btn) {
+        if($(btn).is(":hidden")) {
+            hidden_count += 1;
+        }
+    });
+    if (hidden_count == btns.length) {
+        $(obj).hide();
+    }
 }
 function showAddedFiles() {
     var html = "";

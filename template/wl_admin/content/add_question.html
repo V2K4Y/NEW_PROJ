@@ -209,50 +209,57 @@
                                 {% end %}
                             </div>
                             <div class="answer" style="text-align: center;">
-                                <h4 style=" display: inline;">ANSWER</h4>&nbsp;&nbsp;;&nbsp;
-                                <select name='answer' id='answer' required>
-                                    {% if q_data['q_no'] is not None %}
-                                    {% for idx, opt in enumerate(q_data['options']) %}
-                                    <!--
-                                                        Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
-                                                        It keeps things robust, even when the answer array happens to be shorter than options array.
-                                                    -->
-                                    {% if idx < len(q_data['answer'][0]) and q_data['answer'][0][idx] %} <option value="{{ idx }}"
-                                        selected>OPTION
-                                        {{ idx + 1 }}</option>
+                                <button class="btn btn-sm btn-danger" type="button" disabled>
+                                    <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
+                                    <!-- <h5 style="display: inline; text-decoration: underline;">ANSWER</h5>&nbsp;&nbsp;;&nbsp; -->
+                                    <select name='answer' id='answer' required>
+                                        {% if q_data['q_no'] is not None %}
+                                            {% for idx, opt in enumerate(q_data['options']) %}
+                                                <!--
+                                                    Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
+                                                    It keeps things robust, even when the answer array happens to be shorter than options array.
+                                                -->
+                                                {% if idx < len(q_data['answer'][0]) and q_data['answer'][0][idx] %}
+                                                <option value="{{ idx }}" selected>OPTION {{ idx + 1 }}</option>
+                                                {% else %}
+                                                <option value="{{ idx }}">OPTION {{ idx + 1 }}</option>
+                                                {% end %}
+                                            {% end %}
                                         {% else %}
-                                        <option value="{{ idx }}">OPTION {{ idx + 1 }}</option>
+                                            <option value="0">OPTION 1</option>
+                                            <option value="1">OPTION 2</option>
+                                            <option value="2">OPTION 3</option>
+                                            <option value="3">OPTION 4</option>
                                         {% end %}
-                                        {% end %}
-                                        {% else %}
-                                        <option value="0">OPTION 1</option>
-                                        <option value="1">OPTION 2</option>
-                                        <option value="2">OPTION 3</option>
-                                        <option value="3">OPTION 4</option>
-                                        {% end %}
-                                </select>
+                                    </select>
+                                </button>
                             </div>
                             <br>
                             <div class="option">
-                                <div class="text-center" style="padding-bottom: 25px;" onclick="addExplanationAction(this)">
-                                    <button class="btn btn-pill btn-sm btn-danger" type="button">Add Explanation</button>
-                                </div>
-                                <div class="explanation_textarea" style="display: none;">
+                                <div class="explanation_textarea text-center" style="display: none;">
                                     <div class="textbox_heading">
                                         <button class="btn btn-sm btn-danger" type="button" disabled>Explanation</button>
                                     </div>
                                     <textarea name="explanation" id="editable-explanation">{% if q_data['q_no'] is not None %}{{ q_data['answer'][1] }}{% end %}</textarea>
                                 </div>
                             </div>
-                            <div class="text-center">
-                                <button class="btn btn-pill btn-sm btn-danger" type="button" onclick="addFileAction(this);">Add Images</button>
-                            </div>
-                            <div class="attachments text-center" style="display: none;">
-                                <input type="file" name="attachments" onchange="showAddedFiles()" id="file" multiple />
-                                <div class="text-center" id="fileList" style="display: none;">
+                            <div class="option" style="display: none; padding-bottom: 25px;">
+                                <div class="attachments text-center">
+                                    <input type="file" name="attachments" onchange="showAddedFiles()" id="file" multiple />
+                                    <div id="fileList" style="display: none;">
+                                    </div>
                                 </div>
                             </div>
-                            <div class="answer" style="text-align: center; padding-top: 25px;">
+                            <div class="text-center" onclick="checkAllHidden(this)">
+                                <button class="btn btn-outline-success" type="button" onclick="addExplanationAction(this)" style="margin-bottom: 25px;">
+                                    <i class="fa fa-lightbulb-o"></i>&nbsp;Add Explanation
+                                </button>
+                                &nbsp;&nbsp;
+                                <button class="btn btn-outline-success" type="button" onclick="addFileAction(this);" style="margin-bottom: 25px;">
+                                    <i class="fa fa-lightbulb-o"></i>&nbsp;Add Images
+                                </button>
+                            </div>
+                            <div class="answer" style="text-align: center;">
                                 <input type="submit">
                             </div>
                         </div>
