@@ -945,9 +945,13 @@ class TaxonomyCreateL5(BaseHandler):
             sec_details.append([sec_name, mark_pos_variations, mark_neg_variations])
             sec_count += 1
 
-            # Check if next marks exists. Also keep a check on max section
+            # Keep a check on max section
+            if sec_count > 10:
+                return self.write("<h1>Total sections cannot be more than 10</h1>")
+
+            # Check if next marks exists
             next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)
-            if next_name is None or sec_count >= 6:
+            if next_name is None:
                 break
 
         for sd in sec_details:
