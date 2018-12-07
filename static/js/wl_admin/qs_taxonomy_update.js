@@ -24,6 +24,10 @@ Based on it, 2 behavioural changes happen in the below code:
 LAST_TAXONOMY_ID = null;
 
 function ajax(url, id, callback) {
+    // No need to call if the ID is not present. It can happen when some other JS is trying to use it and not all ids are present.
+    if(!document.getElementById(id)) {
+        return;
+    }
     var xmlhttp = new XMLHttpRequest();
     xmlhttp.onreadystatechange = function () {
         if (this.readyState == 4 && this.status == 200) {
