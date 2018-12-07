@@ -2,7 +2,8 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
-<link rel="stylesheet" href="{{ static_url('css/wl_admin/add_question.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/content/add_question.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 {% end %}
 
 {% block main %}
@@ -267,6 +268,7 @@
                 </div>
             </div>
             <div class="row">
+                {% if q_data['q_no'] is not None %}
                 <!--
                 Below part having id "hidden_q_no" is very crucial.
                     1. It helps to determine what happens in the POST request.
@@ -276,7 +278,6 @@
                     2. It is also used in "js/admin/question_submit_taxonomy_update.js", to prevent executing the function "updateL5_SectionMarksCallback()",
                     which would otherwise overwrite the marks data already rendred & selected in the html.
                 -->
-                {% if q_data['q_no'] is not None %}
                 <select name='q_no' id="hidden_q_no" hidden>
                     <option value="{{ q_data['q_no'] }}">123</option>
                 </select>
@@ -289,7 +290,7 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('node_modules/trumbowyg/dist/trumbowyg.min.js') }}"></script>
-<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/add_question.js') }}"></script>
 <script>
