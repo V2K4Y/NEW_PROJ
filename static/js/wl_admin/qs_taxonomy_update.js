@@ -10,6 +10,19 @@ Later jQuery was added to support more heavier frameworks. And below code remain
 and do the same things in less lines of code.
 */
 
+
+/*
+Last taxonomy ID is important and its concept has to be understood well.
+Whenever any page that imports this js starts execution by calling function "updateL0()", and so its acts as the entry point.
+Now all pages which import this won't have all levels present in the page.
+So when updateL0() is called, they also pass the last level which is present.
+Based on it, 2 behavioural changes happen in the below code:
+    1. Any update or execution beyond that level will be stopped.
+    2. An action will get associated with that level as passed,
+       which will function to toggle the display of tag with class "card_002"
+*/
+LAST_TAXONOMY_ID = null;
+
 function ajax(url, id, callback) {
     var xmlhttp = new XMLHttpRequest();
     xmlhttp.onreadystatechange = function () {
@@ -39,7 +52,10 @@ function ajax(url, id, callback) {
     xmlhttp.send();
     return true;
 }
-function updateL0() {
+function updateL0(lti) {
+    // Update global
+    LAST_TAXONOMY_ID = lti;
+    // Start chain callbacks
     var url = "/admin/updateAjaxL0";
     ajax(url, "L0", true);
 }
@@ -129,8 +145,6 @@ function updateL5_SectionMarksCallback(data) {
     objUpdate("lang_code", data.lang_supported);
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
-    // Show the Question card
-    $('.card_002').fadeIn(500);
 }
 // Custom section ajax is used as it doesn't fit into the style of execution of original ajax() also defined here.
 function customSectionAjax(url, call_back) {
@@ -168,27 +182,26 @@ function chain(level) {
     else if (level == "L5_Section") {
         updateL5_SectionMarks(true);
     }
+    conditionalCardShowHide(level);
 }
 // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
 function cascadeClear(cidx) {
-    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code', 'card_002'];
+    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code'];
     var f = [updateL1, updateL2, updateL3, updateL4, updateL5, updateL5_Section, updateL5_SectionMarks]
     for (var idx = cidx; idx < o.length; idx++) {
         if (idx == cidx)
             f[idx]();
         else {
-            console.log(">> 118:", o[idx]);
             $(`#${o[idx]}`).html("");
-            if(o[idx] == 'card_002') {
-                $('.card_002').fadeOut(500);
-            }
         }
+        // Chain is always called from the next id for which the cookie was originally set after selection.
+        // Hence it should be deleted for all descendents of that selection.
+        deleteCookie("qs_"+o[idx]);
     }
 }
 // Sets the cookie for the callee, and calls cascade clear.
 function Order(selectVal, level) {
-    console.log(level, selectVal);
-    document.cookie = level + "=" + selectVal;
+    setCookie(level, selectVal);
 
     if (level == "qs_L0") {
         cascadeClear(0);
@@ -211,6 +224,42 @@ function Order(selectVal, level) {
     else if (level == "qs_L5_Section") {
         cascadeClear(6);
     }
+    conditionalCardShowHide(level);
+}
+function conditionalCardShowHide(level) {
+    /*
+    For conditionally toggling the display of action card
+    This is called at 2 functions:
+        1. chain(): When updates happen by chain
+            > This happens when page is loaded and cookies are found
+            > So if the actual cookie for "LAST_TAXONOMY_ID" is found then we would want the card to become visible
+        2. Order(): When manually a selction is made in dropdown
+            > Here if a change of selection is made we would the card to toggle visibility based on the level.
+    
+    It is also responsible for ensuring 2 things:
+        1. The prefix "qs_" is not there. Because we are comparing name, and only cookie names have that prefixed.
+           And because chain() can also call this, which is entirely driven by cookie, we can have issues.
+        2. When called by levels except the top 7, it should remain non-functional.
+           The top 7 levels in order are: ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section']
+    */
+    var allowed_levels = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'];
+    level = level.replace("qs_", "");       // Clean in case "qs_" suffix is there
+    if (allowed_levels.indexOf(level) == -1) {
+        return;
+    }
+    if (level == LAST_TAXONOMY_ID) {
+        $('.card_002').fadeIn(500);
+    } else {
+        $('.card_002').fadeOut(500);
+    }
+}
+function setCookie(name, value) {
+    console.log(`## cookie set: ${name} (${value})`);
+    document.cookie = `${name}=${value};`;
+}
+function deleteCookie(name) {
+    console.log('## cookie deleted:', name)
+    document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT;';
 }
 function getCookies() {
     var pairs = document.cookie.split(";");
