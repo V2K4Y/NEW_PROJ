@@ -130,7 +130,7 @@ async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''SELECT
-                    ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable
+                    ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported
                 FROM
                     eg_tests AS ET
                 INNER JOIN
@@ -159,13 +159,12 @@ async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_
            > 0: not available
            > 1: available
         '''
-        #print('##', exam_available, x['test_free'], user_has_pass, x['pass_applicable'])
         if exam_available or x['test_free'] or (user_has_pass and x['pass_applicable']):        # <- This is such a beautiful logic. I am so much in love with myself for this.
-            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123')
-            tdata = (x['test_name'], questions, marks, x['duration'], 1, '/testapp/%s' % x['id'])
+            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported)
+            tdata = (x['test_name'], questions, marks, x['duration'], 1, '/testapp/%s' % x['id'], x['lang_supported'])
         else:
-            # (test_name, questions_count, full_marks, test_duration, 0, '')
-            tdata = (x['test_name'], questions, marks, x['duration'], 0, '')
+            # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported)
+            tdata = (x['test_name'], questions, marks, x['duration'], 0, '', x['lang_supported'])
         if x['section_id'] in L5:
             L5[x['section_id']].append(tdata)
         else:
