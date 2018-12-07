@@ -68,6 +68,9 @@
             </div>
         </div>
     </div>
+    <div style="display: none">
+        <input type="text" name="origin_source">
+    </div>
     <div class="band">
         <input type="submit" value="Submit">
     </div>
@@ -103,7 +106,7 @@
         var selected_languages = getSelectLanguages();
         // Ensure that language selection is made first
         if(selected_languages.length > 0) {
-            if (SEC_COUNT < 6) {
+            if (SEC_COUNT < 10) {
                 var html = "";
                 if (SEC_COUNT == 0) {
                     // If its the first section, show information.
@@ -127,7 +130,7 @@
                 html += `<br><div id="sec_detail_${SEC_COUNT + 1}"></div>`;
                 document.getElementById(`sec_detail_${SEC_COUNT}`).innerHTML = html;
             } else {
-                alert("Max allowed section is 6");
+                alert("Max allowed section is 10");
             }
             SEC_COUNT += 1;
         } else {

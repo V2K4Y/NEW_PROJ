@@ -860,8 +860,26 @@ class TaxonomyCreateL5(BaseHandler):
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
         duration = self.get_body_argument('duration')
+        origin_source = self.get_body_argument('origin_source', '')
         lang_supported = self.get_arguments('lang_supported')
-
+        if not origin_source:
+            # These are the cases of operations team input
+            origin_source = "2"
+        else:
+            '''
+            These belong to API input.
+            Rule:
+                > Name should be non-numeric names
+            Reason:
+                > Numeric names are reserved because it would be mapped to WL_Client ID & User ID
+                  And it cannot be mappeed to developer user id because a he/she can use the same account for multiple source dumping,
+                  making tests indistinguishable.
+                  So they have to explicitly mention the source name in non_numeric form
+            '''
+            if origin_source.isnumeric():
+                return self.write("<h1>Supply non-numeric origin_source name</h1>")
+            else:
+                pass
         # Checks
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
@@ -987,8 +1005,8 @@ class TaxonomyCreateL5(BaseHandler):
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_tests with new Test: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, 2, false, $2);"
-                await connection.execute(q, L5_id, escape.json_encode(lang_supported))
+                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, $2, false, $3);"
+                await connection.execute(q, L5_id, origin_source, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         self.redirect("/admin/taxonomy_create/L5")
 
