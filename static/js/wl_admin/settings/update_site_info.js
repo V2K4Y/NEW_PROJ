@@ -37,18 +37,15 @@ function resetCompanyDetails() {
 }
 
 function sendUrlDetails() {
-    var meta_keys = ['url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'];
-    var data = {};
-    $.each(meta_keys, function(_, key) {
-        data[key] =  $(`#${key}`).val();
-    });
+    var formData = new FormData($('#form_2')[0]);
     var url = "/api/v1/wl_admin/ajax_update_siteinfo";
     $.ajax({
         type: 'POST',
         url: url,
-        data: JSON.stringify(data),
-        contentType: 'application/json',
-        dataType: 'json',
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
         success: function () {
             $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
         },
