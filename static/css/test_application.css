@@ -73,6 +73,7 @@ ul.ques_paper_breadcrumb li {
     display: inline;
     font-size: 14px;
     color: #495271;
+    font-family: 'Raleway-semibold';
 }
 ul.ques_paper_breadcrumb li + li::before {
     padding: 4px;
@@ -94,7 +95,7 @@ ul.ques_paper_breadcrumb li a:hover {
   padding: 8px 23px;
   border-radius: 10px;
   display: block;
-  margin: 9px 0;
+  margin: 20px 0;
   float: right;
   cursor: pointer;
 }
@@ -773,4 +774,22 @@ ul.quest_ans_click li p {
 /*report popup end*/
 .lang_option {
   padding: 17px 16px;
+}
+.tst_ex_header {
+  margin: 15px 0 15px 0;
+}
+.tst_ex_logoImg {
+  display: table;
+  height: 80px;
+}
+.tst_ex_logoImg a {
+  padding: 40px 0 40px 0;
+  background-repeat: no-repeat;
+  background-size: contain;
+   display: block;
+   background-position: center;
+}
+.tst_ex_logoImg .ques_paper_breadcrumb {
+  display: table-cell;
+  vertical-align: middle;
 }
