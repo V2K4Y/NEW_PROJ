@@ -1,7 +1,7 @@
 window.onload = init();
 
 function init() {
-    updateL0();
+    updateL0('L5_Section');
     $('.card_001').fadeIn(500);
 }
 

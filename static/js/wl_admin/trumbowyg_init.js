@@ -6,7 +6,6 @@ function init() {
     // initialize trumbowyg elements
     var t_elements = ['#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-explanation']
     $.each(t_elements, function(_, elem_id) {
-        console.log(elem_id);
         $(elem_id).trumbowyg(createOption(elem_id));
         $(elem_id).parent().parent().parent().fadeIn(1000);
     });
