@@ -860,8 +860,8 @@ class TaxonomyCreateL5(BaseHandler):
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
         duration = self.get_body_argument('duration')
+        origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
-        origin_source = self.get_arguments('origin_source', None)
         if origin_source is None:
             # These are the cases of operations team input
             origin_source = "2"

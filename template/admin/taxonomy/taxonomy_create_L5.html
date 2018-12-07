@@ -106,7 +106,7 @@
         var selected_languages = getSelectLanguages();
         // Ensure that language selection is made first
         if(selected_languages.length > 0) {
-            if (sec_count < 6) {
+            if (sec_count < 10) {
                 var html = "";
                 if (sec_count == 0) {
                     // If its the first section, show information.
@@ -127,10 +127,10 @@
                 html += `<div> +ve Mark variations (per question): <input type="text" name="mark_pos_${sec_count}" required></div>`;
                 html += `<div> -ve Mark variations (per question): <input type="text" name="mark_neg_${sec_count}" required></div></div>`;
                 // Add new empty div area with incremented sec_count to be reused in next call
-                html += '<br><div id="sec_detail_{0}"></div>'.replace('{0}', sec_count + 1);
+                html += `<br><div id="sec_detail_${sec_count + 1}"></div>`;
                 document.getElementById(`sec_detail_${sec_count}`).innerHTML = html;
             } else {
-                alert("Max allowed section is 6");
+                alert("Max allowed section is 10");
             }
             sec_count += 1;
         } else {
