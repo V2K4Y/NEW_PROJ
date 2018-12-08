@@ -79,12 +79,15 @@ def seo_transform(x):
 # Used for replacing uploaded image name with new random image name before question submit in admin.py
 def replaceImage(x, old_name, new_path):
     '''
-    This has to be robust, because sometimes when image is inseretd, trumbowyg sometimes embeds additional
+    This has to be robust, because sometimes when image is inseretd, trumbowyg embeds additional
     <span> tag in between {{...}}, if that text block already had some style information.
     Therefore below is our robust algo:
-        1. Find any text in between {{ }}
-        2. If the string `old_name` exists in the matched group, replace the entire match with new_path
+        1. While adding the new path, the passed value will be a relative path. Make sure you convert it into absolute path.
+           Otherwise while editing which happens inside the dashboard and not in "/", the relative nature will make the image unreachable.
+        2. Find any text in between {{ }}
+        3. If the string `old_name` exists in the matched group, replace the entire match with new_path.
     '''
+    new_path = "%s/%s" % (getenv('HOME_URL'), new_path)
     new_name = '<img src="{0}" class="img-responsive" style="display: inline;">'.format(new_path)
     for mat in re.findall("{{.*?}}", x):
         if old_name in mat:
