@@ -9,7 +9,7 @@
 {% block main %}
 <div class="row">
     <div class="col-12">
-        <form action="/admin/q_submit" method="POST" enctype="multipart/form-data">
+        <form action="/wl_admin/content/add_question" method="POST" enctype="multipart/form-data">
             <div class="row">
                 <div class="col">
                     <!-- TAXONOMY CARD -->
@@ -237,14 +237,14 @@
                             </div>
                             <br>
                             <div class="option">
-                                <div class="explanation_textarea text-center" style="display: none;">
+                                <div class="explanation_textarea" style="display: none;">
                                     <div class="textbox_heading">
                                         <button class="btn btn-sm btn-danger" type="button" disabled>Explanation</button>
                                     </div>
                                     <textarea name="explanation" id="editable-explanation">{% if q_data['q_no'] is not None %}{{ q_data['answer'][1] }}{% end %}</textarea>
                                 </div>
                             </div>
-                            <div class="option" style="display: none; padding-bottom: 25px;">
+                            <div class="option" style="display: none;">
                                 <div class="attachments text-center">
                                     <input type="file" name="attachments" onchange="showAddedFiles()" id="file" multiple />
                                     <div id="fileList" style="display: none;">
@@ -252,17 +252,26 @@
                                 </div>
                             </div>
                             <div class="text-center" onclick="checkAllHidden(this)">
-                                <button class="btn btn-outline-success" type="button" onclick="addExplanationAction(this)" style="margin-bottom: 25px;">
-                                    <i class="fa fa-lightbulb-o"></i>&nbsp;Add Explanation
+                                <button id="btn_add_exp" class="btn btn-outline-success" type="button" onclick="addExplanationAction(this)">
+                                    <i class="fa fa-lightbulb-o"></i>&nbsp;
+                                    {% if q_data['q_no'] is not None and q_data['answer'][1]%}
+                                    <!-- This makes sure that Edit only appears when even with question editing, proper explanation is there. -->
+                                    Edit
+                                    {% else %}
+                                    Add
+                                    {% end %}
+                                    Explanation
                                 </button>
                                 &nbsp;&nbsp;
-                                <button class="btn btn-outline-success" type="button" onclick="addFileAction(this);" style="margin-bottom: 25px;">
+                                <button id="btn_add_img" class="btn btn-outline-success" type="button" onclick="addFileAction(this);">
                                     <i class="fa fa-lightbulb-o"></i>&nbsp;Add Images
                                 </button>
                             </div>
-                            <div class="answer" style="text-align: center;">
-                                <input type="submit">
-                            </div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <button class="btn btn-sm btn-primary" type="submit">
+                                <i class="fa fa-dot-circle-o"></i> Submit
+                            </button>
                         </div>
                     </div>
                 </div>

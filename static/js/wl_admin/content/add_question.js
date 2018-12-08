@@ -15,9 +15,13 @@ function addFileAction(obj) {
 }
 function checkAllHidden(obj) {
     /*
-    When both the btns (Add Explanation & Images) are hidden, there is an extra space available beacuse of div: text-center
-    This functions keeps a check, that if all buttons in it are hidden, then entire div gets hidden to prevent extra space floating around.
+    It has 2 roles:
+        1. When both the btns (Add Explanation & Images) are hidden, there is an extra space available beacuse of div: text-center
+           This functions keeps a check, that if all buttons in it are hidden, then entire div gets hidden to prevent extra space floating around.
+        2. When "Add Images" button gets clicked first leaving "Add Explanation" button, then they get close to each other.
+           Otherwise no other case can lead to this situaion. Under this condition, there needs to be a gap introduced between them.
     */
+    // Task 1
     var btns = $(obj).find('button');
     var hidden_count = 0;
     $.each(btns, function(_, btn) {
@@ -27,6 +31,12 @@ function checkAllHidden(obj) {
     });
     if (hidden_count == btns.length) {
         $(obj).hide();
+    }
+    // Task 2
+    if(hidden_count == 1 && $('#btn_add_img').is(":hidden")) {
+        $('#file').parent().parent().css("margin-bottom", "25px");
+    } else {
+        $('#file').parent().parent().css("margin-bottom", "");
     }
 }
 function showAddedFiles() {
