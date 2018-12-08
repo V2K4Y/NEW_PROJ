@@ -228,33 +228,46 @@ function Order(selectVal, level) {
     else if (level == "qs_L5_Section") {
         cascadeClear(6);
     }
+    // This shoud be called at end because cookie needs to be cleared first, which would be ensured by cascadeClear()
+    conditionalPageRefresh(level);
     conditionalCardShowHide(level);
 }
 function conditionalCardShowHide(level) {
     /*
     For conditionally toggling the display of action card
-    This is called at 2 functions:
+    This is called in 2 functions:
         1. chain(): When updates happen by chain
             > This happens when page is loaded and cookies are found
             > So if the actual cookie for "LAST_TAXONOMY_ID" is found then we would want the card to become visible
         2. Order(): When manually a selction is made in dropdown
             > Here if a change of selection is made we would the card to toggle visibility based on the level.
     
-    It is also responsible for ensuring 2 things:
+    It is also responsible for ensuring 3 things:
         1. The prefix "qs_" is not there. Because we are comparing name, and only cookie names have that prefixed.
            And because chain() can also call this, which is entirely driven by cookie, we can have issues.
-        2. When called by levels except the top 7, it should remain non-functional.
+        2. The card shouldn't appear if the cookie for the target level is not set even though the target function is called.
+        3. When called by levels except the top 7, it should remain non-functional. Otherwise lower levels like "max_marks" can also make the card invisible.
            The top 7 levels in order are: ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section']
     */
     var allowed_levels = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'];
     level = level.replace("qs_", "");       // Clean in case "qs_" suffix is there
-    if (allowed_levels.indexOf(level) == -1) {
+    if (allowed_levels.indexOf(level) == -1 || !(["qs_" + level] in getCookies())) {
         return;
     }
     if (level == LAST_TAXONOMY_ID) {
         $('.card_002').fadeIn(500);
     } else {
         $('.card_002').fadeOut(500);
+    }
+}
+function conditionalPageRefresh(level) {
+    // When the question is being edited and taxonomy change is triggered, refresh the page to avoid unwanted situations as it totally changes the meaning.
+    if(document.getElementById("hidden_q_no")) {
+        var allowed_levels = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'];
+        level = level.replace("qs_", "");       // Clean in case "qs_" suffix is there
+        if (allowed_levels.indexOf(level) != -1) {
+            window.location = window.location.pathname;
+        }
     }
 }
 function setCookie(name, value) {
