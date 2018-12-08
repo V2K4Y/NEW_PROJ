@@ -95,8 +95,6 @@ ul.ques_paper_breadcrumb li a:hover {
   padding: 8px 23px;
   border-radius: 10px;
   display: block;
-  margin: 20px 0;
-  float: right;
   cursor: pointer;
 }
 .ALL_topic_name {
@@ -780,7 +778,8 @@ ul.quest_ans_click li p {
 }
 .tst_ex_logoImg {
   display: table;
-  height: 80px;
+  max-height: 80px;
+  min-height: 75px;
 }
 .tst_ex_logoImg a {
   padding: 40px 0 40px 0;
@@ -792,4 +791,14 @@ ul.quest_ans_click li p {
 .tst_ex_logoImg .ques_paper_breadcrumb {
   display: table-cell;
   vertical-align: middle;
+}
+.tst_ex_btn {
+   position: relative;
+   height: 80px;
+   display: table;
+   float: right;
+}
+.tst_ex_btn span {
+   display: table-cell;
+   vertical-align: middle;
 }
