@@ -52,3 +52,11 @@ function showAddedFiles() {
     $('#file').hide();
     $('#fileList').fadeIn(500);
 }
+function editNext() {
+    if($('#hidden_q_no').length) {
+        $('#edit_next').val("1");             // Set edit next to True
+        $('form').find(':submit').click();    // Trigger form submit
+    } else {
+        alert('Invalid Flow');
+    }
+}

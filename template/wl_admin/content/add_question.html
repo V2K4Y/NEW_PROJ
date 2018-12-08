@@ -272,11 +272,16 @@
                             <button class="btn btn-sm btn-primary" type="submit">
                                 <i class="fa fa-dot-circle-o"></i> Submit
                             </button>
+                            {% if q_data['q_no'] is not None %}
+                            <button class="btn btn-sm btn-warning" type="button" onclick="editNext()">
+                                <i class="fa fa-arrow-circle-right"></i>&nbsp;Submit & Edit Next
+                            </button>
+                            {% end %}
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="row">
+            <div class="row" style="display: none;">
                 {% if q_data['q_no'] is not None %}
                 <!--
                 Below part having id "hidden_q_no" is very crucial.
@@ -287,9 +292,8 @@
                     2. It is also used in "js/admin/question_submit_taxonomy_update.js", to prevent executing the function "updateL5_SectionMarksCallback()",
                     which would otherwise overwrite the marks data already rendred & selected in the html.
                 -->
-                <select name='q_no' id="hidden_q_no" hidden>
-                    <option value="{{ q_data['q_no'] }}">123</option>
-                </select>
+                <input type="text" name='q_no' id="hidden_q_no" value="{{ q_data['q_no'] }}">
+                <input type="text" name='edit_next' id="edit_next" value="0">
                 {% end %}
             </div>
         </form>
