@@ -66,18 +66,22 @@ class AddQuestion(BaseHandler):
         }
         q_no = self.get_argument('q_no', None)
         if q_no is not None:
+            # Cookie presence check
+            if not self.get_cookie('qs_L5'):
+                return self.write("<h1>Missing L5 value</h1>")
+            if not self.get_cookie('qs_L5_Section'):
+                return self.write("<h1>Missing L5 Section value</h1>")
+            # Cookie Value Checks
             if not q_no.isnumeric():
                 return self.write("<h1>Incorrect question number</h1>")
             if not self.get_cookie('qs_L5').isnumeric():
                 return self.write("<h1>Incorrect L5_id</h1>")
-            if not self.get_cookie('qs_lang_code').isnumeric():
-                return self.write("<h1>Incorrect language_code</h1>")
             # operations team tally the question number with index that is shown in rendered interface
             # that index starts at 1. So accounting for that here
             q_no = int(q_no) - 1
             L5_id = int(self.get_cookie('qs_L5'))
             sec_id = self.get_cookie('qs_L5_Section')
-            lang_code = self.get_cookie('qs_lang_code')
+            lang_code = self.get_cookie('qs_lang_code', 'default')
             # update q_data
             q_data['q_no'] = q_no
             ##########
@@ -88,6 +92,10 @@ class AddQuestion(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Getting q_data, q_string of L5_id: %s" % L5_id)
             if res:
                 lang_supported = escape.json_decode(res['lang_supported'])
+                # Default cases happen when page is reloaded without any language selection being made.
+                if lang_code == 'default':
+                    lang_code = lang_supported[0]
+                # In general ensure key choice is in supported language
                 if lang_code in lang_supported:
                     qdata = escape.json_decode(res['qdata'])
                     sect_data = escape.json_decode(res['sect_data'])
@@ -134,6 +142,7 @@ class AddQuestion(BaseHandler):
         L5_Section = self.get_body_argument('L5_Section')
         lang_code = self.get_body_argument('lang_code')
         q_no = self.get_body_argument('q_no', None)
+        edit_next = self.get_body_argument('edit_next', None)
         files = self.request.files.get('attachments')
 
         # Accounting for the optional option
@@ -175,7 +184,6 @@ class AddQuestion(BaseHandler):
                     ext = ext.lower()
                     return fname+ext
                 raise IndexError
-
             dump_path = "%s/%s" % (os.getenv("QUESTION_MEDIA_PATH"), getFileHash(L1))
             if not os.path.exists(dump_path):
                 os.mkdir(dump_path)
@@ -209,6 +217,8 @@ class AddQuestion(BaseHandler):
                     return self.write(resp[1])
             except Exception:
                 return self.write("<h1>Something went wrong: Error Code - 121</h1>")
+            if q_no is not None and edit_next == "1":
+                return self.redirect("/wl_admin/content/add_question?q_no=%s" % str(q_no+2))
             return self.redirect("/wl_admin/content/add_question")
         else:
             return self.write("<h1>Incorrect submission</h1>")
@@ -310,10 +320,165 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, qstring, op
     return (1, "<h1>Updated</h1>")
 
 
-class AddCategory(BaseHandler):
+class TaxonomyCreateL5(BaseHandler):
     @userLevel4
     def get(self):
-        return self.render("wl_admin/content/add_category.html")
+        self.render("wl_admin/content/taxonomy_create_L5.html")
+
+    @userLevel4
+    async def post(self):
+        L4_id = self.get_body_argument('L4')
+        test_name = self.get_body_argument('test_name')
+        duration = self.get_body_argument('duration')
+        origin_source = self.get_body_argument('origin_source', '')
+        lang_supported = self.get_arguments('lang_supported')
+        if not origin_source:
+            # These are the cases of operations team input
+            origin_source = "2"
+        else:
+            '''
+            These belong to API input.
+            Rule:
+                > Name should be non-numeric names
+            Reason:
+                > Numeric names are reserved because it would be mapped to WL_Client ID & User ID
+                  And it cannot be mappeed to developer user id because a he/she can use the same account for multiple source dumping,
+                  making tests indistinguishable.
+                  So they have to explicitly mention the source name in non_numeric form
+            '''
+            if origin_source.isnumeric():
+                return self.write("<h1>Supply non-numeric origin_source name</h1>")
+            else:
+                pass
+        # Checks
+        if not L4_id.isdigit():
+            return self.write("<h1>Invalid L4_id</h1>")
+        # Verify all the keys in languages supported
+        if not decodeLanguageCode(lang_supported):
+            return self.write("<h1>Invalid language choosen</h1>")
+
+        # Conversions 1
+        L4_id = int(L4_id)
+
+        # Test Uniqueness name check
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
+                count = await connection.fetchval(q, test_name, L4_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % test_name)
+                if count > 0:
+                    return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (test_name, L4_id))
+
+        # Database columns
+        '''
+        'test_name' that occurs inside 'qdata' should never be exposed / edited.
+        It was originally kept as the last link that holds the true name for the XXY datasource.
+        Hence that was meant for internal use only. For all the external appearences through website, ancestor 'test_name' has to be used.
+        For non XXY datasource, its of no significance.
+        '''
+        L5_DATA = {
+            'test_name': test_name,
+            'qdata': {
+                    'sec_details': [],
+                    'test_name': test_name,
+                    'test_id': uuid4().hex,
+                    'test_time': duration,
+                },
+            'answer': dict(),
+            'sect_data': dict(),
+            'duration': duration,
+            'section_id': int(L4_id)
+        }
+
+        # Section count is variable. So keep iterating until the next in pattern is not found.
+        sec_details, sec_count = [], 0
+        while True:
+            sec_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sec_count, ls)) for ls in lang_supported}
+            mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
+            mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
+
+            # Conversions 2.
+            #   > First convert to float. (This will preserve any default decimals)
+            #   > Then check if its integer.
+            #       > If integer, then convert to integer
+            #       > Else, round the float to 2 decimal places
+            try:
+                mark_pos_variations = [float(mp) for mp in mark_pos.split(',')]
+                mark_neg_variations = [float(mp) for mp in mark_neg.split(',')]
+            except:
+                return self.write("<h1>Invalid marks in section name: %s</h1>" % next(iter(sec_name.values())))
+            # Pos Marks check
+            for idx_mp, mp in enumerate(mark_pos_variations):
+                if mp <= 0:
+                    return self.write("<h1>+ve marks should be non-zero.</h1>")
+                elif mp > 5:
+                    return self.write("<h1>+ve marks cannot be more than 5.</h1>")
+                else:
+                    if mp.is_integer():
+                        mark_pos_variations[idx_mp] = int(mp)
+                    else:
+                        mark_pos_variations[idx_mp] = round(mp, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+            # Neg Marks check
+            for idx_mn, mn in enumerate(mark_neg_variations):
+                if mn < 0:
+                    return self.write("<h1>-ve marks cannot be negative.</h1>")
+                elif mn > 5:
+                    return self.write("<h1>-ve marks cannot be more than 5.</h1>")
+                else:
+                    if mn.is_integer():
+                        mark_neg_variations[idx_mn] = int(mn)
+                    else:
+                        mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+            # Append
+            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations])
+            sec_count += 1
+
+            # Keep a check on max section
+            if sec_count > 10:
+                return self.write("<h1>Total sections cannot be more than 10</h1>")
+
+            # Check if next marks exists
+            next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)
+            if next_name is None:
+                break
+
+        for sd in sec_details:
+            sec_id = uuid4().hex
+            per_sect_qdata = {
+                'sec_id': sec_id,
+                'sec_name': sd[0],
+                'sec_questions': []
+            }
+            # Update qdata
+            L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
+            # Update sect_data
+            L5_DATA['sect_data'][sec_id] = {
+                'max_marks': 0,
+                'q_count': 0,
+                'dist_pos': [],
+                'dist_neg': [],
+                'slug_pos': sd[1],
+                'slug_neg': sd[2]
+            }
+            # Update answer
+            L5_DATA['answer'][sec_id] = dict()
+
+        # Update in database
+        L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])
+        L5_DATA['sect_data'] = escape.json_encode(L5_DATA['sect_data'])
+        L5_DATA['answer'] = escape.json_encode(L5_DATA['answer'])
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Update eg_tests
+                q = "INSERT INTO eg_tests (test_name, qdata, answer, sect_data, duration, section_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_tests with new Test: %s" % L5_id)
+                # Update eg_testmeta
+                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, $2, false, $3);"
+                await connection.execute(q, L5_id, origin_source, escape.json_encode(lang_supported))
+                self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
+        self.redirect("/wl_admin/content/add_test")
 
 
 ##################################################################################################

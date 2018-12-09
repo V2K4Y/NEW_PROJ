@@ -1,0 +1,95 @@
+// ###################################
+LANG_MAP = {
+    '1': 'English',
+    '2': 'Hindi',
+    '3': 'Eng-Hindi'
+}
+SEC_COUNT = 0
+window.onload = init();
+// ###################################
+
+function init() {
+    updateL0("L4");
+    $('.card_001').fadeIn(500);
+    updateLanguage();
+}
+
+function updateLanguage() {
+    // Initialize the select options with supported languages. Later it is to be obtained through API call.
+    var html = "";
+    for(var key in LANG_MAP) {
+        html += `<option value="${key}">${LANG_MAP[key]}</option>`;
+    }
+    document.getElementById('lang_supported').innerHTML = html;
+}
+function addSection() {
+    // General existing form checks
+    if(!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return;
+    }
+    // First section click actions
+    if (SEC_COUNT == 0) {
+        $('#infoModal').modal("show");                // Show instructions in modal
+        $('#lang_supported').attr("disabled", true);    // Disable further language selection
+        $('.card_003').show();                          // Unhide section card
+    }
+    // Geneal section add
+    if (SEC_COUNT < 10) {
+        function getInputBox(input_name, text_visible, text_placeholder) {
+            return `
+                <label class="col-md-4 col-form-label">${text_visible}</label>
+                <div class="col-md-8">
+                    <input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>
+                </div>
+                `;
+        }
+        var selected_languages = getSelectLanguages();
+        // Incrementally ask for all languages section name
+        var html = "";
+        var input_name=""; var text_visible=""; var text_placeholder="";
+        for(var idx_lang=0; idx_lang < selected_languages.length; ++idx_lang) {
+            input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
+            text_visible = `${LANG_MAP[selected_languages[idx_lang]]} Sect. Name`;
+            text_placeholder = "Enter name";
+            html += getInputBox(input_name, text_visible, text_placeholder);
+        }
+        text_placeholder = "Multiple values should be comma separated";
+        input_name = `mark_pos_${SEC_COUNT}`;
+        text_visible = `+ve Mark variations (per question)`;
+        html += getInputBox(input_name, text_visible, text_placeholder);
+        input_name = `mark_neg_${SEC_COUNT}`;
+        text_visible = `-ve Mark variations (per question)`;
+        html += getInputBox(input_name, text_visible, text_placeholder);
+        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}">${html}</div>`;
+        $('.test_detail').append(html);
+    } else {
+        alert("Max allowed section is 10");
+    }
+    SEC_COUNT += 1;
+}
+function getSelectLanguages() {
+    // Function to get selected language values
+    var obj = document.getElementById('lang_supported');
+    var result = [];
+    var options = obj && obj.options;
+    var opt;
+    for (var i = 0, iLen = options.length; i < iLen; i++) {
+        opt = options[i];
+        if (opt.selected) {
+            result.push(opt.value || opt.text);
+        }
+    }
+    return result;
+}
+function showInfo() {
+    $('#infoModal').modal("show");
+}
+function submitConfirm() {
+    // Submit confirm in case user clicked accidentally.
+    if (SEC_COUNT > 0) {
+        return confirm('Confirm Submisison ?');
+    }
+    alert("Create at least 1 section !");
+    return false;
+}
