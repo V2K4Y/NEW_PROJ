@@ -106,8 +106,8 @@
                                 </div>
                                 <div class="col-sm-12 col-md-4 col-lg-4">
                                     <div class="text-center">
-                                        <button class="btn btn-ghost-danger taxonomy_body" type="button">
-                                            <i class="fa fa-language fa-lg"></i>
+                                        <button class="btn btn-outline-secondary taxonomy_body mt-1" type="button">
+                                            <i class="fa fa-language fa-lg" style="color: black;"></i>
                                             &nbsp;
                                             <select name='lang_code' id='lang_code' onchange="Order(this.value, 'qs_lang_code');"
                                                 onfocus="this.selectedIndex = -1;" required>
@@ -127,7 +127,8 @@
                                     <!-- Pull right for big screens else be in center -->
                                     <div class="mt-2 text-center pull-right-md">
                                         <span>
-                                            +ve
+                                            <i class="fa fa-check-circle fa-lg" style="color: green"></i>
+                                            <button class="btn btn-outline-secondary taxonomy_body" type="button">
                                             <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
                                                 onfocus="this.selectedIndex = -1;" required>
                                                 {% if q_data['q_no'] is not None %}
@@ -144,10 +145,12 @@
                                                 {% end %}
                                                 {% end %}
                                             </select>
+                                            </button>
                                         </span>
                                         &nbsp;&nbsp;
                                         <span>
-                                            <span style="color: red">-ve</span>
+                                            <i class="fa fa-times-circle fa-lg" style="color:darkred"></i>
+                                            <button class="btn btn-outline-secondary taxonomy_body" type="button">
                                             <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
                                                 onfocus="this.selectedIndex = -1;" required>
                                                 {% if q_data['q_no'] is not None %}
@@ -164,6 +167,7 @@
                                                 {% end %}
                                                 {% end %}
                                             </select>
+                                            </button>
                                         </span>
                                     </div>
                                 </div>
