@@ -1,4 +1,4 @@
-from .base import BaseHandler, userLevel4
+from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
 from settings import replaceImage, replaceSupSub, decodeLanguageCode
 from settings import initializeWhiteLabelClientConfig, updateL0packDescription
@@ -8,49 +8,49 @@ from hashlib import sha256
 
 
 class HomePage(BaseHandler):
-    @userLevel4
+    @userLevel7
     def get(self):
         self.render("wl_admin/homepage.html")
 
 
 class ImportFromEduGorilla(BaseHandler):
-    @userLevel4
+    @userLevel6
     def get(self):
         self.render("wl_admin/content/import_from_edugorilla.html")
 
 
-class UpdateSiteInfo(BaseHandler):
-    @userLevel4
-    def get(self):
-        self.render("wl_admin/settings/update_site_info.html")
-
-
 class ContentDelete(BaseHandler):
-    @userLevel4
+    @userLevel6
     def get(self):
         self.render("wl_admin/content/content_delete.html")
 
 
 class PackagesView(BaseHandler):
-    @userLevel4
+    @userLevel6
     def get(self):
         return self.render("wl_admin/packages/view.html")
 
 
-class PackagesEditPrice(BaseHandler):
-    @userLevel4
-    def get(self):
-        return self.render("wl_admin/packages/edit_price.html")
-
-
 class CouponsStatus(BaseHandler):
-    @userLevel4
+    @userLevel6
     def get(self):
         return self.render("wl_admin/coupons/status.html")
 
 
+class UpdateSiteInfo(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/settings/update_site_info.html")
+
+
+class PackagesEditPrice(BaseHandler):
+    @userLevel5
+    def get(self):
+        return self.render("wl_admin/packages/edit_price.html")
+
+
 class AddQuestion(BaseHandler):
-    @userLevel4
+    @userLevel7
     async def get(self):
         q_data = {
             'q_no': None,
@@ -124,7 +124,7 @@ class AddQuestion(BaseHandler):
                 return self.write("<h1>Invalid test id</h1>")
         return self.render("wl_admin/content/add_question.html", q_data=q_data)
 
-    @userLevel4
+    @userLevel7
     async def post(self):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
@@ -322,11 +322,11 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, duplicate_i
 
 
 class TaxonomyCreateL5(BaseHandler):
-    @userLevel4
+    @userLevel6
     def get(self):
         self.render("wl_admin/content/taxonomy_create_L5.html")
 
-    @userLevel4
+    @userLevel6
     async def post(self):
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
@@ -488,7 +488,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
 class ajaxUpdateSiteInfo(BaseHandler):
-    @userLevel4
+    @userLevel5
     async def post(self):
         # While reading make sure to exclude file keys
         file_meta_keynames = ['logo_header', 'logo_footer']
@@ -521,7 +521,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         await initializeWhiteLabelClientConfig(self.settings)
         return self.write("1")
 
-    @userLevel4
+    @userLevel5
     async def get(self):
         res = None
         if self.get_argument('company_details', None) is not None:
@@ -545,7 +545,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
 
 
 class ajaxHomePage(BaseHandler):
-    @userLevel4
+    @userLevel7
     async def get(self):
         test_count, user_count = 0, 0
         async with self.settings['pool'].acquire() as connection:
@@ -722,7 +722,7 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
 
 
 class ajaxContentImport(BaseHandler):
-    @userLevel4
+    @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -754,7 +754,7 @@ class ajaxContentImport(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
-    @userLevel4
+    @userLevel6
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         '''
@@ -763,7 +763,6 @@ class ajaxContentImport(BaseHandler):
             > Possibilities: {'all_active_count': 0, 'check_stat': [4, 8665], 'single_active_check_passed': True}
             > Possibilities: {'all_active_count': 1, 'check_stat': [-1, None], 'single_active_check_passed': True}
         '''
-        print(data)
         if (data['all_active_count'] > 1 or not data['single_active_check_passed']  or not data['check_stat']):
             print('>> ERROR: Impossible event occured')
             raise HTTPError(500)
@@ -875,7 +874,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
 
 
 class ajaxContentDelete(BaseHandler):
-    @userLevel4
+    @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -907,7 +906,7 @@ class ajaxContentDelete(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
-    @userLevel4
+    @userLevel6
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         resp = {'status': 0, 'action': None}
@@ -925,7 +924,7 @@ class ajaxContentDelete(BaseHandler):
 
 
 class ajaxPackages(BaseHandler):
-    @userLevel4
+    @userLevel6
     async def get(self):
         if self.get_argument('view', None) is not None:
             data = []
@@ -940,7 +939,7 @@ class ajaxPackages(BaseHandler):
         else:
             raise HTTPError(404)
 
-    @userLevel4
+    @userLevel5
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         if data:
@@ -955,7 +954,7 @@ class ajaxPackages(BaseHandler):
 
 
 class ajaxCouponStatus(BaseHandler):
-    @userLevel4
+    @userLevel6
     async def get(self):
         data = []
         async with self.settings['pool'].acquire() as connection:
