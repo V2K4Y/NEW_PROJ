@@ -147,6 +147,12 @@ function updateL5_SectionMarksCallback(data) {
     objUpdate("neg_marks", data.slug_neg);
     // Update language choosen
     objUpdate("lang_code", data.lang_supported);
+    // Toggle display of duplicate question checkbox if there is only 1 language
+    if (data.lang_supported.length == 1) {
+        $('#duplicate_into_other').parent().hide();
+    } else {
+        $('#duplicate_into_other').parent().show();
+    }
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
 }
@@ -246,6 +252,7 @@ function conditionalCardShowHide(level) {
         1. The prefix "qs_" is not there. Because we are comparing name, and only cookie names have that prefixed.
            And because chain() can also call this, which is entirely driven by cookie, we can have issues.
         2. The card shouldn't appear if the cookie for the target level is not set even though the target function is called.
+           This can happen, when L5 loads L5_Section, and no cookie exists.
         3. When called by levels except the top 7, it should remain non-functional. Otherwise lower levels like "max_marks" can also make the card invisible.
            The top 7 levels in order are: ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section']
     */
@@ -261,11 +268,22 @@ function conditionalCardShowHide(level) {
     }
 }
 function conditionalPageRefresh(level) {
-    // When the question is being edited and taxonomy change is triggered, refresh the page to avoid unwanted situations as it totally changes the meaning.
+    /*
+    Conditional page refresh is there to refresh the page, when question is being edited, and a taxonomy change happens or language change happens.
+    This is to to avoid any unwanted configuration in taxonomy that can mess up the question submit situation.
+    Also the page refresh differes in 2 ways:
+        1. triggered by id "lang_code"
+            > Here the target link should be the exact URL, as the idea was to load the exact question for editing,
+              in the language of choice
+        2. triggered by ids in "allowed_levels"
+            > Here the end target link would be the current page without the "q_no" query string
+    */
     if(document.getElementById("hidden_q_no")) {
         var allowed_levels = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'];
         level = level.replace("qs_", "");       // Clean in case "qs_" suffix is there
-        if (allowed_levels.indexOf(level) != -1) {
+        if (level == 'lang_code') {
+            window.location.reload(true);
+        } else if (allowed_levels.indexOf(level) != -1) {
             window.location = window.location.pathname;
         }
     }

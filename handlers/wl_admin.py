@@ -143,6 +143,7 @@ class AddQuestion(BaseHandler):
         lang_code = self.get_body_argument('lang_code')
         q_no = self.get_body_argument('q_no', None)
         edit_next = self.get_body_argument('edit_next', None)
+        duplicate_into_other = self.get_body_argument('duplicate_into_other', None)
         files = self.request.files.get('attachments')
 
         # Accounting for the optional option
@@ -150,6 +151,11 @@ class AddQuestion(BaseHandler):
         if option4 is not None:
             options.append(option4)
         
+        # Determine duplicate action fate
+        if duplicate_into_other == "1":
+            duplicate_into_other = True
+        else:
+            duplicate_into_other = False
         # Basic checks
         if len(options) < 4:
             return self.write("<h1>Incorrect options length</h1>")
@@ -212,7 +218,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
+                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -224,7 +230,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
+async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
     q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -262,35 +268,30 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, qstring, op
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
                 '''
-                The general nature of question insert has to be understood properly.
-                For a multi-language question paper:
-                    1. The user selects a language in the UI and submits question
-                    2. A genuine insert with proper data will happen in that language choosen
-                    3. A deafult insert will happen for all other supported languages with a default value
-                       because of the design that independant of language all questions have the same id.
-                       So insert means creation of new id, which can happen only ones, and all other language state have to be initialized with default.
-                    4. To insert any other language of the same question, the same question has to be edited with "q_no" flag after choosing the correct language in the UI
-
-                Note after general discussion with content team, this flow is moderated to duplicate the data of current language,
-                into all other languages.
+                For a multi-language test paper when a question is getting inserted, 2 things can happen:
+                    a) The same question can be duplicated into other languages
+                    b) Question input will happen for the language choosen and a default empty body is inititated for all other
+                       This is necessary because a question structure is created only at the time of insertions, and all languages are
+                       held in this structure.
                 '''
                 # For inserting a question, generate DS that intializes state for all supported languages
                 que_dict, ans_dict = dict(), dict()
                 for lg in lang_supported:
-                    '''
-                    if lg == lang_code:
-                        # True value for language choosen
+                    if duplicate_into_other:
+                        # Duplicate data
                         que_dict[lg] = {'q_string': qstring, 'q_option': options}
                         ans_dict[lg] = [q_answer_array, explanation]
                     else:
-                        # Default value for rest
-                        que_dict[lg] = {'q_string': "", 'q_option': ["" for _ in options]}
-                        # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
-                        ans_dict[lg] = [[0 for _ in options], ""]
-                    '''
-                    # Duplicate data
-                    que_dict[lg] = {'q_string': qstring, 'q_option': options}
-                    ans_dict[lg] = [q_answer_array, explanation]
+                        if lg == lang_code:
+                            # True value for language choosen
+                            que_dict[lg] = {'q_string': qstring, 'q_option': options}
+                            ans_dict[lg] = [q_answer_array, explanation]
+                        else:
+                            # Default value for rest
+                            que_dict[lg] = {'q_string': "", 'q_option': ["" for _ in options]}
+                            # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
+                            ans_dict[lg] = [[0 for _ in options], ""]
+
                 # Insert question
                 qid = uuid4().hex
                 section['sec_questions'].append({

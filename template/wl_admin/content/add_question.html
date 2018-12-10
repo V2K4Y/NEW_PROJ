@@ -109,8 +109,7 @@
                                         <button class="btn btn-outline-secondary taxonomy_body mt-1" type="button">
                                             <i class="fa fa-language fa-lg" style="color: black;"></i>
                                             &nbsp;
-                                            <select name='lang_code' id='lang_code' onchange="Order(this.value, 'qs_lang_code');"
-                                                onfocus="this.selectedIndex = -1;" required>
+                                            <select name='lang_code' id='lang_code' onchange="Order(this.value, 'qs_lang_code');" required>
                                                 {% if q_data['q_no'] is not None %}
                                                 {% for lang_key, lang_name in q_data['lang_supported'] %}
                                                 <option value="{{ lang_key }}" {% if lang_key==q_data['lang_code']
@@ -120,7 +119,20 @@
                                                 {% end %}
                                                 {% end %}
                                             </select>
+                                            {% if q_data['q_no'] is None %}
+                                            <!--
+                                            This should only appear for new question insert. Because question duplicay is only relevant when a question is getting inserted.
+                                            Also it will get hidden, when only 1 language is there by the logic in "qs_taxonomy_update.js"
+                                            -->
+                                            <span>
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                <input class="form-check-input" id="duplicate_into_other" name="duplicate_into_other" type="checkbox" value="1" checked>
+                                                <label class="form-check-label" for="duplicate_into_other" style="color: black;">Duplicate into other lang</label>
+                                            </span>
+                                            {% end %}
                                         </button>
+                                        <span class="form-check checkbox">
+                                        </span>
                                     </div>
                                 </div>
                                 <div class="col-sm-12 col-md-4 col-lg-4">
@@ -133,10 +145,10 @@
                                                 onfocus="this.selectedIndex = -1;" required>
                                                 {% if q_data['q_no'] is not None %}
                                                 <!--
-                                                                                            In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
-                                                                                            will not be triggered.
-                                                                                            So below renderd part will not be overwritten.
-                                                                                        -->
+                                                In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                will not be triggered.
+                                                So below renderd part will not be overwritten.
+                                                -->
                                                 {% for mp in q_data['slug_pos'] %}
                                                 <option value="{{ mp }}" {% if mp==q_data['max_marks'] %}selected{% end
                                                     %}>
