@@ -111,7 +111,6 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_create/L2", handlers.admin.TaxonomyCreateL2),
             (r"/admin/taxonomy_create/L3", handlers.admin.TaxonomyCreateL3),
             (r"/admin/taxonomy_create/L4", handlers.admin.TaxonomyCreateL4),
-            (r"/admin/taxonomy_create/L5", handlers.admin.TaxonomyCreateL5),
             (r"/admin/taxonomy_rename/L1", handlers.admin.TaxonomyRenameL1),
             (r"/admin/taxonomy_rename/L2", handlers.admin.TaxonomyRenameL2),
             (r"/admin/taxonomy_rename/L3", handlers.admin.TaxonomyRenameL3),
@@ -119,7 +118,6 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_rename/L5", handlers.admin.TaxonomyRenameL5),
             (r"/admin/taxonomy_reorder", handlers.admin.TaxonomyReorder),
             # Admin handlers : Questions
-            (r"/admin/q_submit", handlers.admin.QuestionSubmit),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
