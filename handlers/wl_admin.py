@@ -48,6 +48,9 @@ class PackagesEditPrice(BaseHandler):
     def get(self):
         return self.render("wl_admin/packages/edit_price.html")
 
+class PublishPending(BaseHandler):
+    def get(self):
+        self.render("wl_admin/content/publish_pending.html")
 
 class AddQuestion(BaseHandler):
     @userLevel7
@@ -994,3 +997,39 @@ class ajaxCouponStatus(BaseHandler):
         data = [[ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']] for ins in insight]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
+
+
+class ajaxPublishPending(BaseHandler):
+    @userLevel7
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name, ET.ID
+                FROM eg_tests AS ET
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                WHERE ETM.origin_source=$1 AND ETM.visible=false
+                ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
+                '''
+                res = await connection.fetch(q, str(self.eg_hosttable_prefix))
+        data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
+    
+    @userLevel6
+    async def post(self):
+        l5_id = self.get_body_argument('l5_id')
+        if l5_id.isdigit():
+            updated = None
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_test_meta SET visible=true WHERE ID=$1 AND origin_source=$2 RETURNING ID;"
+                    updated = await connection.fetchval(q, int(l5_id), str(self.eg_hosttable_prefix))
+                    if updated is not None:
+                        return self.write("1")
+        raise HTTPError(403, "ERROR")
