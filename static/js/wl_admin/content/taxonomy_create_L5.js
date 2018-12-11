@@ -93,3 +93,8 @@ function submitConfirm() {
     alert("Create at least 1 section !");
     return false;
 }
+jQuery(function ($) {        
+    $('form').bind('submit', function () {
+      $(this).find(':input').prop('disabled', false);
+    });
+});
