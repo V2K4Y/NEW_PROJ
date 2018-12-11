@@ -802,3 +802,13 @@ ul.quest_ans_click li p {
    display: table-cell;
    vertical-align: middle;
 }
+.tst_ex_lang {
+  display: table;
+  height: 80px;
+  width: 23%;
+}
+.tst_ex_lang .lang_option {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 0 0;
+}

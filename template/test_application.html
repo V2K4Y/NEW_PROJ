@@ -51,7 +51,7 @@
 							<li><span ng-bind="test_name"></a></li>
 						</ul>
 					</div>
-					<div class="col-xs-12 col-sm-3 col-md-3">
+					<div class="col-xs-12 col-sm-3 col-md-3 tst_ex_lang">
 						<div class="lang_option" ng-show="test_status == 1">Select Language: &nbsp;
 							<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
 								<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
