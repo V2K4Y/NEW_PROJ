@@ -65,6 +65,9 @@ It happens in 2 phases, and its listed below:
             > eg_payment_transactions
             > eg_payment_temp_session
             > eg_login_session
+    
+    8. Update the origin_source with code "2" to "1". Otherwise the content_team wouldn't be able to edit their own uploaded data.
+       ("2" was a legacy code choosen even before the idea of white label was conceived)
 '''
 
 from dotenv import load_dotenv
@@ -245,6 +248,10 @@ async def main():
             for table_name, data in DS_locals.items():
                 target_table_name = table_name.replace("eg_", "eg_%s_" % eg_hosttable_prefix)
                 await rewrite_insert(connection, target_table_name, data, True)
+            
+            # UPDATE ORIGIN SOURCE FOR CONTENT TEAM UPLOADED DATA
+            q = "UPDATE eg_test_meta SET origin_source=$1 WHERE origin_source='2'"
+            await connection.execute(q, str(eg_hosttable_prefix))
 
     ############################################################################################################################################
 
