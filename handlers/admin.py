@@ -7,6 +7,7 @@ from hashlib import sha256
 from settings import replaceImage, replaceSupSub, decodeLanguageCode
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
+from tornado.web import escape, HTTPError
 
 async def CreatePackageHelper(log, pool, L1_id, L2_id, package_name, description, price, orig_price, pack_type, validity, visibility):
     if L2_id is None:
@@ -947,8 +948,8 @@ class UpdateAjaxL1(BaseHandler):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=%s AND level=1;" % L0_id
-                res = await connection.fetch(q)
+                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=1;"
+                res = await connection.fetch(q, int(L0_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL1 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -960,8 +961,8 @@ class UpdateAjaxL2(BaseHandler):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=%s AND level=2;" % L1_id
-                res = await connection.fetch(q)
+                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=2;"
+                res = await connection.fetch(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -973,8 +974,8 @@ class UpdateAjaxL3(BaseHandler):
         L2_id = self.get_argument('L2_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=%s AND level=3;" % L2_id
-                res = await connection.fetch(q)
+                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3;"
+                res = await connection.fetch(q, int(L2_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -986,8 +987,8 @@ class UpdateAjaxL4(BaseHandler):
         L3_id = self.get_argument('L3_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=%s AND level=4;" % L3_id
-                res = await connection.fetch(q)
+                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND level=4;"
+                res = await connection.fetch(q, int(L3_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -999,10 +1000,11 @@ class UpdateAjaxL5(BaseHandler):
         L4_id = self.get_argument('L4_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, test_name FROM eg_tests WHERE section_id=%s;" % L4_id
-                res = await connection.fetch(q)
+                q = "SELECT ET.ID, ET.test_name, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.section_id=$1;"
+                res = await connection.fetch(q, int(L4_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
-        data = [(x['id'], x['test_name']) for x in res]
+        ehp = str(self.eg_hosttable_prefix)
+        data = [(x['id'], x['test_name']) for x in res if x['origin_source'] == ehp]
         self.write(escape.json_encode(data))
 
 
@@ -1012,9 +1014,11 @@ class UpdateAjaxL5_Section(BaseHandler):
         L5_id = self.get_argument('L5_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                q = "SELECT ET.qdata, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.ID=$1;"
                 data = await connection.fetchrow(q, int(L5_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax for L5_id: %s" % L5_id)
+        if data['origin_source'] != str(self.eg_hosttable_prefix):
+            raise HTTPError(403, "Not authenticated by origin source")
         if data['qdata']:
             qdata = escape.json_decode(data['qdata'])
             sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
@@ -1030,9 +1034,11 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         L5_Section = self.get_argument('L5_Section')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
+                q = "SELECT ET.sect_data, ETM.lang_supported, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
                 res = await connection.fetchrow(q, int(L5_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
+        if res['origin_source'] != str(self.eg_hosttable_prefix):
+            raise HTTPError(403, "Not authenticated by origin source")
         sect = escape.json_decode(res['sect_data'])[L5_Section]
         lang_supported = decodeLanguageCode(escape.json_decode(res['lang_supported']))
         data = {
@@ -1051,10 +1057,12 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
         L5_Section = self.get_argument('L5_Section')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
-                res = await connection.fetchval(q, int(L5_id))
+                q = "SELECT ET.qdata, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.ID=$1;"
+                res = await connection.fetchrow(q, int(L5_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page ajax for question count dropdown in L5_Section: %s" % L5_Section)
-        qdata = escape.json_decode(res)
+        if res['origin_source'] != str(self.eg_hosttable_prefix):
+            raise HTTPError(403, "Not authenticated by origin source")
+        qdata = escape.json_decode(res['qdata'])
         data = None
         for section in qdata['sec_details']:
             if section['sec_id'] == L5_Section:
