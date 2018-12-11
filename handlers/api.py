@@ -1133,7 +1133,7 @@ class ProfileUpdate(BaseHandler):
     '''
     @authenticated
     async def post(self):
-        name = await self.sanitize_input(self.get_body_argument("name"))
+        name = await self.sanitize_input(self.s("name"))
         city = await self.sanitize_input(self.get_body_argument("city"))
         state = await self.sanitize_input(self.get_body_argument("state"))
         coi = await self.sanitize_input(self.get_body_argument("coi"))
@@ -1568,10 +1568,17 @@ class EC_UnlockAjax(BaseHandler):
                     '''
                 res = await connection.fetch(q, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
-        DS = []
+        DS = {
+            'name': res[0]['pack_name'], # L0_Name
+            'test_total': 0, # Total no of tests in L0
+            'data': [] # [current price, regular price, validity, url of the package, popular or not]
+        }
         for x in res:
-            p = [x['pack_name'], float(x['price']), float(x['orig_price']), int(x['validity']), "/cart/exam_package/%s" % x['id']]
-            DS.append(p)
+            popular = False
+            if x['price'] >= 499:
+                popular = True
+            p = [float(x['price']), float(x['orig_price']), int(x['validity']), "/cart/exam_package/%s" % x['id'], popular]
+            DS['data'].append(p)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 
@@ -1942,3 +1949,112 @@ class ExamNameAjaxSearch(BaseHandler):
                         'url': url
                     })
         self.write(escape.json_encode(DS))
+
+
+# Login and Sign up through google and facebook
+class LoginSignupGoogleFacebook_ST1(BaseHandler):
+    async def post(self):
+        DS = {
+            'status': False,
+            'token': '',
+            'msg': '',
+            'type':''
+        }
+        from_r = await self.sanitize_input(self.get_body_argument('from'))
+        id_r = await self.sanitize_input(self.get_body_argument('id'))
+        name_r = await self.sanitize_input(self.get_body_argument('name'))
+        # imgURL_r = await self.sanitize_input(self.get_body_argument('imgURL'))
+        email_r = await self.sanitize_input(self.get_body_argument('email'))
+        idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
+        url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT id, user_name, access_level FROM eg_users WHERE LOWER(user_email) = $1;"
+                res_data = await connection.fetchrow(q, email_r.lower())
+
+        # if from_r == 'fb':
+        #     url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
+
+        params = dict()
+        params['id_token'] = idToken_r
+        async with aiohttp.ClientSession() as session:
+            result = await session.get(url, params=params)
+        if result:
+            if(result.status == 200):
+                if not res_data:
+                    password = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
+                    hpassword = self.hash_password(password)
+                    token = self.hash_password(password + str(random.randint(0,10000)))[:10]
+                    otp = 0
+                    phone_no = ''
+
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            q = "INSERT INTO eg_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);"
+                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no)
+                    if res:
+                        DS['status'] = True
+                        DS['token'] = token
+                        DS['type'] = 'signup'
+                else:
+                    await self.set_current_user(res_data['id'], res_data['user_name'], res_data['access_level'])
+                    DS['status'] = True
+                    DS['type'] = 'login'
+            else:
+                DS['msg'] = "Corrupted data!"
+        else:
+            DS['msg'] = "Something went wrong! Please try again!"
+
+        self.write(escape.json_encode(DS))
+
+class LoginSignupGoogleFacebook_ST2(BaseHandler):
+    async def post(self):
+        DS = {
+            'status': False,
+            'error': ''
+        }
+        data = escape.json_decode(self.request.body)
+        phone_no = await self.sanitize_input(data['phone_no'])
+        token = await self.sanitize_input(data['token'])
+        if phone_no and token:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT count(1) FROM eg_users WHERE user_phone = $1;"
+                    res_count = await connection.fetchval(q, phone_no)
+                    if res_count == 0:
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)                        
+                        q = "UPDATE eg_signup_temp_session SET otp = $1, user_phone = $2 WHERE token=$3;"
+                        await connection.execute(q, otp, phone_no, token)
+                        DS['status'] = True
+                    else:
+                        DS['error'] = "Phone number already registered with user. Kindly login using your phone."
+            if DS['status']:
+                await sendOTP(otp, phone_no, 1)
+            self.write(escape.json_encode(DS))
+
+class LoginSignupGoogleFacebook_ST3(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        otp = await self.sanitize_input(data['otp'])
+        token = await self.sanitize_input(data['token'])
+        if otp and token:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_signup_temp_session WHERE token = $1;"
+                    res = await connection.fetchrow(q, token)
+                    if res:
+                        if str(res['otp']) == otp:
+                            q = "INSERT INTO eg_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'])
+                            q1 = "INSERT INTO eg_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
+                                                                                        ($1, 'state', 'Uttar Pradesh'), \
+                                                                                        ($1, 'qualification', '_ _ _'), \
+                                                                                        ($1, 'coi', '[]'), \
+                                                                                        ($1, 'profile_pic', '');"
+                            await connection.execute(q1, rid)
+            if str(res['otp']) == otp:
+                await self.set_current_user(rid, res['user_name'], 9)
+                self.write("1")
+            else:
+                self.write("0")

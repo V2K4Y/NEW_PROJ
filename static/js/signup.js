@@ -1,6 +1,6 @@
 (function() {
 	
-	TestSeries.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', function($scope, $http, $interval, $window){
+	TestSeries.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', '$timeout', function($scope, $http, $interval, $window, $timeout){
 		$scope.signup_process = 0;
 		$scope.rr = $scope.r_diss = $scope.otp_ = $scope.signup_ = $scope.signupfinal_ = 0;
 		$scope.timer = 60;
@@ -9,6 +9,13 @@
 		var phone_no = "";
 		$scope.wrong_otp = $scope.resend_msg = "";
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.showCOI = [];
+		$scope.go_fb_login = 1;
+		$scope.go_fb_login_error = "";
+		$scope.phoneVerifyProgress = false;
+		$scope.go_fb_login_error_otp = "";
+		$scope.resent_fb_go = false;
+		$scope.resend_fb_go_msg = "";
+		$scope.fb_go_otp_verified = false;
 
 		$scope.load = function(){
 			$scope.get_states_cities('states');
@@ -171,6 +178,111 @@
                 url = "/login" + "?next=" + encodeURIComponent(next)
             }
             return url;
-        }
+		}
+		
+		$scope.verify_go_fb_phone = function (phone_no) {
+			var token = document.getElementById('temp').value;
+			if(phone_no && token) {
+				$scope.go_fb_login_error = "";
+				$scope.go_fb_login_error_otp = "";
+				$scope.phoneVerifyProgress = true;
+				var req = {
+					method: 'POST',
+					url: '/api/v1/auth/loginsignup/fb/go/st2',
+					data: {
+						'phone_no': phone_no,
+						'token': token
+					},
+					headers: {
+						'Content-Type':'application/json'
+					}
+				};
+				$http(req).then(function (response){
+					var data = JSON.parse(JSON.stringify(response.data));
+					if (data.status) {
+						$scope.go_fb_login = 2;
+						$scope.token_re = token;
+						$scope.fb_go_phone_no_re = phone_no;
+					}
+					else {
+						$scope.go_fb_login_error = data.error;
+					}
+					$scope.phoneVerifyProgress = false;
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
+
+		$scope.otp_verify_fb_go_user = function (otp, phone, token) {
+			if (otp && phone && token) {
+				$scope.go_fb_login_error_otp = "";
+				$scope.fb_go_otp_verified = true;
+				$scope.resend_fb_go_msg = "";
+				var req = {
+					method: 'POST',
+					url: '/api/v1/auth/loginsignup/fb/go/st3',
+					data: {
+						'otp': otp,
+						'phone_no': phone,
+						'token': token
+					},
+					headers: {
+						'Content-Type':'application/json'
+					}
+				};
+				$http(req).then(function(response){
+					if(response.data==1){
+						$scope.go_fb_login = 3;
+						$timeout(function(){
+							next = getUrlArgument("next");
+							if (next) {
+								window.location.href = getUrlArgument("next");
+							}
+							else {
+								window.location.href = '/';
+							}
+						}, 2000);
+					}
+					else {
+						$scope.go_fb_login_error_otp = "Invalid OTP!";
+					}
+					$scope.fb_go_otp_verified = false;
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
+
+		$scope.resend_otp_go_fb = function (phone_no, token) {
+			if(phone_no && token) {
+				$scope.resent_fb_go = true;
+				$scope.resend_fb_go_msg = "";
+				$scope.go_fb_login_error_otp = "";
+				var req = {
+					method: 'POST',
+					url: '/api/v1/auth/loginsignup/fb/go/st2',
+					data: {
+						'phone_no': phone_no,
+						'token': token
+					},
+					headers: {
+						'Content-Type':'application/json'
+					}
+				};
+				$http(req).then(function (response){
+					var data = JSON.parse(JSON.stringify(response.data));
+					if(data.status) {
+						$scope.resent_fb_go = false;
+						$scope.resend_fb_go_msg = "success";
+					}
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
 	}]);
 })(angular);

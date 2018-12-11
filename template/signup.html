@@ -2,10 +2,12 @@
 
 {% block head %}
 	<title>Signup &#8211; EduGorilla</title>
+	<meta name="google-signin-client_id" content="765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com">
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.6.9/angular-cookies.js"></script>
 	<link href="http://allfont.net/allfont.css?fonts=roboto-regular" rel="stylesheet" type="text/css" />
 	<link href="http://allfont.net/allfont.css?fonts=roboto-slab-light" rel="stylesheet" type="text/css" />
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
+	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/signup.css') }}">
 	<script src="{{ static_url('js/signup.js') }}"></script>
@@ -14,6 +16,9 @@
 {% block body %}
 
 <div class="container-fluid" id="signup_background_img" ng-controller="signupCtrl" ng-init="load()">
+	<div id="ajaxLoadingSignUp" class="update_loading">
+		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+	</div>
 	<div class="container">
 		<div class="col-xs-12 col-sm-12 col-md-12 signup_heading">
 			<h2>SIGN UP</h2>
@@ -114,6 +119,12 @@
 						<button type="button" class="sign_up_btn">SIGN IN</button>
 					</a>
 				</div>
+				<div class="social_signin">
+					<p><!---<button type="submit" class="btn btn-primary google_btn"><i class="fa fa-google-plus" aria-hidden="true"></i> &nbsp Sign in with Google+</button>--></p>
+					<center><div class="g-signin2" data-width="240" data-height="50" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div></center>
+					<p></p>
+					<!-- <center><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center> -->
+				</div>
 			</div>
 			<div id="testSModal" class="test_series_modal" ng-show="signup_process == 1">
 				<div class="test_series_modal-content">
@@ -148,6 +159,55 @@
 					</div>
 				</div>
 			</div>
+			<div id="fb_go_signup" class="test_series_modal">
+				<div class="test_series_modal-content">
+					<div class="test_series_modal-header">
+					</div>
+					<div class="test_series_modal-body">
+						<p ng-show="go_fb_login==1">Enter Your Phone No to verify Yourself</p>
+						<form ng-submit="verify_go_fb_phone(fb_go_phone_no)" ng-show="go_fb_login==1">
+							<div class="form-group">
+								<input type="hidden" id="temp" ng-model="token">
+								<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="fb_go_phone_no" placeholder="Enter your phone no Please">
+							</div>
+							<button ng-disabled="!fb_go_phone_no || phoneVerifyProgress" type="submit" class="btn btn-default">Submit
+								<span class="ro" ng-show="phoneVerifyProgress">
+									<span class="rotate_icon">
+										<i class="fa fa-spinner" aria-hidden="true"></i>
+									</span>
+								</span>
+							</button>
+							<p class="text-danger" ng-if="go_fb_login_error" ng-bind="go_fb_login_error"></p>
+						</form>
+						<p ng-show="go_fb_login==2">We've sent you a message on your phone, please enter the OTP to verify yourself.</p></p>
+						<form ng-submit="otp_verify_fb_go_user(fb_go_otp, fb_go_phone_no_re, token_re)" ng-show="go_fb_login==2">
+							<div class="form-group">
+								<input type="hidden" ng-model="token_re">
+								<input type="hidden" ng-model="fb_go_phone_no_re">	
+								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="fb_go_otp" placeholder="Enter the OTP Please">
+							</div>
+							<button ng-disabled="!fb_go_otp || fb_go_otp_verified" type="submit" class="btn btn-default">Submit
+								<span class="ro" ng-show="fb_go_otp_verified">
+									<span class="rotate_icon">
+										<i class="fa fa-spinner" aria-hidden="true"></i>
+									</span>
+								</span>
+							</button>
+							<button ng-disabled="resent_fb_go" type="button" ng-click="resend_otp_go_fb(fb_go_phone_no_re, token_re)" class="btn btn-default">Resend OTP
+								<span class="ro" ng-show="resent_fb_go">
+									<span class="rotate_icon">
+										<i class="fa fa-spinner" aria-hidden="true"></i>
+									</span>
+								</span>
+							</button>
+							<p ng-bind="go_fb_login_error_otp"></p>
+							<p ng-bind="resend_fb_go_msg"></p>
+						</form>
+						<p class="text-success" ng-if="go_fb_login==3">Success!! You will be redirected within 2 seconds.</p>
+					</div>
+				</div>
+			</div>
+		</div>
 		</div>
 	</div>
 </div>
@@ -158,6 +218,87 @@
 		$('.slct').select2({
 			maximumSelectionLength: 5
 		});
+
 	});
+	function getUrlArgument(arg) {
+		var vars = {};
+		var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+			vars[key] = value;
+		});
+		if (arg in vars) {
+			return decodeURIComponent(vars[arg]);
+		}
+		return "";
+	}
+		
+	function onSignIn (googleUser) {
+		document.getElementById("ajaxLoadingSignUp").style.display = 'block';
+		var profile = googleUser.getBasicProfile();
+		var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
+		var url = "/api/v1/auth/loginsignup/fb/go/st1";
+		
+		var xhttp = new XMLHttpRequest();
+		xhttp.onreadystatechange = function() {
+			if (this.readyState == 4 && this.status == 200) {
+				var data = JSON.parse(xhttp.responseText);
+				document.getElementById("ajaxLoadingSignUp").style.display = 'none';
+				var auth2 = gapi.auth2.getAuthInstance();
+				auth2.signOut().then(function () {
+					console.log('Fired!!');
+				});
+				if(data.type == 'signup'){
+					document.getElementById("fb_go_signup").style.display = "block";
+					document.getElementById("temp").value = data.token;
+				}
+				else if (data.type = 'login') {
+					next = getUrlArgument("next");
+					if (next) {
+						window.location.href = getUrlArgument("next");
+					}
+					else {
+						window.location.href = '/';
+					}
+				}
+			}
+		};
+		xhttp.open("POST", url, true);
+		xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhttp.send(data);
+		// console.log(data);
+	}
+	function onFailure () {
+		console.log("Failed!!");
+	}
+
+	// function fbLogin() {
+	// 	FB.login(function (response) {
+	// 		if (response.authResponse) {
+	// 			console.log(response.authResponse.accessToken);
+	// 			getFbUserData();
+	// 		} else {
+	// 			console.log('User cancelled login or did not fully authorize.');
+	// 		}
+	// 	}, {scope: 'email'});
+	// }
+
+	// function getFbUserData(){
+	// 	FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
+	// 		console.log(response);
+	// 		var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+googleUser.getAuthResponse().id_token;
+	// 		var xhttp = new XMLHttpRequest();
+	// 		xhttp.onreadystatechange = function() {
+	// 			if (this.readyState == 4 && this.status == 200) {
+	// 				var data = JSON.parse(xhttp.responseText);
+	// 				if(data.type == 'signup'){
+	// 					document.getElementById("fb_go_signup").style.display = "block";
+	// 					document.getElementById("temp_token").value = data.token;
+	// 				}
+	// 			}
+	// 		};
+	// 		xhttp.open("POST", url, true);
+	// 		xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+	// 		xhttp.send(data);	
+	// 	});
+	// }
 </script>
 {% end %}

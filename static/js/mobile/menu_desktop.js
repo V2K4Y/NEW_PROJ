@@ -39,7 +39,6 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
                 // $(".mobQS_closebtn").css('right', '');
                 $('.menu_overlay').css('display', 'none');
             }
-            console.log(e);
         });
         $("#mobQ_mobSidenav").click(function (e) {
             e.stopPropagation();
@@ -238,7 +237,6 @@ var TestSeries = angular.module('TestSeries', ['ngAnimate']);
                 canceller.resolve();
                 canceller = $q.defer();
                 ajaxSerchOngoing = false;
-                console.log(ajaxSerchOngoing);
             }
             
             $scope.examSearchLoadingHead = true;

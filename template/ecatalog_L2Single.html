@@ -82,8 +82,12 @@
 											<div class="exam_course_test_paper_name">
 												<h3 title="{{!paper[0]}}" ng-bind="paper[0]"></h3>
 												<p><span ng-bind="paper[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="paper[2]"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
+												<!-- <p><span>ENG</span><span>हिन्दी</span></p> -->
 											</div>
 											<div class="exam_course_test_paper_start">
+												<p class="lang_style">
+													<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'">E</span><span ng-if="x=='2'">ह</span><span ng-if="x=='3'">BL</span></span>
+												</p>
 												<div ng-if="paper[4] == 1">
 													<a target="_self" ng-href="{{!paper[5]}}">Start Test</a>
 												</div>
@@ -113,13 +117,13 @@
 				</div>
 				<div id="unlockTest">&nbsp;</div>
 				<div class="row testSunlock">
-					<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper" ng-if="pk">
+					<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper unlock_test" ng-if="pk">
 						<h3 class="testSunlock_heading">Unlock All Tests</h3>
 						<p class="testSunlock_text">Choose Any Pack and Start Preparing</p>
 						<div ng-if="ajaxLoadingPk">
 							<center><h2 class="test-primary">Loading....</h2></center>
 						</div>
-						<div class="testSunlock_paper" ng-repeat="x in package_data" ng-if="!ajaxLoadingPk">
+						<!-- <div class="testSunlock_paper" ng-repeat="x in package_data" ng-if="!ajaxLoadingPk">
 							<div>
 								<div class="testSunlock_paper_head">
 									<h4 ng-bind="x[0]"></h4>
@@ -132,18 +136,18 @@
 									<a target="_self" ng-href="{{!x[4]}}"><button class="btn btn-primary center-block">BUY NOW</button></a>
 								</div>
 							</div>
-						</div>
+						</div> -->
 					</div>
 				</div>
 			</div>
 		</div>
 
 		<!-- package chart start -->
-		<!-- <div class="tsP_package">
+		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk">
 			<div class="container">
 				<div class="row">
 					<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-						<h3 class="testSunlock_heading">Bihar Staff Selection Commission Test Packages on 50% Discount</h3>
+						<h3 class="testSunlock_heading"><span ng-bind="package_data.name"></span> Test Packages on 50% Discount</h3>
 						<p class="testSunlock_text">Do yourself a favor, start practising more with India's Best Online Test Series</p>
 					</div>
 					<div class="col-sm-12 col-md-12">
@@ -151,14 +155,14 @@
 							<li class="tsP_point_firstDiv">
 								<div class="tsP_ts_stamp_div">
 									<div class="tsP_stamp_heading">
-										<h2 class="tsP_tst_series_heading">450 Tests</h2>
+										<h2 class="tsP_tst_series_heading" ng-bind="package_data.test_total+' Tests'"></h2>
 									</div>
 									<div class="tsP_stampImG">
 										<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
 									</div>
 								</div>
 							</li>
-							<li>All India & State Rank</li>
+							<li>All India Rank</li>
 							<li>Personalised performance analysis</li>
 							<li>Online speed test as per latest pattern</li>
 							<li>Topic-wise questions</li>
@@ -169,32 +173,46 @@
 							<li>Expected difficulty level</li>
 							<li>Trusted by 1 Million students</li>
 						</ul>
-						<ul class="tsP_packagesDays">
-							<li class="tsP_point_firstDiv">
-								<div class="tsP_disPrice_div">
-									<div class="tsP_disc_days">
-										<p class="tsP_discPrice">SAVE 33%</p>
-										<h3 class="days_text">30 Days</h3>
+						<div class="tsP_package_Hover" ng-repeat="x in package_data.data" ng-style="{'width':68/package_data.data.length+'%'}">
+							<ul class="tsP_packagesDays" ng-class="x[4]?'tsP_highlighted':''">
+								<li class="tsP_point_firstDiv">
+									<div class="TsP_popular_box" ng-if="x[4]">
+										<div class="tsP_populr_div">
+											<p class="tsP_populrText">Most Popular</p>
+											<a href="javascript:void(0);" class="tsP_populrClose" ></a>
+										</div>
 									</div>
-									<div class="tsP_package_pricing">
-										<p class="tsP_paper_price"><span class="tsP_priceless">₹399</span> 
-											<span class="tsP_realprice"><sup>₹</sup><span class="tsP_realprice_line"><span>599</span></span></span> 
-										</p>
+									<div class="tsP_disPrice_div">
+										<div class="tsP_disc_days">
+											<p class="tsP_discPrice">SAVE <span ng-bind="pack_discount(x[0], x[1])+'%'"></span></p>
+											<h3 class="days_text" ng-bind="x[2]+' Days'"></h3>
+											<img ng-if="x[4]" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+										</div>
+										<div class="tsP_package_pricing">
+											<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+x[0]"></span> 
+												<span class="tsP_realprice"><sup>₹</sup><span class="tsP_realprice_line"><span ng-bind="x[1]"></span></span></span> 
+											</p>
+										</div>
 									</div>
-								</div>
-							</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-						</ul>
-						<ul class="tsP_packagesDays">
+								</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
+							</ul>
+							<div class="tsP_disc_getButton">
+								<a ng-href="{{!x[3]}}" target="_self">
+									<button type="button" class="btn center-block">Get this!</button>
+								</a>
+							</div>
+						</div>
+						<!-- <ul class="tsP_packagesDays">
 							<li class="tsP_point_firstDiv">
 								<div class="tsP_disPrice_div">
 									<div class="tsP_disc_days">
@@ -243,8 +261,8 @@
 							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
 							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
 							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-						</ul>
-						<ul class="tsP_packagesDays tsP_highlighted">
+						</ul>  -->
+						<!-- <ul class="tsP_packagesDays tsP_highlighted">
 							<li class="tsP_point_firstDiv">
 								<div class="TsP_popular_box">
 									<div class="tsP_populr_div">
@@ -275,11 +293,11 @@
 							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
 							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
 							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-						</ul>
+						</ul> -->
 					</div>
 				</div>
 			</div>
-		</div> -->
+		</div>
 		<!-- package chart end -->
 
 		<div class="testSeies_media_coverage">
