@@ -317,15 +317,15 @@ class PackageAllot(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_users ORDER BY user_name;"
+                q = "SELECT * FROM eg_%s_users ORDER BY user_name;" % self.eg_hosttable_prefix
                 users = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Deleting package mapping from eg_examid_package_map.")
         self.render("admin/package_allot.html", users=users)
 
     @userLevel6
     async def post(self):
-        pack_id = self.get_body_argument('pack')
-        user_id = self.get_body_argument('us')
+        pack_id = int(self.get_body_argument('pack'))
+        user_id = int(self.get_body_argument('us'))
         token = await IOLoop.current().run_in_executor(None, uuid4)
         token = token.hex
         txnid = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
@@ -336,12 +336,12 @@ class PackageAllot(BaseHandler):
                 price = await connection.fetchval(q)
                 self.settings['log'].info(" ## DB_CALL: Getting package details for pack %s." % pack_id)
                 # Updaing eg_payment_transactions
-                q = "INSERT INTO eg_payment_transactions (user_id, txnid, amount) VALUES (%s, '%s', %s) RETURNING ID;" % (user_id, txnid, price)
-                transaction_id = await connection.fetchval(q)
+                q = "INSERT INTO eg_%s_payment_transactions (user_id, txnid, amount) VALUES ($1, $2, $3) RETURNING ID;" % self.eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, user_id, txnid, price)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
                 # Updating eg_user_id_package_map
-                q = "INSERT INTO eg_user_id_package_map (user_id, package_id, transaction_id) VALUES (%s, %s, '%s');" % (user_id, pack_id, transaction_id)
-                await connection.execute(q)
+                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                await connection.execute(q, user_id, pack_id, transaction_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (user_id, pack_id))
         self.redirect("/admin")
 
