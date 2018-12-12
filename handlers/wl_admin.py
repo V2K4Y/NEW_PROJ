@@ -338,7 +338,7 @@ class TaxonomyCreateL5(BaseHandler):
         lang_supported = self.get_arguments('lang_supported')
         if not origin_source:
             # These are the cases of operations team input
-            origin_source = "2"
+            origin_source = str(self.eg_hosttable_prefix)
         else:
             '''
             These belong to API input.
