@@ -271,8 +271,11 @@
                 <hr>
                 <div class="eg_copyright_text">
                     <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                    <div class="text-center">
+                        <p class="tst_powered"> Powered by <span><a href="https://edugorilla.com">EduGorilla</a></span> </p>
+                    </div>
                 </div>
-            </div>      
+            </div>
         </div>
         {% end %}
     </footer>
