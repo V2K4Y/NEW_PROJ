@@ -60,7 +60,6 @@ async def main():
                 AND a.attnum > 0
                 ORDER BY a.attnum;
                 '''
-
                 res = await connection.fetch(q, t['table_name'])
                 id_exists = False
                 sequence_exists = None
@@ -68,12 +67,12 @@ async def main():
                     if row['field'] == 'id':
                         id_exists = True
                         if row['default'] and 'nextval(' in row['default']:
-                            sequence_exists = re.search(r"'public.([\w.]+)'", row['default'])
+                            sequence_exists = re.search(r"'([\w.]+)'", row['default'])
                         break
                 if id_exists and sequence_exists:
                     table_name = t['table_name']
                     col_name = 'id'
-                    seq_name = sequence_exists.group(1)
+                    seq_name = sequence_exists.group(1).replace('public.', '')
                     await fix_sequence(connection, table_name, col_name, seq_name)
                     #print(' >> Fixed:', table_name)
                 else:
