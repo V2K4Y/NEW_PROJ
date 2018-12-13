@@ -74,6 +74,8 @@
 		$scope.viewLangINS = "ENG";
 		$scope.defaultLang = "ENG";
 		$scope.defaultLangINT = "1";
+		$scope.onSubmitTestConf = false;
+		$scope.openSide = false;
 		
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
@@ -297,7 +299,8 @@
 				if (secIndex+1 == $scope.sections.length) {
 					if(save_on == 0) {
 						$timeout(function () {
-							$scope.btn_submit_test();
+							$scope.checkOnSubmitTestConf(2);
+							$scope.openSide = false;
 						},500);
 					}
 					else {
@@ -442,6 +445,19 @@
             	$scope.submit_test();
 			}
 		}
+		$scope.checkOnSubmitTestConf = function(arg) {
+			$scope.openSide = false;
+			if (arg == 1) {
+				$scope.submit_test();
+				$scope.onSubmitTestConf = false;
+			}
+			else if (arg == 2) {
+				$scope.onSubmitTestConf = true;
+			}
+			else {
+				$scope.onSubmitTestConf = false;
+			}
+		}
 		//submit test
 		$scope.submit_test = function() {
 			var data = {
@@ -550,6 +566,9 @@
 		}
 		$scope.nbspToSpace = function(html) {
 			return html.replace(/&nbsp;/g, ' ');
+		}
+		$scope.openSlidePopUp = function () {
+			$scope.openSide = !$scope.openSide;
 		}
 	}]);
 })(angular);

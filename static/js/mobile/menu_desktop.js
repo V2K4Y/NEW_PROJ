@@ -1,4 +1,9 @@
 var TestSeries = angular.module('TestSeries', ['ngAnimate']);
+TestSeries.filter('ceil', function() {
+    return function(input) {
+        return Math.ceil(input);
+    };
+});
 (function () {
     jQuery(document).ready(function($) {
         function getCookie(key) {

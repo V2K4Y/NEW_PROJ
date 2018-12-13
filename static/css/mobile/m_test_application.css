@@ -793,3 +793,18 @@ ul.mobQS_quest_ans_click li {
 .TS_exam_lang {
   color: #000;
 }
+.submitCnf {
+  top: 0;
+  background: #080808c7;
+}
+.submitCnfContent {
+  margin-top: 30%;
+}
+.submitCnfContent .yes {
+  background: #2c802c;
+  border-color: #2c802c; 
+}
+.mobQS_report_submit .yes_conf, .no_cnf {
+  margin-right: 10px;
+  margin-left: 10px;
+}

@@ -66,7 +66,7 @@
 								  	<div class="mobEx_exam_paper" ng-repeat="paper in sub.L5">
 										<div class="mobEx_exam_paper_name">
 											<h3 ng-bind="paper[0]"></h3>
-											<p><span ng-bind="paper[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="paper[2]"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
+											<p><span ng-bind="paper[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
 										</div>
 										<div class="mobEx_exam_paper_start">
 											<div ng-if="paper[4] == 1">

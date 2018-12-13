@@ -201,9 +201,32 @@
 		</div>
 	</div>
 	<div class="mobQS_ques_paper_view" ng-if="test_status != 0">
-		<div class="kill_menu" ng-show="openSide" ng-click="openSide=false"></div>
+		<div class="kill_menu" ng-show="openSide" ng-click="openSlidePopUp()"></div>
+		<div id="mobQS_ReportQuesModal" class="modal mobQS_reportQModel submitCnf" ng-show="onSubmitTestConf" style="display: block;">
+			<div class="modal-dialog submitCnfContent">
+				<div class="modal-content">
+					<div class="modal-body">
+						<div class="mobQS_report_blog">
+							<form method="post" ng-submit="checkOnSubmitTestConf(1)">
+								<div class="form-group mobQS_report_input">
+									<center>
+										<h3>Are you sure to submit your test?</h3>
+									</center>	
+								</div>
+								<div class="mobQS_report_submit">
+									<center>
+										<button class="yes_conf yes" type="submit">YES</button>
+										<button class="no_conf" type="button" ng-click="checkOnSubmitTestConf(0)">NO</button>
+									</center>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div id="mobQ_mySidenav" class="mobQS_sidenav" ng-style="{width:((openSide==true)?'276px':'0')}">
-			<a class="mobQS_closebtn" ng-click="openSide=false">&times;</a>
+			<a class="mobQS_closebtn" ng-click="openSlidePopUp()">&times;</a>
 		 	<div class="mobQS_ques_data">
 		 		<div class="col-xs-12">
 		 			<div class="dropdown">
@@ -272,7 +295,7 @@
 			 		</div>
 			 		<!-- report popup end -->
 
-					<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'" class="ng-binding">Submit Test</span></button>
+					<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'" class="ng-binding">Submit Test</span></button>
 				</div>
 		 	</div>
 		</div>
@@ -337,7 +360,7 @@
 					</div>
 					<div class="col-xs-1 mobQS_paper_head_rgt">
 						<ul class="mobQS_top_link">
-							<li><span class="mobQS_bars" ng-click="openSide=true">&#9776;</span>	
+							<li><span class="mobQS_bars" ng-click="openSlidePopUp()">&#9776;</span>	
 							</li>
 						</ul>
 					</div>

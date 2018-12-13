@@ -81,7 +81,7 @@
 										<div class="exam_course_test_paper" ng-repeat="paper in sub.L5">
 											<div class="exam_course_test_paper_name">
 												<h3 title="{{!paper[0]}}" ng-bind="paper[0]"></h3>
-												<p><span ng-bind="paper[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="paper[2]"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
+												<p><span ng-bind="paper[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
 												<!-- <p><span>ENG</span><span>हिन्दी</span></p> -->
 											</div>
 											<div class="exam_course_test_paper_start">

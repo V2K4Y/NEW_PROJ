@@ -167,7 +167,7 @@
 									        	<td ng-bind="$index+1"></td>
 									        	<td ng-bind="sec['sec_name'][viewLangInt]"></td>
 									        	<td ng-bind="sec['sec_questions'].length"></td>
-									        	<td ng-bind="sec.sec_set.max_marks"></td>
+									        	<td ng-bind="sec.sec_set.max_marks | ceil"></td>
 									        	<td>
 									        		<li ng-repeat="x in sec.sec_set.dist_neg">
 									        			<span ng-bind="x[2]"></span><br /><span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
@@ -227,6 +227,29 @@
 			</div>
 		</div>
 		<div class="ques_paper_start" ng-if="test_status != 0">
+			<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="onSubmitTestConf" style="display: block;">
+				<div class="modal-dialog marginConf">
+					<div class="modal-content">
+						<div class="modal-body">
+							<div class="Ts_report_blog">
+								<form method="post" ng-submit="checkOnSubmitTestConf(1)">
+									<div class="form-group Ts_report_input">
+										<center>
+											<h3>Are you sure to submit your test?</h3>
+										</center>
+									</div>
+									<div class="report_submit testConf">
+										<center>
+											<button class="yes_conf yes" type="submit">YES</button>
+											<button class="no_conf" type="button" ng-click="checkOnSubmitTestConf(0)">NO</button>
+										</center>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+				</div>
 			<div class="container">
 				<div class="row question_paper_layout">
 					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">
@@ -306,8 +329,8 @@
 								<!-- report popup start -->
 								<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
 									<button class="btn center-block tSquestR_btn" ng-click="showReport=true">REPORT QUESTION</button>
-									<div id="ReportQuesModal" class="modal ts_reportQModel" ng-show="showReport" style="display: block;">
-										<div class="modal-dialog">
+									<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
+										<div class="modal-dialog marginConf">
 										    <div class="modal-content">
 										      	<div class="modal-header">
 										        	<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
@@ -348,7 +371,7 @@
 								<!-- report popup end -->
 
 								<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
-									<button type="submit" ng-click="btn_submit_test()" ng-disabled="s==1"><span ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></span></button>
+									<button type="submit" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1"><span ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></span></button>
 
 									<div class="ques_reviewModal" ng-if="testSubmitted">
 									  	<div class="ques_review_modal-content">

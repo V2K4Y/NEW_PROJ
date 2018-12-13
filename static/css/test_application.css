@@ -812,3 +812,20 @@ ul.quest_ans_click li p {
   vertical-align: middle;
   padding: 0 0;
 }
+.confSubmitModel {
+  background: #000000b0;
+  top: 0;
+}
+.marginConf {
+  margin-top: 20%;
+}
+.report_submit .yes_conf, .report_submit .no_conf {
+  width: unset;
+}
+.yes_conf.yes {
+  background: #2c802c;
+  border-color: #2c802c; 
+}
+.testConf {
+  padding-bottom: 21px;
+}
