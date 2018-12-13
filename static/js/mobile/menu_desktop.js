@@ -74,8 +74,8 @@ TestSeries.filter('ceil', function() {
 
         // Get the button that opens the modal
         var btn = "";
-        if(document.getElementById("more_exam_click")){
-        btn = document.getElementById("more_exam_click");
+        if(document.getElementById("ex_exams")){
+        btn = document.getElementById("ex_exams");
         btn.onclick = function() {
                 modal.style.display = "block";
                 $("#mobQ_mobSidenav").css('width', '0');
