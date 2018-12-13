@@ -317,64 +317,58 @@ class EC_L3(BaseHandler):
                         ES.level = 3
                     ORDER BY ES.popularity;
                     ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, L2_id)
+                L4s = await connection.fetch(q, L2_id)
                 # Getting stats data for tests_available & tests_taken
-                stat = [0, 0]                           # [tests_available, tests_taken]
-                q1 = '''
-                SELECT
-                    SUM(L5.total) AS total
-                FROM
-                    eg_sections AS L4
-                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                INNER JOIN(
-                        SELECT
-                            ET.section_id,
-                            COUNT(*) AS total
-                        FROM
-                            eg_tests AS ET
-                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                        WHERE ETM.visible = true
-                        GROUP BY ET.section_id
-                    ) AS L5
-                ON L4.ID = L5.section_id
-                WHERE
-                    L4.exam_id = $1
-                GROUP BY
-                    L4.exam_id
-                ''' % self.eg_hosttable_prefix
-                q2 = '''
-                SELECT
-                    SUM(test_submitted_count)
-                FROM
-                    eg_test_meta
-                WHERE 
-                    ID in (
-                        SELECT ET.ID
-                        FROM
-                            eg_tests AS ET
-                        INNER JOIN (
-                            SELECT ES.ID FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID WHERE ES.exam_id = $1 AND ES.level=4
-                        ) AS ES_x
-                        ON ET.section_id = ES_x.ID
-                );''' % self.eg_hosttable_prefix
-                stat[0] = int(await connection.fetchval(q1, L2_id))
-                stat[1] = int(await connection.fetchval(q2, L2_id))
+                stat = [0, 0] # [tests_available, tests_taken]
+                q = '''
+                SELECT x1.tests_available, x2.tests_taken FROM
+                    (
+                        SELECT SUM(L5.total) AS tests_available
+                        FROM eg_sections AS L4
+                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                        INNER JOIN(
+                            SELECT ET.section_id, COUNT(*) AS total
+                            FROM eg_tests AS ET
+                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                            WHERE ETM.visible = true
+                            GROUP BY ET.section_id
+                        ) AS L5 ON L4.ID = L5.section_id
+                        WHERE L4.exam_id = $1
+                        GROUP BY L4.exam_id
+                    ) AS x1,
+                    (
+                        SELECT SUM(test_submitted_count) AS tests_taken
+                        FROM eg_test_meta
+                        WHERE ID in (
+                            SELECT ET.ID
+                            FROM eg_tests AS ET
+                            INNER JOIN (
+                                SELECT ES.ID
+                                FROM eg_sections AS ES
+                                INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                                WHERE ES.exam_id = $1 AND ES.level=4
+                            ) AS ES_x ON ET.section_id = ES_x.ID
+                        )
+                    ) AS x2;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res_stat = await connection.fetchrow(q, L2_id)
+                stat[0] = int(res_stat['tests_available'])
+                stat[1] = int(res_stat['tests_taken'])
                 exam_available, user_has_pass = False, False
                 # If the user is logged in we check if he has bought the package so that tests are available
                 if self.current_user:
                     exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
         # Preparing Data for standard L3 format
-        data['name'] = res[0]['exam_name']
+        data['name'] = L4s[0]['exam_name']
         data['package_bought'] = exam_available
         data['tests_available'] = stat[0]
         data['tests_taken'] = (10000+7*stat[1]) if stat[1] != 0 else 5028
-        for x in res:
+        for L4 in L4s:
             data['L3'].append({
                 'L4': [],
-                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, x['id']),
-                'name': x['section_name'],
+                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L4['id']),
+                'name': L4['section_name'],
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], exam_available, user_has_pass)
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, L4s[0]['id'], exam_available, user_has_pass)
         self.write(data)
 
 
@@ -1571,7 +1565,7 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.l0_price AS price, EP.orig_price, EP.validity
+                    SELECT EP.ID, EP.pack_name, EPWL.l0_price AS price, EP.orig_price, EP.validity, EPWL.l0_test_count
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
@@ -1581,9 +1575,9 @@ class EC_UnlockAjax(BaseHandler):
                 res = await connection.fetch(q, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
         DS = {
-            'name': res[0]['pack_name'], # L0_Name
-            'test_total': 0, # Total no of tests in L0
-            'data': [] # [current price, regular price, validity, url of the package, popular or not]
+            'name': res[0]['pack_name'],            # L0_Name
+            'test_total': res[0]['l0_test_count'],  # Total no of tests in L0
+            'data': []                              # [current price, regular price, validity, url of the package, popular or not]
         }
         max_element = [0, res[0]['price']]
         for idx, pack in enumerate(res):

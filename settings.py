@@ -116,19 +116,27 @@ async def updateL0packDescription(connection, eg_hosttable_prefix):
     for pack in packages:
         # Get the L1 & L2 subscribed list whose name will come in description
         q = '''
-            SELECT
-                L1.exam_name AS L1_name, L2.exam_name AS L2_name
-            FROM
-                eg_examid_package_map AS EPM
-            INNER JOIN
-                eg_%s_exam_subscription AS ES
-            ON ES.ID = EPM.exam_id
+            SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, exam_id as L2_id
+            FROM eg_examid_package_map AS EPM
+            INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.exam_id
             INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
             INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-            WHERE
-                EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
+            WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
             ''' % eg_hosttable_prefix
         L2_candidates = await connection.fetch(q, pack['pack_id'])
+        # Get all the L4s for the given L2
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_tests
+            WHERE section_id IN (
+                SELECT ES.ID
+                FROM eg_sections AS ES
+                INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                WHERE ES.exam_id=ANY($1::int[]) AND ES.level=4
+            );
+            ''' % eg_hosttable_prefix
+        test_count = await connection.fetchval(q, [_['l2_id'] for _ in L2_candidates])
+        print('Updating package:', pack['l0_name'], '-->', test_count)
         pack_name = pack['l0_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
@@ -146,8 +154,8 @@ async def updateL0packDescription(connection, eg_hosttable_prefix):
                 breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (L1_g[0], ''.join(L1_g[1]))
         breakdown = breakdown % breakdown_candidates
         description = description % (pack_name, breakdown)
-        q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1 WHERE ID=$2;" % eg_hosttable_prefix
-        await connection.execute(q, description, pack['pack_id'])
+        q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1, l0_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
+        await connection.execute(q, description, test_count, pack['pack_id'])
 
 def decodeLanguageCode(x):
     DS = []
