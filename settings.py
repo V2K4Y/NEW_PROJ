@@ -146,7 +146,7 @@ async def updateL0packDescription(connection, eg_hosttable_prefix):
                 breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (L1_g[0], ''.join(L1_g[1]))
         breakdown = breakdown % breakdown_candidates
         description = description % (pack_name, breakdown)
-        q = "UPDATE eg_%s_exam_package_wl_client SET description=$1 WHERE ID=$2;" % eg_hosttable_prefix
+        q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1 WHERE ID=$2;" % eg_hosttable_prefix
         await connection.execute(q, description, pack['pack_id'])
 
 def decodeLanguageCode(x):

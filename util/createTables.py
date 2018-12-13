@@ -432,13 +432,20 @@ CREATE TABLE eg_exam_packages (
 '''
 
 '''
-For storing only the local price & description of L0 packages to be sold by whitelabel clients
+For storing the varibale exam package parameters to be sold by whitelabel clients.
+As per the design this is to store only L0 packages. Still the name l0 is prefixed,
+so that it is unavoidably obvious.
+Therse parameters are:
+    • l0_test_count : The count of tests subscribed by the candidate in that L0
+    • l0_description: Auto description based on the subscribed exam list
+    • l0_price      : The selling price decided by the local player
 '''
 eg_exam_package_wl_client = '''
 CREATE TABLE eg_%s_exam_package_wl_client (
     ID INTEGER UNIQUE NOT NULL,
-    description TEXT NOT NULL,
-    price NUMERIC(7, 2) NOT NULL,
+    l0_test_count INTEGER NOT NULL DEFAULT 0,
+    l0_description TEXT NOT NULL,
+    l0_price NUMERIC(7, 2) NOT NULL,
     FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
 )
 '''

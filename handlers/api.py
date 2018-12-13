@@ -1571,20 +1571,12 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT
-                        EP.ID, EP.pack_name, EPWL.price, EP.orig_price, EP.validity
-                    FROM 
-                        eg_exam_packages AS EP
-                    INNER JOIN
-                        eg_%s_exam_package_wl_client AS EPWL
-                    ON
-                        EPWL.ID = EP.ID
-                    WHERE 
-                        EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
-                    AND
-                        EP.visibility=9
-                    ORDER BY
-                        EP.pack_name, EP.validity;
+                    SELECT EP.ID, EP.pack_name, EPWL.l0_price AS price, EP.orig_price, EP.validity
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
+                    AND EP.visibility=9
+                    ORDER BY EP.pack_name, EP.validity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
@@ -1593,12 +1585,14 @@ class EC_UnlockAjax(BaseHandler):
             'test_total': 0, # Total no of tests in L0
             'data': [] # [current price, regular price, validity, url of the package, popular or not]
         }
-        for x in res:
-            popular = False
-            if x['price'] >= 499:
-                popular = True
-            p = [float(x['price']), float(x['orig_price']), int(x['validity']), "/cart/exam_package/%s" % x['id'], popular]
-            DS['data'].append(p)
+        max_element = [0, res[0]['price']]
+        for idx, pack in enumerate(res):
+            info = [float(pack['price']), float(pack['orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False]
+            DS['data'].append(info)
+            if info[0] > max_element[1]:
+                max_element = [idx, pack['price']]
+        # Set the max price package as the most popular
+        DS['data'][max_element[0]][4] = True
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 

@@ -623,7 +623,7 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 await connection.fetch(q)
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
-                q = "INSERT INTO eg_%s_exam_package_wl_client (ID, description, price) SELECT ID, description, price FROM eg_exam_packages WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND level_applicable=0 RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                q = "INSERT INTO eg_%s_exam_package_wl_client (ID, l0_description, l0_price, l0_test_count) SELECT ID, '__', price, 0 FROM eg_exam_packages WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND level_applicable=0 RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 print('>> Inherited following L0 packages:', res)
             else:
@@ -716,10 +716,10 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 '''
                 # STEP 4: Add the packages from L0
                 '''
-                q = "INSERT INTO eg_%s_exam_package_wl_client(ID, description, price) SELECT ID, '__', price FROM eg_exam_packages WHERE level_applicable=0 AND ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND exam_id IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+                q = "INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_price, l0_test_count) SELECT ID, '__', price, 0 FROM eg_exam_packages WHERE level_applicable=0 AND ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND exam_id IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 print('>> Inherited following L0 packages:', res)
-            
+
             # STEP 5: Update package description
             await updateL0packDescription(connection, eg_hosttable_prefix)
 
@@ -933,10 +933,10 @@ class ajaxPackages(BaseHandler):
             data = []
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.orig_price, EEPWL.price, EEP.validity FROM eg_%s_exam_package_wl_client AS EEPWL INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id ORDER BY EE.popularity, EEP.validity;" % self.eg_hosttable_prefix
+                    q = "SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.orig_price, EEPWL.l0_price, EEP.validity FROM eg_%s_exam_package_wl_client AS EEPWL INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id ORDER BY EE.popularity, EEP.validity;" % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
-                        data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], float(pack['orig_price']), float(pack['price']), int(pack['validity'])])
+                        data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], float(pack['orig_price']), float(pack['l0_price']), int(pack['validity'])])
             self.set_header("Content-Type", "application/json; charset=UTF-8")
             self.write(escape.json_encode(data))
         else:
@@ -949,7 +949,7 @@ class ajaxPackages(BaseHandler):
             if self.get_argument('update_price', None) is not None:
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = "UPDATE eg_%s_exam_package_wl_client SET price=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
+                        q = "UPDATE eg_%s_exam_package_wl_client SET l0_price=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                         await connection.execute(q, data['new_price'], data['pack_id'])
                 return self.write("1")
         else:
