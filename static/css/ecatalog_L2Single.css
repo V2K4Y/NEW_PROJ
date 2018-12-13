@@ -548,3 +548,236 @@ ul.TS_breadcrumb_div li a:hover {
     color: #fff;
 }
 /*breadcrumb end*/
+.lang_style {
+  margin: 0px 12px 18px 0px;
+  font-size: 15px;
+}
+.lang_style .new_abc {
+  background-color: #45c35f;
+  border: 1px solid;
+  margin-left: 5px;
+  border-color: #45c35f;
+  border-radius: 50%;
+  padding: 5px 9px;
+  cursor: default;
+  color: #fff;
+}
+/*package chart css start*/
+.tsP_package {
+  padding: 53px 0 41px 0;
+}
+.tsP_packagesLeft_point {
+  width: 28%;
+  padding: 0 0 0 0;
+  list-style: none;
+  display: inline-block;
+  transform: translateY(-64px);
+}
+.tsP_packagesLeft_point li{
+  color: #848484; 
+}
+.tsP_packagesLeft_point li,.tsP_packagesDays li {
+  font-family: 'Raleway-Medium';
+  font-size: 17px;
+  padding: 6px 7px 6px 7px;
+}
+.tsP_packagesDays li{
+  color: #548b9f;
+}
+.tsP_packagesDays li:nth-child(odd) {
+    background-color: #fff;
+}
+.tsP_packagesDays li:nth-child(even) {
+    background-color: #f2f2f2;
+}
+.tsP_ts_stamp_div {
+  position: relative;
+}
+.tsP_stamp_heading,.tsP_stampImG{
+  display: inline-block;
+}
+.tsP_stamp_heading {
+  width: 67%;
+}
+.tsP_stampImG {
+  width: 30%;
+  padding: 0 0 0 5px;
+}
+.tsP_stampImG img {
+  -webkit-transform: rotate(-36deg);
+  -moz-transform: rotate(-36deg);
+  -ms-transform: rotate(-36deg);
+  -o-transform: rotate(-36deg);
+  transform: rotate(-36deg);
+  margin: 0px auto;
+}
+.tsP_tst_series_heading {
+  color: #060814;
+  font-size: 40px;
+  font-weight: 500;
+  font-family: raleway-semibold;
+  transform: translateY(-34px);
+}
+.tsP_packagesDays {
+  padding: 5px 0px 5px 0px;
+  list-style: none;
+  border: 1px solid #d7d7d7;
+  border-radius: 9px;
+  text-align: center;
+  margin: 0 7px 0 0;
+}
+.tsP_disPrice_div {
+  margin: -11px -7px 0 -7px;
+  background: #f7fcff;
+  border-top-left-radius: 9px;
+  border-top-right-radius: 9px;
+  padding: 13px 0 0px 0;
+}
+.tsP_paper_price {
+  font-family: 'Raleway-semibold';
+}
+.tsP_paper_price .tsP_priceless {
+  font-size: 27px;
+}
+.tsP_paper_price .tsP_realprice_line {
+  text-decoration: line-through;
+  color: #548b9f;
+}
+.tsP_paper_price .tsP_realprice {
+  font-size: 21px;
+}
+.tsP_realprice_line span {
+  color: #548b9f;
+}
+.tsP_discPrice {
+  margin: 0 0 0 0;
+  font-size: 11px;
+  width: 80px;
+  color: #787878;
+  background: #f2f2f2;
+  border: 1px solid #dfdfdf;
+  border-radius: 50px;
+  padding: 1px 3px;
+}
+.days_text {
+  margin: 9px 0 5px 0;
+  font-family: 'Raleway-semibold';
+  font-size: 30px;
+}
+.tsP_disc_days, .tsP_package_pricing {
+  border-bottom: 1px solid #d7d7d7;
+  padding: 0 12px 0 12px;
+
+}
+.tsP_point_firstDiv {
+  height: 125px;
+  position: relative;
+  padding: 6px 7px 0px 7px !important;
+}
+.tsP_package_Hover:hover .tsP_disPrice_div {
+  background: #252525;
+  color: #fff;
+}
+.tsP_package_Hover:hover .tsP_package_pricing {
+  background: #000000;
+}
+.tsP_package_Hover:hover .tsP_discPrice {
+  background: #fef4f3;
+  color: #ed403c;
+  border: 1px solid #ed403c;
+}
+.tsP_package_Hover:hover .tsP_disc_days {
+  border-bottom: 1px solid #000000;
+}
+.tsP_package_Hover:hover .tsP_paper_price .tsP_realprice_line {
+  color: #c63437;
+}
+.tsP_package_Hover:hover .tsP_realprice_line span {
+  color: #fff;
+}
+.tsP_package_Hover:hover li {
+  color: #43c45d;
+}
+.tsP_highlighted {
+  border: 1px solid #ed7119;
+}
+.tsP_disc_days {
+  position: relative;
+}
+.tsP_disc_days img {
+  position: absolute;
+  top: -3px;
+  right: 15px;
+}
+.TsP_popular_box {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #ed7119;
+  top: -40px;
+  right: -71px;
+  border-radius: 6px;
+}
+.TsP_popular_box:after, .TsP_popular_box:before {
+  top: 100%;
+  left: 34%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+}
+
+.TsP_popular_box:after {
+  border-color: rgba(255, 255, 255, 0);
+  border-top-color: #fff;
+  border-width: 7px;
+  margin-left: -7px;
+}
+.TsP_popular_box:before {
+  border-color: rgba(237, 113, 25, 0);
+  border-top-color: #ed7119;
+  border-width: 8px;
+  margin-left: -8px;
+}
+.tsP_populrText {
+  color: #e66f13;
+  margin: 0 0 0 0;
+  padding: 3px 6px 3px 2px;
+}
+.tsP_populr_div {
+  position: relative;
+  width: 141px;
+}
+.tsP_populr_div .tsP_populrClose {
+  position: absolute;
+  top: -10px;
+  right: -2px;
+  color: #e66f13;
+  padding: 0px 6px;
+  font-family: 'Raleway-Regular';
+  text-decoration: none;
+  font-size: 26px;
+}
+.tsP_package_Hover {
+  width: 17%;
+  display: inline-block;
+}
+.tsP_disc_getButton .btn {
+  background: #57bd69;
+  color: #fff;
+  font-family: raleway-semibold;
+  font-size: 17px;
+  margin: 23px auto 0px;
+  visibility: hidden;
+}
+.tsP_package_Hover:hover .tsP_disc_getButton .btn{
+  visibility: visible;
+}
+.tsP_disc_getButton a {
+  text-decoration: none;
+}
+/*package chart css end*/
+.unlock_test {
+  padding: 0;
+}

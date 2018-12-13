@@ -273,6 +273,7 @@
         </div>
         {% end %}
     </footer>
+    {% if r_data.get('whitelabel_priviledge_client') %}
     <!-- Load Facebook SDK for JavaScript -->
     <div id="fb-root"></div>
     <script>
@@ -291,9 +292,18 @@
             js.src = 'https://connect.facebook.net/en_US/sdk/xfbml.customerchat.js';
             fjs.parentNode.insertBefore(js, fjs);
         }(document, 'script', 'facebook-jssdk'));
+        
+        // (function(d, s, id){
+        //     var js, fjs = d.getElementsByTagName(s)[0];
+        //     if (d.getElementById(id)) {return;}
+        //     js = d.createElement(s); js.id = id;
+        //     js.src = "https://connect.facebook.net/en_US/sdk.js";
+        //     fjs.parentNode.insertBefore(js, fjs);
+        // }(document, 'script', 'facebook-jssdk'));
     </script>
     <!-- Your customer chat code -->
     <div class="fb-customerchat" attribution=setup_tool page_id="238309496533338" theme_color="#0084ff" logged_in_greeting="Hi! How can we help you today?" logged_out_greeting="Hi! How can we help you today?"></div>
+    {% end %}
     <script>
         jQuery(document).ready(function($) {
             $(".TS_Search_Modal_head").show();
