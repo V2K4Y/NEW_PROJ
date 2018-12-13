@@ -92,16 +92,60 @@
 							<center><h2 class="test-primary">Loading....</h2></center>
 						</div>
 						<div class="mobExm_scroll_unlock_div" ng-if="!ajaxLoadingPk">
-							<div class="mobEx_testSunlock_paper" ng-repeat="x in package_data">
-								<div class="mobEx_testSunlock_paper_head">
-									<h4 ng-bind="x[0]"></h4>
-									<p class="mobEx_testS_paper_price"><span class="mobEx_testS_priceless"><sup>&#x20b9;</sup><span ng-bind="x[1]"></span></span>
-									<span class="mobEx_testS_realprice"><sup>₹</sup><span class="mobEx_testS_realprice_line"><span ng-bind="x[2]"></span></span></span> </p>
-									<p class="mobEx_testS_disc_perc">SAVE <span ng-bind="pack_discount(x[1], x[2])"></span>%</p>
-								</div>
-								<div class="mobEx_testSunlock_paper_body">
-									<p>For <u><span ng-bind="x[3]"></span> day<span ng-if="x[3] > 1">s</span></u></p>
-									<a target="_self" ng-href="{{!x[4]}}"><button class="btn btn-primary center-block">BUY NOW</button></a>
+							<!-- package chart mob start -->
+							<div class="mobEx_packages">
+								<div class="container">
+									<div class="row">
+										<div class="col-xs-12">
+											<div class="mobEx_ts_stamp_div">
+												<div class="mobEx_stamp_heading">
+													<h2 class="mobEx_tst_series_heading" ng-bind="package_data.test_total+' Tests'"></h2>
+												</div>
+												<div class="mobEx_stampImG">
+													<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
+												</div>
+											</div>
+											<div class="mobEx_packages_scroll">
+												<ul class="mobEx_packagesDays" ng-repeat="x in package_data.data" ng-class="x[4]?'mobEx_highlighted':''">
+													<li class="mobEx_point_firstDiv">
+														<div class="mobEx_popular_box">
+															<div class="mobEx_populr_div" ng-if="x[4]">
+																<p class="mobEx_populrText">Most Popular</p>
+																<a href="javascript:void(0);" class="mobEx_populrClose" ></a>
+															</div>
+														</div>
+														<div class="mobEx_disPrice_div">
+															<div class="mobEx_disc_days">
+																<p class="mobEx_discPrice">SAVE <span ng-bind="pack_discount(x[0], x[1])+'%'"></span></p>
+																<h3 class="days_text" ng-bind="x[2]+' Days'"></h3>
+																<img ng-if="x[4]" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+															</div>
+															<div class="mobEx_package_pricing">
+																<p class="mobEx_paper_price"><span class="mobEx_priceless" ng-bind="'₹'+x[0]"></span> 
+																	<span class="mobEx_realprice"><sup>₹</sup><span class="mobEx_realprice_line"><span ng-bind="x[1]"></span></span></span> 
+																</p>
+															</div>
+														</div>
+													</li>
+													<li class="mobEx_packagePoint"><a href="javascript:void(0);"><i class="fa fa-angle-down"></i></a>
+														<ul class="mobEx_packagePoint_view" style="display: block;">
+															<li>All India</li>
+															<li>Personalised performance analysis</li>
+															<li>Online speed test as per latest pattern</li>
+															<li>Topic-wise questions</li>
+															<li>Save your study time by 40%</li>
+															<li>Discussion forum</li>
+															<li>Save 50% from market price</li>
+															<li>A virtual tutor to access your test</li>
+															<li>Expected difficulty level</li>
+															<li>Trusted by 1 Million students</li>
+															<li><a ng-href="{{!x[3]}}" target="_self"><button type="button" class="btn center-block mobEx_package_buy">Get this!</button></a></li>
+														</ul>
+													</li>
+												</ul>
+											</div>
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>

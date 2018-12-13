@@ -408,3 +408,217 @@ ul.mobEx_breadcrumb_div li + li::before {
  color: #c8c9ce;
  font-size: 17px;
 }
+
+/*package chart css start*/
+.mobEx_packagesDays {
+  padding: 5px 0px 5px 0px;
+  list-style: none;
+  border: 1px solid #d7d7d7;
+  text-align: center;
+  margin: 0 16px 15px 0;
+}
+.mobEx_packagesDays > li {
+  color: #548b9f;
+}
+.mobEx_disPrice_div {
+  margin: -11px -7px 0 -7px;
+  background: #f7fcff;
+  padding: 13px 0 0px 0;
+}
+.mobEx_paper_price {
+  font-family: 'Raleway-semibold';
+}
+.mobEx_paper_price .mobEx_priceless {
+  font-size: 27px;
+}
+.mobEx_paper_price .mobEx_realprice_line {
+  text-decoration: line-through;
+  color: #548b9f;
+}
+.mobEx_paper_price .mobEx_realprice {
+  font-size: 21px;
+}
+.mobEx_realprice_line span {
+  color: #548b9f;
+}
+.mobEx_discPrice {
+  margin: 0 0 0 0;
+  font-size: 11px;
+  width: 31%;
+  color: #787878;
+  background: #f2f2f2;
+  border: 1px solid #dfdfdf;
+  border-radius: 50px;
+  padding: 1px 3px;
+}
+.days_text {
+  margin: 9px 0 5px 0;
+  font-family: 'Raleway-semibold';
+  font-size: 30px;
+}
+.mobEx_disc_days, .mobEx_package_pricing {
+  border-bottom: 1px solid #d7d7d7;
+  padding: 0 12px 0 12px;
+}
+.mobEx_point_firstDiv {
+  height: 125px;
+  position: relative;
+  padding: 6px 7px 0px 7px !important;
+}
+.mobEx_packagesDays:hover .mobEx_disPrice_div {
+  background: #252525;
+  color: #fff;
+}
+.mobEx_packagesDays:hover .mobEx_package_pricing {
+  background: #000000;
+}
+.mobEx_packagesDays:hover .mobEx_discPrice {
+  background: #fef4f3;
+  color: #ed403c;
+  border: 1px solid #ed403c;
+}
+.mobEx_packagesDays:hover .mobEx_disc_days {
+  border-bottom: 1px solid #000000;
+}
+.mobEx_packagesDays:hover .mobEx_paper_price .mobEx_realprice_line {
+  color: #c63437;
+}
+.mobEx_packagesDays:hover .mobEx_realprice_line span {
+  color: #fff;
+}
+.mobEx_packagesDays:hover li {
+  color: #43c45d;
+}
+.mobEx_packagePoint > a {
+  color: #548b9f;
+  background-color: #f8f8f8;
+  border: 1px solid #dddddd;
+  border-radius: 50%;
+  font-size: 21px;
+  cursor: pointer;
+  display: block;
+  height: 33px;
+  margin: 11px auto 11px;
+  width: 34px;
+  line-height: 31px;
+  outline: none !important;
+}
+.mobEx_packagePoint_view {
+  list-style: none;
+  padding: 0 10px 12px 10px;
+}
+.mobEx_packagePoint_view li {
+  color: #848484;
+  font-family: 'Raleway-Medium';
+  font-size: 16px;
+  padding: 6px 5px 6px 5px;
+}
+.mobEx_ts_stamp_div {
+  position: relative;
+}
+.mobEx_stamp_heading,.mobEx_stampImG{
+  display: inline-block;
+}
+.mobEx_stamp_heading {
+  width: 67%;
+}
+.mobEx_stampImG {
+  width: 30%;
+  padding: 0 0 0 5px;
+}
+.mobEx_stampImG img {
+  -webkit-transform: rotate(-36deg);
+  -moz-transform: rotate(-36deg);
+  -ms-transform: rotate(-36deg);
+  -o-transform: rotate(-36deg);
+  transform: rotate(-36deg);
+  margin: 0px auto;
+}
+.mobEx_tst_series_heading {
+  color: #060814;
+  font-size: 40px;
+  font-weight: 500;
+  font-family: raleway-semibold;
+  transform: translateY(-34px);
+}
+.mobEx_popular_box {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #ed7119;
+  top: -40px;
+  right: -5px;
+  border-radius: 6px;
+}
+.mobEx_popular_box:after, .mobEx_popular_box:before {
+  top: 100%;
+  left: 75%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+}
+
+.mobEx_popular_box:after {
+  border-color: rgba(255, 255, 255, 0);
+  border-top-color: #fff;
+  border-width: 7px;
+  margin-left: -7px;
+}
+.mobEx_popular_box:before {
+  border-color: rgba(237, 113, 25, 0);
+  border-top-color: #ed7119;
+  border-width: 8px;
+  margin-left: -8px;
+}
+.mobEx_populrText {
+  color: #e66f13;
+  margin: 0 0 0 0;
+  padding: 3px 6px 3px 2px;
+}
+.mobEx_populr_div {
+  position: relative;
+  width: 141px;
+}
+.mobEx_populr_div .mobEx_populrClose {
+  position: absolute;
+  top: -10px;
+  right: -2px;
+  color: #e66f13;
+  padding: 0px 6px;
+  font-family: 'Raleway-Regular';
+  text-decoration: none;
+  font-size: 26px;
+}
+.mobEx_highlighted {
+  border: 1px solid #ed7119;
+  margin: 55px 0 15px 0;
+}
+.mobEx_disc_days {
+  position: relative;
+}
+.mobEx_disc_days img {
+  position: absolute;
+  top: -3px;
+  right: 15px;
+}
+.mobEx_packages_scroll {
+    overflow: auto;
+    white-space: nowrap;
+    margin: -30px -15px 0 -15px;
+    padding: 0 15px 0 15px;
+}
+.mobEx_packages_scroll .mobEx_packagesDays {
+  display: inline-block;
+  width: 86%;
+  white-space: normal;
+}
+.mobEx_package_buy {
+  background: #57bd69;
+  color: #fff;
+  font-family: raleway-semibold;
+  font-size: 17px;
+  margin: 6px auto 0px;
+}
+/*package chart css end*/
