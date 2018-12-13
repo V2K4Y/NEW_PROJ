@@ -1595,7 +1595,7 @@ class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT EP.pack_name, EPWL.description, EPWL.price, EP.orig_price, EP.validity FROM eg_exam_packages AS EP INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID WHERE EP.ID=$1;" % self.eg_hosttable_prefix
+                q = "SELECT EP.pack_name, EPWL.l0_description AS description, EPWL.l0_price AS price, EP.orig_price, EP.validity FROM eg_exam_packages AS EP INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID WHERE EP.ID=$1;" % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(pack_id))
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
         DS = [res['pack_name'], res['description'], float(res['price']), float(res['orig_price']), int(res['validity']), pack_id]
@@ -1659,13 +1659,11 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             # Check 5
             # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
             q = '''
-                SELECT
-                    EPWL.price
-                FROM
-                    eg_coupongroup_package_map AS CPM
+                SELECT EPWL.l0_price AS price
+                FROM eg_coupongroup_package_map AS CPM
                 INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                WHERE coupongroup_id=$1 AND package_id=$2;
+                WHERE CPM.coupongroup_id=$1 AND CPM.package_id=$2;
                 ''' % eg_hosttable_prefix
             package = await connection.fetchrow(q, coupon['coupongroup_id'], pack_id)
             log.info(" ## DB_CALL: Check if the coupon is applicable on the choosen package")
@@ -1849,7 +1847,7 @@ class PaymentHandler(BaseHandler):
                 q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                 user = await connection.fetchrow(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
-                q = "SELECT EP.ID, EP.pack_name, EPWL.price FROM eg_exam_packages AS EP INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID WHERE EP.ID=$1;" % self.eg_hosttable_prefix
+                q = "SELECT EP.ID, EP.pack_name, EPWL.l0_price AS price FROM eg_exam_packages AS EP INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID WHERE EP.ID=$1;" % self.eg_hosttable_prefix
                 package = await connection.fetchrow(q, pack_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
 
