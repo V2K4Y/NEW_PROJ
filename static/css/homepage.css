@@ -105,7 +105,7 @@ h3.tst_banner_text {
 .tS_testimonial{
   background: #f3f8fe;
 }
-.tst_series_exam {
+/* .tst_series_exam {
   width: 29%;
   float: left;
   display: table;
@@ -119,7 +119,7 @@ h3.tst_banner_text {
   margin: 18px 10px;
   height: 124px;
   cursor: pointer
-}
+} */
 
 .tst_series_exam .tst_series_exm_middle {
   display: table-cell;
@@ -893,4 +893,22 @@ h3.tst_banner_text {
 .testS_exam_search .form-control.loading {
   background: url(../images/loadingInput.gif) no-repeat right center;
   background-color: #fff !important;
+}
+.tst_series_exam {
+  width: 29%;
+  float: left;
+  display: table;
+  text-align: center;
+  box-shadow: 0 4px 8px 0 rgba(95,95,95,.2),0 6px 20px 0 rgba(146,146,146,.2);
+  background-color: #fff;
+  font-family: raleway-semibold;
+  border-radius: 6px;
+  padding: 10px;
+  transition: all .3s ease-in;
+  margin: 18px 10px;
+  height: 150px;
+  cursor: pointer;
+}
+.tst_series_exam:focus {
+  text-decoration: none;
 }
