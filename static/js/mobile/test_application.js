@@ -565,7 +565,7 @@
 	        });
 		}
 		$scope.nbspToSpace = function(html) {
-			return html.replace(/&nbsp;/g, ' ');
+			return html.replace(/&nbsp;/g, '&nbsp; ');
 		}
 		$scope.openSlidePopUp = function () {
 			$scope.openSide = !$scope.openSide;
