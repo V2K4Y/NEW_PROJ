@@ -63,8 +63,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     2. replaceImage()             : Used for replacing uploaded image name with new random image name before question submit in admin.py
     3. replaceSupSub()            : Used for replacing superscript & subscript shortcode before question submit in admin.py
     4. getCurrentTime()           : Used to get the current UTC aware datetime object
-    5. updateL0packDescription()  : To update the description in L0 packages based on the sunscribed content
-    6. decodeLanguageCode() : Used to convert a list of language code into a dictionary of code & name
+    5. updateL0packDescription()  : To update the description, test_count for L0 packages based on the sunscribed content
+    6. decodeLanguageCode()       : Used to convert a list of language code into a dictionary of code & name
 '''
 
 def seo_transform(x):
@@ -124,7 +124,7 @@ async def updateL0packDescription(connection, eg_hosttable_prefix):
             WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
             ''' % eg_hosttable_prefix
         L2_candidates = await connection.fetch(q, pack['pack_id'])
-        # Get all the L4s for the given L2
+        # Get all the subscribed L4s for the subscribed L2s and update tests count based on that.
         q = '''
             SELECT COUNT(1)
             FROM eg_tests
@@ -136,7 +136,6 @@ async def updateL0packDescription(connection, eg_hosttable_prefix):
             );
             ''' % eg_hosttable_prefix
         test_count = await connection.fetchval(q, [_['l2_id'] for _ in L2_candidates])
-        print('Updating package:', pack['l0_name'], '-->', test_count)
         pack_name = pack['l0_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
