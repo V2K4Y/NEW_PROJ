@@ -808,3 +808,10 @@ ul.mobQS_quest_ans_click li {
   margin-right: 10px;
   margin-left: 10px;
 }
+
+@media only screen and (min-device-width: 320px) and (max-device-width: 568px)
+and (-webkit-device-pixel-ratio: 2) and (device-aspect-ratio: 40/71){
+ .mobQS_question_nob_list {
+   height: 205px;
+ }
+}
