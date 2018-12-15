@@ -558,51 +558,30 @@ class ajaxHomePage(BaseHandler):
                q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
                user_count = await connection.fetchval(q)
                q = '''
-               SELECT 
-                    L0.exam_name, 
-                    L1_x.total 
-               FROM 
-                    eg_exams AS L0 
+               SELECT L0.exam_name, L1_x.total 
+               FROM eg_exams AS L0 
                INNER JOIN (
-                    SELECT 
-                         L1.parent_id, 
-                         SUM(L1_x.total) AS total 
-                    FROM 
-                         eg_exams AS L1 
+                    SELECT L1.parent_id, SUM(L1_x.total) AS total 
+                    FROM eg_exams AS L1 
                     INNER JOIN (
-                         SELECT 
-                              L2.parent_id, 
-                              SUM(L3.total) AS total 
-                         FROM 
-                              eg_exams AS L2 
-                         INNER JOIN (
-                              SELECT 
-                                   L4.exam_id, 
-                                   SUM(L5.total) AS total 
-                              FROM 
-                                   eg_sections AS L4 
-                              INNER JOIN(
-                                   SELECT 
-                                        section_id, 
-                                        COUNT(*) AS total 
-                                   FROM 
-                                        eg_tests 
-                                   GROUP BY 
-                                        section_id
-                              ) AS L5 ON L4.ID = L5.section_id 
-                              INNER JOIN
-                                   eg_%s_section_subscription AS SS ON SS.ID = L4.ID 
-                              GROUP BY 
-                                   L4.exam_id
-                              ) AS L3 ON L2.ID = L3.exam_id 
-                         GROUP BY 
-                              L2.parent_id
-                         ) AS L1_x ON L1_x.parent_id = L1.ID 
-                    GROUP BY 
-                         L1.parent_id
+                        SELECT L2.parent_id, SUM(L3.total) AS total 
+                        FROM eg_exams AS L2 
+                        INNER JOIN (
+                            SELECT L4.exam_id, SUM(L5.total) AS total 
+                            FROM eg_sections AS L4 
+                            INNER JOIN(
+                                SELECT section_id, COUNT(*) AS total 
+                                FROM eg_tests 
+                                GROUP BY section_id
+                            ) AS L5 ON L4.ID = L5.section_id 
+                            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID 
+                            GROUP BY L4.exam_id
+                        ) AS L3 ON L2.ID = L3.exam_id 
+                        GROUP BY L2.parent_id
+                    ) AS L1_x ON L1_x.parent_id = L1.ID 
+                    GROUP BY L1.parent_id
                ) AS L1_x ON L1_x.parent_id = L0.id 
-               ORDER BY
-                    L0.popularity;
+               ORDER BY L0.popularity;
                ''' % self.eg_hosttable_prefix
                exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q)]
         data = {'user_count': user_count, 'test_count': test_count, 'exam_dist': exam_dist}
@@ -623,7 +602,16 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 await connection.fetch(q)
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
-                q = "INSERT INTO eg_%s_exam_package_wl_client (ID, l0_description, l0_price, l0_test_count) SELECT ID, '__', price, 0 FROM eg_exam_packages WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND level_applicable=0 RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                q = '''
+                    INSERT INTO eg_%s_exam_package_wl_client (ID, l0_description, l0_price, l0_test_count)
+                        SELECT ID, '__', price, 0
+                        FROM eg_exam_packages
+                        WHERE ID NOT IN (
+                            SELECT ID
+                            FROM eg_%s_exam_package_wl_client
+                        )
+                        AND level_applicable=0
+                    RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 print('>> Inherited following L0 packages:', res)
             else:
@@ -662,13 +650,43 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                     curr_level, backtrack_id = start_level, start_id
                     while curr_level > 0:
                         if 1 <= curr_level <= 2:
-                            q = "INSERT INTO eg_%s_exam_subscription(ID, level) SELECT parent_id, $1 FROM eg_exams WHERE ID=$2 AND parent_id NOT IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                            q = '''
+                                INSERT INTO eg_%s_exam_subscription(ID, level)
+                                    SELECT parent_id, $1
+                                    FROM eg_exams
+                                    WHERE ID=$2
+                                    AND parent_id NOT IN (
+                                        SELECT ID
+                                        FROM eg_%s_exam_subscription
+                                        WHERE level=$1
+                                    )
+                                RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                             backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
                         elif curr_level == 3:
-                            q = "INSERT INTO eg_%s_exam_subscription(ID, level) SELECT exam_id, $1 FROM eg_sections WHERE ID=$2 AND exam_id NOT IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                            q = '''
+                                INSERT INTO eg_%s_exam_subscription(ID, level)
+                                    SELECT exam_id, $1
+                                    FROM eg_sections
+                                    WHERE ID=$2
+                                    AND exam_id NOT IN (
+                                        SELECT ID
+                                        FROM eg_%s_exam_subscription
+                                        WHERE level=$1
+                                    )
+                                RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                             backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
                         else:
-                            q = "INSERT INTO eg_%s_section_subscription(ID, level) SELECT parent_id, $1 FROM eg_sections WHERE ID=$2 AND parent_id NOT IN (SELECT ID FROM eg_%s_section_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                            q = '''
+                                INSERT INTO eg_%s_section_subscription(ID, level)
+                                SELECT parent_id, $1
+                                FROM eg_sections
+                                WHERE ID=$2
+                                AND parent_id NOT IN (
+                                    SELECT ID
+                                    FROM eg_%s_section_subscription
+                                    WHERE level=$1
+                                )
+                            RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                             backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
                         if len(backtrack_id) == 0:
                             print('>> Parent exist for curr_level %s. No more backtracking required.' % curr_level)
@@ -697,7 +715,18 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 for curr_level in range(start_level, 5):
                     if 1 <= curr_level <= 2:
                         # Insert if not present
-                        q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT ID, level FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[]) AND ID NOT IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                        q = '''
+                            INSERT INTO eg_%s_exam_subscription (ID, level)
+                                SELECT ID, level
+                                FROM eg_exams
+                                WHERE level=$1
+                                AND parent_id = ANY($2::int[])
+                                AND ID NOT IN (
+                                    SELECT ID
+                                    FROM eg_%s_exam_subscription
+                                    WHERE level=$1
+                                )
+                            RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                         res = await connection.fetch(q, curr_level, current_parent_ids)
                         print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
@@ -705,7 +734,18 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                         q = "SELECT ID FROM eg_exams WHERE level=$1 AND parent_id = ANY($2::int[]);"
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                     else:
-                        q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]) AND ID NOT IN (SELECT ID FROM eg_%s_section_subscription WHERE level=$1) RETURNING ID;" % (eg_hosttable_prefix, 'exam_id' if curr_level == 3 else 'parent_id', eg_hosttable_prefix)
+                        q = '''
+                            INSERT INTO eg_%s_section_subscription (ID, level)
+                                SELECT ID, level
+                                FROM eg_sections
+                                WHERE level=$1
+                                AND %s = ANY($2::int[])
+                                AND ID NOT IN (
+                                    SELECT ID
+                                    FROM eg_%s_section_subscription
+                                    WHERE level=$1
+                                )
+                            RETURNING ID;''' % (eg_hosttable_prefix, 'exam_id' if curr_level == 3 else 'parent_id', eg_hosttable_prefix)
                         res = await connection.fetch(q, curr_level, current_parent_ids)
                         print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
@@ -716,7 +756,21 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 '''
                 # STEP 4: Add the packages from L0
                 '''
-                q = "INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_price, l0_test_count) SELECT ID, '__', price, 0 FROM eg_exam_packages WHERE level_applicable=0 AND ID NOT IN (SELECT ID FROM eg_%s_exam_package_wl_client) AND exam_id IN (SELECT ID FROM eg_%s_exam_subscription WHERE level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+                q = '''
+                    INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_price, l0_test_count)
+                        SELECT ID, '__', price, 0
+                        FROM eg_exam_packages
+                        WHERE level_applicable=0
+                        AND ID NOT IN (
+                            SELECT ID
+                            FROM eg_%s_exam_package_wl_client
+                        )
+                        AND exam_id IN (
+                            SELECT ID
+                            FROM eg_%s_exam_subscription
+                            WHERE level=0
+                        )
+                    RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 print('>> Inherited following L0 packages:', res)
 
@@ -807,7 +861,15 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
             while True:
                 # Delete parent entry if no other sibling of current node exist
                 if 1 <= curr_level <= 2:
-                    q = "SELECT COUNT(1) FROM eg_exams AS X1 INNER JOIN eg_%s_exam_subscription AS X2 ON X2.ID = X1.ID WHERE X1.parent_id = (SELECT parent_id FROM eg_exams WHERE level=$1 AND ID=$2);" % eg_hosttable_prefix
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_exams AS X1
+                        INNER JOIN eg_%s_exam_subscription AS X2 ON X2.ID = X1.ID
+                        WHERE X1.parent_id IN (
+                            SELECT parent_id
+                            FROM eg_exams
+                            WHERE level=$1 AND ID=$2
+                        );''' % eg_hosttable_prefix
                     siblings_count = await connection.fetchval(q, curr_level, curr_id)
                     print('>> Sibling count at level %s:' % curr_level, siblings_count)
                     if siblings_count == 0:
@@ -826,7 +888,15 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                         break
                 elif 3 <= curr_level <= 4:
                     parent_col_name = 'exam_id' if curr_level == 3 else 'parent_id'
-                    q = "SELECT COUNT(1) FROM eg_sections AS X1 INNER JOIN eg_%s_section_subscription AS X2 ON X2.ID = X1.ID WHERE X1.%s = (SELECT %s FROM eg_sections WHERE level=$1 AND ID=$2);" % (eg_hosttable_prefix, parent_col_name, parent_col_name)
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_sections AS X1
+                        INNER JOIN eg_%s_section_subscription AS X2 ON X2.ID = X1.ID
+                        WHERE X1.%s = (
+                            SELECT %s
+                            FROM eg_sections
+                            WHERE level=$1 AND ID=$2
+                        );''' % (eg_hosttable_prefix, parent_col_name, parent_col_name)
                     siblings_count = await connection.fetchval(q, curr_level, curr_id)
                     print('>> Sibling count at level %s:' % curr_level, siblings_count)
                     if siblings_count == 0:
@@ -865,7 +935,13 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
             
             # STEP 4: Deleting non-required L0 packages
-            q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID NOT IN (SELECT EEP.ID FROM eg_exam_packages AS EEP INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EEP.exam_id WHERE EES.level=0) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+            q = '''
+                DELETE FROM eg_%s_exam_package_wl_client
+                WHERE ID NOT IN (
+                    SELECT EEP.ID FROM eg_exam_packages AS EEP
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EEP.exam_id
+                    WHERE EES.level=0
+                ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
             print('>> Deleted L0 local packages:', res)
 
@@ -883,26 +959,52 @@ class ajaxContentDelete(BaseHandler):
             async with connection.transaction():
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
-                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=1 ORDER BY EE.popularity, EE.exam_name;" % self.eg_hosttable_prefix
+                    q = '''
+                        SELECT EE.ID, EE.exam_name AS name
+                        FROM eg_exams AS EE
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        WHERE EE.parent_id=$1 AND EE.level=1
+                        ORDER BY EE.popularity, EE.exam_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L0_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
-                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.parent_id=$1 AND EE.level=2 ORDER BY EE.popularity, EE.exam_name;" % self.eg_hosttable_prefix
+                    q = '''
+                        SELECT EE.ID, EE.exam_name AS name
+                        FROM eg_exams AS EE
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        WHERE EE.parent_id=$1 AND EE.level=2
+                        ORDER BY EE.popularity, EE.exam_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L1_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
-                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.exam_id=$1 AND ES.level=3 ORDER BY ES.popularity, ES.section_name;" % self.eg_hosttable_prefix
+                    q = '''
+                        SELECT ES.ID, ES.section_name AS name
+                        FROM eg_sections AS ES
+                        INNER JOIN eg_%s_section_subscription
+                        AS ESS ON ES.ID = ESS.ID
+                        WHERE ES.exam_id=$1 AND ES.level=3
+                        ORDER BY ES.popularity, ES.section_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L2_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
-                    q = "SELECT ES.ID, ES.section_name AS name FROM eg_sections AS ES INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID WHERE ES.parent_id=$1 AND ES.level=4 ORDER BY ES.popularity, ES.section_name;" % self.eg_hosttable_prefix
+                    q = '''
+                        SELECT ES.ID, ES.section_name AS name
+                        FROM eg_sections AS ES
+                        INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID
+                        WHERE ES.parent_id=$1 AND ES.level=4
+                        ORDER BY ES.popularity, ES.section_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L3_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
-                    q = "SELECT EE.ID, EE.exam_name AS name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.level=0 ORDER BY EE.popularity;" % self.eg_hosttable_prefix
+                    q = '''
+                        SELECT EE.ID, EE.exam_name AS name
+                        FROM eg_exams AS EE
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        WHERE EE.level=0
+                        ORDER BY EE.popularity;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
         data = [(x['id'], x['name']) for x in res]
@@ -933,7 +1035,12 @@ class ajaxPackages(BaseHandler):
             data = []
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.orig_price, EEPWL.l0_price, EEP.validity FROM eg_%s_exam_package_wl_client AS EEPWL INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id ORDER BY EE.popularity, EEP.validity;" % self.eg_hosttable_prefix
+                    q = '''
+                        SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.orig_price, EEPWL.l0_price, EEP.validity
+                        FROM eg_%s_exam_package_wl_client AS EEPWL
+                        INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
+                        INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id
+                        ORDER BY EE.popularity, EEP.validity;''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
                         data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], float(pack['orig_price']), float(pack['l0_price']), int(pack['validity'])])
@@ -963,34 +1070,22 @@ class ajaxCouponStatus(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT
-                        CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
-                    FROM
-                        eg_coupon_groups AS CG
+                    SELECT CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
+                    FROM eg_coupon_groups AS CG
                     INNER JOIN (
-                        SELECT
-                            coupongroup_id , COUNT(coupongroup_id) AS total_count
-                        FROM
-                            eg_%s_coupons
-                        GROUP BY
-                            coupongroup_id
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS total_count
+                        FROM eg_%s_coupons
+                        GROUP BY coupongroup_id
                     ) AS TC
-                    ON
-                        TC.coupongroup_id = CG.ID
+                    ON TC.coupongroup_id = CG.ID
                     INNER JOIN (
-                        SELECT
-                            coupongroup_id , COUNT(coupongroup_id) AS active_count
-                        FROM
-                            eg_%s_coupons
-                        WHERE
-                            activation_count < total_issueable
-                        AND
-                            expiry_date > now() AT TIME ZONE 'UTC'
-                        GROUP BY
-                            coupongroup_id
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
+                        FROM eg_%s_coupons
+                        WHERE activation_count < total_issueable
+                        AND expiry_date > now() AT TIME ZONE 'UTC'
+                        GROUP BY coupongroup_id
                     ) AS AC
-                    ON
-                        AC.coupongroup_id = CG.ID;
+                    ON AC.coupongroup_id = CG.ID;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             insight = await connection.fetch(q)
             self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
@@ -1020,7 +1115,7 @@ class ajaxPublishPending(BaseHandler):
         data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
-    
+
     @userLevel6
     async def post(self):
         l5_id = self.get_body_argument('l5_id')
