@@ -185,7 +185,7 @@
 									<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
 								</div>
 								<div class="ts_inst_lang ts_inst_link_div_left">
-									<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test()">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
+									<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test();toggleFullScreen();">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
 								</div>
 							</div>
 						</div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load()">
+<html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load();">
 <head>
 	<title>Test Paper &#8211; {{ r_data['name_brand'] }}</title>
 	<base href="/">
@@ -46,7 +46,7 @@
 					<div class="col-xs-12 col-sm-2 col-md-2 tst_ex_logoImg">
 						<a href="/" style="background-image: url({{ r_data['logo_header'] }});"></a>
 					</div>
-					<div class="col-xs-12 col-sm-6 col-md-6 tst_ex_logoImg">
+					<div class="col-xs-12 col-sm-5 col-md-5 tst_ex_logoImg">
 						<ul class="ques_paper_breadcrumb">
 							<li><span ng-bind="test_name"></a></li>
 						</ul>
@@ -58,8 +58,8 @@
 							</select>
 						</div>
 					</div>
-					<div class="col-xs-12 col-sm-1 col-md-1 tst_ex_btn">
-						<span><a onclick="history.back()" class="ques_my_test">Back</a></span>
+					<div class="col-xs-12 col-sm-2 col-md-2 tst_ex_btn">
+						<span ng-show="test_status==1"><a ng-click="toggleFullScreen(document.documentElement)" class="ques_my_test"><span ng-if="!isFullScreen()">Enter Full Screen</span><span ng-if="isFullScreen()">Exit Full Screen</span></a></span>
 					</div>
 				</div>
 			</div>
@@ -211,7 +211,7 @@
 										<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
 									</div>
 									<div class="ts_inst_lang ts_inst_link_div_left">
-										<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test()">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
+										<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test();toggleFullScreen();">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
 									</div>
 								</div>
 							</div>

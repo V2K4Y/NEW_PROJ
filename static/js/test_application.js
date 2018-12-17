@@ -52,7 +52,7 @@
 		    }
 		}}]);
 	
-	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', function($scope, $interval, $http, $timeout, $window){
+	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', '$document', function($scope, $interval, $http, $timeout, $window, $document){
 	
 		$scope.test_data = [];
 		$scope.user_input_arr = [];
@@ -562,6 +562,40 @@
 		}
 		$scope.nbspToSpace = function(html) {
 			return html.replace(/&nbsp;/g, '&nbsp; ');
+		}
+
+		// Toogle browser screeen
+		$scope.isFullScreen = function () {
+			return (document.fullScreenElement && document.fullScreenElement !== null)
+				|| document.mozFullScreen
+				|| document.webkitIsFullScreen;
+		}
+		var requestFullScreen = function (element) {
+			if (element.requestFullscreen)
+				element.requestFullscreen();
+			else if (element.msRequestFullscreen)
+				element.msRequestFullscreen();
+			else if (element.mozRequestFullScreen)
+				element.mozRequestFullScreen();
+			else if (element.webkitRequestFullscreen)
+				element.webkitRequestFullscreen();
+		}
+		var exitFullScreen = function () {
+			if (document.exitFullscreen)
+				document.exitFullscreen();
+			else if (document.msExitFullscreen)
+				document.msExitFullscreen();
+			else if (document.mozCancelFullScreen)
+				document.mozCancelFullScreen();
+			else if (document.webkitExitFullscreen)
+				document.webkitExitFullscreen();
+		}
+		$scope.toggleFullScreen =  function (element) {
+			if ($scope.isFullScreen()) {
+				exitFullScreen();
+			}
+			else
+				requestFullScreen(element || document.documentElement);
 		}
 	}]);
 })(angular);
