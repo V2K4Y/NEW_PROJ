@@ -1042,7 +1042,7 @@ class MyTestsAttempted(BaseHandler):
                 # Aggregate tests given by user
                 q = '''
                     SELECT
-                        test.test_name, test.sect_data, test.duration, report.ID
+                        test.ID, test.test_name, test.sect_data, test.duration, report.ID
                     FROM
                         eg_tests AS test
                     INNER JOIN (
@@ -1088,7 +1088,7 @@ class MyTestsAttempted(BaseHandler):
             for val in sect_data.values():
                 questions += val['q_count']
                 marks += val['max_marks']
-            DS['attempted'][1].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
+            DS['attempted'][1].append([x['id'], x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['id'])])
 
         # For packages bought
         for x in bought:
