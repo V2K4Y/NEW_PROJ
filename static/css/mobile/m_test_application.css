@@ -28,6 +28,10 @@
 }
 body{
  font-family: 'Raleway-Regular';
+ -webkit-user-select: none;
+  -moz-user-select: -moz-none;
+  -ms-user-select: none;
+  user-select: none;
 }
 .mobQS_ques_paper_head {
   background: #515a79;
