@@ -1759,7 +1759,7 @@ class CouponPackagesAjax(BaseHandler):
             return self.write(DS)
         
         DS['status'] = True
-        DS['json_url'] = '/static/json/coupgrp_%s.json' % coupon['coupongroup_id']
+        DS['json_url'] = '/static/json/coupon_menu/coupgrp_%s_%s.json' % (self.eg_hosttable_prefix, coupon['coupongroup_id'])
         self.write(DS)
 
 

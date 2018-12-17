@@ -35,6 +35,10 @@ if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
     mkdir(getenv("USER_MEDIA_IMAGE_PATH"))
 if not exists(getenv("WHITELABEL_IMAGE_PATH")):
     mkdir(getenv("WHITELABEL_IMAGE_PATH"))
+if not exists("static/media/qdump"):
+    mkdir("static/media/qdump")
+if not exists("static/json/coupon_menu"):
+    mkdir("static/json/coupon_menu")
 ################################################################################################################################
 
 
@@ -64,7 +68,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     3. replaceSupSub()            : Used for replacing superscript & subscript shortcode before question submit in admin.py
     4. getCurrentTime()           : Used to get the current UTC aware datetime object
     5. updateL0packDescription()  : To update the description, test_count for L0 packages based on the sunscribed content
-    6. decodeLanguageCode()       : Used to convert a list of language code into a dictionary of code & name
+    6. updateCouponPopupJSON()    : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+    7. decodeLanguageCode()       : Used to convert a list of language code into a dictionary of code & name
 '''
 
 def seo_transform(x):
@@ -155,6 +160,42 @@ async def updateL0packDescription(connection, eg_hosttable_prefix):
         description = description % (pack_name, breakdown)
         q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1, l0_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
         await connection.execute(q, description, test_count, pack['pack_id'])
+
+async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
+    async with connection.transaction():
+        q = "SELECT ID FROM eg_coupon_groups;"
+        groups = await connection.fetch(q)
+
+        for grp in groups:
+            q = '''
+                SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id
+                FROM (
+                    SELECT EPM.package_id, EPM.exam_id
+                    FROM eg_coupongroup_package_map AS CPM
+                    INNER JOIN eg_examid_package_map AS EPM ON CPM.package_id = EPM.package_id
+                    WHERE CPM.coupongroup_id=$1
+                ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.exam_id
+                INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
+                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
+                ''' % eg_hosttable_prefix
+            res = await connection.fetch(q, grp['id'])
+            if not res:
+                continue
+
+            order = OrderedDict()
+            for r in res:
+                if r['l0_name'] in order:
+                    if r['l1_name'] in order[r['l0_name']][1]:
+                        order[r['l0_name']][1][r['l1_name']].append(r['l2_name'])
+                    else:
+                        order[r['l0_name']][1][r['l1_name']] = [r['l2_name']]
+                else:
+                    order[r['l0_name']] = [r['package_id'], OrderedDict([(r['l1_name'], [r['l2_name']])])]
+            dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
+            with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
+                f.write(json.dumps(dmp_data))
 
 def decodeLanguageCode(x):
     DS = []
@@ -296,64 +337,7 @@ async def generate_menu(pool):
 #################################################################
 
 #################################################################
-# 2. Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-async def generate_coupon_group_json(pool):
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = "SELECT ID FROM eg_coupon_groups;"
-            groups = await connection.fetch(q)
-
-            for grp in groups:
-                q = '''
-                    SELECT
-                        L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id
-                    FROM (
-                        SELECT
-                            EPM.package_id, EPM.exam_id
-                        FROM
-                            eg_coupongroup_package_map AS CPM
-                        INNER JOIN
-                            eg_examid_package_map AS EPM
-                        ON
-                            CPM.package_id = EPM.package_id
-                        WHERE
-                            CPM.coupongroup_id=$1
-                    ) AS X
-                    INNER JOIN
-                        eg_exams AS L2
-                    ON
-                        L2.ID = X.exam_id
-                    INNER JOIN
-                        eg_exams AS L1
-                    ON
-                        L1.ID = L2.parent_id
-                    INNER JOIN
-                        eg_exams AS L0
-                    ON
-                        L0.ID = L1.parent_id
-                    ORDER BY
-                        L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
-                    '''
-                res = await connection.fetch(q, grp['id'])
-                if not res:
-                    continue
-
-                order = OrderedDict()
-                for r in res:
-                    if r['l0_name'] in order:
-                        if r['l1_name'] in order[r['l0_name']][1]:
-                            order[r['l0_name']][1][r['l1_name']].append(r['l2_name'])
-                        else:
-                            order[r['l0_name']][1][r['l1_name']] = [r['l2_name']]
-                    else:
-                        order[r['l0_name']] = [r['package_id'], OrderedDict([(r['l1_name'], [r['l2_name']])])]
-                dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
-                with open('static/json/coupgrp_%s.json' % grp['id'], 'w') as f: 
-                    f.write(json.dumps(dmp_data))
-#################################################################
-
-#################################################################
-# 3. Generates the JSON for testseries menu shown in the edugorilla.com
+# 2. Generates the JSON for testseries menu shown in the edugorilla.com
 async def generate_external_common_menu_json(pool):
     DATA = {
         'L0': [],
@@ -389,7 +373,7 @@ async def generate_external_common_menu_json(pool):
 #################################################################
 
 #################################################################
-# 4. Initializes whilelabel client list critical for in-memory quick access throughout the application
+# 3. Initializes whilelabel client list critical for in-memory quick access throughout the application
 async def initializeWhiteLabelClientConfig(config):
     async with config['pool'].acquire() as connection:
         async with connection.transaction():

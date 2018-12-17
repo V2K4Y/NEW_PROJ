@@ -152,7 +152,6 @@ async def init():
     '''
     config = await settings.get_config()                                # Get config
     await settings.generate_menu(config['pool'])                        # Generate base.html with staic menu
-    await settings.generate_coupon_group_json(config['pool'])           # Generate coupon group popup json
     await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
     await settings.initializeWhiteLabelClientConfig(config)
     return config

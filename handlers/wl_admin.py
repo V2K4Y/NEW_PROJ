@@ -1,7 +1,7 @@
 from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
 from settings import replaceImage, replaceSupSub, decodeLanguageCode
-from settings import initializeWhiteLabelClientConfig, updateL0packDescription
+from settings import initializeWhiteLabelClientConfig, updateL0packDescription, updateCouponPopupJSON
 import os
 from uuid import uuid4
 from hashlib import sha256
@@ -589,7 +589,11 @@ class ajaxHomePage(BaseHandler):
 
 
 async def chain_subscribe(pool, eg_hosttable_prefix, data):
-    # After all the changes packge description has to be updated
+    '''
+    After all the changes are done, following 2 steps need to be done:
+        1. Packge description has to be updated
+        2. Coupon pop-up JSON needs to be updated
+    '''
     print('Input Data:', data)
     start_level, start_id = data['check_stat'][0], data['check_stat'][1]
     async with pool.acquire() as connection:
@@ -777,6 +781,9 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
             # STEP 5: Update package description
             await updateL0packDescription(connection, eg_hosttable_prefix)
 
+            # STEP 6: Update coupon-popup JSON
+            await updateCouponPopupJSON(connection, eg_hosttable_prefix)
+
 
 class ajaxContentImport(BaseHandler):
     @userLevel6
@@ -836,6 +843,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
         3. Delete all descendents of current node
         4. Delete any L0 package for a non-existent L0
         5. Update package descriptions
+        6. Update coupon pop-up menu
     '''
     print('>> Chain delete:', data)
     # Based on this varible, the page will either reload, or choose to optionally hide a button
@@ -948,6 +956,8 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
             # STEP 5: Update package description
             await updateL0packDescription(connection, eg_hosttable_prefix)
 
+            # STEP 6: Update coupon-popup JSON
+            await updateCouponPopupJSON(connection, eg_hosttable_prefix)
 
     return parent_recursive_delete_happened
 
