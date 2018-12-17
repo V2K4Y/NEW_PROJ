@@ -1005,7 +1005,7 @@ class UpdateAjaxL5(BaseHandler):
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
         exclusive_access = False
-        if access_code == '57f84228617':
+        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1023,7 +1023,7 @@ class UpdateAjaxL5_Section(BaseHandler):
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
         exclusive_access = False
-        if access_code == '57f84228617':
+        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1049,7 +1049,7 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
         exclusive_access = False
-        if access_code == '57f84228617':
+        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1077,7 +1077,7 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
         exclusive_access = False
-        if access_code == '57f84228617':
+        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1115,16 +1115,11 @@ class UpdateAjaxPackages(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT
-                        EP.ID, EP.pack_name, EP.price, EP.orig_price, EP.validity, EP.description
-                    FROM
-                        eg_exam_packages AS EP
-                    INNER JOIN
-                        eg_examid_package_map AS EPM
-                    ON
-                        EP.ID = EPM.package_id
-                    WHERE
-                        EPM.exam_id=%s
+                    SELECT EP.ID, EP.pack_name, EP.price, EP.orig_price, EP.validity, EP.description
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_examid_package_map AS EPM
+                    ON EP.ID = EPM.package_id
+                    WHERE EPM.exam_id=%s
                     ''' % L2_id
                 packages = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdatePack ajax.")
