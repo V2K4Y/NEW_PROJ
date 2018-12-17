@@ -142,7 +142,7 @@ ul.report_breadcrumb li a:hover {
 	display: inline-block;
 	text-align: right;
 }
-.exam_course_test_paper_start a {
+/* .exam_course_test_paper_start a {
 	background: #f0faf2;
 	color: #3d3d3f;
 	padding: 8px 13px;
@@ -150,7 +150,7 @@ ul.report_breadcrumb li a:hover {
 	font-weight: 700;
 	text-decoration: none;
 	border: 1px solid #a7f0b8;
-}
+} */
 .test_exam_load_more {
   background: #fafafa;
   text-align: center;
@@ -636,4 +636,22 @@ ul.TS_breadcrumb_div li a:hover {
 .Package_informtn_tble > tbody > tr > td {
 	border-top: none;
 	width: 57%;
+}
+.exam_course_test_paper_start .tst_reAtmptLink {
+    border: 1px solid #ec7866;
+    background: #ffd9d3;
+}
+.exam_course_test_paper_start a {
+    background: #f0faf2;
+    color: #3d3d3f;
+    padding: 8px 13px;
+    border-radius: 50px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid #a7f0b8;
+    display: block;
+    /* width: 75%; */
+    text-align: center;
+	margin: 3px 0px 5px 0;
+	/* float: right; */
 }

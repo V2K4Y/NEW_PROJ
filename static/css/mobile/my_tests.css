@@ -1293,7 +1293,7 @@ ul.report_breadcrumb li a:hover {
   display: inline-block;
   text-align: right;
 }
-.mob_prof_test_paper_start a {
+/* .mob_prof_test_paper_start a {
   background: #f0faf2;
   color: #3d3d3f;
   padding: 8px 13px;
@@ -1302,7 +1302,7 @@ ul.report_breadcrumb li a:hover {
   text-decoration: none;
   border: 1px solid #a7f0b8;
   outline: none !important;
-}
+} */
 /*.mob_prof_test_exam_load_more {
   background: #fafafa;
   text-align: center;
@@ -1735,4 +1735,22 @@ ul.report_breadcrumb li a:hover {
 .MOB_Package_informtn_tble > tbody > tr > td {
 	border-top: none;
 	width: 57%;
+}
+
+.mob_prof_test_paper_start .mob_tst_reAtmptLink {
+  border: 1px solid #ec7866;
+  background: #ffd9d3;
+}
+.mob_prof_test_paper_start a {
+  background: #f0faf2;
+  color: #3d3d3f;
+  padding: 8px 7px;
+  border-radius: 50px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #a7f0b8;
+  outline: none !important;
+  display: block;
+  text-align: center;
+  margin: 0 0 8px 0;
 }
