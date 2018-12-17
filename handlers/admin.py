@@ -1004,6 +1004,7 @@ class UpdateAjaxL5(BaseHandler):
         L4_id = self.get_argument('L4_id')
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
+        exclusive_access = False
         if access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
@@ -1021,6 +1022,7 @@ class UpdateAjaxL5_Section(BaseHandler):
         L5_id = self.get_argument('L5_id')
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
+        exclusive_access = False
         if access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
@@ -1046,6 +1048,7 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         L5_Section = self.get_argument('L5_Section')
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
+        exclusive_access = False
         if access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
@@ -1073,6 +1076,7 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
         L5_Section = self.get_argument('L5_Section')
         access_code = self.get_argument('access_code', None)
         ehp = str(self.eg_hosttable_prefix)
+        exclusive_access = False
         if access_code == '57f84228617':
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
