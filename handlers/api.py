@@ -1147,7 +1147,7 @@ class ProfileUpdate(BaseHandler):
     '''
     @authenticated
     async def post(self):
-        name = await self.sanitize_input(self.s("name"))
+        name = await self.sanitize_input(self.get_body_argument("name"))
         city = await self.sanitize_input(self.get_body_argument("city"))
         state = await self.sanitize_input(self.get_body_argument("state"))
         coi = await self.sanitize_input(self.get_body_argument("coi"))
