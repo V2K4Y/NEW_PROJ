@@ -70,7 +70,8 @@
 										</div>
 										<div class="mobEx_exam_paper_start">
 											<div ng-if="paper[4] == 1">
-												<a target="_self" ng-href="{{!paper[5]}}">Start Test</a>
+												<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}">Re attempt</a>
+												<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}">Start Test</a>
 											</div>
 											<div ng-if="paper[4] != 1" ng-click="show_pk()" class="mobEx_test_paper_unlock">
 												<a ng-click="goToUnlock()"><i class="fa fa-lock" aria-hidden="true"></i>Unlock</a>

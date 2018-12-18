@@ -781,3 +781,7 @@ ul.TS_breadcrumb_div li a:hover {
 .unlock_test {
   padding: 0;
 }
+.exam_course_test_paper_start .tst_reAtmptLink {
+  border: 1px solid #ec7866;
+  background: #ffd9d3;
+}

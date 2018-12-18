@@ -89,7 +89,8 @@
 													<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'">E</span><span ng-if="x=='2'">ह</span><span ng-if="x=='3'">BL</span></span>
 												</p>
 												<div ng-if="paper[4] == 1">
-													<a target="_self" ng-href="{{!paper[5]}}">Start Test</a>
+													<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}">Re attempt</a>
+													<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}">Start Test</a>
 												</div>
 												<div ng-if="paper[4] != 1" ng-click="show_pk()" class=" test_paper_unlock">
 													<a ng-click="goToUnlock()"><i class="fa fa-lock" aria-hidden="true"></i>Unlock</a>

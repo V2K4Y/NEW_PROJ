@@ -622,3 +622,7 @@ ul.mobEx_breadcrumb_div li + li::before {
   margin: 6px auto 0px;
 }
 /*package chart css end*/
+.mobEx_exam_paper_start .tst_reAtmptLink {
+  border: 1px solid #ec7866;
+  background: #ffd9d3;
+}
