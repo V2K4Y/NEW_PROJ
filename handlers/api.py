@@ -17,7 +17,14 @@ import urllib
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT EE.ID, EE.exam_name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE EE.level=1 AND EE.parent_id=$1 ORDER BY EE.popularity, EE.exam_name;" % eg_hosttable_prefix
+            q = '''
+                SELECT EE.ID, EE.exam_name
+                FROM eg_exams AS EE
+                INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                WHERE EE.level=1
+                AND EE.parent_id=$1
+                ORDER BY EE.popularity, EE.exam_name;
+                ''' % eg_hosttable_prefix
             L1_res = await connection.fetch(q, L0_id)
     L1 = []
     for x in L1_res:
@@ -38,40 +45,25 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                 q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
                 L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
             q = '''
-                SELECT
-                    L2.ID,
-                    L2.exam_name,
-                    L3.total AS total
-                FROM
-                    eg_exams AS L2
+                SELECT L2.ID, L2.exam_name, L3.total AS total
+                FROM eg_exams AS L2
                 INNER JOIN (
-                    SELECT
-                        L4.exam_id,
-                        SUM(L5.total) AS total
-                    FROM
-                        eg_sections AS L4
+                    SELECT L4.exam_id, SUM(L5.total) AS total
+                    FROM eg_sections AS L4
                     INNER JOIN(
-                        SELECT
-                            ET.section_id,
-                            COUNT(*) AS total
-                        FROM
-                            eg_tests AS ET
+                        SELECT ET.section_id, COUNT(*) AS total
+                        FROM eg_tests AS ET
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                         WHERE ETM.visible = true
                         GROUP BY ET.section_id
                     ) AS L5
-                    ON
-                        L4.ID = L5.section_id
+                    ON L4.ID = L5.section_id
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                    WHERE
-                        L4.exam_id = ANY($1::int[])
-                    GROUP BY
-                        L4.exam_id
+                    WHERE L4.exam_id = ANY($1::int[])
+                    GROUP BY L4.exam_id
                 ) AS L3
-                ON
-                    L2.ID = L3.exam_id
-                ORDER BY
-                    L2.popularity;
+                ON L2.ID = L3.exam_id
+                ORDER BY L2.popularity;
                 ''' % eg_hosttable_prefix
             res = await connection.fetch(q, L2_ids)
 
@@ -87,19 +79,15 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
     return L2
 
 
-async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_pass):
+async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-                SELECT
-                    ES.ID, ES.section_name
-                FROM
-                    eg_sections AS ES
+                SELECT ES.ID, ES.section_name
+                FROM eg_sections AS ES
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
-                WHERE
-                    ES.parent_id=$1
-                AND
-                    ES.level=4
+                WHERE ES.parent_id=$1
+                AND ES.level=4
                 ORDER BY ES.popularity;
                 ''' % eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
@@ -107,7 +95,7 @@ async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_p
     L4 = []
     L4_ids = [x['id'] for x in res]
     if L4_ids:
-        L5 = await L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_pass)
+        L5 = await L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_available, user_has_pass)
         for x in res:
             L4.append({
                 'L5': L5.get(x['id'], []),
@@ -116,7 +104,7 @@ async def L4Details(pool, eg_hosttable_prefix, L3_id, exam_available, user_has_p
     return L4
 
 
-async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_pass):
+async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_available, user_has_pass):
     '''
     Following are the cases
         1. User logged in
@@ -129,27 +117,39 @@ async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_
     '''
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = '''SELECT
-                    ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported
-                FROM
-                    eg_tests AS ET
-                INNER JOIN
-                    eg_test_meta AS ETM
-                ON
-                    ET.ID = ETM.ID
-                WHERE
-                    section_id = ANY($1::int[])
-                AND
-                    visible = true
-                ORDER BY
-                    ETM.popularity;
-                '''
-            res = await connection.fetch(q, L4_ids)
+            if current_user is None:
+                q = '''
+                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM
+                    ON ET.ID = ETM.ID
+                    WHERE section_id = ANY($1::int[])
+                    AND visible = true
+                    ORDER BY ETM.popularity;
+                    '''
+                L5_res = await connection.fetch(q, L4_ids)
+            else:
+                q = '''
+                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    LEFT JOIN (
+                        SELECT DISTINCT test_id
+                        FROM eg_%s_user_report
+                        WHERE user_id=$2
+                    ) AS UR ON UR.test_id = ET.ID
+                    WHERE ET.section_id = ANY($1::int[])
+                    AND ETM.visible = true
+                    ORDER BY  ETM.popularity;
+                    ''' % eg_hosttable_prefix
+                L5_res = await connection.fetch(q, L4_ids, current_user)
     # Preparing data in standard L5 format
-    L5 = dict()
-    for x in res:
-        sect_data = escape.json_decode(x['sect_data'])
+    attempted, data = False, dict()
+    for lr in L5_res:
+        sect_data = escape.json_decode(lr['sect_data'])
         questions, marks = 0, 0
+        if current_user is not None and lr['attempted']:
+            attempted = True
         # Caluctate total questions & marks
         for val in sect_data.values():
             questions += val['q_count']
@@ -159,17 +159,17 @@ async def L5Details(pool, eg_hosttable_prefix, L4_ids, exam_available, user_has_
            > 0: not available
            > 1: available
         '''
-        if exam_available or x['test_free'] or (user_has_pass and x['pass_applicable']):        # <- This is such a beautiful logic. I am so much in love with myself for this.
-            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported)
-            tdata = (x['test_name'], questions, marks, x['duration'], 1, '/testapp/%s' % x['id'], x['lang_supported'])
+        if exam_available or lr['test_free'] or (user_has_pass and lr['pass_applicable']):        # <- This is such a beautiful logic. I am so much in love with myself for this.
+            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted)
+            tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted)
         else:
-            # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported)
-            tdata = (x['test_name'], questions, marks, x['duration'], 0, '', x['lang_supported'])
-        if x['section_id'] in L5:
-            L5[x['section_id']].append(tdata)
+            # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted)
+            tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted)
+        if lr['section_id'] in data:
+            data[lr['section_id']].append(tdata)
         else:
-            L5[x['section_id']] = [tdata]
-    return L5
+            data[lr['section_id']] = [tdata]
+    return data
 
 
 '''
@@ -184,26 +184,15 @@ async def checkExamSpassAvailability(log, pool, eg_hosttable_prefix, user_id, L2
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-            SELECT
-                EPM.exam_id, EP.pack_type, EP.pack_name
-            FROM
-
-                eg_examid_package_map AS EPM
-            INNER JOIN
-                eg_exam_packages EP
-            ON
-                EPM.package_id = EP.ID
-            WHERE
-                package_id IN (
-                    SELECT
-                        package_id
-                    FROM
-                        eg_%s_user_id_package_map
-                    WHERE
-                        user_id = $1
-                )
-            AND
-                EPM.exam_id = $2;
+            SELECT EPM.exam_id, EP.pack_type, EP.pack_name
+            FROM eg_examid_package_map AS EPM
+            INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
+            WHERE package_id IN (
+                SELECT package_id
+                FROM eg_%s_user_id_package_map
+                WHERE user_id = $1
+            )
+            AND EPM.exam_id = $2;
             ''' % eg_hosttable_prefix
             res = await connection.fetch(q, user_id, L2_id)
             log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
@@ -303,18 +292,12 @@ class EC_L3(BaseHandler):
             async with connection.transaction():
                 # Get a general list
                 q = '''
-                    SELECT
-                        ES.ID,
-                        ES.section_name,
-                        E.exam_name
-                    FROM
-                        eg_sections AS ES
+                    SELECT ES.ID, ES.section_name, E.exam_name
+                    FROM eg_sections AS ES
                     INNER JOIN eg_exams AS E ON E.ID = ES.exam_id
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
-                    WHERE
-                        ES.exam_id = $1
-                    AND
-                        ES.level = 3
+                    WHERE ES.exam_id = $1
+                    AND ES.level = 3
                     ORDER BY ES.popularity;
                     ''' % self.eg_hosttable_prefix
                 L4s = await connection.fetch(q, L2_id)
@@ -368,7 +351,7 @@ class EC_L3(BaseHandler):
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L4['id']),
                 'name': L4['section_name'],
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, L4s[0]['id'], exam_available, user_has_pass)
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L4s[0]['id'], exam_available, user_has_pass)
         self.write(data)
 
 
@@ -383,7 +366,7 @@ class EC_L4(BaseHandler):
         # If the user is logged in we check if he has bought the package so that tests are available
         if self.current_user:
             exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
-        data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, L3_id, exam_available, user_has_pass)
+        data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L3_id, exam_available, user_has_pass)
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
