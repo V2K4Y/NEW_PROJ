@@ -7,6 +7,13 @@ from uuid import uuid4
 from hashlib import sha256
 
 
+UPDATE_SITE_INFO_META_KEYS = {
+    'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
+    'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
+    'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon')
+}
+
+
 class HomePage(BaseHandler):
     @userLevel7
     def get(self):
@@ -492,20 +499,40 @@ class TaxonomyCreateL5(BaseHandler):
 
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
+    async def get(self):
+        res = None
+        if self.get_argument('company_details', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, UPDATE_SITE_INFO_META_KEYS['card_1'])
+        elif self.get_argument('url_details', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, UPDATE_SITE_INFO_META_KEYS['card_2'])
+        if res is None:
+            print('>> ERROR: Invalid argument')
+            raise HTTPError(500)
+        else:
+            data = {x['meta_key']:x['meta_value'] for x in res}
+            return self.write(data)
+
+    @userLevel5
     async def post(self):
-        # While reading make sure to exclude file keys
-        file_meta_keynames = ['logo_header', 'logo_footer']
         data = []
-        # Pick normal keys
         for key in self.request.body_arguments.keys():
             # If no files are uploaded, then file name comes in body_arguments.
             # In such cases it should explicitly be rejected, as it can overwrite known value with empty string
-            if key in file_meta_keynames:
+            if key in UPDATE_SITE_INFO_META_KEYS['file_meta_keys']:
+                continue
+            # Also don't accept the non-standard keys
+            if key not in UPDATE_SITE_INFO_META_KEYS['card_1']+UPDATE_SITE_INFO_META_KEYS['card_2']:
                 continue
             value = await self.sanitize_input(self.get_body_argument(key))
             data.append([value, key, self.eg_hosttable_prefix])
         # Pick file keys if present
-        for fmt in file_meta_keynames:
+        for fmt in UPDATE_SITE_INFO_META_KEYS['file_meta_keys']:
             if self.request.files.get(fmt):
                 filehandle = self.request.files[fmt][0]
                 filename = filehandle['filename']
@@ -523,28 +550,6 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 await connection.executemany(q, data)
         await initializeWhiteLabelClientConfig(self.settings)
         return self.write("1")
-
-    @userLevel5
-    async def get(self):
-        res = None
-        if self.get_argument('company_details', None) is not None:
-            meta_keys = ['name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer']
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
-        elif self.get_argument('url_details', None) is not None:
-            meta_keys = ['url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin']
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
-        if res is None:
-            print('>> ERROR: Invalid argument')
-            raise HTTPError(500)
-        else:
-            data = {x['meta_key']:x['meta_value'] for x in res}
-            return self.write(data)
 
 
 class ajaxHomePage(BaseHandler):

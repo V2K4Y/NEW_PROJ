@@ -17,10 +17,10 @@ function sendCompanyDetails() {
         contentType: false,
         cache: false,
         success: function () {
-            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+            generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            alert('Somethinhg went wrong.');
+            generateAlert(false, "Somethinhg went wrong");
         }
     });
 }
@@ -47,10 +47,10 @@ function sendUrlDetails() {
         contentType: false,
         cache: false,
         success: function () {
-            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+            generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            alert('Somethinhg went wrong.');
+            generateAlert(false, "Somethinhg went wrong");
         }
     });
 }
@@ -64,4 +64,37 @@ function resetUrlDetails() {
             }
         })
     });
+}
+
+function faviconCheck() {
+    var obj = $('#logo_favicon');
+    var file;
+    var URL = window.URL || window.webkitURL;
+    if (file = obj[0].files[0]) {
+        var img = new Image();
+        img.onload = function () {
+            if (img.width != img.height) {
+                generateAlert(false, "Favicon width and height should be equal");
+                obj.val('');
+            }
+            if (img.width > 48 || img.height > 48) {
+                generateAlert(false, "Favicon dimension shouldn't be more than 48x48");
+                obj.val('');
+            }
+        };
+        img.src = URL.createObjectURL(file);
+    }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
