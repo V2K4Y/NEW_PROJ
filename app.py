@@ -24,26 +24,6 @@ class Application(tornado.web.Application):
             (r"/my_report/pdf/\d+", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             ##################
-            # WL Admin
-            (r"/wl_admin", handlers.wl_admin.HomePage),
-            (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
-            (r"/wl_admin/content/delete", handlers.wl_admin.ContentDelete),
-            (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
-            (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
-            (r"/wl_admin/content/publish_pending", handlers.wl_admin.PublishPending),
-            (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
-            (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
-            (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
-            (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
-            # WL Admin Ajax Handlers
-            (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
-            (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
-            (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
-            (r"/api/v1/wl_admin/ajax_content_publish_pending", handlers.wl_admin.ajaxPublishPending),
-            (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
-            (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
-            (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
-            ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
             (r"/api/v1/ecatalog/L1/(\d+)", handlers.api.EC_L1),
@@ -91,6 +71,26 @@ class Application(tornado.web.Application):
             # API: Coupon
             (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
             (r"/api/v1/couponPackagesAjax", handlers.api.CouponPackagesAjax),
+            ##################
+            # WL Admin
+            (r"/wl_admin", handlers.wl_admin.HomePage),
+            (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
+            (r"/wl_admin/content/delete", handlers.wl_admin.ContentDelete),
+            (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
+            (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
+            (r"/wl_admin/content/publish_pending", handlers.wl_admin.PublishPending),
+            (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
+            (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
+            (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
+            (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
+            # WL Admin Ajax Handlers
+            (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
+            (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
+            (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
+            (r"/api/v1/wl_admin/ajax_content_publish_pending", handlers.wl_admin.ajaxPublishPending),
+            (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
+            (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
+            (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
             ##################
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),

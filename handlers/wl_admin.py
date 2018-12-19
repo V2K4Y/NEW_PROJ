@@ -521,13 +521,14 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def post(self):
         data = []
+        allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_1']+UPDATE_SITE_INFO_META_KEYS['card_2']
         for key in self.request.body_arguments.keys():
             # If no files are uploaded, then file name comes in body_arguments.
             # In such cases it should explicitly be rejected, as it can overwrite known value with empty string
             if key in UPDATE_SITE_INFO_META_KEYS['file_meta_keys']:
                 continue
             # Also don't accept the non-standard keys
-            if key not in UPDATE_SITE_INFO_META_KEYS['card_1']+UPDATE_SITE_INFO_META_KEYS['card_2']:
+            if key not in allowed_non_file_keys:
                 continue
             value = await self.sanitize_input(self.get_body_argument(key))
             data.append([value, key, self.eg_hosttable_prefix])
