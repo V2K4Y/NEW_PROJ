@@ -285,12 +285,11 @@ CREATE TABLE eg_coupon_groups (
 )
 '''
 
-
-
 '''
 A package can occur only ones in a group.
-This assumption is currently used in:
-    • Evaluating the coupon discount
+    • This assumption is currently used in:
+        • Evaluating the coupon discount
+    • Also by design, it is supposed to hold only L0 packages
 '''
 eg_coupongroup_package_map = '''
 CREATE TABLE eg_coupongroup_package_map (
@@ -625,6 +624,7 @@ async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
             ['contact_email', 'test@example.com'],
             ['logo_header', ''],
             ['logo_footer', ''],
+            ['logo_favicon', ''],
             ['url_about_us', ''],
             ['url_contact_us', ''],
             ['url_disclaimer', ''],
@@ -671,7 +671,7 @@ async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
             if add_default_user:
                 user = {
                     'user_name': 'Admin',
-                    'user_email': 'abc@edugorilla.com',
+                    'user_email': 'admin@%s' % domain,
                     'user_pass': getRandomPassword(),
                     'user_phone': '1234567890',
                     'access_level': 4
@@ -684,6 +684,7 @@ async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
                                                                     ($1, 'coi', '[]'), \
                                                                     ($1, 'profile_pic', '');" % eg_hosttable_prefix
                 await connection.execute(q, uid)
+                print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])
 
 async def main(PG_CONFIG):
@@ -692,7 +693,7 @@ async def main(PG_CONFIG):
         await addMainTables(pool)
     else:
         api_key = uuid4().hex
-        domain = "localhost:8888"
+        domain = "192.168.10.175:8888"
         await addWhiteLabelClient(pool, domain, api_key, add_default_user=True)
 
 
