@@ -2,6 +2,7 @@ from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
 from settings import replaceImage, replaceSupSub, decodeLanguageCode
 from settings import initializeWhiteLabelClientConfig, updateL0packDescription, updateCouponPopupJSON
+from settings import broadcastUpdate
 import os
 from uuid import uuid4
 from hashlib import sha256
@@ -549,7 +550,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
             async with connection.transaction():
                 q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
                 await connection.executemany(q, data)
-        await initializeWhiteLabelClientConfig(self.settings)
+        await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
         return self.write("1")
 
 

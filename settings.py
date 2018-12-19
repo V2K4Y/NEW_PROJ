@@ -1,12 +1,13 @@
 from dotenv import load_dotenv
 from os.path import dirname, join, exists
-from os import getenv, mkdir, system
+from os import getenv, mkdir
 import sys, re, json
 import asyncpg
 import logging
 from datetime import datetime
 from dateutil import tz
 from collections import OrderedDict
+import aiohttp
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -70,6 +71,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     5. updateL0packDescription()  : To update the description, test_count for L0 packages based on the sunscribed content
     6. updateCouponPopupJSON()    : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
     7. decodeLanguageCode()       : Used to convert a list of language code into a dictionary of code & name
+    8. broadcastUpdate()          : Used to bradcast the update to all running instances of this application
 '''
 
 def seo_transform(x):
@@ -205,6 +207,13 @@ def decodeLanguageCode(x):
         elif i == '3': DS.append((i, 'Eng-Hindi'))
         else         : return []
     return DS
+
+async def broadcastUpdate(log, eg_hosttable_prefix):
+    payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
+    agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
+    async with aiohttp.ClientSession() as session:
+        log.info('Calling broadcast agent at: %s' % agent_url)
+        await session.post(agent_url, data=payload)
 
 ################################################################################################################################
 
@@ -373,22 +382,41 @@ async def generate_external_common_menu_json(pool):
 #################################################################
 
 #################################################################
-# 3. Initializes whilelabel client list critical for in-memory quick access throughout the application
-async def initializeWhiteLabelClientConfig(config):
+'''
+3. Initializes whilelabel client list critical for in-memory quick access throughout the application
+   This is invoked on 2 events:
+        a) When the application starts
+            > Invoked in app.py ('eg_hosttable_prefix' is None in this case)
+        b) When eg_whitelabel_client_meta is updated through wl_admin dashboard
+            > Invoked by upstream_broadcaster.py for all the listening upstreams
+'''
+async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
     async with config['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "SELECT * FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;"
-            res = await connection.fetch(q)
-    data = dict()
-    for client in res:
-        dom = client['domain']
-        if dom not in data:
-            data[dom] = {'id': client['client_id']}
-        data[dom][client['meta_key']] = client['meta_value']
-        # To distinguish edugorilla from general whitelabel client list
-        if client['client_id'] == config['whitelabel_priviledge_client_id']:
-            data[dom]['whitelabel_priviledge_client'] = True
-    config['whitelabel_clientlist'] = data
+            if eg_hosttable_prefix is None:
+                # During initialization
+                q = "SELECT WC.domain, WCM.client_id, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;"
+                res = await connection.fetch(q)
+                data = dict()
+                for client in res:
+                    dom = client['domain']
+                    if dom not in data:
+                        data[dom] = {'id': client['client_id']}
+                    data[dom][client['meta_key']] = client['meta_value']
+                    # To distinguish edugorilla from general whitelabel client list
+                    if client['client_id'] == config['whitelabel_priviledge_client_id']:
+                        data[dom]['whitelabel_priviledge_client'] = True
+                    config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
+                config['whitelabel_clientlist'] = data
+            else:
+                # During eg_whitelabel_client_meta updates
+                q = "SELECT WC.domain, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND WC.ID=$1;"
+                res = await connection.fetch(q, eg_hosttable_prefix)
+                dom = res[0]['domain']
+                for client in res:
+                    config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
+                    # Dictionary key update should be safe as GIL would anyway serialize the update. Moreover the event loop is single threaded as well.
+                    config['whitelabel_clientlist'][dom][client['meta_key']] = client['meta_value']
 #################################################################
 
 ################################################################################################################################

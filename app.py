@@ -83,6 +83,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
+            (r"/wl_admin/memrefresh/wlclient", handlers.broadcast.WLClientRefresh),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
             (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
@@ -139,6 +140,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
+        # For the world to exist peacefully, this application should always listen on localhost.
         self.listen(port, address='127.0.0.1')
 
 
@@ -159,7 +161,7 @@ async def init():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('-p', '--port', type=int, default=8000)
+    parser.add_argument('-p', '--port', type=int, default=8001)
     args = parser.parse_args()
 
     # Initialize state and static resources
