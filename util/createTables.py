@@ -687,6 +687,14 @@ async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
                 print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])
 
+            # Update to upstream broadcaster, to get all appservers in sync with the new client
+            payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
+            agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
+            print('>> Updating upstream broadcaster')
+            async with aiohttp.ClientSession() as session:
+                await session.post(agent_url, data=payload)
+                print('>> Successfully updated broadcaster')
+
 async def main(PG_CONFIG):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     if 0:
@@ -696,29 +704,28 @@ async def main(PG_CONFIG):
         domain = "192.168.10.175:8888"
         await addWhiteLabelClient(pool, domain, api_key, add_default_user=True)
 
+import asyncio
+import asyncpg
+from dotenv import load_dotenv
+from os import getenv
+from os.path import dirname, join, exists
+from uuid import uuid4
+from hashlib import sha256
+import random
+import aiohttp
+dotenv_path = join(dirname(__file__), '../.env')
+load_dotenv(dotenv_path)
+
+PG_CONFIG = {
+    'user': getenv('DB_USER'),
+    'pass': getenv('DB_PASS'),
+    'host': getenv('DB_HOST'),
+    'database': getenv('DB_NAME'),
+    'port': getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 if __name__ == '__main__':
-    import asyncio
-    import asyncpg
-    from dotenv import load_dotenv
-    from os import getenv
-    from os.path import dirname, join, exists
-    from uuid import uuid4
-    from hashlib import sha256
-    import random
-
-    dotenv_path = join(dirname(__file__), '../.env')
-    load_dotenv(dotenv_path)
-
-    PG_CONFIG = {
-        'user': getenv('DB_USER'),
-        'pass': getenv('DB_PASS'),
-        'host': getenv('DB_HOST'),
-        'database': getenv('DB_NAME'),
-        'port': getenv('DB_PORT')
-    }
-    PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
-                                                    PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
-
     loop = asyncio.get_event_loop()
     loop.run_until_complete(main(PG_CONFIG))
