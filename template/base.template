@@ -266,7 +266,7 @@
                         </ul>
                     </div>
                     <div class="col-xs-12 col-sm-12 col-md-12">
-                        <p class="tst_powered"> Powered by <span><a href="https://edugorilla.com">EduGorilla</a></span> </p>
+                        <a href="https://edugorilla.com" style="float:right"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
                     </div>
                 </div>
             </div>
