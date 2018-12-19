@@ -1,3 +1,13 @@
+'''
+Architecture for broadcasting changes from 1 app server to all app servers
+    - As whitelabel metadata is cached in memory by all application servers separately,
+      edit in any one of them makes all other go out of sync.
+      Thus the behavious can go erratic among different instances
+    - The broadcaster architecture introduces new external agent here & its corresponding handlers inside app servers.
+      Agent broadcasts to all application instances.
+      Handler listens to the broadcast agent's invocations and update their memory for the particular whitelabel client.
+'''
+
 REFRESH_ROUTE_URL = 'http://localhost:%s/wl_admin/memrefresh/wlclient'
 LISTENING_AGENTS_PORTS = ['8001', '8002', '8003']
 
