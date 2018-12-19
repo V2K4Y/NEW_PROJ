@@ -42,6 +42,26 @@
                        var iFrameWidth = '100%';
                        element.css('width', iFrameWidth);
                        element.css('height', iFrameHeight);
+
+                       var documents = element[0].contentWindow.document;
+						var head = documents.head;
+						var style = documents.createElement('style');
+						style.type = 'text/css';
+						var css = 'body {-webkit-user-select: none; -moz-user-select: -moz-none; -ms-user-select: none; user-select: none;}';
+						if (style.styleSheet){
+							style.styleSheet.cssText = css;
+						} else {
+							style.appendChild(documents.createTextNode(css));
+						}
+						head.appendChild(style);
+
+						var body = documents.body;
+
+						var scriptObj = documents.createElement('script');
+						scriptObj.type = "text/javascript";
+						var script_data = 'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;}};';
+						scriptObj.innerHTML = script_data;
+						body.appendChild(scriptObj);
                 })
             }
         }
