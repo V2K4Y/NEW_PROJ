@@ -687,13 +687,18 @@ async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
                 print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])
 
-            # Update to upstream broadcaster, to get all appservers in sync with the new client
-            payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
-            agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
-            print('>> Updating upstream broadcaster')
-            async with aiohttp.ClientSession() as session:
-                await session.post(agent_url, data=payload)
-                print('>> Successfully updated broadcaster')
+    # Update to upstream broadcaster, to get all appservers in sync with the new client
+    # Also the above DB session should be closed, before the changes are broadcasted so that they are visible when DB call happens within the app server
+    payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
+    agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
+    print('>> Updating upstream broadcaster')
+    async with aiohttp.ClientSession() as session:
+        resp = await session.post(agent_url, data=payload)
+        if resp.status == 200:
+            print('>> Successfully updated broadcaster')
+        else:
+            print('## Error Updating the broadcaster. ERR CODE:', resp.status)
+            raise Exception
 
 async def main(PG_CONFIG):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])

@@ -387,7 +387,7 @@ async def generate_external_common_menu_json(pool):
    This is invoked on 2 events:
         a) When the application starts
             > Invoked in app.py ('eg_hosttable_prefix' is None in this case)
-        b) When eg_whitelabel_client_meta is updated through wl_admin dashboard
+        b) When eg_whitelabel_client_meta is updated through wl_admin dashboard or new client is added (util/createTables.py)
             > Invoked by upstream_broadcaster.py for all the listening upstreams
 '''
 async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
@@ -409,14 +409,17 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
                 config['whitelabel_clientlist'] = data
             else:
-                # During eg_whitelabel_client_meta updates
+                # During eg_whitelabel_client_meta updates or new client additions
                 q = "SELECT WC.domain, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND WC.ID=$1;"
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
+                data = {'id': eg_hosttable_prefix}
                 for client in res:
+                    data[client['meta_key']] = client['meta_value']
                     config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
-                    # Dictionary key update should be safe as GIL would anyway serialize the update. Moreover the event loop is single threaded as well.
-                    config['whitelabel_clientlist'][dom][client['meta_key']] = client['meta_value']
+                # Global dictionary key update shouldn't corrupt data as GIL would serialize the update. Moreover the event loop is single threaded as well.
+                # This method of update is also apt for cases when a new client gets added for which no key with his domain will exist in "config['whitelabel_clientlist']"
+                config['whitelabel_clientlist'][dom] = data
 #################################################################
 
 ################################################################################################################################
