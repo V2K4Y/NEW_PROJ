@@ -8,6 +8,8 @@ from os import getenv
 from os.path import dirname, join
 import asyncpg
 import asyncio
+import json
+from collections import OrderedDict
 
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -23,18 +25,19 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def changes(connection, client_id):
-    '''
-    1. Rename "description" -> "l0_description"
-    2. Rename "price" -> "l0_price"
-    3. Add column "l0_test_count"
-    '''
-    q = "ALTER TABLE eg_%s_exam_package_wl_client RENAME COLUMN %s TO %s;" % (client_id, "description", "l0_description")
-    await connection.execute(q)
-    q = "ALTER TABLE eg_%s_exam_package_wl_client RENAME COLUMN %s TO %s;" % (client_id, "price", "l0_price")
-    await connection.execute(q)
-    q = "ALTER TABLE eg_%s_exam_package_wl_client ADD COLUMN l0_test_count INTEGER NOT NULL DEFAULT 0;" % client_id
-    await connection.execute(q)
+async def changes(connection, eg_hosttable_prefix):
+    keys_to_add = ['payu_merchant_key', 'payu_salt']
+    async with connection.transaction():
+        q = "SELECT meta_key FROM eg_whitelabel_client_meta WHERE client_id=$1;"
+        res = await connection.fetch(q, eg_hosttable_prefix)
+        keys = {_['meta_key'] for _ in res}
+        for key_of_choice in keys_to_add:
+            if key_of_choice not in keys:
+                print('  | Absent:', key_of_choice)
+                q = "INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value) VALUES($1, $2, '');"
+                await connection.execute(q, eg_hosttable_prefix, key_of_choice)
+            else:
+                pass
 
 
 async def main():
