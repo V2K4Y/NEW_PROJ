@@ -395,13 +395,13 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
         async with connection.transaction():
             if eg_hosttable_prefix is None:
                 # During initialization
-                q = "SELECT WC.domain, WCM.client_id, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;"
+                q = "SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WCM.client_id, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;"
                 res = await connection.fetch(q)
                 data = dict()
                 for client in res:
                     dom = client['domain']
                     if dom not in data:
-                        data[dom] = {'id': client['client_id']}
+                        data[dom] = {'id': client['client_id'], 'fqdn': client['fqdn'], 'payu_exclusive': client['payu_exclusive']}     # Inital parameters taken from main table
                     data[dom][client['meta_key']] = client['meta_value']
                     # To distinguish edugorilla from general whitelabel client list
                     if client['client_id'] == config['whitelabel_priviledge_client_id']:
@@ -410,10 +410,10 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 config['whitelabel_clientlist'] = data
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
-                q = "SELECT WC.domain, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND WC.ID=$1;"
+                q = "SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND WC.ID=$1;"
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
-                data = {'id': eg_hosttable_prefix}
+                data = {'id': eg_hosttable_prefix, 'fqdn': res[0]['fqdn'], 'payu_exclusive': res[0]['payu_exclusive']}      # Inital parameters taken from main table
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True
                 for client in res:

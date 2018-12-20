@@ -568,14 +568,22 @@ CREATE TABLE eg_%s_report_question (
 
 '''
 Column Details
-    • api_key           :   For request authentication
-    • domain            :   Will be used internally
+    • api_key           : For request authentication
+    • domain            : Will be used for host authentication (don't use 'www' in the name)
+    • fqdn              : Fully qualified domain name, that will be sent to external webhooks for redirection
+                          So it should have http / https properly set.
+                          Most of the time, https will be changed to http at the level of CDN or Web server.
+                          Hence for safety, it should be explicitly set while signing up the client.
+    • payu_exclusive    : Signifies that the client can use his own payu credentials to get the payment.
+                          This option is very limited and exclusive.
 '''
 eg_whitelabel_clients = '''
 CREATE TABLE eg_whitelabel_clients (
     ID SERIAL NOT NULL,
     api_key VARCHAR(255) UNIQUE NOT NULL,
     domain VARCHAR(255) UNIQUE NOT NULL,
+    fqdn VARCHAR(255) UNIQUE NOT NULL,
+    payu_exclusive BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID)
 );
 '''
@@ -615,7 +623,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 
-async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
+async def addWhiteLabelClient(pool, domain, fqdn, api_key, add_default_user=False):
     # meta values
     meta = [
             ['name_brand', 'Testing'],
@@ -636,15 +644,17 @@ async def addWhiteLabelClient(pool, domain, api_key, add_default_user=False):
             ['url_twitter', ''],
             ['url_googleplus', ''],
             ['url_linkedin', ''],
-            ['url_sitemap', '']
+            ['url_sitemap', ''],
+            ['payu_merchant_key', ''],
+            ['payu_salt', '']
     ]
 
     async with pool.acquire() as connection:
         async with connection.transaction():
             #=================================
             # Update primary tables
-            q = "INSERT INTO eg_whitelabel_clients(api_key, domain) VALUES($1, $2) RETURNING ID;"
-            eg_hosttable_prefix = await connection.fetchval(q, api_key, domain)
+            q = "INSERT INTO eg_whitelabel_clients(api_key, domain, fqdn) VALUES($1, $2, $3) RETURNING ID;"
+            eg_hosttable_prefix = await connection.fetchval(q, api_key, domain, fqdn)
             # Update meta with client id
             for x in meta: x.append(eg_hosttable_prefix)
             q = "INSERT INTO eg_whitelabel_client_meta(meta_key, meta_value, client_id) VALUES($1, $2, $3);"
@@ -707,7 +717,10 @@ async def main(PG_CONFIG):
     else:
         api_key = uuid4().hex
         domain = "192.168.10.175:8888"
-        await addWhiteLabelClient(pool, domain, api_key, add_default_user=True)
+        # For "https" & only "www" domains, this needs to be updated
+        # Also notice that there is no slash at end of URL. And features that utilize this value depend on its absence.
+        fqdn = "http://%s" % domain
+        await addWhiteLabelClient(pool, domain, fqdn, api_key, add_default_user=True)
 
 import asyncio
 import asyncpg

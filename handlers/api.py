@@ -1837,17 +1837,21 @@ class PaymentHandler(BaseHandler):
         if package:
             final_amount = max(0, float(package['price']) - coupon_discount)
             data, token = dict(), uuid4().hex
-            data['key'] = os.getenv('PAYU_MERCHANT_KEY')
+            if self.eg_hosttable_meta['payu_exclusive']:
+                data['key'] = self.eg_hosttable_meta['payu_merchant_key']
+            else:
+                # If not exclusive then use the one defined in .env
+                data['key'] = os.getenv('PAYU_MERCHANT_KEY')
             data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
-            data['surl'] = os.getenv('HOME_URL') + '/payment/success'
-            data['furl'] = os.getenv('HOME_URL') + '/payment/failure'
+            data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success'
+            data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
             data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
             data['productinfo'] = package['pack_name']
             data['firstname'] = user['user_name']
             data['email'] = user['user_email']
             data['phone'] = user['user_phone']
             data['amount'] = final_amount
-            hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], os.getenv('PAYU_SALT'))
+            hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
             sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
             data['hash'] = sha.hexdigest().lower()
 

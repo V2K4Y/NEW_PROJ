@@ -13,6 +13,13 @@ class BaseHandler(RequestHandler):
         Overriding prepare() for acheieving 2 objectives
             1. Host Authentication: For whitelabelling
             2. Async User Authentication: Against the default behaviour, our prepare is async
+        
+        Following paramers are set here:
+            > eg_hosttable_prefix   :   INT     : Holds the index for WL client table based on requester domain
+            > eg_hosttable_meta     :   DICT    : Holds the various meta-data related to WL client based on requester domain
+            > current_user          :   INT     : Holds user id of requester
+            > current_user_name     :   STR     : Holds name of requester
+            > access_level          :   INT     : Holds access level associated with requester
         '''
         # STEP 1: Host authentication
         hostname = self.request.headers.get('Host', '')
