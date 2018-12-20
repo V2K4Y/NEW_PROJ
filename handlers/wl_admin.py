@@ -1,7 +1,7 @@
 from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
 from settings import replaceImage, replaceSupSub, decodeLanguageCode
-from settings import initializeWhiteLabelClientConfig, updateL0packDescription, updateCouponPopupJSON
+from settings import initializeWhiteLabelClientConfig, updateL0WLPackInfo, updateCouponPopupJSON
 from settings import broadcastUpdate
 import os
 from uuid import uuid4
@@ -786,7 +786,7 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 print('>> Inherited following L0 packages:', res)
 
             # STEP 5: Update package description
-            await updateL0packDescription(connection, eg_hosttable_prefix)
+            await updateL0WLPackInfo(connection, eg_hosttable_prefix)
 
             # STEP 6: Update coupon-popup JSON
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
@@ -961,7 +961,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
             print('>> Deleted L0 local packages:', res)
 
             # STEP 5: Update package description
-            await updateL0packDescription(connection, eg_hosttable_prefix)
+            await updateL0WLPackInfo(connection, eg_hosttable_prefix)
 
             # STEP 6: Update coupon-popup JSON
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)

@@ -64,14 +64,14 @@ async def get_config():
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
 Hence trying to keep it as light as possible. Listed below are those functions:
-    1. seo_transform()            : This small child does the transformation of a string to a url friendly string worthy of being put in the url
-    2. replaceImage()             : Used for replacing uploaded image name with new random image name before question submit in admin.py
-    3. replaceSupSub()            : Used for replacing superscript & subscript shortcode before question submit in admin.py
-    4. getCurrentTime()           : Used to get the current UTC aware datetime object
-    5. updateL0packDescription()  : To update the description, test_count for L0 packages based on the sunscribed content
-    6. updateCouponPopupJSON()    : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    7. decodeLanguageCode()       : Used to convert a list of language code into a dictionary of code & name
-    8. broadcastUpdate()          : Used to bradcast the update to all running instances of this application
+    1. seo_transform()          : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    2. replaceImage()           : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    3. replaceSupSub()          : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    4. getCurrentTime()         : Used to get the current UTC aware datetime object
+    5. updateL0WLPackInfo()     : To update the description, test_count for L0 packages based on the sunscribed content
+    6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+    7. decodeLanguageCode()     : Used to convert a list of language code into a dictionary of code & name
+    8. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
 '''
 
 def seo_transform(x):
@@ -116,7 +116,7 @@ def replaceSupSub(x):
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-async def updateL0packDescription(connection, eg_hosttable_prefix):
+async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
     # Get the active packages (as of now these are guaranteed to be L0 only)
     q = "SELECT EEP.ID AS pack_id, EE.exam_name AS l0_name FROM eg_%s_exam_package_wl_client AS EEPWL INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id;" % eg_hosttable_prefix
     packages = await connection.fetch(q)
