@@ -271,9 +271,11 @@
                 <hr>
                 <div class="eg_copyright_text">
                     <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                    {% if not r_data.get('whitelabel_priviledge_client') %}
                     <div class="text-center">
                         <a href="https://edugorilla.com"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
                     </div>
+                    {% end %}
                 </div>
             </div>
         </div>
@@ -288,7 +290,7 @@
                 appId            : '1040517959329660',
                 autoLogAppEvents : true,
                 xfbml            : true,
-                version          : 'v2.4'
+                version          : 'v2.10'
             });
         };
         (function(d, s, id) {
