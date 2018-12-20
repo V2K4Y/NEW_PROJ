@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 import tornado.ioloop
 from tornado.web import RequestHandler
 import aiohttp
+from aiohttp.client_exceptions import ClientConnectionError
 import logging
 from os.path import dirname, join, exists
 import os
@@ -35,8 +36,12 @@ class Update(RequestHandler):
             urls = [REFRESH_ROUTE_URL%port for port in LISTENING_AGENTS_PORTS]
             payload = {'key': 'lo&behold', 'origin_hosttable_prefix': eg_hosttable_prefix}
             for upstream_url in urls:
-                logger.info('Broadasting upstream at: %s' % upstream_url)
-                await session.post(upstream_url, data=payload)
+                try:
+                    logger.info('Broadasting upstream at: %s' % upstream_url)
+                    await session.post(upstream_url, data=payload)
+                    logger.info('  | Success')
+                except ClientConnectionError as err:
+                    logger.error(' | %s', err.strerror)
 
 class Application(tornado.web.Application):
     def __init__(self, port):
