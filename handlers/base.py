@@ -8,99 +8,134 @@ from hashlib import sha256
 
 
 class BaseHandler(RequestHandler):
-    # Over-riding the default behaviour as our authentication requires async call
-    # Also making host authentication common part of all routes
     async def prepare(self):
         '''
         Overriding prepare() for acheieving 2 objectives
-            1. Async Behaviour: Against the default behaviour, our prepare is async
-            2. Host Authentication: For whitelabelling
+            1. Host Authentication: For whitelabelling
+            2. Async User Authentication: Against the default behaviour, our prepare is async
         '''
-        # Host authentication
-        hostname = self.request.headers.get('Host')
+        # STEP 1: Host authentication
+        hostname = self.request.headers.get('Host', '')
         # Redirection for www cannot be done at nginx level because there is no specific server name for the default server block
         # Hence as of now, handling it here
         hostname = hostname.replace('www.', '')
-        self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')
+        self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
             raise HTTPError(403, "Host not authenticated")
-        # Cookie authentication
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
-        cookie_data = self.get_secure_cookie("eg_user", max_age_days=0.25)
-        if cookie_data:
-            user_id, c_token = cookie_data.decode().split(";")
+
+        # STEP 2: User Authentication
+        auth_data = self.auth_data_get()
+        if auth_data:
+            user_id, token = auth_data
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT token, user_name, access_level, user_id FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, int(user_id))    # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
+                    res = await connection.fetchrow(q, user_id)
                     self.settings['log'].info(" ## DB_CALL: Verifying login session from eg_login_session.")
-            if res and res['token'] == c_token:
+            if res and res['token'] == token:
                 self.current_user = res['user_id']
                 self.current_user_name = res['user_name']
                 self.access_level = res['access_level']
             else:
-                # Explicitly expiring the eg_user cookie in this case becasue the Login / Signup is dependant on the presence
-                # of eg_user cookie being present. Hence if the cookie is expired without logout, clear from browser.
-                self.settings['log'].info(" >> Cookie token not existing in eg_login_session.")
-                self.clear_cookie("eg_user")
+                # Explicitly deleting the auth data in this case becasue some client UI like Login, Signup, Header is dependant on the presence of auth data key (independant of value).
+                # This is in favour of the design that there cannot exist a wrong token on client side. And if it does otherwise, it needs to be removed.
+                self.settings['log'].info(" >> Auth token not existing in eg_login_session.")
+                self.auth_data_delete()
         else:
-             self.settings['log'].info(" >> No login cookie exists.")
+            self.settings['log'].info(" >> No auth data. User not signed in.")
 
-    '''
-    As long as its guaranteed that LoginHandler is only responsible to call set_current_user,
-    there can be no tampering done with access_level being kept in eg_login_session, instead of being picked from eg_user.
-    This is kept for 1 reason:
-        1. To prevent database call to check user access level on every page, as it can be done during the same call of cookie check to eg_login_session.
-    This has 2 implications:
-        1. As eg_login_sessison is only set at login.
-           So any changes (like name, access_leve) to the eg_user, will be visible only after logout & login.
-           (In almost all cases the username shouldn't be picked from the one present in eg_login_session. This is kept mostly for the menu regions,
-            that need to display user name on almost all pages.
-            For example in user_profile page, the user_name along with other details will be picked from eg_usermeta.
-            Hence its should be understood very clearly why the user_name is explicitly stored in eg_login_session.)
-        2. Its very important that set_current_user, is only called by LoginHandler, otherwise it can be a security risk.
-    '''
     async def set_current_user(self, user_id, user_name, access_level):
-        # This sets the session in database, and also sets cookie in user's browser
+        '''
+        As long as its guaranteed that LoginHandler is only responsible to call set_current_user,
+        there can be no tampering done with access_level being kept in eg_login_session.
+        This is kept for 1 reason:
+            1. To prevent additional database lookup on table "eg_user" when our primary lookup was on "eg_login_session".
+               Now it will be done during the same authentication check to the latter.
+        This has 2 implications:
+            1. As eg_login_sessison is only set at login.
+               So any changes (like name, access_leve) to the eg_user, will be visible only after logout & login.
+               (In almost all cases the username shouldn't be picked from the one present in eg_login_session. This is kept mostly for the menu regions,
+                that need to display user name on almost all pages.
+                For example in user_profile page, the user_name along with other details will be picked from eg_usermeta.
+                Hence its should be understood very clearly why the user_name is explicitly stored in eg_login_session.
+                Later for quick name changes to get reflected in client menu as well, profile update should update "eg_user" along with "eg_login_session")
+            2. Its very important that set_current_user, is only called by LoginHandler, otherwise it can be a security risk.
+        '''
+        # This sets the session in database, and auth data on client device.
         # Username is kept in table to prevent a query lookup of name from user_id
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Delete any pre-existing token for that user
                 q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
                 await connection.execute(q, user_id)
-                # Set the new token for that user
-                # Asynchronicity unverified, hence running in executor
-                token = await IOLoop.current().run_in_executor(None, uuid4)
-                token = token.hex
+                # Set new token for user
+                token = uuid4().hex
                 q = "INSERT INTO eg_%s_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
                 await connection.execute(q, user_id, user_name, token, access_level)
-        cookie_data = "%s;%s" % (user_id, token)
-        self.set_secure_cookie("eg_user", cookie_data, expires_days=0.25)
+        self.auth_data_set(user_id, token)
 
     async def logout_current_user(self):
-        cookie_data = self.get_secure_cookie("eg_user")
-        if cookie_data:
-            user_id = cookie_data.decode().split(";")[0]
+        auth_data = self.auth_data_get()
+        if auth_data:
+            user_id = auth_data[0]
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Delete any pre-existing token for that user
                     q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, int(user_id))
-            # Expire the cookie
-            self.clear_cookie("eg_user")
+                    await connection.execute(q, user_id)
+            # Delete auth data on client side
+            self.auth_data_delete()
+
+    def auth_data_get(self):
+        '''
+        This function is to interpret the authentication data coming from client side and dump in a standard format,
+        independant of the client device. So everything boils down to a common aspect at the lower level.
+        The final dump is of the following format:
+        user_id;token
+        '''
+        auth_data_raw = None
+        # 1. For browser based device
+        cookie_data = self.get_secure_cookie("eg_user", max_age_days=0.25)  # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
+        if cookie_data:
+            auth_data_raw = cookie_data.decode()
+        # Normalize auth data for later verification
+        if auth_data_raw:
+            auth_data = auth_data_raw.split(';')
+            if len(auth_data) == 2 and auth_data[0].isdigit():
+                auth_data[0] = int(auth_data[0])
+                return auth_data
+
+    def auth_data_set(self, user_id, token):
+        '''
+        For setting authentication data on client side in a device independant way
+        '''
+        auth_data_raw = "%s;%s" % (user_id, token)
+        # 1. For browser based device
+        self.set_secure_cookie("eg_user", auth_data_raw, expires_days=0.25)
+
+    def auth_data_delete(self):
+        '''
+        For deleting authentication data on client side in a device independant way
+        '''
+        # 1. For browser based device
+        self.clear_cookie("eg_user")
 
     async def sanitize_input(self, x):
         if x is None:
             return x
         return await IOLoop.current().run_in_executor(None, bleach.clean, x)
 
-    '''
-    Utility to convert password string to a hash string.
-    '''
     def hash_password(self, x):
+        '''
+        Converts password string to a hash string.
+        '''
         return sha256(x.encode()).hexdigest()[:32]
 
     def isMobile(self):
+        '''
+        Distinguish client device based on header
+        '''
         UA = self.request.headers.get('User-Agent')
         if UA:
             if 'Mobile' in UA:
