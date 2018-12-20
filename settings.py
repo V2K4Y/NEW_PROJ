@@ -414,6 +414,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
                 data = {'id': eg_hosttable_prefix}
+                if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
+                    data['whitelabel_priviledge_client'] = True
                 for client in res:
                     data[client['meta_key']] = client['meta_value']
                     config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
