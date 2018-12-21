@@ -11,7 +11,8 @@ from hashlib import sha256
 UPDATE_SITE_INFO_META_KEYS = {
     'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
     'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
-    'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon')
+    'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
+    'payu_exclusive': ('payu_merchant_key', 'payu_salt')
 }
 
 
@@ -503,15 +504,19 @@ class ajaxUpdateSiteInfo(BaseHandler):
     async def get(self):
         res = None
         if self.get_argument('company_details', None) is not None:
+            allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_1']
+            if self.eg_hosttable_meta['payu_exclusive']:
+                allowed_non_file_keys += UPDATE_SITE_INFO_META_KEYS['payu_exclusive']
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, UPDATE_SITE_INFO_META_KEYS['card_1'])
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         elif self.get_argument('url_details', None) is not None:
+            allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_2']
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, UPDATE_SITE_INFO_META_KEYS['card_2'])
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         if res is None:
             print('>> ERROR: Invalid argument')
             raise HTTPError(500)
@@ -523,6 +528,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
     async def post(self):
         data = []
         allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_1']+UPDATE_SITE_INFO_META_KEYS['card_2']
+        if self.eg_hosttable_meta['payu_exclusive']:
+            allowed_non_file_keys += UPDATE_SITE_INFO_META_KEYS['payu_exclusive']
         for key in self.request.body_arguments.keys():
             # If no files are uploaded, then file name comes in body_arguments.
             # In such cases it should explicitly be rejected, as it can overwrite known value with empty string

@@ -118,7 +118,12 @@ def getCurrentTime():
 
 async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
     # Get the active packages (as of now these are guaranteed to be L0 only)
-    q = "SELECT EEP.ID AS pack_id, EE.exam_name AS l0_name FROM eg_%s_exam_package_wl_client AS EEPWL INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id;" % eg_hosttable_prefix
+    q = '''
+        SELECT EEP.ID AS pack_id, EE.exam_name AS l0_name
+        FROM eg_%s_exam_package_wl_client AS EEPWL
+        INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
+        INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id;
+        ''' % eg_hosttable_prefix
     packages = await connection.fetch(q)
     for pack in packages:
         # Get the L1 & L2 subscribed list whose name will come in description

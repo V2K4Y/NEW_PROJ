@@ -1,5 +1,6 @@
 "use strict";
 window.onload = init()
+var PAYUEXCLUSIVE = ['payu_merchant_key', 'payu_salt'];
 
 function init() {
     resetCompanyDetails();
@@ -29,6 +30,10 @@ function resetCompanyDetails() {
     var url = "/api/v1/wl_admin/ajax_update_siteinfo?company_details";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
+            if (PAYUEXCLUSIVE.indexOf(key) != -1) {
+                // Unhides for exclusive PayU client
+                $(`#${key}`).parent().parent().show();
+            }
             if(value.trim() && $(`#${key}`)[0].type != 'file') {
                 $(`#${key}`).val(value);
             }
