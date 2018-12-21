@@ -21,6 +21,10 @@
 }
 body{
  font-family: 'Raleway-Regular';
+ -webkit-user-select: none;
+  -moz-user-select: -moz-none;
+  -ms-user-select: none;
+  user-select: none;
 }
 .mob_performance_page {
 	padding-top: 55px;
