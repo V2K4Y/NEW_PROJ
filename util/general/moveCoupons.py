@@ -27,6 +27,8 @@ def updateDSN(config):
                                                   config['host'], config['port'], config['database'])
 
 
+TABLE_COLS = ['coupongroup_id', 'coupon_type', 'coupon_name', 'coupon_code', 'coupon_price', 'max_discount', 'min_cart_value', 'total_issueable', 'activation_count', 'per_user_count', 'percent_discount', 'date_created', 'expiry_date', 'local_id']
+
 async def getCouponsDetailsFromOriginalSource(original_db, original_table, local_ids):
     pg_local_config = deepcopy(PG_CONFIG)
     pg_local_config['database'] = original_db
@@ -37,7 +39,7 @@ async def getCouponsDetailsFromOriginalSource(original_db, original_table, local
         async with connection.transaction():
             q = "SELECT * FROM %s WHERE local_id = ANY($1::int[]);" % original_table
             coupons = await connection.fetch(q, local_ids)
-    coupons_reshaped = [[coup[idx] for idx in range(15)] for coup in coupons]
+    coupons_reshaped = [[coup[col] for col in TABLE_COLS] for coup in coupons]
     return coupons_reshaped
 
 
@@ -51,7 +53,11 @@ async def updateTarget(target_db, target_client_id, coupons_reshaped):
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_%s_coupons VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);" % target_client_id
+            args = ['${0}'.format(_+1) for _ in range(len(TABLE_COLS))]
+            q = '''
+                INSERT INTO eg_%s_coupons(%s)
+                VALUES(%s);
+                ''' % (target_client_id, ','.join(TABLE_COLS), ','.join(args))
             await connection.executemany(q, coupons_reshaped)
 
 
@@ -97,31 +103,20 @@ async def main(action, original_db, original_table, target_db, target_client_id,
 if __name__ == '__main__':
     ###############################################################
     local_ids_to_copy = []
-    local_ids_to_copy.extend(getRange(502001, 502003))
-    local_ids_to_copy.extend(getRange(502005, 502010))
-    local_ids_to_copy.extend(getRange(502051, 502058))
-
-    local_ids_to_copy.extend(getRange(502141, 502152))
-    local_ids_to_copy.extend(getRange(502070, 502090))
-    local_ids_to_copy.extend(getRange(502094, 502101))
-    local_ids_to_copy.extend(getRange(502091, 502093))
-
-    local_ids_to_copy.extend(getRange(502131, 502140))
-    local_ids_to_copy.extend(getRange(502102, 502110))
-    local_ids_to_copy.extend(getRange(502111, 502130))
+    local_ids_to_copy.extend(getRange(502896, 502945))
 
     print('\nOverall unique coupons:', len(set(local_ids_to_copy)))
     duplicateCheck(local_ids_to_copy)
     ###############################################################
 
     ###############################################################
-    original_db = 'edugorilla_db_3'
+    original_db = 'edugorilla_db'
     original_table = 'eg_coupons'
     target_db = 'edugorilla_db_wl_test'
-    target_client_id = 4
+    target_client_id = -1
     ###############################################################
 
     if 1:
-        action = 'restore'
+        action = 'dump'
         loop = asyncio.get_event_loop()
         loop.run_until_complete(main(action=action, original_db=original_db, original_table=original_table, target_db=target_db, target_client_id=target_client_id, local_ids_to_copy=local_ids_to_copy))
