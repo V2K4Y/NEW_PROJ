@@ -82,11 +82,10 @@
 											<div class="exam_course_test_paper_name">
 												<h3 title="{{!paper[0]}}" ng-bind="paper[0]"></h3>
 												<p><span ng-bind="paper[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
-												<!-- <p><span>ENG</span><span>हिन्दी</span></p> -->
 											</div>
 											<div class="exam_course_test_paper_start">
 												<p class="lang_style">
-													<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'">E</span><span ng-if="x=='2'">ह</span><span ng-if="x=='3'">BL</span></span>
+													<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span></span>
 												</p>
 												<div ng-if="paper[4] == 1">
 													<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}">Re attempt</a>

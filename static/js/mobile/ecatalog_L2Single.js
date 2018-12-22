@@ -145,6 +145,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
         else {
             $scope.show_name = _name;
         }
-    }
+	}
+	$scope.parseYourJSON = function (arg) {
+		return JSON.parse(arg);
+	}
 }]);
 })(angular);
