@@ -1918,6 +1918,12 @@ class PaymentFailure(BaseHandler):
 # Ajax Exam Name Search
 class ExamNameAjaxSearch(BaseHandler):
     async def post(self):
+        '''
+        IDS_TO_SKIP are the ids which have no exams at L5 level. And thus shouldn't appear in search.
+        Currently as there is no provision to hide L2's, we are hardcoding their values here.
+        TODO: Create a mechanism to efficiently find it dynamically
+        '''
+        IDS_TO_SKIP = [314]
         DS = []
         data = escape.json_decode(self.request.body)
         if 'keyword' in data:
@@ -1925,19 +1931,33 @@ class ExamNameAjaxSearch(BaseHandler):
             keyword = '%'+keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID WHERE (EE.exam_name ILIKE $1 AND ( (EE.level  <> 1) OR  (EE.level = 1 AND EE.parent_id IS NOT NULL) ));" % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, keyword)
+                    q = '''
+                        SELECT EE.ID, EE.exam_name, EE.level
+                        FROM eg_exams AS EE
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        WHERE (
+                            EE.exam_name ILIKE $1
+                            AND ( 
+                                (EE.level  <> 1) 
+                                OR
+                                (EE.level = 1 AND EE.parent_id IS NOT NULL)
+                                )
+                        )
+                        AND
+                        EE.ID != ANY($2::int[]);
+                        ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, keyword, IDS_TO_SKIP)
             if res:
-                for x in res:
+                for match in res:
                     url = ""
-                    if x[2] == 0:
-                        url = '/exams/%s/%s' % (seo_transform( x[1]), str(x[0]))
-                    if x[2] == 1:
-                        url = '/ecatalog/%s/%s' % (str(x[0]), seo_transform( x[1]))
-                    elif x[2] == 2:
-                        url = '/tests/%s/%s' % (str(x[0]), seo_transform( x[1]))
+                    if match['level'] == 0:
+                        url = '/exams/%s/%s' % (seo_transform(match['exam_name']), str(match['id']))
+                    if match['level'] == 1:
+                        url = '/ecatalog/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
+                    elif match['level'] == 2:
+                        url = '/tests/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
                     DS.append({
-                        'name': x[1],
+                        'name': match['exam_name'],
                         'url': url
                     })
         self.write(escape.json_encode(DS))
