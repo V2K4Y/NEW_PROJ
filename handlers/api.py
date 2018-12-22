@@ -144,12 +144,13 @@ async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_availa
                     ''' % eg_hosttable_prefix
                 L5_res = await connection.fetch(q, L4_ids, current_user)
     # Preparing data in standard L5 format
-    attempted, data = False, dict()
+    data = dict()
     for lr in L5_res:
         sect_data = escape.json_decode(lr['sect_data'])
         questions, marks = 0, 0
         if current_user is not None and lr['attempted']:
             attempted = True
+        else: attempted = False
         # Caluctate total questions & marks
         for val in sect_data.values():
             questions += val['q_count']
