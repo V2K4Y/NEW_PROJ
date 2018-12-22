@@ -3,7 +3,6 @@
 {% block head %}
 	<title>Login &#8211; EduGorilla</title>
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<meta name="google-signin-client_id" content="765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
 	<link href="http://allfont.net/allfont.css?fonts=roboto-regular" rel="stylesheet" type="text/css" />
@@ -92,7 +91,7 @@
 					</div>
 				</div>
 				{% if r_data.get('whitelabel_priviledge_client') %}
-				<div id="fb_go_signup" class="test_series_modal">
+				<!-- <div id="fb_go_signup" class="test_series_modal">
 					<div class="test_series_modal-content">
 						<div class="test_series_modal-header">
 						</div>
@@ -139,7 +138,7 @@
 							<p class="text-success" ng-if="go_fb_login==3">Success!! You will be redirected in a moment.</p>
 						</div>
 					</div>
-				</div>
+				</div> -->
 				{% end %}
 			</div>
 		</div>

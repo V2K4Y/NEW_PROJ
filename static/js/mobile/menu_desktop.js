@@ -60,16 +60,16 @@ TestSeries.filter('ceil', function() {
         var modal = ""
         if(document.getElementById('more_examModal')) {
             modal = document.getElementById('more_examModal');
-            window.onclick = function(event) {
+            window.addEventListener('click', function(event) {
                 if (event.target == modal) {
                     modal.style.display = "none";
                 }
-            }
-            window.ontouchend = function(event) {
+            }, {passive: false});
+            window.addEventListener('touchend', function(event) {
                 if (event.target == modal) {
                     modal.style.display = "none";
                 }
-            }
+            }, {passive: false});
         }
 
         // Get the button that opens the modal
@@ -119,7 +119,7 @@ TestSeries.filter('ceil', function() {
         $(".TS_Search_Modal_head .testS_examSearch_list").show();
     });
 
-    TestSeries.controller('MenuCtrl', ['$scope', '$http', '$q', function($scope, $http, $q){
+    TestSeries.controller('MenuCtrl', ['$scope', '$http', '$q', '$timeout', function($scope, $http, $q, $timeout){
 
         $scope.rmodel = false;
         $scope.rmodel_sub = 1;
@@ -136,6 +136,14 @@ TestSeries.filter('ceil', function() {
         var ajaxSerchOngoing = false;
         var canceller = $q.defer();
         $scope.examSearchLoadingHead = false;
+
+        $scope.go_fb_login = 1;
+		$scope.go_fb_login_error = "";
+		$scope.phoneVerifyProgress = false;
+		$scope.go_fb_login_error_otp = "";
+		$scope.resent_fb_go = false;
+		$scope.resend_fb_go_msg = "";
+		$scope.fb_go_otp_verified = false;
 
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -274,5 +282,110 @@ TestSeries.filter('ceil', function() {
                 console.log("..");
             });
         }
+
+        $scope.verify_go_fb_phone = function (phone_no) {
+			var token = document.getElementById('temp').value;
+			if(phone_no && token) {
+				$scope.go_fb_login_error = "";
+				$scope.go_fb_login_error_otp = "";
+				$scope.phoneVerifyProgress = true;
+				var req = {
+					method: 'POST',
+					url: '/api/v1/auth/loginsignup/fb/go/st2',
+					data: {
+						'phone_no': phone_no,
+						'token': token
+					},
+					headers: {
+						'Content-Type':'application/json'
+					}
+				};
+				$http(req).then(function (response){
+					var data = JSON.parse(JSON.stringify(response.data));
+					if (data.status) {
+						$scope.go_fb_login = 2;
+						$scope.token_re = token;
+						$scope.fb_go_phone_no_re = phone_no;
+					}
+					else {
+						$scope.go_fb_login_error = data.error;
+					}
+					$scope.phoneVerifyProgress = false;
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
+
+		$scope.otp_verify_fb_go_user = function (otp, phone, token) {
+			if (otp && phone && token) {
+				$scope.go_fb_login_error_otp = "";
+				$scope.fb_go_otp_verified = true;
+				$scope.resend_fb_go_msg = "";
+				var req = {
+					method: 'POST',
+					url: '/api/v1/auth/loginsignup/fb/go/st3',
+					data: {
+						'otp': otp,
+						'phone_no': phone,
+						'token': token
+					},
+					headers: {
+						'Content-Type':'application/json'
+					}
+				};
+				$http(req).then(function(response){
+					if(response.data==1){
+						$scope.go_fb_login = 3;
+						$timeout(function(){
+							next = getUrlArgument("next");
+							if (next) {
+								window.location.href = getUrlArgument("next");
+							}
+							else {
+								location.reload();
+							}
+						}, 2000);
+					}
+					else {
+						$scope.go_fb_login_error_otp = "Invalid OTP!";
+					}
+					$scope.fb_go_otp_verified = false;
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
+
+		$scope.resend_otp_go_fb = function (phone_no, token) {
+			if(phone_no && token) {
+				$scope.resent_fb_go = true;
+				$scope.resend_fb_go_msg = "";
+				$scope.go_fb_login_error_otp = "";
+				var req = {
+					method: 'POST',
+					url: '/api/v1/auth/loginsignup/fb/go/st2',
+					data: {
+						'phone_no': phone_no,
+						'token': token
+					},
+					headers: {
+						'Content-Type':'application/json'
+					}
+				};
+				$http(req).then(function (response){
+					var data = JSON.parse(JSON.stringify(response.data));
+					if(data.status) {
+						$scope.resent_fb_go = false;
+						$scope.resend_fb_go_msg = "success";
+					}
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
     }]);
 })();

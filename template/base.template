@@ -5,6 +5,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+        {% if r_data.get('whitelabel_priviledge_client') %}
+        <meta name="google-signin-client_id" content="765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com">
+        <script src="https://smartlock.google.com/client"></script>
+        {% end %}
         <link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -21,11 +25,16 @@
         {% block head %}{% end %}
         <!-- Global site tag (gtag.js) - Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+        <!-- <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script> -->
         <script>
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'UA-77283231-2');
+
+            // function googleTranslateElementInit() {
+            //     new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'bn,en,gu,hi,kn,ml,mr,ta,te', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+            // }
         </script>
     </head>
 <body ng-app="TestSeries">
@@ -144,11 +153,66 @@
                         </div>
                     </div>
                 </div>
-            </div>  
+            </div>
+            
+            {% if r_data.get('whitelabel_priviledge_client') %}
+            <div id="fb_go_signup_base" class="test_series_modal">
+                <div class="test_series_modal-content">
+                    <div class="test_series_modal-header">
+                    </div>
+                    <div class="test_series_modal-body">
+                        <p ng-show="go_fb_login==1">Enter Your Phone No to verify Yourself</p>
+                        <form ng-submit="verify_go_fb_phone(fb_go_phone_no)" ng-show="go_fb_login==1">
+                            <div class="form-group">
+                                <input type="hidden" id="temp" ng-model="token">
+                                <input type="text" pattern="[0-9]{10}" class="form-control" ng-model="fb_go_phone_no" placeholder="Enter your phone no Please">
+                            </div>
+                            <button ng-disabled="!fb_go_phone_no || phoneVerifyProgress" type="submit" class="btn btn-default">Submit
+                                <span class="ro" ng-show="phoneVerifyProgress">
+                                    <span class="rotate_icon" style="margin-top:-2px;">
+                                        <i class="fa fa-spinner" aria-hidden="true"></i>
+                                    </span>
+                                </span>
+                            </button>
+                            <p class="text-danger" ng-if="go_fb_login_error" ng-bind="go_fb_login_error"></p>
+                        </form>
+                        <p ng-show="go_fb_login==2">We've sent you a message on your phone, please enter the OTP to verify yourself.</p></p>
+                        <form ng-submit="otp_verify_fb_go_user(fb_go_otp, fb_go_phone_no_re, token_re)" ng-show="go_fb_login==2">
+                            <div class="form-group">
+                                <input type="hidden" ng-model="token_re">
+                                <input type="hidden" ng-model="fb_go_phone_no_re">	
+                                <input type="text" pattern="[0-9]{6}" class="form-control" ng-model="fb_go_otp" placeholder="Enter the OTP Please">
+                            </div>
+                            <button ng-disabled="!fb_go_otp || fb_go_otp_verified" type="submit" class="btn btn-default">Submit
+                                <span class="ro" ng-show="fb_go_otp_verified" style="margin-top:-2px;">
+                                    <span class="rotate_icon">
+                                        <i class="fa fa-spinner" aria-hidden="true"></i>
+                                    </span>
+                                </span>
+                            </button>
+                            <button ng-disabled="resent_fb_go" type="button" ng-click="resend_otp_go_fb(fb_go_phone_no_re, token_re)" class="btn btn-default">Resend OTP
+                                <span class="ro" ng-show="resent_fb_go">
+                                    <span class="rotate_icon" style="margin-top:-2px;">
+                                        <i class="fa fa-spinner" aria-hidden="true"></i>
+                                    </span>
+                                </span>
+                            </button>
+                            <p ng-bind="go_fb_login_error_otp"></p>
+                            <p ng-bind="resend_fb_go_msg"></p>
+                        </form>
+                        <p class="text-success" ng-if="go_fb_login==3">Success!! You will be redirected in a moment.</p>
+                    </div>
+                </div>
+            </div>
+            {% end %}
+
         </div>
         {% end %}
     </header>
     <content>
+        <div id="ajaxLoadingSignUpBase" class="update_loading">
+            <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+        </div>
         {% block body %}{% end %}
     </content>
     <script src="{{ static_url('js/multislider.js') }}"></script>
@@ -169,7 +233,8 @@
                                     <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank">
                                     <i class="fa fa-linkedin"></i></a></li> 
                                 </ul>
-                            </div>      
+                            </div>
+                            <div id="google_translate_element"></div>      
                         </div>                
                     </div>
                     {% if r_data.get('whitelabel_priviledge_client') %}
@@ -312,6 +377,81 @@
             $(".testS_examSearch_list").show();
         });
     </script>
+    {% if r_data.get('whitelabel_priviledge_client') %}
+    <script>
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+    
+        var google_onetap = {
+            supportedAuthMethods: [
+                "https://accounts.google.com"
+            ],
+            supportedIdTokenProviders: [{
+                uri: "https://accounts.google.com",
+                clientId: "765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com"
+            }]
+        };
+
+        window.onGoogleYoloLoad = (googleyolo) => {
+            if(!getCookie('eg_user')) {
+                const hintPromise = googleyolo.hint(google_onetap);
+
+                hintPromise.then((credential) => {
+                    if (credential.idToken) {
+                        useGoogleIdTokenForAuth(credential);
+                        googleyolo.disableAutoSignIn();
+                    }
+                },
+                (error) => {
+                    return;
+                });
+            }
+        };
+
+        var useGoogleIdTokenForAuth = function (credential) {
+            document.getElementById("ajaxLoadingSignUpBase").style.display = 'block';
+            var data = "from=google&id="+(Math.floor(Math.random() * 1000000000000000000000)).toString()+"&name="+credential.displayName+"&imgURL="+credential.profilePicture+"&email="+credential.id+"&idToken="+credential.idToken;
+            var url = "/api/v1/auth/loginsignup/fb/go/st1";
+            
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    var data = JSON.parse(xhttp.responseText);
+                    document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
+                    if(data.type == 'signup'){
+                        document.getElementById("fb_go_signup_base").style.display = "block";
+                        document.getElementById("temp").value = data.token;
+                    }
+                    else if (data.type == 'login') {
+                        next = getUrlArgument("next");
+                        if (next) {
+                            window.location.href = getUrlArgument("next");
+                        }
+                        else {
+                            location.reload();
+                        }
+                    }
+                }
+            };
+            xhttp.open("POST", url, true);
+		    xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		    xhttp.send(data);
+        }
+
+        function getCookie(key) {
+            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2] : null;
+        }
+    </script>
+    {% end %}
 </body>
 
 </html>
