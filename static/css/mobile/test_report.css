@@ -511,10 +511,11 @@ label.star:before {
 	margin-top: 27px;
 }
 .mob_pf_Ts_solution_list > li > span {
-	display: inline-flex;
+	display: inline-block;
 }
 .mob_pf_Ts_solution_list > li .mob_pf_solution_nob {
 	width: 11%;
+	float: left;
 }
 .mob_pf_Ts_solution_list > li .mob_pf_TsSolution_Ans {
 	width: 87%;

@@ -424,7 +424,8 @@ label.star:before {
 }
 .Ts_ques_solution p {
 	font-size: 16px;
-	color: #414141;
+    color: #414141;
+    display: inherit;
 }
 .ts_repo_right_part .ts_perf_link {
 	color: #2dc4fb;
@@ -610,10 +611,11 @@ label.star:before {
 }
 
 .Ts_solution_list > li > span {
-	display: inline-flex;
+	display: inline-block;
 }
 .Ts_solution_list > li .solution_nob {
-	width: 5%;
+    width: 5%;
+    float: left;
 }
 .Ts_solution_list > li .TsSolution_Ans {
 	width: 94%;
