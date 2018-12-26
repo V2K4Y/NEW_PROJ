@@ -769,11 +769,11 @@ ul.TS_breadcrumb_div li a:hover {
   font-family: raleway-semibold;
   font-size: 17px;
   margin: 23px auto 0px;
-  visibility: hidden;
-}
-.tsP_package_Hover:hover .tsP_disc_getButton .btn{
   visibility: visible;
 }
+/* .tsP_package_Hover:hover .tsP_disc_getButton .btn{
+  visibility: visible;
+} */
 .tsP_disc_getButton a {
   text-decoration: none;
 }
