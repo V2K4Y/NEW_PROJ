@@ -425,7 +425,6 @@ label.star:before {
 .Ts_ques_solution p {
 	font-size: 16px;
     color: #414141;
-    display: inherit;
 }
 .ts_repo_right_part .ts_perf_link {
 	color: #2dc4fb;
@@ -732,4 +731,7 @@ ul.TS_breadcrumb_div li a {
 }
 ul.TS_breadcrumb_div li a:hover {
     color: #fff;
+}
+.Ts_solution_list li p {
+    display: inline;
 }
