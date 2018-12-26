@@ -123,13 +123,13 @@
 														</div>
 														<div class="mobEx_disPrice_div">
 															<div class="mobEx_disc_days">
-																<p class="mobEx_discPrice">SAVE <span ng-bind="pack_discount(x[0], x[1])+'%'"></span></p>
+																<p class="mobEx_discPrice">SAVE <span ng-if="x[1]>x[0]" ng-bind="pack_discount(x[0], x[1])+'%'"></span><span ng-if="x[1]<=x[0]">0%</span></p>
 																<h3 class="days_text" ng-bind="x[2]+' Days'"></h3>
 																<img ng-if="x[4]" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
 															</div>
 															<div class="mobEx_package_pricing">
 																<p class="mobEx_paper_price"><span class="mobEx_priceless" ng-bind="'₹'+x[0]"></span> 
-																	<span class="mobEx_realprice"><sup>₹</sup><span class="mobEx_realprice_line"><span ng-bind="x[1]"></span></span></span> 
+																	<span class="mobEx_realprice"><sup>₹</sup><span class="mobEx_realprice_line"><span ng-if="x[1]>x[0]" ng-bind="x[1]"></span><span ng-if="x[1]<=x[0]" ng-bind="x[0]"></span></span></span> 
 																</p>
 															</div>
 														</div>
