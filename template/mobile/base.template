@@ -278,25 +278,25 @@
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">ABOUT <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
                     </ul> 
                 </div>
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_contact_us'] }}">Contact</a></li>
                     </ul> 
                 </div>
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">STUDENT <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_blog'] }}">Blog</a></li>
                     </ul> 
                 </div>
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">BUSINESS <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://edugorilla.com/comprehensive-page1/">Advertise with us</a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_advertise_with_us'] }}">Advertise with us</a></li>
                     </ul>
                 </div>
                 {% end %}
