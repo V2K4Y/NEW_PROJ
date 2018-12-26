@@ -1,6 +1,7 @@
 {% extends base.html %}
 
 {% block head %}
+	{% if r_data.get('whitelabel_priviledge_client') %}
 	<title>Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more.</title>
 	<meta name="description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
@@ -23,6 +24,28 @@
 	<meta name="twitter:creator" content="@rohitmanglik" />
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	<link rel="publisher" href="https://plus.google.com/+EduGorilla"/>
+	{% else %}
+	<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
+	<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta name="author" content="{{ r_data['name_brand'] }}"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<meta name="language" content="English, Hindi"/>
+	<meta name="classification" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:title" content="Exam Preparation Site – {{ r_data['name_brand'] }}"/>
+	<meta property="og:type" content="image"/>
+	<meta property="og:url" content="{{ r_data['fqdn'] }}"/>
+	<meta property="og:image" content=""/>
+	<meta property="og:image:alt" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
+	<meta property="og:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta property="og:site_name" content=""/>
+	<meta name="twitter:card" content="summary"/>
+	<meta name="twitter:site" content=""/>
+	<meta name="twitter:title" content=" Exam Preparation Site – {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta name="twitter:image:src" content=""/>
+	{% end %}
+
 	<link rel="stylesheet" href="{{ static_url('css/mobile/homepage.css') }}" />
 	<script src="{{ static_url('js/mobile/homepage.js') }}"></script>
 {% end %}
