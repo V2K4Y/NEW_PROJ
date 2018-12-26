@@ -96,6 +96,55 @@
 		$scope.defaultLangINT = "1";
 		$scope.onSubmitTestConf = false;
 		$scope.openSide = false;
+
+		var getDomainSalt = function () {
+			var domain = location.hostname;
+			var salt = 0, idx, chr, hash="";
+			if (domain.length === 0) return salt;
+			for (idx = domain.length-1; idx >=0 ; idx--) {
+				chr = domain.charCodeAt(idx);
+				salt = ((salt << 10) + salt) + chr*idx;
+				salt |= 0;
+				hash += String(salt);
+				if(hash.length > 256) {
+					break;
+				}
+			}
+			return btoa(hash).slice(2);
+		}
+		
+		var DOMAIN_SALT = getDomainSalt();
+		var saltNormalizer = function (n) {
+			chr = DOMAIN_SALT[n%DOMAIN_SALT.length];
+			if(isNaN(chr)) {
+			// Character is not a number
+				return chr.charCodeAt(0);
+			} else {
+				return parseInt(chr);
+			}
+		}
+
+		var saltComparator = function (a, b) {
+			var _a = saltNormalizer(a['qidx']);
+			var _b = saltNormalizer(b['qidx']);
+			if(_a > _b) {
+				return -1;
+			} 
+			else if (_a < _b) {
+				return 1;
+			} 
+			else {
+				return 0;
+			}
+		}
+
+		var addQueIdxToJSON = function (json_data) {
+			jQuery.each(json_data[0]['sec_details'], function(_, section) {
+				jQuery.each(section['sec_questions'], function(qidx, que) {
+					que['qidx'] = qidx;
+				});
+			});
+		}
 		
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
@@ -191,6 +240,15 @@
 				return "Don't reload this page!!";
 			}
 		}
+
+		// var myEvent = window.attachEvent || window.addEventListener;
+		// var chkevent = window.attachEvent ? 'onbeforeunload' : 'beforeunload';
+		// myEvent(chkevent, function(e) {
+		// 	var confirmationMessage = 'Are you sure to leave the page?';
+		// 	(e || window.event).returnValue = confirmationMessage;
+		// 	return confirmationMessage;
+		// });
+
 		var enLangChange = function (arg, arr) {
 			var a = "ENG",
 				b = "English";
@@ -224,6 +282,10 @@
 				if (result.status == 200) {
 					var data = JSON.stringify(result.data);
 					var json_data = JSON.parse(data);
+					addQueIdxToJSON(json_data);
+					for(var i=0; i<json_data[0].sec_details.length; i++) {
+						json_data[0].sec_details[i].sec_questions.sort(saltComparator);
+					}
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
