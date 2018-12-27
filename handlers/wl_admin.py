@@ -53,6 +53,12 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html")
 
 
+class PaymentActivity(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/activity/payment.html")
+
+
 class PackagesEditPrice(BaseHandler):
     @userLevel5
     def get(self):
@@ -1160,3 +1166,20 @@ class ajaxPublishPending(BaseHandler):
                     if updated is not None:
                         return self.write("1")
         raise HTTPError(403, "ERROR")
+
+class ajaxPaymentActivity(BaseHandler):
+    @userLevel6
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT TN.coupon_id AS coupon_id, TN.txnid AS txnid, TN.amount AS amount, TN.date_created AS date_created, EU.user_name AS user_name, EU.user_email AS user_email, EU.user_phone AS user_phone 
+                    FROM eg_%s_payment_transactions AS TN
+                    INNER JOIN eg_%s_users AS EU ON TN.user_id = EU.id
+                    ORDER BY TN.date_created DESC;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering payment data")
+        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created']), data['coupon_id']] for data in res]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
