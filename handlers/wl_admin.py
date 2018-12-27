@@ -11,6 +11,7 @@ from hashlib import sha256
 UPDATE_SITE_INFO_META_KEYS = {
     'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
     'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
+    'card_3': ('account_holder_name', 'account_no', 'ifsc_code', 'bank_name'),
     'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
     'payu_exclusive': ('payu_merchant_key', 'payu_salt')
 }
@@ -517,6 +518,13 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
                     res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+        elif self.get_argument('payment_info', None) is not None:
+            allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_3']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+                    print(res)
         if res is None:
             print('>> ERROR: Invalid argument')
             raise HTTPError(500)
@@ -527,7 +535,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def post(self):
         data = []
-        allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_1']+UPDATE_SITE_INFO_META_KEYS['card_2']
+        allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_1']+UPDATE_SITE_INFO_META_KEYS['card_2']+UPDATE_SITE_INFO_META_KEYS['card_3']
         if self.eg_hosttable_meta['payu_exclusive']:
             allowed_non_file_keys += UPDATE_SITE_INFO_META_KEYS['payu_exclusive']
         for key in self.request.body_arguments.keys():

@@ -299,6 +299,51 @@
             </div>
         </div>
     </div>
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <b>Payment Info</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" method="post" id="form_3">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Account Holder Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="account_holder_name" type="text" name="account_holder_name" placeholder="Text">
+                            <span class="help-block">Your bank account holder name</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Account Number</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="account_no" type="text" name="account_no" placeholder="Text">
+                            <span class="help-block">Your bank account number</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">IFSC Code</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="ifsc_code" type="text" name="ifsc_code" placeholder="Text">
+                            <span class="help-block">IFSC code of your bank account</span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Bank Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="bank_name" type="text" name="bank_name" placeholder="Text">
+                            <span class="help-block">Your bank name</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" onclick="sendPaymentInfo();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetPaymentInfo();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Alert -->

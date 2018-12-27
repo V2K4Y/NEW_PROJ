@@ -5,6 +5,7 @@ var PAYUEXCLUSIVE = ['payu_merchant_key', 'payu_salt'];
 function init() {
     resetCompanyDetails();
     resetUrlDetails();
+    resetPaymentInfo();
 }
 
 function sendCompanyDetails() {
@@ -102,4 +103,34 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function sendPaymentInfo () {
+    var formData = new FormData($('#form_3')[0]);
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+}
+
+function resetPaymentInfo() {
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+    $.getJSON(url, function (json_data) {
+        $.each(json_data, function(key, value) {
+            if(value.trim()) {
+                $(`#${key}`).val(value);
+            }
+        })
+    });
 }
