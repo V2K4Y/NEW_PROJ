@@ -1,0 +1,122 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<style>
+    body {
+        text-align: center;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div>
+    <p class="package_name opt_cat">
+        Test ID: <input type="number" id="testid" required>
+    </p>
+    <div>
+        <button onclick="submit()">Submit</button>
+    </div>
+    <div id="mapdata">
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    DOMAIN_SALT = getDomainSalt();
+
+    function getJSON(testid, callback) {
+        var url = location.origin + "/api/v1/testapp/testget/" + testid;
+        console.log('Invoking URL:', url);
+        $.getJSON(url, function (json_data) {
+            callback(json_data);
+        });
+    }
+
+    function getDomainSalt() {
+        var domain = location.hostname;
+        var salt = 0, idx, chr, hash="";
+        if (domain.length === 0) return salt;
+        for (idx = domain.length-1; idx >=0 ; idx--) {
+            chr = domain.charCodeAt(idx);
+            salt = ((salt << 10) + salt) + chr*idx;
+            salt |= 0;
+            hash += String(salt);
+            if(hash.length > 256) {
+                break;
+            }
+        }
+        return btoa(hash).slice(2);
+    }
+
+    function saltNormalizer(n) {
+        chr = DOMAIN_SALT[n%DOMAIN_SALT.length];
+        if(isNaN(chr)) {
+        // Character is not a number
+            return chr.charCodeAt(0);
+        } else {
+            return parseInt(chr);
+        }
+    }
+
+    function saltComparator(a, b) {
+        var _a = saltNormalizer(a['qidx']);
+        var _b = saltNormalizer(b['qidx']);
+        if(_a > _b) {
+            return -1;
+        } else if (_a < _b) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
+
+    function addQueIdxToJSON(json_data) {
+        $.each(json_data[0]['sec_details'], function(_, section) {
+            $.each(section['sec_questions'], function(qidx, que) {
+                que['qidx'] = qidx;
+            });
+        });
+    }
+
+    function main(json_data) {
+        addQueIdxToJSON(json_data);
+        var html = "";
+        $.each(json_data[0]['sec_details'], function(_, section) {
+            var sec_name = section['sec_name'][Object.keys(section['sec_name'])[0]];
+            section['sec_questions'].sort(saltComparator);
+            console.log(sec_name);
+            var sec_html = "";
+            $.each(section['sec_questions'], function(qidx, que) {
+                sec_html += `<tr><td>${qidx}</td><td>${que['qidx']}</td></tr>`
+                console.log(`${qidx} --> ${que['qidx']}`);
+            });
+            html += `
+                <p>
+                    <div style="padding-bottom: 10px;">
+                        ${sec_name}
+                    </div>
+                    <div>
+                        <table align="center" border="1">
+                            <tr>
+                                <th>Original</th>
+                                <th>Final</th>
+                            </tr>
+                            ${sec_html}
+                        </table>
+                    </div>
+                    <br>
+                </p>
+            `
+            console.log();
+        });
+        $('#mapdata').html(html);
+    }
+
+    function submit() {
+        var testid = $('#testid').val();
+        getJSON(testid, main);
+    }
+</script>
+{% end %}

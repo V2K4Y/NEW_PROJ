@@ -451,6 +451,12 @@ class RenderTest(BaseHandler):
         self.redirect("/testapp/%s" % L5_id)
 
 
+class QueShuffleMap(BaseHandler):
+    @userLevel7
+    def get(self):
+        self.render("admin/que_shuffle_map.html")
+
+
 #################################################
 #################################################
 # Create Taxonomy
