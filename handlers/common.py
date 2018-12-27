@@ -194,7 +194,7 @@ class MyReport(BaseHandler):
 class MyReportPDF(BaseHandler):
     @authenticated
     def get(self):
-        self.render("test_report_pdf.html")
+        self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
 
 
 ##############################################
