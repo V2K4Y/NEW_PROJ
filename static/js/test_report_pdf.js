@@ -218,14 +218,14 @@ function generatePageFooter() {
                 <div style="display: inline-block;">
                     <div style="display:table;">
                         <span style="display:table-cell; vertical-align:middle;">
-                            &nbsp;<img src="/static/images/200x70.png" alt="logo"><br>
-                            <span style="font-size: 60%">Copyright © 2018 EduGorilla Community Pvt. Ltd.</span>
+                            &nbsp;<img crossorigin="anonymous" src="`+document.getElementsByName('brand_url')[0].value+ `/` +document.getElementsByName('logo_link')[0].value+`" alt="logo"><br>
+                            <span style="font-size: 60%">Copyright © 2018 `+document.getElementsByName('brand_name')[0].value+`</span>
                         </span>
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         <span style="display:table-cell; vertical-align:middle;">
-                            <img src="/static/images/mail_15.png">&nbsp;&nbsp;hello@edugorilla.com
+                            <img src="/static/images/mail_15.png">&nbsp;&nbsp;`+document.getElementsByName('brand_email')[0].value+`
                             <br>
-                            <img src="/static/images/url_15.png">&nbsp;&nbsp;https://testseries.edugorilla.com/
+                            <img src="/static/images/url_15.png">&nbsp;&nbsp;`+document.getElementsByName('brand_url')[0].value+`
                         </span>
                 </div>
                 </div>

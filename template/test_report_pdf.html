@@ -35,5 +35,11 @@
     <div id="pdf_elements">
     </div>
     <div id="iframe_count" hidden>0</div>
+    <div hidden>
+        <input type="hidden" name="logo_link" value="{{ r_data['logo_header'] }}" />
+        <input type="hidden" name="brand_name" value="{{ r_data['name_registered'] }}" />
+        <input type="hidden" name="brand_email" value="{{ r_data['contact_email'] }}" />
+        <input type="hidden" name="brand_url" value="{{ r_data['fqdn'] }}" />
+    </div>
 </body>
 </html>
