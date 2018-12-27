@@ -86,11 +86,9 @@
         $.each(json_data[0]['sec_details'], function(_, section) {
             var sec_name = section['sec_name'][Object.keys(section['sec_name'])[0]];
             section['sec_questions'].sort(saltComparator);
-            console.log(sec_name);
             var sec_html = "";
             $.each(section['sec_questions'], function(qidx, que) {
-                sec_html += `<tr><td>${qidx}</td><td>${que['qidx']}</td></tr>`
-                console.log(`${qidx} --> ${que['qidx']}`);
+                sec_html += `<tr><td>${qidx+1}</td><td>${que['qidx']+1}</td></tr>`
             });
             html += `
                 <p>
@@ -109,7 +107,6 @@
                     <br>
                 </p>
             `
-            console.log();
         });
         $('#mapdata').html(html);
     }
