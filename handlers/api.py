@@ -1441,17 +1441,40 @@ class Signup_ST2(BaseHandler):
             token = cookie_data.decode()
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT otp FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
-                    res = await connection.fetchval(q, token)
+                    q = "SELECT * FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
                     # user_otp will be string
-                    if res and str(int(res)) == user_otp:
+                    if res and str(int(res['otp'])) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
-                        return self.write("1")
+                        q = '''
+                        INSERT INTO
+                            eg_%s_users (user_name, user_pass, user_email, user_phone)
+                        VALUES ($1, $2, $3, $4)
+                        RETURNING
+                            ID;
+                        ''' % self.eg_hosttable_prefix
+                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
+                        self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
+
+                        q = '''
+                        INSERT INTO
+                            eg_%s_usermeta (user_id, meta_key, meta_value)
+                        VALUES
+                            ({0}, 'city', '{1}'),
+                            ({0}, 'state', '{2}'),
+                            ({0}, 'qualification', '{3}'),
+                            ({0}, 'coi', '{4}'),
+                            ({0}, 'profile_pic', '');
+                        '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', []) % self.eg_hosttable_prefix
+                        await connection.execute(q)
+                        self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
                         self.settings['log'].info(" >> OTP didn't match")
                         return self.write("0")
+            self.clear_cookie("eg_temp_user")
+            return self.write("1")
         else:
             self.settings['log'].info(" >> No cookie data available in the browser.")
             return self.write("0")
@@ -1942,7 +1965,7 @@ class ExamNameAjaxSearch(BaseHandler):
                                 OR
                                 (EE.level = 1 AND EE.parent_id IS NOT NULL)
                                 )
-                        )
+                            ) 
                         AND
                         EE.ID != ANY($2::int[]);
                         ''' % self.eg_hosttable_prefix

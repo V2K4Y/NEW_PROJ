@@ -68,7 +68,18 @@
 				if (response.status == 200) {
 					$scope.otp_ = 0;
 					if (response.data == 1) {
-						$scope.signup_process = 2;
+						// $scope.signup_process = 2;
+						var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+						$http(req).then(function(response) {
+							if (response.status == 200) {
+								if (response.data == 1) {
+									$window.location.href = getUrlArgument("next");
+								}
+							}
+						},
+						function(error) {
+							console.log("Something went wrong in auto login after signup! Please try again later!");
+						});
 					}
 					else {
 						$scope.wrong_otp = "Invalid OTP!";
