@@ -240,8 +240,8 @@
                 if (response.status == 200) {
                     var data = response.data;
                     $scope.p_analytics_data[index_id].data = data;
-                    addQueIdxToJSON($scope.p_analytics_data[index_id].data);
-                    $scope.p_analytics_data[index_id].data.sort(saltComparator);
+                    // addQueIdxToJSON($scope.p_analytics_data[index_id].data);
+                    // $scope.p_analytics_data[index_id].data.sort(saltComparator);
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
                     $scope.show_single_data = $scope.show_data[0];
                 }

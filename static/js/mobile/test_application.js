@@ -282,10 +282,10 @@
 				if (result.status == 200) {
 					var data = JSON.stringify(result.data);
 					var json_data = JSON.parse(data);
-					addQueIdxToJSON(json_data);
-					for(var i=0; i<json_data[0].sec_details.length; i++) {
-						json_data[0].sec_details[i].sec_questions.sort(saltComparator);
-					}
+					// addQueIdxToJSON(json_data);
+					// for(var i=0; i<json_data[0].sec_details.length; i++) {
+					// 	json_data[0].sec_details[i].sec_questions.sort(saltComparator);
+					// }
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
