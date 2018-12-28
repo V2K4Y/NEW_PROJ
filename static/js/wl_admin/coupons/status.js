@@ -18,7 +18,7 @@ function getStatus() {
             html += `<tr>${html_row}</tr>`;
         });
         html = `
-            <thead>
+            <thead class="thead-light">
                 <tr>
                     <th>Coupon Group Name</th>
                     <th>Group Code</th>

@@ -1172,10 +1172,10 @@ class ajaxPaymentActivity(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT TN.coupon_id AS coupon_id, TN.txnid AS txnid, TN.amount AS amount, TN.date_created AS date_created, EU.user_name AS user_name, EU.user_email AS user_email, EU.user_phone AS user_phone 
-                    FROM eg_%s_payment_transactions AS TN
-                    INNER JOIN eg_%s_users AS EU ON TN.user_id = EU.id
-                    ORDER BY TN.date_created DESC;
+                SELECT PT.coupon_id, PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
+                FROM eg_%s_payment_transactions AS PT
+                INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
+                ORDER BY PT.date_created DESC;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
