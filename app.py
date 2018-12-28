@@ -100,10 +100,7 @@ class Application(tornado.web.Application):
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/user_create", handlers.admin.UserCreate),
-            (r"/admin/package_create", handlers.admin.PackageCreate),
             (r"/admin/package_view", handlers.admin.PackageView),
-            (r"/admin/package_edit", handlers.admin.PackageEdit),
-            (r"/admin/package_delete", handlers.admin.PackageDelete),
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/special_pass_stat", handlers.admin.SpecialPassStat),
