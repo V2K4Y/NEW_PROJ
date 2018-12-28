@@ -103,7 +103,7 @@ class BaseHandler(RequestHandler):
         '''
         auth_data_raw = None
         # 1. For browser based device
-        cookie_data = self.get_secure_cookie("eg_user", max_age_days=0.25)  # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
+        cookie_data = self.get_secure_cookie("eg_user", max_age_days=3)  # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
         if cookie_data:
             auth_data_raw = cookie_data.decode()
         # Normalize auth data for later verification
@@ -119,7 +119,7 @@ class BaseHandler(RequestHandler):
         '''
         auth_data_raw = "%s;%s" % (user_id, token)
         # 1. For browser based device
-        self.set_secure_cookie("eg_user", auth_data_raw, expires_days=0.25)
+        self.set_secure_cookie("eg_user", auth_data_raw, expires_days=3)
 
     def auth_data_delete(self):
         '''
