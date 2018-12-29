@@ -2282,3 +2282,9 @@ div.our-partners > a > span {
 .tst_powered a:hover {
 	color: #fff;
 }
+::-webkit-scrollbar {
+	display: block;
+ }
+ ::-webkit-scrollbar-thumb {
+	background-color: #b3b3b3;
+ }
