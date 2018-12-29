@@ -646,7 +646,11 @@ async def addWhiteLabelClient(pool, domain, fqdn, api_key, add_default_user=Fals
             ['url_linkedin', ''],
             ['url_sitemap', ''],
             ['payu_merchant_key', ''],
-            ['payu_salt', '']
+            ['payu_salt', ''],
+            ['bank_ac_holder_name', ''],
+            ['bank_ac_no', ''],
+            ['bank_ifsc', ''],
+            ['bank_name', '']
     ]
 
     async with pool.acquire() as connection:
