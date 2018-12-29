@@ -6,6 +6,7 @@ from settings import broadcastUpdate
 import os
 from uuid import uuid4
 from hashlib import sha256
+from datetime import datetime
 
 
 UPDATE_SITE_INFO_META_KEYS = {
@@ -1169,16 +1170,41 @@ class ajaxPublishPending(BaseHandler):
 class ajaxPaymentActivity(BaseHandler):
     @userLevel6
     async def get(self):
+        if self.request.body:
+            if self.get_body_argument('date_data') and self.get_body_argument('amount_data'):
+                date_data = self.get_body_argument('date_data')
+                amount_data = self.get_body_argument('amount_data')
+                print(date_data)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                SELECT PT.coupon_id, PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
+                SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
                 FROM eg_%s_payment_transactions AS PT
                 INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
+                WHERE PT.coupon_id IS NULL
                 ORDER BY PT.date_created DESC;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created']), data['coupon_id']] for data in res]
+        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
+
+    @userLevel6
+    async def post(self):
+        data = escape.json_decode(self.request.body.decode('utf-8'))
+        
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
+                FROM eg_%s_payment_transactions AS PT
+                INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
+                WHERE (PT.coupon_id IS NULL) AND (PT.date_created >= $1 AND PT.date_created <= $2) AND (PT.amount >= $3 AND PT.amount <= $4)
+                ORDER BY PT.date_created DESC;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S"), datetime.strptime(data['to_date'], "%Y-%m-%d %H:%M:%S"), data['min_amount'], data['max_amount'])
+                self.settings['log'].info(" ## DB_CALL: Gathering payment data")
+        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
