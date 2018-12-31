@@ -292,7 +292,7 @@ function generateQuestionsHTML() {
                         ${option_tag}
                     </li>
                 </ul>`;
-            appendToCurrent(html);
+            appendToCurrent(bypassCROSSORIGIN(html));
         }
     }
     //***************************************************************
@@ -317,12 +317,12 @@ function generateQuestionsHTML() {
             appendToCurrent(html);
             // qstring
             html = `<p>${que[2]}</p>`;
-            appendToCurrent(html);
+            appendToCurrent(bypassCROSSORIGIN(html));
             // options with user input highlight
             appendOptionToCurrent(que);
             // explanation
             html = getExplanationHTML(que);
-            appendToCurrent(html);
+            appendToCurrent(bypassCROSSORIGIN(html));
         });
     });
     document.getElementById("progress_bar").style.width = "10%";
@@ -567,4 +567,16 @@ function getReportPage() {
         </div>
     </div>
     `
+}
+
+function bypassCROSSORIGIN(html) {
+    var all = html.replace('img', 'img crossorigin = "anonymous"');
+    return all;
+    // var parser = new DOMParser();
+    // var htmlDoc = parser.parseFromString(html, 'text/html');
+    // var documents = htmlDoc.documentElement;
+    // for(var i=0; i<documents.getElementsByTagName('img').length; i++){
+    //     documents.getElementsByTagName('img')[0].crossorigin = "anonymous";
+    // }
+    // return documents.body;
 }
