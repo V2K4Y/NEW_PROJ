@@ -60,6 +60,12 @@ class PaymentActivity(BaseHandler):
         self.render("wl_admin/activity/payment.html")
 
 
+class StudentActivity(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/activity/student.html")
+
+
 class PackagesEditPrice(BaseHandler):
     @userLevel5
     def get(self):
@@ -1204,7 +1210,25 @@ class ajaxPaymentActivity(BaseHandler):
                 ORDER BY PT.date_created DESC;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S"), datetime.strptime(data['to_date'], "%Y-%m-%d %H:%M:%S"), data['min_amount'], data['max_amount'])
-                self.settings['log'].info(" ## DB_CALL: Gathering payment data")
+                self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
+        self.set_header("Content-Type", "application/json; charset=UTF-8")
+        self.write(escape.json_encode(data))
+
+class ajaxStudentActivity(BaseHandler):
+    @userLevel6
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT U.user_name, U.user_phone, U.user_email, count(P.package_id) AS no_pack
+                    FROM eg_%s_users AS U
+                    LEFT JOIN eg_%s_user_id_package_map AS P ON U.id = P.user_id
+                    GROUP BY U.id, U.user_name, U.user_phone, U.user_email
+                    ORDER BY U.id DESC
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering student data")
+        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['no_pack'])] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
