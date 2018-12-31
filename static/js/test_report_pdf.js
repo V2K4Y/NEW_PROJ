@@ -439,7 +439,7 @@ function genPdf(total_pdf_pages) {
         } else {
             var obj_id = `#pdf_element_${curr_pdf_page-1}`;
             normalizeFooter(obj_id);
-            html2canvas($(obj_id)[0], { allowTaint: true }).then(function (canvas) {
+            html2canvas($(obj_id)[0], { useCORS: true }).then(function (canvas) {
                 // Generate pdf
                 canvas.getContext('2d');
                 console.log(canvas.height + "  " + canvas.width);
