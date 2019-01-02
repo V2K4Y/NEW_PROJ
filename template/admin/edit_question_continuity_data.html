@@ -1,0 +1,118 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    body {
+        text-align: center;
+    }
+    .section_style {
+        background: aliceblue;
+    }
+    .extra_padding:not(:last-child) {
+        margin-bottom: 250px;
+    }
+</style>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+{% end %}
+
+{% block body %}
+<div>
+    <form action="/admin/edit_question_continuity_data" method="POST">
+        <!--- PRE-ERA -->
+        <div id="pre_era">
+            <p class="package_name opt_cat">
+                Test ID: <input type="number" name="testid" id="testid" required>
+            </p>
+            <div>
+                <button onclick="idSubmitAction(); return false;">Submit</button>
+            </div>
+        </div>
+        <!--- MAP DATA -->
+        <div id="mapdata">
+        </div>
+        <!--- POST-ERA -->
+        <div id="post_era" style="display: none; margin-top: 20px;">
+            <button type="submit" value="Submit">Submit</button>
+        </div>
+    </form>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    function updateTable(json_data) {
+        var html = "";
+        var lang_code = json_data[2].sort()[0];
+        $.each(json_data[0]['sec_details'], function(idx_sec, section) {
+            var sec_name = section['sec_name'][lang_code];
+            var sec_html = "", input_element="", prev_group_code=null;
+            $.each(section['sec_questions'], function(_, que) {
+                if(que['order_sign'][0] == 0) {
+                    input_element = "";
+                } else {
+                    input_element = `
+                    ${que['order_sign'][0]+1} follows ${que['order_sign'][0]}
+                        <input type="checkbox" onclick="checkboxTrig(this)" name="sec_${idx_sec}" value="${que['order_sign'][0]}" ${(que['order_sign'][1] == prev_group_code) ? 'checked': ''}>
+                    `;
+                }
+                sec_html += `
+                    <tr>
+                        <td>${que['order_sign'][0]+1}</td>
+                        <td ${(que['order_sign'][0]) ? 'onclick="checkboxTrig(this)" style="white-space: nowrap; cursor: pointer;"':''}>${input_element}</td>
+                        <td>${que['order_sign'][1]+1}</td>
+                        <td>${que['que'][lang_code]['q_string']}</td>
+                    </tr>`;
+                prev_group_code = que['order_sign'][1];
+            });
+            html += `
+                    <div class="section_style extra_padding">
+                        <h3 style="text-decoration: underline;">
+                        ${sec_name}
+                        </h3>
+                        <div>
+                            <table align="center" border="1">
+                                <tr>
+                                    <th>Original Q.No</th>
+                                    <th>Follows Previous</th>
+                                    <th>Group No.</th>
+                                    <th>Question</th>
+                                </tr>
+                                ${sec_html}
+                            </table>
+                        </div>
+                    </div>`;
+        });
+        $('#mapdata').html(html);
+        $('#post_era').show();
+    }
+
+    function getJSON(testid, callback) {
+        var url = location.origin + "/api/v1/testapp/testget/" + testid;
+        console.log('Invoking URL:', url);
+        $.getJSON(url, function (json_data) {
+            callback(json_data);
+        });
+    }
+
+    function idSubmitAction() {
+        $('#pre_era').hide();
+        var testid = $('#testid').val();
+        getJSON(testid, updateTable);
+    }
+
+    function checkboxTrig(obj) {
+        /*
+        The main idea was to wrap the entire "td" for click event.
+        On doing this, the external click event cancels the click when click actually happens on the checkbox.
+        So below logic, even cancels the click done checkbox directly, and the main activation happens because of outer trigger.
+        */
+        if($(obj).is('input')) {
+            var cb = $(obj);
+        } else {
+            var cb = $(obj).find('input');
+        }
+        cb.prop("checked", !cb.prop("checked"));
+    }
+
+</script>
+{% end %}
