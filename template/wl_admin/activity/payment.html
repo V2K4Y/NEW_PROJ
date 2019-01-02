@@ -13,6 +13,17 @@
         border-left-color: unset;
         border-left: unset;
     }
+    .float_right {
+        float: right;
+    }
+    .no_margin_left {
+        margin-left: unset !important;
+    }
+    .cursor_p {
+        cursor: pointer;
+        width: 0%;
+        margin-top: 5px;
+    }
 </style>
 {% end %}
 
@@ -68,7 +79,22 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="pricing_table"></div>
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                    <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col"><span id="name_filter">Name</span><span style="display:none;" id="name_filter_span"><input type="text" onkeyup="jsFilter()" id="name_filter_data" /></span><span id="name_filter_icon" onclick="openOneFilter('name_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col"><span id="phone_filter">Phone</span><span style="display:none;" id="phone_filter_span"><input type="text" onkeyup="jsFilter()" id="phone_filter_data" /></span><span id="phone_filter_icon" onclick="openOneFilter('phone_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col"><span id="email_filter">Email</span><span style="display:none;" id="email_filter_span"><input type="text" onkeyup="jsFilter()" id="email_filter_data" /></span><span id="email_filter_icon" onclick="openOneFilter('email_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col">Amount</th>
+                                <th scope="col"><span id="txnid_filter">TXNID</span><span style="display:none;" id="txnid_filter_span"><input type="text" onkeyup="jsFilter()" id="txnid_filter_data" /></span><span id="txnid_filter_icon" onclick="openOneFilter('txnid_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pricing_table"></tbody>
+                    </table>
+                </div>
             </div>
             <div class="card-footer">
             </div>

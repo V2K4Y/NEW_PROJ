@@ -1,6 +1,6 @@
-(function(){
     "use strict";
     window.onload = init();
+    var json_data, filter_data;
 
     function init() {
         getPaymentDetails();
@@ -28,7 +28,7 @@
             var ajaxType = $.ajax({url: url,method: 'GET',headers: {'Content-Type': 'application/json'}});
         }
         ajaxType.done(function (response) {
-            var json_data = response;
+            json_data = response;
             var total_amount = 0;
             var html = "";
             if(amount_data == null) {
@@ -73,23 +73,6 @@
                         </tr>
                     `;
                 });
-                html = `
-                    <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                        <thead class="thead-light">
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Name</th>
-                                <th scope="col">Phone</th>
-                                <th scope="col">Email</th>
-                                <th scope="col">Amount</th>
-                                <th scope="col">TXNID</th>
-                                <th scope="col">Date</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${html}
-                        </tbody>
-                    </table>`;
                 $("#total_amount").html('&#8377; '+total_amount);
                 $("#min_amount").val(min_amount);
                 $("#max_amount").attr("min", min_amount);
@@ -114,6 +97,7 @@
 
     $("#resetBtn").click(function() {
         getPaymentDetails();
+        $("#search_name").val("");
     });
 
     $("#applytBtn").click(function() {
@@ -148,7 +132,6 @@
     function stdDate(date) {
         date = new Date(date);
         var localDate = date.getFullYear() + '-' + ("0" + (date.getMonth() + 1)).slice(-2) + '-' + ("0" + date.getDate()).slice(-2);
-        console.log("--> "+localDate);
         return localDate;
     }
     $("#min_amount").change(function(){
@@ -157,4 +140,92 @@
     $("#from_date").change(function(){
         $("#to_date").attr('min', $("#from_date").val());
     });
-})(jQuery) 
+    function openOneFilter (filterID) {
+        $(`#${filterID}`).toggle();
+        $(`#${filterID}_span`).toggle();
+        $(`#${filterID}_icon`).toggleClass('fa-filter');
+        $(`#${filterID}_icon`).toggleClass('fa-close');
+    }
+    function jsFilter () {
+        var nameData = $("#name_filter_data").val();
+        var phoneData = $("#phone_filter_data").val();
+        var emailData = $("#email_filter_data").val();
+        var txnidData = $("#txnid_filter_data").val();
+
+        var name_data = [];
+        var phone_data = [];
+        var email_data = [];
+        var txnid_data = [];
+        var i = 0;
+        if(nameData.length > 0 || phoneData.length > 0 || emailData.length > 0 || txnidData.length > 0) {
+            $.each(json_data, function(_, data){
+                if(nameData) {
+                    if(data[0].toLowerCase().search(nameData.toLowerCase()) > -1){
+                        name_data.push(data);
+                    }
+                }
+                else {
+                    name_data = json_data;
+                }
+
+                if(phoneData) {
+                    if(data[1].toLowerCase().search(phoneData.toLowerCase()) > -1){
+                        phone_data.push(data);
+                    }
+                }
+                else {
+                    phone_data = json_data;
+                }
+
+                if(emailData) {
+                    if(data[2].toLowerCase().search(emailData.toLowerCase()) > -1){
+                        email_data.push(data);
+                    }
+                }
+                else {
+                    email_data = json_data;
+                }
+
+                if(txnidData) {
+                    if(data[4].toLowerCase().search(txnidData.toLowerCase()) > -1){
+                        txnid_data.push(data);
+                    }
+                }
+                else {
+                    txnid_data = json_data;
+                }
+            });
+            filter_data = common(name_data, phone_data);
+            filter_data = common(filter_data, email_data);
+            filter_data = common(filter_data, txnid_data);
+        }
+        else {
+            filter_data = json_data;
+        }
+        createTable(filter_data);
+    }
+
+    function common(arr1, arr2) {
+        var newArr = [];
+        newArr = arr1.filter(function(v){ return arr2.indexOf(v) >= 0;})
+        newArr.concat(arr2.filter(function(v){ return newArr.indexOf(v) >= 0;}));
+        return newArr;
+    }
+
+    function createTable (filter_data) {
+        var html = "";
+        $.each(filter_data, function(index, da) {
+            html += `
+                <tr>
+                    <td>${index+1}</td>
+                    <td>${da[0]}</td>
+                    <td>${da[1]}</td>
+                    <td>${da[2]}</td>
+                    <td>${da[3]}</td>
+                    <td>${da[4]}</td>
+                    <td>${nonDevReadableDateTime(da[5])}</td>
+                </tr>
+            `;
+        });
+        $('#pricing_table').html(html);
+    }
