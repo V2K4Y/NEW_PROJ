@@ -1,4 +1,5 @@
 DOMAIN_SALT = getDomainSalt();
+VERBOSE = false;
 
 function getDomainSalt() {
     var domain = location.hostname;
@@ -57,7 +58,7 @@ function groupShuffling(groups_dict) {
 
     // Shuffle based on grp_code
     shuffled_groups_array.sort(saltComparator);
-    console.log('shuffled_groups_array:', shuffled_groups_array);
+    if(VERBOSE) console.log('shuffled_groups_array:', shuffled_groups_array);
 
     // Regenerate original data
     var shuffled_data = [];
@@ -84,23 +85,45 @@ function groupifySecQuestions(sec_questions) {
     return groups_dict;
 }
 
-function shuffle(json_data) {
-    $.each(json_data[0]['sec_details'], function(_, section) {
-        console.log('Total Questions:', section['sec_questions'].length);
-        // Groupify
-        var groups_dict = groupifySecQuestions(section['sec_questions']);
-        console.log('Groupify:', groups_dict);
-        
-        // Intra-group shuffling
-        intraGroupShuffling(groups_dict);
-        console.log('Intra-group shuffling:', groups_dict);
-        
-        // Group shuffling
-        var shuffled_data = groupShuffling(groups_dict);
+function shufflePerSection(sec_questions) {
+    if(VERBOSE) console.log('Total Questions:', sec_questions.length);
+    // Groupify
+    var groups_dict = groupifySecQuestions(sec_questions);
+    if(VERBOSE) console.log('Groupify:', groups_dict);
+
+    // Intra-group shuffling
+    intraGroupShuffling(groups_dict);
+    if(VERBOSE) console.log('Intra-group shuffling:', groups_dict);
+
+    // Group shuffling
+    var shuffled_data = groupShuffling(groups_dict);
+    if(VERBOSE) {
         console.log('shuffled_data:', shuffled_data);
         console.log('===================================\n\n\n\n');
-        
-        // Update
-        section['sec_questions'] = shuffled_data;
-    });
+    }
+
+    // Update
+    return shuffled_data;
+}
+
+function shuffle(json_data) {
+    if (location.pathname.includes("/my_report/")) {
+        // For solution page
+        var json_data_reformed = [];
+        $.each(json_data, function(_, que) {
+            json_data_reformed.push({
+                'data': que,
+                'order_sign': que[9],
+            });
+        });
+        json_data_reformed = shufflePerSection(json_data_reformed);
+        $.each(json_data_reformed, function(idx, que) {
+            json_data[idx] = que['data']
+        });
+    } else {
+        // For test-environment
+        $.each(json_data[0]['sec_details'], function(_, section) {
+            section['sec_questions'] = shufflePerSection(section['sec_questions']);
+        });
+    }
 }
