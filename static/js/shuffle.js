@@ -1,0 +1,106 @@
+DOMAIN_SALT = getDomainSalt();
+
+function getDomainSalt() {
+    var domain = location.hostname;
+    var salt = 0, idx, chr, hash="";
+    if (domain.length === 0) return salt;
+    for (idx = domain.length-1; idx >=0 ; idx--) {
+        chr = domain.charCodeAt(idx);
+        salt = ((salt << 10) + salt) + chr*idx;
+        salt |= 0;
+        hash += String(salt);
+        if(hash.length > 256) {
+            break;
+        }
+    }
+    return btoa(hash).slice(2);
+}
+
+function saltNormalizer(n) {
+    chr = DOMAIN_SALT[n%DOMAIN_SALT.length];
+    if(isNaN(chr)) {
+    // Character is not a number
+        return chr.charCodeAt(0);
+    } else {
+        return parseInt(chr);
+    }
+}
+
+function saltComparator(a, b) {
+    var _a = saltNormalizer(a['sort_idx']);
+    var _b = saltNormalizer(b['sort_idx']);
+    if(_a > _b) {
+        return -1;
+    } else if (_a < _b) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
+function intraGroupShuffling(groups_dict) {
+    $.each(groups_dict, function(_, grp) {
+        $.each(grp, function(_, que) {
+            // Here shuffling can happen based on original question number
+            que['sort_idx'] = que['order_sign'][0];
+        });
+        grp.sort(saltComparator);
+    });
+}
+
+function groupShuffling(groups_dict) {
+    // Create shuffle group's array with 'sort_idx' as grp_code
+    var shuffled_groups_array = [];
+    $.each(groups_dict, function(grp_code, grp) {
+        shuffled_groups_array.push({'sort_idx': grp_code, 'data': grp});
+    });
+
+    // Shuffle based on grp_code
+    shuffled_groups_array.sort(saltComparator);
+    console.log('shuffled_groups_array:', shuffled_groups_array);
+
+    // Regenerate original data
+    var shuffled_data = [];
+    $.each(shuffled_groups_array, function(_, grp) {
+        $.each(grp['data'], function(_, que) {
+            delete que['sort_idx'];
+            shuffled_data.push(que);
+        });
+    });
+    return shuffled_data;
+}
+
+function groupifySecQuestions(sec_questions) {
+    var groups_dict = {};
+    var grp_code = null;
+    $.each(sec_questions, function(_, que) {
+        grp_code = que['order_sign'][1];
+        if(grp_code in groups_dict) {
+            groups_dict[grp_code].push(que);
+        } else {
+            groups_dict[grp_code] = [que];
+        }
+    });
+    return groups_dict;
+}
+
+function shuffle(json_data) {
+    $.each(json_data[0]['sec_details'], function(_, section) {
+        console.log('Total Questions:', section['sec_questions'].length);
+        // Groupify
+        var groups_dict = groupifySecQuestions(section['sec_questions']);
+        console.log('Groupify:', groups_dict);
+        
+        // Intra-group shuffling
+        intraGroupShuffling(groups_dict);
+        console.log('Intra-group shuffling:', groups_dict);
+        
+        // Group shuffling
+        var shuffled_data = groupShuffling(groups_dict);
+        console.log('shuffled_data:', shuffled_data);
+        console.log('===================================\n\n\n\n');
+        
+        // Update
+        section['sec_questions'] = shuffled_data;
+    });
+}
