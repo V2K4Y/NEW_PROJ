@@ -170,18 +170,21 @@ class AddQuestion(BaseHandler):
         q_no = self.get_body_argument('q_no', None)
         edit_next = self.get_body_argument('edit_next', None)
         duplicate_into_other = self.get_body_argument('duplicate_into_other', None)
+        follows_previous = self.get_body_argument('follows_previous', None)
         files = self.request.files.get('attachments')
 
         # Accounting for the optional option
         options = [option0, option1, option2, option3]
         if option4 is not None:
             options.append(option4)
-        
+
+        # Determine question signature fate
+        if follows_previous == "1": follows_previous = True
+        else:                       follows_previous = False
         # Determine duplicate action fate
-        if duplicate_into_other == "1":
-            duplicate_into_other = True
-        else:
-            duplicate_into_other = False
+        if duplicate_into_other == "1": duplicate_into_other = True
+        else:                           duplicate_into_other = False
+
         # Basic checks
         if len(options) < 4:
             return self.write("<h1>Incorrect options length</h1>")
@@ -244,7 +247,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
+                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -256,7 +259,16 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
+async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
+    '''
+    RESTRAINTS:
+        1. "follows_previous"
+            To prevent extra compution on server side, this option is neglected on question edit.
+            Extra comoutation happens in following scenarios:
+                a) Any update to current would lead to recomputation of the group numbers lying next
+                   (this is dealt beautifully by the admin option: "edit_question_continuity_data")
+    '''
+
     q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -294,13 +306,31 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, duplicate_i
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
                 '''
-                For a multi-language test paper when a question is getting inserted, 2 things can happen:
-                    a) The same question can be duplicated into other languages
-                    b) Question input will happen for the language choosen and a default empty body is inititated for all other
-                       This is necessary because a question structure is created only at the time of insertions, and all languages are
-                       held in this structure.
+                IMPORTANT ASPECTS OF NEW QUESTION INSERTION:
+                    1. Language dependant question duplication
+                        For a multi-language test paper when a question is getting inserted, 2 things can happen:
+                            a) The same question can be duplicated into other languages
+                            b) Question input will happen for the language choosen and a default empty body is inititated for all other
+                        This is necessary because a question structure is created only at the time of insertions, and all languages are
+                        held in this structure.
+
+                    2. Order signature
+                        This parameter directly affetcs the way questions are shuffled.
+                        It comprises of 2 values: [curr_que_index, group_code]
+                            > curr_que_index: This parameter stores the current question index and used as key for shuffling questions within the group.
+                            > group_code: This parameter stores the group index of the question, and used as key for shuffling the groups.
+                    
+                        Note: 
+                            a) For questions with same group, it will be ensured that shuffling is limited within the group
+                            b) For questions differing in group_code, they will be shuffled randomly within the section
+                            c) The convention followed for the order signature of first question is: [0, 0]
+                               This has the same idea as expressed in utility file: "test_qdata_fixes_add_sorting_group_signature.py"
+                               which was used when it was computing and alloting the new key "order_sign"
                 '''
-                # For inserting a question, generate DS that intializes state for all supported languages
+                # Question ID
+                qid = uuid4().hex
+
+                # While inserting the question, generate DS for all supported languages
                 que_dict, ans_dict = dict(), dict()
                 for lg in lang_supported:
                     if duplicate_into_other:
@@ -318,15 +348,27 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, duplicate_i
                             # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
                             ans_dict[lg] = [[0 for _ in options], ""]
 
-                # Insert question
-                qid = uuid4().hex
+                # Order Signature
+                if len(section['sec_questions']):
+                    # For non-first questions
+                    prev_group_code = section['sec_questions'][-1]['order_sign'][1]
+                    if follows_previous:
+                        order_sign = [len(section['sec_questions']), prev_group_code]
+                    else:
+                        order_sign = [len(section['sec_questions']), prev_group_code+1]
+                else:
+                    # For first question in the section (convention is followed)
+                    order_sign = [0, 0]
+
+                # Update question DS
                 section['sec_questions'].append({
                     'qid': qid,
+                    'order_sign': order_sign,
                     'max_marks': max_marks,
                     'neg_marks': neg_marks,
                     'que': que_dict
                 })
-                # Insert answer
+                # Update answer DS
                 answer[sec_id][qid] = ans_dict
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
