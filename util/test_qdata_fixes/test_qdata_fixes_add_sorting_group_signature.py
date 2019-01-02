@@ -99,9 +99,8 @@ def compareSignature(fname_present, last_signature, curr_signature):
         question_continuous = True
     return question_continuous, [idx_max_match, match_percent, exclusive_allow]
 
-async def main(db_commit=False):
+async def main(verbose=False, db_commit=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    sign = []
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT ID FROM eg_tests ORDER BY ID;"
@@ -115,9 +114,8 @@ async def main(db_commit=False):
                     qdata = json.loads(L5['qdata'])
                     lang_code = json.loads(L5['lang_supported'])[0]
                     for sec in qdata['sec_details']:
-                        sign.append([])
                         last_signature, curr_signature, group_code = "", "", -1
-                        print('\n##', sec['sec_name'][lang_code])
+                        if verbose: print('\n##', sec['sec_name'][lang_code])
                         for idx_que, que in enumerate(sec['sec_questions']):
                             fname_present = que['que'][lang_code].get('fname')
                             if fname_present:
@@ -126,10 +124,27 @@ async def main(db_commit=False):
                             else:
                                 curr_signature = cleanString(que['que'][lang_code]['q_string'])
                             # Compare signatures
-                            question_continuous, match_insight = compareSignature(fname_present, last_signature, curr_signature)
+                            try:
+                                question_continuous, match_insight = compareSignature(fname_present, last_signature, curr_signature)
+                            except ZeroDivisionError:
+                                # This happens when the entire question is just an html image without any text. In that case we pass the uncleaned html
+                                curr_signature = que['que'][lang_code]['q_string']
+                                try:
+                                    question_continuous, match_insight = compareSignature(fname_present, last_signature, curr_signature)
+                                    print(">> Handled Exception:", L5['id'], sec['sec_name'][lang_code], idx_que)
+                                except ZeroDivisionError:
+                                    # This happens when the question is literally empty. These questions needs to be fixed manually
+                                    print(">> Question Empty:", L5['id'], sec['sec_name'][lang_code], idx_que)
+                                    print('    |', last_signature.encode())
+                                    print('    |', curr_signature.encode())
+                                    # Manually fixing values so that no exception happens for next cases
+                                    curr_signature = "abcdef"
+                                    question_continuous = False
+                                finally:
+                                    print()
                             if not question_continuous:
                                 group_code += 1
-                            print("{0:0>2} : {1:<10} {2:<10} Fate: {3} - {4}".format(idx_que+1, *match_insight[:2], int(question_continuous), group_code))
+                            if verbose: print("{0:0>2} : {1:<10} {2:<10} Fate: {3} - {4}".format(idx_que+1, *match_insight[:2], int(question_continuous), group_code))
                             # Update DS
                             '''
                             This convention ensures that the first question will always have the following signature [0, 0].
@@ -137,16 +152,12 @@ async def main(db_commit=False):
                             '''
                             order_sign = [idx_que, group_code]
                             que['order_sign'] = order_sign
-                            sign[-1].append(order_sign)
                             # Update last
                             last_signature = curr_signature
                     # Update database
                     qdata = json.dumps(qdata)
                     q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
                     await connection.execute(q, qdata, L5['id'])
-
-    for i in sign:
-        print(i)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
