@@ -226,7 +226,7 @@ class RenderTest(BaseHandler):
 class GetQueShuffleMap(BaseHandler):
     @userLevel7
     def get(self):
-        self.render("admin/que_shuffle_map.html")
+        self.render("admin/get_que_shuffle_map.html")
 
 
 class EditQueContinuityData(BaseHandler):
