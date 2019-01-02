@@ -84,53 +84,6 @@
         $scope.current_sec = 0;
         $scope.sec_home = [];
 
-        var getDomainSalt = function () {
-			var domain = location.hostname;
-			var salt = 0, idx, chr, hash="";
-			if (domain.length === 0) return salt;
-			for (idx = domain.length-1; idx >=0 ; idx--) {
-				chr = domain.charCodeAt(idx);
-				salt = ((salt << 10) + salt) + chr*idx;
-				salt |= 0;
-				hash += String(salt);
-				if(hash.length > 256) {
-					break;
-				}
-			}
-			return btoa(hash).slice(2);
-		}
-		
-		var DOMAIN_SALT = getDomainSalt();
-		var saltNormalizer = function (n) {
-			chr = DOMAIN_SALT[n%DOMAIN_SALT.length];
-			if(isNaN(chr)) {
-			// Character is not a number
-				return chr.charCodeAt(0);
-			} else {
-				return parseInt(chr);
-			}
-		}
-
-		var saltComparator = function (a, b) {
-			var _a = saltNormalizer(a[9]);
-			var _b = saltNormalizer(b[9]);
-			if(_a > _b) {
-				return -1;
-			} 
-			else if (_a < _b) {
-				return 1;
-			} 
-			else {
-				return 0;
-			}
-		}
-
-		var addQueIdxToJSON = function (section) {
-			jQuery.each(section, function(index, question) {
-				question[9] = index;
-			});
-		}
-    
         $scope.load = function() {
             $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
         }
@@ -240,8 +193,7 @@
                 if (response.status == 200) {
                     var data = response.data;
                     $scope.p_analytics_data[index_id].data = data;
-                    // addQueIdxToJSON($scope.p_analytics_data[index_id].data);
-                    // $scope.p_analytics_data[index_id].data.sort(saltComparator);
+                    shuffle($scope.p_analytics_data[index_id].data);
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
                     $scope.show_single_data = $scope.show_data[0];
                 }
