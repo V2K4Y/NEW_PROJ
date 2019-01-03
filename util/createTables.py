@@ -435,18 +435,20 @@ For storing the varibale exam package parameters to be sold by whitelabel client
 As per the design this is to store only L0 packages. Still the name l0 is prefixed,
 so that it is unavoidably obvious.
 Therse parameters are:
-    • l0_test_count : The count of tests subscribed by the candidate in that L0
-    • l0_description: Auto description based on the subscribed exam list
-    • l0_price      : The selling price decided by the local player
+    • l0_test_count : The count of tests subscribed by the candidate in that L0 (Gets dynamically updated on tests import / upload )
+    • l0_description: Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
+    • l0_orig_price      : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • l0_curr_price      : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
 '''
 eg_exam_package_wl_client = '''
 CREATE TABLE eg_%s_exam_package_wl_client (
     ID INTEGER UNIQUE NOT NULL,
     l0_test_count INTEGER NOT NULL DEFAULT 0,
     l0_description TEXT NOT NULL,
-    l0_price NUMERIC(7, 2) NOT NULL,
+    l0_orig_price NUMERIC(7, 2) NOT NULL,
+    l0_curr_price NUMERIC(7, 2) NOT NULL,
     FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
-)
+);
 '''
 
 # For mapping ids in eg_exams & eg_exam_package.
