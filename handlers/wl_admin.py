@@ -683,8 +683,8 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client (ID, l0_description, l0_price, l0_test_count)
-                        SELECT ID, '__', price, 0
+                    INSERT INTO eg_%s_exam_package_wl_client (ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
+                        SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
                         WHERE ID NOT IN (
                             SELECT ID
@@ -837,8 +837,8 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 # STEP 4: Add the packages from L0
                 '''
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_price, l0_test_count)
-                        SELECT ID, '__', price, 0
+                    INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
+                        SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
                         WHERE level_applicable=0
                         AND ID NOT IN (
@@ -1122,14 +1122,14 @@ class ajaxPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.orig_price, EEPWL.l0_price, EEP.validity
+                        SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.price AS min_curr_price, EEPWL.l0_orig_price, EEPWL.l0_curr_price, EEP.validity
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
                         INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id
                         ORDER BY EE.popularity, EEP.validity;''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
-                        data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], float(pack['orig_price']), float(pack['l0_price']), int(pack['validity'])])
+                        data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], int(pack['validity']), float(pack['l0_orig_price']), float(pack['l0_curr_price']), float(pack['min_curr_price'])])
             self.set_header("Content-Type", "application/json; charset=UTF-8")
             self.write(escape.json_encode(data))
         else:
@@ -1137,17 +1137,14 @@ class ajaxPackages(BaseHandler):
 
     @userLevel5
     async def post(self):
-        data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
-        if data:
-            if self.get_argument('update_price', None) is not None:
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "UPDATE eg_%s_exam_package_wl_client SET l0_price=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
-                        await connection.execute(q, data['new_price'], data['pack_id'])
-                return self.write("1")
-        else:
-            raise HTTPError(404)
-
+        l0_orig_price = float(self.get_body_argument('l0_orig_price'))
+        l0_curr_price = float(self.get_body_argument('l0_curr_price'))
+        pack_id = int(self.get_body_argument('pack_id'))
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_%s_exam_package_wl_client SET l0_orig_price=$1, l0_curr_price=$2 WHERE ID=$3;" % self.eg_hosttable_prefix
+                await connection.execute(q, l0_orig_price, l0_curr_price, pack_id)
+        return self.write("1")
 
 class ajaxCouponStatus(BaseHandler):
     @userLevel6

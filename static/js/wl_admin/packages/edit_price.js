@@ -1,26 +1,9 @@
 "use strict";
-var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
-var STORE_AGE = 4;       // In seconds
 
 window.onload = init();
 
 function init() {
     getPackagesData();
-    sessionStorageDataCheckAndRestore();
-}
-
-function sessionStorageDataCheckAndRestore() {
-    var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
-    if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
-        var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
-        var time_gap = (new Date().getTime() - sess_json.DUMP_TIME) / 1000;
-        console.log('time gap:', time_gap);
-        if (time_gap < sess_json.STORE_AGE) {
-            $(".egAlertTop strong").html(sess_json.MSG);
-            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
-        }
-        sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
-    }
 }
 
 function getPackagesData() {
@@ -39,20 +22,107 @@ function getPackagesData() {
 }
 
 function getTableRow(idx, node) {
+    /*
+    Each input tag is wrapped inside "form" for explicitly triggering form validation
+    If you happen to step on a more beautiful idea, and also start implementing it,
+    you will gradually realize that the current implementaion was the most beautiful.
+    */
     return `
-    <tr id="${node[0]}">
+    <tr>
         <td>${idx}.</td>
-        <td>${node[5]}</td>
-        <td>₹ ${node[3]}</td>
-        <td>₹ ${node[4]}</td>
+        <td>${node[3]}</td>
+        <td>&#8377; ${node[4]}</td>
+        <td>&#8377; ${node[5]}</td>
         <td style="min-width: 100px;">
-            <input class="form-control" type="number" name="price" min="0" value="${node[4]}" step="0.01">
+            <form>
+                <input class="form-control" type="number" name="l0_orig_price" min="${node[6]}" value="${node[4]}" step="0.01">
+                <input type="submit" style="display: none">
+            </form>
+        </td>
+        <td style="min-width: 100px;">
+            <form>
+                <input class="form-control" type="number" name="l0_curr_price" min="${node[6]}" value="${node[5]}" step="0.01">
+                <input type="submit" style="display: none">
+            </form>
         </td>
         <td style="text-align: center;">
-            <button class="btn btn-sm btn-primary" type="submit" onclick="updatePrice(this);">
+            <input type="text" name="pack_id" value="${node[0]}" style="display: none">
+            <button class="btn btn-sm btn-primary" type="button" onclick="updatePrice(this);">
             <i class="fa fa-dot-circle-o"></i> Submit</button>
         </td>
     </tr>`;
+}
+
+function updatePrice(obj) {
+    // Form validation
+    var tr_handle = $(obj).parent().parent();
+    var form_valid = true;
+    $.each(tr_handle.find('form'), function(_, form) {
+        if(!form.checkValidity()) {
+            console.log(">> Invalid form");
+            $(form).find(':submit').click();
+            form_valid = false;
+            return false;
+        }
+    });
+    var old_l0_orig_price = parseFloat(tr_handle.find("td:eq(2)").text().split(" ")[1]);
+    var old_l0_curr_price = parseFloat(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+    var new_l0_orig_price = parseFloat(tr_handle.find("input[name=l0_orig_price]").val());
+    var new_l0_curr_price = parseFloat(tr_handle.find("input[name=l0_curr_price]").val());
+    if(new_l0_orig_price < new_l0_curr_price) {
+        form_valid = false;
+        generateAlert(false, "Original price cannot be less than current price");
+        resetFormData(tr_handle);
+    } else if ((new_l0_orig_price == old_l0_orig_price) && (new_l0_curr_price == old_l0_curr_price)) {
+        generateAlert(false, "New data same as original");
+        form_valid = false;
+    }
+    if(!form_valid) return false;
+
+    // Submit form data
+    var formData = new FormData();
+    formData.append('l0_orig_price', new_l0_orig_price);
+    formData.append('l0_curr_price', new_l0_curr_price);
+    formData.append('pack_id', tr_handle.find("input[name=pack_id]").val());
+    var url = "/api/v1/wl_admin/ajax_packages?update_price";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            // Generate Alert
+            generateAlert(true, "Succesfully Updated");
+            // Update the data in "tr" with what the user typed
+            tr_handle.find("td:eq(2)").html(`&#8377; ${new_l0_orig_price}`);
+            tr_handle.find("td:eq(3)").html(`&#8377; ${new_l0_curr_price}`);
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+            // Reset what the user typed with original from "tr"
+            resetFormData(tr_handle);
+        }
+    });
+}
+
+function resetFormData(tr_handle) {
+    tr_handle.find("input[name=l0_orig_price]").val(tr_handle.find("td:eq(2)").text().split(" ")[1]);
+    tr_handle.find("input[name=l0_curr_price]").val(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 function getCardElement(node) {
@@ -69,14 +139,15 @@ function getCardElement(node) {
 
             <div id="${node[1]}">
                 <div class="card-body">
-                    <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
+                    <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem; text-align: center;">
                         <thead>
                             <tr>
                                 <th>Package No.</th>
                                 <th>Validity (days)</th>
                                 <th>Original Price</th>
                                 <th>Current Price</th>
-                                <th>New Price</th>
+                                <th>New Original Price</th>
+                                <th>New Current Price</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -88,45 +159,4 @@ function getCardElement(node) {
         </div>
     </div>
     `;
-}
-
-function updatePrice(obj) {
-    var pack_id = $(obj).parent().parent().attr('id');
-    var new_price = $(obj).parent().parent().find('input').val();
-    if ($.isNumeric(pack_id) && $.isNumeric(new_price)) {
-        var data = { 'pack_id': parseInt(pack_id), 'new_price': parseFloat(new_price) };
-        console.log(pack_id, '-->', new_price);
-        var url = "/api/v1/wl_admin/ajax_packages?update_price";
-        $.ajax({
-            type: 'POST',
-            url: url,
-            data: JSON.stringify(data),
-            contentType: 'application/json',
-            dataType: 'json',
-            success: function (resp) {
-                // Show the success notification
-                $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
-                // Remove class if remaining from previous attemp
-                $(obj).parent().parent().find('input').removeClass("is-invalid");
-                // Dump in session to be shown after page reload
-                sessionStorageDumpData("Successfully Updated");
-                window.location.reload();
-            },
-            error: function (xhr, status, err) {
-                $('.alert').alert();
-                alert('Somethinhg went wrong.');
-            }
-        });
-    } else {
-        $(obj).parent().parent().find('input').addClass("is-invalid");
-    }
-}
-
-function sessionStorageDumpData(msg) {
-    var sess_json = JSON.stringify({
-            'MSG': msg,
-            'DUMP_TIME': (new Date()).getTime(),
-            'STORE_AGE': STORE_AGE
-        });
-    sessionStorage.setItem(SESSION_STORE_KEY_NAME, sess_json);
 }
