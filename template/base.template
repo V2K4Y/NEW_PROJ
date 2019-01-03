@@ -55,7 +55,7 @@
                         <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
                     </li>
                     <li>
-                        <a ng-click="open_redeem_promo()" class="redeem_egticket">Promo Code</a>
+                        <a ng-click="open_redeem_promo()" class="redeem_egticket">Activation Key</a>
                     </li>
                     {% if r_data.get('whitelabel_priviledge_client') %}
                     ##$$%%_desktop
@@ -107,7 +107,7 @@
                     </div>
                     <div class="TS_PromoMmodal_body">
                         <div class="TS_promoCode_part_1" ng-show="rmodel_sub==1">
-                            <h2 class="TS_promo_heading">Please enter your 10 digit Promo Code below</h2>
+                            <h2 class="TS_promo_heading">Please enter your 10 digit Activation Key below</h2>
                             <form class="TS_code_enter_form">
                                 <div class="form-group">
                                     <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
