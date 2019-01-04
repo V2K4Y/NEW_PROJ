@@ -23,7 +23,7 @@
         <link rel="stylesheet" href="{{ static_url('css/test_series_menu.css') }}">
         <script src="{{ static_url('js/menu_desktop.js') }}"></script>
         {% block head %}{% end %}
-        <!-- Global site tag (gtag.js) - Google Analytics -->
+        <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
         <!-- <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script> -->
         <script>
@@ -36,6 +36,16 @@
             //     new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'bn,en,gu,hi,kn,ml,mr,ta,te', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
             // }
         </script>
+        {% if not r_data.get('whitelabel_priviledge_client') %}
+        <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-6"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-77283231-6');
+        </script>
+        {% end %}
     </head>
 <body ng-app="TestSeries">
     <header>
