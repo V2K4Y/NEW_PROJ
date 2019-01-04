@@ -748,9 +748,10 @@ class TestReportSubmissionData(BaseHandler):
             [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname]
         ]
         '''
-        DS = []
+        DS = {'shuffling': None, 'sec_questions': []}
         for sec in qdata['sec_details']:
             rep = report_insight[sec_id]['user_input']
+            DS['shuffling'] = sec['shuffling']
             for idx, que in enumerate(sec['sec_questions']):
                 # Skip non-sections-of-interest
                 if sec['sec_id'] != sec_id:
@@ -784,9 +785,8 @@ class TestReportSubmissionData(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS.append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign']])
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(DS))
+                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign']])
+        self.write(DS)
 
 
 class TestReportDataForPdf(BaseHandler):

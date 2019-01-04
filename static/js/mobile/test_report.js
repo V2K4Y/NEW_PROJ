@@ -189,7 +189,8 @@
             $http(req).then(function (response) {
                 if (response.status == 200) {
                     var data = response.data;
-                    $scope.p_analytics_data[index_id].data = data;
+                    shuffle(data.sec_questions);
+                    $scope.p_analytics_data[index_id].data = data.sec_questions;
                     shuffle($scope.p_analytics_data[index_id].data);
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
                     $scope.show_single_data = $scope.show_data[0];

@@ -109,21 +109,25 @@ function shufflePerSection(sec_questions) {
 function shuffle(json_data) {
     if (location.pathname.includes("/my_report/")) {
         // For solution page
-        var json_data_reformed = [];
-        $.each(json_data, function(_, que) {
-            json_data_reformed.push({
-                'data': que,
-                'order_sign': que[9],
+        if(json_data['shuffling']) {
+            var que_data_reformed = [];
+            $.each(json_data.sec_questions, function(_, que) {
+                que_data_reformed.push({
+                    'data': que,
+                    'order_sign': que[9],
+                });
             });
-        });
-        json_data_reformed = shufflePerSection(json_data_reformed);
-        $.each(json_data_reformed, function(idx, que) {
-            json_data[idx] = que['data']
-        });
+            que_data_reformed = shufflePerSection(que_data_reformed);
+            $.each(que_data_reformed, function(idx, que) {
+                json_data.sec_questions[idx] = que['data'];
+            });
+        }
     } else {
         // For test-environment
         $.each(json_data[0]['sec_details'], function(_, section) {
-            section['sec_questions'] = shufflePerSection(section['sec_questions']);
+            if(section['shuffling']) {
+                section['sec_questions'] = shufflePerSection(section['sec_questions']);
+            }
         });
     }
 }
