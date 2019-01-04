@@ -1,7 +1,7 @@
 {% extends base.html %}
 
 {% block head %}
-	<title>Login &#8211; EduGorilla</title>
+	<title>Login &#8211; {{ r_data['name_brand'] }}</title>
 	{% if r_data.get('whitelabel_priviledge_client') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
