@@ -243,8 +243,9 @@ class EditQueContinuityData(BaseHandler):
                 qdata = escape.json_decode(await connection.fetchval(q, testid))
                 update_needed = False
                 for idx_sec, sec in enumerate(qdata['sec_details']):
-                    order_sign_input_data = self.get_body_arguments("sec_%s" % idx_sec)
-                    print(">> %s:" % idx_sec, order_sign_input_data)
+                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % idx_sec)
+                    shuffling = self.get_body_argument("sec_shuffling_%s" % idx_sec, None) == '1'
+                    # Update for order-signature
                     if order_sign_input_data:
                         order_sign_input_data = {int(_) for _ in order_sign_input_data}
                         group_code = 0
@@ -256,6 +257,10 @@ class EditQueContinuityData(BaseHandler):
                                 update_needed = True
                             if idx_que+1 not in order_sign_input_data:
                                 group_code += 1
+                    # Update for shuffling flag
+                    if shuffling != sec['shuffling']:
+                        sec['shuffling'] = shuffling
+                        update_needed = True
                 if update_needed:
                     qdata = escape.json_encode(qdata)
                     q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"

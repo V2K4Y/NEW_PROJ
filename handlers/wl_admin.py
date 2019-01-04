@@ -465,6 +465,7 @@ class TaxonomyCreateL5(BaseHandler):
             sec_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sec_count, ls)) for ls in lang_supported}
             mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
+            shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
 
             # Conversions 2.
             #   > First convert to float. (This will preserve any default decimals)
@@ -499,7 +500,7 @@ class TaxonomyCreateL5(BaseHandler):
                     else:
                         mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             # Append
-            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations])
+            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling])
             sec_count += 1
 
             # Keep a check on max section
@@ -516,7 +517,8 @@ class TaxonomyCreateL5(BaseHandler):
             per_sect_qdata = {
                 'sec_id': sec_id,
                 'sec_name': sd[0],
-                'sec_questions': []
+                'sec_questions': [],
+                'shuffling': sd[3]
             }
             # Update qdata
             L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
@@ -542,7 +544,7 @@ class TaxonomyCreateL5(BaseHandler):
                 # Update eg_tests
                 q = "INSERT INTO eg_tests (test_name, qdata, answer, sect_data, duration, section_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;"
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
-                self.settings['log'].info(" ## DB_CALL: Updated eg_tests with new Test: %s" % L5_id)
+                self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % L5_id)
                 # Update eg_testmeta
                 q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, $2, false, $3);"
                 await connection.execute(q, L5_id, origin_source, escape.json_encode(lang_supported))

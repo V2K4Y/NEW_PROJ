@@ -52,7 +52,7 @@
                 } else {
                     input_element = `
                     ${que['order_sign'][0]+1} follows ${que['order_sign'][0]}
-                        <input type="checkbox" onclick="checkboxTrig(this)" name="sec_${idx_sec}" value="${que['order_sign'][0]}" ${(que['order_sign'][1] == prev_group_code) ? 'checked': ''}>
+                        <input type="checkbox" onclick="checkboxTrig(this)" name="sec_order_sign_${idx_sec}" value="${que['order_sign'][0]}" ${(que['order_sign'][1] == prev_group_code) ? 'checked': ''}>
                     `;
                 }
                 sec_html += `
@@ -66,9 +66,14 @@
             });
             html += `
                     <div class="section_style extra_padding">
-                        <h3 style="text-decoration: underline;">
-                        ${sec_name}
-                        </h3>
+                        <p>
+                            <span style="text-decoration: underline; font-size: 1.5rem; font-weight: bold;">${sec_name}</span>
+                            &nbsp;&nbsp;&nbsp;
+                            <label style="cursor: pointer; border: 1px dashed;">
+                                Shuffling
+                                <input name="sec_shuffling_${idx_sec}" type="checkbox" value="1" ${section['shuffling'] ? 'checked':''}>
+                            </label>
+                        </p>
                         <div>
                             <table align="center" border="1">
                                 <tr>

@@ -36,13 +36,19 @@ function addSection() {
     }
     // Geneal section add
     if (SEC_COUNT < 10) {
-        function getInputBox(input_name, text_visible, text_placeholder) {
+        function getInputBox(input_name, text_visible, text_placeholder, type='text') {
+            var elem = "";
+            if (type == 'text') {
+                elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+            } else if (type == 'checkbox') {
+                elem = `<input class="mt-2" type="checkbox" name="${input_name}" value="1">`;
+            }
             return `
-                <label class="col-md-4 col-form-label">${text_visible}</label>
-                <div class="col-md-8">
-                    <input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>
-                </div>
-                `;
+            <label class="col-md-4 col-form-label">${text_visible}</label>
+            <div class="col-md-8">
+                ${elem}
+            </div>
+            `;
         }
         var selected_languages = getSelectLanguages();
         // Incrementally ask for all languages section name
@@ -54,14 +60,21 @@ function addSection() {
             text_placeholder = "Enter name";
             html += getInputBox(input_name, text_visible, text_placeholder);
         }
+        // +ve marks
         text_placeholder = "Multiple values should be comma separated";
         input_name = `mark_pos_${SEC_COUNT}`;
         text_visible = `+ve Mark variations (per question)`;
         html += getInputBox(input_name, text_visible, text_placeholder);
+        // -ve marks
         input_name = `mark_neg_${SEC_COUNT}`;
         text_visible = `-ve Mark variations (per question)`;
         html += getInputBox(input_name, text_visible, text_placeholder);
-        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}">${html}</div>`;
+        // shuffling
+        input_name = `disable_shuffling_${SEC_COUNT}`;
+        text_visible = `Disable Shuffling`;
+        html += getInputBox(input_name, text_visible, '', 'checkbox');
+        // append html
+        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
         $('.test_detail').append(html);
     } else {
         alert("Max allowed section is 10");
