@@ -145,6 +145,10 @@
         $(`#${filterID}_span`).toggle();
         $(`#${filterID}_icon`).toggleClass('fa-filter');
         $(`#${filterID}_icon`).toggleClass('fa-close');
+        $(`#${filterID}_data`).val("");
+        if($(`#${filterID}_icon`).hasClass('fa-filter')) {
+            jsFilter();
+        }
     }
     function jsFilter () {
         var nameData = $("#name_filter_data").val();
