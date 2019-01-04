@@ -24,11 +24,11 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-def check_key(key, x, iid):
-    if key in x:
-        print('>> Occurs:', iid)
+def check_key(key_to_remove, data, iid):
+    if key_to_remove in data:
+        print('  >> Occurs:', iid)
     else:
-        print('>> Absent:', iid)
+        print('  >> Absent:', iid)
 
 
 async def main(db_commit=False):
@@ -38,23 +38,37 @@ async def main(db_commit=False):
             q = "SELECT ID FROM eg_tests ORDER BY ID;"
             L5_ids = [i['id'] for i in await connection.fetch(q)]
             batch_size, N = 500, len(L5_ids)
+            key_to_remove = r'font-size: 0.875rem;'
             for st_idx in range(0, len(L5_ids), batch_size):
                 print("Progress:", round(st_idx/N*100, 2), end='\r')
-                q = "SELECT ID, qdata FROM eg_tests WHERE ID = ANY($1::int[]);"
+                q = "SELECT ID, qdata, answer FROM eg_tests WHERE ID = ANY($1::int[]);"
                 L5s = await connection.fetch(q, L5_ids[st_idx : st_idx + batch_size])
                 for L5 in L5s:
+                    # 1. Load
                     qdata = L5['qdata']
-                    key = r' style=\"font-size: 0.875rem;\"'
-                    qdata_cleaned = qdata.replace(key, '')
+                    answer = L5['answer']
+                    # 2. Clean
+                    qdata_cleaned = qdata.replace(key_to_remove, '')
+                    answer_cleaned = answer.replace(key_to_remove, '')
+                    # 3. Verify JSON
+                    json.loads(qdata_cleaned)
+                    json.loads(answer_cleaned)
                     if qdata != qdata_cleaned:
-                        check_key(key, qdata, L5['id'])
-                        check_key(key, qdata_cleaned, L5['id'])
-                        print()
-                        if db_commit:
-                            q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
-                            await connection.execute(q, qdata_cleaned, L5['id'])
+                        # For "qdata"
+                        print("QDATA", " "*20)
+                        check_key(key_to_remove, qdata, L5['id'])
+                        check_key(key_to_remove, qdata_cleaned, L5['id'])
+                    if answer != answer_cleaned:
+                        # For "answer"
+                        print("ANSWERS", " "*20)
+                        check_key(key_to_remove, answer, L5['id'])
+                        check_key(key_to_remove, answer_cleaned, L5['id'])
+                    # 4. Update database
+                    if (qdata != qdata_cleaned or answer != answer_cleaned) and db_commit:
+                        q = "UPDATE eg_tests SET qdata=$1, answer=$2 WHERE ID=$3;"
+                        await connection.execute(q, qdata_cleaned, answer_cleaned, L5['id'])
 
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(db_commit=True))
+    loop.run_until_complete(main(db_commit=False))
