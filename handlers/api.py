@@ -440,13 +440,18 @@ class TestEvaluation(BaseHandler):
     This function doesn't checks for authentication because it might happen that the login cookie got
     expired due to the long test duration. Instread it verifies by the eg_test_session cookie and its
     token value present in the database.
+
+    "rid" present in response_body, is currently used for sending directly to the reports page.
+    This is exploited by the fact that if test application already had the test mode, switch, it gets carried over to the reports page.
+    This makes sure that no shuffling happens in those cases making tallying questions easier for content team while the questions are getting inserted
     '''
     async def post(self):
         ##########################
         # Response body for this coroutine
         response_body = {
             'status': None,
-            'error_msg': ''
+            'error_msg': '',
+            'rid': None
         }
         ###########################
         submitted_data = escape.json_decode(self.request.body)
@@ -619,6 +624,7 @@ class TestEvaluation(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
         ##########################
 
+        response_body['rid'] = report_id
         response_body['status'] = 1
         return self.write(response_body)
 

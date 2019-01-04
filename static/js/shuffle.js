@@ -107,6 +107,11 @@ function shufflePerSection(sec_questions) {
 }
 
 function shuffle(json_data) {
+    var test_mode_switch = 'render=test_mode';
+    if(location.href.includes(test_mode_switch)) {
+        console.log('>> No shuffling under test mode');
+        return;
+    }
     if (location.pathname.includes("/my_report/")) {
         // For solution page
         if(json_data['shuffling']) {

@@ -499,6 +499,7 @@
 						$scope.s = 1;
 						$scope.reviewSecData();
 						$scope.testSubmitted = true;
+						$scope.rid = data.rid;
 					}
 					else {
 						$scope.test_submit_error = data.error_msg;
@@ -511,7 +512,13 @@
 			}
 		}
 		$scope.proceedToMyTest = function () {
-			$window.location.href = '/my_tests?type=attempted';
+			var test_mode_switch = 'render=test_mode';
+			if(location.href.includes(test_mode_switch)) {
+				// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
+				$window.location.href = `/my_report/0/${$scope.rid}?${test_mode_switch}`;
+			} else {
+				$window.location.href = '/my_tests?type=attempted';
+			}
 		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {

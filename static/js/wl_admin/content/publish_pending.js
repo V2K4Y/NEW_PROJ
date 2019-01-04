@@ -32,7 +32,7 @@ function getActionButtons(l5_id) {
 }
 function render(obj) {
     var id = $(obj).attr('id').split('_')[1];
-    var url = "/testapp/" + id;
+    var url = `/testapp/${id}?render=test_mode`;
     window.open(url, '_blank');
 }
 function publish(obj) {
