@@ -220,7 +220,7 @@ class RenderTest(BaseHandler):
         L5_id = self.get_body_argument('L5')
         if not L5_id.isdigit():
             return self.write("<h1>Invalid Value</h1>")
-        self.redirect("/testapp/%s" % L5_id)
+        self.redirect("/testapp/%s?render=test_mode" % L5_id)
 
 
 class GetQueShuffleMap(BaseHandler):
