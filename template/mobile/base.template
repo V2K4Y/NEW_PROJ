@@ -337,7 +337,7 @@
                 </ul>
                 <hr>
                 <div class="eg_copyright_text">
-                    <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                    <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                     {% if not r_data.get('whitelabel_priviledge_client') %}
                     <div class="text-center">
                         <a href="https://edugorilla.com"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
