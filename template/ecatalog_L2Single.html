@@ -107,16 +107,15 @@
 							</div>
 						</div>
 					</div>
+					{% if r_data.get('whitelabel_priviledge_client') %}
 					<div class="col-xs-12 col-sm-3 col-md-3">
 						<div class="test_paper_sidebar">
 							<ul class="test_paper_feedback">
-								<!--<li><img src="{{ static_url('images/battlefield.png') }}" class="img-responsive " alt="sidebar_image"><a target="_self" href="">BattleField</a> </li>
-								<li><img src="{{ static_url('images/discussion.png') }}" class="img-responsive " alt="sidebar_image"><a target="_self" href="">Discussion</a> </li>-->
 								<li><img src="{{ static_url('images/discussion.png') }}" class="img-responsive " alt="sidebar_image"><a target="_self" href="https://forum.edugorilla.com/">Discussion</a> </li>
 							</ul>
 						</div>
-						<!--<a target="_self" href="" class="test_series_post_link">Get Free Counseling Now</a>-->
 					</div>
+					{% end %}
 				</div>
 				<div id="unlockTest">&nbsp;</div>
 				<div class="row testSunlock">
@@ -126,20 +125,6 @@
 						<div ng-if="ajaxLoadingPk">
 							<center><h2 class="test-primary">Loading....</h2></center>
 						</div>
-						<!-- <div class="testSunlock_paper" ng-repeat="x in package_data" ng-if="!ajaxLoadingPk">
-							<div>
-								<div class="testSunlock_paper_head">
-									<h4 ng-bind="x[0]"></h4>
-									<p class="testS_paper_price"><span class="testS_priceless"><sup>&#x20b9;</sup><span ng-bind="x[1]"></span></span>
-									<span class="testS_realprice"><sup>₹</sup><span class="testS_realprice_line" ng-bind="x[2]"></span></span> </p>
-									<p class="testS_disc_perc">SAVE {{! pack_discount(x[1], x[2]) }}%</p>
-								</div>
-								<div class="testSunlock_paper_body">
-									<p>For <u><span ng-bind="x[3]"></span> day<span ng-if="x[3] > 1">s</span></u></p>
-									<a target="_self" ng-href="{{!x[4]}}"><button class="btn btn-primary center-block">BUY NOW</button></a>
-								</div>
-							</div>
-						</div> -->
 					</div>
 				</div>
 			</div>
@@ -217,88 +202,6 @@
 								</center>
 							</div>
 						</div>
-						<!-- <ul class="tsP_packagesDays">
-							<li class="tsP_point_firstDiv">
-								<div class="tsP_disPrice_div">
-									<div class="tsP_disc_days">
-										<p class="tsP_discPrice">SAVE 33%</p>
-										<h3 class="days_text">60 Days</h3>
-									</div>
-									<div class="tsP_package_pricing">
-										<p class="tsP_paper_price"><span class="tsP_priceless">₹399</span> 
-											<span class="tsP_realprice"><sup>₹</sup><span class="tsP_realprice_line"><span>599</span></span></span> 
-										</p>
-									</div>
-								</div>
-							</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-						</ul>
-						<ul class="tsP_packagesDays">
-							<li class="tsP_point_firstDiv">
-								<div class="tsP_disPrice_div">
-									<div class="tsP_disc_days">
-										<p class="tsP_discPrice">SAVE 33%</p>
-										<h3 class="days_text">90 Days</h3>
-									</div>
-									<div class="tsP_package_pricing">
-										<p class="tsP_paper_price"><span class="tsP_priceless">₹399</span> 
-											<span class="tsP_realprice"><sup>₹</sup><span class="tsP_realprice_line"><span>599</span></span></span> 
-										</p>
-									</div>
-								</div>
-							</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-						</ul>  -->
-						<!-- <ul class="tsP_packagesDays tsP_highlighted">
-							<li class="tsP_point_firstDiv">
-								<div class="TsP_popular_box">
-									<div class="tsP_populr_div">
-										<p class="tsP_populrText">Most Popular</p>
-										<a href="javascript:void(0);" class="tsP_populrClose" >&times;</a>
-									</div>
-								</div>
-								<div class="tsP_disPrice_div">
-									<div class="tsP_disc_days">
-										<p class="tsP_discPrice">SAVE 33%</p>
-										<h3 class="days_text">365 Days</h3>
-										<img src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
-									</div>
-									<div class="tsP_package_pricing">
-										<p class="tsP_paper_price"><span class="tsP_priceless">₹399</span> 
-											<span class="tsP_realprice"><sup>₹</sup><span class="tsP_realprice_line"><span>599</span></span></span> 
-										</p>
-									</div>
-								</div>
-							</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-						</ul> -->
 					</div>
 				</div>
 			</div>
