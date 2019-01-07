@@ -159,6 +159,14 @@
 						</span>
 					</a>
 				</div>
+				<div class="ts_paddles">
+					<div class="btn_ts_paddle_box left-ts_paddle" style="display:none;"> 
+						<button class="ts_paddle" id="head_pkg_prev"> <i class="glyphicon glyphicon-chevron-left" aria-hidden="true"></i> </button>
+					</div>
+					<div class="btn_ts_paddle_box right-ts_paddle"> 
+						<button class="ts_paddle" id="head_pkg_next"> <i class="glyphicon glyphicon-chevron-right" aria-hidden="true"></i> </button>
+					</div>
+				</div>
 			</div>
 			{% end %}
 			<div class="mbH_testSeies_head">
@@ -524,6 +532,30 @@
 	$window.trigger('scroll');
 
 	$(".mbH_TS_PromoMmodal").show();
+
+	$("#head_pkg_prev").click(function(){
+        $(".mbH_scrollmenu").animate({scrollLeft: "-="+$(".mbH_scrollmenu a")[0].offsetWidth});
+    });
+    $("#head_pkg_next").click(function(){
+		$(".mbH_scrollmenu").animate({scrollLeft: "+="+$(".mbH_scrollmenu a")[0].offsetWidth});
+	});
+	$(".mbH_scrollmenu").scroll(function(){
+		var element = $(".mbH_scrollmenu");
+		if(element.scrollLeft() > 0) {
+			$(".left-ts_paddle").show();
+		}
+		else {
+			$(".left-ts_paddle").hide();
+		}
+
+		if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+			$(".right-ts_paddle").show();
+		}
+		else {
+			$(".right-ts_paddle").hide();
+		}
+	});
+	 
 // //exam open
 // 		// $(".mbH_ts_unlock_test_open").hide();
 //         $(".mbH_Ts_coupon_exm_name").show();

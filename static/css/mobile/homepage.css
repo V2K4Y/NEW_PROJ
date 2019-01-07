@@ -544,6 +544,7 @@ h3.mbH_tst_banner_text {
   font-weight: bold;
   position: absolute;
   right: 13px;
+  top: -4px;
 }
 .mbH_header_seriesClose:hover,
 .mbH_header_seriesClose:focus {
@@ -758,4 +759,33 @@ h3.mbH_tst_banner_text {
 .carousel_control_style {
   background-image: unset !important;
   color: gray !important;
+}
+
+.mbH_ts_header_seriesName {
+  background: #000000;
+  padding: 5px 17px 0 17px;
+  position: relative;
+}
+.btn_ts_paddle_box {
+  position: absolute;
+  top: 61px;
+  bottom: 11px;
+  background: transparent;
+  display: block;
+}
+.left-ts_paddle {
+  left: 0;
+}
+.right-ts_paddle {
+  right: 0;
+}
+.ts_paddle {
+  min-height: unset;
+  position: relative;
+  border: none;
+  font-size: 18px;
+  text-align: center;
+  color: white;
+  height: 32px;
+  background-color: unset !important;
 }
