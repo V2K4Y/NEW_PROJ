@@ -755,3 +755,7 @@ h3.mbH_tst_banner_text {
 .mbH_ts_unlock_test_open.ng-hide {
   opacity: 0;
 }
+.carousel_control_style {
+  background-image: unset !important;
+  color: gray !important;
+}
