@@ -1,0 +1,78 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    .help-block {
+        font-style: italic;
+        font-size: 0.8em;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-sm-10">
+        <div class="card" style="display: none">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Banner</b>
+            </div>
+            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_1">
+                <div class="card-body">
+                    <div id="banner">
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="sendBannerDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetBannerDetails();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-10 col-sm-10">
+        <div class="card" style="display: none">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Slider</b>
+            </div>
+            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_2">
+                <div class="card-body">
+                    <div id="slider">
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="sendSliderDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetSliderDetails();">
+                        <i class="fa fa-ban"></i> Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/settings/customize_homepage.js') }}"></script>
+{% end %}

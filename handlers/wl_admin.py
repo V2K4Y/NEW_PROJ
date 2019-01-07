@@ -9,12 +9,18 @@ from hashlib import sha256
 from datetime import datetime
 
 
-UPDATE_SITE_INFO_META_KEYS = {
-    'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
-    'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
-    'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
-    'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
-    'payu_exclusive': ('payu_merchant_key', 'payu_salt')
+WEBSITE_CUSTOMIZATION_META_KEYS = {
+    'site_info': {
+        'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
+        'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
+        'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
+        'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
+        'payu_exclusive': ('payu_merchant_key', 'payu_salt')
+    },
+    'homepage': {
+        'card_slider_banner': ('title', 'descr'),
+        'file_meta_keys': ('img')
+    }
 }
 
 
@@ -71,9 +77,16 @@ class PackagesEditPrice(BaseHandler):
     def get(self):
         return self.render("wl_admin/packages/edit_price.html")
 
+
 class PublishPending(BaseHandler):
     def get(self):
         self.render("wl_admin/content/publish_pending.html")
+
+
+class CustomizeHomepage(BaseHandler):
+    def get(self):
+        self.render("wl_admin/settings/customize_homepage.html")
+
 
 class AddQuestion(BaseHandler):
     @userLevel7
@@ -562,21 +575,21 @@ class ajaxUpdateSiteInfo(BaseHandler):
     async def get(self):
         res = None
         if self.get_argument('company_details', None) is not None:
-            allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_1']
+            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1']
             if self.eg_hosttable_meta['payu_exclusive']:
-                allowed_non_file_keys += UPDATE_SITE_INFO_META_KEYS['payu_exclusive']
+                allowed_non_file_keys += WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['payu_exclusive']
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
                     res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         elif self.get_argument('url_details', None) is not None:
-            allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_2']
+            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2']
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
                     res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         elif self.get_argument('payment_info', None) is not None:
-            allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_3']
+            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
@@ -591,13 +604,13 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def post(self):
         data = []
-        allowed_non_file_keys = UPDATE_SITE_INFO_META_KEYS['card_1']+UPDATE_SITE_INFO_META_KEYS['card_2']+UPDATE_SITE_INFO_META_KEYS['card_3']
+        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']
         if self.eg_hosttable_meta['payu_exclusive']:
-            allowed_non_file_keys += UPDATE_SITE_INFO_META_KEYS['payu_exclusive']
+            allowed_non_file_keys += WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['payu_exclusive']
         for key in self.request.body_arguments.keys():
             # If no files are uploaded, then file name comes in body_arguments.
             # In such cases it should explicitly be rejected, as it can overwrite known value with empty string
-            if key in UPDATE_SITE_INFO_META_KEYS['file_meta_keys']:
+            if key in WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['file_meta_keys']:
                 continue
             # Also don't accept the non-standard keys
             if key not in allowed_non_file_keys:
@@ -605,7 +618,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
             value = await self.sanitize_input(self.get_body_argument(key))
             data.append([value, key, self.eg_hosttable_prefix])
         # Pick file keys if present
-        for fmt in UPDATE_SITE_INFO_META_KEYS['file_meta_keys']:
+        for fmt in WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['file_meta_keys']:
             if self.request.files.get(fmt):
                 filehandle = self.request.files[fmt][0]
                 filename = filehandle['filename']
@@ -623,6 +636,86 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 await connection.executemany(q, data)
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
         return self.write("1")
+
+
+class ajaxCW_Homepage(BaseHandler):
+    @userLevel5
+    async def get(self):
+        if self.get_argument('banner', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_banner';"
+                    res = await connection.fetchval(q, self.eg_hosttable_prefix)
+            return self.write(res)
+        if self.get_argument('slider', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
+                    res = await connection.fetchval(q, self.eg_hosttable_prefix)
+            return self.write(res)
+
+    @userLevel5
+    async def post(self):
+        def saveFile(filehandle):
+            filename = filehandle['filename']
+            extension = os.path.splitext(filename)[1]
+            token = uuid4().hex
+            img_filename = token + extension
+            file_abspath = "%s/%s" % (os.getenv("WHITELABEL_IMAGE_PATH"), img_filename)
+            with open(file_abspath, 'wb') as f:
+                f.write(filehandle['body'])
+                self.settings['log'].info(" >> File successfully written to disk.")
+            return file_abspath
+
+        banner_handle, slider_handle = 'banner', 'slider'
+
+        file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
+        non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
+
+        if self.get_argument(banner_handle, None) is not None:
+            # Aggregate data
+            data = dict()
+            for key in non_file_keys:
+                data[key] = self.get_body_argument('%s_%s' % (banner_handle, key))
+            form_file = self.request.files.get('%s_%s' % (banner_handle, file_key))
+            if form_file:
+                # If file is uploaded then old url has to be overwritten
+                data[file_key] = saveFile(form_file[0])
+            else:
+                # If no file is uploaded, use the old data that came back
+                data[file_key] = self.get_body_argument('%s_%s' % (banner_handle, file_key))
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_banner';"
+                    await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+
+        elif self.get_argument(slider_handle, None) is not None:
+            # Aggregate data
+            data = []
+            indexes_present = self.get_body_argument('indexes_present')
+            # Keep max 10 slides
+            indexes_present = escape.json_decode(indexes_present)[:10]
+            # Aggregate data for these indexes
+            for idx_slider in indexes_present:
+                temp = dict()
+                for key in non_file_keys:
+                    temp[key] = self.get_body_argument('%s_%s_%s' % (slider_handle, idx_slider, key))
+                form_file = self.request.files.get('%s_%s_%s' % (slider_handle, idx_slider, file_key))
+                if form_file:
+                    # If file is uploaded then old url has to be overwritten
+                    temp[file_key] = saveFile(form_file[0])
+                else:
+                    # If no file is uploaded, use the old data that came back
+                    temp[file_key] = self.get_body_argument('%s_%s_%s' % (slider_handle, idx_slider, file_key))
+                data.append(temp)
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_slider';"
+                    await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+
+        await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
 
 class ajaxHomePage(BaseHandler):
@@ -1220,7 +1313,6 @@ class ajaxPaymentActivity(BaseHandler):
         if self.request.body:
             if self.get_body_argument('date_data') and self.get_body_argument('amount_data'):
                 date_data = self.get_body_argument('date_data')
-                amount_data = self.get_body_argument('amount_data')
                 print(date_data)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():

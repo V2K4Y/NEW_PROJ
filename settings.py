@@ -8,6 +8,7 @@ from datetime import datetime
 from dateutil import tz
 from collections import OrderedDict
 import aiohttp
+from tornado.web import escape
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -396,6 +397,7 @@ async def generate_external_common_menu_json(pool):
             > Invoked by upstream_broadcaster.py for all the listening upstreams
 '''
 async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
+    json_encoded_keys = ('homepage_slider', 'homepage_banner')
     async with config['pool'].acquire() as connection:
         async with connection.transaction():
             if eg_hosttable_prefix is None:
@@ -407,7 +409,10 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     dom = client['domain']
                     if dom not in data:
                         data[dom] = {'id': client['client_id'], 'fqdn': client['fqdn'], 'payu_exclusive': client['payu_exclusive']}     # Inital parameters taken from main table
-                    data[dom][client['meta_key']] = client['meta_value']
+                    if client['meta_key'] in json_encoded_keys:
+                        data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
+                    else:
+                        data[dom][client['meta_key']] = client['meta_value']
                     # To distinguish edugorilla from general whitelabel client list
                     if client['client_id'] == config['whitelabel_priviledge_client_id']:
                         data[dom]['whitelabel_priviledge_client'] = True
@@ -422,7 +427,10 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True
                 for client in res:
-                    data[client['meta_key']] = client['meta_value']
+                    if client['meta_key'] in json_encoded_keys:
+                        data[client['meta_key']] = escape.json_decode(client['meta_value'])
+                    else:
+                        data[client['meta_key']] = client['meta_value']
                     config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
                 # Global dictionary key update shouldn't corrupt data as GIL would serialize the update. Moreover the event loop is single threaded as well.
                 # This method of update is also apt for cases when a new client gets added for which no key with his domain will exist in "config['whitelabel_clientlist']"
