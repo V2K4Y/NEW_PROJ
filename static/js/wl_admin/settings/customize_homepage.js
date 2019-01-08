@@ -25,11 +25,12 @@ function getBlockElement(id, title, descr, img) {
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Image</label>
         <div class="col-md-10">
+            <!-- To show old existing file, or locally selected file yet to be uploaded -->
             <img class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${location.origin}/${img}" />
             &nbsp;&nbsp;
-            <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandler(this);">Click to change image</button>
+            <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
             <!-- For new file -->
-            <input type="file" name="${id}_img" id="${id}_img" style="display: none">
+            <input type="file" name="${id}_img" id="${id}_img" style="display: none" onchange="showAddedImage(this);">
         </div>
         <!-- Old file -->
         <input class="form-control" type="text" name="${id}_img" id="${id}_img" value="${img}" style="display: none">
@@ -119,10 +120,31 @@ function sendSliderDetails() {
     });
 }
 
-function imageChangeHandler(obj) {
-    $(obj).fadeOut(200);
-    $(obj).parent().find('img').fadeOut(200);
-    $(obj).parent().find('input').fadeIn(1500);
+function imageChangeHandlerButtonClick(btn_obj) {
+    // When the button to change image is clicked
+    $(btn_obj).fadeOut(200);
+    $(btn_obj).parent().find('img').fadeOut(200);
+    $(btn_obj).parent().find('input').fadeIn(1500);
+}
+
+function imageChangeHandlerImageFileChoosen(input_obj) {
+    // When image file has been choosen locally by client
+    $(input_obj).fadeOut(200);
+    $(input_obj).parent().find('img').fadeIn(200);
+    $(input_obj).parent().find('button').fadeIn(1500);
+}
+
+function showAddedImage(input) {
+    var file;
+    if (file = input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var img_handle = $(input).parent().find('img');
+            img_handle.attr('src', e.target.result);
+            imageChangeHandlerImageFileChoosen(input);
+        }
+        reader.readAsDataURL(file);
+    }
 }
 
 function generateAlert(status, msg) {

@@ -328,17 +328,11 @@
 				<div class="container">
 					<div class="row mbH_tst_successApp_detail">
 						<div class="col-xs-12  animation-element slide-left">
-							{% if r_data.get('whitelabel_priviledge_client') %}
-							<img src="{{ static_url('images/Image4.png') }}" class="img-responsive " alt="slide_image">
-							{% else %}
-							<img src="{{ static_url('images/Image4_wl.png') }}" class="img-responsive " alt="slide_image">
-							{% end %}
+							<img src="{{ r_data['homepage_banner']['img'] }}" class="img-responsive " alt="slide_image">
 						</div>
 						<div class="col-xs-12 mbH_tst_successApp">
-							<h3>PERSONALIZED PERFORMANCE ANALYSIS</h3>
-							<h4 class="mbH_pers_text">"A virtual tutor to access your test"</h4>
-					      	<p>Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.</p>
-					      	<p>Get  this innovative learning experience only on {{ r_data['name_brand'] }} Test Series!!</p>
+							<h3 style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['title'] %}</h3>
+							<p style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['descr'] %}</p>
 						</div>
 					</div>
 				</div>
