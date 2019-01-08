@@ -131,6 +131,7 @@ CREATE TABLE eg_%s_users (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
     user_phone VARCHAR(10) UNIQUE NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
     PRIMARY KEY (ID)
 );
