@@ -169,9 +169,17 @@
 				</div>
 			</div>
 			{% end %}
+			{% if r_data.get('whitelabel_priviledge_client') %}
 			<div class="mbH_testSeies_head">
+			{% else %}
+			<div class="mbH_testSeies_head" style="background: linear-gradient(#{{ r_data['homepage_tag']['background'].split('-')[0] }}, #{{ r_data['homepage_tag']['background'].split('-')[1] }});">
+			{% end %}
 				<div class="container">
+					{% if r_data.get('whitelabel_priviledge_client') %}
 					<h3 class="mbH_tst_banner_text">Save your study time upto 40%</h3>
+					{% else %}
+					<h3 class="mbH_tst_banner_text">{{ r_data['homepage_tag']['tagline'] }}</h3>
+					{% end %}
 					<div class="row mbH_tst_explore_text">
 						<div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator">
 							<p>Perform</p>

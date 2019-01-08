@@ -397,7 +397,7 @@ async def generate_external_common_menu_json(pool):
             > Invoked by upstream_broadcaster.py for all the listening upstreams
 '''
 async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
-    json_encoded_keys = ('homepage_slider', 'homepage_banner')
+    json_encoded_keys = ('homepage_slider', 'homepage_banner', 'homepage_tag')
     async with config['pool'].acquire() as connection:
         async with connection.transaction():
             if eg_hosttable_prefix is None:

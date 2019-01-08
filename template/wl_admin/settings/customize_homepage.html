@@ -13,11 +13,61 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .preview_home_color {
+        border: 1px dotted;
+        border-radius: 50%;
+        height: 43px;
+        width: 43px;
+    }
 </style>
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
+    <div class="col-md-10 col-sm-10">
+        <div class="card"  id="home_tag_color">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Home Page</b>
+            </div>
+            <form class="form-horizontal" action="" method="post" id="form_0">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="home_tag_line">Tag Line</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="home_tag_line" type="text" name="home_tag_line">
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="home_tag_background">Background Color</label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="home_tag_background" name="home_tag_background" onchange="preview_home_color();">
+                                <option value="c92627-f8693d">Default</option>
+                                <option value="348f50-56b4d3">Background 1</option>
+                                <option value="134e5e-71b280">Background 2</option>
+                                <option value="3ca55c-b5ac49">Background 3</option>
+                                <option value="43cea2-185a9d">Background 4</option>
+                                <option value="43cea2-4a00e0">Background 5</option>
+                                <option value="8e2de2-4a00e0">Background 6</option>
+                                <option value="00b09b-96c93d">Background 7</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div id="color_preview" class="preview_home_color"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="sendTagColorDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetTagColorDetails();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
     <div class="col-md-10 col-sm-10">
         <div class="card" style="display: none">
             <div class="card-header">

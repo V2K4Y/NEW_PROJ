@@ -2,8 +2,42 @@
 
 window.onload = init();
 function init() {
+    resetTagColorDetails();
     resetBannerDetails();
     resetSliderDetails();
+}
+
+function sendTagColorDetails () {
+    var formData = new FormData($('#form_0')[0]);
+    var url = "/api/v1/wl_admin/customize_website/homepage?hometag";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+}
+function resetTagColorDetails () {
+    var url = "/api/v1/wl_admin/customize_website/homepage?hometag";
+    $.getJSON(url, function (json_data) {
+        $('#home_tag_line').val(json_data.tagline)
+        $('#home_tag_background').val(json_data.background);
+        preview_home_color ();
+        $('#home_tag_color').fadeIn(500);
+    });
+}
+
+function preview_home_color () {
+    var current_colors = $("#home_tag_background").val().split('-');
+    $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
 }
 
 function getBlockElement(id, title, descr, img) {

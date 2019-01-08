@@ -653,6 +653,12 @@ class ajaxCW_Homepage(BaseHandler):
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
+        if self.get_argument('hometag', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_tag';"
+                    res = await connection.fetchval(q, self.eg_hosttable_prefix)
+            return self.write(res)
 
     @userLevel5
     async def post(self):
@@ -667,7 +673,7 @@ class ajaxCW_Homepage(BaseHandler):
                 self.settings['log'].info(" >> File successfully written to disk.")
             return file_abspath
 
-        banner_handle, slider_handle = 'banner', 'slider'
+        banner_handle, slider_handle, tag_handle = 'banner', 'slider', 'hometag'
 
         file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
         non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
@@ -713,6 +719,20 @@ class ajaxCW_Homepage(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_slider';"
+                    await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+        
+        elif self.get_argument(tag_handle, None) is not None:
+            home_tag_name = self.get_body_argument("home_tag_line")
+            home_tag_background = self.get_body_argument("home_tag_background")
+            data = {
+                'tagline': home_tag_name,
+                'background': home_tag_background
+            }
+            print(escape.json_encode(data))
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_tag';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
 
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
