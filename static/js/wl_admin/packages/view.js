@@ -25,8 +25,8 @@ function getTableRow(idx, node) {
     return `
     <tr id="${node[0]}">
         <td>${idx}.</td>
-        <td>${node[5]}</td>
-        <td>₹ ${node[3]}</td>
+        <td>${node[3]}</td>
+        <td>₹ ${node[5]}</td>
         <td>₹ ${node[4]}</td>
         <td>
             <span class="badge badge-success">Active</span>
