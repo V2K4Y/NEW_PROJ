@@ -25,23 +25,23 @@
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-md-10 col-sm-10">
-        <div class="card"  id="home_tag_color">
+        <div id="masthead" class="card" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <b>Home Page</b>
+                <b>Masthead</b>
             </div>
             <form class="form-horizontal" action="" method="post" id="form_0">
                 <div class="card-body">
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="home_tag_line">Tag Line</label>
+                        <label class="col-md-3 col-form-label" for="masthead_tagline">Tag Line</label>
                         <div class="col-md-9">
-                            <input class="form-control" id="home_tag_line" type="text" name="home_tag_line">
+                            <input class="form-control" id="masthead_tagline" type="text" name="masthead_tagline">
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="home_tag_background">Background Color</label>
+                        <label class="col-md-3 col-form-label" for="masthead_background">Background Color</label>
                         <div class="col-md-6">
-                            <select class="form-control" id="home_tag_background" name="home_tag_background" onchange="preview_home_color();">
+                            <select class="form-control" id="masthead_background" name="masthead_background" onchange="preview_masthead_color();">
                                 <option value="c92627-f8693d">Default</option>
                                 <option value="348f50-56b4d3">Background 1</option>
                                 <option value="134e5e-71b280">Background 2</option>

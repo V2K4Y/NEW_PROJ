@@ -18,6 +18,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
+        'masthead': ('tagline', 'background'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
@@ -79,11 +80,13 @@ class PackagesEditPrice(BaseHandler):
 
 
 class PublishPending(BaseHandler):
+    @userLevel7
     def get(self):
         self.render("wl_admin/content/publish_pending.html")
 
 
 class CustomizeHomepage(BaseHandler):
+    @userLevel5
     def get(self):
         self.render("wl_admin/settings/customize_homepage.html")
 
@@ -653,10 +656,10 @@ class ajaxCW_Homepage(BaseHandler):
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
-        if self.get_argument('hometag', None) is not None:
+        if self.get_argument('masthead', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_tag';"
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_masthead';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
 
@@ -673,12 +676,11 @@ class ajaxCW_Homepage(BaseHandler):
                 self.settings['log'].info(" >> File successfully written to disk.")
             return file_abspath
 
-        banner_handle, slider_handle, tag_handle = 'banner', 'slider', 'hometag'
-
-        file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
-        non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
+        banner_handle, slider_handle, masthead_handle = 'banner', 'slider', 'masthead'
 
         if self.get_argument(banner_handle, None) is not None:
+            file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
+            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
             # Aggregate data
             data = dict()
             for key in non_file_keys:
@@ -697,6 +699,8 @@ class ajaxCW_Homepage(BaseHandler):
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
 
         elif self.get_argument(slider_handle, None) is not None:
+            file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
+            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
             # Aggregate data
             data = []
             indexes_present = self.get_body_argument('indexes_present')
@@ -721,18 +725,19 @@ class ajaxCW_Homepage(BaseHandler):
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_slider';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
         
-        elif self.get_argument(tag_handle, None) is not None:
-            home_tag_name = self.get_body_argument("home_tag_line")
-            home_tag_background = self.get_body_argument("home_tag_background")
-            data = {
-                'tagline': home_tag_name,
-                'background': home_tag_background
-            }
-            print(escape.json_encode(data))
+        elif self.get_argument(masthead_handle, None) is not None:
+            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['masthead']
+            # Aggregate data
+            data = dict()
+            for key in non_file_keys:
+                val = self.get_body_argument('%s_%s' % (masthead_handle, key))
+                if key == 'background':
+                    val = val.split('-')
+                data[key] = val
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_tag';"
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_masthead';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
 
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)

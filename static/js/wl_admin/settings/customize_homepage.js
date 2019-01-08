@@ -7,9 +7,19 @@ function init() {
     resetSliderDetails();
 }
 
+function resetTagColorDetails () {
+    var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
+    $.getJSON(url, function (json_data) {
+        $('#masthead_tagline').val(json_data.tagline)
+        $('#masthead_background').val(json_data.background.join('-'));
+        preview_masthead_color();
+        $('#masthead').fadeIn(500);
+    });
+}
+
 function sendTagColorDetails () {
     var formData = new FormData($('#form_0')[0]);
-    var url = "/api/v1/wl_admin/customize_website/homepage?hometag";
+    var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.ajax({
         type: 'POST',
         url: url,
@@ -25,18 +35,88 @@ function sendTagColorDetails () {
         }
     });
 }
-function resetTagColorDetails () {
-    var url = "/api/v1/wl_admin/customize_website/homepage?hometag";
+
+function resetBannerDetails() {
+    var url = "/api/v1/wl_admin/customize_website/homepage?banner";
+    var card_id = "banner";
     $.getJSON(url, function (json_data) {
-        $('#home_tag_line').val(json_data.tagline)
-        $('#home_tag_background').val(json_data.background);
-        preview_home_color ();
-        $('#home_tag_color').fadeIn(500);
+        // Generate Slider element
+        var html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
+        // Update card
+        $(`#${card_id}`).html(html);
+        $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
 }
 
-function preview_home_color () {
-    var current_colors = $("#home_tag_background").val().split('-');
+function sendBannerDetails() {
+    var formData = new FormData($('#form_1')[0]);
+    var url = "/api/v1/wl_admin/customize_website/homepage?banner";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+}
+
+function resetSliderDetails() {
+    var url = "/api/v1/wl_admin/customize_website/homepage?slider";
+    var card_id = "slider";
+    $.getJSON(url, function (json_data) {
+        // Generate Slider element
+        var html = "";
+        $.each(json_data, function(s_idx, data) {
+            html += getSlide(s_idx, data['title'], data['descr'], data['img']);
+        });
+        // Update card
+        $(`#${card_id}`).html(html);
+        $(`#${card_id}`).parent().parent().parent().fadeIn(500);
+    });
+}
+
+
+function sendSliderDetails() {
+    // Ensure that the last slide is valid before generating formData (as user could just be playing with the button)
+    // If only 1 slide is there, don't remove. (can happen when user emptied all the fields)
+    if (!isLastSlideValid() && $('#slider .callout').length > 1) {
+        $('#slider .callout:last-child').remove();
+    }
+    var formData = new FormData($('#form_2')[0]);
+    var url = "/api/v1/wl_admin/customize_website/homepage?slider";
+    // Send the index of sliders that are present
+    var indexes_present = new Set()
+    $.each($('#form_2').serializeArray(), function(_, node) {
+        indexes_present.add(parseInt(node['name'].split('_')[1]));
+    });
+    // Sort before sending to server
+    indexes_present = JSON.stringify(Array.from(indexes_present).sort());
+    formData.append("indexes_present", indexes_present);
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+}
+
+function preview_masthead_color () {
+    var current_colors = $("#masthead_background").val().split('-');
     $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
 }
 
@@ -85,84 +165,6 @@ function getSlide(s_idx, title, descr, img) {
         </div>
     </div>
     `;
-}
-
-function resetBannerDetails() {
-    var url = "/api/v1/wl_admin/customize_website/homepage?banner";
-    var card_id = "banner";
-    $.getJSON(url, function (json_data) {
-        // Generate Slider element
-        var html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
-        // Update card
-        $(`#${card_id}`).html(html);
-        $(`#${card_id}`).parent().parent().parent().fadeIn(500);
-    });
-}
-
-function resetSliderDetails() {
-    var url = "/api/v1/wl_admin/customize_website/homepage?slider";
-    var card_id = "slider";
-    $.getJSON(url, function (json_data) {
-        // Generate Slider element
-        var html = "";
-        $.each(json_data, function(s_idx, data) {
-            html += getSlide(s_idx, data['title'], data['descr'], data['img']);
-        });
-        // Update card
-        $(`#${card_id}`).html(html);
-        $(`#${card_id}`).parent().parent().parent().fadeIn(500);
-    });
-}
-
-function sendBannerDetails() {
-    var formData = new FormData($('#form_1')[0]);
-    var url = "/api/v1/wl_admin/customize_website/homepage?banner";
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
-    });
-}
-
-function sendSliderDetails() {
-    // Ensure that the last slide is valid before generating formData (as user could just be playing with the button)
-    // If only 1 slide is there, don't remove. (can happen when user emptied all the fields)
-    if (!isLastSlideValid() && $('#slider .callout').length > 1) {
-        $('#slider .callout:last-child').remove();
-    }
-    var formData = new FormData($('#form_2')[0]);
-    var url = "/api/v1/wl_admin/customize_website/homepage?slider";
-    // Send the index of sliders that are present
-    var indexes_present = new Set()
-    $.each($('#form_2').serializeArray(), function(_, node) {
-        indexes_present.add(parseInt(node['name'].split('_')[1]));
-    });
-    // Sort before sending to server
-    indexes_present = JSON.stringify(Array.from(indexes_present).sort());
-    formData.append("indexes_present", indexes_present);
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
-    });
 }
 
 function imageChangeHandlerButtonClick(btn_obj) {
