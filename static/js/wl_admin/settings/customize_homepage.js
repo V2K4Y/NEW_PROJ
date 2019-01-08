@@ -10,14 +10,14 @@ function getBlockElement(id, title, descr, img) {
     var html = `
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Title</label>
-        <div class="col-md-10">
+        <div class="col-md-10 title">
             <input class="form-control" type="text" name="${id}_title" id="${id}_title" value="${title}" required>
             <span class="help-block">Supports HTML</span>
         </div>
     </div>
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Description</label>
-        <div class="col-md-10">
+        <div class="col-md-10 descr">
             <textarea class="form-control" name="${id}_descr" id="${id}_descr" style="min-height: 8rem;" required>${descr}</textarea>
             <span class="help-block">Supports HTML</span>
         </div>
@@ -39,6 +39,20 @@ function getBlockElement(id, title, descr, img) {
     return html;
 }
 
+function getSlide(s_idx, title, descr, img) {
+    var id = `slider_${s_idx}`;
+    var temp = getBlockElement(id, title, descr, img);
+    return `
+    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+        <small class="text-muted">Slide ${s_idx+1}</small><br>
+        ${temp}
+        <div class="form-group text-center">
+            <button class="btn btn-sm btn-outline-danger delete_slide" type="button" onclick="deleteSlide(this);">Delete Slide ${s_idx+1}</button>
+        </div>
+    </div>
+    `;
+}
+
 function resetBannerDetails() {
     var url = "/api/v1/wl_admin/customize_website/homepage?banner";
     var card_id = "banner";
@@ -57,16 +71,8 @@ function resetSliderDetails() {
     $.getJSON(url, function (json_data) {
         // Generate Slider element
         var html = "";
-        var temp, id;
         $.each(json_data, function(s_idx, data) {
-            id = `slider_${s_idx}`;
-            temp = getBlockElement(id, data['title'], data['descr'], data['img']);
-            html += `
-            <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                <small class="text-muted">Slider ${s_idx+1}</small><br>
-                ${temp}
-            </div>
-            `;
+            html += getSlide(s_idx, data['title'], data['descr'], data['img']);
         });
         // Update card
         $(`#${card_id}`).html(html);
@@ -94,6 +100,11 @@ function sendBannerDetails() {
 }
 
 function sendSliderDetails() {
+    // Ensure that the last slide is valid before generating formData (as user could just be playing with the button)
+    // If only 1 slide is there, don't remove. (can happen when user emptied all the fields)
+    if (!isLastSlideValid() && $('#slider .callout').length > 1) {
+        $('#slider .callout:last-child').remove();
+    }
     var formData = new FormData($('#form_2')[0]);
     var url = "/api/v1/wl_admin/customize_website/homepage?slider";
     // Send the index of sliders that are present
@@ -144,6 +155,46 @@ function showAddedImage(input) {
             imageChangeHandlerImageFileChoosen(input);
         }
         reader.readAsDataURL(file);
+    }
+}
+
+function deleteSlide(obj) {
+    if($('#slider .callout').length > 1) {
+        // Delete current
+        $(obj).parent().parent().remove();
+        // Update slide number for remaining
+        $('#slider .callout').each(function(idx, node) {
+            $(node).find('small').html(`Slide ${idx+1}`);
+            $(node).find('.delete_slide').html(`Delete slide ${idx+1}`);
+        });
+    } else {
+        generateAlert(false, "Atleast 1 slide should be there !");
+    }
+}
+
+function isLastSlideValid() {
+    /*
+    This is useful in 2 events:
+        1. Before adding new slide, it helps to verify that the last slide was valid to prevent creating un-necessary slides
+        2. Before submitting the form, any garbage slide should be deleted
+    */
+    var last_title = $('#slider .callout:last-child .title input').val().trim();
+    var last_description = $('#slider .callout:last-child .descr textarea').val().trim();
+    return last_title && last_description;
+}
+
+function addSlide() {
+    // Before adding, check if last slider was filled
+    var card_id = "slider";
+    var s_idx = $('#slider .callout').length;
+    if (s_idx > 9) {
+        generateAlert(false, "Max 10 slides allowed !");
+    } else {
+        if(isLastSlideValid()) {
+            $(`#${card_id}`).append(getSlide(s_idx, "", "", "static/images/user_profile.png"));    
+        } else {
+            generateAlert(false, "Complete the last slide !");
+        }
     }
 }
 
