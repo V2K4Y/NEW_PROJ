@@ -1351,17 +1351,34 @@ class ajaxPaymentActivity(BaseHandler):
 class ajaxStudentActivity(BaseHandler):
     @userLevel6
     async def get(self):
+        DS = {
+            'user_count': None,
+            'data': []
+        }
+        offset = 0
+        if self.get_argument('page', None) is not None:
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 50
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT U.user_name, U.user_phone, U.user_email, count(P.package_id) AS no_pack
+                    SELECT count(1) 
+                    FROM eg_%s_users
+                ''' % self.eg_hosttable_prefix
+                DS['user_count'] = await connection.fetchval(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering student count")
+
+                q = '''
+                    SELECT U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
                     FROM eg_%s_users AS U
-                    LEFT JOIN eg_%s_user_id_package_map AS P ON U.id = P.user_id
-                    GROUP BY U.id, U.user_name, U.user_phone, U.user_email
-                    ORDER BY U.id DESC
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q)
+                    LEFT JOIN 
+                    (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
+                    LEFT JOIN
+                    (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                    ORDER BY U.id DESC LIMIT $1 OFFSET $2
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, 50, offset)
                 self.settings['log'].info(" ## DB_CALL: Gathering student data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['no_pack'])] for data in res]
+        DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], int(data['no_pack'] if data['no_pack'] is not None else '0'), int(data['no_test'] if data['no_test'] is not None else '0'), str(data['date_created'])] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        self.write(escape.json_encode(DS))
