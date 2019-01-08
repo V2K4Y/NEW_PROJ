@@ -12,14 +12,14 @@ function getBlockElement(id, title, descr, img) {
         <label class="col-md-2 col-form-label" for="text-input">Title</label>
         <div class="col-md-10 title">
             <input class="form-control" type="text" name="${id}_title" id="${id}_title" value="${title}" required>
-            <span class="help-block">Supports HTML</span>
+            <span class="help-block text-muted">Supports HTML tags</span>
         </div>
     </div>
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Description</label>
         <div class="col-md-10 descr">
             <textarea class="form-control" name="${id}_descr" id="${id}_descr" style="min-height: 8rem;" required>${descr}</textarea>
-            <span class="help-block">Supports HTML</span>
+            <span class="help-block text-muted">Supports HTML tags</span>
         </div>
     </div>
     <div class="form-group row">

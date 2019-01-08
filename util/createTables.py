@@ -595,7 +595,7 @@ CREATE TABLE eg_whitelabel_client_meta (
     ID SERIAL NOT NULL,
     client_id INTEGER NOT NULL,
     meta_key VARCHAR(25) NOT NULL,
-    meta_value VARCHAR(255) NOT NULL,
+    meta_value TEXT NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(client_id, meta_key)
@@ -607,6 +607,34 @@ CREATE TABLE eg_whitelabel_client_meta (
 def getRandomPassword():
     pwd = "%s%s" % (random.randint(1000, 9999), random.randint(1000, 9999))
     return hash_pass(pwd)[:10]
+
+def getHomepageSlider():
+    data = [
+        {
+            'title': 'Get Free Tests!',
+            'descr': 'Take a leap in your career by unlocking an extensive collection of test series covering the top exams of India. All this for free!',
+            'img': 'static/images/Image1_wl.png'
+        },
+        {
+            'title': 'Solutions Offered!',
+            'descr': 'Not just correct answers get a detailed explanation of all the questions. You can re-attempt the tests and work upon your weak areas. In addition, our interactive forum will provide you the platform to discuss all the typical questions.',
+            'img': 'static/images/Image2_wl.png'
+        },
+        {
+            'title': 'No compromise with Quality!',
+            'descr': 'We believe that it’s not just enough to aim you must hit your target. That’s why we bring the best quality tests thoroughly designed and tested by IIT-IIM alumni.',
+            'img': 'static/images/Image3.png'
+        }
+    ]
+    return json.dumps(data)
+
+def getHomepageBanner(brand_name):
+    data = {
+        'title': 'PERSONALIZED PERFORMANCE ANALYSIS',
+        'descr': 'Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.\nGet this innovative learning experience only on %s Test Series!!' % brand_name,
+        'img': 'static/images/Image4_wl.png'
+    }
+    return json.dumps(data)
 
 def hash_pass(x):
     return sha256(x.encode()).hexdigest()[:32]
@@ -625,10 +653,10 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 
-async def addWhiteLabelClient(pool, domain, fqdn, api_key, add_default_user=False):
+async def addWhiteLabelClient(pool, brand_name, domain, fqdn, api_key, add_default_user=False):
     # meta values
     meta = [
-            ['name_brand', 'Testing'],
+            ['name_brand', brand_name],
             ['name_registered', 'Testing'],
             ['contact_no', '1234567890'],
             ['contact_email', 'test@example.com'],
@@ -652,7 +680,9 @@ async def addWhiteLabelClient(pool, domain, fqdn, api_key, add_default_user=Fals
             ['bank_ac_holder_name', ''],
             ['bank_ac_no', ''],
             ['bank_ifsc', ''],
-            ['bank_name', '']
+            ['bank_name', ''],
+            ['homepage_slider', getHomepageSlider()],
+            ['homepage_banner', getHomepageBanner(brand_name)]
     ]
 
     async with pool.acquire() as connection:
@@ -721,12 +751,17 @@ async def main(PG_CONFIG):
     if 0:
         await addMainTables(pool)
     else:
+        '''
+        Important instructions:
+            1. For "https" & only "www" domains, "fqdn" needs to be updated
+               Also notice that there is no slash at end of URL. And features that utilize this value depend on its absence.
+            2. "brand_name" is used to auto generate the right default content that will get placed in banner
+        '''
         api_key = uuid4().hex
-        domain = "192.168.10.175:8888"
-        # For "https" & only "www" domains, this needs to be updated
-        # Also notice that there is no slash at end of URL. And features that utilize this value depend on its absence.
+        brand_name = ""
+        domain = "192.168.10.175:8001"
         fqdn = "http://%s" % domain
-        await addWhiteLabelClient(pool, domain, fqdn, api_key, add_default_user=True)
+        await addWhiteLabelClient(pool, brand_name, domain, fqdn, api_key, add_default_user=True)
 
 import asyncio
 import asyncpg
@@ -735,7 +770,7 @@ from os import getenv
 from os.path import dirname, join, exists
 from uuid import uuid4
 from hashlib import sha256
-import random
+import json, random
 import aiohttp
 dotenv_path = join(dirname(__file__), '../.env')
 load_dotenv(dotenv_path)
