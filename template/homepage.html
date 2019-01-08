@@ -338,12 +338,12 @@
 						</ol>
 						<div class="carousel-inner">
 							{% for idx, node in enumerate(r_data['homepage_slider']) %}
-							<div class="item {% if idx == 0 %}active{% end %}">
-								<div class="item_left_text">
+							<div class="row item {% if idx == 0 %}active{% end %}">
+								<div class="col-md-5 item_left_text tst_allignCenter">
 									<h3 style="white-space: pre-wrap;">{% raw node['title'] %}</h3>
 									<p style="white-space: pre-wrap;">{% raw node['descr'] %}</p>
 								</div>
-								<div class="item_right_image">
+								<div class="col-md-7 item_right_image tst_allignCenter">
 									<img src="{{ node['img'] }}" class="img-responsive " alt="ExamImage">
 								</div>
 							</div>
@@ -356,10 +356,10 @@
 		<div class="testSeies_ExamName">
 			<div class="container">
 				<div class="row tst_successApp_detail">
-					<div class="col-xs-12 col-sm-6 col-md-6 animation-element slide-left">
+					<div class="col-xs-12 col-sm-6 col-md-6 animation-element slide-left tst_allignCenter">
 						<img src="{{ r_data['homepage_banner']['img'] }}" class="img-responsive " alt="slide_image">
 					</div>
-					<div class="col-xs-12 col-sm-6 col-md-6 tst_successApp">
+					<div class="col-xs-12 col-sm-6 col-md-6 tst_successApp tst_allignCenter">
 						<h3 style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['title'] %}</h3>
 						<p style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['descr'] %}</p>
 					</div>

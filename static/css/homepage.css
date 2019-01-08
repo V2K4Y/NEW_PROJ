@@ -100,7 +100,6 @@ h3.tst_banner_text {
 
 .testSeies_ExamName {
   background: #f3f8fe;
-  padding-bottom: 59px
 }
 .tS_testimonial{
   background: #f3f8fe;
@@ -239,11 +238,6 @@ h3.tst_banner_text {
   padding: 40px 20px;
   transition: all 200ms ease-in
 }
-.item_left_text {
-  width: 35%;
-  float: left;
- padding: 66px 23px 0 16px;
-}
 
 .item_left_text h3 {
   color: #050914;
@@ -258,10 +252,6 @@ h3.tst_banner_text {
   font-size: 20px
 }
 
-.item_right_image {
-  width: 65%;
-  display: inline-block
-}
 .tstStudent_Slider .MS-content .item {
   text-align: center
 }
@@ -705,7 +695,7 @@ h3.tst_banner_text {
 .tstDemo_Slider .carousel-indicators {
   margin-left: -25%;
   left: 0%;
-  bottom: 41px;
+  bottom: 16px;
 }
 .tstDemo_Slider {
   padding: 54px 0;
@@ -911,4 +901,12 @@ h3.tst_banner_text {
 }
 .tst_series_exam:focus {
   text-decoration: none;
+}
+.tst_allignCenter {
+  display: table-cell;
+  float: unset;
+  vertical-align: middle;
+}
+.item_right_image img,.animation-element img  {
+  margin: 0px auto 0;
 }
