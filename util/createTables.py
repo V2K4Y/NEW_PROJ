@@ -610,6 +610,7 @@ def getRandomPassword():
     return hash_pass(pwd)[:10]
 
 def getHomepageSlider():
+    # For key "homepage_slider" in table "eg_whitelabel_client_meta"
     data = [
         {
             'title': 'Get Free Tests!',
@@ -630,10 +631,19 @@ def getHomepageSlider():
     return json.dumps(data)
 
 def getHomepageBanner(brand_name):
+    # For key "homepage_banner" in table "eg_whitelabel_client_meta"
     data = {
         'title': 'PERSONALIZED PERFORMANCE ANALYSIS',
         'descr': 'Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.\nGet this innovative learning experience only on %s Test Series!!' % brand_name,
         'img': 'static/images/Image4_wl.png'
+    }
+    return json.dumps(data)
+
+def getHomepageMasthead():
+    # For key "homepage_masthead" in table "eg_whitelabel_client_meta"
+    data = {
+        'tagline': 'SAVE YOUR STUDY TIME UPTO 40%',
+        'background': ["c92627", "f8693d"]
     }
     return json.dumps(data)
 
@@ -655,6 +665,9 @@ async def addMainTables(pool):
             await connection.execute(eg_coupongroup_package_map)
 
 async def addWhiteLabelClient(pool, brand_name, domain, fqdn, api_key, add_default_user=False):
+    if not brand_name:
+        print("@@ brand_name cannot be empty @@")
+        return
     # meta values
     meta = [
             ['name_brand', brand_name],
@@ -683,7 +696,8 @@ async def addWhiteLabelClient(pool, brand_name, domain, fqdn, api_key, add_defau
             ['bank_ifsc', ''],
             ['bank_name', ''],
             ['homepage_slider', getHomepageSlider()],
-            ['homepage_banner', getHomepageBanner(brand_name)]
+            ['homepage_banner', getHomepageBanner(brand_name)],
+            ['homepage_masthead', getHomepageMasthead()]
     ]
 
     async with pool.acquire() as connection:
