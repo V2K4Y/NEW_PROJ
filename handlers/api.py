@@ -255,30 +255,28 @@ class EC_L0(BaseHandler):
             })
         if data['L0']:
             data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
 
 class EC_L1(BaseHandler):
     async def get(self, L0_id):
         if not L0_id.isdigit():
-            return self.write("<h1>Invalid Value</h1>")
+            return self.write_api_response("", False, "Invalid Value")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
         data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id))
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
         data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, int(L1_id))
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
 
 class EC_L3(BaseHandler):
     async def get(self, L2_id):
         if not L2_id.isdigit():
-            return self.write("<h1>Invalid Value</h1>")
+            return self.write_api_response("", False, "Invalid Value")
         L2_id = int(L2_id)
 
         data = {
@@ -353,13 +351,13 @@ class EC_L3(BaseHandler):
                 'name': L4['section_name'],
             })
         data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L4s[0]['id'], exam_available, user_has_pass)
-        self.write(data)
+        self.write_api_response(data)
 
 
 class EC_L4(BaseHandler):
     async def get(self, L2_id, L3_id):
         if not L2_id.isdigit() or not L3_id.isdigit():
-            return self.write("<h1>Invalid Value</h1>")
+            return self.write_api_response("", False, "Invalid Value")
         L2_id, L3_id = int(L2_id), int(L3_id)
         # If the user if logged in we check if he has bought the package so that tests are available
         # which are in general locked. Which is why we are catching L2_id in EC_L4.
@@ -368,8 +366,7 @@ class EC_L4(BaseHandler):
         if self.current_user:
             exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
         data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L3_id, exam_available, user_has_pass)
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
 
 ###########################################################################################
@@ -380,8 +377,8 @@ class TestLoad(BaseHandler):
     @authenticated
     async def get(self, test_id):
         if not test_id.isdigit():
-            return self.write('<h1>Invalid test_id</h1>')
-        
+            return self.write_api_response("", False, "Invalid test_id")
+
         test_id = int(test_id)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -402,14 +399,12 @@ class TestLoad(BaseHandler):
                 token = uuid4().hex
                 q = "INSERT INTO eg_%s_test_session (user_id, user_name, test_id, test_token) VALUES ($1, $2, $3, $4);" % self.eg_hosttable_prefix
                 await connection.execute(q, self.current_user, self.current_user_name, test_id, token)
-                self.settings['log'].info(
-                    " ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
+                self.settings['log'].info(" ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
                 q = "SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
                 res = await connection.fetchrow(q, test_id)
-                self.settings['log'].info(
-                    " ## DB_CALL: Got test question data for test_id = %s" % test_id)
+                self.settings['log'].info(" ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
         # Preparing data for dispatch
         data = [escape.json_decode(res['qdata']), escape.json_decode(res['sect_data']), escape.json_decode(res['lang_supported'])]
@@ -427,12 +422,12 @@ class TestLoad(BaseHandler):
         self.set_secure_cookie("eg_test_session", cookie_data, expires_days=0.25)
         self.settings['log'].info(
             " >> Test session cookie set for user_id = %s and test_id = %s" % (self.current_user, test_id))
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
 
 class TestStart(BaseHandler):
     def post(self):
-        self.write("1")
+        self.write_api_response(1)
 
 
 class TestEvaluation(BaseHandler):
@@ -457,43 +452,35 @@ class TestEvaluation(BaseHandler):
         submitted_data = escape.json_decode(self.request.body)
         ###########################
         # authentication
-        cookie_data = self.get_secure_cookie(
-            "eg_test_session", max_age_days=0.25)
+        cookie_data = self.get_secure_cookie("eg_test_session", max_age_days=0.25)
         # Return if cookie data not set
         if not cookie_data:
-            msg = 'cannot submit. test session cookie expired'
+            msg = "Cannot submit ! Test session cookie expired"
             self.settings['log'].info(msg)
-            response_body['status'] = 0
-            response_body['error_msg'] = msg
-            return self.write(response_body)
+            return self.write_api_response("", False, msg)
 
         # Ensuring whether test_session cookie matches with authenticated values
         ################
-        token, user_id, user_name, test_id = None, None, None, None
+        token, user_id, test_id = None, None, None
         ################
         c_user_id, c_token = cookie_data.decode().split(";")
         c_user_id = int(c_user_id)
         ################
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT test_token, user_id, user_name, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
+                q = "SELECT test_token, user_id, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, c_user_id, c_token)
-                self.settings['log'].info(
-                    " ## DB_CALL: For test submit authentication, getting test session cookie from database.")
+                self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
         if res:
-            token, user_id, user_name, test_id = res['test_token'], res['user_id'], res['user_name'], res['test_id']
+            token, user_id, test_id = res['test_token'], res['user_id'], res['test_id']
             if token != c_token or user_id != c_user_id:
-                msg = 'cannot submit. test session / user_id not matching in cookie'
+                msg = 'Cannot submit. Test session / user_id not matching in cookie'
                 self.settings['log'].info(msg)
-                response_body['status'] = 0
-                response_body['error_msg'] = msg
-                return self.write(response_body)
+                return self.write_api_response("", False, msg)
         else:
-            msg = 'cannot submit. no valid test session exists in database'
+            msg = 'Cannot submit. No valid test session exists in database'
             self.settings['log'].info(msg)
-            response_body['status'] = 0
-            response_body['error_msg'] = msg
-            return self.write(response_body)
+            return self.write_api_response("", False, msg)
             ##########################
 
         ##########################
@@ -624,16 +611,15 @@ class TestEvaluation(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
         ##########################
 
-        response_body['rid'] = report_id
-        response_body['status'] = 1
-        return self.write(response_body)
+        data = {'rid': report_id}
+        return self.write_api_response(data)
 
 
 class TestReport(BaseHandler):
     @authenticated
     async def get(self, rid):
         if not rid.isdigit():
-            return self.write("Invalid data value")
+            return self.write_api_response("", False, "Invalid data value")
         rid = int(rid)
 
         async with self.settings['pool'].acquire() as connection:
@@ -728,7 +714,7 @@ class TestReport(BaseHandler):
         # Updating overall performance
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]
         DS['overall_performance']['total_time'] = int(res_user_report['time_taken'])        # Because its datatype in schema in numeric
-        self.write(DS)
+        self.write_api_response(DS)
 
 
 class TestReportSubmissionData(BaseHandler):
@@ -792,7 +778,7 @@ class TestReportSubmissionData(BaseHandler):
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
                 DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign']])
-        self.write(DS)
+        self.write_api_response(DS)
 
 
 class TestReportDataForPdf(BaseHandler):
@@ -866,23 +852,20 @@ class SubmitReviewData(BaseHandler):
         data = escape.json_decode(self.request.body)
         # Check rating value
         if not isinstance(data['report_id'], int) or not data['rating'].isdigit() or int(data['rating']) > 5:
-            return self.write("Invalid data value")
+            return self.write_api_response("", False, "Invalid data value")
         # Update database
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "UPDATE eg_%s_user_report SET test_rating=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                 await connection.execute(q, int(data['rating']), int(data['report_id']))
-        self.write("1")
+        return self.write_api_response(1)
 
 
 class QuestionErrorReport(BaseHandler):
     @authenticated
     async def post(self):
         error_type = ["Wrong Question", "Wrong Options", "Incomplete Question", "Incorrect Grammar", "Question out of syllabus", "Question on old pattern", "Repeated Question"]
-        DS = {
-            'status':True,
-            'error':''
-        }
+        DS = {'status':True, 'msg':''}
         comment = "No Description"
         user_result = ""
         data = escape.json_decode(self.request.body)
@@ -890,7 +873,7 @@ class QuestionErrorReport(BaseHandler):
         if 'comment' in data:
             comment = await self.sanitize_input(data['comment'])
         # Check question id, test id and report key null or not
-        if all (key in data for key in ('qid', 'test_id', 'report_key', 'sec_id')):
+        if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id')):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     '''
@@ -903,14 +886,14 @@ class QuestionErrorReport(BaseHandler):
                     if res_count == 0:
                         # Insert the data into the database
                         q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                        result = await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2)
+                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2)
                         
                         # Fetch user data
                         q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
                         user_result = await connection.fetchrow(q, self.current_user)
                     else:
                         DS['status'] = False
-                        DS['error'] = "You have already reported!"
+                        DS['msg'] = "You have already reported!"
 
             if user_result:
                 '''
@@ -933,10 +916,12 @@ class QuestionErrorReport(BaseHandler):
                     await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
         else:
             DS['status'] = False
-            DS['error'] = "Insufficient Report"
+            DS['msg'] = "Insufficient Report"
 
-        self.write(DS)
-
+        if DS['status']:
+            self.write_api_response(1)
+        else:
+            self.write_api_response("", False, DS['msg'])
 
 
 ###########################################################################################
@@ -947,43 +932,28 @@ class PackageInfoByTransaction(BaseHandler):
     async def get(self):
         tid = self.get_argument('tid')
         if not tid.isdigit():
-            return self.write('<h1>Invalid tid</h1>')
+            return self.write_api_response("", False, "Invalid tid")
 
         # Aggregates transaction details & L2_ids unlockable by package id bought by user, using the transaction id
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT
-                        DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
-                    FROM
-                        eg_examid_package_map AS EPM
-                    INNER JOIN
-                        eg_exams AS E
-                    ON
-                        E.ID = EPM.exam_id
+                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
+                    FROM eg_examid_package_map AS EPM
+                    INNER JOIN eg_exams AS E ON E.ID = EPM.exam_id
                     INNER JOIN (
-                        SELECT
-                            EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
-                        FROM
-                            eg_%s_user_id_package_map AS UIPM
-                        INNER JOIN
-                            eg_exam_packages AS EP
-                        ON
-                            EP.ID = UIPM.package_id
-                        INNER JOIN
-                            eg_%s_payment_transactions AS PT
-                        ON
-                            UIPM.transaction_id = PT.ID
-                        WHERE
-                            UIPM.user_id=$1 AND UIPM.transaction_id = $2
+                        SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
+                        FROM eg_%s_user_id_package_map AS UIPM
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
+                        INNER JOIN eg_%s_payment_transactions AS PT ON UIPM.transaction_id = PT.ID
+                        WHERE UIPM.user_id=$1 AND UIPM.transaction_id = $2
                     ) AS DD
-                    ON
-                        DD.package_id = EPM.package_id;
+                    ON DD.package_id = EPM.package_id;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user, int(tid))
                 self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
         if not res:
-            return self.write('<h1>Don`t be a smart-ass. You didn`t make this transaction.</h1>')
+            return self.write_api_response("", False, "Don`t be a smart-ass. You didn`t make this transaction.")
 
         # Transaction / Package details
         validity = int(res[0]['validity'])
@@ -994,7 +964,7 @@ class PackageInfoByTransaction(BaseHandler):
         date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
         rem_timedelta = date_expires_utc_aware - datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
         if rem_timedelta.total_seconds() > 0:
-            rem_time =  "%s days %s hours" % (rem_timedelta.days, divmod(rem_timedelta.seconds, 3600)[0])
+            rem_time = "%s days %s hours" % (rem_timedelta.days, divmod(rem_timedelta.seconds, 3600)[0])
         else:
             rem_time = "Expired"
         TD = [
@@ -1015,8 +985,7 @@ class PackageInfoByTransaction(BaseHandler):
 
         # Prepare and return final DS
         DS = [TD, L2_details]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(DS))
+        self.write_api_response(DS)
 
 
 class MyTestsAttempted(BaseHandler):
@@ -1031,37 +1000,23 @@ class MyTestsAttempted(BaseHandler):
             async with connection.transaction():
                 # Aggregate tests given by user
                 q = '''
-                    SELECT
-                        test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id
-                    FROM
-                        eg_tests AS test
+                    SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id
+                    FROM eg_tests AS test
                     INNER JOIN (
-                        SELECT
-                            ID, test_id FROM eg_%s_user_report
-                        WHERE
-                            user_id=$1
-                        ORDER BY
-                            date_submitted DESC
-                    ) AS report
-                    ON
-                        test.ID = report.test_id;
+                        SELECT ID, test_id FROM eg_%s_user_report
+                        WHERE user_id=$1
+                        ORDER BY date_submitted DESC
+                    ) AS report ON test.ID = report.test_id;
                     ''' % self.eg_hosttable_prefix
                 attempted = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
                 # Get data of packages bought
                 q = '''
-                    SELECT
-                        EP.pack_name, UIPM.transaction_id
-                    FROM
-                        eg_%s_user_id_package_map AS UIPM
-                    INNER JOIN
-                        eg_exam_packages AS EP
-                    ON
-                        UIPM.package_id = EP.ID
-                    WHERE
-                        user_id=$1
-                    ORDER BY
-                        UIPM.date_started DESC;
+                    SELECT EP.pack_name, UIPM.transaction_id
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_exam_packages AS EP ON UIPM.package_id = EP.ID
+                    WHERE user_id=$1
+                    ORDER BY UIPM.date_started DESC;
                     ''' % self.eg_hosttable_prefix
                 bought = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
@@ -1086,7 +1041,7 @@ class MyTestsAttempted(BaseHandler):
             DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
 
         # Return final DS
-        self.write(DS)
+        self.write_api_response(DS)
 
 
 class MyTestsProfileCard(BaseHandler):
@@ -1099,15 +1054,11 @@ class MyTestsProfileCard(BaseHandler):
             async with connection.transaction():
                 # Getting user data and meta data
                 q = '''
-                SELECT
-                    *
-                FROM
-                    eg_%s_users AS U
-                INNER JOIN
-                    eg_%s_usermeta AS UM
-                ON
-                    U.ID = UM.user_id
-                WHERE U.ID=$1;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    SELECT *
+                    FROM eg_%s_users AS U
+                    INNER JOIN eg_%s_usermeta AS UM ON U.ID = UM.user_id
+                    WHERE U.ID=$1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user)
                 meta = {x['meta_key']: x['meta_value'] for x in res}
                 coi = escape.json_decode(meta['coi'])
@@ -1127,7 +1078,7 @@ class MyTestsProfileCard(BaseHandler):
             'email': res[0]['user_email'],
             'phone_no': res[0]['user_phone']
         }
-        self.write(DS)
+        self.write_api_response(DS)
 
 
 class ProfileUpdate(BaseHandler):
@@ -1184,7 +1135,7 @@ class ProfileUpdate(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 await connection.execute(q, city, state, escape.json_encode(coi), self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Updated remaing usermeta for user %s" % self.current_user)
-        self.write("1")
+        self.write_api_response(1)
 
 
 class PasswordUpdate(BaseHandler):
@@ -1205,10 +1156,10 @@ class PasswordUpdate(BaseHandler):
                     q = "UPDATE eg_%s_users SET user_pass=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, h_new_pass, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Password successfully updated fro user %s" % self.current_user)
-                    return self.write("1")
+                    return self.write_api_response(1)
                 else:
                     self.settings['log'].info(" >> Old password didn't match for user %s" % self.current_user)
-                    return self.write("0")
+                    return self.write_api_response(0)
 
 
 ###########################################################################################
@@ -1237,15 +1188,15 @@ class LoginHandler(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
-            return self.write('1')
+            return self.write_api_response(1)
         else:
-            return self.write('0')
+            return self.write_api_response(0)
 
 ###########################################################################################
 # SIGNUP
 
 async def sendOTP(code, mobile_no, m_type):
-    if m_type == 1: 
+    if m_type == 1:
         msg = "Your OTP for verification is: %s" % code
     elif m_type == 2:
         msg = 'Your temporary new password is: %s\n\nKindly update it from "My Profile" after next login.' % code
@@ -1268,10 +1219,6 @@ async def sendOTP(code, mobile_no, m_type):
 
 class ForgotPassword_ST1(BaseHandler):
     async def post(self):
-        resp_body = {
-            'status': False,
-            'error': ""
-        }
         # Gather input
         data = escape.json_decode(self.request.body)
         # Sanitize input
@@ -1285,8 +1232,8 @@ class ForgotPassword_ST1(BaseHandler):
                     res = await connection.fetchval(q, mobile_no)
                     self.settings['log'].info(" ## DB_CALL: Checking of the phone exists with any user.")
                     if not res:
-                        resp_body['error'] = 'No such number exists with any user.'
-                        return self.write(resp_body)
+                        msg = 'No such number exists with any user.'
+                        return self.write_api_response("", False, msg)
                     else:
                         token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
@@ -1294,8 +1241,8 @@ class ForgotPassword_ST1(BaseHandler):
                         await connection.execute(q, token, otp, "", "", "", mobile_no)
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
         else:
-            resp_body['error'] = 'Invalid phone number.'
-            return self.write(resp_body)
+            msg = 'Invalid phone number.'
+            return self.write_api_response("", False, msg)
 
         # Sending OTP to phone
         await sendOTP(otp, mobile_no, m_type=1)
@@ -1305,8 +1252,7 @@ class ForgotPassword_ST1(BaseHandler):
         # Not setting cookie by name 'eg_user' as its used explicitly by the prepare statement
         # And as its formatting is different ("user_id;token") than this ("token"), it can create error
         self.set_secure_cookie("eg_temp_user", cookie_data, expires_days=0.00347)
-        resp_body['status'] = True
-        return self.write(resp_body)
+        return self.write_api_response(1)
 
 
 class ForgotPassword_ST2(BaseHandler):
@@ -1337,21 +1283,17 @@ class ForgotPassword_ST2(BaseHandler):
                         # Send the raw password to user via message
                         await sendOTP(password, res['user_phone'], m_type=2)
                         self.settings['log'].info(" >> New password sent to registered mobile.")
-                        return self.write("1")
+                        return self.write_api_response(1)
                     else:
                         self.settings['log'].info(" >> OTP didn't match.")
-                        return self.write("0")
+                        return self.write_api_response("", False, " OTP didn't match.")
         else:
             self.settings['log'].info(" >> No cookie data available in the browser.")
-            return self.write("0")
+            return self.write_api_response("", False, "No cookie data available in the browser")
 
 
 class Signup_ST1(BaseHandler):
     async def post(self):
-        resp_body = {
-            'status': False,
-            'error': ""
-        }
         # Gather input
         data = escape.json_decode(self.request.body)
 
@@ -1368,8 +1310,8 @@ class Signup_ST1(BaseHandler):
         mobile_no = ''.join(filter(lambda x: x.isdigit(), mobile_no))
         mobile_no = mobile_no.lstrip('0')
         if len(mobile_no) != 10:
-            resp_body['error'] = 'Invalide phone number.'
-            return self.write(resp_body)
+            msg = 'Invalide phone number.'
+            return self.write_api_response("", False, msg)
         
         # Hash the password
         hpassword = self.hash_password(password)
@@ -1380,16 +1322,16 @@ class Signup_ST1(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
                 flag = await connection.fetchval(q, mobile_no)
                 if flag:
-                    resp_body['error'] = 'Phone number already registered with user.'
-                    self.settings['log'].info(" >> Phone number already registered with user.")
-                    return self.write(resp_body)
+                    msg = 'Phone number already registered with user.'
+                    self.settings['log'].info(msg)
+                    return self.write_api_response("", False, msg)
 
                 q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
                 flag = await connection.fetchval(q, email)
                 if flag:
-                    resp_body['error'] = 'Email already registered with user.'
-                    self.settings['log'].info(" >> Email already registered with user.")
-                    return self.write(resp_body)
+                    msg = 'Email already registered with user.'
+                    self.settings['log'].info(msg)
+                    return self.write_api_response("", False, msg)
 
         # Generating token that will be associated with OTP & email
         token = uuid4().hex
@@ -1411,8 +1353,7 @@ class Signup_ST1(BaseHandler):
         # Not setting cookie by name 'eg_user' as its used explicitly by the prepare statement
         # And as its formatting is different ("user_id;token") than this ("token"), it can create error
         self.set_secure_cookie("eg_temp_user", cookie_data, expires_days=0.00347)
-        resp_body['status'] = True
-        return self.write(resp_body)
+        self.write_api_response(1)
 
 
 class Signup_ResendOTP(BaseHandler):
@@ -1427,13 +1368,15 @@ class Signup_ResendOTP(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
                         await sendOTP(res['otp'], res['user_phone'], m_type=1)
-                        return self.write("1")
+                        return self.write_api_response(1)
                     else:
-                        self.settings['log'].info(" >> The cookie data didn't match. Please signup again.")
-                        return self.write("The cookie data didn't match. Please signup again.")
+                        msg = "The cookie data didn't match. Please signup again."
+                        self.settings['log'].info(msg)
+                        return self.write_api_response("", False, msg)
         else:
-            self.settings['log'].info(" >> No cookie exists in browser. Please signup again.")
-            return self.write("No cookie exists in browser. Please signup again.")
+            msg = "No cookie exists in browser. Please signup again."
+            self.settings['log'].info(msg)
+            self.write_api_response("", False, msg)
 
 
 class Signup_ST2(BaseHandler):
@@ -1455,35 +1398,34 @@ class Signup_ST2(BaseHandler):
                     if res and str(int(res['otp'])) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
                         q = '''
-                        INSERT INTO
-                            eg_%s_users (user_name, user_pass, user_email, user_phone)
-                        VALUES ($1, $2, $3, $4)
-                        RETURNING
-                            ID;
-                        ''' % self.eg_hosttable_prefix
+                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone)
+                            VALUES ($1, $2, $3, $4)
+                            RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
                         uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
 
                         q = '''
-                        INSERT INTO
-                            eg_%s_usermeta (user_id, meta_key, meta_value)
-                        VALUES
-                            ({0}, 'city', '{1}'),
-                            ({0}, 'state', '{2}'),
-                            ({0}, 'qualification', '{3}'),
-                            ({0}, 'coi', '{4}'),
-                            ({0}, 'profile_pic', '');
-                        '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', []) % self.eg_hosttable_prefix
+                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                            VALUES
+                                ({0}, 'city', '{1}'),
+                                ({0}, 'state', '{2}'),
+                                ({0}, 'qualification', '{3}'),
+                                ({0}, 'coi', '{4}'),
+                                ({0}, 'profile_pic', '');
+                            '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', []) % self.eg_hosttable_prefix
                         await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
-                        self.settings['log'].info(" >> OTP didn't match")
-                        return self.write("0")
+                        msg = "OTP didn't match"
+                        self.settings['log'].info(msg)
+                        return self.write_api_response("", False, msg)
             self.clear_cookie("eg_temp_user")
-            return self.write("1")
+            return self.write_api_response(1)
         else:
-            self.settings['log'].info(" >> No cookie data available in the browser.")
-            return self.write("0")
+            msg = "No cookie data available in the browser"
+            self.settings['log'].info(msg)
+            return self.write_api_response("", False, msg)
 
 
 class Signup_GetL1(BaseHandler):
@@ -1494,7 +1436,7 @@ class Signup_GetL1(BaseHandler):
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Getting L1 data for signup.")
         data = [(x['id'], x['exam_name']) for x in res]
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
 
 class Signup_ST3(BaseHandler):
@@ -1528,38 +1470,37 @@ class Signup_ST3(BaseHandler):
                         # Insert into eg_user
                         self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                         q = '''
-                        INSERT INTO
-                            eg_%s_users (user_name, user_pass, user_email, user_phone)
-                        VALUES ($1, $2, $3, $4)
-                        RETURNING
-                            ID;
-                        ''' % self.eg_hosttable_prefix
+                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone)
+                            VALUES ($1, $2, $3, $4)
+                            RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
                         uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         # Insert remaining data into eg_user_meta
                         q = '''
-                        INSERT INTO
-                            eg_%s_usermeta (user_id, meta_key, meta_value)
-                        VALUES
-                            ({0}, 'city', '{1}'),
-                            ({0}, 'state', '{2}'),
-                            ({0}, 'qualification', '{3}'),
-                            ({0}, 'coi', '{4}'),
-                            ({0}, 'profile_pic', '');
-                        '''.format(uid, city, state, qualification, L1_ids) % self.eg_hosttable_prefix
+                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                            VALUES
+                                ({0}, 'city', '{1}'),
+                                ({0}, 'state', '{2}'),
+                                ({0}, 'qualification', '{3}'),
+                                ({0}, 'coi', '{4}'),
+                                ({0}, 'profile_pic', '');
+                            '''.format(uid, city, state, qualification, L1_ids) % self.eg_hosttable_prefix
                         await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
-                        self.settings['log'].info(" >> No valid token exists in eg_signup_temp_session.")
-                        return self.write("0")
+                        msg = "No valid token exists in eg_signup_temp_session."
+                        self.settings['log'].info(" >> %s" % msg)
+                        return self.write_api_response("", False, msg)
             # Below block is kept outside the previous transaction, because the auto-commit wouldn't be visible
             # to the connection pool that would be opened in set_current_user as it would be nested inside the above one
             # This will create the foreign key constraint error, as user_id wouldn't exist for setting the current user.
             self.clear_cookie("eg_temp_user")
-            return self.write("1")
+            return self.write_api_response(1)
         else:
-            self.settings['log'].info(" >> No cookie data available in the browser.")
-            return self.write("0")
+            msg = "No cookie data available in the browser."
+            self.settings['log'].info(" >> %s" % msg)
+            return self.write_api_response("", False, msg)
 
 
 ###########################################################################################
@@ -1568,8 +1509,9 @@ class Signup_ST3(BaseHandler):
 class EC_UnlockAjax(BaseHandler):
     async def get(self, L2_id):
         if not L2_id.isdigit():
-            return self.write("<h1>Invalid Value</h1>")
+            return self.write_api_response("", False, "Invalid Value")
         L2_id = int(L2_id)
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 '''
@@ -1600,8 +1542,7 @@ class EC_UnlockAjax(BaseHandler):
                 max_element = [idx, pack['l0_curr_price']]
         # Set the max price package as the most popular
         DS['data'][max_element[0]][4] = True
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(DS))
+        self.write_api_response(DS)
 
 
 class PackageDetailsAjax(BaseHandler):
@@ -1617,8 +1558,7 @@ class PackageDetailsAjax(BaseHandler):
                 res = await connection.fetchrow(q, int(pack_id))
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
         DS = [res['pack_name'], res['description'], float(res['l0_curr_price']), float(res['l0_orig_price']), int(res['validity']), pack_id]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(DS))
+        self.write_api_response(DS)
 
 
 ###########################################################################################
@@ -1731,7 +1671,7 @@ class CouponPackagesAjax(BaseHandler):
 
         if not coupon_code:
             DS['error'] = "No coupon code entered"
-            return self.write(DS)
+            return self.write_api_response("", False, "No coupon code entered")
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1754,31 +1694,26 @@ class CouponPackagesAjax(BaseHandler):
         # Check 1
         if not coupon:
             DS['error'] = "Invalid coupon code"
-            return self.write(DS)
+            return self.write_api_response("", False, "Invalid coupon code")
 
         # Check 2
         if coupon['coupon_type'] == 4:
             if self.current_user is None:
-                DS['error'] = 'Please login to use this coupon'
-                return self.write(DS)
+                return self.write_api_response("", False, "Please login to use this coupon")
             else:
                 if per_user_count >= coupon['per_user_count']:
-                    DS['error'] = "You have already used this coupon"
-                    return self.write(DS)
+                    return self.write_api_response("", False, "You have already used this coupon")
 
         # Check 3
         if getCurrentTime() >= coupon['expiry_date']:
-            DS['error'] = "The coupon has expired"
-            return self.write(DS)
+            return self.write_api_response("", False, "The coupon has expired")
 
         # Check 4
         if coupon['activation_count'] >= coupon['total_issueable']:
-            DS['error'] = "Coupon already used"
-            return self.write(DS)
+            return self.write_api_response("", False, "Coupon already used")
         
-        DS['status'] = True
-        DS['json_url'] = '/static/json/coupon_menu/coupgrp_%s_%s.json' % (self.eg_hosttable_prefix, coupon['coupongroup_id'])
-        self.write(DS)
+        json_url = '/static/json/coupon_menu/coupgrp_%s_%s.json' % (self.eg_hosttable_prefix, coupon['coupongroup_id'])
+        return self.write_api_response(json_url)
 
 
 # Ajax for updating amount after applying coupon on package
@@ -1789,7 +1724,11 @@ class CouponApplyAjax(BaseHandler):
         pack_id = await self.sanitize_input(data["pack_id"])
         coupon_code = await self.sanitize_input(data["coupon"])
         DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, int(pack_id), coupon_code, self.current_user)
-        self.write(DS)
+        if DS['status']:
+            resp = {'id': DS['id'], 'discount': DS['discount']}
+            return self.write_api_response(resp)
+        else:
+            return self.write_api_response("", False, DS['error'])
 
 
 '''
@@ -1843,15 +1782,15 @@ class PaymentHandler(BaseHandler):
             # create redirect
             return self.redirect("/signup?next=%s" % next_argument)
         else:
-            return self.write("<h1>Invalid Flow</h1>")
+            return self.write_api_response("", False, "Invalid Flow")
 
     @authenticated
     async def post(self):
         coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
         pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
         if not pack_id.isdigit():
-            return self.write("<h1>Invalid pack_id</h1>")
-        
+            return self.write_api_response("", False, "Invalid pack_id")
+
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
@@ -1999,7 +1938,7 @@ class ExamNameAjaxSearch(BaseHandler):
                         'name': match['exam_name'],
                         'url': url
                     })
-        self.write(escape.json_encode(DS))
+        self.write_api_response(DS)
 
 
 # Login and Sign up through google and facebook
@@ -2057,7 +1996,12 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         else:
             DS['msg'] = "Something went wrong! Please try again!"
 
-        self.write(escape.json_encode(DS))
+        if DS['status']:
+            resp = {'token': DS['token'], 'type': DS['type']}
+            self.write_api_response(resp)
+        else:
+            self.write_api_response("", False, DS['msg'])
+
 
 class LoginSignupGoogleFacebook_ST2(BaseHandler):
     async def post(self):
@@ -2082,7 +2026,10 @@ class LoginSignupGoogleFacebook_ST2(BaseHandler):
                         DS['error'] = "Phone number already registered with user. Kindly login using your phone."
             if DS['status']:
                 await sendOTP(otp, phone_no, 1)
-            self.write(escape.json_encode(DS))
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, DS['error'])
+
 
 class LoginSignupGoogleFacebook_ST3(BaseHandler):
     async def post(self):
@@ -2106,6 +2053,6 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                             await connection.execute(q1, rid)
             if str(res['otp']) == otp:
                 await self.set_current_user(rid, res['user_name'], 9)
-                self.write("1")
+                self.write_api_response(1)
             else:
-                self.write("0")
+                self.write_api_response("", False)

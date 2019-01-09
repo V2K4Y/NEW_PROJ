@@ -43,7 +43,7 @@ class BaseHandler(RequestHandler):
             if res and res['token'] == token:
                 self.current_user = res['user_id']
                 self.current_user_name = res['user_name']
-                self.access_level = res['access_level']
+                self.access_level = int(res['access_level'])
             else:
                 # Explicitly deleting the auth data in this case becasue some client UI like Login, Signup, Header is dependant on the presence of auth data key (independant of value).
                 # This is in favour of the design that there cannot exist a wrong token on client side. And if it does otherwise, it needs to be removed.
@@ -161,6 +161,45 @@ class BaseHandler(RequestHandler):
                 return True
         return False
 
+    def write_api_response(self, data, status=True, msg=""):
+        '''
+        Function to generate a standard response for API calls
+
+        Function parameters:
+            • data      : Data to be passed to the client
+            • status    : Gives high level idea of request. Can have two possible values: True / False
+            • msg       : Optional message
+
+        Response parameters:
+            • status    : Same idea of function parameter. Client should only start processing, if status is True
+            • code      : If status is bad, code allows for more specific tagging of error type
+                            > Currently it cannot be set explicitly by parent API handlers, because the requirements are not well chalked out.
+                              At this point, it can have 2 values 200 / 400
+                              So exists by design, but not exploited to full potential.
+            • msg       : For human response that can be shown as alerts on client device
+            • result    : Contains the data for the API call.
+                          As per current design, it will have following keys:
+                            > user
+                            > data
+
+        Rules:
+            1. `user` key in `result` will be None, for non-logged in users
+            2. `result` key will be None, if status is not True. In that case no data will be forwarded to client even though it is passed to this function
+        '''
+        status = True if status == True else False      # This is just to ensure that "status" flag nature explicitly decided by Boolean and not by implicit type-casting
+        resp = {
+            "status": status,
+            "code": 200 if status else 400,
+            "msg": msg,
+            "result": {'user': None, 'data': data} if status else None
+        }
+        # user key
+        if status and self.current_user:
+            resp['result']['user'] = {
+                "name": self.current_user_name,
+                "level": self.access_level,
+            }
+        self.write(resp)
 
 def adminauthenticated(method):
     @functools.wraps(method)
