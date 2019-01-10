@@ -48,9 +48,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			}
 		};
 		$http(req).then(function(result){
-			if (result.status == 200) {
-				var data = JSON.stringify(result.data);
-				var data = JSON.parse(data);
+			var data = result.data;
+			if (data.status) {
+				data = data.result.data;
 				if (subject_name == "all") {
 					$scope.all_test = data;
 					$scope.sub_data = $scope.all_test.L3[0];
@@ -126,8 +126,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
 		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + location.pathname.split('/')[2]}).then(function(response){
-			if (response.status == 200) {
-				$scope.package_data = JSON.parse(JSON.stringify(response.data));
+			var data = response.data;
+			if (data.status) {
+				$scope.package_data = data.result.data;
 				$scope.ajaxLoadingPk = false;
 			}
 		},
