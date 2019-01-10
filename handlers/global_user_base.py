@@ -2,7 +2,7 @@
 Ways in which this differs from "base.py" and why it needed independant existence
 
     1. Different authentication for "prepare"
-        • Host authentication: Can be accessible from only 1 host (testseries.edugorilla.com)
+        • Host authentication: Can be accessible from only on host corresponding to `whitelabel_priviledge_client_id`
         • User authentication: Happens on global user table "eg_global_users"
     
     2. Different "auth" key
@@ -24,8 +24,18 @@ class GlobalUser_BaseHanndler(RequestHandler):
     async def prepare(self):
         '''
         Overriding prepare() for acheieving 2 objectives:
-            1. Async User Authentication
+            1. Host Authentication
+            2. Async User Authentication
         '''
+        hostname = self.request.headers.get('Host', '')
+        # Redirection for www cannot be done at nginx level because there is no specific server name for the default server block
+        # Hence as of now, handling it here
+        hostname = hostname.replace('www.', '')
+        eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
+        if eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+            # Only allowed on priviledged Host
+            raise HTTPError(403, "Only allowed on priviledged Host")
+
         auth_data = self.auth_data_get()
         if auth_data:
             user_id, token = auth_data

@@ -16,7 +16,7 @@ class LoginHandler(GlobalUser_BaseHanndler):
                     self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
                 else:
                     # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_users WHERE LOWER(user_email)=$1 AND user_pass=$2;"
+                    q = "SELECT ID, user_name, access_level FROM eg_global_users WHERE LOWER(user_email)=$1 AND user_pass=$2;"
                     res = await connection.fetchrow(q, username.lower(), hpassword)
                     self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
