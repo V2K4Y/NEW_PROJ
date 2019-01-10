@@ -57,8 +57,8 @@
             };
 
             $http(req).then(function (response) {
-                if (response.status == 200) {
-                    $scope.user_data = JSON.parse(JSON.stringify(response.data));
+                if (response.data.status) {
+                    $scope.user_data = response.data.result.data;
                     $scope.updated_image = $scope.user_data.profile_image;
                     if (!reload_) {
                         $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted');
@@ -83,8 +83,8 @@
                 }
             };
             $http(req).then(function (response) {
-                if (response.status == 200) {
-                    $scope.test_details = JSON.parse(JSON.stringify(response.data));
+                if (response.data.status) {
+                    $scope.test_details = response.data.result.data;
                     if ($scope.test_details.attempted[1].length > 0) {
                         $scope.show_test_data = $scope.test_details.attempted;
                     }
@@ -139,7 +139,7 @@
                 payload.append('old_pass', $scope.old_password);
             }
             $http({method:'POST',url:'/api/v1/mytests/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
-                if (response.status == 200) {
+                if (response.data.status) {
                     $scope.get_user_details("GET", "/api/v1/mytests/profilecard", true);
                     $scope.update_conf = false;
                     $scope.ep = 0;
@@ -221,8 +221,8 @@
 
         var get_COI = function () {
             $http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
-                if (response.status == 200) {
-                    $scope.showCOI = JSON.parse(JSON.stringify(response.data));
+                if (response.data.status) {
+                    $scope.showCOI = response.data.result.data;
                     for (var i = 0; i < $scope.user_data.coi.length; i++) {
                         for (var j = 0; j < $scope.showCOI.length; j++) {
                             if ($scope.user_data.coi[i] == $scope.showCOI[j][1]) {
@@ -258,10 +258,12 @@
                     }                
                 };
                 $http(req).then(function (response) {
-                    var data = response.data;
-                    $scope.test_details.bought[1][index_id][2] = data[0];
-                    $scope.test_details.bought[1][index_id][3] = data[1];
-                    $scope.show_test_data = $scope.test_details.bought;
+                    if(response.data.status) {
+                        var data = response.data.result.data;
+                        $scope.test_details.bought[1][index_id][2] = data[0];
+                        $scope.test_details.bought[1][index_id][3] = data[1];
+                        $scope.show_test_data = $scope.test_details.bought;
+                    }
                 });
             }
         }
