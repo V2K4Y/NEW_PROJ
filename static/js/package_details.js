@@ -18,8 +18,8 @@
 		}
 		var get_product_details = function () {
 			$http({method:'GET', url:'/api/v1' + location.pathname, headers:{'Content-Type':'application/json'}}).then(function(response){
-				if (response.status == 200) {
-					$scope.product = JSON.parse(JSON.stringify(response.data));
+				if (response.data.status) {
+					$scope.product = response.data.result.data;
 					$scope.totalPrice = $scope.product[2];
 				}
 			},
@@ -45,14 +45,16 @@
 				}
 			};
 			$http(req).then(function (response) {
-				var data = JSON.parse(JSON.stringify(response.data));
-				$scope.couponResponse = data;
-				if ($scope.couponResponse.status) {
+				if (response.data.status) {
+					var data = response.data.result.data;
+					$scope.couponResponse.status = true;
+					$scope.couponResponse.discount = data.discount;
 					$scope.totalPrice = $scope.product[2] - $scope.couponResponse.discount;
 					$scope.couponID = $scope.couponResponse.id;
 				}
 				else {
-					$scope.couponError = $scope.couponResponse.error;
+					$scope.couponResponse.status = false;
+					$scope.couponError = response.data.msg;
 				}
 				$scope.coupon_code = couponCode;
 				$scope.couponApplied = true;
