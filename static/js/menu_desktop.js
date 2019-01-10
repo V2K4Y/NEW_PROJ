@@ -151,7 +151,7 @@ TestSeries.filter('ceil', function() {
                     if (data.status) {
                         var req = {
                             method: 'GET',
-                            url: data.json_url,
+                            url: data.result.data,
                             headers: {
                                 'Content-Type': 'application/json'
                             }
@@ -167,7 +167,7 @@ TestSeries.filter('ceil', function() {
                         });
                     }
                     else {
-                        $scope.errorMsg = data.error;
+                        $scope.errorMsg = response.data.msg;
                     }
                 },
                 function(error) {
@@ -234,17 +234,19 @@ TestSeries.filter('ceil', function() {
             }
             ajaxSerchOngoing = true;
             $http(req).then(function(response){
-                $scope.examSearchStatusHead = true;
-                ajaxSerchOngoing = false;
-                var data = response.data;
-                $scope.searchExamResultHead = [];
-                for (var i = 0; i < data.length; i++) {
-                    $scope.searchExamResultHead.push({
-                        name: data[i].name,
-                        url: data[i].url
-                    });
+                if(response.data.status) {
+                    $scope.examSearchStatusHead = true;
+                    ajaxSerchOngoing = false;
+                    var data = response.data.result.data;
+                    $scope.searchExamResultHead = [];
+                    for (var i = 0; i < data.length; i++) {
+                        $scope.searchExamResultHead.push({
+                            name: data[i].name,
+                            url: data[i].url
+                        });
+                    }
+                    $scope.examSearchLoadingHead = false;
                 }
-                $scope.examSearchLoadingHead = false;
             },
             function (error) {
                 console.log("..");
@@ -269,16 +271,15 @@ TestSeries.filter('ceil', function() {
 					}
 				};
 				$http(req).then(function (response){
-					var data = JSON.parse(JSON.stringify(response.data));
-					if (data.status) {
-						$scope.go_fb_login = 2;
-						$scope.token_re = token;
-						$scope.fb_go_phone_no_re = phone_no;
-					}
-					else {
-						$scope.go_fb_login_error = data.error;
-					}
-					$scope.phoneVerifyProgress = false;
+                    if (response.data.status) {
+                        $scope.go_fb_login = 2;
+                        $scope.token_re = token;
+                        $scope.fb_go_phone_no_re = phone_no;
+                    }
+                    else {
+                        $scope.go_fb_login_error = response.data.msg;
+                    }
+                    $scope.phoneVerifyProgress = false;
 				},
 				function(error) {
 					console.log("Something went wrong! Please try again later!");
@@ -304,22 +305,22 @@ TestSeries.filter('ceil', function() {
 					}
 				};
 				$http(req).then(function(response){
-					if(response.data==1){
-						$scope.go_fb_login = 3;
-						$timeout(function(){
-							next = getUrlArgument("next");
-							if (next) {
-								window.location.href = getUrlArgument("next");
-							}
-							else {
-								location.reload();
-							}
-						}, 2000);
-					}
-					else {
-						$scope.go_fb_login_error_otp = "Invalid OTP!";
-					}
-					$scope.fb_go_otp_verified = false;
+                    if(response.data.status) {
+                        $scope.go_fb_login = 3;
+                        $timeout(function(){
+                            next = getUrlArgument("next");
+                            if (next) {
+                                window.location.href = getUrlArgument("next");
+                            }
+                            else {
+                                location.reload();
+                            }
+                        }, 2000);
+                    }
+                    else {
+                        $scope.go_fb_login_error_otp = "Invalid OTP!";
+                    }
+                    $scope.fb_go_otp_verified = false;
 				},
 				function(error) {
 					console.log("Something went wrong! Please try again later!");
@@ -344,11 +345,10 @@ TestSeries.filter('ceil', function() {
 					}
 				};
 				$http(req).then(function (response){
-					var data = JSON.parse(JSON.stringify(response.data));
-					if(data.status) {
-						$scope.resent_fb_go = false;
-						$scope.resend_fb_go_msg = "success";
-					}
+                    if(response.data.status) {
+                        $scope.resent_fb_go = false;
+                        $scope.resend_fb_go_msg = "success";
+                    }
 				},
 				function(error) {
 					console.log("Something went wrong! Please try again later!");
