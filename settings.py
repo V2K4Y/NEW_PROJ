@@ -53,6 +53,7 @@ async def get_config():
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'login_url': "/signup",
+        'login_url_global_user': "/global_user/login",
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'log': logging.getLogger()

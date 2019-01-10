@@ -186,18 +186,18 @@ class BaseHandler(RequestHandler):
             1. `user` key in `result` will be None, for non-logged in users
             2. `result` key will be None, if status is not True. In that case no data will be forwarded to client even though it is passed to this function
         '''
-        status = True if status == True else False      # This is just to ensure that "status" flag nature explicitly decided by Boolean and not by implicit type-casting
+        status = True if status == True else False      # This is just to ensure that "status" flag nature is explicitly decided by Boolean and not by implicit type-casting
         resp = {
             "status": status,
             "code": 200 if status else 400,
             "msg": msg,
             "result": {'user': None, 'data': data} if status else None
         }
-        # user key
+        # Update user data if logged in
         if status and self.current_user:
             resp['result']['user'] = {
                 "name": self.current_user_name,
-                "level": self.access_level,
+                "level": self.access_level
             }
         self.write(resp)
 

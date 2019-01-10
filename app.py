@@ -144,7 +144,14 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages),
             (r"/admin/updateAjaxSpecialPackageList", handlers.admin.updateAjaxSpecialPackageList),
             (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder),
-            (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo)
+            (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
+            ##########################################################################################
+            # Global users
+            (r"/global_user", handlers.global_user_common.Homepage),
+            (r"/global_user/login", handlers.global_user_common.Login),
+            (r"/global_user/logout", handlers.global_user_common.Logout),
+            # API Handlers
+            (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

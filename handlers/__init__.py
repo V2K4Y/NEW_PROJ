@@ -3,3 +3,8 @@ from . import api
 from . import admin
 from . import wl_admin
 from . import broadcast
+
+###############################
+
+from . import global_user_common
+from . import global_user_api

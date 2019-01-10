@@ -1,0 +1,56 @@
+<html>
+    <head>
+    </head>
+    <body>
+        <div style="padding-left: 4rem;">
+            <form style="font-family: monospace;" action="" method="POST">
+                name:
+                <input type="text" name="username"><br><br>
+                pass:
+                <input type="password" name="password">
+                <button type="button" onclick="loginCheck();">Submit</button>
+                <!-- <input type="submit"> -->
+            </form>
+        </div>
+    </body>
+    <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
+    <script>
+    function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+    function loginCheck() {
+        var formData = new FormData($('form')[0]);
+        var url = "/api/v1/global_user/login";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function (resp) {
+                if (resp.status) {
+                    var next_url = getUrlArgument("next");
+                    if(next_url != "") {
+                        window.location.href = next_url;
+                    } else {
+                        window.location.href = "/global_user";
+                    }
+                } else {
+                    alert(resp.msg);
+                }
+            },
+            error: function (xhr, status, err) {
+                alert("Somethinhg went wrong");
+            }
+        });
+    }
+    </script>
+</html>
