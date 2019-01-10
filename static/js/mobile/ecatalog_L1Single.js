@@ -14,8 +14,9 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', function($scope, $http){
 			headers: {'Content-Type' : 'application/json'}
 		};
 		$http(req).then(function (response) {
-			if (response.status == 200) {
-				$scope.allData = JSON.parse(JSON.stringify(response.data));
+			data = response.data;
+			if (data.status) {
+				$scope.allData = data.result.data;
 				$scope.ajaxLoading = false;
 			}
 		},
