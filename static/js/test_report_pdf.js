@@ -32,10 +32,10 @@ function pdf_init() {
         var url_questions_page = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
         $.getJSON(url_report_page, function (json_data) {
             $('#report_page').html(getReportPage());
-            report_page_updates(json_data);
+            report_page_updates(json_data.result.data);
             $.getJSON(url_questions_page, function (json_data) {
                 // Reform data before starting the process
-                REFORMED_DATA = splitDataByQueCount(json_data);
+                REFORMED_DATA = splitDataByQueCount(json_data.result.data);
                 generateQuestionsHTML();
             });
         });

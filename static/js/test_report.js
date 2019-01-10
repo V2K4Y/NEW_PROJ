@@ -100,8 +100,8 @@
             };
 
             $http(req).then(function(result){
-                if (result.status == 200) {
-                    $scope.report_data = JSON.parse(JSON.stringify(result.data));
+                if (result.data.status) {
+                    $scope.report_data = result.data.result.data;
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                         $scope.p_analytics_data[i] = {
                             "name": $scope.report_data.scorecard[i][0],
@@ -170,7 +170,7 @@
                 }
             };
             $http(req).then(function(response) {
-                if (response.status == 200) {
+                if (response.data.status) {
                     $scope.reviewed = false;
                 }
             },
@@ -190,8 +190,8 @@
                 }
             }
             $http(req).then(function (response) {
-                if (response.status == 200) {
-                    var data = response.data;
+                if (response.data.status) {
+                    var data = response.data.result.data;
                     shuffle(data);
                     $scope.p_analytics_data[index_id].data = data.sec_questions;
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
