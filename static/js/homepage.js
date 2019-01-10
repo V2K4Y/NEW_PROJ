@@ -104,31 +104,34 @@
             var req = {method: method, url: url, headers: {'Content-Type': 'application/json'}};
             $http(req).then(function(response){
                 var data = response.data;
-                if (type == 'all') {
-                    $scope.allData = data;
-                    for (var i = 0; i < $scope.allData.L0.length; i++) {
-                        if (i < 7) {
-                            $scope.allL0TopNames[i] = $scope.allData.L0[i].name;
+			    if (data.status) {
+                    data = data.result.data;
+                    if (type == 'all') {
+                        $scope.allData = data;
+                        for (var i = 0; i < $scope.allData.L0.length; i++) {
+                            if (i < 7) {
+                                $scope.allL0TopNames[i] = $scope.allData.L0[i].name;
+                            }
+                            else {
+                                $scope.allL0LastNames[i-7] = $scope.allData.L0[i].name;
+                            }
                         }
-                        else {
-                            $scope.allL0LastNames[i-7] = $scope.allData.L0[i].name;
+                        $scope.activeL0 = $scope.allData.L0[0];
+                        if($scope.allData.L0.length > 0) {
+                            $scope.getL2data(0);
                         }
                     }
-                    $scope.activeL0 = $scope.allData.L0[0];
-                    if($scope.allData.L0.length > 0) {
+                    else if (type == 'L1') {
+                        $scope.allData.L0[indexId].L1 = data;
+                        $scope.activeL0 = $scope.allData.L0[indexId];
                         $scope.getL2data(0);
                     }
+                    else if (type == 'L2') {
+                        $scope.allData.L0[$scope.currentL0Index].L1[indexId].L2 = data;
+                        $scope.activeL1 = $scope.allData.L0[$scope.currentL0Index].L1[indexId];
+                    }
+                    $scope.homeAjaxLoading = false;
                 }
-                else if (type == 'L1') {
-                    $scope.allData.L0[indexId].L1 = data;
-                    $scope.activeL0 = $scope.allData.L0[indexId];
-                    $scope.getL2data(0);
-                }
-                else if (type == 'L2') {
-                    $scope.allData.L0[$scope.currentL0Index].L1[indexId].L2 = data;
-                    $scope.activeL1 = $scope.allData.L0[$scope.currentL0Index].L1[indexId];
-                }
-                $scope.homeAjaxLoading = false;
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -182,17 +185,20 @@
             }
             ajaxSerchOngoing = true;
             $http(req).then(function(response){
-                $scope.examSearchStatus = true;
-                ajaxSerchOngoing = false;
                 var data = response.data;
-                $scope.searchExamResult = [];
-                for (var i = 0; i < data.length; i++) {
-                    $scope.searchExamResult.push({
-                        name: data[i].name,
-                        url: data[i].url
-                    });
+			    if (data.status) {
+                    data = data.result.data;
+                    $scope.examSearchStatus = true;
+                    ajaxSerchOngoing = false;
+                    $scope.searchExamResult = [];
+                    for (var i = 0; i < data.length; i++) {
+                        $scope.searchExamResult.push({
+                            name: data[i].name,
+                            url: data[i].url
+                        });
+                    }
+                    $scope.examSearchLoading = false;
                 }
-                $scope.examSearchLoading = false;
             },
             function (error) {
                 console.log("..");

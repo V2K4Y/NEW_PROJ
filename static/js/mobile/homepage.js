@@ -100,17 +100,20 @@
             };
             $http(req).then(function(response) {
                 var data = response.data;
-                if (type == 'all') {
-                    $scope.allData = data;
+                if (data.status) {
+                    data = data.result.data;
+                    if (type == 'all') {
+                        $scope.allData = data;
+                    }
+                    else if (type == 'L1') {
+                        $scope.allData.L0[L0_indexId].L1 = data;
+                    }
+                    else if (type =='L2') {
+                        $scope.allData.L0[L0_indexId].L1[L1_indexId].L2 = data;
+                        $scope.showL2Datas = $scope.allData.L0[L0_indexId].L1[L1_indexId].L2;
+                    }
+                    $scope.ajaxHomeLoading = false;
                 }
-                else if (type == 'L1') {
-                    $scope.allData.L0[L0_indexId].L1 = data;
-                }
-                else if (type =='L2') {
-                    $scope.allData.L0[L0_indexId].L1[L1_indexId].L2 = data;
-                    $scope.showL2Datas = $scope.allData.L0[L0_indexId].L1[L1_indexId].L2;
-                }
-                $scope.ajaxHomeLoading = false;
             });
         }
         $scope.getL1Data = function (L0_indexId) {
@@ -155,17 +158,20 @@
             }
             ajaxSerchOngoing = true;
             $http(req).then(function(response){
-                $scope.examSearchStatus = true;
-                ajaxSerchOngoing = false;
                 var data = response.data;
-                $scope.searchExamResult = [];
-                for (var i = 0; i < data.length; i++) {
-                    $scope.searchExamResult.push({
-                        name: data[i].name,
-                        url: data[i].url
-                    });
+			    if (data.status) {
+                    data = data.result.data;
+                    $scope.examSearchStatus = true;
+                    ajaxSerchOngoing = false;
+                    $scope.searchExamResult = [];
+                    for (var i = 0; i < data.length; i++) {
+                        $scope.searchExamResult.push({
+                            name: data[i].name,
+                            url: data[i].url
+                        });
+                    }
+                    $scope.examSearchLoading = false;
                 }
-                $scope.examSearchLoading = false;
             },
             function (error) {
                 console.log("..");
