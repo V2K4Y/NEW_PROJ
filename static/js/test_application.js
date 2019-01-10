@@ -140,7 +140,7 @@
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
-        		if (response.status == 200) {
+        		if (response.data.status) {
         			$scope.test_status = 1;
         			$scope.ajaxLoading = false;
         			var test_time = $scope.test_data['test_time'];
@@ -174,8 +174,8 @@
             var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
 
             $http(req).then(function (response) {
-                if (response.status == 200) {
-                    $scope.user_data = JSON.parse(JSON.stringify(response.data));
+                if (response.data.status) {
+                    $scope.user_data = response.data.result.data;
                     $scope.get_test();
                 }
             },
@@ -219,9 +219,8 @@
 				}
 			}
 			$http(req).then(function(result){
-				if (result.status == 200) {
-					var data = JSON.stringify(result.data);
-					var json_data = JSON.parse(data);
+				if (result.data.status) {
+					var json_data = result.data.result.data;
 					shuffle(json_data);
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
@@ -494,8 +493,9 @@
 					}
 				}
 				$http(req).then(function(response) {
-					var data = JSON.parse(JSON.stringify(response.data));
-					if(data.status == 1) {
+					var data = response.data;
+					if (response.data.status) {
+						data = data.result.data;
 						$scope.s = 1;
 						$scope.reviewSecData();
 						$scope.testSubmitted = true;
@@ -581,7 +581,9 @@
 				if (response.data.status) {
 					$scope.reportStatus = true;
 				}
-				$scope.errorMSG = response.data.error;
+				else {
+					$scope.errorMSG = response.data.error;
+				}
 				$scope.reportOn = true;
 			},
 	        function(error) {
