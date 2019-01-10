@@ -28,12 +28,14 @@
                 }
 			};
 			$http(req).then(function (response) {
-				if (response.status == 200) {
-                    $scope.user_data = JP(response.data);
+				var data = response.data;
+				if (data.status) {
+					$scope.user_data = data.result.data;
                     $scope.updated_image = $scope.user_data.profile_image;
-                    $scope.u_name = $scope.user_data.name;
+					$scope.u_name = $scope.user_data.name;
+					
+					$scope.getStatesCitiesCOI('states');
                 }
-                $scope.getStatesCitiesCOI('states');
 			},
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -69,8 +71,11 @@
 	        		$scope.getStatesCitiesCOI('COI');
 	        	}
 	        	else {
-	        		$scope.allCOI = JP(response.data);
-	        		$scope.savedSCC();
+					var data = response.data;
+					if (data.status) {
+	        			$scope.allCOI = data.result.data;
+						$scope.savedSCC();
+					}
 	        	}
         	},
             function (error) {
@@ -138,13 +143,16 @@
             payload.append('state', $scope.state.name)
             payload.append('coi', coi_ids);
             $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
-                if (response.data == 1) {
-                   $scope.ajaxLoading = false;
-                   $scope.profileUPdateResult = "Success!";
-                }
-                else {
-                	$scope.profileUPdateResult = "Failed!";
-                }
+				data = response.data;
+				if (data.status) {
+					if (data.result.data == 1) {
+						$scope.ajaxLoading = false;
+						$scope.profileUPdateResult = "Success!";
+					}
+					else {
+						$scope.profileUPdateResult = "Failed!";
+					}
+				}
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -174,13 +182,16 @@
         		}
         	};
         	$http(req).then(function (response) {
-        		if (response.data == 1) {
-        			$scope.passUpdateStr = "Success!";
-        		}
-        		else {
-        			$scope.passUpdateStr = "Old password didn't match!";
-        		}
-        		$scope.passUpdate = false;
+        		data = response.data;
+				if (data.status) {
+					if (data.result.data == 1) {
+        				$scope.passUpdateStr = "Success!";
+					}
+					else {
+						$scope.passUpdateStr = "Old password didn't match!";
+					}
+					$scope.passUpdate = false;
+				}
         	},
             function(error) {
                 console.log("Something went wrong! Please try again later!");
