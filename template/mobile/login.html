@@ -122,17 +122,19 @@
 				auth2.signOut().then(function () {
 					console.log('Fired!!');
 				});
-				if(data.type == 'signup'){
-					document.getElementById("fb_go_signup_base").style.display = "block";
-					document.getElementById("temp").value = data.token;
-				}
-				else if (data.type = 'login') {
-					next = getUrlArgument("next");
-					if (next) {
-						window.location.href = getUrlArgument("next");
+				if(data.status) {
+					if(data.result.data.type == 'signup'){
+						document.getElementById("fb_go_signup_base").style.display = "block";
+						document.getElementById("temp").value = data.result.data.token;
 					}
-					else {
-						window.location.href = '/';
+					else if (data.result.data.type == 'login') {
+						next = getUrlArgument("next");
+						if (next) {
+							window.location.href = getUrlArgument("next");
+						}
+						else {
+							window.location.href = '/';
+						}
 					}
 				}
 			}

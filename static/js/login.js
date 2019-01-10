@@ -39,8 +39,9 @@
                 var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
                 $http(req).then(function(response){
                     $scope.sl = 0;
-                    if (response.status == 200) {
-                        if (response.data == 1) {
+                    data = response.data;
+			        if (data.status) {
+                        if (data.result.data == 1) {
                             $scope.logedin = 1;
                             $window.location.href = getUrlArgument("next");
                         }
@@ -63,9 +64,10 @@
             $scope.s = '';
             var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
-                if (response.status == 200) {
-                    $scope.o_data = JSON.parse(JSON.stringify(response.data));
-                    if ($scope.o_data.status) {
+                data = response.data;
+                if (data.status) {
+                    $scope.o_data = data.result;
+                    if ($scope.o_data.data == 1) {
                         $scope.ph = 1;
                         set_timer(60);
                     }
@@ -89,15 +91,14 @@
             $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
             var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst2',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
-                if (response.status == 200) {
-                    if (response.data == 1) {
-                        $scope.ph = 2;
-                    }
-                    else {
-                        $scope.wrong_otp = "Invalid OTP!!";
-                    }
-                    $scope.rot_v = 0;
+                data = response.data;
+                if (data.status) {
+                    $scope.ph = 2;
                 }
+                else {
+                    $scope.wrong_otp = "Invalid OTP!!";
+                }
+                $scope.rot_v = 0;
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -107,8 +108,8 @@
             $scope.rot_r = 1; $scope.s = $scope.wrong_otp = '';
             var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
-                if (response.status == 200) {
-                    if (response.data.status) {
+                if (response.data.status) {
+                    if (response.data.result.data == 1) {
                         $scope.s = "Success";
                         set_timer(60);
                     }
