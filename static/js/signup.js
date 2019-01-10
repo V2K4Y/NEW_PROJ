@@ -40,6 +40,7 @@
 			}, 1000);
 		}
 		$scope.signup = function () {
+			$scope.otp_data.error = "";
 			$scope.signup_ = 1;
 			phone_no = $scope.phone_no;
 			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
@@ -47,12 +48,15 @@
 				var req = {method: 'POST',url: "/api/v1/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 				$http(req).then(function(response) {
 					$scope.signup_ = 0;
-					if (response.status == 200) {
-						$scope.otp_data = JSON.parse(JSON.stringify(response.data));
-						if ($scope.otp_data.status == true) {
+					if (response.data.status) {
+						$scope.otp_data = response.data.result;
+						if ($scope.otp_data.data == 1) {
 							$scope.signup_process = 1;
 							set_timer(60);
 						}
+					}
+					else {
+						$scope.otp_data.error = response.data.msg;
 					}
 				},
 	            function(error) {
@@ -65,27 +69,21 @@
 			$scope.otp_ = 1;
 			var req = {method: 'POST',url: "/api/v1/auth/signup/st2",data: {"otp": $scope.otp,"phone": phone_no},headers: {'Content-Type': 'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
-				if (response.status == 200) {
-					$scope.otp_ = 0;
-					if (response.data == 1) {
-						// $scope.signup_process = 2;
-						if (response.data == 1) {
-							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
-							$http(req).then(function(response) {
-								if (response.status == 200) {
-									if (response.data == 1) {
-										$window.location.href = getUrlArgument("next");
-									}
-								}
-							},
-							function(error) {
-								console.log("Something went wrong in auto login after signup! Please try again later!");
-							});
+				$scope.otp_ = 0;
+				if (response.data.status) {
+					// $scope.signup_process = 2;
+					var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+					$http(req).then(function(response) {
+						if (response.data.status) {
+							$window.location.href = getUrlArgument("next");
 						}
-					}
-					else {
-						$scope.wrong_otp = "Invalid OTP!";
-					}
+					},
+					function(error) {
+						console.log("Something went wrong in auto login after signup! Please try again later!");
+					});
+				}
+				else {
+					$scope.wrong_otp = "Invalid OTP!";
 				}
 			},
             function(error) {
@@ -99,14 +97,12 @@
 			var req = {method:'POST',url:"/api/v1/auth/signup/resendotp",data:{"phone":phone_no},headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
 				$scope.rr = 0;
-				if (response.status == 200) {
-					if (response.data == 1) {
-						$scope.resend_msg = "Success.";
-						set_timer(60);
-					}
-					else {
-						$scope.resend_msg = "Something went wrong!";
-					}
+				if (response.data.status) {
+					$scope.resend_msg = "Success.";
+					set_timer(60);
+				}
+				else {
+					$scope.resend_msg = "Something went wrong!";
 				}
 			},
             function(error) {
@@ -135,12 +131,12 @@
 				var req = {method: 'POST',url: "/api/v1/auth/signup/st3",data:signup_data,headers:{'Content-Type':'application/json'}};
 				$http(req).then(function(response){
 					$scope.signupfinal_ = 0;
-					if (response.status == 200) {
-						if (response.data == 1) {
+					if (response.data.status) {
+						if (response.data.result.data == 1) {
 							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 							$http(req).then(function(response) {
-								if (response.status == 200) {
-									if (response.data == 1) {
+								if (response.data.status == 200) {
+									if (response.data.result.data == 1) {
 										$window.location.href = getUrlArgument("next");
 									}
 								}
@@ -168,8 +164,8 @@
 
 		$scope.get_COI = function () {
 			$http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
-				if (response.status == 200) {
-					$scope.showCOI = JSON.parse(JSON.stringify(response.data));
+				if (response.data.status) {
+					$scope.showCOI = response.data.result.data;
 				}
 			},
 			function(error) {
