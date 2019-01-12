@@ -27,403 +27,388 @@
 	</script>
 </head>
 <body>
-	<div class="report_back_style" ng-if="showReport"></div>
-	<div style="background:#0a0a0a9e;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">
-    	<div class="modal-dialog">
-    		<div class="modal-content">
-    			<div class="modal-header">
-    				<button type="button" class="close" ng-click="close_error()">&times;</button>
-    			</div>
-    			<div class="modal-body">
-    				<p class="text-danger" ng-show="test_submit_error" ng-bind="test_submit_error"></p>
-    			</div>
-    		</div>
-   		 </div>
+	<div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer">
+		<div class="NwQs_ExamNameTab">
+			<a class="NwQs_logo_image" href="#"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="logo"></a>
+			<span class="NwQs_QuesPaperName NwQs_marking" ng-bind="test_name"></span>
+		</div>
+		<div class="NwQs_langS" ng-if="test_status != 0">
+			<p class="NwQs_marking">Time Left: <span ng-bind="display_time"></span></p>
+			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()">Enter Full Screen</span><span ng-if="isFullScreen()">Exit Full Screen</span></a>
+		</div>
 	</div>
-	<div class="ExamPage">
-		<div class="quest_paper_name">
-			<div class="container">
-				<div class="row tst_ex_header">
-					<div class="col-xs-12 col-sm-2 col-md-2 tst_ex_logoImg">
-						<a href="/" style="background-image: url({{ r_data['logo_header'] }});"></a>
+	<div class="SectionFirst" ng-if="test_status != 0">
+		<div id="mySidenav" class="sidenav">
+			<a href="javascript:void(0)" class="mobQS_closebtn" onclick="closeNav()"></a>
+			<div class="quest_profile_ans">
+				<div class="row user_detail">
+					<div class="ques_user_image">
+						<img ng-src="{{!user_data.profile_image}}" class="img-responsive" alt="userimage">
+						<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name"></p>
 					</div>
-					<div class="col-xs-12 col-sm-5 col-md-5 tst_ex_logoImg">
-						<ul class="ques_paper_breadcrumb">
-							<li><span ng-bind="test_name"></a></li>
-						</ul>
-					</div>
-					<div class="col-xs-12 col-sm-3 col-md-3 tst_ex_lang">
-						<div class="lang_option" ng-show="test_status == 1">Select Language: &nbsp;
-							<select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
-								<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
-							</select>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-2 col-md-2 tst_ex_btn">
-						<span ng-show="test_status==1"><a ng-click="toggleFullScreen(document.documentElement)" class="ques_my_test"><span ng-if="!isFullScreen()">Enter Full Screen</span><span ng-if="isFullScreen()">Exit Full Screen</span></a></span>
+					<ul class="ques_ans_details">
+						<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
+						<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Solve Later</li>
+						<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Attempted</li>
+						<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
+					</ul>
+				</div>
+				<div class="quest_nobs_details">
+					<p>Questions</p>
+					<ul class="question_nob_list">
+						<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
+					</ul>
+					<div class="NwQs_report_submit">
+						<button type="button" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1" ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></button>
 					</div>
 				</div>
 			</div>
 		</div>
-		<div class="ts_inst_page" ng-if="test_status == 0">
-			<div class="container">
-				<div class="row ts_inst_page_start">
-					<div class="col-xs-12 col-sm-9 col-md-9 ts_inst_left">
-						<div class="ts_inst_start">
-							<div class="instruction_div_first" ng-if="ins_step == 0">
-								<div class="ts_inst_scroll_div">
-									<h2 class="ts_inst_heading">Instruction</h2>
-									<div class="ts_instlng_slct_div">
-										<div class="ts_inst_gn_heading">
-											<h4 ng-if="viewLangINS=='ENG'"><ins>General Instructions:</ins></h4>
-											<h4 ng-if="viewLangINS=='HIN'"><ins>सामान्य निर्देश:</ins></h4>
-										</div>
-										<div class="ts_inst_lang">
-											<span>View in: &nbsp;
-												<select class="TS_exam_lang" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
-													<option value="ENG">English</option>
-													<option value="HIN">हिन्दी</option>
-							      				</select>
-						      				</span>
-										</div>
-									</div>
-									<div ng-if="viewLangINS=='ENG'">
-										<ol class="ts_inst_list">
-											<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
-											<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
-											<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
-											</li>
-										</ol>
-										<ul class="ts_inst_quest_instrcn">
-											<li><span style="background-color: green;" class="iid"></span><span>You have answered the question.</span></li>
-											<li><span style="background-color: red;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
-											<li><span style="background-color: yellow;" class="iid"></span><span>You have not answered the question but have marked as solve later.</span></li>
-											<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
-										</ul>
-									</div>
+		<div id="main">
+			<div class="NwQs_ExamTopic NwQs_ExTiming">
+				<div class="NwQs_ExamNameTab">
+					<ul class="ques_paper_breadcrumb">
+						<li><a>Chapter</a></li>
+						<li ng-bind="show_questions['sec_name'][viewLangInt]"></li>
+					</ul>
+				</div>
+				<div class="NwQs_langS">
+					<p class="NwQs_marking">Marks: <span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
+					<!-- <p class="NwQs_marking">Section Time Left: 25:06</p> -->
+				</div>
+			</div>
+			<div class="NwQs_ExamTopic">
+				<div class="NwQs_ExamNameTab">
+					<span class="NwQs_sectionText">Sections | </span>
+					<div class="NwQs_ExamName_scroll">
+						<button class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name'][viewLangInt]" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
+					</div>
+				</div>
+				<div class="NwQs_langS NwQs_langSelectOption">
+					<div class="form-group NwQsSelect_Lang">
+						<label for="sel1">View in:</label>
+						<select class="form-control" ng-model="viewLang" ng-change="changeLang(viewLang)">
+							<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
+						</select>
+					</div> 
+				</div>
+				<div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span>Report</div>
+			</div>
+			<div  class="container-fluid">
+				<div class="row">
+					<div class="col-sm-12 col-md-12 NwQs_show_Ques">
+						<div id="General_Physics" class="NwQs_Content_Open">
+							<div class="NwQs_QuesFormatFirst" ng-if="!show_single_question['que'][viewLangInt]['fname']">
+								<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
+								<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
+								<ul class="quest_ans_click">
+									<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option']"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
+								</ul>
+							</div>
+							<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname']" >
+								<div class="NwQs_FormatLeftPart">
+									<h3 class="ques_heading_nob">Comprehension:</h3>
+									<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
+										<p>Your browser does not support iframes.</p>
+									</iframe>
+								</div>
+								<div class="NwQs_FormatLeftRight">
+									<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
+									<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
+									<ul class="quest_ans_click">
+										<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option']"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="NwQs_stickyDiv">
+			<div class="row">
+				<div class="stickyDiv_left">
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="clear_response()">Clear Response</button>
+				</div>
+				<div class="stickyDiv_right">
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Solve this question later</button>
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)"> Save & Next</button>
+				</div>
+			</div>
+		</div>
 
-									<div ng-if="viewLangINS=='HIN'">
-										<ol class="ts_inst_list">
-											<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
-											<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
-											<li>स्क्रीन के दाईं ओर प्रदर्शित प्रश्न पैलेट के निम्नलिखित प्रतीकों में से किसी एक का उपयोग करके आप प्रत्येक प्रश्न की स्थिति देख सकते हैं:
-											</li>
-										</ol>
-										<ul class="ts_inst_quest_instrcn">
-											<li><span style="background-color: green;" class="iid"></span><span>आपने सवाल का जवाब दिया है।</span></li>
-											<li><span style="background-color: red;" class="iid"></span><span>आपने अभी तक सवाल का जवाब नहीं दिया है।</span></li>
-											<li><span style="background-color: yellow;" class="iid"></span><span>आपने प्रश्न का उत्तर नहीं दिया है लेकिन बाद में हल के रूप में चिह्नित किया है।</span></li>
-											<li><span style="background-color: white;" class="iid"></span><span>आपने अभी तक सवाल नहीं देखा है।</span></li>
-										</ul>
-									</div>
-								</div>
-								<div class="ts_inst_link_div">
-									<div class="ts_inst_gn_heading ts_inst_link_div_left">
-									</div>
-									<div class="ts_inst_lang ts_inst_link_div_left">
-										<button type="button" class="btn ts_inst_link_btn ts_inst_previous" ng-click="nis('next')">Next</button>		
-									</div>
-								</div>
-							</div>
-							<div class="instruction_div_second" ng-if="ins_step == 1">
-								<div class="ts_inst_scroll_div">
-									<h2 class="ts_inst_heading ts_inst_othr_headng">Other Instruction</h2>
-									<div class="ts_instlng_slct_div">
-										<div class="ts_inst_gn_heading">
-											<p ng-if="viewLangINS=='ENG'">Read the following instructions carefully.</p>
-											<p ng-if="viewLangINS=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
-										</div>
-										<div class="ts_inst_lang">
-											<span>View in: &nbsp;
-													<select class="TS_exam_lang" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
-														<option value="ENG">English</option>
-														<option value="HIN">हिन्दी</option>
-													</select>
-											</span>
-										</div>
-									</div>
-									<table class="table table-bordered ts_inst_marks_table">
-									   <thead ng-if="viewLangINS=='ENG'">
-									    	<tr>
-									        	<th>Sr No.</th>
-									        	<th>Section Name</th>
-									        	<th>No. of Question</th>
-									        	<th>Maximum Marks</th>
-									        	<th>Negative Marks</th>
-									        	<th>Positive Marks</th>
-									    	</tr>
-									   </thead>
-									   <thead ng-if="viewLangINS=='HIN'">
-									    	<tr>
-									        	<th>अनु क्रमांक</th>
-									        	<th>अनुभाग का नाम</th>
-									        	<th>अनुभाग का नाम</th>
-									        	<th>अधिकतम अंक</th>
-									        	<th>नकारात्मक अंक</th>
-									        	<th>सकारात्मक अंक</th>
-									    	</tr>
-									   </thead>
-									   <tbody>
-									      <tr ng-repeat="sec in sections">
-									        	<td ng-bind="$index+1"></td>
-									        	<td ng-bind="sec['sec_name'][viewLangInt]"></td>
-									        	<td ng-bind="sec['sec_questions'].length"></td>
-									        	<td ng-bind="sec.sec_set.max_marks | ceil"></td>
-									        	<td>
-													<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
-									        		<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
-									        			<span ng-bind="x[2]"></span><br /><span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
-									        		</li>
-									        	</td>
-									        	<td>
-													<span ng-if="sec.sec_set.dist_pos.length==1" ng-bind="sec.sec_set.dist_pos[0][2]"></span>
-									        		<li ng-if="sec.sec_set.dist_pos.length>1" ng-repeat="y in sec.sec_set.dist_pos">
-									        			<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
-									        		</li>
-									        	</td>
-									      </tr>
-									   </tbody>
-		  							</table>
-		  							<ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
-										<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
-										<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
-									</ol>
-									<ol class="ts_inst_list" ng-if="viewLangINS=='HIN'">
-										<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
-										<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
-									</ol>
-									<div class="ts_inst_seprator_line"></div>
-									<div class="ts_inst_lang ts_inst_begin_exm">
-										<span><span ng-if="viewLangINS=='ENG'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span> &nbsp;
-											<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
-												<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
-							      			</select>
-					      				</span>
-									</div>
-									<p class="default_lang_text" ng-if="viewLangINS=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
-									<p class="default_lang_text" ng-if="viewLangINS=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
-									<label class="ts_inst_cnfrm_text">
-										<span ng-if="viewLangINS=='ENG'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
-										<span ng-if="viewLangINS=='HIN'">मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।</span>
-										<input type="checkbox" ng-model="terms_condition">
-										<span class="cnfrm_text_checkmark"></span>
-									</label>
-								</div>
-								<div class="ts_inst_link_div">
-									<div class="ts_inst_gn_heading ts_inst_link_div_left">
-										<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
-									</div>
-									<div class="ts_inst_lang ts_inst_link_div_left">
-										<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test();toggleFullScreen();">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-3 col-md-3 ts_inst_right">
-						<div class="ts_inst_profile_img">
-							<img ng-src="{{!user_data.profile_image}}" alt="image">
-							<p class="ts_inst_profile_user" ng-bind="user_data.name"></p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="ques_paper_start" ng-if="test_status != 0">
-			<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="onSubmitTestConf" style="display: block;">
+		<!-- report popup start -->
+		<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+			<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
 				<div class="modal-dialog marginConf">
 					<div class="modal-content">
+						<div class="modal-header">
+							<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
+						</div>
 						<div class="modal-body">
 							<div class="Ts_report_blog">
-								<form method="post" ng-submit="checkOnSubmitTestConf(1)">
-									<div class="form-group Ts_report_input">
-										<center>
-											<h3>Are you sure to submit your test?</h3>
-										</center>
+								<form method="post" ng-submit="reportQuestion(reportType, commentBox)">
+									<div class="ts_select_reprt">
+										<select class="Select_report" ng-model="reportType" required="required">
+											<option></option>
+											<option value="1">Wrong Question</option>
+											<option value="2">Wrong Options</option>
+											<option value="3">Incomplete Question</option>
+											<option value="4">Incorrect Grammar</option>
+											<option value="5">Question out of syllabus</option>
+											<option value="6">Question on old pattern</option>
+											<option value="7">Repeated Question</option>
+										</select>
 									</div>
-									<div class="report_submit testConf">
-										<center>
-											<button class="yes_conf yes" type="submit">YES</button>
-											<button class="no_conf" type="button" ng-click="checkOnSubmitTestConf(0)">NO</button>
-										</center>
+									<div class="form-group Ts_report_input">
+										<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+									</div>
+									<div class="report_submit">
+										<b ng-if="reportOn">
+											<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle-o"></i> Success</span>
+
+											<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
+										</b>
+										<button type="submit">Submit Report</button>
 									</div>
 								</form>
 							</div>
 						</div>
 					</div>
 				</div>
-				</div>
-			<div class="container">
-				<div class="row question_paper_layout">
-					<div class="col-xs-12 col-sm-3 col-md-2 ALL_topic_name">
-						<div class="exam_topictab">
-							<h3>Chapters</h3>
-							<button title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" class="exam_topictablinks" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name'][viewLangInt]" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-5 col-md-7 topic_questions">
-						<div class="row quest_paper_duration">
-							<div class="col-xs-12 col-sm-6 col-md-6 chapter_name_breadcrumb">
-								<ul class="ques_paper_breadcrumb chapter_name_link">
-									<li><a target="_self" href="#">Chapter</a></li>
-									<li ng-bind="show_questions['sec_name'][viewLangInt]"></li>
-								</ul>
-							</div>
-							<div class="col-xs-12 col-sm-6 col-md-6 exam_time">
-								<ul class="nav navbar-nav navbar-right ques_atmt_time">
-							      <li>Marks: <span ng-bind="show_single_question['max_marks']"></span></li>
-							      <li>Time Left: <span ng-bind="display_time"></span></li>
-	    						</ul>
-							</div>
-						</div>
-						<div id="GeneralPhysics" class="exam_topic_content">
-							<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
-							<div ng-if="show_single_question['que'][viewLangInt]['fname']">
-								<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
-								  <p>Your browser does not support iframes.</p>
-								</iframe>
-							</div>
+			</div>
+		</div>
+		<!-- report popup end -->
 
-							<p class="ques_heading_text">&nbsp; <span ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></span></p>
-							<ul class="quest_ans_click" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option']">
-								<li><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
-							</ul>
-							<div class="row ques_reponse_btn">
-								<div class="col-xs-12 col-sm-4 col-md-4">
-									<button type="button" class="btn ans_reponse" ng-click="clear_response()">Clear Response</button>
+		<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="onSubmitTestConf" style="display: block;">
+			<div class="modal-dialog marginConf">
+				<div class="modal-content">
+					<div class="modal-body">
+						<div class="Ts_report_blog">
+							<form method="post" ng-submit="checkOnSubmitTestConf(1)">
+								<div class="form-group Ts_report_input">
+									<center>
+										<h3>Are you sure to submit your test?</h3>
+									</center>
 								</div>
-								<div class="col-xs-12 col-sm-8 col-md-8 ques_reponse_btn_right">
-									<button type="button" class="btn ans_reponse" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Solve this question later</button>
-									<button type="button" class="btn ans_reponse" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Save & Next</button>
+								<div class="report_submit testConf">
+									<center>
+										<button class="yes_conf yes" type="submit">YES</button>
+										<button class="no_conf" type="button" ng-click="checkOnSubmitTestConf(0)">NO</button>
+									</center>
 								</div>
-							</div>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-4 col-md-3 quest_profile_sidebar">
-						<div class="quest_profile_ans">
-							<div class="row user_detail">
-								<!-- <div class="ts_inst_profile_img">
-									<img ng-src="{{!user_data.profile_image}}" alt="image">
-									<p class="ts_inst_profile_user" ng-bind="user_data.name"></p>
-								</div> -->
-								<div class="ques_user_image">
-									<img ng-src="{{!user_data.profile_image}}" alt="userimage">
-								</div>
-								<div class="ques_user_name">
-									<p ng-bind="user_data.name"></p>
-								</div>
-								<div class="ques_user_stop" ng-if="false">
-									<a target="_self" href="">Pause</a>
-								</div>
-							</div>
-							<ul class="ques_ans_details">
-								<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
-								<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Solve Later</li>
-								<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Attempted</li>
-								<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
-							</ul>
-						</div>
-						<div class="quest_nobs_details">
-							<p>Questions</p>
-							<ul class="question_nob_list">
-								<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
-							</ul>
-							<div class="row">
-								<!-- report popup start -->
-								<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
-									<button class="btn center-block tSquestR_btn" ng-click="showReport=true">REPORT QUESTION</button>
-									<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
-										<div class="modal-dialog marginConf">
-										    <div class="modal-content">
-										      	<div class="modal-header">
-										        	<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
-										      	</div>
-										      	<div class="modal-body">
-										        	<div class="Ts_report_blog">
-										        		<form method="post" ng-submit="reportQuestion(reportType, commentBox)">
-															<div class="ts_select_reprt">
-																<select class="Select_report" ng-model="reportType" required="required">
-																	<option></option>
-														            <option value="1">Wrong Question</option>
-														            <option value="2">Wrong Options</option>
-														            <option value="3">Incomplete Question</option>
-														            <option value="4">Incorrect Grammar</option>
-														            <option value="5">Question out of syllabus</option>
-														            <option value="6">Question on old pattern</option>
-														            <option value="7">Repeated Question</option>
-											      				</select>
-												      		</div>
-												      		<div class="form-group Ts_report_input">
-															  	<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
-															</div>
-															 <div class="report_submit">
-															 	<b ng-if="reportOn">
-															 		<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle-o"></i> Success</span>
-
-															 		<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
-															 	</b>
-															 	<button type="submit">Submit Report</button>
-															 </div>
-														</form>
-										        	</div>
-										      	</div>
-										    </div>
-										</div>
-									</div>
-								</div>
-								<!-- report popup end -->
-
-								<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
-									<button type="submit" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1"><span ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></span></button>
-
-									<div class="ques_reviewModal" ng-if="testSubmitted">
-									  	<div class="ques_review_modal-content">
-									    	<div class="ques_review_modal-header">
-									      		<h3>Test Summary</h3>
-									      		<p>Your answer have been saved successfully
-									      			please take few moments to review this summary
-									      		</p>
-									    	</div>
-										   	<div class="ques_review_modal-body">
-										      	<table class="table ques_review_tabel">
-													<tbody>
-													    <tr>
-													        <th>No. of questions</th>
-													        <td><span ng-bind="total_counter.total"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Answered</th>
-													        <td><span ng-bind="total_counter.attempted"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Not Answered</th>
-													        <td><span ng-bind="total_counter.not_attempted"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Marked for review</th>
-													        <td><span ng-bind="total_counter.solve_later"></span></td>
-													    </tr>
-													    <tr>
-													        <th>Not visited</th>
-													        <td><span ng-bind="total_counter.not_visited"></span></td>
-													     </tr>
-													</tbody>
-												</table>
-												<button  class="btn center-block review_proceed" ng-click="proceedToMyTest()">Proceed</button>
-										    </div>
-								  		</div>
-									</div>
-								</div>
-							</div>
+							</form>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
+
+		<div class="col-xs-12 col-sm-12 col-md-12 ques_sumbit_input">
+			<div class="ques_reviewModal" ng-if="testSubmitted">
+				<div class="ques_review_modal-content">
+					<div class="ques_review_modal-header">
+						<h3>Test Summary</h3>
+						<p>Your answer have been saved successfully
+							please take few moments to review this summary
+						</p>
+					</div>
+					<div class="ques_review_modal-body">
+						<table class="table ques_review_tabel">
+							<tbody>
+								<tr>
+									<th>No. of questions</th>
+									<td><span ng-bind="total_counter.total"></span></td>
+								</tr>
+								<tr>
+									<th>Answered</th>
+									<td><span ng-bind="total_counter.attempted"></span></td>
+								</tr>
+								<tr>
+									<th>Not Answered</th>
+									<td><span ng-bind="total_counter.not_attempted"></span></td>
+								</tr>
+								<tr>
+									<th>Marked for review</th>
+									<td><span ng-bind="total_counter.solve_later"></span></td>
+								</tr>
+								<tr>
+									<th>Not visited</th>
+									<td><span ng-bind="total_counter.not_visited"></span></td>
+								</tr>
+							</tbody>
+						</table>
+						<button  class="btn center-block review_proceed" ng-click="proceedToMyTest()">Proceed</button>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
-<script src="{{ static_url('js/select2.full.min.js') }}"></script>
-<script>
-	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
-</script>
+
+	<div class="SectionSecond" ng-if="test_status == 0">
+		<div class="NwIns_div">
+			<div class="NwIns_leftPart">
+				<div class="NwQs_ExamTopic NwQs_instHeading">
+					<div class="NwQs_ExamNameTab">
+						<h4>Instruction</h4>
+					</div>
+				</div>
+				<div class="NwIns_scroll_Section">
+					<div class="NwQs_ExamTopic NwIns_genIns">
+						<div class="NwQs_ExamNameTab">
+							<p ng-if="viewLangINS=='ENG'"><ins>General Instructions:</ins></p>
+							<p ng-if="viewLangINS=='HIN'"><ins>सामान्य निर्देश:</ins></p>
+						</div>
+						<div class="NwQs_langS NwQs_langSelectOption">
+							<div class="form-group NwQsSelect_Lang">
+							  	<label for="sel1">View in:</label>
+							  	<select class="form-control" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
+								    <option value="ENG">English</option>
+								    <option value="HIN">हिन्दी</option>
+							  </select>
+							</div> 
+						</div>
+					</div>
+					<div class="scrollIns_Section_first" ng-if="ins_step == 0">
+						<div ng-if="viewLangINS=='ENG'">
+							<ol class="ts_inst_list">
+								<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
+								<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
+								<li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:</li>
+							</ol>
+							<ul class="ts_inst_quest_instrcn">
+								<li><span style="background-color: green;" class="iid"></span><span>You have answered the question.</span></li>
+								<li><span style="background-color: red;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
+								<li><span style="background-color: yellow;" class="iid"></span><span>You have not answered the question but have marked as solve later.</span></li>
+								<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
+							</ul>
+						</div>
+						<div ng-if="viewLangINS=='HIN'">
+							<ol class="ts_inst_list">
+								<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
+								<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
+								<li>स्क्रीन के दाईं ओर प्रदर्शित प्रश्न पैलेट के निम्नलिखित प्रतीकों में से किसी एक का उपयोग करके आप प्रत्येक प्रश्न की स्थिति देख सकते हैं:</li>
+							</ol>
+							<ul class="ts_inst_quest_instrcn">
+								<li><span style="background-color: green;" class="iid"></span><span>आपने सवाल का जवाब दिया है।</span></li>
+								<li><span style="background-color: red;" class="iid"></span><span>आपने अभी तक सवाल का जवाब नहीं दिया है।</span></li>
+								<li><span style="background-color: yellow;" class="iid"></span><span>आपने प्रश्न का उत्तर नहीं दिया है लेकिन बाद में हल के रूप में चिह्नित किया है।</span></li>
+								<li><span style="background-color: white;" class="iid"></span><span>आपने अभी तक सवाल नहीं देखा है।</span></li>
+							</ul>
+						</div>
+					</div>
+					<div class="scrollIns_Section_Second" ng-show="ins_step == 1">
+						<div class="Second_pgInstruction">
+							<p class="ques_heading_text" ng-if="viewLangINS=='ENG'">Read the following instructions carefully.</p>
+							<p class="ques_heading_text" ng-if="viewLangINS=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
+							<table class="table table-bordered ts_inst_marks_table">
+								<thead ng-if="viewLangINS=='ENG'">
+									<tr>
+										<th>Sr No.</th>
+										<th>Section Name</th>
+										<th>No. of Question</th>
+										<th>Maximum Marks</th>
+										<th>Negative Marks</th>
+										<th>Positive Marks</th>
+									</tr>
+								</thead>
+								<thead ng-if="viewLangINS=='HIN'">
+									<tr>
+										<th>अनु क्रमांक</th>
+										<th>अनुभाग का नाम</th>
+										<th>अनुभाग का नाम</th>
+										<th>अधिकतम अंक</th>
+										<th>नकारात्मक अंक</th>
+										<th>सकारात्मक अंक</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr ng-repeat="sec in sections">
+										<td ng-bind="$index+1"></td>
+										<td ng-bind="sec['sec_name'][viewLangInt]"></td>
+										<td ng-bind="sec['sec_questions'].length"></td>
+										<td ng-bind="sec.sec_set.max_marks | ceil"></td>
+										<td>
+											<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
+											<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
+												<span ng-bind="x[2]"></span><br /><span ng-bind="'('+x[0]+' - '+x[1]+')'"></span>
+											</li>
+										</td>
+										<td>
+											<span ng-if="sec.sec_set.dist_pos.length==1" ng-bind="sec.sec_set.dist_pos[0][2]"></span>
+											<li ng-if="sec.sec_set.dist_pos.length>1" ng-repeat="y in sec.sec_set.dist_pos">
+												<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
+											</li>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							<ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
+								<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
+								<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
+							</ol>
+							<ol class="ts_inst_list" ng-if="viewLangINS=='HIN'">
+								<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
+								<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
+							</ol>
+						</div>
+						<div class="NwIns_startExam">
+							<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span> &nbsp;
+								<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
+									<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
+								</select>
+		      				</div>
+		      				<p class="default_lang_text" ng-if="viewLangINS=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
+							<p class="default_lang_text" ng-if="viewLangINS=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
+							<label class="ts_inst_cnfrm_text">
+								<span ng-if="viewLangINS=='ENG'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
+								<span ng-if="viewLangINS=='HIN'">मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।</span>
+								<input type="checkbox" ng-model="terms_condition">
+								<span class="cnfrm_text_checkmark"></span>
+							</label>
+						</div>
+					</div>
+				</div>
+				<div class="NwQs_stickyDiv NwIns_stickyDiv">
+					<div class="row">
+						<div class="stickyDiv_left">
+							<button ng-if="ins_step == 1" ng-click="nis('prev')" type="button" class="btn NwQs_ResponseBtn"><i class="fa fa-long-arrow-left"></i>Go back</button>
+						</div>
+						<div class="stickyDiv_right">
+							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')">Next</button>
+							<button ng-if="ins_step == 1" ng-click="start_test();toggleFullScreen();" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="NwIns_RightPart sidenav">
+				<div class="ques_user_image">
+					<img ng-src="{{!user_data.profile_image}}" class="img-responsive" alt="userimage">
+					<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name"></p>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script type="text/javascript">
+	function closeNav() {
+		if (document.getElementById("mySidenav").style.width != '0px') {
+			document.getElementById("mySidenav").style.width = "0";
+			document.getElementById("main").style.marginRight= "0";
+			document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow1.png')";
+			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
+			document.getElementsByClassName("quest_profile_ans")[0].style.display="none";
+			document.getElementsByClassName("ques_sumbit_input")[0].style.display="none";
+		}
+		else {
+			document.getElementById("mySidenav").style.width = "300px";
+			document.getElementById("main").style.marginRight= "300px";
+			document.getElementsByClassName("mobQS_closebtn")[0].style.backgroundImage = "url('../static/images/slide-arrow2.png')";
+			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
+			document.getElementsByClassName("quest_profile_ans")[0].style.display="block";
+			document.getElementsByClassName("ques_sumbit_input")[0].style.display="block";
+		}
+	}
+</script>	
 </body>
 </html>

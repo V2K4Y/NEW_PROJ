@@ -95,6 +95,7 @@
 		$scope.defaultLang = "ENG";
 		$scope.defaultLangINT = "1";
 		$scope.onSubmitTestConf = false;
+		$scope.onGoingReport = false;
 
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
@@ -162,7 +163,8 @@
 		        }
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
-			    		placeholder: "Type of Error"
+						placeholder: "Type of Error",
+						dropdownParent: $("#ReportQuesModal")
 					});
 			  	});
         	},
@@ -561,6 +563,7 @@
 			}
 		}
 		$scope.reportQuestion = function (reportType, commentBox) {
+			$scope.onGoingReport = true;
 			$scope.reportOn = false;
 			$scope.reportStatus = false;
 			var req = {
@@ -578,6 +581,7 @@
 				}
 			};
 			$http(req).then(function (response) {
+				$scope.onGoingReport = false;
 				if (response.data.status) {
 					$scope.reportStatus = true;
 				}
@@ -591,7 +595,7 @@
 	        });
 		}
 		$scope.nbspToSpace = function(html) {
-			return html.replace(/&nbsp;/g, '&nbsp; ');
+			return html ? html.replace(/&nbsp;/g, '&nbsp; ') : '';
 		}
 
 		// Toogle browser screeen
