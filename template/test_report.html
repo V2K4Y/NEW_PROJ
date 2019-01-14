@@ -120,7 +120,7 @@
 									<h4>Scorecard</h4>
 								</div>
 								<div class="ts_repo_right_part">
-									<a ng-click="toogle_div('close')" class="ts_perf_link">View Solution <img src="{{ static_url('images/right-arrow.png') }}"></a>
+									<!-- <a ng-click="toogle_div('close')" class="ts_perf_link">View Solution <img src="{{ static_url('images/right-arrow.png') }}"></a> -->
 								</div>
 							</div>
 							<div class="test_series_marks">
@@ -226,7 +226,7 @@
 									<h3>Questions</h3>
 								</div>
 								<div class="ts_repo_right_part">
-									<a ng-click="toogle_div('open')" class="ts_perf_link"><img src="{{ static_url('images/right-arrow.png') }}" style="transform: rotateY(180deg)"> Performance Analysis</a>
+									<!-- <a ng-click="toogle_div('open')" class="ts_perf_link"><img src="{{ static_url('images/right-arrow.png') }}" style="transform: rotateY(180deg)"> Performance Analysis</a> -->
 								</div>
 							</div>
 							<div class="exm_reporttabcontent" ng-if="show_data.length==0">
@@ -276,6 +276,10 @@
 					</div>
 				</div>
 				<div class="col-xs-12 col-sm-3 col-md-3">
+					<div style="text-align: center; padding-bottom: 20px;">
+						<button type="button" ng-if="show_one" ng-click="toogle_div('close')" class="btn btn-primary btn-lg" style="width:100%;">View Solutions</button>
+						<button type="button" ng-if="!show_one" ng-click="toogle_div('open')" class="btn btn-success btn-lg" style="width:100%;">Performance Analysis</button>
+					</div>
 					<div class="test_series_score test_series_rating">
 						<div class="series_stars">
 							<h5>Please Rate this Test</h5>
