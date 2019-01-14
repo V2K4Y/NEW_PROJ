@@ -29,15 +29,7 @@
             gtag('js', new Date());
             gtag('config', 'UA-77283231-2');
         </script>
-        {% if not r_data.get('whitelabel_priviledge_client') %}
-        <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-6"></script>
-        <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'UA-77283231-6');
-        </script>
+        {% if r_data.get('whitelabel_priviledge_client') %}
         <!-- Facebook Pixel Code -->
         <script>
             !function(f,b,e,v,n,t,s)
@@ -53,6 +45,16 @@
         </script>
         <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=372300753585546&ev=PageView&noscript=1" /></noscript>
         <!-- End Facebook Pixel Code -->
+        {% end %}
+        {% if not r_data.get('whitelabel_priviledge_client') %}
+        <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-6"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-77283231-6');
+        </script>
         {% end %}
     </head>
 <body ng-app="TestSeries">

@@ -27,6 +27,18 @@
 	</script>
 </head>
 <body>
+	<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" ng-click="close_error()">&times;</button>
+				</div>
+				<div class="modal-body">
+					<p class="text-danger" ng-show="test_submit_error" ng-bind="test_submit_error"></p>
+				</div>
+			</div>
+		</div>
+	</div>
 	<div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer">
 		<div class="NwQs_ExamNameTab">
 			<a class="NwQs_logo_image" href="#"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="logo"></a>
