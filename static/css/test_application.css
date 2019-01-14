@@ -233,8 +233,11 @@ ul.ques_paper_breadcrumb li+li::before{
   white-space:nowrap;
   overflow-x:auto
 }
-.ques_heading_nob,.ques_heading_text span{
+.ques_heading_nob {
   font-family:Raleway-semibold
+}
+.ques_heading_text span{
+  font-family:Raleway-Regular;
 }
 .NwQs_langS{
   width:26%
