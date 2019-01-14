@@ -1,6 +1,67 @@
 {% extends base.html %}
 
+{% block resources_header %}
+<style>
+        .egAlertTop {
+            position: fixed;
+            top: 60px;
+            z-index: 999999;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+</style>
+<style>
+    .filter-icon {
+        font-size: 1.8em;
+        cursor: pointer;
+    }
+    .filter-icon:hover {
+        color: gray;
+    }
+    .remove_border {
+        border-left-color: unset;
+        border-left: unset;
+    }
+    .float_right {
+        float: right;
+    }
+    .no_margin_left {
+        margin-left: unset !important;
+    }
+    .cursor_p {
+        cursor: pointer;
+        width: 0%;
+        margin-top: 5px;
+    }
+</style>
+{% end %}
+
 {% block main %}
-<div class="row justify-content-center">
+
+<div class="row ">
+        <div class="col-md-6 col-sm-6">
+                <div class="card">
+                    <div class="card-header text-center">Client Distribution
+                    </div>
+                    <div class="card-body text-center">
+                            <canvas id="client_dist" width="717" height="358" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;"></canvas>
+                    </div>
+                </div>
+            </div>
 </div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong></strong>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/global_user/homepage.js') }}"></script>
 {% end %}
