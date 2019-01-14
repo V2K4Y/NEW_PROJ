@@ -192,6 +192,14 @@
 					</ul>
 				</div>
 			</div>
+			<div class="ts_paddles">
+				<div class="btn_ts_paddle_box left-ts_paddle" style="display:none;"> 
+					<button class="ts_paddle" id="head_pkg_prev"> <i class="glyphicon glyphicon-chevron-left" aria-hidden="true"></i> </button>
+				</div>
+				<div class="btn_ts_paddle_box right-ts_paddle"> 
+					<button class="ts_paddle" id="head_pkg_next"> <i class="glyphicon glyphicon-chevron-right" aria-hidden="true"></i> </button>
+				</div>
+			</div>
 		</div>
 		{% end %}
 		{% if r_data.get('whitelabel_priviledge_client') %}
@@ -595,30 +603,31 @@ function check_if_in_view() {
 
 $window.on('scroll resize', check_if_in_view);
 $window.trigger('scroll');
-// //subject search by text box
-// 			$('.TSExam_nameList').hide();
 
-// 			$(document).on('click', function(e) {
-// 			    if ( $(e.target).closest('.TS_examCourseBox').length ) {
-// 			        $(".TSExam_nameList").show();
-// 			    }else if ( ! $(e.target).closest('.TSExam_nameList').length ) {
-// 			        $('.TSExam_nameList').hide();
-// 			    }
-// 			});
+$("#head_pkg_prev").click(function(){
+	$(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "-="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
+});
+$("#head_pkg_next").click(function(){
+	$(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "+="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
+});
+$(".ts_header_seriesName > .selector-page > .selector > ul").scroll(function(){
+	var element = $(".ts_header_seriesName > .selector-page > .selector > ul");
+	if(element.scrollLeft() > 0) {
+		$(".ts_header_seriesName ul").css('margin-left', '35px');
+		$(".left-ts_paddle").show();
+	}
+	else {
+		$(".ts_header_seriesName ul").css('margin-left', '0px');
+		$(".left-ts_paddle").hide();
+	}
 
-// 			$(".TSExam_nameList").on("click","a", function(e){
-// 			    e.preventDefault();
-// 			    var $this = $(this).parent();
-// 			    $this.addClass("select").siblings().removeClass("select");
-// 			    $(".TS_examCourseBox").val($this.data("value"));
-// 			})
-
-// 			$("form[name=size-form]").submit(function(e) {
-// 			    if ($(this).find("li.select").length == 0) {
-// 			        alert( "Please select a size." );
-// 			        e.preventDefault();
-// 			    }
-// 			});
+	if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+		$(".right-ts_paddle").show();
+	}
+	else {
+		$(".right-ts_paddle").hide();
+	}
+});
 
 	</script>
 

@@ -504,7 +504,6 @@ h3.tst_banner_text {
   background: #000000;
   padding: 0 44px 0 0px;
   transition: all linear 1s;
-  overflow-x: scroll !important;
 }
 .ts_header_seriesName.ng-hide{
   /*opacity: 0;*/
@@ -522,6 +521,10 @@ h3.tst_banner_text {
   margin: 0 0 0 0;
   white-space: nowrap;
   padding: 0 0 0 32px;
+  overflow-x: scroll;
+}
+.ts_header_seriesName ul::-webkit-scrollbar {
+  display: none;
 }
 .ts_header_seriesName ul li {
   display: inline;
@@ -575,7 +578,7 @@ h3.tst_banner_text {
   font-weight: bold;
   position: absolute;
   right: 9px;
-  top: 96px;
+  top: 65px;
 }
 .header_seriesClose:hover,
 .header_seriesClose:focus {
@@ -909,4 +912,28 @@ h3.tst_banner_text {
 }
 .item_right_image img,.animation-element img  {
   margin: 0px auto 0;
+}
+
+.btn_ts_paddle_box {
+  position: absolute;
+  top: 130px;
+  bottom: 11px;
+  background: transparent;
+  display: block;
+}
+.left-ts_paddle {
+  left: 0;
+}
+.right-ts_paddle {
+  right: 0;
+}
+.ts_paddle {
+  min-height: unset;
+  position: relative;
+  border: none;
+  font-size: 18px;
+  text-align: center;
+  color: white;
+  height: 32px;
+  background-color: unset !important;
 }
