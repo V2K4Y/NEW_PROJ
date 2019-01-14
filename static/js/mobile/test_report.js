@@ -67,7 +67,7 @@
         }
     }]);
     
-    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$window', function($scope, $http, $window){
+    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$window', '$rootScope', function($scope, $http, $window, $rootScope){
     
         $scope.ajaxLoading = true;
         $scope.reviewed = true;
@@ -103,6 +103,7 @@
             $http(req).then(function(result){
                 if (result.data.status) {
                     $scope.report_data = result.data.result.data;
+                    $rootScope.root_user_data = result.data.result.user;
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                         $scope.p_analytics_data[i] = {
                             "name": $scope.report_data.scorecard[i][0],

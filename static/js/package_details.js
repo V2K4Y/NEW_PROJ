@@ -1,6 +1,6 @@
 (function(){
 	
-	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$window', function($scope, $sce, $http, $window){
+	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$window', '$rootScope', function($scope, $sce, $http, $window, $rootScope){
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
 		}
@@ -20,6 +20,7 @@
 			$http({method:'GET', url:'/api/v1' + location.pathname, headers:{'Content-Type':'application/json'}}).then(function(response){
 				if (response.data.status) {
 					$scope.product = response.data.result.data;
+					$rootScope.root_user_data = response.data.result.user;
 					$scope.totalPrice = $scope.product[2];
 				}
 			},

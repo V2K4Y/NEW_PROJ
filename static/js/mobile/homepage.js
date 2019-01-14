@@ -75,7 +75,7 @@
         
     });
 
-    TestSeries.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', '$q', function($scope, $http, $timeout, anchorSmoothScroll, $location, $q){
+    TestSeries.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', '$q', '$rootScope', function($scope, $http, $timeout, anchorSmoothScroll, $location, $q, $rootScope){
         $scope.allData = {};
         $scope.showL2Datas = [];
         $scope.L2PopUpStatus = false;
@@ -104,6 +104,7 @@
                     data = data.result.data;
                     if (type == 'all') {
                         $scope.allData = data;
+                        $rootScope.root_user_data = response.data.result.user;
                     }
                     else if (type == 'L1') {
                         $scope.allData.L0[L0_indexId].L1 = data;

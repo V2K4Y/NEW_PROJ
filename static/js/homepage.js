@@ -73,7 +73,7 @@
         };
         
     });
-    TestSeries.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', '$q', function($scope, $http, $timeout, anchorSmoothScroll, $location, $q){
+    TestSeries.controller('AllTestCtrl', ['$scope', '$http', '$timeout', 'anchorSmoothScroll', '$location', '$q', '$rootScope', function($scope, $http, $timeout, anchorSmoothScroll, $location, $q, $rootScope){
         $scope.homeAjaxLoading = true;
         $scope.allData = {};
         $scope.allL0TopNames = [];
@@ -108,6 +108,7 @@
                     data = data.result.data;
                     if (type == 'all') {
                         $scope.allData = data;
+                        $rootScope.root_user_data = response.data.result.user;
                         for (var i = 0; i < $scope.allData.L0.length; i++) {
                             if (i < 7) {
                                 $scope.allL0TopNames[i] = $scope.allData.L0[i].name;

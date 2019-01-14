@@ -1,6 +1,6 @@
 (function() {
 
-TestSeries.controller('SingleCtrl', ['$scope', '$http', function($scope, $http){
+TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($scope, $http, $rootScope){
 	$scope.allData = [];
 	$scope.showData = {};
 	$scope.currentIndex = 0;
@@ -19,7 +19,8 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', function($scope, $http){
 			data = response.data;
 			if (data.status) {
 				$scope.allData = data.result.data;
-				$scope.ajaxLoading = false;
+				$rootScope.root_user_data = data.result.user;
+				$scope.ajaxLoading = false;				
 			}
 		},
 		function(error) {

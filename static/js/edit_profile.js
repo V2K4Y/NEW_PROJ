@@ -1,6 +1,6 @@
 (function () {
     
-	TestSeries.controller('EditProfileCtrl', ['$scope', '$http', function($scope, $http){
+	TestSeries.controller('EditProfileCtrl', ['$scope', '$http', '$rootScope', function($scope, $http, $rootScope){
 		$scope.user_data = {};
 		$scope.allStates = [];
 		$scope.allCities = [];
@@ -31,6 +31,7 @@
 				var data = response.data;
 				if (data.status) {
 					$scope.user_data = data.result.data;
+					$rootScope.root_user_data = data.result.user;
                     $scope.updated_image = $scope.user_data.profile_image;
 					$scope.u_name = $scope.user_data.name;
 					

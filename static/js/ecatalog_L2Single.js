@@ -1,6 +1,6 @@
 (function () {
 
-TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', function($scope, $sce, $http, $window, $anchorScroll, $location){
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$rootScope', function($scope, $sce, $http, $window, $anchorScroll, $location, $rootScope){
 
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
@@ -47,6 +47,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				data = data.result.data;
 				if (subject_name == "all") {
 					$scope.all_test = data;
+					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
 				}

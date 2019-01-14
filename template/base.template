@@ -88,11 +88,12 @@
                     <li class="loginbtn"><a target="_self" href="/login">Login</a></li>
                     <li class="signupbtn"><a target="_self" href="/signup">Sign Up</a> </li>
                     <li class="TS_div_logout myaccountbtn">
-                       <a><img src="{{ static_url('images/user_profile.png') }}" alt="userimage" class="img-responsive"> <span>User<i class="fa fa-angle-down"></i></span></a>
+                       <a><img src="{{ static_url('images/user_profile.png') }}" alt="userimage" class="img-responsive"> <span><span ng-if="isLoggedIn()" ng-bind="root_user_data.name"></span><span ng-if="!isLoggedIn()">User</span> <i class="fa fa-angle-down"></i></span></a>
                        <div class="TS_logout">
-                          <ul class="TS_logout_list">
-                             <li><a target="_self" href="/logout">Logout</a> </li>
-                             <li><a target="_self" href="/my_tests">View Profile</a> </li>
+                            <ul class="TS_logout_list">
+                                <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin">Admin Panel</a> </li>
+                                <li><a target="_self" href="/my_tests">View Profile</a> </li>
+                                <li><a target="_self" href="/logout">Logout</a> </li>
                           </ul>
                        </div>
                     </li>
@@ -400,6 +401,7 @@
         jQuery(document).ready(function($) {
             $(".TS_Search_Modal_head").show();
             $(".testS_examSearch_list").show();
+            $("#admin_li").css('display', 'block');
         });
     </script>
     {% if r_data.get('whitelabel_priviledge_client') %}

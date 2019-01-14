@@ -4,6 +4,9 @@ TestSeries.filter('ceil', function() {
         return Math.ceil(input);
     };
 });
+TestSeries.run(['$rootScope', function($rootScope) {
+    $rootScope.root_user_data;
+}]);
 (function () {
     jQuery(document).ready(function($) {
         function getCookie(key) {

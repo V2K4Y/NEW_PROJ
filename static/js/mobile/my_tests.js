@@ -28,7 +28,7 @@
         }
     });
 
-    TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', function ($scope, $sce, $http, $window, $location) {
+    TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$rootScope', function ($scope, $sce, $http, $window, $location, $rootScope) {
 
         $scope.updated_image = "";
         $scope.u_name = "";
@@ -64,6 +64,7 @@
             $http(req).then(function (response) {
                 if (response.data.status) {
                     $scope.user_data = response.data.result.data;
+                    $rootScope.root_user_data = response.data.result.user;
                     $scope.updated_image = $scope.user_data.profile_image;
                     if (!reload_) {
                         $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted');
