@@ -21,7 +21,11 @@
 }
 body{
   font-family:Raleway-Regular;
-  font-size:16px
+  font-size:16px;
+  -webkit-user-select: none;
+  -moz-user-select: -moz-none;
+  -ms-user-select: none;
+  user-select: none;
 }
 .NwQs_ExamName_scroll,.NwQs_marking,.ques_ans_details li,.question_nob_list li{
   font-family:Raleway-Medium
@@ -298,7 +302,7 @@ ul.quest_ans_click li{
   font-size:15px;
   font-weight:400;
   margin-bottom:0;
-  display:inline;
+  display:inline-block;
   white-space:pre-wrap
 }
 .NwQs_FormatLeftPart{
