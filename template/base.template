@@ -87,8 +87,8 @@
                     {% if r_data.get('whitelabel_priviledge_client') %}
                     ##$$%%_desktop
                     {% end %}
-                    <li class="loginbtn"><a target="_self" href="/login">Login</a></li>
-                    <li class="signupbtn"><a target="_self" href="/signup">Sign Up</a> </li>
+                    <li class="loginbtn"><a target="_self" ng-href="{{! createLogin() }}">Login</a></li>
+                    <li class="signupbtn"><a target="_self" ng-href="{{! createSignup() }}">Sign Up</a> </li>
                     <li class="TS_div_logout myaccountbtn">
                        <a><img src="{{ static_url('images/user_profile.png') }}" alt="userimage" class="img-responsive"> <span><span ng-if="isLoggedIn()" ng-bind="root_user_data.name"></span><span ng-if="!isLoggedIn()">User</span> <i class="fa fa-angle-down"></i></span></a>
                        <div class="TS_logout">

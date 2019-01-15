@@ -389,6 +389,33 @@ TestSeries.run(['$rootScope', function($rootScope) {
 					console.log("Something went wrong! Please try again later!");
 				});
 			}
-		}
+        }
+        // function to decode and get query argument in url based on key, if present
+		function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+        $scope.createLogin = function () {
+            var url = "/login"
+            next = getUrlArgument("next");
+            if (next != "") {
+                url = "/login" + "?next=" + encodeURIComponent(next)
+            }
+            return url;
+        }
+        $scope.createSignup = function () {
+            var url = "/signup"
+            next = getUrlArgument("next");
+            if (next != "") {
+                url = "/signup" + "?next=" + encodeURIComponent(next)
+            }
+            return url;
+        }
     }]);
 })();

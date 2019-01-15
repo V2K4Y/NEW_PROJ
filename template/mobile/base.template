@@ -88,8 +88,8 @@
                                 <div class="tsmob_header_text">
                                     <span class="eg_welcome_user">Hey there, Goodluck! <span id="eg_user_name" ng-bind="root_user_data.name">!</span></span> 
                                     <div id="eg_user_links" class="login_signup">
-                                        <a target="_self" id="eg_login_url" href="/login">Login</a>  
-                                        <a target="_self" id="eg_register_url" href="/signup" class="TS_active">Signup</a>
+                                        <a target="_self" id="eg_login_url" ng-href="{{! createLogin() }}">Login</a>  
+                                        <a target="_self" id="eg_register_url" ng-href="{{! createSignup() }}" class="TS_active">Signup</a>
                                     </div>
                                     <div id="eg_user_links" class="logout_btn">
                                         <a target="_self" href="/logout">Logout</a>
