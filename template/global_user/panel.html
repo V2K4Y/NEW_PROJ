@@ -1,0 +1,32 @@
+{% extends base.html %}
+
+{% block resources_header %}
+
+{% end %}
+
+{% block main %}
+<div class="row data_area">
+
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                <strong>Clients</strong>
+            </div>
+            <div class="card-body">
+                
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="client_table"></div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% end %}
+
+{% block resources_footer %}
+ <script src="{{ static_url('js/global_user/panel.js') }}"></script> 
+{% end %}

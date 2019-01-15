@@ -1,4 +1,5 @@
 from .global_user_base import GlobalUser_BaseHanndler
+from tornado.web import escape, HTTPError
 from tornado.web import escape
 
 
@@ -26,3 +27,57 @@ class LoginHandler(GlobalUser_BaseHanndler):
         else:
             self.settings['log'].info(' >> Incorrect credentials')
             return self.write_api_response("", False, "Incorrect credentials")
+
+
+class ajax_sales(GlobalUser_BaseHanndler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, domain FROM eg_whitelabel_clients;"
+                clients = await connection.fetch(q)
+                qp1 = ["x%s.sum AS sales_sum_%s" % ( cl['id'], cl['id'] ) for cl in clients]
+                qp2 = ["(SELECT COALESCE( SUM(amount) , 0 ) AS sum FROM eg_%s_payment_transactions) AS x%s" % (cl['id'], cl['id']) for cl in clients]
+                q = "SELECT %s FROM %s" % (','.join(qp1), ','.join(qp2))
+                sales_dist = await connection.fetchrow(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering sales data")
+
+        client_dist = [ [cl['domain'], float(sales_dist['sales_sum_%s' % cl['id']]) ] for cl in clients]
+        data = { 'client_dist': client_dist}
+        self.write(data)
+
+
+class ajax_panel(GlobalUser_BaseHanndler):
+    async def get(self):
+        res = None
+        data = {}
+        if self.get_argument('ClientDetails',None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                    SELECT *
+                    FROM eg_whitelabel_clients AS WL;
+                    '''
+                    res = await connection.fetch(q)
+                    self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
+
+            client_data = [[  int(data['id']), data['domain'], data['fqdn'] ] for data in res]
+            data = { 'client_data': client_data }
+
+        elif self.get_argument('show_details',None) is not None:
+            client_id = int(self.get_argument('client_id',None))
+            keys = ( 'name_brand', 'contact_no', 'contact_email' )
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q='''SELECT meta_key, meta_value 
+                    FROM eg_whitelabel_client_meta 
+                    WHERE meta_key = ANY($1::text[]) AND client_id = $2;
+                    '''
+                    res = await connection.fetch(q, keys, client_id)
+                    self.settings['log'].info("#DB_CALL: Gathering Clients Meta Info")
+            data = {  x['meta_key']: x['meta_value']    for x in res}
+        
+        if res is None:
+            print('>> ERROR: Invalid argument')
+            raise HTTPError(500)
+        else:
+            return self.write(data)
