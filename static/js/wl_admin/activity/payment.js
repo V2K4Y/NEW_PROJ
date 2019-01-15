@@ -31,6 +31,7 @@
             json_data = response;
             var total_amount = 0;
             var html = "";
+            var sales_graph_ds = { 'amount': [], 'date': [], 'xAxisDate':[] }
             if(amount_data == null) {
                 var min_amount = 0;
                 var max_amount = 0;
@@ -72,6 +73,11 @@
                             <td>${nonDevReadableDateTime(data[5])}</td>
                         </tr>
                     `;
+                    sales_graph_ds['amount'].push(data[3]);
+                    sales_graph_ds['date'].push(data[5]);
+                    console.log(data[5]);
+                    sales_graph_ds['xAxisDate'].push(new Date(data[5]).toLocaleDateString());
+                    ;
                 });
                 $("#total_amount").html('&#8377; '+total_amount);
                 $("#min_amount").val(min_amount);
@@ -87,6 +93,7 @@
                 html = '<b class="text-center text-danger">No activity</b>';
             }
             $('#pricing_table').html(html);
+            onchange(sales_graph_ds);
         });
     }
 
@@ -206,6 +213,7 @@
         else {
             filter_data = json_data;
         }
+        //onchange(filter_data['amount'],filter_data['date'])
         createTable(filter_data);
     }
 
@@ -233,3 +241,46 @@
         });
         $('#pricing_table').html(html);
     }
+
+    
+    function onchange(sales_graph_ds) {
+        $('#transactions').show();
+        
+        var amount = sales_graph_ds['amount'];
+        var date = sales_graph_ds['date'];
+        var xAxisVal = sales_graph_ds['xAxisDate'];
+        var myLineChart = new Chart($('#transactions_graph'), {
+            type: 'line',
+            "data": { 
+                "labels": date, 
+                "datasets": [{ 
+                    "data": amount , 
+                    "fill": false, 
+                    "borderColor": "rgb(75, 192, 192)", 
+                    "lineTension": 0,
+                    }] 
+                },
+            
+            "options": {
+                scales: {
+                    yAxes: [{
+                        ticks: {
+                            beginAtZero:true
+                        }
+                    }]
+                }
+            }
+                
+            });
+
+    }
+
+    
+function getRandomColorHex2() {
+    var hex = "0123456789ABCDEF",
+        color = "#";
+    for (var i = 1; i <= 6; i++) {
+        color += hex[Math.floor(Math.random() * 16)];
+    }
+    return color;
+}

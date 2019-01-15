@@ -2,12 +2,6 @@ from .global_user_base import GlobalUser_BaseHanndler
 from tornado.web import escape, HTTPError
 from tornado.web import escape
 
-WEBSITE_UPDATE_CLIENT_META_KEYS = {
-
-    'client_info': {
-        'card_1': ( 'name_brand', 'contact_no', 'contact_email' ),
-    }
-}
 
 class LoginHandler(GlobalUser_BaseHanndler):
     async def post(self):
@@ -64,16 +58,14 @@ class ajax_panel(GlobalUser_BaseHanndler):
                     FROM eg_whitelabel_clients AS WL;
                     '''
                     res = await connection.fetch(q)
-                    self.settings['log'].info(" ## DB_CALL: Gathering clients info")
+                    self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
 
             client_data = [[  int(data['id']), data['domain'], data['fqdn'] ] for data in res]
             data = { 'client_data': client_data }
 
-        elif self.get_argument('edit_details',None) is not None:
+        elif self.get_argument('show_details',None) is not None:
             client_id = int(self.get_argument('client_id',None))
-
-            keys = WEBSITE_UPDATE_CLIENT_META_KEYS['client_info']['card_1']
-
+            keys = ( 'name_brand', 'contact_no', 'contact_email' )
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q='''SELECT meta_key, meta_value 
