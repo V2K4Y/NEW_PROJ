@@ -45,7 +45,11 @@ function updateStats() {
                     labels: data_names
                 },
                 options: {
-                    responsive: true
+                    responsive: true,
+                    legend: {
+                        display: true,
+                    },
+                    maintainAspectRatio: false,
                 }
             });
         } else {
