@@ -262,6 +262,15 @@ ul.ques_paper_breadcrumb li+li::before{
   transition:.3s;
   font-size:15px
 }
+.NwQs_ExamNameTab button[disabled] {
+  cursor: not-allowed;
+  color: #bdb4b4;
+}
+.NwQs_ExamNameTab button[disabled]:hover {
+  background-color: unset !important;
+  color: #bdb4b4 !important;
+  border-radius: unset !important;
+}
 .NwQs_ExamNameTab button.active,.NwQs_ExamNameTab button:hover{
   background-color:#314175;
   color:#dee3e9;

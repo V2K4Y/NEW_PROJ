@@ -45,7 +45,7 @@
 			<span class="NwQs_QuesPaperName NwQs_marking" ng-bind="test_name"></span>
 		</div>
 		<div class="NwQs_langS" ng-if="test_status != 0">
-			<p class="NwQs_marking">Time Left: <span ng-bind="display_time"></span></p>
+			<p ng-if="!test_data.sec_timing || test_mode" class="NwQs_marking">Time Left: <span ng-bind="display_time"></span></p>
 			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()">Enter Full Screen</span><span ng-if="isFullScreen()">Exit Full Screen</span></a>
 		</div>
 	</div>
@@ -86,14 +86,17 @@
 				</div>
 				<div class="NwQs_langS">
 					<p class="NwQs_marking">Marks: <span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
-					<!-- <p class="NwQs_marking">Section Time Left: 25:06</p> -->
+					<p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time"></span></p>
 				</div>
 			</div>
 			<div class="NwQs_ExamTopic">
 				<div class="NwQs_ExamNameTab">
 					<span class="NwQs_sectionText">Sections | </span>
 					<div class="NwQs_ExamName_scroll">
-						<button class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name'][viewLangInt]" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''"></button>
+						<button class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
+							<i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
+							<span ng-bind="sec['sec_name'][viewLangInt]"></span>
+						</button>
 					</div>
 				</div>
 				<div class="NwQs_langS NwQs_langSelectOption">
