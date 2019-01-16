@@ -30,13 +30,14 @@
 {% block main %}
 <div class="row">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card" style="display: none" id="transactions">
+        <div class="card" style="display: none;" id="transactions_graph">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Transactions Graph</strong>
             </div>
             <div class="card-body" >
-                <canvas id="transactions_graph" width="600" height="150" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;"></canvas>
+                <canvas width="600" height="150" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;">
+                </canvas>
             </div>
             <div class="card-footer">
             </div>
@@ -46,13 +47,13 @@
 
 
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card">
+        <div class="card" style="display: none;" id="card_transactions_table">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Transactions</strong>
             </div>
             <div class="card-body">
-                <div class="row" style="display:none" id="filter_row">
+                <div class="row">
                     <div class="col-sm-12 col-md-2 col-lg-2 col-xl-2">
                         <div class="callout callout-info">
                             <small class="text-muted">Total Amount</small><br>
@@ -108,7 +109,8 @@
                                 <th scope="col" id="date" >Date</th>
                             </tr>
                         </thead>
-                        <tbody id="pricing_table"></tbody>
+                        <tbody>
+                        </tbody>
                     </table>
                 </div>
             </div>
