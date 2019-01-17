@@ -389,8 +389,11 @@
 							<h5 ng-bind="test_name"></h5>
 							<p></p>
 							<div class="col-xs-12 padding_zero">
-								<div class="col-xs-6 padding_zero">
+								<div class="col-xs-6 padding_zero" ng-if="!test_data.sec_timing || test_mode">
 									Time Left: <span ng-bind="display_time"></span>
+								</div>
+								<div class="col-xs-6 padding_zero" ng-if="test_data.sec_timing && !test_mode">
+									Section Time Left: <span ng-bind="display_time"></span>
 								</div>
 								<div class="col-xs-6 set_right">
 									View in: &nbsp;
@@ -410,7 +413,10 @@
 				</div>
 				<div class="row">
 					<div class="mobQS_tab">
-						<button class="mobQS_tablinks" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-bind="sec['sec_name'][viewLangInt]" ng-class="((show_questions.sec_id==sec.sec_id)?'active':'')"></button>
+						<button class="mobQS_tablinks" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="((show_questions.sec_id==sec.sec_id)?'active':'')" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
+							<i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
+							<span ng-bind="sec['sec_name'][viewLangInt]"></span>	
+						</button>
 					</div>
 				</div>
 			</div>

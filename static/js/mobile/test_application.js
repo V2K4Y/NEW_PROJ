@@ -72,7 +72,7 @@
 		    }
 		}}]);
 	
-	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', function($scope, $interval, $http, $timeout, $window){
+	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', '$location', function($scope, $interval, $http, $timeout, $window, $location){
 	
 		$scope.test_data = [];
 		$scope.user_input_arr = [];
@@ -96,6 +96,8 @@
 		$scope.defaultLangINT = "1";
 		$scope.onSubmitTestConf = false;
 		$scope.openSide = false;
+		$scope.section_timer_flag = false;
+		$scope.test_mode = false;
 
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
@@ -118,6 +120,9 @@
 		}
 		
 		$scope.load = function () {
+			if ($location.search().render == 'test_mode') {
+				$scope.test_mode = true;
+			}
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
 		}
 		
@@ -138,28 +143,81 @@
 			}
 			$scope.viewLangInt = $scope.defaultLangINT;
 		}
+		function background_timer () {
+			var test_time = $scope.test_data['test_time'];
+			var background_interval_count = $interval(function() {
+				if (test_time <= 0 || $scope.s == 1) {
+					$interval.cancel(background_interval_count);
+				}
+				test_time --;
+				consume_time = $scope.test_data['test_time'] - test_time - $scope.sections.length;
+				$scope.t_con = consume_time < 0 ? 0 : consume_time;
+			}, 1000);
+		}
+		function sec_time_clock (getTime) {
+			var test_time = getTime;
+			$interval.cancel($scope.interval_count);
+			$scope.interval_count = $interval(function() {
+				if (test_time <= 0 || $scope.s == 1) {
+					if($scope.s == 1) {
+						$interval.cancel($scope.interval_count);	
+					}
+					else {
+						$interval.cancel($scope.interval_count);
+						var sectionIndex = $scope.sections.findIndex(a_key => a_key.sec_id==$scope.show_questions.sec_id);	
+						if($scope.sections.length == sectionIndex + 1 && $scope.s == 0) {
+							$scope.submit_test();
+						}
+						else if($scope.sections.length > sectionIndex + 1) {
+							$scope.section_timer_flag = true;
+							$scope.load_questions(sectionIndex + 1);
+							$scope.section_timer_flag = false;
+							sec_time_clock($scope.show_questions.sec_time);
+						}
+					}
+				}
+				var hours = Math.floor(test_time/3600);
+				var min_left = Math.floor(test_time - (hours*3600));
+				var min = Math.floor(min_left/60);
+				var sec = Math.floor(min_left - (min*60));
+				test_time --;
+				
+				// $scope.t_con = $scope.test_data['test_time'] - test_time;
+				$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+			}, 1000);
+		}
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.data.status) {
         			$scope.test_status = 1;
         			$scope.ajaxLoading = false;
-        			var test_time = $scope.test_data['test_time'];
-					$scope.interval_count = $interval(function() {
-						if (test_time <= 0 || $scope.s == 1) {
-							$interval.cancel($scope.interval_count);
-							if ($scope.s == 0) {
-								$scope.submit_test();
+        			if ($scope.test_mode) {
+						$scope.section_timer_flag = true;
+					}
+					if (!$scope.test_data.sec_timing || $scope.test_mode) {
+						var test_time = $scope.test_data['test_time'];
+						$scope.interval_count = $interval(function() {
+							if (test_time <= 0 || $scope.s == 1) {
+								$interval.cancel($scope.interval_count);
+								if ($scope.s == 0) {
+									$scope.submit_test();
+								}
 							}
-						}
-						var hours = Math.floor(test_time/3600);
-						var min_left = Math.floor(test_time - (hours*3600));
-						var min = Math.floor(min_left/60);
-						var sec = Math.floor(min_left - (min*60));
-						test_time --;
-						$scope.t_con = $scope.test_data['test_time'] - test_time;
-						$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
-					}, 1000);
+							var hours = Math.floor(test_time/3600);
+							var min_left = Math.floor(test_time - (hours*3600));
+							var min = Math.floor(min_left/60);
+							var sec = Math.floor(min_left - (min*60));
+							test_time --;
+							$scope.t_con = $scope.test_data['test_time'] - test_time;
+							$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+						}, 1000);
+					}
+					else {
+						var test_time = $scope.show_questions.sec_time;
+						sec_time_clock(test_time);
+						background_timer();
+					}
 		        }
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
@@ -237,6 +295,7 @@
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
+					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
@@ -291,14 +350,16 @@
 	
 		//loading questions
 		$scope.load_questions = function (arg) {
-			$scope.show_questions = $scope.sections[arg];
-			$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-			if ($scope.sections[arg].lastCounter == 1 || $scope.sections[arg].sec_questions.length < $scope.sections[arg].lastCounter) {
-				$scope.change_counter('res');
-			}
-			else {
-				$scope.q_no_count = $scope.sections[arg].lastCounter;
-				$scope.show_pin_q($scope.sections[arg].lastCounter, $scope.sections[arg].sec_id, $scope.sections[arg].sec_questions[$scope.sections[arg].lastCounter-1].qid);
+			if ((!$scope.section_timer_flag && !$scope.show_questions.sec_time) || ($scope.section_timer_flag && $scope.show_questions.sec_time)) {
+				$scope.show_questions = $scope.sections[arg];
+				$scope.show_single_question = $scope.show_questions['sec_questions'][0];
+				if ($scope.sections[arg].lastCounter == 1 || $scope.sections[arg].sec_questions.length < $scope.sections[arg].lastCounter) {
+					$scope.change_counter('res');
+				}
+				else {
+					$scope.q_no_count = $scope.sections[arg].lastCounter;
+					$scope.show_pin_q($scope.sections[arg].lastCounter, $scope.sections[arg].sec_id, $scope.sections[arg].sec_questions[$scope.sections[arg].lastCounter-1].qid);
+				}
 			}
 		}
 	
@@ -338,8 +399,10 @@
 					}
 				}
 				else {
-					$scope.load_questions(secIndex+1);
-					$scope.change_counter('res');
+					if(!$scope.show_questions.sec_timing) {
+						$scope.load_questions(secIndex+1);
+						$scope.change_counter('res');
+					}
 				}
 			}
 			else {
@@ -515,7 +578,7 @@
 						$scope.rid = data.rid;
 					}
 					else {
-						$scope.test_submit_error = data.error_msg;
+						$scope.test_submit_error = data.msg;
 					}
 				},
 	            function(error) {

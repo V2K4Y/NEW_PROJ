@@ -108,6 +108,16 @@ body{
   font-size: 15px;
   text-transform: uppercase;
 }
+.mobQS_tab button[disabled] {
+  cursor: not-allowed;
+  color: #bdb4b4;
+}
+.mobQS_tab button[disabled]:hover {
+  background-color: unset !important;
+  color: #bdb4b4 !important;
+  border-radius: unset !important;
+  border-bottom: none !important;
+}
 .mobQS_tab button:hover,.mobQS_tab button.active {
   color: #fff;
   border-bottom: 3px solid #fff;
