@@ -341,7 +341,7 @@
 	
 		//loading questions
 		$scope.load_questions = function (arg) {
-			if ((!$scope.section_timer_flag && !$scope.show_questions.sec_time) || ($scope.section_timer_flag && $scope.show_questions.sec_time)) {
+			if ((!$scope.section_timer_flag && !$scope.show_questions.sec_time) || ($scope.section_timer_flag && $scope.show_questions.sec_time) || ($scope.section_timer_flag && !$scope.show_questions.sec_time)) {
 				$scope.show_questions = $scope.sections[arg];
 				$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 				if ($scope.sections[arg].lastCounter == 1 || $scope.sections[arg].sec_questions.length < $scope.sections[arg].lastCounter) {

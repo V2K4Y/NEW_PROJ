@@ -260,7 +260,8 @@ ul.ques_paper_breadcrumb li+li::before{
   cursor:pointer;
   padding:5px 10px;
   transition:.3s;
-  font-size:15px
+  font-size:15px;
+  margin-left: 5px;
 }
 .NwQs_ExamNameTab button[disabled] {
   cursor: not-allowed;
