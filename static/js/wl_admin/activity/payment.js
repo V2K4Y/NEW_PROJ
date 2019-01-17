@@ -1,6 +1,7 @@
 "use strict";
 window.onload = init();
 var JSON_DATA, FILTER_DATA;
+var TRANSACTION_GRAPH = null;
 
 function init() {
     getPaymentDetails();
@@ -70,12 +71,6 @@ function getPaymentDetails(date_data = null, amount_data = null) {
         $('#card_transactions_table').fadeIn(500);
     });
 }
-
-$("#resetBtn").click(function () {
-    // Click event for reset button
-    getPaymentDetails();
-    $("#search_name").val("");
-});
 
 $("#applytBtn").click(function () {
     // Click event for apply button
@@ -172,6 +167,60 @@ function createTable(FILTER_DATA) {
     $('#card_transactions_table table tbody').html(html);
 }
 
+function createGraph(sales_graph_ds) {
+    // Showing graph initially makes the graph animation visible
+    $('#transactions_graph').fadeIn(500);
+    if (TRANSACTION_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        TRANSACTION_GRAPH.destroy();
+    }
+    // Also the width of graph has to be adjusted to prevent too much cluttering of points
+    var points_area_constant = 10;
+    $('.canvasAreaWrapper').css('width', points_area_constant*sales_graph_ds['amount'].length);
+    // Prepare chart
+    var myLineChart = new Chart($('#transactions_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: sales_graph_ds['date'],
+            datasets: [{
+                "label": "Transaction amount",
+                "data": sales_graph_ds['amount'],
+                "fill": false,
+                "borderColor": "rgb(75, 192, 192)",
+                //"lineTension": 1,
+                //cubicInterpolationMode: 'default',
+                //"showLine": false
+            }]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: 'll h:mm a'
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90
+                    }
+                }],
+            },
+            tooltips: {
+                intersect: false
+            },
+        }
+    });
+    TRANSACTION_GRAPH = myLineChart;
+}
+
+$("#resetBtn").click(function () {
+    // Click event for reset button
+    getPaymentDetails();
+    $("#search_name").val("");
+});
+
 //######## UTILITY FUNCTIONS #################################
 
 function stdDate(date) {
@@ -187,34 +236,6 @@ function nonDevReadableDateTime(data) {
 
 function intersection(arr1, arr2) {
     return arr1.filter(function (v) { return arr2.indexOf(v) >= 0; })
-}
-
-function createGraph(sales_graph_ds) {
-    $('#transactions_graph').show();
-    var amount = sales_graph_ds['amount'];
-    var date = sales_graph_ds['date'];
-    var xAxisVal = sales_graph_ds['xAxisDate'];
-    var myLineChart = new Chart($('#transactions_graph canvas'), {
-        type: 'line',
-        data: {
-            "labels": date,
-            "datasets": [{
-                "data": amount,
-                "fill": false,
-                "borderColor": "rgb(75, 192, 192)",
-                "lineTension": 0,
-            }]
-        },
-        options: {
-            scales: {
-                yAxes: [{
-                    ticks: {
-                        beginAtZero: true
-                    }
-                }]
-            },
-        }
-    });
 }
 
 // Safety precautions for values

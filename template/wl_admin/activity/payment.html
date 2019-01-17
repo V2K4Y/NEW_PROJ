@@ -1,30 +1,7 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
-<style>
-    .filter-icon {
-        font-size: 1.8em;
-        cursor: pointer;
-    }
-    .filter-icon:hover {
-        color: gray;
-    }
-    .remove_border {
-        border-left-color: unset;
-        border-left: unset;
-    }
-    .float_right {
-        float: right;
-    }
-    .no_margin_left {
-        margin-left: unset !important;
-    }
-    .cursor_p {
-        cursor: pointer;
-        width: 0%;
-        margin-top: 5px;
-    }
-</style>
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/activity/payment.css') }}">
 {% end %}
 
 {% block main %}
@@ -35,16 +12,19 @@
                 <i class="fa fa-align-justify"></i>
                 <strong>Transactions Graph</strong>
             </div>
-            <div class="card-body" >
-                <canvas width="600" height="150" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;">
-                </canvas>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor" height="30">
+                        </canvas>
+                    </div>
+                </div>
             </div>
             <div class="card-footer">
             </div>
         </div>
     </div>
-    
-
 
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="card" style="display: none;" id="card_transactions_table">
@@ -101,12 +81,20 @@
                         <thead class="thead-light">
                             <tr>
                                 <th scope="col">#</th>
-                                <th scope="col"><span id="name_filter">Name</span><span style="display:none;" id="name_filter_span"><input type="text" onkeyup="jsFilter()" id="name_filter_data" /></span><span id="name_filter_icon" onclick="openOneFilter('name_filter')" class="fa fa-filter float_right cursor_p"></span></th>
-                                <th scope="col"><span id="phone_filter">Phone</span><span style="display:none;" id="phone_filter_span"><input type="text" onkeyup="jsFilter()" id="phone_filter_data" /></span><span id="phone_filter_icon" onclick="openOneFilter('phone_filter')" class="fa fa-filter float_right cursor_p"></span></th>
-                                <th scope="col"><span id="email_filter">Email</span><span style="display:none;" id="email_filter_span"><input type="text" onkeyup="jsFilter()" id="email_filter_data" /></span><span id="email_filter_icon" onclick="openOneFilter('email_filter')" class="fa fa-filter float_right cursor_p"></span></th>
-                                <th scope="col" id="amount" >Amount</th>
-                                <th scope="col"><span id="txnid_filter">TXNID</span><span style="display:none;" id="txnid_filter_span"><input type="text" onkeyup="jsFilter()" id="txnid_filter_data" /></span><span id="txnid_filter_icon" onclick="openOneFilter('txnid_filter')" class="fa fa-filter float_right cursor_p"></span></th>
-                                <th scope="col" id="date" >Date</th>
+                                <th scope="col"><span id="name_filter">Name</span><span style="display:none;" id="name_filter_span"><input
+                                            type="text" onkeyup="jsFilter()" id="name_filter_data" /></span><span id="name_filter_icon"
+                                        onclick="openOneFilter('name_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col"><span id="phone_filter">Phone</span><span style="display:none;" id="phone_filter_span"><input
+                                            type="text" onkeyup="jsFilter()" id="phone_filter_data" /></span><span id="phone_filter_icon"
+                                        onclick="openOneFilter('phone_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col"><span id="email_filter">Email</span><span style="display:none;" id="email_filter_span"><input
+                                            type="text" onkeyup="jsFilter()" id="email_filter_data" /></span><span id="email_filter_icon"
+                                        onclick="openOneFilter('email_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col" id="amount">Amount</th>
+                                <th scope="col"><span id="txnid_filter">TXNID</span><span style="display:none;" id="txnid_filter_span"><input
+                                            type="text" onkeyup="jsFilter()" id="txnid_filter_data" /></span><span id="txnid_filter_icon"
+                                        onclick="openOneFilter('txnid_filter')" class="fa fa-filter float_right cursor_p"></span></th>
+                                <th scope="col" id="date">Date</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -122,6 +110,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/activity/payment.js') }}"></script>
 {% end %}
