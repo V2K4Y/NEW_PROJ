@@ -1,0 +1,37 @@
+.filter-icon {
+    font-size: 1.8em;
+    cursor: pointer;
+}
+.filter-icon:hover {
+    color: gray;
+}
+.remove_border {
+    border-left-color: unset;
+    border-left: unset;
+}
+.float_right {
+    float: right;
+}
+.no_margin_left {
+    margin-left: unset !important;
+}
+.cursor_p {
+    cursor: pointer;
+    width: 0%;
+    margin-top: 5px;
+}
+
+.canvasWrapper {
+    position: relative;
+    overflow-x: scroll;
+}
+.canvasWrapper > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+.canvasAreaWrapper {
+    min-width: 600px;
+    position: relative;
+}
