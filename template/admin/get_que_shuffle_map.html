@@ -26,6 +26,7 @@
 <script src="{{ static_url('js/shuffle.js') }}"></script>
 <script>
     function updateTable(json_data) {
+
         shuffle(json_data);
         var html = "";
         $.each(json_data[0]['sec_details'], function(_, section) {
@@ -59,8 +60,8 @@
     function getJSON(testid, callback) {
         var url = location.origin + "/api/v1/testapp/testget/" + testid;
         console.log('Invoking URL:', url);
-        $.getJSON(url, function (json_data) {
-            callback(json_data);
+        $.getJSON(url, function (resp) {
+            callback(resp.result.data);
         });
     }
 
