@@ -94,8 +94,8 @@
     function getJSON(testid, callback) {
         var url = location.origin + "/api/v1/testapp/testget/" + testid;
         console.log('Invoking URL:', url);
-        $.getJSON(url, function (json_data) {
-            callback(json_data);
+        $.getJSON(url, function (resp) {
+            callback(resp.result.data);
         });
     }
 

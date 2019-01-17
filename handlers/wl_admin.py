@@ -415,9 +415,10 @@ class TaxonomyCreateL5(BaseHandler):
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
         duration = self.get_body_argument('duration')
-        origin_source = self.get_body_argument('origin_source', '')
+        origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
-        if not origin_source:
+        enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+        if origin_source is None:
             # These are the cases of operations team input
             origin_source = str(self.eg_hosttable_prefix)
         else:
@@ -468,6 +469,7 @@ class TaxonomyCreateL5(BaseHandler):
                     'test_name': test_name,
                     'test_id': uuid4().hex,
                     'test_time': duration,
+                    'sec_timing': enable_sec_timing
                 },
             'answer': dict(),
             'sect_data': dict(),
@@ -482,6 +484,7 @@ class TaxonomyCreateL5(BaseHandler):
             mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
             shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
+            sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
 
             # Conversions 2.
             #   > First convert to float. (This will preserve any default decimals)
@@ -516,7 +519,7 @@ class TaxonomyCreateL5(BaseHandler):
                     else:
                         mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             # Append
-            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling])
+            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
             sec_count += 1
 
             # Keep a check on max section
@@ -536,6 +539,8 @@ class TaxonomyCreateL5(BaseHandler):
                 'sec_questions': [],
                 'shuffling': sd[3]
             }
+            if enable_sec_timing:
+                per_sect_qdata['sec_time'] = sd[4]
             # Update qdata
             L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
             # Update sect_data
