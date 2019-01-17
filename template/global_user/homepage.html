@@ -1,6 +1,26 @@
 {% extends base.html %}
 
+{% block resources_header %}
+
+{% end %}
+
 {% block main %}
-<div class="row justify-content-center">
+
+<div class="row ">
+        <div class="col-md-6 col-sm-6">
+                <div class="card">
+                    <div class="card-header text-center">Client Distribution
+                    </div>
+                    <div class="card-body text-center">
+                            <canvas id="client_dist" width="717" height="358" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;"></canvas>
+                    </div>
+                </div>
+            </div>
 </div>
+
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/global_user/homepage.js') }}"></script>
 {% end %}

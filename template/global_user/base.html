@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
-    <title>WL Admin</title>
+    <title>Global User</title>
     <!-- Icons-->
     <link href="{{ static_url('node_modules/coreui/dist/vendors/@coreui/icons/css/coreui-icons.min.css') }}" rel="stylesheet" />
     <link href="{{ static_url('node_modules/coreui/dist/vendors/flag-icon-css/css/flag-icon.min.css') }}" rel="stylesheet" />
@@ -27,8 +27,7 @@
         </button>
         <a class="navbar-brand" href="/">
             <img class="navbar-brand-full" src="{{ static_url('images/200x70.png') }}" width="89" height="25" alt="CoreUI Logo">
-            <img class="navbar-brand-minimized" src="{{ static_url('images/favicon-32x32.png') }}" width="30" height="30"
-                alt="CoreUI Logo">
+            <img class="navbar-brand-minimized" src="{{ static_url('images/favicon-32x32.png') }}" width="30" height="30" alt="CoreUI Logo">
         </a>
         <button class="navbar-toggler sidebar-toggler d-md-down-none" type="button" data-toggle="sidebar-lg-show">
             <span class="navbar-toggler-icon"></span>
@@ -39,10 +38,15 @@
             <nav class="sidebar-nav">
                 <ul class="nav">
                     <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin">
+                        <a class="nav-link" href="/global_user">
                             <i class="nav-icon icon-speedometer"></i> Dashboard
                         </a>
                     </li>
+                    <li class="nav-item">
+                            <a class="nav-link" href="/global_user/panel">
+                                <i class="nav-icon cui-monitor"></i>Client Panel
+                            </a>
+                        </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/global_user/logout">
                             <i class="nav-icon cui-account-logout"></i>Logout
@@ -64,7 +68,7 @@
     </div>
     <footer class="app-footer">
         <div>
-            <span>&copy; 2018 EduGorilla Community Pvt. Ltd.</span>
+            <span>&copy; 2019 EduGorilla Community Pvt. Ltd.</span>
         </div>
         <div class="ml-auto">
             <span>Powered by</span>
