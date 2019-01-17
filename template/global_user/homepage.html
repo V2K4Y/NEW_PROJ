@@ -6,13 +6,39 @@
 
 {% block main %}
 
-<div class="row ">
+<div class="row justify-content-center">
+        <div class="col-md-2 col-sm-4">
+            <div class="card text-white bg-info text-center">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase font-weight-bold">Client Count</div>
+                    <div class="text-value-lg py-3" id="client_count">0</div>
+                    <div class="h1 text-muted text-center mb-4">
+                        <i class="icon-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-sm-4">
+            <div class="card text-white bg-info text-center">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase font-weight-bold">Total Sales</div>
+                    <div class="text-value-lg py-3" id="total_sales">0</div>
+                    <div class="h1 text-muted text-center mb-4">
+                        <i class="cui-dollar"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+<div class="row justify-content-center">
         <div class="col-md-6 col-sm-6">
                 <div class="card">
-                    <div class="card-header text-center">Client Distribution
+                    <div class="card-header text-center">Client Sales Distribution
                     </div>
                     <div class="card-body text-center">
+                        <div id="wrapper" style="position: relative; height: 45vh">
                             <canvas id="client_dist" width="717" height="358" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>

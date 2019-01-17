@@ -13,10 +13,15 @@ function get_Sales_graph() {
         var domain=[]
         var sales_sum=[]
         var bg_color=[]
+        var client_count = 0;
+        var total_sales = 0;
         $.each(json_data.client_dist, function(_, sales) {
-        domain.push(sales[0])
-        sales_sum.push(sales[1])
-        bg_color.push(getRandomColorHex2());
+            domain.push(sales[0]);
+            sales_sum.push(parseFloat(sales[1]));
+            client_count = client_count + 1;
+            total_sales = total_sales + parseInt(sales[1]);
+            bg_color.push(getRandomColorHex2())
+        });
 
         var pieChart = new Chart($('#client_dist'), {
             type: 'pie',
@@ -28,12 +33,19 @@ function get_Sales_graph() {
                 labels: domain
             },
             options: {
-                responsive: true
+                responsive: true,
+                legend: {
+                    display: false,
+                },
+                maintainAspectRatio: false
             }
         });
 
-        });
+        console.log(client_count)
+        $('#client_count').html(client_count);
+        $('#total_sales').html(total_sales);
     });
+    
 }
 
 
