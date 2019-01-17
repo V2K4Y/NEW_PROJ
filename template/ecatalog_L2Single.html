@@ -56,13 +56,16 @@
 						<div class="col-xs-12 col-sm-3 col-md-3">
 							<div class="quest_paper_tab">
 								<button class="quest_topictablinks" ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)" title="{{! x.name }}"></button>
+								{% if r_data.get('whitelabel_priviledge_client') %}
+								<div class="test_paper_sidebar">
+									<ul class="test_paper_feedback">
+										<li><img src="{{ static_url('images/discussion.png') }}" class="img-responsive " alt="sidebar_image"><a target="_blank" href="https://forum.edugorilla.com/">Discussion</a> </li>
+									</ul>
+								</div>
+								{% end %}
 							</div>
 						</div>
-						{% if r_data.get('whitelabel_priviledge_client') %}
-						<div class="col-xs-12 col-sm-6 col-md-6 exam_course_test_section">
-						{% else %}
 						<div class="col-xs-12 col-sm-9 col-md-9 exam_course_test_section">
-						{% end %}
 							<div id="physics" class="quest_topictabcontent" ng-if="!ajaxLoading">
 								<div ng-if="zero_L5" class="tst_exam_topic_papers">
 									<center><h3>Coming Soon</h3></center>
@@ -111,15 +114,6 @@
 							</div>
 						</div>
 					</div>
-					{% if r_data.get('whitelabel_priviledge_client') %}
-					<div class="col-xs-12 col-sm-3 col-md-3">
-						<div class="test_paper_sidebar">
-							<ul class="test_paper_feedback">
-								<li><img src="{{ static_url('images/discussion.png') }}" class="img-responsive " alt="sidebar_image"><a target="_self" href="https://forum.edugorilla.com/">Discussion</a> </li>
-							</ul>
-						</div>
-					</div>
-					{% end %}
 				</div>
 				<div id="unlockTest">&nbsp;</div>
 				<div class="row testSunlock">
