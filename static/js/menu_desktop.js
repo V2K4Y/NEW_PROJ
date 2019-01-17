@@ -4,8 +4,19 @@ TestSeries.filter('ceil', function() {
         return Math.ceil(input);
     };
 });
-TestSeries.run(['$rootScope', function($rootScope) {
+TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
     $rootScope.root_user_data;
+    $rootScope.setAlertBoxTimeout = function (title, msg) {
+        $rootScope.boughtPackageExpired = true;
+        $rootScope.errorTitle = title;
+        $rootScope.errorIMsg = msg;
+        $timeout(function(){
+            $rootScope.boughtPackageExpired = false;
+        }, 3000);
+    }
+    $rootScope.setAlertBoxTimeoutClose = function () {
+        $rootScope.boughtPackageExpired = false;
+    }
 }]);
 (function () {
     jQuery(document).ready(function($) {
@@ -88,7 +99,7 @@ TestSeries.run(['$rootScope', function($rootScope) {
         $('.TS_PromoMmodal').css('display', 'block');
     });
 
-    TestSeries.controller('MenuCtrl', ['$scope', '$http', '$q', '$timeout', function($scope, $http, $q, $timeout){
+    TestSeries.controller('MenuCtrl', ['$scope', '$http', '$q', '$timeout', '$rootScope', function($scope, $http, $q, $timeout, $rootScope){
 
         $scope.rmodel = false;
         $scope.rmodel_sub = 1;

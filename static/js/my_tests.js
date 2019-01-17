@@ -42,6 +42,7 @@
         $scope.allStates = $scope.allCities = $scope.showCities = $scope.showCOI = [];
         $scope.subLoad = "";
         $scope.closeAnother = null;
+        $scope.msg = "Your package has been expired!";
 
         $scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard", false);
@@ -243,6 +244,10 @@
         }
         $scope.getPackModel = function (tid, index_id, event) {
             var fetchTarget = true;
+            var clickType = true;
+            if( (event.target.localName == 'i' || event.target.localName == 'ins') || $scope.closeAnother) {
+                clickType = false;
+            }
             if( (event.target.localName == 'i' || event.target.localName == 'ins') && (event.currentTarget.localName != 'span') ) {
                 fetchTarget = false;
             }
@@ -261,11 +266,17 @@
                 $http(req).then(function (response) {
                     if(response.data.status) {
                         var data = response.data.result.data;
+                        if(data[0][2][1] == "Expired" && clickType) {
+                            $rootScope.setAlertBoxTimeout(data[0][2][1], $scope.msg);
+                        }
                         $scope.test_details.bought[1][index_id][2] = data[0];
                         $scope.test_details.bought[1][index_id][3] = data[1];
                         $scope.show_test_data = $scope.test_details.bought;
                     }
                 });
+            }
+            else if ($scope.test_details.bought[1][index_id][2].length > 0 && $scope.test_details.bought[1][index_id][3].length == 0 && clickType) {
+                $rootScope.setAlertBoxTimeout($scope.test_details.bought[1][index_id][2][2][1], $scope.msg);
             }
         }
         $scope.changePackModel = function (arg, event, index_id) {

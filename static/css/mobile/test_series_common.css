@@ -207,3 +207,60 @@
 #admin_li {
 	display: none;
 }
+/* Start Alert box */
+.alert_container {
+	position: fixed;
+    top: 60px;
+    z-index: 999999;
+    left: 50%;
+    transform: translateX(-50%);
+	vertical-align: middle;
+	display: none;
+	width: 100%;
+}
+.alert_cell{
+  	display:inline-block;
+}
+.alert_add-margin{
+  	margin-top:20px;
+}
+.alert_ {
+  	text-align:left;
+    padding: 11px 0;
+    background-color: #fee2e1;
+    border-radius:4px;
+    max-width: 500px;
+    top: 0px;
+    position:relative;
+	box-shadow: 1px 7px 14px -5px rgba(0,0,0,0.2);
+}
+.alert_type {
+	color: #813838;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 8px;
+}
+.alert_message {
+    font-size: 14px;
+    margin-top: 0;
+  	margin-bottom: 0;
+	color: #813838;
+}
+.alert_content{
+	padding-left:33px;
+  	padding-right:51px;
+}
+.alert_close {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    width: 14px;
+    cursor:pointer;
+    height: 14px;
+  	fill:#813838;
+    transform: translateY(-50%);
+}
+.alert_red .alert_icon{
+  	background-color:#cc0000;
+}
+/* End Alert box */
