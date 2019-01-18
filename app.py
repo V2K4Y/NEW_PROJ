@@ -153,9 +153,8 @@ class Application(tornado.web.Application):
             (r"/global_user/panel", handlers.global_user_common.Clients),
             # API Handlers
             (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
-            (r"/api/v1/global_user/ajax_sales", handlers.global_user_api.ajax_sales),
-            (r"/api/v1/global_user/ajax_panel", handlers.global_user_api.ajax_panel),
-            
+            (r"/api/v1/global_user/ajax_homepage", handlers.global_user_api.Homepage),
+            (r"/api/v1/global_user/ajax_clients", handlers.global_user_api.Clients)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
