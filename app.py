@@ -66,8 +66,9 @@ class Application(tornado.web.Application):
             # API: Payment
             (r"/payment", handlers.api.PaymentHandler),
             (r"/payment_transition_nologin", handlers.api.PaymentTransitionNologin),
-            (r"/payment/success", handlers.api.PaymentSuccess),
-            (r"/payment/failure", handlers.api.PaymentFailure),
+            (r"/payment/success_handler", handlers.api.PaymentSuccess),
+            (r"/payment/success", handlers.common.PaymentSuccess),
+            (r"/payment/failure", handlers.common.PaymentFailure),
             # API: Coupon
             (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
             (r"/api/v1/couponPackagesAjax", handlers.api.CouponPackagesAjax),

@@ -1821,7 +1821,7 @@ class PaymentHandler(BaseHandler):
                 # If not exclusive then use the one defined in .env
                 data['key'] = os.getenv('PAYU_MERCHANT_KEY')
             data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
-            data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success'
+            data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success_handler'
             data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
             data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
             data['productinfo'] = package['pack_name']
@@ -1841,7 +1841,8 @@ class PaymentHandler(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
 
             if final_amount == 0:
-                data['surl'] = '/payment/success'   # Changing url to keep local testing easy, otherwise it will render with mainsite url
+                # Changing url to keep local testing easy, otherwise it will render with mainsite url
+                data['surl'] = '/payment/success_handler'
                 return self.render("coupon_payment_transition.html", data=data)
             else:
                 return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
@@ -1881,15 +1882,10 @@ class PaymentSuccess(BaseHandler):
                         q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                         await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
-                self.render("payment_success.html")
+                self.redirect("/payment/success")
             else:
                 self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
                 self.write("No matching txnid found in database: %s" % txnid)
-
-
-class PaymentFailure(BaseHandler):
-    def post(self):
-        self.write("<h1>Damn ! The payment failed miserably.</h1>")
 
 
 # Ajax Exam Name Search

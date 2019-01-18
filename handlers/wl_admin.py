@@ -1393,10 +1393,7 @@ class ajaxStudentActivity(BaseHandler):
             offset = (page_no - 1) * 50
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = '''
-                    SELECT count(1) 
-                    FROM eg_%s_users
-                ''' % self.eg_hosttable_prefix
+                q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
                 DS['user_count'] = await connection.fetchval(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering student count")
 
@@ -1408,7 +1405,7 @@ class ajaxStudentActivity(BaseHandler):
                     LEFT JOIN
                     (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                     ORDER BY U.id DESC LIMIT $1 OFFSET $2
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, 50, offset)
                 self.settings['log'].info(" ## DB_CALL: Gathering student data")
         DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], int(data['no_pack'] if data['no_pack'] is not None else '0'), int(data['no_test'] if data['no_test'] is not None else '0'), str(data['date_created'])] for data in res]
