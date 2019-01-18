@@ -1308,17 +1308,17 @@ class ajaxPublishPending(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name, ET.ID
-                FROM eg_tests AS ET
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
-                INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                WHERE ETM.origin_source=$1 AND ETM.visible=false
-                ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
-                '''
+                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name, ET.ID
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE ETM.origin_source=$1 AND ETM.visible=false
+                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
+                    '''
                 res = await connection.fetch(q, str(self.eg_hosttable_prefix))
         data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
@@ -1347,12 +1347,12 @@ class ajaxPaymentActivity(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
-                FROM eg_%s_payment_transactions AS PT
-                INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                WHERE PT.coupon_id IS NULL
-                ORDER BY PT.date_created DESC;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
+                    WHERE PT.coupon_id IS NULL
+                    ORDER BY PT.date_created DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
@@ -1362,17 +1362,19 @@ class ajaxPaymentActivity(BaseHandler):
     @userLevel6
     async def post(self):
         data = escape.json_decode(self.request.body.decode('utf-8'))
-        
+        from_date = datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S")
+        to_date = datetime.strptime(data['to_date'], "%Y-%m-%d %H:%M:%S")
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
-                FROM eg_%s_payment_transactions AS PT
-                INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                WHERE (PT.coupon_id IS NULL) AND (PT.date_created >= $1 AND PT.date_created <= $2) AND (PT.amount >= $3 AND PT.amount <= $4)
-                ORDER BY PT.date_created DESC;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q, datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S"), datetime.strptime(data['to_date'], "%Y-%m-%d %H:%M:%S"), data['min_amount'], data['max_amount'])
+                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
+                    WHERE (PT.coupon_id IS NULL) AND (PT.date_created >= $1 AND PT.date_created <= $2) AND (PT.amount >= $3 AND PT.amount <= $4)
+                    ORDER BY PT.date_created DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, from_date, to_date, data['min_amount'], data['max_amount'])
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
