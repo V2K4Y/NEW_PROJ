@@ -66,6 +66,10 @@ function getPaymentDetails(date_data = null, amount_data = null) {
             createTable(JSON_DATA);
             createGraph(sales_graph_ds);
         } else {
+            if (TRANSACTION_GRAPH != null) {
+                TRANSACTION_GRAPH.destroy();
+                $('#transactions_graph').fadeOut(500);
+            }
             $('#card_transactions_table table').html('<b class="text-center text-danger">No activity</b>');
         }
         $('#card_transactions_table').fadeIn(500);
@@ -174,9 +178,20 @@ function createGraph(sales_graph_ds) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH.destroy();
     }
-    // Also the width of graph has to be adjusted to prevent too much cluttering of points
+    /*
+    Also the width of graph has to be adjusted to prevent too much cluttering of points.
+    And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
+        1. Squeezing away the width when point are very low
+        2. Prevents adding scrollbar when not required
+    Regarding height we explicitly set it, to ensure a consistent look.
+    */
     var points_area_constant = 10;
-    $('.canvasAreaWrapper').css('width', points_area_constant*sales_graph_ds['amount'].length);
+    var canvass_width = points_area_constant*sales_graph_ds['amount'].length;
+    console.log('canvass_width:', canvass_width, ' || caontainer width', $('.container-fluid').width());
+    if (canvass_width > $('.container-fluid').width()) {
+        $('.canvasAreaWrapper').css('width', canvass_width);
+    }
+    $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
     var myLineChart = new Chart($('#transactions_graph canvas'), {
         responsive: true,
@@ -203,13 +218,15 @@ function createGraph(sales_graph_ds) {
                     },
                     ticks: {
                         autoSkip: true,
-                        autoSkipPadding: 90
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
                     }
                 }],
             },
             tooltips: {
                 intersect: false
             },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
     TRANSACTION_GRAPH = myLineChart;
