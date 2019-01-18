@@ -172,6 +172,8 @@ function createTable(FILTER_DATA) {
 }
 
 function createGraph(sales_graph_ds) {
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+
     // Showing graph initially makes the graph animation visible
     $('#transactions_graph').fadeIn(500);
     if (TRANSACTION_GRAPH != null) {
@@ -187,10 +189,14 @@ function createGraph(sales_graph_ds) {
     */
     var points_area_constant = 10;
     var canvass_width = points_area_constant*sales_graph_ds['amount'].length;
-    console.log('canvass_width:', canvass_width, ' || caontainer width', $('.container-fluid').width());
-    if (canvass_width > $('.container-fluid').width()) {
+    var container_width = $('#transactions_graph .card-body').width();
+    if (canvass_width > container_width) {
         $('.canvasAreaWrapper').css('width', canvass_width);
+    } else {
+        // This is also important when graph is re-drawn, so that original bigger width can be reduced
+        $('.canvasAreaWrapper').css('width', container_width);
     }
+    // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
     var myLineChart = new Chart($('#transactions_graph canvas'), {
