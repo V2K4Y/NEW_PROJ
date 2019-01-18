@@ -1,28 +1,24 @@
-
-window.onload=init();
+window.onload = init();
 
 function init() {
     get_Sales_graph();
 }
 
 function get_Sales_graph() {
-
-    var url = "/api/v1/global_user/ajax_sales"
-
-    $.getJSON(url, function(json_data) {
+    var url = "/api/v1/global_user/ajax_homepage"
+    $.getJSON(url, function(resp) {
         var domain=[]
         var sales_sum=[]
         var bg_color=[]
         var client_count = 0;
         var total_sales = 0;
-        $.each(json_data.client_dist, function(_, sales) {
+        $.each(resp.result.data.client_dist, function(_, sales) {
             domain.push(sales[0]);
             sales_sum.push(parseFloat(sales[1]));
             client_count = client_count + 1;
             total_sales = total_sales + parseInt(sales[1]);
             bg_color.push(getRandomColorHex2())
         });
-
         var pieChart = new Chart($('#client_dist'), {
             type: 'pie',
             data: {
@@ -40,14 +36,10 @@ function get_Sales_graph() {
                 maintainAspectRatio: false
             }
         });
-
-        console.log(client_count)
         $('#client_count').html(client_count);
         $('#total_sales').html(total_sales);
     });
-    
 }
-
 
 function getRandomColorHex2() {
     var hex = "0123456789ABCDEF",
