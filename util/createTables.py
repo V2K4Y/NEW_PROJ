@@ -131,7 +131,7 @@ CREATE TABLE eg_%s_users (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
     user_phone VARCHAR(10) UNIQUE NOT NULL,
-    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
     PRIMARY KEY (ID)
 );
@@ -601,6 +601,43 @@ CREATE TABLE eg_whitelabel_client_meta (
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(client_id, meta_key)
 )
+'''
+
+
+'''
+This is meant for following global users:
+    1. Affiliates
+       These are individuals which can sell Whitelabel Product to other clients.
+       It has following priviledges
+           • It should be able to track the sales made by its clients
+    
+    2. Sales & Marketing
+
+    3. Super Admins (above whitelabel admins)
+'''
+eg_global_users = '''
+CREATE TABLE eg_global_users (
+    ID SERIAL NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    user_pass VARCHAR(255) NOT NULL,
+    user_email VARCHAR(255) UNIQUE NOT NULL,
+    user_phone VARCHAR(10) UNIQUE NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    access_level NUMERIC(1) NOT NULL DEFAULT 9,
+    PRIMARY KEY (ID)
+);
+'''
+
+eg_global_login_session = '''
+CREATE TABLE eg_global_login_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    access_level NUMERIC(1) NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
+);
 '''
 
 ################################################################################################################
