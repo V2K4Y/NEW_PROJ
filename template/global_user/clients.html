@@ -1,0 +1,167 @@
+{% extends base.html %}
+
+{% block resources_header %}
+
+<style>
+.canvasWrapper {
+    position: relative;
+    overflow-x: scroll;
+}
+.canvasWrapper > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+.canvasAreaWrapper {
+    min-width: 600px;
+    position: relative;
+}
+
+.modal-content {
+    width: 900px;
+    height: 690px;
+}
+</style>
+
+{% end %}
+
+{% block main %}
+<div class="row data_area">
+
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                <strong>Clients</strong>
+            </div>
+            <div class="card-body">
+
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="client_table"></div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Modal-->
+
+<div class="row">
+    <div class="modal fade modal-fullscreen" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"
+        style="display: none;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myModalLabel">Client Details</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div role="tabpanel">
+                        <!-- Nav tabs -->
+                        <ul class="nav nav-tabs" id="nav-tab" role="tablist">
+                            <li class="nav-item active"><a href="#detailsTab" aria-controls="detailsTab" role="tab"
+                                    data-toggle="tab">Details </a>
+                            </li>
+                            <li class="nav-item"><a href="#commissionTab" aria-controls="commissionTab" role="tab"
+                                    data-toggle="tab">Commission </a>
+                            </li>
+                            <li class="nav-item" onclick="showGraph(this)"><a href="#tsgTab" aria-controls="tsgTab" role="tab" data-toggle="tab">Transaction
+                                    Graph</a>
+                            </li>
+                        </ul>
+                        <!-- Tab panes -->
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane active" id="detailsTab">
+                                <form class="form-horizontal" action="" method="GET" id="form_1">
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label" for="text-area">Client Id</label>
+                                        <div class="col-md-9">
+                                            <textarea class="form-control" id="client_id" type="text" name="client_id"
+                                                placeholder="Client's Id" disabled></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label" for="text-input">Brand Name</label>
+                                        <div class="col-md-9">
+                                            <textarea class="form-control" id="name_brand" type="text" name="name_brand"
+                                                placeholder="Client's Brand Name" disabled></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label" for="text-input">Contact Number</label>
+                                        <div class="col-md-9">
+                                            <textarea class="form-control" id="contact_no" type="text" name="contact_no"
+                                                placeholder="Client's Contact Number" disabled></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label" for="text-input">Contact E-Mail</label>
+                                        <div class="col-md-9">
+                                            <textarea class="form-control" id="bank_ifsc" type="text" name="contact_email"
+                                                placeholder="Client's Contact E-Mail" disabled></textarea>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="commissionTab">
+                                <form class="form-horizontal" action="" method="GET" id="form_1">
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label" for="text-area">Edit Commission</label>
+                                        <div class="col-md-9">
+                                            <textarea class="form-control" id="commission" type="text" name="client_id"
+                                                placeholder="Client's Commission">50</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label" for="text-input">Commission Percentage</label>
+                                        <div class="col-md-9">
+                                            <textarea class="form-control" id="name_brand" type="text" name="commission_percentage"
+                                                placeholder="Client's Commission Percentage">10%</textarea>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tsgTab" >
+                                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                    <div class="card" style="display: none;" id="transactions_graph">
+                                        <div class="card-header">
+                                            <i class="fa fa-align-justify"></i>
+                                            <strong>Transactions Graph</strong>
+                                        </div>
+                                        <div class="card-body" >
+                                            <!-- This construct allows for scrolling -->
+                                            <div class="canvasWrapper">
+                                                <div class="canvasAreaWrapper">
+                                                    <canvas class="chartjs-render-monitor" height="30">
+                                                    </canvas>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% end %}
+
+{% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/global_user/clients.js') }}"></script>
+{% end %}

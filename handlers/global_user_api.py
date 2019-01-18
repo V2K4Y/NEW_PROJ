@@ -14,12 +14,14 @@ class LoginHandler(GlobalUser_BaseHanndler):
                     # Login using mobile number
                     q = "SELECT ID, user_name, access_level FROM eg_global_users WHERE user_phone=$1 AND user_pass=$2;"
                     res = await connection.fetchrow(q, username, hpassword)
-                    self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
+                    self.settings['log'].info(
+                        " ## DB_CALL: Verifying user with phone.")
                 else:
                     # Login using email
                     q = "SELECT ID, user_name, access_level FROM eg_global_users WHERE LOWER(user_email)=$1 AND user_pass=$2;"
                     res = await connection.fetchrow(q, username.lower(), hpassword)
-                    self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
+                    self.settings['log'].info(
+                        " ## DB_CALL: Verifying user with mail.")
         if res:
             self.settings['log'].info(' >> Logged in')
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
@@ -40,6 +42,7 @@ class Homepage(GlobalUser_BaseHanndler):
                         for cl in clients]
                 q = "SELECT %s FROM %s" % (','.join(qp1), ','.join(qp2))
                 sales_dist = await connection.fetchrow(q)
+
                 self.settings['log'].info(" ## DB_CALL: Gathering sales data")
         client_dist = [[cl['domain'], float(sales_dist['sales_sum_%s' % cl['id']])] for cl in clients]
         data = {'client_dist': client_dist}
@@ -51,7 +54,7 @@ class Clients(GlobalUser_BaseHanndler):
         if self.get_argument('all_clients', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_whitelabel_clients AS WL;"
+                    q = "SELECT * FROM eg_whitelabel_clients AS WL ORDER BY id DESC;"
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
             client_data = [[int(data['id']), data['domain'], data['fqdn']] for data in res]
@@ -72,3 +75,18 @@ class Clients(GlobalUser_BaseHanndler):
                     self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
             data = {x['meta_key']: x['meta_value'] for x in res}
             return self.write_api_response(data)
+        
+        elif self.get_argument('show_graph', None) is not None:
+            client_id = int(self.get_argument('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                    SELECT PT.amount, PT.date_created
+                    FROM eg_%s_payment_transactions AS PT
+                    ORDER BY PT.date_created DESC;
+                    ''' % ( client_id )
+                    res = await connection.fetch(q)
+                    self.settings['log'].info(" ## DB_CALL: Gathering payment data")
+            data = [ [ int(data['amount']), str(data['date_created']) ] for data in res]
+            self.set_header("Content-Type", "application/json; charset=UTF-8")
+            self.write(escape.json_encode(data))
