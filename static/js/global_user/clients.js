@@ -47,6 +47,8 @@ function getClientsDetails() {
 
 function showClientDetails(handle) {
     
+    $("#myTab li:first-child a").tab('show');
+
     var old_handle = $(handle).parent().parent();
     var client_id = old_handle.find("input[name=client_id]").val();
     $('#form_1').find("textarea[name=client_id]").val(client_id)
@@ -80,6 +82,12 @@ function showGraph(handle) {
             });
             createGraph(sales_graph_ds);
         }
+        else {
+            $('#transactions_graph').fadeIn(500);
+            $("#graphDataAvailable").hide();
+            $("#graphDataNotAvailable").show();
+            $("#graphDataNotAvailable").html("<center>No transaction available</center>");
+        }
     });
 }
 
@@ -87,6 +95,8 @@ function createGraph(sales_graph_ds) {
     //printing sales_graph_ds in console for taking them in global_user panel visualisation
     // Showing graph initially makes the graph animation visible
     $('#transactions_graph').fadeIn(500);
+    $("#graphDataAvailable").show();
+    $("#graphDataNotAvailable").hide();
     if (TRANSACTION_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH.destroy();

@@ -17,11 +17,6 @@
     min-width: 600px;
     position: relative;
 }
-
-.modal-content {
-    width: 900px;
-    height: 690px;
-}
 </style>
 
 {% end %}
@@ -48,9 +43,9 @@
 <!--Modal-->
 
 <div class="row">
-    <div class="modal fade modal-fullscreen" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"
+    <div class="modal fade modal-fullscreen w-100 h-100" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"
         style="display: none;">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title" id="myModalLabel">Client Details</h4>
@@ -60,20 +55,21 @@
                 <div class="modal-body">
                     <div role="tabpanel">
                         <!-- Nav tabs -->
-                        <ul class="nav nav-tabs" id="nav-tab" role="tablist">
-                            <li class="nav-item active"><a href="#detailsTab" aria-controls="detailsTab" role="tab"
-                                    data-toggle="tab">Details </a>
+                        <ul class="nav nav-tabs" id="myTab" role="tablist">
+                            <li class="nav-item active">
+                                <a class="nav-link active" id="details-tab" data-toggle="tab" href="#detailsTab" role="tab" aria-controls="detailsTab" aria-selected="true">Details </a>
                             </li>
-                            <li class="nav-item"><a href="#commissionTab" aria-controls="commissionTab" role="tab"
-                                    data-toggle="tab">Commission </a>
+                            <li class="nav-item">
+                                <a class="nav-link" id="commission-tab" href="#commissionTab" aria-controls="commissionTab" role="tab" data-toggle="tab" aria-selected="true">Commission </a>
                             </li>
-                            <li class="nav-item" onclick="showGraph(this)"><a href="#tsgTab" aria-controls="tsgTab" role="tab" data-toggle="tab">Transaction
+                            <li class="nav-item" onclick="showGraph(this)">
+                                <a class="nav-link" id="tsg-tab" href="#tsgTab" aria-controls="tsgTab" role="tab" data-toggle="tab" aria-selected="true">Transaction
                                     Graph</a>
                             </li>
                         </ul>
                         <!-- Tab panes -->
                         <div class="tab-content">
-                            <div role="tabpanel" class="tab-pane active" id="detailsTab">
+                            <div role="tabpanel" class="tab-pane active" id="detailsTab" aria-labelledby="details-tab">
                                 <form class="form-horizontal" action="" method="GET" id="form_1">
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label" for="text-area">Client Id</label>
@@ -105,7 +101,7 @@
                                     </div>
                                 </form>
                             </div>
-                            <div role="tabpanel" class="tab-pane" id="commissionTab">
+                            <div role="tabpanel" class="tab-pane" id="commissionTab" aria-labelledby="commission-tab">
                                 <form class="form-horizontal" action="" method="GET" id="form_1">
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label" for="text-area">Edit Commission</label>
@@ -123,22 +119,24 @@
                                     </div>
                                 </form>
                             </div>
-                            <div role="tabpanel" class="tab-pane" id="tsgTab" >
+                            <div role="tabpanel" class="tab-pane" id="tsgTab" aria-labelledby="tsg-tab">
                                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
                                     <div class="card" style="display: none;" id="transactions_graph">
                                         <div class="card-header">
                                             <i class="fa fa-align-justify"></i>
                                             <strong>Transactions Graph</strong>
                                         </div>
-                                        <div class="card-body" >
-                                            <!-- This construct allows for scrolling -->
-                                            <div class="canvasWrapper">
-                                                <div class="canvasAreaWrapper">
-                                                    <canvas class="chartjs-render-monitor" height="30">
-                                                    </canvas>
+                                        <div class="card-body" id="graphDataNotAvailable">
+                                        </div>
+                                        <div class="card-body" id="graphDataAvailable">
+                                                <!-- This construct allows for scrolling -->
+                                                <div class="canvasWrapper">
+                                                    <div class="canvasAreaWrapper">
+                                                        <canvas class="chartjs-render-monitor" height="30">
+                                                        </canvas>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
                                         <div class="card-footer">
                                         </div>
                                     </div>
