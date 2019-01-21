@@ -132,6 +132,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$scope.package_data = data.result.data;
 				$scope.ajaxLoadingPk = false;
 			}
+			else {
+				$scope.noPackMsg = data.msg;
+			}
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");

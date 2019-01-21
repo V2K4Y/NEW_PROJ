@@ -22,6 +22,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.sub_data = $scope.package_data = [];
 	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
 	$scope.ajaxLoading = true;
+	$scope.noPackMsg = "";
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -125,6 +126,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if (data.status) {
 				$scope.package_data = data.result.data;
 				$scope.ajaxLoadingPk = false;
+			}
+			else {
+				$scope.noPackMsg = data.msg;
 			}
 		},
         function(error) {

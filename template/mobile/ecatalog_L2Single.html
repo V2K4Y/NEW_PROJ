@@ -95,8 +95,11 @@
 					<div class="col-xs-12 mobExm_unlock_paper" ng-if="pk">
 						<h2 class="mobExm_unlock_heading">Unlock All Tests</h2>
 						<p class="mobExm_unlock_text">Choose Any Pack and Start Preparing</p>
-						<div ng-if="ajaxLoadingPk">
+						<div ng-if="ajaxLoadingPk && !noPackMsg">
 							<center><h2 class="test-primary">Loading....</h2></center>
+						</div>
+						<div ng-if="noPackMsg">
+							<center><h2 ng-bind="noPackMsg"></h2></center>
 						</div>
 						<div class="mobExm_scroll_unlock_div" ng-if="!ajaxLoadingPk">
 							<!-- package chart mob start -->
