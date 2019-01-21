@@ -1528,20 +1528,25 @@ class EC_UnlockAjax(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
-        DS = {
-            'name': res[0]['pack_name'],            # L0_Name
-            'test_total': res[0]['l0_test_count'],  # Total no of tests in L0
-            'data': []                              # [current price, regular price, validity, url of the package, popular or not]
-        }
-        max_element = [0, res[0]['l0_curr_price']]
-        for idx, pack in enumerate(res):
-            info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False]
-            DS['data'].append(info)
-            if info[0] > max_element[1]:
-                max_element = [idx, pack['l0_curr_price']]
-        # Set the max price package as the most popular
-        DS['data'][max_element[0]][4] = True
-        self.write_api_response(DS)
+        if res:
+            DS = {
+                'name': res[0]['pack_name'],            # L0_Name
+                'test_total': res[0]['l0_test_count'],  # Total no of tests in L0
+                'data': []                              # [current price, regular price, validity, url of the package, popular or not]
+            }
+            max_element = [0, res[0]['l0_curr_price']]
+            for idx, pack in enumerate(res):
+                info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False]
+                DS['data'].append(info)
+                if info[0] > max_element[1]:
+                    max_element = [idx, pack['l0_curr_price']]
+            # Set the max price package as the most popular
+            DS['data'][max_element[0]][4] = True
+            return self.write_api_response(DS)
+        else:
+            # This should never happen, that a package is non-existent.
+            # As of now, it is done for the recritment cases, whose idea is to make a test available on a respective date.
+            return self.write_api_response("", False, "No packages available. Test will become active on exam date.")
 
 
 class PackageDetailsAjax(BaseHandler):
