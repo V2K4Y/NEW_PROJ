@@ -134,7 +134,10 @@ class ECatalog_L2Single(BaseHandler):
 
 class TestApp(BaseHandler):
     @authenticated
-    def get(self):
+    async def get(self):
+        if self.current_user and self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+            if await testAlreadySubmitted(self):
+                return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:
@@ -155,7 +158,10 @@ class EditProfile(BaseHandler):
 
 class MyTests(BaseHandler):
     @authenticated
-    def get(self):
+    async def get(self):
+        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+            if await testAlreadySubmitted(self):
+                return self.render("recruitment_test_status.html")
         if self.isMobile():
             self.render("mobile/my_tests.html", r_data=self.eg_hosttable_meta)
         else:
@@ -164,7 +170,10 @@ class MyTests(BaseHandler):
 
 class MyReport(BaseHandler):
     @authenticated
-    def get(self):
+    async def get(self):
+        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+            if await testAlreadySubmitted(self):
+                return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
         else:
@@ -173,9 +182,16 @@ class MyReport(BaseHandler):
 
 class MyReportPDF(BaseHandler):
     @authenticated
-    def get(self):
+    async def get(self):
+        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+            if await testAlreadySubmitted(self):
+                return self.redirect("/exams/recruitment_test_status")
         self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
 
+
+class RecruitmentTestStatus(BaseHandler):
+    def get(self):
+        self.render("recruitment_test_status.html")
 
 ##############################################
 # Buy exam package
@@ -204,3 +220,13 @@ class PaymentFailure(BaseHandler):
     def post(self):
         self.write("<h1>Damn ! The payment failed miserably.</h1>")
 ##############################################
+
+
+async def testAlreadySubmitted(self):
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "SELECT COUNT(1) FROM eg_%s_user_report WHERE user_id=$1;" % self.eg_hosttable_prefix
+            if await connection.fetchval(q, self.current_user):
+                return True
+            else:
+                return False

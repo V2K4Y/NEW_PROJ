@@ -1337,9 +1337,15 @@ class Signup_ST1(BaseHandler):
         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+                    job_profile = await self.sanitize_input(data["job_profile"])
+                    emp_type = await self.sanitize_input(data["emp_type"])
+                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type)
+                else:
+                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no)
                 self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
-                await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no)
 
         # Sending OTP / verification link to phone & email
         await sendOTP(otp, mobile_no, m_type=1)
@@ -1403,17 +1409,30 @@ class Signup_ST2(BaseHandler):
                             ''' % self.eg_hosttable_prefix
                         uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
-
-                        q = '''
-                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-                            VALUES
-                                ({0}, 'city', '{1}'),
-                                ({0}, 'state', '{2}'),
-                                ({0}, 'qualification', '{3}'),
-                                ({0}, 'coi', '{4}'),
-                                ({0}, 'profile_pic', '');
-                            '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', []) % self.eg_hosttable_prefix
-                        await connection.execute(q)
+                        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+                            q = '''
+                                INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                                VALUES
+                                    ({0}, 'city', '{1}'),
+                                    ({0}, 'state', '{2}'),
+                                    ({0}, 'qualification', '{3}'),
+                                    ({0}, 'coi', '{4}'),
+                                    ({0}, 'profile_pic', ''),
+                                    ({0}, 'job_profile', '{5}'),
+                                    ({0}, 'emp_type', '{6}');
+                                '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', [], res['job_profile'], res['emp_type']) % self.eg_hosttable_prefix
+                            await connection.execute(q)
+                        else:
+                            q = '''
+                                INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                                VALUES
+                                    ({0}, 'city', '{1}'),
+                                    ({0}, 'state', '{2}'),
+                                    ({0}, 'qualification', '{3}'),
+                                    ({0}, 'coi', '{4}'),
+                                    ({0}, 'profile_pic', '');
+                                '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', []) % self.eg_hosttable_prefix
+                            await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
                         msg = "OTP didn't match"

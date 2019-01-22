@@ -23,6 +23,7 @@ class Application(tornado.web.Application):
             (r"/my_report/\d+/\d+", handlers.common.MyReport),
             (r"/my_report/pdf/\d+", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
+            (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
