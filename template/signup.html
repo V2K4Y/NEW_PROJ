@@ -67,7 +67,46 @@
 						<span class="sign_up_bar"></span>
 						<label>Confirm Password *</label>
 					</div>
-					<button type="submit" class="sign_in_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+					<div ng-if="hostName == 'recruitment.edugorilla.com'">
+						<!-- <div class="select_box">
+							<select class="slct" required>
+								<option>Select Location</option>
+								<option>2</option>
+								<option>3</option>
+								<option>4</option>
+							</select>
+							<span class="select-highlight"></span>
+							<span class="select-bar"></span>
+							<label class="select-label">Location*</label>
+						</div> -->
+						<div class="select_box">
+							<select class="slct" ng-model="job_profile" required>
+								<option value="" disabled selected>Select Job Profile</option>
+								<option>2</option>
+								<option>3</option>
+								<option>4</option>
+							</select>
+							<span class="select-highlight"></span>
+							<span class="select-bar"></span>
+							<label class="select-label">Job Profile*</label>
+						</div>
+						<div class="Ins_ModeSelect">
+							<p>Interested in *</p>
+							<div class="Ins_typeSelect_Section">
+								<div class="form-group DirD_form_radio">
+									<input type="radio" id="internship" name="emp_type" ng-model="emp_type" value="internship" required>
+									<label for="internship">Internship</label>
+								</div>
+								<div class="form-group DirD_form_radio">
+									<input type="radio" id="fte" name="emp_type" ng-model="emp_type" value="fte" >
+									<label for="fte">FTE (Full Time Employee)</label>
+								</div>
+							</div>
+						</div>
+						<button type="submit" class="sign_in_btn" ng-disabled="((!emp_type || !job_profile || signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+						</button>
+					</div>
+					<button ng-if="hostName != 'recruitment.edugorilla.com'" type="submit" class="sign_in_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
 					</button>
 				</form>
 				<form name="sign_up_user_1" class="form_second" ng-show="signup_process >= 2" ng-submit="signup_last()">

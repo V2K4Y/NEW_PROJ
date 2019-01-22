@@ -564,3 +564,98 @@ width: 19px;
 #fb_go_signup {
   display: none;
 }
+.Ins_ModeSelect {
+  margin-bottom: 45px;
+  position: relative;
+}
+.Ins_ModeSelect p {
+  width: 29%;
+  color: #999;
+}
+.Ins_ModeSelect p,.Ins_typeSelect_Section,.DirD_form_radio{
+  display: inline-block;
+}
+.Ins_typeSelect_Section {
+  width: 69%;
+}
+.DirD_form_radio {
+  margin: 0 10px 0 0;
+}
+.DirD_form_radio [type=radio]:checked,.DirD_form_radio [type=radio]:not(:checked){
+  position:absolute;
+  left:-9999px;
+}
+.DirD_form_radio [type=radio]:checked+label,.DirD_form_radio [type=radio]:not(:checked)+label{
+  position:relative;
+  padding-left:22px;
+  cursor:pointer;
+  line-height:20px;
+  display:inline-block;
+  color:#666;
+}
+.DirD_form_radio label{
+  font-weight:400;
+  font-size:15px;
+  color:#999!important;
+}
+.DirD_form_radio [type=radio]:checked+label::before,.DirD_form_radio [type=radio]:not(:checked)+label::before{
+  content:'';
+  position:absolute;
+  left:-1px;
+  top:-1px;
+  width:16px;
+  height:16px;
+  border:1px solid #2581cc;
+  border-radius:100%;
+  background:#fff;
+}
+.DirD_form_radio [type=radio]:not(:checked)+label::before{
+  border:1px solid #b5b5b5;
+}
+.DirD_form_radio [type=radio]:checked+label::after,.DirD_form_radio [type=radio]:not(:checked)+label::after{
+  content:'';
+  width:10px;
+  height:10px;
+  background:#2480cb;
+  position:absolute;
+  top:2px;
+  left:2px;
+  border-radius:100%;
+  -webkit-transition:all .2s ease;
+  transition:all .2s ease;
+}
+.DirD_form_radio [type=radio]:not(:checked)+label:after{
+  opacity:0;
+  -webkit-transform:scale(0);
+  transform:scale(0)
+}
+.DirD_form_radio [type=radio]:checked+label:after{
+  opacity:1;
+  -webkit-transform:scale(1);
+  transform:scale(1);
+}
+.select_box label{
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  transition: 0.2s ease all;
+  font-family: Roboto;
+}
+.select_box select ~ label {
+  top: -25px;
+  font-size: 12px;
+  color: #4285f4;
+  left: 0px;
+}
+.select-label {
+  color: #999;
+  font-size: 14px;
+  font-weight: normal;
+  position: absolute;
+  pointer-events: none;
+  left: 25px;
+  transition: 0.2s ease all;
+}

@@ -1,6 +1,6 @@
 (function() {
 	
-	TestSeries.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', '$timeout', function($scope, $http, $interval, $window, $timeout){
+	TestSeries.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', '$timeout', '$location', function($scope, $http, $interval, $window, $timeout, $location){
 		$scope.signup_process = 0;
 		$scope.rr = $scope.r_diss = $scope.otp_ = $scope.signup_ = $scope.signupfinal_ = 0;
 		$scope.timer = 60;
@@ -9,6 +9,7 @@
 		var phone_no = "";
 		$scope.wrong_otp = $scope.resend_msg = "";
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.showCOI = [];
+		$scope.hostName = $location.host();
 
 		$scope.load = function(){
 			$scope.get_states_cities('states');
@@ -44,6 +45,10 @@
 			$scope.signup_ = 1;
 			phone_no = $scope.phone_no;
 			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
+			if ($scope.hostName == 'recruitment.edugorilla.com') {
+				signup_data.job_profile = $scope.job_profile;
+				signup_data.emp_type = $scope.emp_type;
+			}
 			if ($scope.password == $scope.confirm_password) {
 				var req = {method: 'POST',url: "/api/v1/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 				$http(req).then(function(response) {
