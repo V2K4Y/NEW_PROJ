@@ -109,6 +109,7 @@
 		$scope.showWarningTimer = false;
 		$scope.onGoingTestSubmit = false;
 		$scope.specialHost = false;
+		$scope.currentSecIndex = 0;
 
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
@@ -360,6 +361,7 @@
 			if ((!$scope.section_timer_flag && !$scope.show_questions.sec_time) || ($scope.section_timer_flag && $scope.show_questions.sec_time) || ($scope.section_timer_flag && !$scope.show_questions.sec_time)) {
 				if(!$scope.cheatingAlertStatus) {
 					$scope.show_questions = $scope.sections[arg];
+					$scope.currentSecIndex = arg;
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					if ($scope.sections[arg].lastCounter == 1 || $scope.sections[arg].sec_questions.length < $scope.sections[arg].lastCounter) {
 						$scope.change_counter('res');
