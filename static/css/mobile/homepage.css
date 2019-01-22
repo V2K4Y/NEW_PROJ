@@ -269,6 +269,7 @@ h3.mbH_tst_banner_text {
 .mbH_tstDemo_Slider {
   padding: 13px 16px;
   text-align: center;
+  margin-bottom: 15px;
 }
 .mbH_tst_successApp_detail {
   padding: 45px 0 6px 0;
@@ -787,4 +788,7 @@ h3.mbH_tst_banner_text {
   color: white;
   height: 32px;
   background-color: unset !important;
+}
+.banner_image_class img {
+  border-radius: unset !important;
 }

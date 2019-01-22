@@ -371,6 +371,37 @@
 		</div>
 		<div class="testSeies_ExamName">
 			<div class="container">
+				{% if r_data.get('whitelabel_priviledge_client') %}
+				<div class="tst_successApp_detail">
+					<div id="tstDemoCarousel" class="carousel slide tstDemo_Slider" data-ride="carousel">
+						<ol class="carousel-indicators">
+							<li data-target="#tstDemoCarousel" data-slide-to="0" class="active"></li>
+							<li data-target="#tstDemoCarousel" data-slide-to="1"></li>
+						</ol>
+						<div class="carousel-inner">
+							<div class="row item active"> 
+								<div class="col-xs-12 col-sm-6 col-md-6 item_right_image tst_allignCenter">
+									<img src="{{ r_data['homepage_banner']['img'] }}" class="img-responsive " alt="slide_image">
+								</div>
+								<div class="col-xs-12 col-sm-6 col-md-6 item_left_text tst_allignCenter tst_successApp">
+									<h3>{% raw r_data['homepage_banner']['title'] %}</h3>
+									<p>{% raw r_data['homepage_banner']['descr'] %}</p>
+								</div>
+							</div>
+							<div class="row item "> 
+								<div class="col-xs-12 col-sm-6 col-md-6 item_right_image tst_allignCenter">
+									<img src="{{ static_url('images/freecounseling.png') }}" class="img-responsive " alt="ExamImage">
+								</div>
+								<div class="col-xs-12 col-sm-6 col-md-6 item_left_text tst_allignCenter tst_successApp">
+									<h3>GET FREE COUNSELING</h3>
+									<p>Confused about exams, eligibility criteria, preparation
+									strategy, courses etc.? Get a free counselling session
+									from our experts on the purchase of EduGorilla Test Series</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				{% else %}
 				<div class="row tst_successApp_detail">
 					<div class="col-xs-12 col-sm-6 col-md-6 animation-element slide-left tst_allignCenter">
 						<img src="{{ r_data['homepage_banner']['img'] }}" class="img-responsive " alt="slide_image">
@@ -379,6 +410,7 @@
 						<h3 style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['title'] %}</h3>
 						<p style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['descr'] %}</p>
 					</div>
+					{% end %}
 				</div>
 			</div>
 		</div>

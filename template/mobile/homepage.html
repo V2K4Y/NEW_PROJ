@@ -335,6 +335,30 @@
 			<div class="mbH_testSeies_ExamName">
 				<div class="container">
 					<div class="row mbH_tst_successApp_detail">
+						{% if r_data.get('whitelabel_priviledge_client') %}
+						<div id="myCarousel" class="carousel slide mbH_tstDemo_Slider" data-ride="carousel">
+							<div class="carousel-inner">
+								<div class="row item active">
+									<div class="mbH_item_right_image banner_image_class">
+										<img src="{{ r_data['homepage_banner']['img'] }}" class="img-responsive " alt="ExamImage">
+									</div> 
+									<div class="mbH_item_left_text">
+										<h3 style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['title'] %}</h3>
+										<p style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['descr'] %}</p>
+									</div>
+								</div>
+								<div class="row item">
+									<div class="mbH_item_right_image banner_image_class">
+										<img src="{{ static_url('images/freecounseling.png') }}" class="img-responsive " alt="ExamImage">
+									</div> 
+									<div class="mbH_item_left_text">
+										<h3>GET FREE COUNSELING</h3>
+										<p>Confused about exams, eligibility criteria, preparation strategy, courses etc.? Get a free counselling session from our experts on the purchase of EduGorilla Test Series</p>
+									</div>
+								</div>
+							</div>
+						</div>
+						{% else %}
 						<div class="col-xs-12  animation-element slide-left">
 							<img src="{{ r_data['homepage_banner']['img'] }}" class="img-responsive " alt="slide_image">
 						</div>
@@ -342,6 +366,7 @@
 							<h3 style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['title'] %}</h3>
 							<p style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['descr'] %}</p>
 						</div>
+						{% end %}
 					</div>
 				</div>
 			</div>
