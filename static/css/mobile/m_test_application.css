@@ -513,7 +513,7 @@ ul.mobQS_quest_ans_click li {
   display: block;
 }
 .default_lang_text {
-  color: #ffa2a2;
+  color: #ffa2a2 !important;
   margin-top: 14px;
 }
 @media (min-width: 280px) and (max-width: 767px){
@@ -831,4 +831,37 @@ and (-webkit-device-pixel-ratio: 2) and (device-aspect-ratio: 40/71){
 }
 .reportModalAny {
   z-index: 9999999999999;
+}
+
+.warning_div_content {
+  display: none;
+  background-color: #a09a9a;
+  z-index: 9999999999999999;
+}
+
+svg {
+  margin: -8px 0px 0px -12px;
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  transform: rotateY(-180deg) rotateZ(-90deg);
+}
+
+svg circle {
+  stroke-dasharray: 113px;
+  stroke-dashoffset: 0px;
+  stroke-linecap: round;
+  stroke-width: 2px;
+  stroke: #a94442;
+  fill: none;
+  animation: countdown 10s linear infinite forwards;
+}
+
+@keyframes countdown {
+  from {
+    stroke-dashoffset: 0px;
+  }
+  to {
+    stroke-dashoffset: 113px;
+  }
 }

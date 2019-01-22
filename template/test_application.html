@@ -258,6 +258,24 @@
 				</div>
 			</div>
 		</div>
+
+		<div class="modal warning_div_content" ng-show="cheatingAlertStatus && s == 0">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-body">
+						<h1 class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i> Warning!</h1>
+						<center>
+							<svg ng-if="showWarningTimer && warning_timer != 0"><circle r="18" cx="20" cy="20"></circle></svg>
+							<span ng-if="showWarningTimer && warning_timer != 0" ng-bind="warning_timer"></span>
+							<h3 ng-if="consoleOpenStatus">Please close developer tools to continue.</h3>
+							<h3 ng-if="exitFullScreen">Enable full screen to continue.</h3>
+							<h3 ng-if="hideFocus">Focus on your current tab.</h3>
+							<button ng-if="exitFullScreen" class="btn btn-warning" type="button" ng-click="toggleFullScreen(document.documentElement)">Enable Full Screen</button>
+						</center>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
 
 	<div class="SectionSecond" ng-if="test_status == 0">
@@ -325,6 +343,7 @@
 										<th>Maximum Marks</th>
 										<th>Negative Marks</th>
 										<th>Positive Marks</th>
+										<th ng-if="test_data.sec_timing">Sectional Timing</th>
 									</tr>
 								</thead>
 								<thead ng-if="viewLangINS=='HIN'">
@@ -335,6 +354,7 @@
 										<th>अधिकतम अंक</th>
 										<th>नकारात्मक अंक</th>
 										<th>सकारात्मक अंक</th>
+										<th ng-if="test_data.sec_timing">अनुभागीय समय</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -355,16 +375,37 @@
 												<span ng-bind="y[2]"></span><br /><span ng-bind="'('+y[0]+' - '+y[1]+')'"></span>
 											</li>
 										</td>
+										<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
 									</tr>
 								</tbody>
 							</table>
 							<ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
 								<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
 								<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
+								<li class="default_lang_text" ng-if="test_data.sec_timing">However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame.</li>
+								<li class="default_lang_text" ng-if="specialHost">
+									You are also advised to take note of the rules mentioned below. Not following these rules will lead to the automatic submission of your test.
+									<ul>
+										<li>You should not open any other tab, window/browser or split your desktop screen. Such an attempt will result in an issuance of a warning message. The warning will give you 10 seconds to restore your settings. If you fail to do so, your test will be automatically submitted.</li>
+										<li>If you repeat this mistake, your test will be subject to automatic submission without any prior warning message.</li>
+										<li>You are advised to give your test in full screen mode. Pressing ESC or F11 will submit your test automatically.</li>
+										<li>You should not open any developer tool option, as this will also result in the automatic submission of your test.</li>
+									</ul>
+								</li>
 							</ol>
 							<ol class="ts_inst_list" ng-if="viewLangINS=='HIN'">
 								<li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
 								<li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
+								<li class="default_lang_text" ng-if="test_data.sec_timing">हालाँकि, यह परीक्षा अनुभागीय समय के साथ आयोजित की जाएगी। आपको दिए गए समय में दिए गए सेक्शन को पूरा करना होगा। जब तक आप वर्तमान खंड को उसके आवंटित समय सीमा में समाप्त नहीं कर लेते, तब तक आप अगले अनुभाग के लिए आगे नहीं बढ़ पाएंगे।</li>
+								<li class="default_lang_text" ng-if="specialHost">
+									आपको नीचे उल्लिखित नियमों पर ध्यान देने की भी सलाह दी जाती है। इन नियमों का पालन नहीं करने से आपका टेस्ट अपने आप जमा हो जाएगा।
+									<ul>
+										<li>आपको किसी अन्य टैब, विंडो / ब्राउज़र को खोलने या अपनी डेस्कटॉप स्क्रीन को विभाजित करने की अनुमति नहीं है। इस तरह के प्रयास से चेतावनी संदेश जारी किया जाएगा। चेतावनी संदेश आपकी सेटिंग्स को पुनर्स्थापित करने के लिए आपको 10 सेकंड देगा। यदि आप ऐसा करने में विफल रहते हैं, तो आपकी परीक्षा अपने आप जमा हो जाएगी।</li>
+										<li>यदि आप इस गलती को दोहराते हैं, तो आपका परीक्षण बिना किसी पूर्व चेतावनी संदेश के स्वचालित रूप से जमा हो जाएगी।</li>
+										<li>आपको अपनी परीक्षा पूर्ण स्क्रीन मोड में देने की सलाह दी जाती है। ESC या F11 दबाने से आपका टेस्ट अपने आप जमा हो जाएगा।</li>
+										<li>आपको किसी भी डेवलपर टूल विकल्प को नहीं खोलना चाहिए, क्योंकि ऐसा करने से भी आपके टेस्ट का ऑटोमैटिक सबमिशन हो जाएगा।</li>
+									</ul>
+								</li>
 							</ol>
 						</div>
 						<div class="NwIns_startExam">
@@ -424,7 +465,7 @@
 			document.getElementsByClassName("ques_sumbit_input")[0].style.display="block";
 		}
 	}
-	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
+	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});
 </script>	
 </body>
 </html>
