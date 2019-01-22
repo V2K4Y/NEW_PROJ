@@ -30,7 +30,7 @@
 				<center class="text-danger">  
 					<p ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 				</center>
-				<form name="sign_up_user" class="form_first" ng-show="signup_process < 2" ng-submit="signup()">
+				<form name="sign_up_user" class="form_first" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
 					<div class="sign_up_group">
 						<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" autocomplete="full_name" ng-style="{'border-bottom':((sign_up_user.full_name.$touched && sign_up_user.full_name.$invalid) ? '1px solid red' : '')}"
 							required>
@@ -67,48 +67,74 @@
 						<span class="sign_up_bar"></span>
 						<label>Confirm Password *</label>
 					</div>
-					<div ng-show="hostName == 'recruitment.edugorilla.com'">
-						<!-- <div class="select_box">
-							<select class="slct" required>
-								<option>Select Location</option>
-								<option>2</option>
-								<option>3</option>
-								<option>4</option>
-							</select>
-							<span class="select-highlight"></span>
-							<span class="select-bar"></span>
-							<label class="select-label">Location*</label>
-						</div> -->
-						<div class="select_box">
-							<select class="slct" ng-model="job_profile" required>
-								<option value="" disabled selected>Select Job Profile</option>
-								<option value="php">PHP</option>
-								<option value="python">Python</option>
-								<option value="android">Android</option>
-								<option value="frontend">Front End</option>
-								<option value="angularjs">Angular JS</option>
-							</select>
-							<span class="select-highlight"></span>
-							<span class="select-bar"></span>
-							<label class="select-label">Job Profile*</label>
-						</div>
-						<div class="Ins_ModeSelect">
-							<p>Interested in *</p>
-							<div class="Ins_typeSelect_Section">
-								<div class="form-group DirD_form_radio">
-									<input type="radio" id="internship" name="emp_type" ng-model="emp_type" value="internship" required>
-									<label for="internship">Internship</label>
-								</div>
-								<div class="form-group DirD_form_radio">
-									<input type="radio" id="fte" name="emp_type" ng-model="emp_type" value="fte" >
-									<label for="fte">FTE (Full Time Employee)</label>
-								</div>
+					<button type="submit" class="sign_in_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+					</button>
+				</form>
+
+				<form name="sign_up_user" class="form_first" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">
+					<div class="sign_up_group">
+						<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" autocomplete="full_name" ng-style="{'border-bottom':((sign_up_user.full_name.$touched && sign_up_user.full_name.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Full Name *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="text" pattern="[0-9]{10}" name="phone_no" ng-model="phone_no" autocomplete="phone_no" ng-style="{'border-bottom':((sign_up_user.phone_no.$touched && sign_up_user.phone_no.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Phone no. *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="email" name="email" ng-model="email" autocomplete="email" ng-style="{'border-bottom':((sign_up_user.email.$touched && sign_up_user.email.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Email *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="password" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':((sign_up_user.password.$touched && sign_up_user.password.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Password *</label>
+					</div>
+					<div class="sign_up_group">
+						<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" autocomplete="confirm_password"
+							ng-style="{'border-bottom':((sign_up_user.confirm_password.$touched && (password !== confirm_password || sign_up_user.confirm_password.$invalid)) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>Confirm Password *</label>
+					</div>
+					<div class="select_box">
+						<select class="slct" ng-model="job_profile" required>
+							<option value="" disabled selected>Select Job Profile</option>
+							<option value="php">PHP</option>
+							<option value="python">Python</option>
+							<option value="android">Android</option>
+							<option value="frontend">Front End</option>
+							<option value="angularjs">Angular JS</option>
+						</select>
+						<span class="select-highlight"></span>
+						<span class="select-bar"></span>
+						<label class="select-label">Job Profile*</label>
+					</div>
+					<div class="Ins_ModeSelect">
+						<p>Interested in *</p>
+						<div class="Ins_typeSelect_Section">
+							<div class="form-group DirD_form_radio">
+								<input type="radio" id="internship" name="emp_type" ng-model="emp_type" value="internship" required>
+								<label for="internship">Internship</label>
+							</div>
+							<div class="form-group DirD_form_radio">
+								<input type="radio" id="fte" name="emp_type" ng-model="emp_type" value="fte" >
+								<label for="fte">FTE (Full Time Employee)</label>
 							</div>
 						</div>
-						<button type="submit" class="sign_in_btn" ng-disabled="((!emp_type || !job_profile || signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
-						</button>
 					</div>
-					<button ng-if="hostName != 'recruitment.edugorilla.com'" type="submit" class="sign_in_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+					<button type="submit" class="sign_in_btn" ng-disabled="((!emp_type || !job_profile || signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
 					</button>
 				</form>
 				<form name="sign_up_user_1" class="form_second" ng-show="signup_process >= 2" ng-submit="signup_last()">
