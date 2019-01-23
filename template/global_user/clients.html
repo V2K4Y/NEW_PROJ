@@ -5,7 +5,7 @@
 <style>
 .canvasWrapper {
     position: relative;
-    overflow-x: scroll;
+    overflow-x: auto;
 }
 .canvasWrapper > canvas {
     position: absolute;
@@ -14,7 +14,6 @@
     pointer-events: none;
 }
 .canvasAreaWrapper {
-    min-width: 600px;
     position: relative;
 }
 </style>
@@ -120,25 +119,11 @@
                                 </form>
                             </div>
                             <div role="tabpanel" class="tab-pane" id="tsgTab" aria-labelledby="tsg-tab">
-                                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <div class="card" style="display: none;" id="transactions_graph">
-                                        <div class="card-header">
-                                            <i class="fa fa-align-justify"></i>
-                                            <strong>Transactions Graph</strong>
-                                        </div>
-                                        <div class="card-body" id="graphDataNotAvailable">
-                                        </div>
-                                        <div class="card-body" id="graphDataAvailable">
-                                                <!-- This construct allows for scrolling -->
-                                                <div class="canvasWrapper">
-                                                    <div class="canvasAreaWrapper">
-                                                        <canvas class="chartjs-render-monitor" height="30">
-                                                        </canvas>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        <div class="card-footer">
-                                        </div>
+                                <!-- This construct allows for scrolling -->
+                                <div class="canvasWrapper">
+                                    <div class="canvasAreaWrapper">
+                                        <canvas class="chartjs-render-monitor">
+                                        </canvas>
                                     </div>
                                 </div>
                             </div>
