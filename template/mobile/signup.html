@@ -107,6 +107,13 @@
 						<span class="sign_up_bar"></span>
 						<label>Confirm Password *</label>
 					</div>
+					<div class="sign_up_group">
+						<input type="text" pattern="[a-zA-Z0-9_.- ]{1,40}" name="clg_name" ng-model="clg_name" autocomplete="clg_name" ng-style="{'border-bottom':((sign_up_user.clg_name.$touched && sign_up_user.clg_name.$invalid) ? '1px solid red' : '')}"
+							required>
+						<span class="sign_up_highlight"></span>
+						<span class="sign_up_bar"></span>
+						<label>College Name *</label>
+					</div>
 					<div class="select_box">
 						<select class="slct" ng-model="job_profile" required>
 							<option value="" disabled selected>Select Job Profile</option>
@@ -133,7 +140,7 @@
 							</div>
 						</div>
 					</div>
-					<button type="submit" class="sign_in_btn" ng-disabled="((!emp_type || !job_profile || signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+					<button type="submit" class="sign_in_btn" ng-disabled="((!clg_name || !emp_type || !job_profile || signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
 					</button>
 				</form>
 				<form name="sign_up_user_1" class="form_second" ng-show="signup_process >= 2">

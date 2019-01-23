@@ -46,6 +46,7 @@
 			phone_no = $scope.phone_no;
 			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
 			if ($scope.hostName == 'recruitment.edugorilla.com') {
+				signup_data.clg_name = $scope.clg_name;
 				signup_data.job_profile = $scope.job_profile;
 				signup_data.emp_type = $scope.emp_type;
 			}
