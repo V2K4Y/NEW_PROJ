@@ -1340,8 +1340,9 @@ class Signup_ST1(BaseHandler):
                 if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                     job_profile = await self.sanitize_input(data["job_profile"])
                     emp_type = await self.sanitize_input(data["emp_type"])
-                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type)
+                    clg_name = await self.sanitize_input(data["clg_name"])
+                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name)
                 else:
                     q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no)
@@ -1419,8 +1420,9 @@ class Signup_ST2(BaseHandler):
                                     ({0}, 'coi', '{4}'),
                                     ({0}, 'profile_pic', ''),
                                     ({0}, 'job_profile', '{5}'),
-                                    ({0}, 'emp_type', '{6}');
-                                '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', [], res['job_profile'], res['emp_type']) % self.eg_hosttable_prefix
+                                    ({0}, 'emp_type', '{6}'),
+                                    ({0}, 'clg_name', '{7}');
+                                '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', [], res['job_profile'], res['emp_type'], res['clg_name']) % self.eg_hosttable_prefix
                             await connection.execute(q)
                         else:
                             q = '''
