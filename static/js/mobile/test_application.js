@@ -624,6 +624,7 @@
 		$scope.nis = function(tt) {
 			if(tt == 'next') {
 				$scope.ins_step = 1;
+				set_ins_table_arrow_position();
 			}
 			else {
 				$scope.ins_step = 0;
@@ -823,6 +824,18 @@
 					$interval.cancel(setInterval);
 				}
 			}, 1000);
+		}
+		var set_ins_table_arrow_position = function () {
+			$timeout(function () {
+				var tableClientHeight = $(".ts_inst_marks_table")[0].clientHeight;
+				const top_from = 120;
+				if(tableClientHeight > 0) {
+					$(".table-arrow").css('top', top_from + (tableClientHeight/2))
+				}
+				if($(".ts_inst_marks_table")[0].clientWidth < $(".ts_inst_marks_table")[0].scrollWidth) {
+					$(".table-right-arrow").css('display', 'block');
+				}
+			}, 500);
 		}
 	}]);
 })(angular);

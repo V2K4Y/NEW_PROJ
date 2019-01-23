@@ -865,3 +865,17 @@ svg circle {
     stroke-dashoffset: 113px;
   }
 }
+.table-arrow {
+  display: block;
+  position: absolute;
+  top: 177px;
+  font-size: 25px;
+}
+.table-right-arrow {
+  right: 19px;
+  display: none;
+}
+.table-left-arrow {
+  left: 19px;
+  display: none;
+}
