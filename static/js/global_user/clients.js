@@ -19,7 +19,7 @@ function getClientsDetails() {
                         <td>${data[2]}</td>
                         <td style="text-align: center;">
                             <input type="text" name="client_id" value="${data[0]}" style="display: none">
-                            <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#myModal" onclick="showClientDetails(this);">
+                            <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#myModal" onclick="showClientDetails(${data[0]});">
                             <i class="fa fa-dot-circle-o"></i> Details</button>
                         </td>
                     </tr>`;
@@ -43,7 +43,7 @@ function getClientsDetails() {
     });
 }
 
-function showClientDetails(handle) {
+function showClientDetails(client_id) {
     if (TRANSACTION_GRAPH != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
         TRANSACTION_GRAPH.destroy();
@@ -51,33 +51,62 @@ function showClientDetails(handle) {
     // Show modal
     $("#myTab li:first-child a").tab('show');
     // Get client id
-    var client_id = $(handle).parent().parent().find("input[name=client_id]").val();
     $('#form_1').find("textarea[name=client_id]").val(client_id)
     // Update remainig details
     var url = `/api/v1/global_user/ajax_clients?client_detail&client_id=${client_id}`;
     $.getJSON(url, function(json_data) {
         $.each(json_data.result.data , function(key,value) {
-            $('#form_1').find(`textarea[name=${key}]`).val(value)
+            $('#form_1').find(`textarea[name=${key}]`).val(value);
         });
     });
 }
 
-function showGraph(handle) {
-    var client_id = $(handle).parent().parent().find("textarea[name=client_id]").val();
-    var url = `/api/v1/global_user/ajax_clients?show_graph&client_id=${client_id}`
-    var ajaxType = $.ajax({
-        url: url,
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' }
-    });
-    ajaxType.done(function (response) {
+function tabGraphAction() {
+    var url = `/api/v1/global_user/ajax_clients?show_graph&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(response) {
         var sales_graph_ds = { 'amount': [], 'date': [], 'xAxisDate': [] }
-        $.each(response, function (index, data) {
+        $.each(response.result.data, function (index, data) {
             sales_graph_ds['amount'].push(data[0]);
             sales_graph_ds['date'].push(data[1]);
             sales_graph_ds['xAxisDate'].push(new Date(data[1]).toLocaleDateString());
         });
         createGraph(sales_graph_ds);
+    });
+}
+
+function tabCouponAction() {
+    var url = `/api/v1/global_user/ajax_clients?coupons&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(response) {
+        var html = "";
+        if(response.result.data.length) {
+            $.each(response.result.data, function(_, row) {
+                var html_row = "";
+                $.each(row, function(_, col) {
+                    html_row += `<td>${col}</td>`;
+                });
+                html += `<tr>${html_row}</tr>`;
+            });
+            html = `
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Coupon Group Name</th>
+                            <th>Group Code</th>
+                            <th>Used Coupons</th>
+                            <th>Active Coupons</th>
+                            <th>Total Coupons Issued</th>
+                        </tr>
+                    </thead>
+                    <tbody">
+                        ${html}
+                    </tbody>
+                </table>
+                `;
+        } else {
+            html = '<b class="text-center text-danger">No coupons alloted</b>';
+        }
+        console.log(html);
+        $('#tab_coupons').html(html);
     });
 }
 
@@ -143,3 +172,12 @@ function createGraph(sales_graph_ds) {
     });
     TRANSACTION_GRAPH = myLineChart;
 }
+
+
+//######## UTILITY FUNCTIONS #################################
+
+function getCurrentClientId() {
+    return $('#tab_deatils textarea[name=client_id]').val();
+}
+
+//############################################################

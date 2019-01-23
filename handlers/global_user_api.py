@@ -75,7 +75,34 @@ class Clients(GlobalUser_BaseHanndler):
                     self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
             data = {x['meta_key']: x['meta_value'] for x in res}
             return self.write_api_response(data)
-        
+
+        elif self.get_argument('coupons', None) is not None:
+            client_id = int(self.get_argument('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
+                        FROM eg_coupon_groups AS CG
+                        INNER JOIN (
+                            SELECT coupongroup_id , COUNT(coupongroup_id) AS total_count
+                            FROM eg_%s_coupons
+                            GROUP BY coupongroup_id
+                        ) AS TC
+                        ON TC.coupongroup_id = CG.ID
+                        INNER JOIN (
+                            SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
+                            FROM eg_%s_coupons
+                            WHERE activation_count < total_issueable
+                            AND expiry_date > now() AT TIME ZONE 'UTC'
+                            GROUP BY coupongroup_id
+                        ) AS AC
+                        ON AC.coupongroup_id = CG.ID;
+                        ''' % (client_id, client_id)
+                    insight = await connection.fetch(q)
+                    self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
+            data = [[ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']] for ins in insight]
+            return self.write_api_response(data)
+
         elif self.get_argument('show_graph', None) is not None:
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
@@ -88,5 +115,4 @@ class Clients(GlobalUser_BaseHanndler):
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: Gathering payment data")
             data = [ [ int(data['amount']), str(data['date_created']) ] for data in res]
-            self.set_header("Content-Type", "application/json; charset=UTF-8")
-            self.write(escape.json_encode(data))
+            return self.write_api_response(data)
