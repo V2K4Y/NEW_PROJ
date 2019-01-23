@@ -587,7 +587,9 @@ CREATE TABLE eg_whitelabel_clients (
     domain VARCHAR(255) UNIQUE NOT NULL,
     fqdn VARCHAR(255) UNIQUE NOT NULL,
     payu_exclusive BOOLEAN NOT NULL DEFAULT FALSE,
-    PRIMARY KEY (ID)
+    affiliate_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (affiliate_id) REFERENCES eg_global_users(ID),
 );
 '''
 
@@ -701,7 +703,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 
-async def addWhiteLabelClient(pool, brand_name, domain, fqdn, api_key, add_default_user=False):
+async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=False):
     if not brand_name:
         print("@@ brand_name cannot be empty @@")
         return
@@ -741,8 +743,8 @@ async def addWhiteLabelClient(pool, brand_name, domain, fqdn, api_key, add_defau
         async with connection.transaction():
             #=================================
             # Update primary tables
-            q = "INSERT INTO eg_whitelabel_clients(api_key, domain, fqdn) VALUES($1, $2, $3) RETURNING ID;"
-            eg_hosttable_prefix = await connection.fetchval(q, api_key, domain, fqdn)
+            q = "INSERT INTO eg_whitelabel_clients(api_key, domain, fqdn, affiliate_id) VALUES($1, $2, $3, $4) RETURNING ID;"
+            eg_hosttable_prefix = await connection.fetchval(q, api_key, domain, fqdn, affiliate_id)
             # Update meta with client id
             for x in meta: x.append(eg_hosttable_prefix)
             q = "INSERT INTO eg_whitelabel_client_meta(meta_key, meta_value, client_id) VALUES($1, $2, $3);"
@@ -810,10 +812,11 @@ async def main(PG_CONFIG):
             2. "brand_name" is used to auto generate the right default content that will get placed in banner
         '''
         api_key = uuid4().hex
+        affiliate_id = -1
         brand_name = ""
         domain = "192.168.10.175:8001"
         fqdn = "http://%s" % domain
-        await addWhiteLabelClient(pool, brand_name, domain, fqdn, api_key, add_default_user=True)
+        await addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=True)
 
 import asyncio
 import asyncpg
