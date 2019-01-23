@@ -283,6 +283,13 @@
                                 </div>
                             </div>
                             <div class="text-center" onclick="checkAllHidden(this)">
+                                {% if not (q_data['q_no'] is not None and len(q_data['options']) > 4) %}
+                                <!-- Don't display when we might already have 5 options -->
+                                <button class="btn btn-outline-success" type="button" onclick="add5thOption(this);">
+                                    <i class="fa fa-lightbulb-o"></i>&nbsp;Add 5th Option
+                                </button>
+                                &nbsp;&nbsp;
+                                {% end %}
                                 <button id="btn_add_exp" class="btn btn-outline-success" type="button" onclick="addExplanationAction(this)">
                                     <i class="fa fa-lightbulb-o"></i>&nbsp;
                                     {% if q_data['q_no'] is not None and q_data['answer'][1]%}

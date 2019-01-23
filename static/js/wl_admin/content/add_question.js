@@ -18,8 +18,8 @@ function checkAllHidden(obj) {
     It has 2 roles:
         1. When both the btns (Add Explanation & Images) are hidden, there is an extra space available beacuse of div: text-center
            This functions keeps a check, that if all buttons in it are hidden, then entire div gets hidden to prevent extra space floating around.
-        2. When "Add Images" button gets clicked first leaving "Add Explanation" button, then they get close to each other.
-           Otherwise no other case can lead to this situaion. Under this condition, there needs to be a gap introduced between them.
+        2. When "Add Images" button gets clicked and and its not the last button, then file upload section needs have more padding for showing,
+           for aesthetic reasons.
     */
     // Task 1
     var btns = $(obj).find('button');
@@ -33,10 +33,14 @@ function checkAllHidden(obj) {
         $(obj).hide();
     }
     // Task 2
-    if(hidden_count == 1 && $('#btn_add_img').is(":hidden")) {
-        $('#file').parent().parent().css("margin-bottom", "25px");
-    } else {
-        $('#file').parent().parent().css("margin-bottom", "");
+    if ($('#btn_add_img').is(":hidden")) {
+        if ($(obj).find('button:visible').length) {
+            // If still some buttons are visible, then add extra space
+            $('#file').parent().parent().css("margin-bottom", "12px");
+        } else {
+            // Otherwise not needed
+            $('#file').parent().parent().css("margin-bottom", "");
+        }
     }
 }
 function showAddedFiles() {
@@ -59,4 +63,24 @@ function editNext() {
     } else {
         alert('Invalid Flow');
     }
+}
+function add5thOption(obj) {
+   // Update option with new textarea
+    var html = `
+        <div>
+            <div class="textbox_heading">
+                <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 5
+            </div>
+            <div class="option_textarea">
+                <textarea name="option4" id="editable-option4" required></textarea>
+            </div>
+        </div>
+        `;
+    $('.card_002 .option:eq(0)').append(html);
+    // Initialize textarea with trumbowyg
+    $('#editable-option4').trumbowyg(createOption('#editable-option4'));
+    // Update answer dropdown
+    $('.card_002 .answer select').append('<option value="4">OPTION 5</option>');
+    // Hide the button
+    $(obj).hide();
 }
