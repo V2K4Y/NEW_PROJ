@@ -1340,9 +1340,9 @@ class Signup_ST1(BaseHandler):
                 if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                     job_profile = await self.sanitize_input(data["job_profile"])
                     emp_type = await self.sanitize_input(data["emp_type"])
-                    clg_name = await self.sanitize_input(data["clg_name"])[:50]
+                    clg_name = await self.sanitize_input(data["clg_name"])
                     q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name)
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50])
                 else:
                     q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no)
