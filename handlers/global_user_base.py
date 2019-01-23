@@ -26,6 +26,11 @@ class GlobalUser_BaseHanndler(RequestHandler):
         Overriding prepare() for acheieving 2 objectives:
             1. Host Authentication
             2. Async User Authentication
+
+        Following paramers are set here:
+            > current_user          :   INT     : Holds user id of requester
+            > current_user_name     :   STR     : Holds name of requester
+            > access_level          :   INT     : Holds access level associated with requester
         '''
         hostname = self.request.headers.get('Host', '')
         # Redirection for www cannot be done at nginx level because there is no specific server name for the default server block

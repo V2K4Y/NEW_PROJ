@@ -1,4 +1,5 @@
 from .global_user_base import GlobalUser_BaseHanndler
+from .global_user_base import userLevel9
 from tornado.web import escape, HTTPError
 from tornado.web import escape
 
@@ -32,6 +33,7 @@ class LoginHandler(GlobalUser_BaseHanndler):
 
 
 class Homepage(GlobalUser_BaseHanndler):
+    @userLevel9
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -50,12 +52,13 @@ class Homepage(GlobalUser_BaseHanndler):
 
 
 class Clients(GlobalUser_BaseHanndler):
+    @userLevel9
     async def get(self):
         if self.get_argument('all_clients', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_whitelabel_clients AS WL ORDER BY id DESC;"
-                    res = await connection.fetch(q)
+                    q = "SELECT * FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY ID DESC;"
+                    res = await connection.fetch(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
             client_data = [[int(data['id']), data['domain'], data['fqdn']] for data in res]
             data = {'client_data': client_data}
