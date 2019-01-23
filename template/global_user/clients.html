@@ -56,19 +56,22 @@
                         <!-- Nav tabs -->
                         <ul class="nav nav-tabs" id="myTab" role="tablist">
                             <li class="nav-item active">
-                                <a class="nav-link active" id="details-tab" data-toggle="tab" href="#detailsTab" role="tab" aria-controls="detailsTab" aria-selected="true">Details </a>
+                                <a class="nav-link active" id="nav_details" data-toggle="tab" href="#tab_deatils" role="tab" aria-controls="tab_deatils" aria-selected="true">Details </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" id="commission-tab" href="#commissionTab" aria-controls="commissionTab" role="tab" data-toggle="tab" aria-selected="true">Commission </a>
+                                <a class="nav-link" id="nav_commission" href="#tab_commision" aria-controls="tab_commision" role="tab" data-toggle="tab" aria-selected="true">Commission </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="nav_coupons" href="#tab_coupons" aria-controls="tab_coupons" role="tab" data-toggle="tab" aria-selected="true">Coupons </a>
                             </li>
                             <li class="nav-item" onclick="showGraph(this)">
-                                <a class="nav-link" id="tsg-tab" href="#tsgTab" aria-controls="tsgTab" role="tab" data-toggle="tab" aria-selected="true">Transaction
-                                    Graph</a>
+                                <a class="nav-link" id="nav_transaction" href="#tab_transaction" aria-controls="tab_transaction" role="tab" data-toggle="tab" aria-selected="true">Transaction Graph</a>
                             </li>
                         </ul>
                         <!-- Tab panes -->
                         <div class="tab-content">
-                            <div role="tabpanel" class="tab-pane active" id="detailsTab" aria-labelledby="details-tab">
+                            <!-- Details tab -->
+                            <div role="tabpanel" class="tab-pane active" id="tab_deatils" aria-labelledby="nav_details">
                                 <form class="form-horizontal" action="" method="GET" id="form_1">
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label" for="text-area">Client Id</label>
@@ -100,7 +103,8 @@
                                     </div>
                                 </form>
                             </div>
-                            <div role="tabpanel" class="tab-pane" id="commissionTab" aria-labelledby="commission-tab">
+                            <!-- Commision tab -->
+                            <div role="tabpanel" class="tab-pane" id="tab_commision" aria-labelledby="nav_commission">
                                 <form class="form-horizontal" action="" method="GET" id="form_1">
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label" for="text-area">Edit Commission</label>
@@ -118,7 +122,8 @@
                                     </div>
                                 </form>
                             </div>
-                            <div role="tabpanel" class="tab-pane" id="tsgTab" aria-labelledby="tsg-tab">
+                            <!-- Transactions tab -->
+                            <div role="tabpanel" class="tab-pane" id="tab_transaction" aria-labelledby="nav_transaction">
                                 <!-- This construct allows for scrolling -->
                                 <div class="canvasWrapper">
                                     <div class="canvasAreaWrapper">
@@ -126,6 +131,9 @@
                                         </canvas>
                                     </div>
                                 </div>
+                            </div>
+                            <!-- Coupons tab -->
+                            <div role="tabpanel" class="tab-pane" id="tab_coupons" aria-labelledby="nav_coupons">
                             </div>
                         </div>
                     </div>

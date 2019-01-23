@@ -84,7 +84,7 @@ function showGraph(handle) {
 function createGraph(sales_graph_ds) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     // Showing graph initially makes the graph animation visible
-    $('#tsgTab').fadeIn(500);
+    $('#tab_transaction').fadeIn(500);
 
     /*
     Also the width of graph has to be adjusted to prevent too much cluttering of points.
@@ -95,7 +95,7 @@ function createGraph(sales_graph_ds) {
     */
     var points_area_constant = 10;
     var canvass_width = points_area_constant*sales_graph_ds['amount'].length;
-    var container_width = $('#tsgTab').width();
+    var container_width = $('#tab_transaction').width();
     if (canvass_width > container_width) {
         $('.canvasAreaWrapper').css('width', canvass_width);
     } else {
@@ -105,7 +105,7 @@ function createGraph(sales_graph_ds) {
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
-    var myLineChart = new Chart($('#tsgTab canvas'), {
+    var myLineChart = new Chart($('#tab_transaction canvas'), {
         responsive: true,
         type: 'line',
         data: {
