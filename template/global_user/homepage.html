@@ -3,7 +3,7 @@
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-md-2 col-sm-4">
-        <div class="card text-white bg-info text-center">
+        <div class="card text-white bg-info text-center" style="display: none;" id="top_cards">
             <div class="card-body">
                 <div class="text-muted small text-uppercase font-weight-bold">Client Count</div>
                 <div class="text-value-lg py-3" id="client_count">0</div>
@@ -26,14 +26,22 @@
     </div>
 </div>
 <div class="row justify-content-center">
-    <div class="col-md-6 col-sm-6">
-        <div class="card">
-            <div class="card-header text-center">Client Sales Distribution
+    <div class="col-sm-12 col-md-5">
+        <div class="card" id="total_sales_dist" style="display: none;">
+            <div class="card-header text-center">Total Sales Distribution
             </div>
             <div class="card-body text-center">
-                <div id="wrapper" style="position: relative; height: 45vh">
-                    <canvas id="client_dist" width="717" height="358" class="chartjs-render-monitor" style="display: block; width: 717px; height: 358px;"></canvas>
-                </div>
+                <canvas class="chartjs-render-monitor">
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card" id="recent_sales" style="display: none;">
+            <div class="card-header">Recent Sales</div>
+            <div class="card-body">
             </div>
         </div>
     </div>

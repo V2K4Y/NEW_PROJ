@@ -21,8 +21,7 @@ class LoginHandler(GlobalUser_BaseHanndler):
                     # Login using email
                     q = "SELECT ID, user_name, access_level FROM eg_global_users WHERE LOWER(user_email)=$1 AND user_pass=$2;"
                     res = await connection.fetchrow(q, username.lower(), hpassword)
-                    self.settings['log'].info(
-                        " ## DB_CALL: Verifying user with mail.")
+                    self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             self.settings['log'].info(' >> Logged in')
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
@@ -37,17 +36,33 @@ class Homepage(GlobalUser_BaseHanndler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, domain FROM eg_whitelabel_clients;"
-                clients = await connection.fetch(q)
-                qp1 = ["x%s.sum AS sales_sum_%s" % (cl['id'], cl['id']) for cl in clients]
-                qp2 = ["(SELECT COALESCE( SUM(amount) , 0 ) AS sum FROM eg_%s_payment_transactions) AS x%s" % (cl['id'], cl['id'])
+                # Get registered clients
+                q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
+                clients = await connection.fetch(q, self.current_user)
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = ANY($1::int[])
+                    AND meta_key = ANY($2::text[]);'''
+                clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
+                # Calculate total sales figures  (TODO: Query design high unoptimized. Design change needed ASAP)
+                qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
                         for cl in clients]
-                q = "SELECT %s FROM %s" % (','.join(qp1), ','.join(qp2))
-                sales_dist = await connection.fetchrow(q)
-
+                q = " UNION ".join(qp1)
+                res_total_sales_dist = await connection.fetch(q)
+                # Calculate recent sales figures (TODO: Query design high unoptimized. Design change needed ASAP)
+                qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE amount > 0 ORDER BY date_created DESC LIMIT 10)" % (cl['id'], cl['id'])
+                        for cl in clients]
+                q = " UNION ".join(qp1)
+                res_recent_sales = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering sales data")
-        client_dist = [[cl['domain'], float(sales_dist['sales_sum_%s' % cl['id']])] for cl in clients]
-        data = {'client_dist': client_dist}
+
+        clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
+        total_sales_dist = [(row['client_id'], float(row['total'])) for row in res_total_sales_dist]
+        recent_sales = [(row['client_id'], str(row['date_created']), float(row['amount'])) for row in res_recent_sales]
+
+        data = {'total_sales_dist': total_sales_dist, 'recent_sales': recent_sales, 'clients_meta': clients_meta}
         self.write_api_response(data)
 
 
