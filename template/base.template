@@ -377,7 +377,7 @@
                     </div>
                     {% if not r_data.get('whitelabel_priviledge_client') %}
                     <div class="col-xs-12 col-sm-12 col-md-12">
-                        <a href="https://edugorilla.com" style="float:right"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
+                        <a href="#" style="float:right"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
                     </div>
                     {% end %}
                 </div>
