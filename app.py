@@ -141,6 +141,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxL5", handlers.admin.UpdateAjaxL5),
             (r"/admin/updateAjaxL5_Section", handlers.admin.UpdateAjaxL5_Section),
             (r"/admin/updateAjaxL5_SectionMarks", handlers.admin.UpdateAjaxL5_SectionMarks),
+            (r"/admin/updateAjaxQuePreload", handlers.admin.updateAjaxQuePreload),
             (r"/admin/updateAjaxL5_SectionQuestion", handlers.admin.UpdateAjaxL5_SectionQuestion),
             (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
             (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages),

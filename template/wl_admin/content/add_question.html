@@ -108,7 +108,7 @@
                                     <div class="text-center">
                                         {% if q_data['q_no'] is None %}
                                         <!--
-                                            To prevent extra compution on server side, this option is not required.
+                                            To prevent extra compution on server side, this option is not required when old question is getting edited.
                                             Extra comoutation can happen in following scenarios:
                                                 1. Comparing with previous question group
                                                 2. Any update to current would lead to recomputation of the group numbers lying next
@@ -146,8 +146,15 @@
                                                 <input class="form-check-input" id="duplicate_into_other" name="duplicate_into_other" type="checkbox" value="1" checked>
                                                 <label class="form-check-label" for="duplicate_into_other" style="color: black; cursor: pointer;">Duplicate into other lang</label>
                                             </span>
+                                            </button>
+                                            <!-- 
+                                                Below should also appear for new question inserts because "updateAjaxL5_SectionMarks" defined in "qs_taxonomy_update.js",
+                                                is called for only new questions, from which we get the current question number.
+                                            -->
+                                            <button class="btn btn-outline-secondary taxonomy_body mt-1" type="button" onclick="showQuestionLoadModal();" title="For questions that have most of the parts repeated, use this feature to load data from any of the previous question of choice.">
+                                            <span style="color: black; cursor: pointer;">Load data from question</span>
+                                            </button>
                                             {% end %}
-                                        </button>
                                     </div>
                                 </div>
                                 <div class="col-sm-12 col-md-4 col-lg-4">
@@ -335,6 +342,35 @@
                 {% end %}
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="row" style="z-index: 999999;">
+    <!-- I agree that the id name is shitty. But be careful to change them. These ids are viciously
+         mentioned in many files like "qs_taxonomy_update.js", "add_question.js"
+     -->
+    <div class="modal fade" id="dangerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
+        aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Select question from dropdown</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body text-center">
+                   <p>This will load <u>question text</u>, <u>options</u>, <u>explanation</u> from the question number choosen below:</p>
+                   <select style="width: 80px;">
+                   </select>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" type="button" onclick="modalSubmitAction();">Ok</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% end %}

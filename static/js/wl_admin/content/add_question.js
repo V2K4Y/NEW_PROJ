@@ -9,10 +9,12 @@ function addExplanationAction(obj) {
     $(obj).hide();
     $('.explanation_textarea').fadeIn(500);
 }
+
 function addFileAction(obj) {
     $(obj).hide();
     $('.attachments').parent().fadeIn(500);
 }
+
 function checkAllHidden(obj) {
     /*
     It has 2 roles:
@@ -43,6 +45,7 @@ function checkAllHidden(obj) {
         }
     }
 }
+
 function showAddedFiles() {
     var html = "";
     for (var i = 0; i < $('#file')[0].files.length; ++i) {
@@ -56,6 +59,7 @@ function showAddedFiles() {
     $('#file').hide();
     $('#fileList').fadeIn(500);
 }
+
 function editNext() {
     if($('#hidden_q_no').length) {
         $('#edit_next').val("1");             // Set edit next to True
@@ -64,6 +68,7 @@ function editNext() {
         alert('Invalid Flow');
     }
 }
+
 function add5thOption(obj) {
    // Update option with new textarea
     var html = `
@@ -83,4 +88,47 @@ function add5thOption(obj) {
     $('.card_002 .answer select').append('<option value="4">OPTION 5</option>');
     // Hide the button
     $(obj).hide();
+}
+
+function showQuestionLoadModal() {
+    // Before showing the modal make sure that language is selected
+    if($('#lang_code').find(":selected").val()) {
+        $('#dangerModal').modal("show");
+    } else {
+        alert("Choose a language first !");
+    }
+}
+
+function modalSubmitAction() {
+    function updateEditor(id, data) {
+        //$(`#${id}`).parent().find('.trumbowyg-editor').html(data);
+        $(`#${id}`).trumbowyg('html', data);
+    }
+    var cookies = getCookies();
+    var q_no = $('#dangerModal select').find(":selected").val();
+    var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${cookies['qs_lang_code']}`;
+    $.getJSON(url, function (resp) {
+        // Update question
+        $('#editable-question').trumbowyg('html', resp.result.data.q_string);
+        // Update options
+        $.each(resp.result.data.q_option, function(idx, opt) {
+            $(`#editable-option${idx}`).trumbowyg('html', opt);
+        });
+        // Update explanation
+        $(`#editable-explanation`).trumbowyg('html', resp.result.data.explanation);
+    });
+    $('#dangerModal').modal("hide");
+}
+
+function getCookies() {
+    var pairs = document.cookie.split(";");
+    var cookies = {};
+    for (var i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].split("=");
+        cname = (pair[0] + '').trim();
+        cvalue = unescape(pair[1]).replace(/['"]+/g, '');
+        cvalue = cvalue.replace('\\054', ',');
+        cookies[cname] = cvalue;
+    }
+    return cookies;
 }

@@ -155,6 +155,13 @@ function updateL5_SectionMarksCallback(data) {
     }
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
+    // Update the modal select for loading data from another question
+    var html = "";
+    for(var q_no=1; q_no < data.curr_que; ++q_no) {
+        // As per the convention, the number which is sent to backend will follow the index rule of starting from 0
+        html += `<option value="${q_no-1}">${q_no}</option>`;
+    }
+    $('#dangerModal select').html(html);
 }
 // Custom section ajax is used as it doesn't fit into the style of execution of original ajax() also defined here.
 function customSectionAjax(url, call_back) {
