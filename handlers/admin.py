@@ -150,6 +150,19 @@ class SpecialPassStat(BaseHandler):
 
 
 class QuestionDelete(BaseHandler):
+    '''
+    This class's function needs an update.
+    Otherwise it will corrupt data in following ways:
+        1. Shuffling data corruption
+            The "order_sign" (E.g.: [num1, num2]) expects num1 to be in continuous order,
+            and groups are also in continuous order.
+            So if a question is deleted, the number sequence can get broken.
+
+            So it is also supposed to adjust the order signature numbers ahead
+        
+        2. Currently it will also break, as it was written in an age, when the questions were not
+           language aware. So it also needs to account for the language handle.
+    '''
     @userLevel6
     def get(self):
         self.render("admin/question_delete.html")
@@ -198,6 +211,55 @@ class QuestionDelete(BaseHandler):
                 q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
                 await connection.execute(q, qdata, answer, sect_data, int(L5_id))
         self.redirect("/admin/q_delete")
+
+
+class Delete5thOption(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/delete_5th_option.html")
+
+    @userLevel6
+    async def post(self):
+        L5_id = self.get_body_argument('L5')
+        L5_Section = self.get_body_argument('L5_Section')
+        qid = self.get_body_argument('qid')
+
+        # Load data
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchrow(q, int(L5_id))
+        qdata = escape.json_decode(res['qdata'])
+        answer = escape.json_decode(res['answer'])
+
+        for section in qdata['sec_details']:
+            sec_id = section['sec_id']
+            if sec_id == L5_Section:
+                for que in section['sec_questions']:
+                    if que['qid'] == qid:
+                        for lang_code, lang_data in que['que'].items():
+                            # Delete 5th option and corresponding answer
+                            q_option = lang_data['q_option']
+                            ans_options = answer[sec_id][qid][lang_code][0]
+                            if len(q_option) != 5:
+                                # Return error in absence of 5 choices
+                                return self.write("<h1>Either '<u>Question</u>' or '<u>Answer</u>' doesn't have 5 choices</h1>")
+                            else:
+                                del q_option[4]
+                                if len(ans_options) == 5:
+                                    # Some questions have 5 options, but answers don't have.
+                                    del ans_options[4]
+                        break
+                break
+
+        # Update DB
+        qdata = escape.json_encode(qdata)
+        answer = escape.json_encode(answer)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_tests SET qdata=$1, answer=$2 WHERE ID=$3;"
+                await connection.execute(q, qdata, answer, int(L5_id))
+        self.redirect("/admin/delete_5th_option")
 
 
 class TaxonomyCreateHome(BaseHandler):

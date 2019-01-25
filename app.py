@@ -131,7 +131,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_rename/L5", handlers.admin.TaxonomyRenameL5),
             (r"/admin/taxonomy_reorder", handlers.admin.TaxonomyReorder),
             # Admin handlers : Questions
-            (r"/admin/q_delete", handlers.admin.QuestionDelete),
+            (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
