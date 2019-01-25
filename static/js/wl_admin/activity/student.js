@@ -22,6 +22,7 @@ function getStusentsDetails(page_id = null) {
                         <td>${data[3]}</td>
                         <td>${data[4]}</td>
                         <td>${nonDevReadableDateTime(data[5])}</td>
+                        <td><button onclick="getTestDetails(${data[6]})" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
                     </tr>
                 `;
             });
@@ -36,6 +37,7 @@ function getStusentsDetails(page_id = null) {
                             <th scope="col">No of Packages Bought</th>
                             <th scope="col">No of Test Attempted</th>
                             <th scope="col">Date</th>
+                            <th scope="col">Tests Details</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -69,4 +71,47 @@ function getStusentsDetails(page_id = null) {
 function nonDevReadableDateTime(data) {
     var ts = new Date(data);
     return ts.toLocaleString();
+}
+
+function getTestDetails(user) {
+    if (user) {
+        $("#test_details").html('');
+        $.ajax({ url: '/api/v1/wl_admin/ajax_student_activity_test_details?user='+user,  method: 'GET' }).done(function (response) {
+            html = '';
+            if(response) {
+                json_data = JSON.parse(response);
+                $.each(json_data, function(index, data) {
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${data[0]}</td>
+                            <td>${data[1]}</td>
+                            <td>${data[2]}</td>
+                            <td>${nonDevReadableDateTime(data[3])}</td>
+                        </tr>
+                    `;
+                });
+                html = `
+                    <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Test Name</th>
+                                <th scope="col">Student Score</th>
+                                <th scope="col">Topper Score</th>
+                                <th scope="col">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${html}
+                        </tbody>
+                    </table>
+                `;
+            }
+            else {
+                html = '<center><h4 class="text-danger">No details avaible</h4></center>';
+            }
+            $("#test_details").html(html);
+        });
+    }
 }
