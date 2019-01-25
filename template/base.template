@@ -279,6 +279,23 @@
                                     <i class="fa fa-linkedin"></i></a></li> 
                                 </ul>
                             </div>
+                            <span class="test-series-info info">
+                                <b>Buy Test Series also on</b>
+                            </span>
+                            <div class="eg-footer-TstSeries">
+                                <ul class="TstSeries_link">
+                                    <li>
+                                        <a target="_blank" href="https://www.snapdeal.com/seller/Sec961" rel="nofollow">
+                                            <img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/snapdeal.png" alt="snapdeal" class="logo1 lazyloaded" data-was-processed="true">
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a target="_blank" href="https://www.amazon.in/s?me=A11SY3KZCNPUXJ" rel="nofollow">
+                                            <img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/Amazon.png" alt="Amazon" class="logo1 lazyloaded" data-was-processed="true">
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                             <div id="google_translate_element"></div>      
                         </div>                
                     </div>

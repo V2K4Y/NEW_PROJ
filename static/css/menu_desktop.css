@@ -1012,3 +1012,17 @@ animation: rotating 1s linear infinite;
   	background-color:#cc0000;
 }
 /* End Alert box */
+.test-series-info {
+    line-height: 10px;
+    display: block;
+    margin: 15px 0 9px 3px;
+}
+.TstSeries_link {
+    list-style: none;
+    margin: 17px 0 0;
+	padding-inline-start: 0;
+}
+.TstSeries_link li {
+    display: inline-block;
+    padding-right: 10px;
+}
