@@ -20,7 +20,7 @@ import urllib.parse
 from urllib.parse import urlencode
 
 
-class GlobalUser_BaseHanndler(RequestHandler):
+class GlobalUser_BaseHandler(RequestHandler):
     async def prepare(self):
         '''
         Overriding prepare() for acheieving 2 objectives:

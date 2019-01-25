@@ -1,8 +1,8 @@
-from .global_user_base import GlobalUser_BaseHanndler
+from .global_user_base import GlobalUser_BaseHandler
 from .global_user_base import userLevel9
 
 
-class Login(GlobalUser_BaseHanndler):
+class Login(GlobalUser_BaseHandler):
     def get(self):
         if self.current_user:
             self.redirect("/global_user")
@@ -10,20 +10,20 @@ class Login(GlobalUser_BaseHanndler):
             self.render("global_user/login.html")
 
 
-class Logout(GlobalUser_BaseHanndler):
+class Logout(GlobalUser_BaseHandler):
     @userLevel9
     async def get(self):
         await self.logout_current_user()
         self.redirect("/global_user/login")
 
 
-class Homepage(GlobalUser_BaseHanndler):
+class Homepage(GlobalUser_BaseHandler):
     @userLevel9
     def get(self):
         self.render("global_user/homepage.html")
 
 
-class Clients(GlobalUser_BaseHanndler):
+class Clients(GlobalUser_BaseHandler):
     @userLevel9
     def get(self):
         self.render("global_user/clients.html")

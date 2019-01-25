@@ -1,10 +1,10 @@
-from .global_user_base import GlobalUser_BaseHanndler
+from .global_user_base import GlobalUser_BaseHandler
 from .global_user_base import userLevel9
 from tornado.web import escape, HTTPError
 from tornado.web import escape
 
 
-class LoginHandler(GlobalUser_BaseHanndler):
+class LoginHandler(GlobalUser_BaseHandler):
     async def post(self):
         username = self.get_body_argument('username')
         password = self.get_body_argument('password')
@@ -31,7 +31,7 @@ class LoginHandler(GlobalUser_BaseHanndler):
             return self.write_api_response("", False, "Incorrect credentials")
 
 
-class Homepage(GlobalUser_BaseHanndler):
+class Homepage(GlobalUser_BaseHandler):
     @userLevel9
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
@@ -66,7 +66,7 @@ class Homepage(GlobalUser_BaseHanndler):
         self.write_api_response(data)
 
 
-class Clients(GlobalUser_BaseHanndler):
+class Clients(GlobalUser_BaseHandler):
     @userLevel9
     async def get(self):
         if self.get_argument('all_clients', None) is not None:
