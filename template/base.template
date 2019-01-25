@@ -279,6 +279,7 @@
                                     <i class="fa fa-linkedin"></i></a></li> 
                                 </ul>
                             </div>
+                            {% if r_data.get('whitelabel_priviledge_client') %}
                             <span class="test-series-info info">
                                 <b>Buy Test Series also on</b>
                             </span>
@@ -296,6 +297,7 @@
                                     </li>
                                 </ul>
                             </div>
+                            {% end %}
                             <div id="google_translate_element"></div>      
                         </div>                
                     </div>
