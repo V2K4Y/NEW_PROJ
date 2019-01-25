@@ -1,5 +1,10 @@
 "use strict";
 
+var CONST_SEC = 1000;
+var CONST_MIN = CONST_SEC*60;
+var CONST_HOUR = CONST_MIN*60;
+var CONST_DAY = CONST_HOUR*24;
+
 window.onload = init();
 var TRANSACTION_GRAPH = null;
 
@@ -10,34 +15,50 @@ function init() {
 function getClientsDetails() {
     var html = "";
     var url = "/api/v1/global_user/ajax_clients?all_clients";
-    $.getJSON ( url, function(json_data) {
-        $.each(json_data.result.data.client_data, function(index, data){
+    $.getJSON ( url, function(resp) {
+        // Organize client meta by client id as key
+        var clients_meta_reformed = {};
+        $.each(resp.result.data.clients_meta, function(_, node) {
+            if (!(node[0] in clients_meta_reformed)) {
+                clients_meta_reformed[node[0]] = {};
+            }
+            clients_meta_reformed[node[0]][node[1]] = node[2];
+        });
+        // Clients are already sorted by date of joining
+        $.each(resp.result.data.clients, function(index, node){
             html += `
-                    <tr>
-                        <td>${index+1}</td>
-                        <td>${data[1]}</td>
-                        <td>${data[2]}</td>
-                        <td style="text-align: center;">
-                            <input type="text" name="client_id" value="${data[0]}" style="display: none">
-                            <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#myModal" onclick="showClientDetails(${data[0]});">
-                            <i class="fa fa-dot-circle-o"></i> Details</button>
-                        </td>
-                    </tr>`;
+                <tr>
+                    <td>
+                        <div class="avatar">
+                            <img class="img-avatar" src="https://testseries.edugorilla.com/${clients_meta_reformed[node[0]].logo_header}" onerror="this.src='https://testseries.edugorilla.com/static/images/user_profile.png'">
+                        </div>
+                    </td>
+                    <td>${clients_meta_reformed[node[0]].name_brand}</td>
+                    <td>
+                        <div>${showFormattedDate(node[1])}</div>
+                        <div class="small text-muted">${getTimeDifference(node[1])}</div>
+                    </td>
+                    <td>
+                        <input type="text" name="client_id" value="${node[0]}" style="display: none">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#myModal" onclick="showClientDetails(${node[0]});">
+                        <i class="fa fa-dot-circle-o"></i> Details</button>
+                    </td>
+                </tr>`;
         });
         html = `
-            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                        <thead class="thead-light">
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Domain</th>
-                                <th scope="col">FQDN</th>
-                                <th scope="col">Actions</th>
-                            </tr>
-                        </thead>
-                        
-                        <tbody>
-                            ${html}
-                        </tbody>
+            <table class="table table-responsive-sm table-hover table-outline mb-0 text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th><i class="icon-people"></i></th>
+                        <th scope="col">User</th>
+                        <th scope="col">Joined Date</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                
+                <tbody>
+                    ${html}
+                </tbody>
             </table>`;
         $("#client_table").html(html);
     });
@@ -178,6 +199,29 @@ function createGraph(sales_graph_ds) {
 
 function getCurrentClientId() {
     return $('#tab_deatils textarea[name=client_id]').val();
+}
+
+function showFormattedDate(date) {
+    var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifference(date) {
+    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    }
 }
 
 //############################################################

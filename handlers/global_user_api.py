@@ -44,14 +44,15 @@ class Homepage(GlobalUser_BaseHandler):
                     SELECT client_id, meta_key, meta_value
                     FROM eg_whitelabel_client_meta
                     WHERE client_id = ANY($1::int[])
-                    AND meta_key = ANY($2::text[]);'''
+                    AND meta_key = ANY($2::text[]);
+                    '''
                 clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
-                # Calculate total sales figures  (TODO: Query design high unoptimized. Design change needed ASAP)
+                # Calculate total sales figures  (TODO: Query design highly unoptimized. Design change needed ASAP)
                 qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
                         for cl in clients]
                 q = " UNION ".join(qp1)
                 res_total_sales_dist = await connection.fetch(q)
-                # Calculate recent sales figures (TODO: Query design high unoptimized. Design change needed ASAP)
+                # Calculate recent sales figures (TODO: Query design highly unoptimized. Design change needed ASAP)
                 qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE amount > 0 ORDER BY date_created DESC LIMIT 10)" % (cl['id'], cl['id'])
                         for cl in clients]
                 q = " UNION ".join(qp1)
@@ -65,18 +66,28 @@ class Homepage(GlobalUser_BaseHandler):
         data = {'total_sales_dist': total_sales_dist, 'recent_sales': recent_sales, 'clients_meta': clients_meta}
         self.write_api_response(data)
 
-
 class Clients(GlobalUser_BaseHandler):
     @userLevel9
     async def get(self):
         if self.get_argument('all_clients', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY ID DESC;"
-                    res = await connection.fetch(q, self.current_user)
+                    # Get registered clients
+                    q = "SELECT ID, date_created FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY date_created;"
+                    clients = await connection.fetch(q, self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Gathering registered clients")
+                    # Get clients meta
+                    q = '''
+                        SELECT client_id, meta_key, meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = ANY($1::int[])
+                        AND meta_key = ANY($2::text[]);
+                        '''
+                    clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
                     self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
-            client_data = [[int(data['id']), data['domain'], data['fqdn']] for data in res]
-            data = {'client_data': client_data}
+            clients = [(cl['id'], str(cl['date_created'])) for cl in clients]
+            clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
+            data = {'clients': clients, 'clients_meta': clients_meta}
             return self.write_api_response(data)
 
         elif self.get_argument('client_detail', None) is not None:
