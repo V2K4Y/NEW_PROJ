@@ -1423,7 +1423,7 @@ class ajaxStudentActivityTestDetails(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EGT.test_name AS test_name, UR.marks_scored AS marks_scored, URR.topper_scored AS topper_scored , UR.date_submitted AS date_submitted
+                        SELECT EGT.test_name AS test_name, UR.marks_scored AS marks_scored, URR.topper_scored AS topper_scored , UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id
                         FROM eg_%s_user_report AS UR
                         LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
                         LEFT JOIN (SELECT test_id, max(marks_scored) AS topper_scored FROM eg_%s_user_report AS topper_scored GROUP BY test_id) AS URR ON URR.test_id= UR.test_id
@@ -1431,5 +1431,5 @@ class ajaxStudentActivityTestDetails(BaseHandler):
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q, int(user_id))
             if res:
-                DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted'])] for data in res]
+                DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id'])] for data in res]
                 self.write(escape.json_encode(DS))

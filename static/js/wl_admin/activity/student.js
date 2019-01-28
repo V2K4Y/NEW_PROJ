@@ -88,6 +88,7 @@ function getTestDetails(user) {
                             <td>${data[1]}</td>
                             <td>${data[2]}</td>
                             <td>${nonDevReadableDateTime(data[3])}</td>
+                            <td><a href="/my_report/${data[5]}/${data[4]}" target="_blank">View Report</a></td>
                         </tr>
                     `;
                 });
@@ -100,6 +101,7 @@ function getTestDetails(user) {
                                 <th scope="col">Student Score</th>
                                 <th scope="col">Topper Score</th>
                                 <th scope="col">Date</th>
+                                <th scope="col">Report</th>
                             </tr>
                         </thead>
                         <tbody>
