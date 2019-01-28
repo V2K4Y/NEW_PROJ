@@ -1388,25 +1388,69 @@ class ajaxStudentActivity(BaseHandler):
             'data': []
         }
         offset = 0
+        user = ""
+        count_q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
+        data_q = '''
+                SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
+                FROM eg_%s_users AS U
+                LEFT JOIN 
+                (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
+                LEFT JOIN
+                (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                ORDER BY U.id DESC LIMIT $1 OFFSET $2
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
         if self.get_argument('page', None) is not None:
             page_no = int(self.get_argument('page'))
             offset = (page_no - 1) * 50
+        if self.get_argument('user', None) is not None:
+            user = self.get_argument('user')
+            keyword = '%'+user+'%'
+            if user:
+                if user.isdigit():
+                    count_q = '''
+                        SELECT COUNT(1) FROM eg_%s_users
+                        WHERE user_phone ILIKE $1
+                    ''' % self.eg_hosttable_prefix
+                    data_q = '''
+                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
+                        FROM eg_%s_users AS U
+                        LEFT JOIN 
+                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
+                        LEFT JOIN
+                        (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                        WHERE user_phone ILIKE $1
+                        ORDER BY U.id DESC LIMIT $2 OFFSET $3
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                else:
+                    count_q = '''
+                        SELECT COUNT(1) FROM eg_%s_users
+                        WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                    ''' % self.eg_hosttable_prefix
+                    data_q = '''
+                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
+                        FROM eg_%s_users AS U
+                        LEFT JOIN 
+                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
+                        LEFT JOIN
+                        (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                        WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                        ORDER BY U.id DESC LIMIT $3 OFFSET $4
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
-                DS['user_count'] = await connection.fetchval(q)
+                
+                if user:
+                    if user.isdigit():
+                        DS['user_count'] = await connection.fetchval(count_q, keyword)
+                        res = await connection.fetch(data_q, keyword, 50, offset)
+                    else:
+                        DS['user_count'] = await connection.fetchval(count_q, keyword, keyword)
+                        res = await connection.fetch(data_q, keyword, keyword, 50, offset)
+                else:
+                    DS['user_count'] = await connection.fetchval(count_q)
+                    res = await connection.fetch(data_q, 50, offset)
                 self.settings['log'].info(" ## DB_CALL: Gathering student count")
-
-                q = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
-                    FROM eg_%s_users AS U
-                    LEFT JOIN 
-                    (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
-                    LEFT JOIN
-                    (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
-                    ORDER BY U.id DESC LIMIT $1 OFFSET $2
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q, 50, offset)
                 self.settings['log'].info(" ## DB_CALL: Gathering student data")
         DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], int(data['no_pack'] if data['no_pack'] is not None else '0'), int(data['no_test'] if data['no_test'] is not None else '0'), str(data['date_created']), data['id']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")

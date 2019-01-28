@@ -4,9 +4,22 @@ function init() {
     getStusentsDetails();
 }
 
-function getStusentsDetails(page_id = null) {
+function getStusentsDetails(page_id = null, user = null) {
     var html = "";
-    var url = page_id == null ? "/api/v1/wl_admin/ajax_student_activity" : "/api/v1/wl_admin/ajax_student_activity?page=" + page_id;
+    var ext = "";
+    if (user == null && page_id == null) {
+        ext = "";
+    }
+    else if (user == null) {
+        ext = "page="+page_id;
+    }
+    else if (page_id == null) {
+        ext = "page="+user;
+    }
+    else if (user != null && page_id != null) {
+        ext = "page="+page_id+"&user="+user;
+    }
+    var url = "/api/v1/wl_admin/ajax_student_activity?" + ext;
     var current_page = page_id ? page_id : 1;
     var ajaxObj = $.ajax({ url: url, method: 'GET', headers: { 'Content-Type': 'application/json' } });
     ajaxObj.done(function (response) {
@@ -50,9 +63,16 @@ function getStusentsDetails(page_id = null) {
             html = "";
             no_of_pages = Math.ceil(json_data.user_count / 50);
             for (var i = 1; i <= no_of_pages; i++) {
-                html += `
-                    <li onclick="getStusentsDetails(${i});" class="page-item ${(page_id == i || (!page_id && i == 1)) ? 'active' : ''}"><a class="page-link">${i}</a></li>
-                `;
+                if (user) {
+                    html += `
+                        <li onclick="getStusentsDetails(${i}, '${user}');" class="page-item ${(page_id == i || (!page_id && i == 1)) ? 'active' : ''}"><a class="page-link">${i}</a></li>
+                    `;        
+                }
+                else {
+                    html += `
+                        <li onclick="getStusentsDetails(${i});" class="page-item ${(page_id == i || (!page_id && i == 1)) ? 'active' : ''}"><a class="page-link">${i}</a></li>
+                    `; 
+                }
             }
             //Update pagination
             html = `
@@ -64,7 +84,8 @@ function getStusentsDetails(page_id = null) {
             `;
             $(".card-footer").html(html);
         } else {
-            $('#student_table').html('<b class="text-center text-danger">No activity</b>');
+            $('#student_table').html('<center><h3 class="text-center text-danger">No activity</h3><center>');
+            $(".card-footer").html('');
         }
     });
 }
