@@ -549,3 +549,6 @@ label.star:before {
 .update_loading img {
   width: 10%;
 }
+.question_class img {
+	max-width: 100%;
+}
