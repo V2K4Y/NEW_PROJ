@@ -12,11 +12,13 @@ class BaseHandler(RequestHandler):
         '''
         Overriding prepare() for acheieving 2 objectives
             1. Host Authentication: For whitelabelling
-            2. Async User Authentication: Against the default behaviour, our prepare is async
+            2. Set x_device for distingusing calls among various deployed applications
+            3. Async User Authentication: Against the default behaviour, our prepare is async
         
         Following paramers are set here:
             > eg_hosttable_prefix   :   INT     : Holds the index for WL client table based on requester domain
             > eg_hosttable_meta     :   DICT    : Holds the various meta-data related to WL client based on requester domain
+            > x_device              :   STR     : Holds the device type of requester based on our classification (this affects auth data set & get)
             > current_user          :   INT     : Holds user id of requester
             > current_user_name     :   STR     : Holds name of requester
             > access_level          :   INT     : Holds access level associated with requester
@@ -31,7 +33,10 @@ class BaseHandler(RequestHandler):
             raise HTTPError(403, "Host not authenticated")
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
-        # STEP 2: User Authentication
+        # STEP 2: Set X-Device 
+        self.set_x_device()
+
+        # STEP 3: User Authentication
         auth_data = self.auth_data_get()
         if auth_data:
             user_id, token = auth_data
@@ -94,6 +99,19 @@ class BaseHandler(RequestHandler):
             # Delete auth data on client side
             self.auth_data_delete()
 
+    def set_x_device(self):
+        '''
+        This function is to distinguish API call coming from different apps.
+        The idea is not to give them separate routes as it would fragment things.
+        At a higher level, it should be outsourced to a single function, and it will figure out the nuiances.
+        '''
+        allowed_xda = {'android'}
+        xda = self.request.headers.get('X-Device-Accept', None)
+        if xda in allowed_xda:
+            self.x_device = xda
+        else:
+            self.x_device = None
+
     def auth_data_get(self):
         '''
         This function is to interpret the authentication data coming from client side and dump in a standard format,
@@ -102,10 +120,14 @@ class BaseHandler(RequestHandler):
         user_id;token
         '''
         auth_data_raw = None
-        # 1. For browser based device
-        cookie_data = self.get_secure_cookie("eg_user", max_age_days=3)  # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
-        if cookie_data:
-            auth_data_raw = cookie_data.decode()
+        if self.x_device == 'android':
+            # For android based device
+            auth_data_raw = self.request.headers.get('X-Device-Auth', None)
+        else:
+            # For browser based device
+            cookie_data = self.get_secure_cookie("eg_user", max_age_days=3)  # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
+            if cookie_data:
+                auth_data_raw = cookie_data.decode()
         # Normalize auth data for later verification
         if auth_data_raw:
             auth_data = auth_data_raw.split(';')
@@ -118,8 +140,12 @@ class BaseHandler(RequestHandler):
         For setting authentication data on client side in a device independant way
         '''
         auth_data_raw = "%s;%s" % (user_id, token)
-        # 1. For browser based device
-        self.set_secure_cookie("eg_user", auth_data_raw, expires_days=3)
+        if self.x_device == 'android':
+            # For android based device
+            self.set_header("X-Device-Auth", auth_data_raw)
+        else:
+            # For browser based device
+            self.set_secure_cookie("eg_user", auth_data_raw, expires_days=3)
 
     def auth_data_delete(self):
         '''
