@@ -743,11 +743,11 @@ class TestReportSubmissionData(BaseHandler):
         DS = {'shuffling': None, 'sec_questions': []}
         for sec in qdata['sec_details']:
             rep = report_insight[sec_id]['user_input']
-            DS['shuffling'] = sec['shuffling']
             for idx, que in enumerate(sec['sec_questions']):
                 # Skip non-sections-of-interest
                 if sec['sec_id'] != sec_id:
                     continue
+                DS['shuffling'] = sec['shuffling']
                 fid = que.get('fid', None)
                 # Keep the default language for questions that were not choosen by user
                 lang_code = res['default_language']
