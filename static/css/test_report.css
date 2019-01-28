@@ -735,6 +735,6 @@ ul.TS_breadcrumb_div li a:hover {
 .Ts_solution_list li p {
     display: inline;
 }
-.question_class img {
+.Ts_ques_explanation img, .question_class img, .question_exp img{
 	max-width: 100%;
 }
