@@ -56,13 +56,13 @@
                         <!-- Nav tabs -->
                         <ul class="nav nav-tabs" id="myTab" role="tablist">
                             <li class="nav-item active">
-                                <a class="nav-link active" id="nav_details" data-toggle="tab" href="#tab_deatils" role="tab" aria-controls="tab_deatils" aria-selected="true">Details </a>
+                                <a class="nav-link active" id="nav_details" data-toggle="tab" href="#tab_deatils" role="tab" aria-controls="tab_deatils" aria-selected="true">Details</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" id="nav_commission" href="#tab_commision" aria-controls="tab_commision" role="tab" data-toggle="tab" aria-selected="true">Commission </a>
+                            <li class="nav-item" onclick="tabClientRelationshipAction()">
+                                <a class="nav-link" id="nav_client_relationship" href="#tab_client_relationship" aria-controls="tab_client_relationship" role="tab" data-toggle="tab" aria-selected="true">Client Relationship</a>
                             </li>
                             <li class="nav-item" onclick="tabCouponAction()">
-                                <a class="nav-link" id="nav_coupons" href="#tab_coupons" aria-controls="tab_coupons" role="tab" data-toggle="tab" aria-selected="true">Coupons </a>
+                                <a class="nav-link" id="nav_coupons" href="#tab_coupons" aria-controls="tab_coupons" role="tab" data-toggle="tab" aria-selected="true">Coupons</a>
                             </li>
                             <li class="nav-item" onclick="tabGraphAction()">
                                 <a class="nav-link" id="nav_transaction" href="#tab_transaction" aria-controls="tab_transaction" role="tab" data-toggle="tab" aria-selected="true">Transaction Graph</a>
@@ -72,55 +72,42 @@
                         <div class="tab-content">
                             <!-- Details tab -->
                             <div role="tabpanel" class="tab-pane active" id="tab_deatils" aria-labelledby="nav_details">
-                                <form class="form-horizontal" action="" method="GET" id="form_1">
-                                    <div class="form-group row">
-                                        <label class="col-md-3 col-form-label" for="text-area">Client Id</label>
+                                <form class="form-horizontal">
+                                    <div class="form-group row" style="display: none;">
+                                        <label class="col-md-3 col-form-label">Client Id</label>
                                         <div class="col-md-9">
-                                            <textarea class="form-control" id="client_id" type="text" name="client_id"
-                                                placeholder="Client's Id" disabled></textarea>
+                                            <textarea class="form-control" id="client_id" name="client_id" disabled>
+                                            </textarea>
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label class="col-md-3 col-form-label" for="text-input">Brand Name</label>
+                                        <label class="col-md-3 col-form-label">Brand Name</label>
                                         <div class="col-md-9">
-                                            <textarea class="form-control" id="name_brand" type="text" name="name_brand"
-                                                placeholder="Client's Brand Name" disabled></textarea>
+                                            <textarea class="form-control" name="name_brand" disabled>
+                                            </textarea>
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label class="col-md-3 col-form-label" for="text-input">Contact Number</label>
+                                        <label class="col-md-3 col-form-label">Contact Number</label>
                                         <div class="col-md-9">
-                                            <textarea class="form-control" id="contact_no" type="text" name="contact_no"
-                                                placeholder="Client's Contact Number" disabled></textarea>
+                                            <textarea class="form-control" name="contact_no" disabled>
+                                            </textarea>
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label class="col-md-3 col-form-label" for="text-input">Contact E-Mail</label>
+                                        <label class="col-md-3 col-form-label">Contact E-Mail</label>
                                         <div class="col-md-9">
-                                            <textarea class="form-control" id="bank_ifsc" type="text" name="contact_email"
-                                                placeholder="Client's Contact E-Mail" disabled></textarea>
+                                            <textarea class="form-control" name="contact_email" disabled>
+                                            </textarea>
                                         </div>
                                     </div>
                                 </form>
                             </div>
-                            <!-- Commision tab -->
-                            <div role="tabpanel" class="tab-pane" id="tab_commision" aria-labelledby="nav_commission">
-                                <form class="form-horizontal" action="" method="GET" id="form_1">
-                                    <div class="form-group row">
-                                        <label class="col-md-3 col-form-label" for="text-area">Edit Commission</label>
-                                        <div class="col-md-9">
-                                            <textarea class="form-control" id="commission" type="text" name="client_id"
-                                                placeholder="Client's Commission">50</textarea>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label class="col-md-3 col-form-label" for="text-input">Commission Percentage</label>
-                                        <div class="col-md-9">
-                                            <textarea class="form-control" id="name_brand" type="text" name="commission_percentage"
-                                                placeholder="Client's Commission Percentage">10%</textarea>
-                                        </div>
-                                    </div>
-                                </form>
+                            <!-- Client Relationship tab -->
+                            <div role="tabpanel" class="tab-pane" id="tab_client_relationship" aria-labelledby="nav_client_relationship">
+                            </div>
+                            <!-- Coupons tab -->
+                            <div role="tabpanel" class="tab-pane" id="tab_coupons" aria-labelledby="nav_coupons">
                             </div>
                             <!-- Transactions tab -->
                             <div role="tabpanel" class="tab-pane" id="tab_transaction" aria-labelledby="nav_transaction">
@@ -132,15 +119,11 @@
                                     </div>
                                 </div>
                             </div>
-                            <!-- Coupons tab -->
-                            <div role="tabpanel" class="tab-pane" id="tab_coupons" aria-labelledby="nav_coupons">
-                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Save Changes</button>
                 </div>
             </div>
         </div>

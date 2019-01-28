@@ -66,6 +66,7 @@ class Homepage(GlobalUser_BaseHandler):
         data = {'total_sales_dist': total_sales_dist, 'recent_sales': recent_sales, 'clients_meta': clients_meta}
         self.write_api_response(data)
 
+
 class Clients(GlobalUser_BaseHandler):
     @userLevel9
     async def get(self):
@@ -129,7 +130,15 @@ class Clients(GlobalUser_BaseHandler):
                         ''' % (client_id, client_id)
                     insight = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [[ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']] for ins in insight]
+            data = [(ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']) for ins in insight]
+            return self.write_api_response(data)
+
+        elif self.get_argument('clientRelationship', None) is not None:
+            client_id = int(self.get_argument('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_settlement';"
+                    data = await connection.fetchval(q, client_id)
             return self.write_api_response(data)
 
         elif self.get_argument('show_graph', None) is not None:
@@ -143,5 +152,5 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % ( client_id )
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-            data = [ [ int(data['amount']), str(data['date_created']) ] for data in res]
+            data = [(int(data['amount']), str(data['date_created'])) for data in res]
             return self.write_api_response(data)

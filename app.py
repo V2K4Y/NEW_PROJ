@@ -88,6 +88,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/settings/customize_homepage", handlers.wl_admin.CustomizeHomepage),
             (r"/wl_admin/activity/payment", handlers.wl_admin.PaymentActivity),
             (r"/wl_admin/activity/student", handlers.wl_admin.StudentActivity),
+            (r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
             (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
@@ -97,6 +98,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_payment_activity", handlers.wl_admin.ajaxPaymentActivity),
             (r"/api/v1/wl_admin/ajax_student_activity", handlers.wl_admin.ajaxStudentActivity),
             (r"/api/v1/wl_admin/ajax_student_activity_test_details", handlers.wl_admin.ajaxStudentActivityTestDetails),
+            (r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
             (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),

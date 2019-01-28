@@ -40,7 +40,7 @@ function getClientsDetails() {
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
-                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#myModal" onclick="showClientDetails(${node[0]});">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#myModal" onclick="tabDetailsAction(${node[0]});">
                         <i class="fa fa-dot-circle-o"></i> Details</button>
                     </td>
                 </tr>`;
@@ -50,9 +50,9 @@ function getClientsDetails() {
                 <thead class="thead-light">
                     <tr>
                         <th><i class="icon-people"></i></th>
-                        <th scope="col">User</th>
-                        <th scope="col">Joined Date</th>
-                        <th scope="col">Actions</th>
+                        <th>User</th>
+                        <th>Joined Date</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 
@@ -64,7 +64,7 @@ function getClientsDetails() {
     });
 }
 
-function showClientDetails(client_id) {
+function tabDetailsAction(client_id) {
     if (TRANSACTION_GRAPH != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
         TRANSACTION_GRAPH.destroy();
@@ -72,13 +72,83 @@ function showClientDetails(client_id) {
     // Show modal
     $("#myTab li:first-child a").tab('show');
     // Get client id
-    $('#form_1').find("textarea[name=client_id]").val(client_id)
+    $('#tab_deatils').find("textarea[name=client_id]").val(client_id)
     // Update remainig details
     var url = `/api/v1/global_user/ajax_clients?client_detail&client_id=${client_id}`;
     $.getJSON(url, function(json_data) {
         $.each(json_data.result.data , function(key,value) {
-            $('#form_1').find(`textarea[name=${key}]`).val(value);
+            $('#tab_deatils').find(`textarea[name=${key}]`).val(value);
         });
+    });
+}
+
+function tabClientRelationshipAction() {
+    var url = `/api/v1/global_user/ajax_clients?clientRelationship&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(response) {
+        var data = JSON.parse(response.result.data);
+        if (data['model_code'] == 1) {
+            var html = `
+                <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+                    <thead class="thead-light">
+                        <tr>
+                            <th colspan="2">Package Type 1 (Prestigious)</th>
+                        </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Base Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>1</th>
+                            <th>${data['model_breakdown']['prest']['30']}</th>
+                        </tr>
+                        <tr>
+                            <th>12</th>
+                            <th>${data['model_breakdown']['prest']['365']}</th>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+                    <thead class="thead-light">
+                        <tr>
+                            <th colspan="2">Package Type 2 (Non-Prestigious)</th>
+                        </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Base Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>1</th>
+                            <th>${data['model_breakdown']['non_prest']['30']}</th>
+                        </tr>
+                        <tr>
+                            <th>12</th>
+                            <th>${data['model_breakdown']['non_prest']['365']}</th>
+                        </tr>
+                    </tbody>
+                </table>`;
+            $('#tab_client_relationship').html(html);
+        } else if(data['model_code'] == 2) {
+            var html = `
+                <form class="form-horizontal">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">Revenue Share %</label>
+                        <div class="col-md-9">
+                            <input class="form-control" type="text" disabled="" placeholder=${data['model_breakdown']}>
+                        </div>
+                    </div>
+                </form>
+            `;
+            $('#tab_client_relationship').html(html);
+        }
+        console.log(data);
     });
 }
 
