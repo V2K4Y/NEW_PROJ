@@ -110,6 +110,7 @@
 		$scope.onGoingTestSubmit = false;
 		$scope.specialHost = false;
 		$scope.currentSecIndex = 0;
+		$scope.showReport = false;
 
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
@@ -393,6 +394,7 @@
 					$scope.save_answers(sec_id, qid, "ch_none", 4);
 				}
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
+				$scope.openSlidePopUp();
 			}
 		}
 	
@@ -682,6 +684,9 @@
 			$http(req).then(function (response) {
 				if (response.data.status) {
 					$scope.reportStatus = true;
+					$timeout(function(){
+						$scope.toggleReport();
+					},500);
 				}
 				else {
 					$scope.errorMSG = response.data.error;
@@ -836,6 +841,9 @@
 					$(".table-right-arrow").css('display', 'block');
 				}
 			}, 500);
+		}
+		$scope.toggleReport = function () {
+			$scope.showReport = !$scope.showReport;
 		}
 	}]);
 })(angular);

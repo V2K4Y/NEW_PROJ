@@ -207,11 +207,11 @@
 								</label>
 							</div>
 							<div class="ts_inst_link_div">
-								<div class="ts_inst_gn_heading ts_inst_link_div_left">
-									<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
-								</div>
 								<div class="ts_inst_lang ts_inst_link_div_left">
 									<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test();toggleFullScreen();">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
+								</div>
+								<div class="ts_inst_gn_heading ts_inst_link_div_left">
+									<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
 								</div>
 							</div>
 						</div>
@@ -257,7 +257,7 @@
 				<div class="modal-dialog">
 					<div class="modal-content">
 						<div class="modal-header">
-							<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
+							<button type="button" class="close" ng-click="toggleReport();reportType='';commentBox='';reportOn=false;">&times;</button>
 						</div>
 						<div class="modal-body">
 							<div class="mobQS_report_blog">
@@ -320,46 +320,8 @@
 
 					<!-- report popup start -->
 			 		<div class="col-xs-12">
-						<button class="btn center-block mobQS_questR_btn" ng-click="showReport=true">REPORT QUESTION</button>
-						<!-- <div id="mobQS_ReportQuesModal" class="modal mobQS_reportQModel" ng-show="showReport" style="display: block;">
-							<div class="modal-dialog">
-							    <div class="modal-content">
-							      	<div class="modal-header">
-							        	<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
-							      	</div>
-							      	<div class="modal-body">
-							        	<div class="mobQS_report_blog">
-							        		<form method="post" ng-submit="reportQuestion(reportType, commentBox)">
-												<div class="mobQS_select_reprt">
-													<select class="Select_report" ng-model="reportType" required="required">
-											            <option></option>
-											            <option value="1">Wrong Question</option>
-											            <option value="2">Wrong Options</option>
-											            <option value="3">Incomplete Question</option>
-											            <option value="4">Incorrect Grammar</option>
-											            <option value="5">Question out of syllabus</option>
-											            <option value="6">Question on old pattern</option>
-											            <option value="7">Repeated Question</option>
-								      				</select>
-									      		</div>
-									      		<div class="form-group mobQS_report_input">
-												  	<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
-												</div>
-												<div class="mobQS_report_submit">
-													<b ng-if="reportOn">
-												 		<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle-o"></i> Success</span>
-
-												 		<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
-												 	</b>
-													<button type="submit">Submit Report</button>
-												</div>
-											</form>
-							        	</div>
-							      	</div>
-							    </div>
-							</div>
-						</div> -->
-			 		</div>
+						<button class="btn center-block mobQS_questR_btn" ng-click="toggleReport()">REPORT QUESTION</button>
+					</div>
 			 		<!-- report popup end -->
 
 					<button type="button" class="btn btn-primary btn-block mobQS_side_submit" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1"><span ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'" class="ng-binding">Submit Test</span></button>
