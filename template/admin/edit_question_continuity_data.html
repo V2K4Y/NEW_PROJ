@@ -45,13 +45,13 @@
         var lang_code = json_data[2].sort()[0];
         $.each(json_data[0]['sec_details'], function(idx_sec, section) {
             var sec_name = section['sec_name'][lang_code];
-            var sec_html = "", input_element="", prev_group_code=null;
+            var sec_html = "", input_element="", prev_group_code=null, last_que_no_from_order_sign = null;
             $.each(section['sec_questions'], function(_, que) {
                 if(que['order_sign'][0] == 0) {
                     input_element = "";
                 } else {
                     input_element = `
-                    ${que['order_sign'][0]+1} follows ${que['order_sign'][0]}
+                    ${que['order_sign'][0]+1} follows ${last_que_no_from_order_sign+1}
                         <input type="checkbox" onclick="checkboxTrig(this)" name="sec_order_sign_${idx_sec}" value="${que['order_sign'][0]}" ${(que['order_sign'][1] == prev_group_code) ? 'checked': ''}>
                     `;
                 }
@@ -62,6 +62,7 @@
                         <td>${que['order_sign'][1]+1}</td>
                         <td>${que['que'][lang_code]['q_string']}</td>
                     </tr>`;
+                last_que_no_from_order_sign = que['order_sign'][0];
                 prev_group_code = que['order_sign'][1];
             });
             html += `
