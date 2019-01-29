@@ -766,6 +766,10 @@ h3.coming-soon-anchor {
 .eg-footer-social .google-plus_hover{
    background-color: #dd4b39;
 }
+.eg_social_link .youtube_hover,
+.eg-footer-social .youtube_hover{
+   background-color: #c4302b;
+}
 .eg_social_link .linkedin_hover,
 .eg-footer-social .linkedin_hover{
    background-color: #0e76a8;
@@ -784,6 +788,11 @@ h3.coming-soon-anchor {
 .eg-footer-social .google-plus_hover:hover {
    background-color: #b34639;
    border-color: #b34639;
+}
+.eg_social_link .youtube_hover:hover ,
+.eg-footer-social .youtube_hover:hover {
+   background-color: #c4302b;
+   border-color: #c4302b;
 }
 .eg_social_link .linkedin_hover:hover ,
 .eg-footer-social .linkedin_hover:hover {
@@ -1857,6 +1866,10 @@ body.eg_mobile_menu_expanded {
 .eg-footer-social > li > a.google-plus_hover:hover {
     background-color: #dd4b39;
     border-color: #dd4b39;
+}
+.eg-footer-social > li > a.youtube_hover:hover {
+   background-color: #c4302b;
+   border-color: #c4302b;
 }
 .eg-footer-social > li > a.linkedin_hover:hover {
     background-color: #007bb5;

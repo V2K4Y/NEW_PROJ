@@ -179,7 +179,7 @@ ul.report_breadcrumb li a:hover {
 	background: #fbfbfb;
 	border-bottom: 1px solid #e1e1e1;
 }
-.series_score_heading h4, a {
+.series_score_heading h4, .series_score_heading a {
 	padding: 8px 11px;
 	margin: 0;
 }

@@ -355,7 +355,7 @@
                         <ul class="eg-footer-social">
                             <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><i class="fa fa-facebook"></i></a></li>
                             <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><i class="fa fa-twitter"></i></a></li>
-                            <li><a itemprop="sameAs" class="google-plus_hover" href="{{ r_data['url_googleplus'] }}" target="_blank"><i class="fa fa-google-plus"></i></a></li>
+                            <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_googleplus'] }}" target="_blank"><i class="fa fa-youtube"></i></a></li>
                             <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank">
                             <i class="fa fa-linkedin"></i></a></li> 
                         </ul>
