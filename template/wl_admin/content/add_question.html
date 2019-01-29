@@ -96,10 +96,6 @@
                                                 Que No:
                                             </span>
                                             <span id="displayed_q_no">
-                                                {% if q_data['q_no'] is not None %}{{ q_data['q_no']+1}}
-                                                {% else %}
-                                                &nbsp;&nbsp;&nbsp;
-                                                {% end %}
                                             </span>
                                         </span>
                                     </div>
@@ -380,6 +376,7 @@
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/add_question.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/edit_question.js') }}"></script>
 <script>
 /*
 Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.

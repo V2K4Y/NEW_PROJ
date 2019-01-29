@@ -19,7 +19,9 @@ So when updateL0() is called, they also pass the last level which is present.
 Based on it, 2 behavioural changes happen in the below code:
     1. Any update or execution beyond that level will be stopped.
     2. An action will get associated with that level as passed,
-       which will function to toggle the display of tag with class "card_002"
+       which will function to toggle the display of tag with class "card_002".
+       At the same time a custom defined trigger "card_visible" will be called, that can be caught in the accompanying JS,
+       to trigger its logic.
 */
 LAST_TAXONOMY_ID = null;
 
@@ -269,6 +271,9 @@ function conditionalCardShowHide(level) {
         return;
     }
     if (level == LAST_TAXONOMY_ID) {
+        $.event.trigger({
+            'type': 'card_visible'
+        })
         $('.card_002').fadeIn(500);
     } else {
         $('.card_002').fadeOut(500);
