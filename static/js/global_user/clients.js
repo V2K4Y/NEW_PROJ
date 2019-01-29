@@ -84,8 +84,8 @@ function tabDetailsAction(client_id) {
 
 function tabClientRelationshipAction() {
     var url = `/api/v1/global_user/ajax_clients?clientRelationship&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(response) {
-        var data = JSON.parse(response.result.data);
+    $.getJSON(url, function(resp) {
+        var data = JSON.parse(resp.result.data);
         if (data['model_code'] == 1) {
             var html = `
                 <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
@@ -148,7 +148,6 @@ function tabClientRelationshipAction() {
             `;
             $('#tab_client_relationship').html(html);
         }
-        console.log(data);
     });
 }
 

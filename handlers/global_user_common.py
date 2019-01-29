@@ -27,3 +27,9 @@ class Clients(GlobalUser_BaseHandler):
     @userLevel9
     def get(self):
         self.render("global_user/clients.html")
+
+
+class ClientsPendingSettlement(GlobalUser_BaseHandler):
+    @userLevel9
+    def get(self):
+        self.render("global_user/clients_pending_settlement.html")

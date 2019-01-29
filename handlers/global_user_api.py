@@ -154,3 +154,52 @@ class Clients(GlobalUser_BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Gathering payment data")
             data = [(int(data['amount']), str(data['date_created'])) for data in res]
             return self.write_api_response(data)
+
+
+class ClientsPendingSettlement(GlobalUser_BaseHandler):
+    @userLevel9
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Get current list of clients
+                q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
+                clients = await connection.fetch(q, self.current_user)
+                '''
+                >> Get all the transactions made by client after last settlement period, with amount > 0
+                >> Note:
+                    • '2018-09-05 19:06:38.485358+00' corresponds to the date when the first user of 
+                       edugorilla test series signed up. So all transactions are guaranteed to be made after that.
+                    • We also need to check the package type purchased. Because based on that the settlement would be
+                      calculated based on the revenue model choosen.
+                      This is so, because if settlement is of "Base Price Model", package type needs to be ensured.
+                '''
+                qp1 = ['''(
+                            SELECT %s AS client_id, PT.date_created, PT.amount, UIPM.package_id, EP.validity
+                            FROM eg_%s_payment_transactions AS PT
+                            INNER JOIN eg_%s_user_id_package_map AS UIPM ON UIPM.transaction_id = PT.ID
+                            INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
+                            WHERE PT.date_created >= (
+                                SELECT COALESCE(
+                                    (
+                                        SELECT RS.date_created
+                                        FROM eg_%s_revenue_settlement AS RS
+                                        ORDER BY RS.date_created DESC LIMIT 1
+                                    ),
+                                    '2018-09-05 19:06:38.485358+00')
+                            )
+                            AND PT.amount > 0
+                        )
+                       ''' % (cl['id'], cl['id'], cl['id'], cl['id'])
+                        for cl in clients]
+                q = " UNION ".join(qp1)
+                clients_sales_after_last_settlement = await connection.fetch(q)
+                # Get client settlement mode
+                qp2 = ["SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=%s AND meta_key = ANY(array['revenue_settlement', 'name_brand'])" % cl['id']
+                        for cl in clients]
+                q = " UNION ".join(qp2)
+                clients_meta = await connection.fetch(q)
+        data = {
+            'clients_sales_after_last_settlement': [(row['client_id'], row['package_id'], int(row['validity']), float(row['amount']), str(row['date_created'])) for row in clients_sales_after_last_settlement],
+            'clients_meta': [(row['client_id'],  row['meta_key'], row['meta_value']) for row in clients_meta]
+            }
+        return self.write_api_response(data)

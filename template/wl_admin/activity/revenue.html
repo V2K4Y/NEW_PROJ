@@ -1,0 +1,34 @@
+{% extends ../base.html %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="settlement_relationship" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Settlement Relationship</strong>
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="settlements_made" style="display: none;">
+            <div class="card-header">
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/activity/revenue.js') }}"></script>
+{% end %}
