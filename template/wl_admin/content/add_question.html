@@ -120,13 +120,7 @@
                                                 <i class="fa fa-language fa-lg" style="color: black;"></i>
                                                 &nbsp;
                                                 <select name='lang_code' id='lang_code' onchange="Order(this.value, 'qs_lang_code');" style="cursor: pointer;" required>
-                                                    {% if q_data['q_no'] is not None %}
-                                                    {% for lang_key, lang_name in q_data['lang_supported'] %}
-                                                    <option value="{{ lang_key }}" {% if lang_key==q_data['lang_code'] %}selected{% end %}>
-                                                        {{ lang_name }}
-                                                    </option>
-                                                    {% end %}
-                                                    {% end %}
+                                                    
                                                 </select>
                                             </span>
                                             {% if q_data['q_no'] is None %}

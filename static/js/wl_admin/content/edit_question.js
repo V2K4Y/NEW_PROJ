@@ -11,7 +11,25 @@ function load_body() {
         console.log('>> Edit case');
         var q_no = parseInt($('#hidden_q_no').val());
         document.getElementById("displayed_q_no").innerHTML = q_no + 1;
-    } else {
+        var cookies = getCookies();
+        var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}${(cookies['qs_lang_code']) ? '&qs_lang_code='+cookies['qs_lang_code']:''}`;
+        $.getJSON(url, function (resp) {
+            var arr = resp.result.data.q_data.lang_supported;
+            var lang_code = resp.result.data.q_data.lang_code;
+            console.log(lang_code)
+            var options = "";
+            
+            for( var idx = 0; idx < arr.length; ++idx ) {
+                child = arr[idx];
+                if( lang_code == child[0] )
+                    options += `<option value="${child[0]}" selected>${child[1]}</option>`;
+                else
+                    options += `<option value="${child[0]}" >${child[1]}</option>`;
+            }
+            document.getElementById("lang_code").innerHTML = options;
+        });
+    }
+    else {
         $('#follows_previous').parent().show();
     }
 }

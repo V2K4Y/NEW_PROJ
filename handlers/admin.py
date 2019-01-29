@@ -951,30 +951,42 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
 class updateAjaxQuePreload(BaseHandler):
     @userLevel7
     async def get(self):
+        q_data = {
+            'lang_code': None,
+            'lang_supported': None
+        }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
         L5_Section = self.get_argument('qs_L5_Section')
-        lang_code = self.get_argument('qs_lang_code')
+        lang_code = self.get_argument('qs_lang_code', 'default')
         ehp = str(self.eg_hosttable_prefix)
         exclusive_access = False
         if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.qdata, ET.answer, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
+                q = "SELECT ET.qdata, ET.answer, ETM.origin_source, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
                 res = await connection.fetchrow(q, L5_id)
         if res['origin_source'] == ehp or exclusive_access:
-            qdata = escape.json_decode(res['qdata'])
-            answer = escape.json_decode(res['answer'])
-            for sec in qdata['sec_details']:
-                if sec['sec_id'] == L5_Section:
-                    que = sec['sec_questions'][q_no]
-                    q_string = que['que'][lang_code]['q_string']
-                    q_option = que['que'][lang_code]['q_option']
-                    explanation = answer[L5_Section][que['qid']][lang_code][1]
-                    break
-            data = {'q_string': q_string, 'q_option': q_option, 'explanation': explanation}
-            self.write_api_response(data)
+            lang_supported = escape.json_decode(res['lang_supported'])
+            # Default cases happen when page is reloaded without any language selection being made.
+            if lang_code == 'default':
+                lang_code = lang_supported[0]
+            # In general ensure key choice is in supported language
+            if lang_code in lang_supported:
+                qdata = escape.json_decode(res['qdata'])
+                answer = escape.json_decode(res['answer'])
+                for sec in qdata['sec_details']:
+                    if sec['sec_id'] == L5_Section:
+                        que = sec['sec_questions'][q_no]
+                        q_data['lang_supported'] = decodeLanguageCode(lang_supported)
+                        q_data['lang_code'] = lang_code
+                        q_string = que['que'][lang_code]['q_string']
+                        q_option = que['que'][lang_code]['q_option']
+                        explanation = answer[L5_Section][que['qid']][lang_code][1]
+                        break
+                data = {'q_data': q_data, 'q_string': q_string, 'q_option': q_option, 'explanation': explanation}
+                self.write_api_response(data)
         else:
             raise HTTPError(403, "Not authenticated by origin source")
 
