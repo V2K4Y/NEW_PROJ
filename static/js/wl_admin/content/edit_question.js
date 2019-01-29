@@ -11,5 +11,7 @@ function load_body() {
         console.log('>> Edit case');
         var q_no = parseInt($('#hidden_q_no').val());
         document.getElementById("displayed_q_no").innerHTML = q_no + 1;
+    } else {
+        $('#follows_previous').parent().show();
     }
 }

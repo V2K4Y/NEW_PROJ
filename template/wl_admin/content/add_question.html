@@ -102,7 +102,6 @@
                                 </div>
                                 <div class="col-sm-12 col-md-4 col-lg-4">
                                     <div class="text-center">
-                                        {% if q_data['q_no'] is None %}
                                         <!--
                                             To prevent extra compution on server side, this option is not required when old question is getting edited.
                                             Extra comoutation can happen in following scenarios:
@@ -110,12 +109,11 @@
                                                 2. Any update to current would lead to recomputation of the group numbers lying next
                                         -->
                                         <!-- For grouping questions -->
-                                        <button class="btn btn-outline-secondary taxonomy_body mt-1" type="button" data-toggle="tooltip" title="This makes the question have the same group as of previous. Questions in same group are shuffled within the group. Others are shuffled within the section.">
+                                        <button class="btn btn-outline-secondary taxonomy_body mt-1" style="display:none" type="button" data-toggle="tooltip" title="This makes the question have the same group as of previous. Questions in same group are shuffled within the group. Others are shuffled within the section.">
                                             &nbsp;&nbsp;&nbsp;
                                             <input class="form-check-input" id="follows_previous" name="follows_previous" type="checkbox" value="1">
                                             <label class="form-check-label" for="follows_previous" style="color: black; cursor: pointer;">Follows last question</label>
                                         </button>
-                                        {% end %}
                                         <button class="btn btn-outline-secondary taxonomy_body mt-1" type="button">
                                             <!-- For language -->
                                             <span>
