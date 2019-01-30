@@ -13,6 +13,7 @@ function load_body() {
         2. Updating lang_supported in select.
         3. Updating slug_pos and slug_neg.
         4. Updating question string.
+        5. Updating Explanation for answer.
     */
     var hidden_q_obj = document.getElementById("hidden_q_no");
     if (hidden_q_obj) {
@@ -63,6 +64,8 @@ function load_body() {
             document.getElementById("neg_marks").innerHTML = options;
             // Updating question
             $('#editable-question').trumbowyg('html', resp.result.data.q_string);
+            // Updating Explanation for answer
+            $('#editable-explanation').trumbowyg('html', resp.result.data.q_data.answer[1]);
         });
         $('#duplicate_into_other').parent().hide();
     }

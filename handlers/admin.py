@@ -954,6 +954,7 @@ class updateAjaxQuePreload(BaseHandler):
         q_data = {
             'lang_code': None,
             'lang_supported': None,
+            'answer': None,
             'max_marks': None,
             'neg_marks': None,
             'slug_pos': None,
@@ -986,6 +987,7 @@ class updateAjaxQuePreload(BaseHandler):
                         que = sec['sec_questions'][q_no]
                         q_data['lang_supported'] = decodeLanguageCode(lang_supported)
                         q_data['lang_code'] = lang_code
+                        q_data['answer'] = answer[L5_Section][sec['sec_questions'][q_no]['qid']][lang_code]
                         q_data['max_marks'] = que['max_marks']
                         q_data['neg_marks'] = que['neg_marks']
                         q_data['slug_pos'] = sect_data[L5_Section]['slug_pos']
