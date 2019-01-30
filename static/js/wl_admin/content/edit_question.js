@@ -12,6 +12,7 @@ function load_body() {
         1. Updating Displayed Que No.
         2. Updating lang_supported in select.
         3. Updating slug_pos and slug_neg.
+        4. Updating question string.
     */
     var hidden_q_obj = document.getElementById("hidden_q_no");
     if (hidden_q_obj) {
@@ -60,6 +61,8 @@ function load_body() {
             }
             // Updating slug_pos in max_marks
             document.getElementById("neg_marks").innerHTML = options;
+            // Updating question
+            $('#editable-question').trumbowyg('html', resp.result.data.q_string);
         });
         $('#duplicate_into_other').parent().hide();
     }
