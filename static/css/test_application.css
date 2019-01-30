@@ -923,3 +923,10 @@ svg circle {
     stroke-dashoffset: 113px;
   }
 }
+
+.NwQs_show_Ques::-webkit-scrollbar {
+  display: block;
+}
+.NwQs_show_Ques::-webkit-scrollbar-thumb {
+  background-color: #b3b3b3;
+}

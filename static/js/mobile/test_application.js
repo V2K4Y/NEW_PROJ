@@ -635,7 +635,7 @@
 		$scope.fix_ng_repeat = function (sec_id, question_id) {
 			var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
 			var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(a_key => a_key.qid === question_id);
-			if(index_id == -1) {
+			if(index_id == -1 || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 0 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr) || $scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 1) {
 				$scope.clear_response();
 			}
 		}
