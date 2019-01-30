@@ -14,6 +14,7 @@ function load_body() {
         3. Updating slug_pos and slug_neg.
         4. Updating question string.
         5. Updating Explanation for answer.
+        6. Updating Submit & Edit next button.
     */
     var hidden_q_obj = document.getElementById("hidden_q_no");
     if (hidden_q_obj) {
@@ -68,5 +69,7 @@ function load_body() {
             $('#editable-explanation').trumbowyg('html', resp.result.data.q_data.answer[1]);
         });
         $('#duplicate_into_other').parent().hide();
+        // Updating Submit & Edit next button.
+        $('#submit_n_edit_next').show();
     }
 }

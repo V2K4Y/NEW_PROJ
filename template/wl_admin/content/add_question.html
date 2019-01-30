@@ -288,11 +288,9 @@
                             <button class="btn btn-sm btn-primary" type="submit">
                                 <i class="fa fa-dot-circle-o"></i> Submit
                             </button>
-                            {% if q_data['q_no'] is not None %}
-                            <button class="btn btn-sm btn-warning" type="button" onclick="editNext()">
+                            <button class="btn btn-sm btn-warning" id="submit_n_edit_next" style="display:none" type="button" onclick="editNext()">
                                 <i class="fa fa-arrow-circle-right"></i>&nbsp;Submit & Edit Next
                             </button>
-                            {% end %}
                         </div>
                     </div>
                 </div>
