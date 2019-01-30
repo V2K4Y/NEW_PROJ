@@ -124,38 +124,15 @@ function updateL5_SectionMarks(callback = false) {
     customSectionAjax(url, updateL5_SectionMarksCallback);
 }
 function updateL5_SectionMarksCallback(data) {
-    function objUpdate(id, arr) {
-        var options = "";
-        for (var idx = 0; idx < arr.length; ++idx) {
-            child = arr[idx];
-            if(id == 'lang_code') {
-                options += `<option value="${child[0]}">${child[1]}</option>`;
-            } else {
-                options += `<option value="${child}">${child}</option>`;
-            }
-        }
-        obj = document.getElementById(id);
-        obj.innerHTML = options;
-        c_val = getCookies()["qs_" + id];
-        if (c_val) {
-            obj.value = c_val;
-        } else {
-            obj.selectedIndex = -1;
-        }
-    }
-    // +ve mark update
-    objUpdate("max_marks", data.slug_pos);
-    // -ve mark update
-    objUpdate("neg_marks", data.slug_neg);
-    // Update language choosen
-    objUpdate("lang_code", data.lang_supported);
     // this trigger is received by the init_ontrigger() in add_question.js
     $.event.trigger({
         'type': 'add_question_ready',
-        'length': data.lang_supported.length
+        'length': data.lang_supported.length,
+        'lang_supported': data.lang_supported,
+        'slug_pos': data.slug_pos,
+        'slug_neg': data.slug_neg,
+        'curr_que': data.curr_que
     });
-    // Update displayed question number
-    document.getElementById("displayed_q_no").innerHTML = data.curr_que
     // Update the modal select for loading data from another question
     var html = "";
     for(var q_no=1; q_no < data.curr_que; ++q_no) {

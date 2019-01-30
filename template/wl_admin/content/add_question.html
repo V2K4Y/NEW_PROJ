@@ -150,19 +150,12 @@
                                             <button class="btn btn-outline-secondary taxonomy_body" type="button">
                                             <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
                                                 onfocus="this.selectedIndex = -1;" required>
-                                                {% if q_data['q_no'] is not None %}
                                                 <!--
                                                 In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
                                                 will not be triggered.
-                                                So below renderd part will not be overwritten.
+                                                So this renderd part will not be overwritten.
+                                                The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
                                                 -->
-                                                {% for mp in q_data['slug_pos'] %}
-                                                <option value="{{ mp }}" {% if mp==q_data['max_marks'] %}selected{% end
-                                                    %}>
-                                                    {{ mp }}
-                                                </option>
-                                                {% end %}
-                                                {% end %}
                                             </select>
                                             </button>
                                         </span>
@@ -172,19 +165,12 @@
                                             <button class="btn btn-outline-secondary taxonomy_body" type="button">
                                             <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
                                                 onfocus="this.selectedIndex = -1;" required>
-                                                {% if q_data['q_no'] is not None %}
                                                 <!--
-                                                                                            In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
-                                                                                            will not be triggered.
-                                                                                            So below renderd part will not be overwritten.
-                                                                                        -->
-                                                {% for mn in q_data['slug_neg'] %}
-                                                <option value="{{ mn }}" {% if mn==q_data['neg_marks'] %}selected{% end
-                                                    %}>
-                                                    {{ mn }}
-                                                </option>
-                                                {% end %}
-                                                {% end %}
+                                                In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                will not be triggered.
+                                                So below renderd part will not be overwritten.
+                                                The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
+                                                -->
                                             </select>
                                             </button>
                                         </span>

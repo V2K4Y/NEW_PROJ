@@ -953,7 +953,11 @@ class updateAjaxQuePreload(BaseHandler):
     async def get(self):
         q_data = {
             'lang_code': None,
-            'lang_supported': None
+            'lang_supported': None,
+            'max_marks': None,
+            'neg_marks': None,
+            'slug_pos': None,
+            'slug_neg': None
         }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
@@ -965,7 +969,7 @@ class updateAjaxQuePreload(BaseHandler):
             exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.qdata, ET.answer, ETM.origin_source, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
+                q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.origin_source, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
                 res = await connection.fetchrow(q, L5_id)
         if res['origin_source'] == ehp or exclusive_access:
             lang_supported = escape.json_decode(res['lang_supported'])
@@ -975,12 +979,17 @@ class updateAjaxQuePreload(BaseHandler):
             # In general ensure key choice is in supported language
             if lang_code in lang_supported:
                 qdata = escape.json_decode(res['qdata'])
+                sect_data = escape.json_decode(res['sect_data'])
                 answer = escape.json_decode(res['answer'])
                 for sec in qdata['sec_details']:
                     if sec['sec_id'] == L5_Section:
                         que = sec['sec_questions'][q_no]
                         q_data['lang_supported'] = decodeLanguageCode(lang_supported)
                         q_data['lang_code'] = lang_code
+                        q_data['max_marks'] = que['max_marks']
+                        q_data['neg_marks'] = que['neg_marks']
+                        q_data['slug_pos'] = sect_data[L5_Section]['slug_pos']
+                        q_data['slug_neg'] = sect_data[L5_Section]['slug_neg']
                         q_string = que['que'][lang_code]['q_string']
                         q_option = que['que'][lang_code]['q_option']
                         explanation = answer[L5_Section][que['qid']][lang_code][1]
