@@ -149,12 +149,11 @@ function updateL5_SectionMarksCallback(data) {
     objUpdate("neg_marks", data.slug_neg);
     // Update language choosen
     objUpdate("lang_code", data.lang_supported);
-    // Toggle display of duplicate question checkbox if there is only 1 language
-    if (data.lang_supported.length == 1) {
-        $('#duplicate_into_other').parent().hide();
-    } else {
-        $('#duplicate_into_other').parent().show();
-    }
+    // this trigger is received by the init_ontrigger() in add_question.js
+    $.event.trigger({
+        'type': 'add_question_ready',
+        'length': data.lang_supported.length
+    });
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
     // Update the modal select for loading data from another question

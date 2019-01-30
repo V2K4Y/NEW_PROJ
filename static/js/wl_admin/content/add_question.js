@@ -1,9 +1,37 @@
-window.onload = init();
+window.onload = init_onload();
 
-function init() {
+function init_onload() {
     updateL0('L5_Section');
     $('.card_001').fadeIn(500);
 }
+
+// One by one the functionality of updateL5_SectionMarksCallback() is transferred in init_ontrigger()
+$(document).on('add_question_ready', function(data) {
+    console.log(">> add_question_ready");
+    //console.log(data.length);
+    init_ontrigger(data.length);
+});
+
+function init_ontrigger(lang_len) {
+    /*
+    Tasks:
+        1.Updating follow last question.
+        2.Updating duplicate_into_other.
+        3.Updating load_data_from_que.
+    */
+
+    // Show the relevant parts for add question
+    $('#follows_previous').parent().show();
+    $('#duplicate_into_other').parent().show();
+    $('#load_data_from_que').show();
+    // Toggle display of duplicate question checkbox if there is only 1 language
+    if ( lang_len == 1) {
+        $('#duplicate_into_other').parent().hide();
+    } else {
+        $('#duplicate_into_other').parent().show();
+    }
+}
+
 
 function addExplanationAction(obj) {
     $(obj).hide();

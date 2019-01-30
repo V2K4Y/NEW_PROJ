@@ -1,11 +1,17 @@
 "use strict";
 
 $(document).on('card_visible', function() {
+    // This trigger implies that the question is getting edited
     console.log(">> card visible");
     load_body();
 });
 
 function load_body() {
+    /*
+    Tasks:
+        1. Updating Displayed Que No.
+        2. Updating lang_supported in select.
+    */
     var hidden_q_obj = document.getElementById("hidden_q_no");
     if (hidden_q_obj) {
         console.log('>> Edit case');
@@ -16,9 +22,7 @@ function load_body() {
         $.getJSON(url, function (resp) {
             var arr = resp.result.data.q_data.lang_supported;
             var lang_code = resp.result.data.q_data.lang_code;
-            console.log(lang_code)
             var options = "";
-            
             for( var idx = 0; idx < arr.length; ++idx ) {
                 child = arr[idx];
                 if( lang_code == child[0] )
@@ -28,8 +32,6 @@ function load_body() {
             }
             document.getElementById("lang_code").innerHTML = options;
         });
-    }
-    else {
-        $('#follows_previous').parent().show();
+        $('#duplicate_into_other').parent().hide();
     }
 }
