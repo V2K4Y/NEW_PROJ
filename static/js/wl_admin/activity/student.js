@@ -62,18 +62,26 @@ function getStusentsDetails(page_id = null, user = null) {
             $("#student_table").html(html);
             html = "";
             no_of_pages = Math.ceil(json_data.user_count / 50);
-            for (var i = 1; i <= no_of_pages; i++) {
-                if (user) {
+            var pages_with_pagination = pagination(page_id, no_of_pages);
+            $.each(pages_with_pagination, function(_, data){
+                if(isNaN(data)) {
                     html += `
-                        <li onclick="getStusentsDetails(${i}, '${user}');" class="page-item ${(page_id == i || (!page_id && i == 1)) ? 'active' : ''}"><a class="page-link">${i}</a></li>
-                    `;        
+                        <li class="page-item"><a class="page-link dot-pagination">${data}</a></li>
+                    `;
                 }
                 else {
-                    html += `
-                        <li onclick="getStusentsDetails(${i});" class="page-item ${(page_id == i || (!page_id && i == 1)) ? 'active' : ''}"><a class="page-link">${i}</a></li>
-                    `; 
+                    if (user) {
+                        html += `
+                            <li onclick="getStusentsDetails(${data}, '${user}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
+                        `;        
+                    }
+                    else {
+                        html += `
+                            <li onclick="getStusentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
+                        `; 
+                    }
                 }
-            }
+            });
             //Update pagination
             html = `
             <nav aria-label="..." style="float:right;">
@@ -137,4 +145,19 @@ function getTestDetails(user) {
             $("#test_details").html(html);
         });
     }
+}
+
+//pagination system with dot
+function pagination(current, last) {
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }

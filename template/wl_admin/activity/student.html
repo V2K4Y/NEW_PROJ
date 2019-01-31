@@ -13,6 +13,13 @@
         border-left-color: unset;
         border-left: unset;
     }
+    input[type=search]::-webkit-search-cancel-button {
+        -webkit-appearance: searchfield-cancel-button;
+    }
+    .dot-pagination {  
+        background-color: #d3d3d34f;
+        cursor: default !important;
+    }
 </style>
 {% end %}
 
@@ -29,7 +36,7 @@
                     <div class="col-sm-12 col-md-12 col-lg-4 col-xl-4 offset-lg-8 offset-xl-8">
                         <form onsubmit="getStusentsDetails(1, document.getElementById('search_text').value);return false;">
                             <div class="input-group mb-3">
-                                <input type="text" class="form-control" placeholder="Name or Email or Phone No" name="search_text" id="search_text" required>
+                                <input type="search" class="form-control" placeholder="Name or Email or Phone No" name="search_text" id="search_text" required>
                                 <div class="input-group-append">
                                     <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
                                 </div>
