@@ -120,29 +120,26 @@
                                                 <i class="fa fa-language fa-lg" style="color: black;"></i>
                                                 &nbsp;
                                                 <select name='lang_code' id='lang_code' onchange="Order(this.value, 'qs_lang_code');" style="cursor: pointer;" required>
-                                                    
                                                 </select>
                                             </span>
-                                            {% if q_data['q_no'] is None %}
                                             <!--
                                             This should only appear for new question insert. Because question duplication is only relevant when a question is getting inserted.
                                             Also it will get hidden, when only 1 language is there by the logic in "qs_taxonomy_update.js"
                                             -->
                                             <!-- For questin dulication -->
-                                            <span>
+                                            <span style="display:none">
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                                 <input class="form-check-input" id="duplicate_into_other" name="duplicate_into_other" type="checkbox" value="1" checked>
                                                 <label class="form-check-label" for="duplicate_into_other" style="color: black; cursor: pointer;">Duplicate into other lang</label>
                                             </span>
-                                            </button>
-                                            <!-- 
-                                                Below should also appear for new question inserts because "updateAjaxL5_SectionMarks" defined in "qs_taxonomy_update.js",
-                                                is called for only new questions, from which we get the current question number.
-                                            -->
-                                            <button class="btn btn-outline-secondary taxonomy_body mt-1" type="button" onclick="showQuestionLoadModal();" title="For questions that have most of the parts repeated, use this feature to load data from any of the previous question of choice.">
+                                        </button>
+                                        <!-- 
+                                        Below should also appear for new question inserts because "updateAjaxL5_SectionMarks" defined in "qs_taxonomy_update.js",
+                                        is called for only new questions, from which we get the current question number.
+                                        -->
+                                        <button class="btn btn-outline-secondary taxonomy_body mt-1" id="load_data_from_que" style="display:none" type="button" onclick="showQuestionLoadModal();" title="For questions that have most of the parts repeated, use this feature to load data from any of the previous question of choice.">
                                             <span style="color: black; cursor: pointer;">Load data from question</span>
-                                            </button>
-                                            {% end %}
+                                        </button>
                                     </div>
                                 </div>
                                 <div class="col-sm-12 col-md-4 col-lg-4">
@@ -153,19 +150,12 @@
                                             <button class="btn btn-outline-secondary taxonomy_body" type="button">
                                             <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
                                                 onfocus="this.selectedIndex = -1;" required>
-                                                {% if q_data['q_no'] is not None %}
                                                 <!--
                                                 In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
                                                 will not be triggered.
-                                                So below renderd part will not be overwritten.
+                                                So this renderd part will not be overwritten.
+                                                The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
                                                 -->
-                                                {% for mp in q_data['slug_pos'] %}
-                                                <option value="{{ mp }}" {% if mp==q_data['max_marks'] %}selected{% end
-                                                    %}>
-                                                    {{ mp }}
-                                                </option>
-                                                {% end %}
-                                                {% end %}
                                             </select>
                                             </button>
                                         </span>
@@ -175,19 +165,12 @@
                                             <button class="btn btn-outline-secondary taxonomy_body" type="button">
                                             <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
                                                 onfocus="this.selectedIndex = -1;" required>
-                                                {% if q_data['q_no'] is not None %}
                                                 <!--
-                                                                                            In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
-                                                                                            will not be triggered.
-                                                                                            So below renderd part will not be overwritten.
-                                                                                        -->
-                                                {% for mn in q_data['slug_neg'] %}
-                                                <option value="{{ mn }}" {% if mn==q_data['neg_marks'] %}selected{% end
-                                                    %}>
-                                                    {{ mn }}
-                                                </option>
-                                                {% end %}
-                                                {% end %}
+                                                In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                will not be triggered.
+                                                So below renderd part will not be overwritten.
+                                                The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
+                                                -->
                                             </select>
                                             </button>
                                         </span>
@@ -201,7 +184,7 @@
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Question</button>
                                 </div>
                                 <div>
-                                    <textarea id="editable-question" name="question" required>{% if q_data['q_no'] is not None %}{{ q_data['q_string'] }}{% end %}</textarea>
+                                    <textarea id="editable-question" name="question" required></textarea>
                                 </div>
                             </div>
                             <!--
@@ -267,7 +250,7 @@
                                     <div class="textbox_heading">
                                         <button class="btn btn-sm btn-danger" type="button" disabled>Explanation</button>
                                     </div>
-                                    <textarea name="explanation" id="editable-explanation">{% if q_data['q_no'] is not None %}{{ q_data['answer'][1] }}{% end %}</textarea>
+                                    <textarea name="explanation" id="editable-explanation"></textarea>
                                 </div>
                             </div>
                             <div class="option" style="display: none;">
@@ -285,15 +268,8 @@
                                 </button>
                                 &nbsp;&nbsp;
                                 {% end %}
-                                <button id="btn_add_exp" class="btn btn-outline-success" type="button" onclick="addExplanationAction(this)">
-                                    <i class="fa fa-lightbulb-o"></i>&nbsp;
-                                    {% if q_data['q_no'] is not None and q_data['answer'][1]%}
-                                    <!-- This makes sure that Edit only appears when even with question editing, proper explanation is there. -->
-                                    Edit
-                                    {% else %}
-                                    Add
-                                    {% end %}
-                                    Explanation
+                                <button id="btn_add_exp" class="btn btn-outline-success" style="display:none" type="button" onclick="addExplanationAction(this)">
+                                    <i class="fa fa-lightbulb-o"></i>&nbsp;<span></span>
                                 </button>
                                 &nbsp;&nbsp;
                                 <button id="btn_add_img" class="btn btn-outline-success" type="button" onclick="addFileAction(this);">
@@ -305,11 +281,9 @@
                             <button class="btn btn-sm btn-primary" type="submit">
                                 <i class="fa fa-dot-circle-o"></i> Submit
                             </button>
-                            {% if q_data['q_no'] is not None %}
-                            <button class="btn btn-sm btn-warning" type="button" onclick="editNext()">
+                            <button class="btn btn-sm btn-warning" id="submit_n_edit_next" style="display:none" type="button" onclick="editNext()">
                                 <i class="fa fa-arrow-circle-right"></i>&nbsp;Submit & Edit Next
                             </button>
-                            {% end %}
                         </div>
                     </div>
                 </div>

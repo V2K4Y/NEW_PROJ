@@ -1,9 +1,75 @@
-window.onload = init();
+window.onload = init_onload();
 
-function init() {
+function init_onload() {
     updateL0('L5_Section');
     $('.card_001').fadeIn(500);
 }
+
+// One by one the functionality of updateL5_SectionMarksCallback() is transferred in init_ontrigger()
+$(document).on('add_question_ready', function(data) {
+    console.log(">> add_question_ready");
+    init_ontrigger(data);
+});
+
+function init_ontrigger(data) {
+    /*
+    Tasks:
+        1.Updating follow last question.
+        2.Updating duplicate_into_other.
+        3.Updating load_data_from_que.
+    */
+   function objUpdate(id, arr) {
+       /*
+       Generic functiuon to do the tasks below:
+        1. +ve mark update
+        2. -ve mark update
+        3. Update language choosen
+        4. Updating Add Explanation Button for new questions.
+       */
+        var options = "";
+        for (var idx = 0; idx < arr.length; ++idx) {
+            child = arr[idx];
+            if(id == 'lang_code') {
+                options += `<option value="${child[0]}">${child[1]}</option>`;
+            } else {
+                options += `<option value="${child}">${child}</option>`;
+            }
+        }
+        obj = document.getElementById(id);
+        obj.innerHTML = options;
+        c_val = getCookies()["qs_" + id];
+        if (c_val) {
+            obj.value = c_val;
+        } else {
+            obj.selectedIndex = -1;
+        }
+    }
+
+    // Show the relevant parts for add question
+    $('#follows_previous').parent().show();
+    $('#duplicate_into_other').parent().show();
+    $('#load_data_from_que').show();
+    // Toggle display of duplicate question checkbox if there is only 1 language
+    if ( data.length == 1) {
+        $('#duplicate_into_other').parent().hide();
+    } else {
+        $('#duplicate_into_other').parent().show();
+    }
+
+    // Updating slug_pos, slug_neg, lang_supported and displayed_q_no which was lastly done in qs_taxonomy_update.js
+    // +ve mark update
+    objUpdate("max_marks", data.slug_pos);
+    // -ve mark update
+    objUpdate("neg_marks", data.slug_neg);
+    // Update language choosen
+    objUpdate("lang_code", data.lang_supported);
+    // Update displayed question number
+    document.getElementById("displayed_q_no").innerHTML = data.curr_que
+    // Updating Add Explanation Button for new questions.
+    $('#btn_add_exp span').html(`Add Explanation`)
+    $('#btn_add_exp').show();
+}
+
 
 function addExplanationAction(obj) {
     $(obj).hide();
