@@ -70,7 +70,10 @@ function load_body() {
             $('#editable-explanation').trumbowyg('html', resp.result.data.q_data.answer[1]);
             // Updating Edit Explanation Button if question has explantion part in answer array
             if(resp.result.data.q_data.answer[1]) {
-                $('#btn_add_exp').append(`Edit Explanation`)
+                $('#btn_add_exp span').html(`Edit Explanation`)
+                $('#btn_add_exp').show();
+            } else {
+                $('#btn_add_exp span').html(`Add Explanation`)
                 $('#btn_add_exp').show();
             }
         });

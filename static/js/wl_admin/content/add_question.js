@@ -66,7 +66,7 @@ function init_ontrigger(data) {
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
     // Updating Add Explanation Button for new questions.
-    $('#btn_add_exp').append(`Add Explanation`)
+    $('#btn_add_exp span').html(`Add Explanation`)
     $('#btn_add_exp').show();
 }
 
