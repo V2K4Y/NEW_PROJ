@@ -268,15 +268,8 @@
                                 </button>
                                 &nbsp;&nbsp;
                                 {% end %}
-                                <button id="btn_add_exp" class="btn btn-outline-success" type="button" onclick="addExplanationAction(this)">
+                                <button id="btn_add_exp" class="btn btn-outline-success" style="display:none" type="button" onclick="addExplanationAction(this)">
                                     <i class="fa fa-lightbulb-o"></i>&nbsp;
-                                    {% if q_data['q_no'] is not None and q_data['answer'][1]%}
-                                    <!-- This makes sure that Edit only appears when even with question editing, proper explanation is there. -->
-                                    Edit
-                                    {% else %}
-                                    Add
-                                    {% end %}
-                                    Explanation
                                 </button>
                                 &nbsp;&nbsp;
                                 <button id="btn_add_img" class="btn btn-outline-success" type="button" onclick="addFileAction(this);">

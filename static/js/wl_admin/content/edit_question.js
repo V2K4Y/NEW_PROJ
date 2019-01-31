@@ -15,6 +15,7 @@ function load_body() {
         4. Updating question string.
         5. Updating Explanation for answer.
         6. Updating Submit & Edit next button.
+        7. Updating Edit Explanation Button if question has explantion part in answer array.
     */
     var hidden_q_obj = document.getElementById("hidden_q_no");
     if (hidden_q_obj) {
@@ -67,6 +68,11 @@ function load_body() {
             $('#editable-question').trumbowyg('html', resp.result.data.q_string);
             // Updating Explanation for answer
             $('#editable-explanation').trumbowyg('html', resp.result.data.q_data.answer[1]);
+            // Updating Edit Explanation Button if question has explantion part in answer array
+            if(resp.result.data.q_data.answer[1]) {
+                $('#btn_add_exp').append(`Edit Explanation`)
+                $('#btn_add_exp').show();
+            }
         });
         $('#duplicate_into_other').parent().hide();
         // Updating Submit & Edit next button.

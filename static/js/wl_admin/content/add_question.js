@@ -21,9 +21,10 @@ function init_ontrigger(data) {
    function objUpdate(id, arr) {
        /*
        Generic functiuon to do the tasks below:
-        1.+ve mark update
-        2.-ve mark update
-        3.Update language choosen
+        1. +ve mark update
+        2. -ve mark update
+        3. Update language choosen
+        4. Updating Add Explanation Button for new questions.
        */
         var options = "";
         for (var idx = 0; idx < arr.length; ++idx) {
@@ -64,6 +65,9 @@ function init_ontrigger(data) {
     objUpdate("lang_code", data.lang_supported);
     // Update displayed question number
     document.getElementById("displayed_q_no").innerHTML = data.curr_que
+    // Updating Add Explanation Button for new questions.
+    $('#btn_add_exp').append(`Add Explanation`)
+    $('#btn_add_exp').show();
 }
 
 
