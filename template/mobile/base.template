@@ -8,6 +8,16 @@
         {% if r_data.get('whitelabel_priviledge_client') %}
         <meta name="google-signin-client_id" content="765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com">
         <script src="https://smartlock.google.com/client"></script>
+        <link rel="manifest" href="{{ static_url('json/manifest.json') }}" />
+        <script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" async=""></script>
+        <script>
+            var OneSignal = window.OneSignal || [];
+            OneSignal.push(function() {
+                OneSignal.init({
+                appId: "3e4347c1-a708-44fa-9bcf-dc9c3383f510",
+                });
+            });
+        </script>
         {% end %}
         <link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
