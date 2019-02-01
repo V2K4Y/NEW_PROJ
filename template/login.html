@@ -52,7 +52,7 @@
 						<p><!---<button type="submit" class="btn btn-primary google_btn"><i class="fa fa-google-plus" aria-hidden="true"></i> &nbsp Sign in with Google+</button>--></p>
 						<center><div class="g-signin2" data-width="240" data-height="50" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div></center>
 						<p></p>
-						<!-- <center><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center> -->
+						<center><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center>
 					</div>
 					{% end %}
 				</div>
@@ -196,36 +196,54 @@
 		console.log("Failed!!");
 	}
 
-	// function fbLogin() {
-	// 	FB.login(function (response) {
-	// 		if (response.authResponse) {
-	// 			console.log(response.authResponse.accessToken);
-	// 			getFbUserData();
-	// 		} else {
-	// 			console.log('User cancelled login or did not fully authorize.');
-	// 		}
-	// 	}, {scope: 'email'});
-	// }
+	function fbLogin() {
+		document.getElementById("ajaxLoadingSignUp").style.display = 'block';
+		FB.getLoginStatus(function(response) {
+			if (response.status !== 'connected') {
+				FB.login(function (response) {
+					if (response.authResponse) {
+						getFbUserData(response.authResponse.accessToken);
+					} else {
+						console.log('User cancelled login or did not fully authorize.');
+					}
+				});
+			}
+			else {
+				getFbUserData(response.authResponse.accessToken);
+			}
+		});
+		return false;
+	}
 
-	// function getFbUserData(){
-	// 	FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
-	// 		console.log(response);
-	// 		var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+googleUser.getAuthResponse().id_token;
-	// 		var xhttp = new XMLHttpRequest();
-	// 		xhttp.onreadystatechange = function() {
-	// 			if (this.readyState == 4 && this.status == 200) {
-	// 				var data = JSON.parse(xhttp.responseText);
-	// 				if(data.type == 'signup'){
-	// 					document.getElementById("fb_go_signup").style.display = "block";
-	// 					document.getElementById("temp_token").value = data.token;
-	// 				}
-	// 			}
-	// 		};
-	// 		xhttp.open("POST", url, true);
-	// 		xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-	// 		xhttp.send(data);	
-	// 	});
-	// }
+	function getFbUserData(authToken){
+		FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
+			var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
+			var url = "/api/v1/auth/loginsignup/fb/go/st1";
+			var xhttp = new XMLHttpRequest();
+			xhttp.onreadystatechange = function() {
+				if (this.readyState == 4 && this.status == 200) {
+					var data = JSON.parse(xhttp.responseText);
+					document.getElementById("ajaxLoadingSignUp").style.display = 'none';
+					if(data.type == 'signup'){
+						document.getElementById("fb_go_signup_base").style.display = "block";
+						document.getElementById("temp").value = data.result.data.token;
+					}
+					else if (data.result.data.type == 'login') {
+						next = getUrlArgument("next");
+						if (next) {
+							window.location.href = getUrlArgument("next");
+						}
+						else {
+							window.location.href = '/';
+						}
+					}
+				}
+			};
+			xhttp.open("POST", url, true);
+			xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+			xhttp.send(data);	
+		});
+	}
 </script>
 {% end %}
 {% end %}

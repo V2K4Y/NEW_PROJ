@@ -1984,15 +1984,21 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                 q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
                 res_data = await connection.fetchrow(q, email_r.lower())
 
-        # if from_r == 'fb':
-        #     url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
-
         params = dict()
-        params['id_token'] = idToken_r
+        if from_r == 'google':
+            url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
+            params['id_token'] = idToken_r
+        if from_r == 'fb':
+            url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
+            params['input_token'] = idToken_r
+            params['access_token'] = '%s|%s' % (os.getenv('FB_APP_ID'), os.getenv('FB_APP_SECRET'))
+
         async with aiohttp.ClientSession() as session:
             result = await session.get(url, params=params)
+            
         if result:
-            if(result.status == 200):
+            result_cnf_data = await result.json()
+            if((result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID'))):
                 if not res_data:
                     password = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
                     hpassword = self.hash_password(password)
