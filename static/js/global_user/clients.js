@@ -91,7 +91,7 @@ function tabClientRelationshipAction() {
                 <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
                     <thead class="thead-light">
                         <tr>
-                            <th colspan="2">Package Type 1 (Prestigious)</th>
+                            <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
                         </tr>
                     </thead>
                     <thead>
@@ -103,18 +103,18 @@ function tabClientRelationshipAction() {
                     <tbody>
                         <tr>
                             <th>1</th>
-                            <th>${data['model_breakdown']['prest']['30']}</th>
+                            <th>${data['model_breakdown']['PT_1']['30']}</th>
                         </tr>
                         <tr>
                             <th>12</th>
-                            <th>${data['model_breakdown']['prest']['365']}</th>
+                            <th>${data['model_breakdown']['PT_1']['365']}</th>
                         </tr>
                     </tbody>
                 </table>
                 <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
                     <thead class="thead-light">
                         <tr>
-                            <th colspan="2">Package Type 2 (Non-Prestigious)</th>
+                            <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
                         </tr>
                     </thead>
                     <thead>
@@ -126,11 +126,11 @@ function tabClientRelationshipAction() {
                     <tbody>
                         <tr>
                             <th>1</th>
-                            <th>${data['model_breakdown']['non_prest']['30']}</th>
+                            <th>${data['model_breakdown']['PT_2']['30']}</th>
                         </tr>
                         <tr>
                             <th>12</th>
-                            <th>${data['model_breakdown']['non_prest']['365']}</th>
+                            <th>${data['model_breakdown']['PT_2']['365']}</th>
                         </tr>
                     </tbody>
                 </table>`;

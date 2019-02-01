@@ -156,7 +156,7 @@ function getSettlementRelationShipTable(settlement_relationship) {
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
                 <thead class="thead-light">
                     <tr>
-                        <th colspan="2">Package Type 1 (Prestigious)</th>
+                        <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
                     </tr>
                 </thead>
                 <thead>
@@ -179,7 +179,7 @@ function getSettlementRelationShipTable(settlement_relationship) {
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
                 <thead class="thead-light">
                     <tr>
-                        <th colspan="2">Package Type 2 (Non-Prestigious)</th>
+                        <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
                     </tr>
                 </thead>
                 <thead>
@@ -211,6 +211,23 @@ function getSettlementRelationShipTable(settlement_relationship) {
             </form>
         `;
     }
+    // Wrapping in collapsible accordian
+    html = `
+        <div id="accordion_0_0" role="tablist">
+            <div class="card">
+                <div class="card-header" role="tab">
+                    <h5 class="mb-0">
+                        <a data-toggle="collapse" href="#collapse_0_0" aria-expanded="false" aria-controls="collapse_0_0" class="collapsed">Settlement Relationship<span class="text-muted" style="font-size: 0.6em;">&nbsp;&nbsp;(click to expand)</span></a>
+                    </h5>
+                </div>
+                <div class="collapse" id="collapse_0_0" role="tabpanel" data-parent="#accordion_0_0">
+                    <div class="card-body">
+                        ${html}
+                    </div>
+                </div>
+            </div>
+        </div>
+        `
     return html;
 }
 
@@ -223,7 +240,7 @@ function getSettlementBreakdownTable(settlement_relationship, settlement_breakdo
             html += `
                 <tr>
                     <td>${showFormattedDate(node[4])}</td>
-                    <td>${node[0]}</td>
+                    <td class="text-muted">${node[0]}</td>
                     <td>${node[1]}</td>
                     <td>${node[2]}</td>
                     <td>${settlement_relationship['model_breakdown'][node[0]][node[1]]}</td>
@@ -240,7 +257,7 @@ function getSettlementBreakdownTable(settlement_relationship, settlement_breakdo
                         <th>Pack Duration</th>
                         <th>Amount</th>
                         <th>Base Price</th>
-                        <th>Client Revenue</th>
+                        <th>My Revenue</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -269,7 +286,7 @@ function getSettlementBreakdownTable(settlement_relationship, settlement_breakdo
                         <th>Date of purchase</th>
                         <th>Pack Type</th>
                         <th>Amount</th>
-                        <th>Client Revenue</th>
+                        <th>My Revenue</th>
                     </tr>
                 </thead>
                 <tbody>

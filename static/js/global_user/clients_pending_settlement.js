@@ -62,12 +62,14 @@ function init() {
                     client_base_price = revenue_settlement['model_breakdown'][(is_prestigious) ? 'PT_1':'PT_2'][node['validity']];
                     if (client_base_price == undefined) {
                         // This happened when the non-standard old packages that didn't belong to the 1 month or 12 month type existed
+                        // They will eventually be deleted, hence this is just to make it fail-proof.
                         return;
                     }
                     DS.push([
                         showFormattedDate(node['date']),
                         getTimeDifference(node['date']),
-                        is_prestigious ? 'Package Type 1 (Prestigious)' : 'Package Type 2 (Non-Prestigious)',
+                        is_prestigious ? 'PT_1' : 'PT_2',
+                        node['validity'],
                         node['amount'],
                         client_base_price,
                         node['amount'] - client_base_price
@@ -85,6 +87,7 @@ function init() {
                         showFormattedDate(node['date']),
                         getTimeDifference(node['date']),
                         is_prestigious ? 'Package Type 1 (Prestigious)' : 'Package Type 2 (Non-Prestigious)',
+                        node['validity'],
                         node['amount'],
                         node['amount'] * revenue_settlement['model_breakdown'] * 0.01
                     ])
@@ -112,10 +115,11 @@ function wrapInCard(client_meta, total, DS) {
                         <div>${node[0]}</div>
                         <div class="small text-muted">${node[1]}</div>
                     </td>
-                    <td>${node[2]}</td>
+                    <td class="text-muted">${node[2]}</td>
                     <td>${node[3]}</td>
                     <td>${node[4]}</td>
                     <td>${node[5]}</td>
+                    <td>${node[6]}</td>
                 </tr>
                 `;
         });
@@ -125,6 +129,7 @@ function wrapInCard(client_meta, total, DS) {
                     <tr>
                         <th>Date of purchase</th>
                         <th>Pack Type</th>
+                        <th>Pack Duration</th>
                         <th>Amount</th>
                         <th>Base Price</th>
                         <th>Client Revenue</th>
@@ -147,6 +152,7 @@ function wrapInCard(client_meta, total, DS) {
                     <td>${node[2]}</td>
                     <td>${node[3]}</td>
                     <td>${node[4]}</td>
+                    <td>${node[5]}</td>
                 </tr>`;
         });
         table_html = `
@@ -155,6 +161,7 @@ function wrapInCard(client_meta, total, DS) {
                     <tr>
                         <th>Date of purchase</th>
                         <th>Pack Type</th>
+                        <th>Pack Duration</th>
                         <th>Amount</th>
                         <th>Client Revenue</th>
                     </tr>
@@ -242,7 +249,7 @@ function drawClientRelationShipTable(revenue_settlement) {
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
                 <thead class="thead-light">
                     <tr>
-                        <th colspan="2">Package Type 1 (Prestigious)</th>
+                        <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
                     </tr>
                 </thead>
                 <thead>
@@ -265,7 +272,7 @@ function drawClientRelationShipTable(revenue_settlement) {
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
                 <thead class="thead-light">
                     <tr>
-                        <th colspan="2">Package Type 2 (Non-Prestigious)</th>
+                        <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
                     </tr>
                 </thead>
                 <thead>
