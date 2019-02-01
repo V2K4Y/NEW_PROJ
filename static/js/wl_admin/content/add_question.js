@@ -68,8 +68,9 @@ function init_ontrigger(data) {
     // Updating Add Explanation Button for new questions.
     $('#btn_add_exp span').html(`Add Explanation`)
     $('#btn_add_exp').show();
+    // Updating options for question (template_1)
+    add_template_1();
 }
-
 
 function addExplanationAction(obj) {
     $(obj).hide();
@@ -135,7 +136,7 @@ function editNext() {
     }
 }
 
-function add5thOption(obj) {
+function add5thOption() {
    // Update option with new textarea
     var html = `
         <div>
@@ -153,7 +154,7 @@ function add5thOption(obj) {
     // Update answer dropdown
     $('.card_002 .answer select').append('<option value="4">OPTION 5</option>');
     // Hide the button
-    $(obj).hide();
+    $('#add_5th_option').hide();
 }
 
 function showQuestionLoadModal() {
@@ -197,4 +198,50 @@ function getCookies() {
         cookies[cname] = cvalue;
     }
     return cookies;
+}
+
+function add_template_1() {
+    var html = `
+    <div>
+        <div class="textbox_heading">
+            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 1
+        </div>
+        <div class="option_textarea">
+            <textarea name="option0" id="editable-option0" required></textarea>
+        </div>
+    </div>
+    <div>
+        <div class="textbox_heading">
+            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 2
+        </div>
+        <div class="option_textarea">
+            <textarea name="option1" id="editable-option1" required></textarea>
+        </div>
+    </div>
+    <div>
+        <div class="textbox_heading">
+            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 3
+        </div>
+        <div class="option_textarea">
+            <textarea name="option2" id="editable-option2" required></textarea>
+        </div>
+    </div>
+    <div>
+        <div class="textbox_heading">
+            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 4
+        </div>
+        <div class="option_textarea">
+            <textarea name="option3" id="editable-option3" required></textarea>
+        </div>
+    </div>`;
+    $('#add_options').html(html);
+    var t_ele = ['#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-explanation'];
+    init_trumbowyg(t_ele);
+    html = `
+        <option value="0">OPTION 1</option>
+        <option value="1">OPTION 2</option>
+        <option value="2">OPTION 3</option>
+        <option value="3">OPTION 4</option>`;
+    $('#answer').html(html);
+    $('#add_5th_option').show();
 }

@@ -191,56 +191,17 @@
                                 Not all questions have same option. Hence when a question is edited, "q_no" will not be None
                                 And the options will be decided dynamically.
                             -->
-                            <div class="option">
-                                {% if q_data['q_no'] is not None %}
-                                {% for idx, opt in enumerate(q_data['options']) %}
-                                <div>
-                                    <div class="textbox_heading">
-                                        <button class="btn btn-sm btn-danger" type="button" disabled>OPTION {{ idx + 1
-                                            }}:</button>
-                                    </div>
-                                    <div class="option_textarea">
-                                        <textarea name="option{{idx}}" id="editable-option{{idx}}" required>{{ q_data['options'][idx] }}</textarea>
-                                    </div>
-                                </div>
-                                {% end %}
-                                {% else %}
-                                {% for idx in range(4) %}
-                                <div>
-                                    <div class="textbox_heading">
-                                        <button class="btn btn-sm btn-danger" type="button" disabled>OPTION {{ idx + 1
-                                            }}:</button>
-                                    </div>
-                                    <div class="option_textarea">
-                                        <textarea name="option{{idx}}" id="editable-option{{idx}}" required></textarea>
-                                    </div>
-                                </div>
-                                {% end %}
-                                {% end %}
+                            <div class="option" id="add_options">
                             </div>
                             <div class="answer" style="text-align: center;">
                                 <button class="btn btn-sm btn-danger" type="button" disabled>
                                     <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
                                     <!-- <h5 style="display: inline; text-decoration: underline;">ANSWER</h5>&nbsp;&nbsp;;&nbsp; -->
                                     <select name='answer' id='answer' required>
-                                        {% if q_data['q_no'] is not None %}
-                                            {% for idx, opt in enumerate(q_data['options']) %}
-                                                <!--
-                                                    Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
-                                                    It keeps things robust, even when the answer array happens to be shorter than options array.
-                                                -->
-                                                {% if idx < len(q_data['answer'][0]) and q_data['answer'][0][idx] %}
-                                                <option value="{{ idx }}" selected>OPTION {{ idx + 1 }}</option>
-                                                {% else %}
-                                                <option value="{{ idx }}">OPTION {{ idx + 1 }}</option>
-                                                {% end %}
-                                            {% end %}
-                                        {% else %}
-                                            <option value="0">OPTION 1</option>
-                                            <option value="1">OPTION 2</option>
-                                            <option value="2">OPTION 3</option>
-                                            <option value="3">OPTION 4</option>
-                                        {% end %}
+                                        <!--
+                                            Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
+                                            It keeps things robust, even when the answer array happens to be shorter than options array.
+                                        -->
                                     </select>
                                 </button>
                             </div>
@@ -261,13 +222,13 @@
                                 </div>
                             </div>
                             <div class="text-center" onclick="checkAllHidden(this)">
-                                {% if not (q_data['q_no'] is not None and len(q_data['options']) > 4) %}
+
                                 <!-- Don't display when we might already have 5 options -->
-                                <button class="btn btn-outline-success" type="button" onclick="add5thOption(this);">
+                                <button class="btn btn-outline-success" id="add_5th_option" style="display:none" type="button" onclick="add5thOption();">
                                     <i class="fa fa-lightbulb-o"></i>&nbsp;Add 5th Option
                                 </button>
                                 &nbsp;&nbsp;
-                                {% end %}
+
                                 <button id="btn_add_exp" class="btn btn-outline-success" style="display:none" type="button" onclick="addExplanationAction(this)">
                                     <i class="fa fa-lightbulb-o"></i>&nbsp;<span></span>
                                 </button>

@@ -16,6 +16,8 @@ function load_body() {
         5. Updating Explanation for answer.
         6. Updating Submit & Edit next button.
         7. Updating Edit Explanation Button if question has explantion part in answer array.
+        8. Updating Options.
+        9. Updating Answer Dropdown.
     */
     var hidden_q_obj = document.getElementById("hidden_q_no");
     if (hidden_q_obj) {
@@ -64,10 +66,10 @@ function load_body() {
             }
             // Updating slug_pos in max_marks
             document.getElementById("neg_marks").innerHTML = options;
-            // Updating question
-            $('#editable-question').trumbowyg('html', resp.result.data.q_string);
-            // Updating Explanation for answer
-            $('#editable-explanation').trumbowyg('html', resp.result.data.q_data.answer[1]);
+            // Create template
+            add_template_1();
+            // Update template
+            edit_update_template_1(resp.result.data.q_option, resp.result.data.q_string, resp.result.data.q_data.answer);
             // Updating Edit Explanation Button if question has explantion part in answer array
             if(resp.result.data.q_data.answer[1]) {
                 $('#btn_add_exp span').html(`Edit Explanation`)
@@ -81,4 +83,19 @@ function load_body() {
         // Updating Submit & Edit next button.
         $('#submit_n_edit_next').show();
     }
+}
+
+function edit_update_template_1(options, q_string, q_answer_arr) {
+    $('#editable-question').trumbowyg('html', q_string);
+    if( options.length == 5) {
+        add5thOption();
+    }
+    $.each(options, function(idx, opt) {
+        if( idx < ( q_answer_arr[0].length ) && q_answer_arr[0][idx] ) {
+            $('#answer').val(idx).attr("selected");
+        }
+        init_trumbowyg(["#editable-option"+idx]);
+        $(`#editable-option${idx}`).trumbowyg('html', opt);
+    });
+    $('#editable-explanation').trumbowyg('html', q_answer_arr[1]);
 }
