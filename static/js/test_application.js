@@ -235,6 +235,7 @@
 						sec_time_clock(test_time);
 						background_timer();
 					}
+					ckeckRightButton();
 		        }
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
@@ -813,6 +814,14 @@
 					$interval.cancel(setInterval);
 				}
 			}, 1000);
+		}
+
+		var ckeckRightButton = function () {
+			$timeout(function(){
+				if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
+					$(".right-NwQs_paddle").css('display', 'block');
+				}
+			}, 500);
 		}
 	}]);
 })(angular);

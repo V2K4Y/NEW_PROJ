@@ -49,7 +49,7 @@
 			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()">Enter Full Screen</span><span ng-if="isFullScreen()">Exit Full Screen</span></a>
 		</div>
 	</div>
-	<div class="SectionFirst" ng-if="test_status != 0">
+	<div class="SectionFirst" ng-show="test_status != 0">
 		<div id="mySidenav" class="sidenav">
 			<a href="javascript:void(0)" class="mobQS_closebtn" onclick="closeNav()"></a>
 			<div class="quest_profile_ans">
@@ -97,6 +97,14 @@
 							<i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
 							<span ng-bind="sec['sec_name'][viewLangInt]"></span>
 						</button>
+					</div>
+					<div class="NwQs_paddles">
+						<div class="btn_NwQs_paddle_box left-NwQs_paddle">
+							<button class="NwQs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
+						</div>
+						<div class="btn_NwQs_paddle_box right-NwQs_paddle">
+							<button class="NwQs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
+						</div>
 					</div>
 				</div>
 				<div class="NwQs_langS NwQs_langSelectOption">
@@ -467,6 +475,32 @@
 		}
 	}
 	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});
+	jQuery(document).ready(function($){
+			$(".left-NwQs_paddle").click (function(){
+				var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+				console.log(slideAmount);
+				$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
+			});
+			$(".right-NwQs_paddle").click (function(){
+				var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+				$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"});
+			});
+			$(".NwQs_ExamName_scroll").scroll(function(){
+				var element = $(".NwQs_ExamName_scroll");
+				if(element.scrollLeft() > 0) {
+					$(".left-NwQs_paddle").show();
+				}
+				else {
+					$(".left-NwQs_paddle").hide();
+				}
+				if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+					$(".right-NwQs_paddle").show();
+				}
+				else {
+					$(".right-NwQs_paddle").hide();
+				}
+			});
+		});
 </script>	
 </body>
 </html>
