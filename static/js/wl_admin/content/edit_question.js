@@ -19,12 +19,12 @@ function load_body() {
         8. Updating Options.
         9. Updating Answer Dropdown.
     */
-    var hidden_q_obj = document.getElementById("hidden_q_no");
+    var hidden_q_obj = $('#hidden_q_no').length;
     if (hidden_q_obj) {
         console.log('>> Edit case');
         var q_no = parseInt($('#hidden_q_no').val());
         // Updating Displayed Que No.
-        document.getElementById("displayed_q_no").innerHTML = q_no + 1;
+        $('#displayed_q_no').html( q_no + 1 );
 
         var cookies = getCookies();
         var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}${(cookies['qs_lang_code']) ? '&qs_lang_code='+cookies['qs_lang_code']:''}`;
@@ -44,7 +44,7 @@ function load_body() {
                 }
 
                 // Updating lang_supported in select.
-                document.getElementById("lang_code").innerHTML = options;
+                $('#lang_code').html(options);
 
                 var max_marks = resp.result.data.max_marks;
                 var neg_marks = resp.result.data.neg_marks;
@@ -58,7 +58,7 @@ function load_body() {
                         options += `<option value="${slug_pos_arr[idx]}">${slug_pos_arr[idx]}</option>`;
                 }
                 // Updating slug_pos in max_marks
-                document.getElementById("max_marks").innerHTML = options;
+                $('#max_marks').html(options);
 
                 var options = "";
                 for (var idx = 0; idx < slug_neg_arr.length; ++idx) {
@@ -68,7 +68,7 @@ function load_body() {
                         options += `<option value="${slug_neg_arr[idx]}">${slug_neg_arr[idx]}</option>`;
                 }
                 // Updating slug_pos in max_marks
-                document.getElementById("neg_marks").innerHTML = options;
+                $('#neg_marks').html(options);
                 // Create template
                 add_template_1();
                 // Update template
