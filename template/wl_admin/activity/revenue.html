@@ -6,7 +6,7 @@
         <div class="card" id="settlement_relationship" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Settlement Relationship</strong>
+                <strong>Current Settlement Relationship</strong>
             </div>
             <div class="card-body">
             </div>
@@ -16,11 +16,49 @@
     </div>
 </div>
 <div class="row justify-content-center">
-    <div class="col-sm-12 col-md-10">
+    <div class="col-sm-12 col-md-12">
         <div class="card" id="settlements_made" style="display: none;">
             <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Revenue</strong>
             </div>
             <div class="card-body">
+                <!-- Total earnings graph. Also this construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor">
+                        </canvas>
+                    </div>
+                </div><br>
+                <!-- Last settlement earning -->
+                <div class="text-center">
+                    <h5>
+                        <span>Last settlement earning:</span>
+                        <button class="btn btn-md mt-1" type="button">
+                            <i class="fa fa-rupee"></i>&nbsp;<span id="last_settlement_earning_amount"></span>
+                        </button>
+                        <div class="text-muted mt-1" style="font-size: 0.6em;">
+                            &nbsp;received on <span id="last_settlement_earning_date"></span>
+                        </div>
+                    </h5>
+                </div><br>
+                <!-- Dropdown to check in details for earnings of a given period -->
+                <div class="form-group row text-center">
+                    <label class="col-lg-2 col-form-label"><strong>Check Breakdown:</strong></label>
+                    <div class="col-lg-8">
+                        <select class="form-control" id="revenue_dropdown">
+                        </select>
+                    </div>
+                    <div class="col-lg-2">
+                        <!-- mt-1 is used so that in mobile view when all the elements get stacked vertically, they still have some gap -->
+                        <button class="btn btn-sm btn-primary mt-1" type="button" onclick="getRevenueBreakdown()">
+                            <i class="fa fa-dot-circle-o"></i>&nbsp; Check
+                        </button>
+                    </div>
+                </div>
+                <!-- Data populated for period of earning, as decided by above dropdown -->
+                <div id="choosen_period_earning">
+                </div>
             </div>
             <div class="card-footer">
             </div>
@@ -30,5 +68,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/activity/revenue.js') }}"></script>
 {% end %}

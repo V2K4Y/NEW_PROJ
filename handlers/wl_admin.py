@@ -91,6 +91,12 @@ class CustomizeHomepage(BaseHandler):
         self.render("wl_admin/settings/customize_homepage.html")
 
 
+class Revenue(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/activity/revenue.html")
+
+
 class AddQuestion(BaseHandler):
     @userLevel7
     async def get(self):
@@ -1337,8 +1343,9 @@ class ajaxPublishPending(BaseHandler):
                         return self.write("1")
         raise HTTPError(403, "ERROR")
 
+
 class ajaxPaymentActivity(BaseHandler):
-    @userLevel6
+    @userLevel5
     async def get(self):
         if self.request.body:
             if self.get_body_argument('date_data') and self.get_body_argument('amount_data'):
@@ -1359,7 +1366,7 @@ class ajaxPaymentActivity(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
-    @userLevel6
+    @userLevel5
     async def post(self):
         data = escape.json_decode(self.request.body.decode('utf-8'))
         from_date = datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S")
@@ -1379,6 +1386,7 @@ class ajaxPaymentActivity(BaseHandler):
         data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
+
 
 class ajaxStudentActivity(BaseHandler):
     @userLevel6
@@ -1456,6 +1464,7 @@ class ajaxStudentActivity(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(DS))
 
+
 class ajaxStudentActivityTestDetails(BaseHandler):
     @userLevel6
     async def get(self):
@@ -1477,3 +1486,33 @@ class ajaxStudentActivityTestDetails(BaseHandler):
             if res:
                 DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id'])] for data in res]
                 self.write(escape.json_encode(DS))
+
+
+class ajaxActivityRevenue(BaseHandler):
+    @userLevel5
+    async def get(self):
+        if self.get_argument('revenue_breakdown', False):
+            date = datetime.strptime(self.get_argument('date'), "%Y-%m-%d %H:%M:%S.%f%z")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_%s_revenue_settlement WHERE date_created=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, date)
+            data = {
+                'settlement_relationship': res['settlement_relationship'],
+                'settlement_breakdown': res['settlement_breakdown'],
+                'revenue': float(res['revenue'])
+                }
+            return self.write_api_response(data)
+        else:
+            # Default on pageload
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_settlement';"
+                    settlement_relationship = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    q = "SELECT revenue, date_created FROM eg_%s_revenue_settlement ORDER BY date_created;" % self.eg_hosttable_prefix
+                    settlements = await connection.fetch(q)
+            data = {
+                'settlement_relationship': settlement_relationship,
+                'settlements': [(float(s['revenue']), str(s['date_created'])) for s in settlements]
+                }
+            return self.write_api_response(data)
