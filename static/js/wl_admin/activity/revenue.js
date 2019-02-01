@@ -135,7 +135,19 @@ function getRevenueBreakdown() {
     $.getJSON(url, function (resp) {
         var settlement_relationship = JSON.parse(resp.result.data['settlement_relationship']);
         var settlement_breakdown = JSON.parse(resp.result.data['settlement_breakdown']);
-        var html = "";
+        var html = `
+            <div class="text-center">
+                <h5>
+                    <span>Earnings for this period:</span>
+                    <button class="btn btn-md mt-1" type="button">
+                        <i class="fa fa-rupee"></i>&nbsp;<span>${resp.result.data.revenue}</span>
+                    </button>
+                    <div class="text-muted mt-1" style="font-size: 0.6em;">
+                        &nbsp;received on <span id="last_settlement_earning_date">${showFormattedDate($("#revenue_dropdown option:selected" ).val())}</span>
+                    </div>
+                </h5>
+            </div><br>
+            `;
         // Get settlement relationship for that period
         html += getSettlementRelationShipTable(settlement_relationship);
         // Draw breakdown for that period
