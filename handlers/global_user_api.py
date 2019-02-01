@@ -146,10 +146,10 @@ class Clients(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                    SELECT PT.amount, PT.date_created
-                    FROM eg_%s_payment_transactions AS PT
-                    ORDER BY PT.date_created DESC;
-                    ''' % ( client_id )
+                        SELECT PT.amount, PT.date_created
+                        FROM eg_%s_payment_transactions AS PT
+                        ORDER BY PT.date_created DESC;
+                        ''' % client_id 
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: Gathering payment data")
             data = [(int(data['amount']), str(data['date_created'])) for data in res]
@@ -201,5 +201,23 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
         data = {
             'clients_sales_after_last_settlement': [(row['client_id'], row['package_id'], int(row['validity']), float(row['amount']), str(row['date_created'])) for row in clients_sales_after_last_settlement],
             'clients_meta': [(row['client_id'],  row['meta_key'], row['meta_value']) for row in clients_meta]
+            }
+        return self.write_api_response(data)
+
+
+class Revenue(GlobalUser_BaseHandler):
+    @userLevel9
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Get settlement relation
+                q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key='revenue_settlement';"
+                revenue_settlement_relationship = await connection.fetchval(q, self.current_user)
+                # Get all the settlements made
+                q = "SELECT * FROM eg_global_revenue_settlement WHERE user_id=$1 ORDER BY date_created;"
+                past_revenue_settlements = await connection.fetch(q, self.current_user)
+        data = {
+            'past_revenue_settlements': [(r['amount'], str(r['date_created'])) for r in past_revenue_settlements],
+            'revenue_settlement_relationship': revenue_settlement_relationship
             }
         return self.write_api_response(data)

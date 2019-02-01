@@ -36,6 +36,19 @@ function init() {
             });
         });
 
+        // Sort all the sales by date for each client (not doing at server side, as its already doing the UNION among all clients)
+        $.each(clients_sales_after_last_settlement, function(_, sales) {
+            sales.sort(function(a, b) {
+                if(a['date'] > b['date']) {
+                    return -1;
+                } else if (a['date'] < b['date']) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            })
+        });
+
         // Calculate pending amounts
         var prestigious_packages = [937, 939, 941, 938, 940, 942];
         $.each(clients_sales_after_last_settlement, function(client_id, sales) {
@@ -46,7 +59,11 @@ function init() {
                 var DS = []
                 $.each(sales, function(_, node) {
                     is_prestigious = (prestigious_packages.indexOf(node['pack_id']) == -1) ? false:true;
-                    client_base_price = revenue_settlement['model_breakdown'][(is_prestigious) ? 'prest':'non_prest'][node['validity']];
+                    client_base_price = revenue_settlement['model_breakdown'][(is_prestigious) ? 'PT_1':'PT_2'][node['validity']];
+                    if (client_base_price == undefined) {
+                        // This happened when the non-standard old packages that didn't belong to the 1 month or 12 month type existed
+                        return;
+                    }
                     DS.push([
                         showFormattedDate(node['date']),
                         getTimeDifference(node['date']),
@@ -103,20 +120,20 @@ function wrapInCard(client_meta, total, DS) {
                 `;
         });
         table_html = `
-        <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
-            <thead class="thead-light">
-                <tr>
-                    <th>Date of purchase</th>
-                    <th>Pack Type</th>
-                    <th>Amount</th>
-                    <th>Base Price</th>
-                    <th>Client Revenue</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${html}
-            </tbody>
-        </table>`;
+            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Date of purchase</th>
+                        <th>Pack Type</th>
+                        <th>Amount</th>
+                        <th>Base Price</th>
+                        <th>Client Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html}
+                </tbody>
+            </table>`;
     } else if (client_meta['revenue_settlement']['model_code'] == 2) {
         // % based settlement
         var html = "";
@@ -149,50 +166,49 @@ function wrapInCard(client_meta, total, DS) {
     }
     // Create card
     var card_html = `
-    <div class="card">
-        <div class="card-header">
-            <strong>${client_meta['name_brand']}</strong>
-        </div>
-        <div class="card-body">
-            <div id="accordion_0_${CURR_CARD}" role="tablist">
-                <div class="card">
-                    <div class="card-header" role="tab">
-                        <h5 class="mb-0">
-                            <a data-toggle="collapse" href="#collapse_0_${CURR_CARD}" aria-expanded="false" aria-controls="collapse_0_${CURR_CARD}" class="collapsed">Settlement Relationship</a>
-                        </h5>
-                    </div>
-                    <div class="collapse" id="collapse_0_${CURR_CARD}" role="tabpanel" data-parent="#accordion_0_${CURR_CARD}">
-                        <div class="card-body">
-                            ${drawClientRelationShipCard(client_meta['revenue_settlement'])}
+        <div class="card">
+            <div class="card-header">
+                <strong>${client_meta['name_brand']}</strong>
+            </div>
+            <div class="card-body">
+                <div id="accordion_0_${CURR_CARD}" role="tablist">
+                    <div class="card">
+                        <div class="card-header" role="tab">
+                            <h5 class="mb-0">
+                                <a data-toggle="collapse" href="#collapse_0_${CURR_CARD}" aria-expanded="false" aria-controls="collapse_0_${CURR_CARD}" class="collapsed">Settlement Relationship<span class="text-muted" style="font-size: 0.6em;">&nbsp;&nbsp;(click to expand)</span></a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="collapse_0_${CURR_CARD}" role="tabpanel" data-parent="#accordion_0_${CURR_CARD}">
+                            <div class="card-body">
+                                ${drawClientRelationShipTable(client_meta['revenue_settlement'])}
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div id="accordion_1_${CURR_CARD}" role="tablist">
-                <div class="card">
-                    <div class="card-header" role="tab">
-                        <h5 class="mb-0">
-                            <a data-toggle="collapse" href="#collapse_1_${CURR_CARD}" aria-expanded="false" aria-controls="collapse_1_${CURR_CARD}" class="collapsed">Pending Settlement Breakdown</a>
-                        </h5>
-                    </div>
-                    <div class="collapse" id="collapse_1_${CURR_CARD}" role="tabpanel" data-parent="#accordion_1_${CURR_CARD}">
-                        <div class="card-body">
-                            ${table_html}
+                <div id="accordion_1_${CURR_CARD}" role="tablist">
+                    <div class="card">
+                        <div class="card-header" role="tab">
+                            <h5 class="mb-0">
+                                <a data-toggle="collapse" href="#collapse_1_${CURR_CARD}" aria-expanded="false" aria-controls="collapse_1_${CURR_CARD}" class="collapsed">Pending Settlement Breakdown<span class="text-muted" style="font-size: 0.6em;">&nbsp;&nbsp;(click to expand)</span></a>
+                            </h5>
+                        </div>
+                        <div class="collapse" id="collapse_1_${CURR_CARD}" role="tabpanel" data-parent="#accordion_1_${CURR_CARD}">
+                            <div class="card-body">
+                                ${table_html}
+                            </div>
                         </div>
                     </div>
                 </div>
+                <div class="text-center">
+                    <h5>
+                        Total amount to transfer:&nbsp;
+                        <button class="btn btn-md" type="button">
+                            <i class="fa fa-rupee"></i>&nbsp;${total}
+                        </button>
+                    </h5>
+                </div>
             </div>
-            <div class="text-center">
-                <h5>
-                    Total amount to transfer:&nbsp;
-                    <button class="btn btn-md" type="button">
-                        <i class="fa fa-rupee"></i>&nbsp;${total}
-                    </button>
-                </h5>
-            </div>
-        </div>
-    </div>
-    `;
+        </div>`;
     $('#data_area').append(card_html);
     CURR_CARD += 1;
 }
@@ -220,7 +236,7 @@ function getTimeDifference(date) {
     }
 }
 
-function drawClientRelationShipCard(revenue_settlement) {
+function drawClientRelationShipTable(revenue_settlement) {
     if (revenue_settlement['model_code'] == 1) {
         var html = `
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
@@ -238,11 +254,11 @@ function drawClientRelationShipCard(revenue_settlement) {
                 <tbody>
                     <tr>
                         <th>1</th>
-                        <th>${revenue_settlement['model_breakdown']['prest']['30']}</th>
+                        <th>${revenue_settlement['model_breakdown']['PT_1']['30']}</th>
                     </tr>
                     <tr>
                         <th>12</th>
-                        <th>${revenue_settlement['model_breakdown']['prest']['365']}</th>
+                        <th>${revenue_settlement['model_breakdown']['PT_1']['365']}</th>
                     </tr>
                 </tbody>
             </table>
@@ -261,11 +277,11 @@ function drawClientRelationShipCard(revenue_settlement) {
                 <tbody>
                     <tr>
                         <th>1</th>
-                        <th>${revenue_settlement['model_breakdown']['non_prest']['30']}</th>
+                        <th>${revenue_settlement['model_breakdown']['PT_2']['30']}</th>
                     </tr>
                     <tr>
                         <th>12</th>
-                        <th>${revenue_settlement['model_breakdown']['non_prest']['365']}</th>
+                        <th>${revenue_settlement['model_breakdown']['PT_2']['365']}</th>
                     </tr>
                 </tbody>
             </table>`;

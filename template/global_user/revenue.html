@@ -1,0 +1,56 @@
+{% extends base.html %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="edugorilla_settlement_relationship">
+            <div class="card-header">
+                <strong>EduGorilla Settlement Relationship</strong>
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="previous_settlements">
+            <div class="card-header">
+                <strong>Pending Transfer</strong>
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="previous_settlements">
+            <div class="card-header">
+                <strong>Previous Settlements</strong>
+            </div>
+            <div class="card-body">
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Period</label>
+                    <div class="col-md-9">
+                        <select class="form-control" name="period">
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/global_user/revenue.js') }}"></script>
+{% end %}

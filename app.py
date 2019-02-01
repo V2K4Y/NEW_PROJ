@@ -88,7 +88,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/settings/customize_homepage", handlers.wl_admin.CustomizeHomepage),
             (r"/wl_admin/activity/payment", handlers.wl_admin.PaymentActivity),
             (r"/wl_admin/activity/student", handlers.wl_admin.StudentActivity),
-            #(r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
+            (r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
             (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
@@ -98,7 +98,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_payment_activity", handlers.wl_admin.ajaxPaymentActivity),
             (r"/api/v1/wl_admin/ajax_student_activity", handlers.wl_admin.ajaxStudentActivity),
             (r"/api/v1/wl_admin/ajax_student_activity_test_details", handlers.wl_admin.ajaxStudentActivityTestDetails),
-            #(r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
+            (r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
             (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
@@ -158,11 +158,13 @@ class Application(tornado.web.Application):
             (r"/global_user", handlers.global_user_common.Homepage),
             (r"/global_user/clients", handlers.global_user_common.Clients),
             (r"/global_user/pending_settlements", handlers.global_user_common.ClientsPendingSettlement),
+            (r"/global_user/revenue", handlers.global_user_common.Revenue),
             # API Handlers
             (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
             (r"/api/v1/global_user/ajax_homepage", handlers.global_user_api.Homepage),
             (r"/api/v1/global_user/ajax_clients", handlers.global_user_api.Clients),
-            (r"/api/v1/global_user/pending_settlements", handlers.global_user_api.ClientsPendingSettlement)
+            (r"/api/v1/global_user/pending_settlements", handlers.global_user_api.ClientsPendingSettlement),
+            (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
