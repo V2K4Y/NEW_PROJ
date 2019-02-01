@@ -94,18 +94,6 @@ class CustomizeHomepage(BaseHandler):
 class AddQuestion(BaseHandler):
     @userLevel7
     async def get(self):
-        q_data = {
-            'q_no': None,
-            'lang_code': None,
-            'lang_supported': None,
-            'q_string': None,
-            'options': None,
-            'answer': None,
-            'max_marks': None,
-            'neg_marks': None,
-            'slug_pos': None,
-            'slug_neg': None
-        }
         q_no = self.get_argument('q_no', None)
         if q_no is not None:
             # Cookie presence check
@@ -121,50 +109,7 @@ class AddQuestion(BaseHandler):
             # operations team tally the question number with index that is shown in rendered interface
             # that index starts at 1. So accounting for that here
             q_no = int(q_no) - 1
-            L5_id = int(self.get_cookie('qs_L5'))
-            sec_id = self.get_cookie('qs_L5_Section')
-            lang_code = self.get_cookie('qs_lang_code', 'default')
-            # update q_data
-            q_data['q_no'] = q_no
-            ##########
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT ET.qdata, ET.sect_data, ET.answer, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
-                    res = await connection.fetchrow(q, int(L5_id))
-                    self.settings['log'].info(" ## DB_CALL: Getting q_data, q_string of L5_id: %s" % L5_id)
-            if res:
-                lang_supported = escape.json_decode(res['lang_supported'])
-                # Default cases happen when page is reloaded without any language selection being made.
-                if lang_code == 'default':
-                    lang_code = lang_supported[0]
-                # In general ensure key choice is in supported language
-                if lang_code in lang_supported:
-                    qdata = escape.json_decode(res['qdata'])
-                    sect_data = escape.json_decode(res['sect_data'])
-                    answer = escape.json_decode(res['answer'])
-                    for section in qdata['sec_details']:
-                        if section['sec_id'] == sec_id:
-                            if 0 <= q_no < len(section['sec_questions']):
-                                # update q_data
-                                que = section['sec_questions'][q_no]
-                                q_data['lang_supported'] = decodeLanguageCode(lang_supported)
-                                q_data['lang_code'] = lang_code
-                                q_data['q_string'] = que['que'][lang_code]['q_string']
-                                q_data['options'] = [opt for opt in  que['que'][lang_code]['q_option']]
-                                q_data['answer'] = answer[sec_id][section['sec_questions'][q_no]['qid']][lang_code]
-                                q_data['max_marks'] = que['max_marks']
-                                q_data['neg_marks'] = que['neg_marks']
-                                q_data['slug_pos'] = sect_data[sec_id]['slug_pos']
-                                q_data['slug_neg'] = sect_data[sec_id]['slug_neg']
-                                break
-                            else:
-                                q_data['q_no'] = None
-                                return self.write("<h1>Invalid question number</h1>")
-                else:
-                    return self.write("<h1>Invalid language</h1>")
-            else:
-                return self.write("<h1>Invalid test id</h1>")
-        return self.render("wl_admin/content/add_question.html", q_data=q_data)
+        return self.render("wl_admin/content/add_question.html", q_no=q_no)
 
     @userLevel7
     async def post(self):

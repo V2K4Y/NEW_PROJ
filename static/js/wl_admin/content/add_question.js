@@ -182,7 +182,7 @@ function modalSubmitAction() {
             $(`#editable-option${idx}`).trumbowyg('html', opt);
         });
         // Update explanation
-        $(`#editable-explanation`).trumbowyg('html', resp.result.data.explanation);
+        $(`#editable-explanation`).trumbowyg('html', resp.result.data.ans_arr[1]);
     });
     $('#dangerModal').modal("hide");
 }

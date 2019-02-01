@@ -954,11 +954,13 @@ class updateAjaxQuePreload(BaseHandler):
         q_data = {
             'lang_code': None,
             'lang_supported': None,
-            'answer': None,
+            'ans_arr': None,
             'max_marks': None,
             'neg_marks': None,
             'slug_pos': None,
-            'slug_neg': None
+            'slug_neg': None,
+            'q_string': None,
+            'q_option': None
         }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
@@ -984,20 +986,23 @@ class updateAjaxQuePreload(BaseHandler):
                 answer = escape.json_decode(res['answer'])
                 for sec in qdata['sec_details']:
                     if sec['sec_id'] == L5_Section:
-                        que = sec['sec_questions'][q_no]
-                        q_data['lang_supported'] = decodeLanguageCode(lang_supported)
-                        q_data['lang_code'] = lang_code
-                        q_data['answer'] = answer[L5_Section][sec['sec_questions'][q_no]['qid']][lang_code]
-                        q_data['max_marks'] = que['max_marks']
-                        q_data['neg_marks'] = que['neg_marks']
-                        q_data['slug_pos'] = sect_data[L5_Section]['slug_pos']
-                        q_data['slug_neg'] = sect_data[L5_Section]['slug_neg']
-                        q_string = que['que'][lang_code]['q_string']
-                        q_option = que['que'][lang_code]['q_option']
-                        explanation = answer[L5_Section][que['qid']][lang_code][1]
-                        break
-                data = {'q_data': q_data, 'q_string': q_string, 'q_option': q_option, 'explanation': explanation}
-                self.write_api_response(data)
+                        if 0 <= q_no < len(sec['sec_questions']):
+                            que = sec['sec_questions'][q_no]
+                            q_data['lang_supported'] = decodeLanguageCode(lang_supported)
+                            q_data['lang_code'] = lang_code
+                            q_data['max_marks'] = que['max_marks']
+                            q_data['neg_marks'] = que['neg_marks']
+                            q_data['slug_pos'] = sect_data[L5_Section]['slug_pos']
+                            q_data['slug_neg'] = sect_data[L5_Section]['slug_neg']
+                            q_data['q_string'] = que['que'][lang_code]['q_string']
+                            q_data['q_option'] = que['que'][lang_code]['q_option']
+                            q_data['ans_arr'] = answer[L5_Section][que['qid']][lang_code]
+                            break
+                        else:
+                            return  self.write_api_response("", False, "<h1>Invalid Question</h1>")
+                self.write_api_response(q_data)
+            else:
+                return self.write_api_response("", False, "<h1>Invalid language</h1>")
         else:
             raise HTTPError(403, "Not authenticated by origin source")
 
