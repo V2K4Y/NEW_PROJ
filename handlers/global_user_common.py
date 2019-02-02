@@ -39,3 +39,9 @@ class Revenue(GlobalUser_BaseHandler):
     @userLevel9
     def get(self):
         self.render("global_user/revenue.html")
+
+
+class AddClient(GlobalUser_BaseHandler):
+    @userLevel9
+    def get(self):
+        self.render("global_user/add_client.html")

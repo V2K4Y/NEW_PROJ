@@ -1,0 +1,34 @@
+{% extends base.html %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col">
+        <div class="card" id="settlement_model_decision" style="display: none;">
+            <div class="card-header">
+            </div>
+            <div class="card-body">
+                <!-- Dropdown to analyze client settlement restrictions -->
+                <div class="form-group row text-center">
+                    <label class="col-lg-2 col-form-label"><strong>Settlement Model:</strong></label>
+                    <div class="col-lg-10">
+                        <select class="form-control" id="client_model_code" onchange="getSettlementModelInput()">
+                            <option disabled selected value> -- select an option -- </option>
+                            <option value="1">Fixed base price</option>
+                            <option value="2">% Sharing</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Data populated for the above dropdown -->
+                <div id="settlement_model_input">
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/global_user/add_client.js') }}"></script>
+{% end %}

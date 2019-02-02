@@ -1507,10 +1507,11 @@ class ajaxActivityRevenue(BaseHandler):
             # Default on pageload
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_settlement';"
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='settlement_relationship';"
                     settlement_relationship = await connection.fetchval(q, self.eg_hosttable_prefix)
                     q = "SELECT revenue, date_created FROM eg_%s_revenue_settlement ORDER BY date_created DESC;" % self.eg_hosttable_prefix
                     settlements = await connection.fetch(q)
+            
             data = {
                 'settlement_relationship': settlement_relationship,
                 'settlements': [(float(s['revenue']), str(s['date_created'])) for s in settlements]
