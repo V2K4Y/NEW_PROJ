@@ -1,5 +1,6 @@
 "use strict";
 var EDUGORILLA_RELATIONSHIP = null;
+var OLD_MODEL2_SETTLEMENT_VALUE = -1;
 
 window.onload = init();
 
@@ -29,7 +30,9 @@ function getSettlementModelInput() {
             html += `<script>startSettlementModel_2_Animation();</script>`;
         }
     } else if(EDUGORILLA_RELATIONSHIP['model_code'] == 2) {
-        // Coming soon
+        if (client_model_code == 1) {
+        } else if (client_model_code == 2) {
+        }
     }
     html = `<hr class="my-4">${html}`;
     $('#settlement_model_input').html(html);
@@ -118,7 +121,7 @@ function getSettlementModel_2_Input() {
             <label class="col-lg-2 col-form-label"><strong>Revenue Share %</strong></label>
             <div class="col-md-6">
                 <form>
-                    <input class="form-control" type="number" min="1" id="settlement_model_2_val" onchange="updateSettlementModel_2_Estimate()" onkeyup="updateSettlementModel_2_Estimate()">
+                    <input class="form-control" type="number" min="1" id="settlement_model_2_val" onclick="updateSettlementModel_2_Estimate()" onkeyup="updateSettlementModel_2_Estimate()">
                     <input type="submit" style="display: none">
                 </form>
                 <script></script>
@@ -183,10 +186,10 @@ function getSettlementModel_2_Input() {
 }
 
 function startSettlementModel_2_Animation() {
-    $('#settlement_model_2_val').val(1).trigger('change');
+    $('#settlement_model_2_val').val(1).trigger('keyup');
     var timer = setInterval(function() {
         var curr_val = parseInt($('#settlement_model_2_val').val());
-        $('#settlement_model_2_val').val(curr_val+1).trigger('change');
+        $('#settlement_model_2_val').val(curr_val+1).trigger('keyup');
         if(curr_val+1 >= 4) {
             clearInterval(timer);
         }
@@ -195,6 +198,10 @@ function startSettlementModel_2_Animation() {
 
 function updateSettlementModel_2_Estimate() {
     var settlement_model_2_val = parseFloat($('#settlement_model_2_val').val());
+    if(settlement_model_2_val == OLD_MODEL2_SETTLEMENT_VALUE) {
+        // This helps to prevent animation when user clicks anywhere inside input except the arrows which will change the value
+        return;
+    }
     function estimateMinBasePrice(eg_bp) {
         // eg_bp    : edugorilla base price
         // sp       : settlement percent
@@ -209,4 +216,5 @@ function updateSettlementModel_2_Estimate() {
             });
         });
     });
+    OLD_MODEL2_SETTLEMENT_VALUE = settlement_model_2_val;
 }
