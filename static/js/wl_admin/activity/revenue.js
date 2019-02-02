@@ -14,7 +14,7 @@ function pageLoadUpdates() {
     var url = "/api/v1/wl_admin/activity/ajax_revenue";
     $.getJSON(url, function (resp) {
         // Update current settlement relationship table
-        var settlement_relationship_table = getSettlementRelationShipTable(JSON.parse(resp.result.data.settlement_relationship));
+        var settlement_relationship_table = getSettlementRelationShipTable(JSON.parse(resp.result.data.settlement_relationship), false);
         $('#settlement_relationship .card-body').html(settlement_relationship_table);
         $('#settlement_relationship').fadeIn(500);
         // Update all revenue graph
@@ -149,7 +149,7 @@ function getRevenueBreakdown() {
             </div><br>
             `;
         // Get settlement relationship for that period
-        html += getSettlementRelationShipTable(settlement_relationship);
+        html += getSettlementRelationShipTable(settlement_relationship, true);
         // Draw breakdown for that period
         html += getSettlementBreakdownTable(settlement_relationship, settlement_breakdown);
         $('#choosen_period_earning').html(html);
@@ -161,7 +161,7 @@ function showFormattedDate(date) {
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
 
-function getSettlementRelationShipTable(settlement_relationship) {
+function getSettlementRelationShipTable(settlement_relationship, padding_after_settlement_relationship) {
     var html = "";
     if (settlement_relationship['model_code'] == 1) {
         var html = `
@@ -226,7 +226,7 @@ function getSettlementRelationShipTable(settlement_relationship) {
     // Wrapping in collapsible accordian
     html = `
         <div id="accordion_0_0" role="tablist">
-            <div class="card">
+            <div class="card ${padding_after_settlement_relationship ? '' : 'mb-0'}">
                 <div class="card-header" role="tab">
                     <h5 class="mb-0">
                         <a data-toggle="collapse" href="#collapse_0_0" aria-expanded="false" aria-controls="collapse_0_0" class="collapsed">Settlement Relationship<span class="text-muted" style="font-size: 0.6em;">&nbsp;&nbsp;(click to expand)</span></a>
