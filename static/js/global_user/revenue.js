@@ -44,18 +44,18 @@ function drawClientRelationShipTable(revenue_settlement_relationship) {
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
+                        <th>Days</th>
                         <th>Base Price</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th>1</th>
-                        <th>${revenue_settlement_relationship['model_breakdown']['prest']['30']}</th>
+                        <td>30</td>
+                        <td>${revenue_settlement_relationship['model_breakdown']['prest']['30']}</td>
                     </tr>
                     <tr>
-                        <th>12</th>
-                        <th>${revenue_settlement_relationship['model_breakdown']['prest']['365']}</th>
+                        <td>365</td>
+                        <td>${revenue_settlement_relationship['model_breakdown']['prest']['365']}</td>
                     </tr>
                 </tbody>
             </table>
@@ -67,18 +67,18 @@ function drawClientRelationShipTable(revenue_settlement_relationship) {
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
+                        <th>Days</th>
                         <th>Base Price</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th>1</th>
-                        <th>${revenue_settlement_relationship['model_breakdown']['non_prest']['30']}</th>
+                        <td>30</td>
+                        <td>${revenue_settlement_relationship['model_breakdown']['non_prest']['30']}</td>
                     </tr>
                     <tr>
-                        <th>12</th>
-                        <th>${revenue_settlement_relationship['model_breakdown']['non_prest']['365']}</th>
+                        <td>365</td>
+                        <td>${revenue_settlement_relationship['model_breakdown']['non_prest']['365']}</td>
                     </tr>
                 </tbody>
             </table>`;

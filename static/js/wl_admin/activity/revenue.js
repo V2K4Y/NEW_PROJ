@@ -173,17 +173,17 @@ function getSettlementRelationShipTable(settlement_relationship, padding_after_s
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
+                        <th>Days</th>
                         <th>Base Price</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th>1</th>
+                        <th>30</th>
                         <th>${settlement_relationship['model_breakdown']['PT_1']['30']}</th>
                     </tr>
                     <tr>
-                        <th>12</th>
+                        <th>365</th>
                         <th>${settlement_relationship['model_breakdown']['PT_1']['365']}</th>
                     </tr>
                 </tbody>
@@ -196,17 +196,17 @@ function getSettlementRelationShipTable(settlement_relationship, padding_after_s
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
+                        <th>Days</th>
                         <th>Base Price</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th>1</th>
+                        <th>30</th>
                         <th>${settlement_relationship['model_breakdown']['PT_2']['30']}</th>
                     </tr>
                     <tr>
-                        <th>12</th>
+                        <th>365</th>
                         <th>${settlement_relationship['model_breakdown']['PT_2']['365']}</th>
                     </tr>
                 </tbody>

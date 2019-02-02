@@ -254,18 +254,18 @@ function drawClientRelationShipTable(settlement_relationship) {
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
+                        <th>Days</th>
                         <th>Base Price</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th>1</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_1']['30']}</th>
+                        <td>30</td>
+                        <td>${settlement_relationship['model_breakdown']['PT_1']['30']}</td>
                     </tr>
                     <tr>
-                        <th>12</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_1']['365']}</th>
+                        <td>365</td>
+                        <td>${settlement_relationship['model_breakdown']['PT_1']['365']}</td>
                     </tr>
                 </tbody>
             </table>
@@ -277,18 +277,18 @@ function drawClientRelationShipTable(settlement_relationship) {
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
-                        <th>Base Price</th>
+                        <td>Days</td>
+                        <td>Base Price</td>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th>1</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_2']['30']}</th>
+                        <td>30</td>
+                        <td>${settlement_relationship['model_breakdown']['PT_2']['30']}</td>
                     </tr>
                     <tr>
-                        <th>12</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_2']['365']}</th>
+                        <td>365</td>
+                        <td>${settlement_relationship['model_breakdown']['PT_2']['365']}</td>
                     </tr>
                 </tbody>
             </table>`;

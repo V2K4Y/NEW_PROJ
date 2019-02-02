@@ -45,14 +45,14 @@ function getSettlementModel_1_Input() {
             </thead>
             <thead>
                 <tr>
-                    <th>Month</th>
+                    <th>Days</th>
                     <th>Edugorilla Base Price</th>
                     <th>Client Base Price</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>1</td>
+                    <td>30</td>
                     <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30']}</td>
                     <td style="min-width: 100px;">
                         <form>
@@ -62,7 +62,7 @@ function getSettlementModel_1_Input() {
                     </td>
                 </tr>
                 <tr>
-                    <td>12</td>
+                    <td>365</td>
                     <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365']}</td>
                     <td style="min-width: 100px;">
                         <form>
@@ -81,14 +81,14 @@ function getSettlementModel_1_Input() {
             </thead>
             <thead>
                 <tr>
-                    <th>Month</th>
+                    <th>Days</th>
                     <th>Edugorilla Base Price</th>
                     <th>Client Base Price</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>1</td>
+                    <td>30</td>
                     <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30']}</td>
                     <td style="min-width: 100px;">
                         <form>
@@ -98,7 +98,7 @@ function getSettlementModel_1_Input() {
                     </td>
                 </tr>
                 <tr>
-                    <td>12</td>
+                    <td>365</td>
                     <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365']}</td>
                     <td style="min-width: 100px;">
                         <form>
@@ -114,9 +114,9 @@ function getSettlementModel_1_Input() {
 
 function getSettlementModel_2_Input() {
     var html = `
-        <div class="form-group row text-center animated fadeIn">
+        <div class="form-group row justify-content-center text-center animated fadeIn">
             <label class="col-lg-2 col-form-label"><strong>Revenue Share %</strong></label>
-            <div class="col-md-10">
+            <div class="col-md-6">
                 <form>
                     <input class="form-control" type="number" min="1" id="settlement_model_2_val" onchange="updateSettlementModel_2_Estimate()" onkeyup="updateSettlementModel_2_Estimate()">
                     <input type="submit" style="display: none">
@@ -133,19 +133,19 @@ function getSettlementModel_2_Input() {
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
+                        <th>Days</th>
                         <th>Edugorilla Base Price</th>
                         <th>Minimum Base Price Restriction on Client</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td>1</td>
+                        <td>30</td>
                         <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30']}</td>
                         <td id="PT_1_30"><span></span></td>
                     </tr>
                     <tr>
-                        <td>12</td>
+                        <td>365</td>
                         <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365']}</td>
                         <td id="PT_1_365"><span></span></td>
                     </tr>
@@ -159,19 +159,19 @@ function getSettlementModel_2_Input() {
                 </thead>
                 <thead>
                     <tr>
-                        <th>Month</th>
+                        <th>Days</th>
                         <th>Edugorilla Base Price</th>
                         <th>Minimum Base Price Restriction on Client</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td>1</td>
+                        <td>30</td>
                         <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30']}</td>
                         <td id="PT_2_30"><span></span></td>
                     </tr>
                     <tr>
-                        <td>12</td>
+                        <td>365</td>
                         <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365']}</td>
                         <td id="PT_2_365"><span></span></td>
                     </tr>
