@@ -1,3 +1,4 @@
+"use strict";
 window.onload = init_onload();
 
 function init_onload() {
@@ -36,11 +37,11 @@ function init_ontrigger(data) {
             }
         }
         $(`#${id}`).html(options);
-        c_val = getCookies()["qs_" + id];
+        var c_val = getCookies()["qs_" + id];
         if (c_val) {
             $(`#${id}`).val(c_val);
         } else {
-            $(`#${id}`).selectedIndex = -1;
+            $(`#${id}`)[0].selectedIndex = -1;
         }
     }
 
@@ -191,8 +192,8 @@ function getCookies() {
     var cookies = {};
     for (var i = 0; i < pairs.length; i++) {
         var pair = pairs[i].split("=");
-        cname = (pair[0] + '').trim();
-        cvalue = unescape(pair[1]).replace(/['"]+/g, '');
+        var cname = (pair[0] + '').trim();
+        var cvalue = unescape(pair[1]).replace(/['"]+/g, '');
         cvalue = cvalue.replace('\\054', ',');
         cookies[cname] = cvalue;
     }
