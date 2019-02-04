@@ -41,6 +41,7 @@ function getSettlementModelInput() {
         if (client_model_code == 1) {
             html = getSettlementModel_EG2_AF1_Input();
         } else if (client_model_code == 2) {
+            html = getSettlementModel_EG2_AF2_Input();
         }
     }
     html = `<hr class="my-4">${html}`;
@@ -336,11 +337,36 @@ function estimate_EG2_AF1_Max_SellingPrice(obj) {
 }
 
 
+function getSettlementModel_EG2_AF2_Input() {
+    // EG <--> AF   : Model 2
+    // AF <--> CL   : Model 2 
 
+    function estimate() {
+        return EDUGORILLA_RELATIONSHIP['model_breakdown'];
+    }
 
-
-
-
+    var html = `
+        <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+            <thead>
+                <tr>
+                    <th>Max Client Revenue Share %</th>
+                    <th>Client Revenue Share %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="align-middle">${estimate()}</td>
+                    <td style="min-width: 100px;">
+                        <form>
+                            <input class="form-control" type="number" name="input_EG2_AF2" step="0.01" max="${estimate()}" onclick="estimate_EG2_AF1_Max_SellingPrice(this)" onkeyup="estimate_EG2_AF1_Max_SellingPrice(this)">
+                            <input type="submit" style="display: none">
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>`;
+    return html;
+}
 
 
 // *************************************************************************************************************************************//
