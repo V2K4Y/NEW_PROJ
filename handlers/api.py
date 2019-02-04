@@ -1002,10 +1002,10 @@ class MyTestsAttempted(BaseHandler):
                     SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id
                     FROM eg_tests AS test
                     INNER JOIN (
-                        SELECT ID, test_id FROM eg_%s_user_report
+                        SELECT ID, test_id, date_submitted FROM eg_%s_user_report
                         WHERE user_id=$1
-                        ORDER BY date_submitted DESC
-                    ) AS report ON test.ID = report.test_id;
+                    ) AS report ON report.test_id = test.ID
+                    ORDER BY report.date_submitted DESC;
                     ''' % self.eg_hosttable_prefix
                 attempted = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
