@@ -6,19 +6,61 @@ from datetime import datetime, timedelta
 import bleach
 from hashlib import sha256
 
+#############################################################
+'''
+Certain situation like authentication on test submit / OTP verification at signup can need a one time auth process,
+which cannot be satisfied by the standard logged-in auth because it can expire for current operation's conclusion based on its lifetime when it was originally set.
+E.g.:
+    Test submit evaluation doesn't happen with auth cookie, as it may happen that login auth data expired during the process of giving test
+    after test starting. That would make the login authentication on route reject the POST request, and eventual wastage of student's time.
+    Instead when a test is started a unique auth is set for 8 hrs, which will allow to submit test even when user login auth is expired.
+
+And each XDA (x-device) can have their own unique way of authenticating in those scenario. Some are cookie dependant, and some cannot rely on it like Android apps.
+So all such requirements are clubbed by the use case handles like 1 (signup), 2.(test evaluation).
+And inside each handle we have an entry for each of the device mechanisms in "XDA_MECHANISMS".
+And the functions should be written in such a way that, if no allowed XDA match, then "DEFAULT" should be picked up which will be a cookie based one.
+
+Hence the advantage is, that in all the handlers like api.py, etc. they can express the auth like functionalities in an XDA independant way.
+And its implementation can be taken care of by low level functions based on the device's XDA code in base.py.
+'''
+XDA_MECHANISMS = {
+    'android': 'header_based',
+    'DEFAULT': 'cookie_based'           # Default case (browser based devices)
+}
+MULTIUSE_AUTH_MODES = {
+    # Logged-In auth (Used to verify whenther user is logged in across the api-calls)
+    1: {
+        'header_based': 'X-Device-Logged-In-Auth',
+        'cookie_based': 'eg_user',
+        'lifetime': 3                               # 3 days   (currently functional only for cookie based)
+    },
+    # Signup OTP auth (Used during Signup, and OTP verification)
+    2: {
+        'header_based': 'X-Device-Signup-Auth',
+        'cookie_based': 'eg_temp_user',
+        'lifetime': 0.00694                         # ~ 10 min (currently functional only for cookie based)
+    },
+    # Test-Evaluation auth (Used when test is submitted for evaluation)
+    3: {
+        'header_based': 'X-Device-Test-Auth',
+        'cookie_based': 'eg_test_session',
+        'lifetime': 0.25                            # 6 hours  (currently functional only for cookie based)
+    }
+}
+#############################################################
 
 class BaseHandler(RequestHandler):
     async def prepare(self):
         '''
         Overriding prepare() for acheieving 2 objectives
             1. Host Authentication: For whitelabelling
-            2. Set x_device for distingusing calls among various deployed applications
+            2. Set x_device_auth_mech for device specific authentication behaviour
             3. Async User Authentication: Against the default behaviour, our prepare is async
-        
+
         Following paramers are set here:
             > eg_hosttable_prefix   :   INT     : Holds the index for WL client table based on requester domain
             > eg_hosttable_meta     :   DICT    : Holds the various meta-data related to WL client based on requester domain
-            > x_device              :   STR     : Holds the device type of requester based on our classification (this affects auth data set & get)
+            > x_device_auth_mech    :   STR     : Holds the authentication mechanism based on requester device as mentioned in "XDA_MECHANISMS"
             > current_user          :   INT     : Holds user id of requester
             > current_user_name     :   STR     : Holds name of requester
             > access_level          :   INT     : Holds access level associated with requester
@@ -33,11 +75,11 @@ class BaseHandler(RequestHandler):
             raise HTTPError(403, "Host not authenticated")
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
-        # STEP 2: Set X-Device 
-        self.set_x_device()
+        # STEP 2: Set x_device_auth_mech
+        self.set_x_device_auth_mech()
 
         # STEP 3: User Authentication
-        auth_data = self.auth_data_get()
+        auth_data = self.auth_data_get(mode=1)
         if auth_data:
             user_id, token = auth_data
             async with self.settings['pool'].acquire() as connection:
@@ -53,7 +95,7 @@ class BaseHandler(RequestHandler):
                 # Explicitly deleting the auth data in this case becasue some client UI like Login, Signup, Header is dependant on the presence of auth data key (independant of value).
                 # This is in favour of the design that there cannot exist a wrong token on client side. And if it does otherwise, it needs to be removed.
                 self.settings['log'].info(" >> Auth token not existing in eg_login_session.")
-                self.auth_data_delete()
+                self.auth_data_delete(mode=1)
         else:
             self.settings['log'].info(" >> No auth data. User not signed in.")
 
@@ -85,10 +127,10 @@ class BaseHandler(RequestHandler):
                 token = uuid4().hex
                 q = "INSERT INTO eg_%s_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
                 await connection.execute(q, user_id, user_name, token, access_level)
-        self.auth_data_set(user_id, token)
+        self.auth_data_set(user_id, token, mode=1)
 
     async def logout_current_user(self):
-        auth_data = self.auth_data_get()
+        auth_data = self.auth_data_get(mode=1)
         if auth_data:
             user_id = auth_data[0]
             async with self.settings['pool'].acquire() as connection:
@@ -97,35 +139,32 @@ class BaseHandler(RequestHandler):
                     q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, user_id)
             # Delete auth data on client side
-            self.auth_data_delete()
+            self.auth_data_delete(mode=1)
 
-    def set_x_device(self):
+    def set_x_device_auth_mech(self):
         '''
         This function is to distinguish API call coming from different apps.
         The idea is not to give them separate routes as it would fragment things.
         At a higher level, it should be outsourced to a single function, and it will figure out the nuiances.
         '''
-        allowed_xda = {'android'}
         xda = self.request.headers.get('X-Device-Accept', None)
-        if xda in allowed_xda:
-            self.x_device = xda
+        if xda in XDA_MECHANISMS:
+            self.x_device_auth_mech = XDA_MECHANISMS[xda]
         else:
-            self.x_device = None
+            self.x_device_auth_mech = XDA_MECHANISMS['DEFAULT']
 
-    def auth_data_get(self):
+    def auth_data_get(self, mode):
         '''
         This function is to interpret the authentication data coming from client side and dump in a standard format,
         independant of the client device. So everything boils down to a common aspect at the lower level.
-        The final dump is of the following format:
-        user_id;token
+        The final dump is of the following format: user_id;token
         '''
         auth_data_raw = None
-        if self.x_device == 'android':
-            # For android based device
-            auth_data_raw = self.request.headers.get('X-Device-Auth', None)
+        auth_mech_value = MULTIUSE_AUTH_MODES[mode][self.x_device_auth_mech]
+        if self.x_device_auth_mech == 'header_based':
+            auth_data_raw = self.request.headers.get(auth_mech_value, None)
         else:
-            # For browser based device
-            cookie_data = self.get_secure_cookie("eg_user", max_age_days=3)  # As its a secure cookie, any tampering in data would lead to cookie, getting rejected. 
+            cookie_data = self.get_secure_cookie(auth_mech_value, max_age_days=MULTIUSE_AUTH_MODES[mode]['lifetime'])
             if cookie_data:
                 auth_data_raw = cookie_data.decode()
         # Normalize auth data for later verification
@@ -135,24 +174,24 @@ class BaseHandler(RequestHandler):
                 auth_data[0] = int(auth_data[0])
                 return auth_data
 
-    def auth_data_set(self, user_id, token):
+    def auth_data_set(self, user_id, token, mode):
         '''
         For setting authentication data on client side in a device independant way
         '''
         auth_data_raw = "%s;%s" % (user_id, token)
-        if self.x_device == 'android':
-            # For android based device
-            self.set_header("X-Device-Auth", auth_data_raw)
+        auth_mech_value = MULTIUSE_AUTH_MODES[mode][self.x_device_auth_mech]
+        if self.x_device_auth_mech == 'header_based':
+            self.set_header(auth_mech_value, auth_data_raw)
         else:
-            # For browser based device
-            self.set_secure_cookie("eg_user", auth_data_raw, expires_days=3)
+            self.set_secure_cookie(auth_mech_value, auth_data_raw, expires_days=MULTIUSE_AUTH_MODES[mode]['lifetime'])
 
-    def auth_data_delete(self):
+    def auth_data_delete(self, mode):
         '''
         For deleting authentication data on client side in a device independant way
         '''
-        # 1. For browser based device
-        self.clear_cookie("eg_user")
+        if self.x_device_auth_mech == 'cookie_based':
+            auth_mech_value = MULTIUSE_AUTH_MODES[mode][self.x_device_auth_mech]
+            self.clear_cookie(auth_mech_value)
 
     async def sanitize_input(self, x):
         if x is None:

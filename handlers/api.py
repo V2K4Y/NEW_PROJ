@@ -416,10 +416,8 @@ class TestLoad(BaseHandler):
         '''
         data[0]['test_id'] = test_id
         data[0]['test_name'] = res['test_name']
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
         # Setting cookie
-        cookie_data = "%s;%s" % (self.current_user, token)
-        self.set_secure_cookie("eg_test_session", cookie_data, expires_days=0.25)
+        self.auth_data_set(self.current_user, token, mode=3)
         self.settings['log'].info(
             " >> Test session cookie set for user_id = %s and test_id = %s" % (self.current_user, test_id))
         self.write_api_response(data)
@@ -442,19 +440,12 @@ class TestEvaluation(BaseHandler):
     '''
     async def post(self):
         ##########################
-        # Response body for this coroutine
-        response_body = {
-            'status': None,
-            'error_msg': '',
-            'rid': None
-        }
-        ###########################
         submitted_data = escape.json_decode(self.request.body)
         ###########################
         # authentication
-        cookie_data = self.get_secure_cookie("eg_test_session", max_age_days=0.25)
+        auth_data = self.auth_data_get(mode=3)
         # Return if cookie data not set
-        if not cookie_data:
+        if not auth_data:
             msg = "Cannot submit ! Test session cookie expired"
             self.settings['log'].info(msg)
             return self.write_api_response("", False, msg)
@@ -463,8 +454,7 @@ class TestEvaluation(BaseHandler):
         ################
         token, user_id, test_id = None, None, None
         ################
-        c_user_id, c_token = cookie_data.decode().split(";")
-        c_user_id = int(c_user_id)
+        c_user_id, c_token = auth_data
         ################
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -580,7 +570,8 @@ class TestEvaluation(BaseHandler):
                 res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language)
                 report_id, date_submitted = res['id'], res['date_submitted']        #  The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
-        self.clear_cookie("eg_test_session")
+
+        self.auth_data_delete(mode=3)
         self.settings['log'].info(" >> Test session cookie clear header set.")
         ##########################
 
@@ -1246,11 +1237,8 @@ class ForgotPassword_ST1(BaseHandler):
         # Sending OTP to phone
         await sendOTP(otp, mobile_no, m_type=1)
 
-        cookie_data = "%s" % (token)
-        # Set a cookie that is valid for ~ 5 mins
-        # Not setting cookie by name 'eg_user' as its used explicitly by the prepare statement
-        # And as its formatting is different ("user_id;token") than this ("token"), it can create error
-        self.set_secure_cookie("eg_temp_user", cookie_data, expires_days=0.00347)
+        # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
+        self.auth_data_set(0, token, mode=2)
         return self.write_api_response(1)
 
 
@@ -1260,9 +1248,9 @@ class ForgotPassword_ST2(BaseHandler):
         data = escape.json_decode(self.request.body)
         user_otp = await self.sanitize_input(data["otp"])
         # Get token data from cookie, and obtain corresponding OTP 
-        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
-        if cookie_data:
-            token = cookie_data.decode()
+        auth_data = self.auth_data_get(mode=2)
+        if auth_data:
+            token = auth_data[1]
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT otp, user_phone FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
@@ -1282,6 +1270,8 @@ class ForgotPassword_ST2(BaseHandler):
                         # Send the raw password to user via message
                         await sendOTP(password, res['user_phone'], m_type=2)
                         self.settings['log'].info(" >> New password sent to registered mobile.")
+                        # Clear the temp auth
+                        self.auth_data_delete(mode=2)
                         return self.write_api_response(1)
                     else:
                         self.settings['log'].info(" >> OTP didn't match.")
@@ -1311,7 +1301,7 @@ class Signup_ST1(BaseHandler):
         if len(mobile_no) != 10:
             msg = 'Invalide phone number.'
             return self.write_api_response("", False, msg)
-        
+
         # Hash the password
         hpassword = self.hash_password(password)
 
@@ -1354,19 +1344,16 @@ class Signup_ST1(BaseHandler):
         # Send email confirmation
         pass
 
-        cookie_data = "%s" % (token)
-        # Set a cookie that is valid for ~ 5 mins
-        # Not setting cookie by name 'eg_user' as its used explicitly by the prepare statement
-        # And as its formatting is different ("user_id;token") than this ("token"), it can create error
-        self.set_secure_cookie("eg_temp_user", cookie_data, expires_days=0.00347)
+        # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
+        self.auth_data_set(0, token, mode=2)
         self.write_api_response(1)
 
 
 class Signup_ResendOTP(BaseHandler):
     async def post(self):
-        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
-        if cookie_data:
-            token = cookie_data.decode()
+        auth_data = self.auth_data_get(mode=2)
+        if auth_data:
+            token = auth_data[1]
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
@@ -1391,9 +1378,9 @@ class Signup_ST2(BaseHandler):
         data = escape.json_decode(self.request.body)
         user_otp = await self.sanitize_input(data["otp"])
         # Get token data from cookie, and obtain corresponding OTP 
-        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
-        if cookie_data:
-            token = cookie_data.decode()
+        auth_data = self.auth_data_get(mode=2)
+        if auth_data:
+            token = auth_data[1]
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT * FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
@@ -1471,9 +1458,9 @@ class Signup_ST3(BaseHandler):
         qualification = await self.sanitize_input(data["qualification"])
         L1_ids = escape.json_encode(data["coi"])
 
-        cookie_data = self.get_secure_cookie("eg_temp_user", max_age_days=0.00347)
-        if cookie_data:
-            token = cookie_data.decode()
+        auth_data = self.auth_data_get(mode=2)
+        if auth_data:
+            token = auth_data[1]
             # Following steps would be done to create user
             #   > From token in cookie, get the relevant information from eg_signup_temp_session
             #   > Update data in eg_user
@@ -1515,7 +1502,7 @@ class Signup_ST3(BaseHandler):
             # Below block is kept outside the previous transaction, because the auto-commit wouldn't be visible
             # to the connection pool that would be opened in set_current_user as it would be nested inside the above one
             # This will create the foreign key constraint error, as user_id wouldn't exist for setting the current user.
-            self.clear_cookie("eg_temp_user")
+            self.auth_data_delete(mode=2)
             return self.write_api_response(1)
         else:
             msg = "No cookie data available in the browser."
