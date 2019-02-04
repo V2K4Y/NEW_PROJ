@@ -1,20 +1,28 @@
 "use strict";
 var EDUGORILLA_RELATIONSHIP = null;
-var OLD_MODEL2_SETTLEMENT_VALUE = -1;
+var OLD_EG1_AF2_SETTLEMENT_VALUE = -1;
+var OLD_EG2_AF1_BASE_VALUE = {
+    'PT_1_30': null,
+    'PT_1_365': null,
+    'PT_2_30': null,
+    'PT_2_365': null
+};
 
 window.onload = init();
 
 
 function init() {
-    getRestrictionsOnPackageOffering();
-    $('#settlement_model_decision').fadeIn(500);
+    pageLoadUpdates();
 }
 
-function getRestrictionsOnPackageOffering() {
+function pageLoadUpdates() {
     var url = "/api/v1/global_user/addClient?settlement_relationship=1";
     $.getJSON(url, function(resp) {
         var data = JSON.parse(resp.result.data);
         EDUGORILLA_RELATIONSHIP = data;
+        $('#edugorilla_settlement_relationship .card-body').html(getSettlementRelationShipTable(EDUGORILLA_RELATIONSHIP));
+        $('#edugorilla_settlement_relationship').fadeIn(500);
+        $('#settlement_model_decision').fadeIn(500);
     });
 }
 
@@ -23,14 +31,15 @@ function getSettlementModelInput() {
     var client_model_code = parseInt($('#client_model_code option:selected').val());
     if(EDUGORILLA_RELATIONSHIP['model_code'] == 1) {
         if (client_model_code == 1) {
-            html = getSettlementModel_1_Input();
+            html = getSettlementModel_EG1_AF1_Input();
         } else if (client_model_code == 2) {
-            html = getSettlementModel_2_Input();
+            html = getSettlementModel_EG1_AF2_Input();
             // Optional animation for fun :)
-            html += `<script>startSettlementModel_2_Animation();</script>`;
+            html += `<script>startSettlementModel_EG1_AF2_Animation();</script>`;
         }
     } else if(EDUGORILLA_RELATIONSHIP['model_code'] == 2) {
         if (client_model_code == 1) {
+            html = getSettlementModel_EG2_AF1_Input();
         } else if (client_model_code == 2) {
         }
     }
@@ -38,7 +47,14 @@ function getSettlementModelInput() {
     $('#settlement_model_input').html(html);
 }
 
-function getSettlementModel_1_Input() {
+
+// *************************************************************************************************************************************//
+// *************************************************************************************************************************************//
+
+
+function getSettlementModel_EG1_AF1_Input() {
+    // EG <--> AF   : Model 1
+    // AF <--> CL   : Model 1
     var html = `
         <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
             <thead class="thead-light">
@@ -115,13 +131,15 @@ function getSettlementModel_1_Input() {
     return html;
 }
 
-function getSettlementModel_2_Input() {
+function getSettlementModel_EG1_AF2_Input() {
+    // EG <--> AF   : Model 1
+    // AF <--> CL   : Model 2
     var html = `
         <div class="form-group row justify-content-center text-center animated fadeIn">
             <label class="col-lg-2 col-form-label"><strong>Revenue Share %</strong></label>
             <div class="col-md-6">
                 <form>
-                    <input class="form-control" type="number" min="1" id="settlement_model_2_val" onclick="updateSettlementModel_2_Estimate()" onkeyup="updateSettlementModel_2_Estimate()">
+                    <input class="form-control" type="number" min="1" id="settlement_model_2_val" onclick="estimate_EG1_AF2_Client_MinBasePrice()" onkeyup="estimate_EG1_AF2_Client_MinBasePrice()">
                     <input type="submit" style="display: none">
                 </form>
                 <script></script>
@@ -138,7 +156,7 @@ function getSettlementModel_2_Input() {
                     <tr>
                         <th>Days</th>
                         <th>Edugorilla Base Price</th>
-                        <th>Minimum Base Price Restriction on Client</th>
+                        <th>Min Client Selling Price</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -164,7 +182,7 @@ function getSettlementModel_2_Input() {
                     <tr>
                         <th>Days</th>
                         <th>Edugorilla Base Price</th>
-                        <th>Minimum Base Price Restriction on Client</th>
+                        <th>Min Client Selling Price</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -185,7 +203,7 @@ function getSettlementModel_2_Input() {
     return html;
 }
 
-function startSettlementModel_2_Animation() {
+function startSettlementModel_EG1_AF2_Animation() {
     $('#settlement_model_2_val').val(1).trigger('keyup');
     var timer = setInterval(function() {
         var curr_val = parseInt($('#settlement_model_2_val').val());
@@ -196,25 +214,200 @@ function startSettlementModel_2_Animation() {
     }, 1000);
 }
 
-function updateSettlementModel_2_Estimate() {
+function estimate_EG1_AF2_Client_MinBasePrice() {
     var settlement_model_2_val = parseFloat($('#settlement_model_2_val').val());
-    if(settlement_model_2_val == OLD_MODEL2_SETTLEMENT_VALUE) {
+    if(settlement_model_2_val == OLD_EG1_AF2_SETTLEMENT_VALUE) {
         // This helps to prevent animation when user clicks anywhere inside input except the arrows which will change the value
         return;
     }
-    function estimateMinBasePrice(eg_bp) {
+    function estimate(eg_bp) {
         // eg_bp    : edugorilla base price
         // sp       : settlement percent
-        return Math.ceil(eg_bp/(1-settlement_model_2_val/100));
+        return Math.ceil(eg_bp/settlement_model_2_val*100);
     }
     // No matter what you think, or how bad you judge me for below. This is absolutlely artistic, and I will not settle for anything less.
     var time_lag = 200;
-    $('#PT_1_30 span').hide().html(estimateMinBasePrice(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30'])).fadeIn(time_lag, function(){
-        $('#PT_1_365 span').hide().html(estimateMinBasePrice(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365'])).fadeIn(time_lag, function() {
-            $('#PT_2_30 span').hide().html(estimateMinBasePrice(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30'])).fadeIn(time_lag, function() {
-                $('#PT_2_365 span').hide().html(estimateMinBasePrice(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365'])).fadeIn(time_lag);
+    $('#PT_1_30 span').hide().html(estimate(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30'])).fadeIn(time_lag, function(){
+        $('#PT_1_365 span').hide().html(estimate(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365'])).fadeIn(time_lag, function() {
+            $('#PT_2_30 span').hide().html(estimate(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30'])).fadeIn(time_lag, function() {
+                $('#PT_2_365 span').hide().html(estimate(EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365'])).fadeIn(time_lag);
             });
         });
     });
-    OLD_MODEL2_SETTLEMENT_VALUE = settlement_model_2_val;
+    OLD_EG1_AF2_SETTLEMENT_VALUE = settlement_model_2_val;
+}
+
+
+// *************************************************************************************************************************************//
+// *************************************************************************************************************************************//
+
+
+function getSettlementModel_EG2_AF1_Input() {
+    // EG <--> AF   : Model 2
+    // AF <--> CL   : Model 1 
+    var html = `
+        <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+            <thead class="thead-light">
+                <tr>
+                    <th colspan="3">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
+                </tr>
+            </thead>
+            <thead>
+                <tr>
+                    <th>Days</th>
+                    <th>Client Base Price</th>
+                    <th>Min Client Selling Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="align-middle">30</td>
+                    <td style="min-width: 100px;">
+                        <form>
+                            <input class="form-control" type="number" name="PT_1_30" step="0.01" onclick="estimate_EG2_AF1_Max_SellingPrice(this)" onkeyup="estimate_EG2_AF1_Max_SellingPrice(this)">
+                            <input type="submit" style="display: none">
+                        </form>
+                    </td>
+                    <td id="PT_1_30" class="align-middle"><span></span></td>
+                </tr>
+                <tr>
+                    <td class="align-middle">365</td>
+                    <td style="min-width: 100px;">
+                        <form>
+                            <input class="form-control" type="number" name="PT_1_365" step="0.01" onclick="estimate_EG2_AF1_Max_SellingPrice(this)" onkeyup="estimate_EG2_AF1_Max_SellingPrice(this)">
+                            <input type="submit" style="display: none">
+                        </form>
+                    </td>
+                    <td id="PT_1_365" class="align-middle"><span></span></td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+            <thead class="thead-light">
+                <tr>
+                    <th colspan="3">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
+                </tr>
+            </thead>
+            <thead>
+                <tr>
+                    <th>Days</th>
+                    <th>Client Base Price</th>
+                    <th>Min Client Selling Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="align-middle">30</td>
+                    <td style="min-width: 100px;">
+                        <form>
+                            <input class="form-control" type="number" name="PT_2_30" step="0.01" onclick="estimate_EG2_AF1_Max_SellingPrice(this)" onkeyup="estimate_EG2_AF1_Max_SellingPrice(this)">
+                            <input type="submit" style="display: none">
+                        </form>
+                    </td>
+                    <td id="PT_2_30" class="align-middle"><span></span></td>
+                </tr>
+                <tr>
+                    <td class="align-middle">365</td>
+                    <td style="min-width: 100px;">
+                        <form>
+                            <input class="form-control" type="number" name="PT_2_365" step="0.01" onclick="estimate_EG2_AF1_Max_SellingPrice(this)" onkeyup="estimate_EG2_AF1_Max_SellingPrice(this)">
+                            <input type="submit" style="display: none">
+                        </form>
+                    </td>
+                    <td id="PT_2_365" class="align-middle"><span></span></td>
+                </tr>
+            </tbody>
+        </table>`;
+    return html;
+}
+
+function estimate_EG2_AF1_Max_SellingPrice(obj) {
+    var id = obj.name, curr_val=obj.value;
+    if(OLD_EG2_AF1_BASE_VALUE[id] == curr_val) {
+        return;
+    }
+    function estimate() {
+        return Math.ceil(curr_val/EDUGORILLA_RELATIONSHIP['model_breakdown']*100);
+    }
+    // No matter what you think, or how bad you judge me for below. This is absolutlely artistic, and I will not settle for anything less.
+    var time_lag = 200;
+    $(`#${id} span`).hide().html(estimate()).fadeIn(time_lag);
+    OLD_EG2_AF1_BASE_VALUE[id] = curr_val;
+}
+
+
+
+
+
+
+
+
+
+// *************************************************************************************************************************************//
+// *************************************************************************************************************************************//
+// General static utility functions
+
+function getSettlementRelationShipTable(settlement_relationship) {
+    var html = "";
+    if (settlement_relationship['model_code'] == 1) {
+        var html = `
+            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
+                    </tr>
+                </thead>
+                <thead>
+                    <tr>
+                        <th>Days</th>
+                        <th>Base Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>30</th>
+                        <th>${settlement_relationship['model_breakdown']['PT_1']['30']}</th>
+                    </tr>
+                    <tr>
+                        <th>365</th>
+                        <th>${settlement_relationship['model_breakdown']['PT_1']['365']}</th>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
+                    </tr>
+                </thead>
+                <thead>
+                    <tr>
+                        <th>Days</th>
+                        <th>Base Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>30</th>
+                        <th>${settlement_relationship['model_breakdown']['PT_2']['30']}</th>
+                    </tr>
+                    <tr>
+                        <th>365</th>
+                        <th>${settlement_relationship['model_breakdown']['PT_2']['365']}</th>
+                    </tr>
+                </tbody>
+            </table>`;
+    } else if(settlement_relationship['model_code'] == 2) {
+        var html = `
+            <form class="form-horizontal">
+                <div class="form-group row" style="margin-bottom: 0;">
+                    <label class="col-md-3 col-form-label">Revenue Share %</label>
+                    <div class="col-md-9">
+                        <input class="form-control" type="text" disabled="" placeholder=${settlement_relationship['model_breakdown']}>
+                    </div>
+                </div>
+            </form>
+        `;
+    }
+    return html;
 }
