@@ -35,13 +35,12 @@ function init_ontrigger(data) {
                 options += `<option value="${child}">${child}</option>`;
             }
         }
-        obj = document.getElementById(id);
-        obj.innerHTML = options;
+        $(`#${id}`).html(options);
         c_val = getCookies()["qs_" + id];
         if (c_val) {
-            obj.value = c_val;
+            $(`#${id}`).val(c_val);
         } else {
-            obj.selectedIndex = -1;
+            $(`#${id}`).selectedIndex = -1;
         }
     }
 
@@ -64,7 +63,7 @@ function init_ontrigger(data) {
     // Update language choosen
     objUpdate("lang_code", data.lang_supported);
     // Update displayed question number
-    document.getElementById("displayed_q_no").innerHTML = data.curr_que
+    $('#displayed_q_no').html(data.curr_que);
     // Updating Add Explanation Button for new questions.
     $('#btn_add_exp span').html(`Add Explanation`)
     $('#btn_add_exp').show();
@@ -182,7 +181,7 @@ function modalSubmitAction() {
             $(`#editable-option${idx}`).trumbowyg('html', opt);
         });
         // Update explanation
-        $(`#editable-explanation`).trumbowyg('html', resp.result.data.explanation);
+        $(`#editable-explanation`).trumbowyg('html', resp.result.data.ans_arr[1]);
     });
     $('#dangerModal').modal("hide");
 }

@@ -250,7 +250,7 @@
                 </div>
             </div>
             <div class="row" style="display: none;">
-                {% if q_data['q_no'] is not None %}
+                {% if q_no is not None %}
                 <!--
                 Below part having id "hidden_q_no" is very crucial.
                     1. It helps to determine what happens in the POST request.
@@ -260,7 +260,7 @@
                     2. It is also used in "js/admin/question_submit_taxonomy_update.js", to prevent executing the function "updateL5_SectionMarksCallback()",
                     which would otherwise overwrite the marks data already rendred & selected in the html.
                 -->
-                <input type="text" name='q_no' id="hidden_q_no" value="{{ q_data['q_no'] }}">
+                <input type="text" name='q_no' id="hidden_q_no" value="{{ q_no }}">
                 <input type="text" name='edit_next' id="edit_next" value="0">
                 {% end %}
             </div>
@@ -310,8 +310,5 @@ Also for cases when no answer is selected, we trigger the javascript to disable 
 This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
 Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
 */
-{% if (q_data['q_no'] is None) or(not any(q_data['answer'][0])) %}
-document.getElementById('answer').selectedIndex = -1;
-{% end %}
 </script>
 {% end %}
