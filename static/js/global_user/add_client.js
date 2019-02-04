@@ -65,15 +65,18 @@ function getSettlementModel_EG1_AF1_Input() {
             </thead>
             <thead>
                 <tr>
-                    <th>Days</th>
-                    <th>Edugorilla Base Price</th>
-                    <th>Client Base Price</th>
+                    <th class="align-middle">Days</th>
+                    <th>
+                        <div>Minimum Base Price</div>
+                        <div class="small text-muted text-center">Minimum base price to maintain with client</div>
+                    </th>
+                    <th class="align-middle">Base Price</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>30</td>
-                    <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30']}</td>
+                    <td class="align-middle">30</td>
+                    <td class="align-middle">${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30']}</td>
                     <td style="min-width: 100px;">
                         <form>
                             <input class="form-control" type="number" name="PT_1_30" min="${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30']}" step="0.01">
@@ -82,8 +85,8 @@ function getSettlementModel_EG1_AF1_Input() {
                     </td>
                 </tr>
                 <tr>
-                    <td>365</td>
-                    <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365']}</td>
+                    <td class="align-middle">365</td>
+                    <td class="align-middle">${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365']}</td>
                     <td style="min-width: 100px;">
                         <form>
                             <input class="form-control" type="number" name="PT_1_365" min="${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365']}" step="0.01">
@@ -101,15 +104,18 @@ function getSettlementModel_EG1_AF1_Input() {
             </thead>
             <thead>
                 <tr>
-                    <th>Days</th>
-                    <th>Edugorilla Base Price</th>
-                    <th>Client Base Price</th>
+                    <th class="align-middle">Days</th>
+                    <th>
+                        <div>Minimum Base Price</div>
+                        <div class="small text-muted text-center">Minimum base price to maintain with client</div>
+                    </th>
+                    <th class="align-middle">Base Price</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>30</td>
-                    <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30']}</td>
+                    <td class="align-middle">30</td>
+                    <td class="align-middle">${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30']}</td>
                     <td style="min-width: 100px;">
                         <form>
                             <input class="form-control" type="number" name="PT_1_30" min="${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30']}" step="0.01">
@@ -118,8 +124,8 @@ function getSettlementModel_EG1_AF1_Input() {
                     </td>
                 </tr>
                 <tr>
-                    <td>365</td>
-                    <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365']}</td>
+                    <td class="align-middle">365</td>
+                    <td class="align-middle">${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365']}</td>
                     <td style="min-width: 100px;">
                         <form>
                             <input class="form-control" type="number" name="PT_1_365" min="${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365']}" step="0.01">
@@ -137,7 +143,10 @@ function getSettlementModel_EG1_AF2_Input() {
     // AF <--> CL   : Model 2
     var html = `
         <div class="form-group row justify-content-center text-center animated fadeIn">
-            <label class="col-lg-2 col-form-label"><strong>Revenue Share %</strong></label>
+            <label class="col-lg-2 col-form-label">
+                <div><strong>Revenue Share %</strong></div>
+                <div class="small text-muted text-center">Percentage of selling price given to client</div>
+            </label>
             <div class="col-md-6">
                 <form>
                     <input class="form-control" type="number" min="1" id="settlement_model_2_val" onclick="estimate_EG1_AF2_Client_MinBasePrice()" onkeyup="estimate_EG1_AF2_Client_MinBasePrice()">
@@ -150,25 +159,25 @@ function getSettlementModel_EG1_AF2_Input() {
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
                 <thead class="thead-light">
                     <tr>
-                        <th colspan="3">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
+                        <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
                     </tr>
                 </thead>
                 <thead>
                     <tr>
-                        <th>Days</th>
-                        <th>Edugorilla Base Price</th>
-                        <th>Min Client Selling Price</th>
+                        <th class="align-middle">Days</th>
+                        <th>
+                            <div>Min Client Selling Price</div>
+                            <div class="small text-muted text-center">Minimum selling price that client must have</div>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td>30</td>
-                        <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['30']}</td>
                         <td id="PT_1_30"><span></span></td>
                     </tr>
                     <tr>
                         <td>365</td>
-                        <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_1']['365']}</td>
                         <td id="PT_1_365"><span></span></td>
                     </tr>
                 </tbody>
@@ -176,25 +185,25 @@ function getSettlementModel_EG1_AF2_Input() {
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
                 <thead class="thead-light">
                     <tr>
-                        <th colspan="3">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
+                        <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
                     </tr>
                 </thead>
                 <thead>
                     <tr>
-                        <th>Days</th>
-                        <th>Edugorilla Base Price</th>
-                        <th>Min Client Selling Price</th>
+                        <th class="align-middle">Days</th>
+                        <th>
+                            <div>Min Client Selling Price</div>
+                            <div class="small text-muted text-center">Minimum selling price that client must have</div>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td>30</td>
-                        <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['30']}</td>
                         <td id="PT_2_30"><span></span></td>
                     </tr>
                     <tr>
                         <td>365</td>
-                        <td>${EDUGORILLA_RELATIONSHIP['model_breakdown']['PT_2']['365']}</td>
                         <td id="PT_2_365"><span></span></td>
                     </tr>
                 </tbody>
@@ -224,7 +233,7 @@ function estimate_EG1_AF2_Client_MinBasePrice() {
     function estimate(eg_bp) {
         // eg_bp    : edugorilla base price
         // sp       : settlement percent
-        return Math.ceil(eg_bp/settlement_model_2_val*100);
+        return Math.ceil(eg_bp/(1-settlement_model_2_val/100));
     }
     // No matter what you think, or how bad you judge me for below. This is absolutlely artistic, and I will not settle for anything less.
     var time_lag = 200;
@@ -255,9 +264,12 @@ function getSettlementModel_EG2_AF1_Input() {
             </thead>
             <thead>
                 <tr>
-                    <th>Days</th>
-                    <th>Client Base Price</th>
-                    <th>Min Client Selling Price</th>
+                    <th class="align-middle">Days</th>
+                    <th class="align-middle">Base Price</th>
+                    <th>
+                        <div>Max Client Selling Price Possible</div>
+                        <div class="small text-muted text-center">Maximum selling price that client can have</div>
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -291,9 +303,12 @@ function getSettlementModel_EG2_AF1_Input() {
             </thead>
             <thead>
                 <tr>
-                    <th>Days</th>
-                    <th>Client Base Price</th>
-                    <th>Min Client Selling Price</th>
+                    <th class="align-middle">Days</th>
+                    <th class="align-middle">Base Price</th>
+                    <th>
+                        <div>Max Client Selling Price Possible</div>
+                        <div class="small text-muted text-center">Maximum selling price that client can have</div>
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -328,7 +343,7 @@ function estimate_EG2_AF1_Max_SellingPrice(obj) {
         return;
     }
     function estimate() {
-        return Math.ceil(curr_val/EDUGORILLA_RELATIONSHIP['model_breakdown']*100);
+        return Math.floor(curr_val/(1-EDUGORILLA_RELATIONSHIP['model_breakdown']/100));
     }
     // No matter what you think, or how bad you judge me for below. This is absolutlely artistic, and I will not settle for anything less.
     var time_lag = 200;
@@ -349,8 +364,14 @@ function getSettlementModel_EG2_AF2_Input() {
         <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
             <thead>
                 <tr>
-                    <th>Max Client Revenue Share %</th>
-                    <th>Client Revenue Share %</th>
+                    <th>
+                        <div>Max Client Revenue Share %</div>
+                        <div class="small text-muted text-center">Max percentage of selling price offerable</div>
+                    </th>
+                    <th>
+                        <div>Client Revenue Share %</div>
+                        <div class="small text-muted text-center">Percentage of selling price given to client</div>
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -378,11 +399,6 @@ function getSettlementRelationShipTable(settlement_relationship) {
     if (settlement_relationship['model_code'] == 1) {
         var html = `
             <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
-                <thead class="thead-light">
-                    <tr>
-                        <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
-                    </tr>
-                </thead>
                 <thead>
                     <tr>
                         <th>Days</th>
@@ -391,12 +407,12 @@ function getSettlementRelationShipTable(settlement_relationship) {
                 </thead>
                 <tbody>
                     <tr>
-                        <th>30</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_1']['30']}</th>
+                        <td>30</td>
+                        <td>${settlement_relationship['model_breakdown']['PT_1']['30']}</td>
                     </tr>
                     <tr>
-                        <th>365</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_1']['365']}</th>
+                        <td>365</td>
+                        <td>${settlement_relationship['model_breakdown']['PT_1']['365']}</td>
                     </tr>
                 </tbody>
             </table>
@@ -426,9 +442,12 @@ function getSettlementRelationShipTable(settlement_relationship) {
     } else if(settlement_relationship['model_code'] == 2) {
         var html = `
             <form class="form-horizontal">
-                <div class="form-group row" style="margin-bottom: 0;">
-                    <label class="col-md-3 col-form-label">Revenue Share %</label>
-                    <div class="col-md-9">
+                <div class="form-group row justify-content-center text-center" style="margin-bottom: 0;">
+                    <label class="col-lg-2 col-form-label">
+                        <div><strong>Revenue Share %</strong></div>
+                        <div class="small text-muted">Percentage of selling price I receive from EduGorilla</div>
+                    </label>
+                    <div class="col-md-6">
                         <input class="form-control" type="text" disabled="" placeholder=${settlement_relationship['model_breakdown']}>
                     </div>
                 </div>
