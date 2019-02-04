@@ -385,6 +385,7 @@
 					$scope.save_answers(sec_id, qid, "ch_none", 4);
 				}
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
+				$scope.fix_ng_repeat(sec_id, qid);
 			}
 		}
 	

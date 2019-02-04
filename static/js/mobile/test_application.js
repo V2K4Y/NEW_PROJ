@@ -395,6 +395,7 @@
 				}
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
 				$scope.openSlidePopUp();
+				$scope.fix_ng_repeat(sec_id, qid);
 			}
 		}
 	
