@@ -969,3 +969,7 @@ svg circle {
   float:left;
   margin:4px 40px 0 0
 }
+.NwQs_ExamNameTab .NwQs_logo_image img {
+  max-width: 200px;
+  max-height: 70px;
+}
