@@ -394,11 +394,17 @@ function getSettlementModel_EG2_AF2_Input() {
 // *************************************************************************************************************************************//
 // General static utility functions
 
+
 function getSettlementRelationShipTable(settlement_relationship) {
     var html = "";
     if (settlement_relationship['model_code'] == 1) {
         var html = `
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
+            <table class="table table-sm table-hover table-bordered text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
+                    </tr>
+                </thead>
                 <thead>
                     <tr>
                         <th>Days</th>
@@ -407,16 +413,16 @@ function getSettlementRelationShipTable(settlement_relationship) {
                 </thead>
                 <tbody>
                     <tr>
-                        <td>30</td>
-                        <td>${settlement_relationship['model_breakdown']['PT_1']['30']}</td>
+                        <th>30</th>
+                        <th>${settlement_relationship['model_breakdown']['PT_1']['30']}</th>
                     </tr>
                     <tr>
-                        <td>365</td>
-                        <td>${settlement_relationship['model_breakdown']['PT_1']['365']}</td>
+                        <th>365</th>
+                        <th>${settlement_relationship['model_breakdown']['PT_1']['365']}</th>
                     </tr>
                 </tbody>
             </table>
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
+            <table class="table table-sm table-hover table-bordered text-center">
                 <thead class="thead-light">
                     <tr>
                         <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
@@ -439,10 +445,12 @@ function getSettlementRelationShipTable(settlement_relationship) {
                     </tr>
                 </tbody>
             </table>`;
+        // Without table responsiveness being on the outer div block, a table with 2 columns is not occupying 100% width of the parent container
+        html = `<div class="table-responsive">${html}</div>`;
     } else if(settlement_relationship['model_code'] == 2) {
         var html = `
             <form class="form-horizontal">
-                <div class="form-group row justify-content-center text-center" style="margin-bottom: 0;">
+                <div class="form-group row justify-content-center text-center">
                     <label class="col-lg-2 col-form-label">
                         <div><strong>Revenue Share %</strong></div>
                         <div class="small text-muted">Percentage of selling price I receive from EduGorilla</div>
@@ -454,5 +462,22 @@ function getSettlementRelationShipTable(settlement_relationship) {
             </form>
         `;
     }
+    // Wrapping in collapsible accordian
+    html = `
+        <div id="accordion_0_0" role="tablist">
+            <div class="card mb-0">
+                <div class="card-header" role="tab">
+                    <h5 class="mb-0">
+                        <a data-toggle="collapse" href="#collapse_0_0" aria-expanded="false" aria-controls="collapse_0_0" class="collapsed">Settlement Relationship<span class="text-muted" style="font-size: 0.6em;">&nbsp;&nbsp;(click to expand)</span></a>
+                    </h5>
+                </div>
+                <div class="collapse" id="collapse_0_0" role="tabpanel" data-parent="#accordion_0_0">
+                    <div class="card-body">
+                        ${html}
+                    </div>
+                </div>
+            </div>
+        </div>
+        `
     return html;
 }

@@ -165,7 +165,7 @@ function getSettlementRelationShipTable(settlement_relationship, padding_after_s
     var html = "";
     if (settlement_relationship['model_code'] == 1) {
         var html = `
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
+            <table class="table table-sm table-hover table-bordered text-center">
                 <thead class="thead-light">
                     <tr>
                         <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
@@ -188,7 +188,7 @@ function getSettlementRelationShipTable(settlement_relationship, padding_after_s
                     </tr>
                 </tbody>
             </table>
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center">
+            <table class="table table-sm table-hover table-bordered text-center">
                 <thead class="thead-light">
                     <tr>
                         <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
@@ -211,6 +211,8 @@ function getSettlementRelationShipTable(settlement_relationship, padding_after_s
                     </tr>
                 </tbody>
             </table>`;
+        // Without table responsiveness being on the outer div block, a table with 2 columns is not occupying 100% width of the parent container
+        html = `<div class="table-responsive">${html}</div>`;
     } else if(settlement_relationship['model_code'] == 2) {
         var html = `
             <form class="form-horizontal">
