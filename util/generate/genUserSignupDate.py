@@ -58,8 +58,18 @@ async def main():
                     promotional_coupons_activated = await connection.fetchval(q, user['id'])
                     q = "SELECT COUNT(1) FROM eg_1_payment_transactions WHERE user_id=$1;"
                     total_transactions = await connection.fetchval(q, user['id'])
+                    transaction_details = ""
+                    if total_transactions > 0:
+                        q = '''
+                            SELECT EP.pack_name
+                            FROM eg_1_payment_transactions  AS PT
+                            INNER JOIN eg_1_user_id_package_map AS UIPM ON UIPM.transaction_id = PT.ID
+                            INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
+                            WHERE PT.user_id=$1;
+                            '''
+                        transaction_details = ','.join([_['pack_name'] for _ in await connection.fetch(q, user['id'])])
                     # Update array
-                    data_with_signup_date.append([user['id'], temp_sess['user_name'], temp_sess['user_email'], temp_sess['user_phone'], signup_date_local, total_transactions - promotional_coupons_activated, promotional_coupons_activated])
+                    data_with_signup_date.append([user['id'], temp_sess['user_name'], temp_sess['user_email'], temp_sess['user_phone'], signup_date_local, total_transactions - promotional_coupons_activated, promotional_coupons_activated, transaction_details])
                 else:
                     # These were system generated users, that bypassed going through the table: eg_signup_temp_session
                     data_without_signup_date.append([user['id'], user['user_name'], user['user_email'], user['user_phone'], 'NA'])
@@ -69,7 +79,7 @@ async def main():
     data_with_signup_date.sort(key=lambda x: datetime.strptime(x[4], "%d %b %Y, %I:%M:%S %p"), reverse=True)
     with open('users.csv', 'w', encoding='utf-8') as f:
         writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(['User ID', 'Name', 'Email', 'Phone', 'Signup Date, Time', 'Non (EG150 & EG100) transactions made', 'EG150 & EG100 coupons used'])
+        writer.writerow(['User ID', 'Name', 'Email', 'Phone', 'Signup Date, Time', 'Non (EG150 & EG100) transactions made', 'EG150 & EG100 coupons used', 'Package Purchased'])
         writer.writerow([])
         writer.writerows(data_with_signup_date)
         writer.writerows(data_without_signup_date)
