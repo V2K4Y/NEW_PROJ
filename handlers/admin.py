@@ -706,6 +706,40 @@ class TaxonomyReorder(BaseHandler):
 
 #################################################
 #################################################
+# Delete Taxonomy
+
+class TaxonomyDeleteL5(BaseHandler):
+    @userLevel6
+    def get(self):
+        if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
+            return self.write('<h1>Allowed for PRIVILEDGED CLIENT only</h1>')
+        return self.render('admin/taxonomy/taxonomy_delete_L5.html')
+
+    @userLevel6
+    async def post(self):
+        if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
+            return self.write('<h1>Allowed for PRIVILEDGED CLIENT only</h1>')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                L5_id = int(self.get_body_argument('L5'))
+                # Delete the test traces for all whitelabel clients
+                wl_clients = await connection.fetch("SELECT ID FROM eg_whitelabel_clients ORDER BY ID;")
+                for wlc in wl_clients:
+                    q = "DELETE FROM eg_%s_ranker WHERE test_id = $1;" % wlc['id']
+                    await connection.execute(q, L5_id)
+                    q = "DELETE FROM eg_%s_test_session WHERE test_id = $1;" % wlc['id']
+                    await connection.execute(q, L5_id)
+                    q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % wlc['id']
+                    await connection.execute(q, L5_id)
+                # Delete test
+                q = "DELETE FROM eg_test_meta WHERE ID = $1;"
+                await connection.execute(q, L5_id)
+                q = "DELETE FROM eg_tests WHERE ID = $1;"
+                await connection.execute(q, L5_id)
+        return self.redirect('/admin/taxonomy_delete/L5')
+
+#################################################
+#################################################
 # Coupons
 
 class CouponsHome(BaseHandler):
