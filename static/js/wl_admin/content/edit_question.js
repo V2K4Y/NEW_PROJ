@@ -9,6 +9,7 @@ $(document).on('card_visible', function() {
 function load_body() {
     /*
     Tasks:
+        0. Create the q_template dropdown
         1. Updating Displayed Que No.
         2. Updating lang_supported in select.
         3. Updating slug_pos and slug_neg.
@@ -19,6 +20,7 @@ function load_body() {
         8. Updating Options.
         9. Updating Answer Dropdown.
     */
+    updateQtemplateDropdown();
     var hidden_q_obj = $('#hidden_q_no').length;
     if (hidden_q_obj) {
         console.log('>> Edit case');
@@ -32,47 +34,14 @@ function load_body() {
             if (!resp.status) {
                 $('body').html(resp.msg);
             } else {
-                var lg_arr = resp.result.data.lang_supported;
-                var lang_code = resp.result.data.lang_code;
-                var options = "";
-                for (var idx = 0; idx < lg_arr.length; ++idx) {
-                    child = lg_arr[idx];
-                    if (lang_code == child[0])
-                        options += `<option value="${child[0]}" selected>${child[1]}</option>`;
-                    else
-                        options += `<option value="${child[0]}" >${child[1]}</option>`;
-                }
-
                 // Updating lang_supported in select.
-                $('#lang_code').html(options);
-
-                var max_marks = resp.result.data.max_marks;
-                var neg_marks = resp.result.data.neg_marks;
-                var slug_pos_arr = resp.result.data.slug_pos;
-                var slug_neg_arr = resp.result.data.slug_neg;
-                var options = "";
-                for (var idx = 0; idx < slug_pos_arr.length; ++idx) {
-                    if (max_marks == slug_pos_arr[idx])
-                        options += `<option value="${slug_pos_arr[idx]}" selected>${slug_pos_arr[idx]}</option>`;
-                    else
-                        options += `<option value="${slug_pos_arr[idx]}">${slug_pos_arr[idx]}</option>`;
-                }
+                update_lang_supp(resp.result.data.lang_supported, resp.result.data.lang_code);
                 // Updating slug_pos in max_marks
-                $('#max_marks').html(options);
-
-                var options = "";
-                for (var idx = 0; idx < slug_neg_arr.length; ++idx) {
-                    if (neg_marks == slug_neg_arr[idx])
-                        options += `<option value="${slug_neg_arr[idx]}" selected>${slug_neg_arr[idx]}</option>`;
-                    else
-                        options += `<option value="${slug_neg_arr[idx]}">${slug_neg_arr[idx]}</option>`;
-                }
-                // Updating slug_pos in max_marks
-                $('#neg_marks').html(options);
-                // Create template
-                add_template_1();
-                // Update template
-                edit_update_template_1(resp.result.data.q_option, resp.result.data.q_string, resp.result.data.ans_arr);
+                $('#max_marks').html(update_slug(resp.result.data.slug_pos, resp.result.data.max_marks));
+                // Updating slug_neg in neg_marks
+                $('#neg_marks').html(update_slug(resp.result.data.slug_neg, resp.result.data.neg_marks));
+                // Updating question template
+                set_edit_template(resp.result.data.qtmpl, resp.result.data.q_option, resp.result.data.q_string, resp.result.data.ans_arr);
                 // Updating Edit Explanation Button if question has explantion part in answer array
                 if (resp.result.data.ans_arr[1]) {
                     $('#btn_add_exp span').html(`Edit Explanation`)
@@ -89,7 +58,46 @@ function load_body() {
     }
 }
 
+function set_edit_template(qtmpl, q_option, q_string, ans_arr) {
+    $('#qa_template').val(qtmpl)
+    if( qtmpl == 1 ) {
+        edit_update_template_1(q_option, q_string, ans_arr);
+    } else if( qtmpl == 2 ) {
+        edit_update_template_2(q_option, q_string, ans_arr);
+    } else if( qtmpl == 3 ) {
+        edit_update_template_3(q_string, ans_arr);
+    } else if( qtmpl == 4 ) {
+        edit_update_template_4(q_string, ans_arr);
+    } else if( qtmpl == 5 ) {
+        edit_update_template_5(q_string, ans_arr);
+    }
+}
+
+function update_slug(slug_arr, marks) {
+    var options = "";
+    for (var idx = 0; idx < slug_arr.length; ++idx) {
+        if (marks == slug_arr[idx])
+            options += `<option value="${slug_arr[idx]}" selected>${slug_arr[idx]}</option>`;
+        else
+            options += `<option value="${slug_arr[idx]}">${slug_arr[idx]}</option>`;
+    }
+    return options;
+}
+
+function update_lang_supp(lg_arr, lang_code) {
+    var options = "";
+    for (var idx = 0; idx < lg_arr.length; ++idx) {
+        child = lg_arr[idx];
+        if (lang_code == child[0])
+            options += `<option value="${child[0]}" selected>${child[1]}</option>`;
+        else
+            options += `<option value="${child[0]}" >${child[1]}</option>`;
+    }
+    $('#lang_code').html(options);
+}
+
 function edit_update_template_1(options, q_string, q_ans_arr) {
+    add_template_1();
     $('#editable-question').trumbowyg('html', q_string);
     if( options.length == 5) {
         add5thOption();
@@ -98,8 +106,57 @@ function edit_update_template_1(options, q_string, q_ans_arr) {
         if( idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx] ) {
             $('#answer').val(idx).attr("selected");
         }
-        init_trumbowyg(["#editable-option"+idx]);
         $(`#editable-option${idx}`).trumbowyg('html', opt);
     });
     $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
+}
+
+function edit_update_template_2(options, q_string, q_ans_arr) {
+    add_template_2();
+    $('#editable-question').trumbowyg('html', q_string);
+    if( options.length == 5) {
+        add5thOption();
+    }
+    var id = []
+    $.each(options, function(idx, opt) {
+        if( idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx] ) {
+            id.push(idx);
+        }
+        $(`#editable-option${idx}`).trumbowyg('html', opt);
+    });
+    $("#answer").val(id);
+    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
+}
+
+function edit_update_template_3(q_string, q_ans_arr) {
+    add_template_3();
+    $('#editable-question').trumbowyg('html', q_string);
+    $(`input:radio[class=form-check-input][value=${q_ans_arr[0][0]}]`).prop('checked', true);
+    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
+}
+
+function edit_update_template_4(q_string, q_ans_arr) {
+    add_template_4();
+    $('#editable-question').trumbowyg('html', q_string);
+    $('#min_ans').val(q_ans_arr[0][0]);
+    $('#max_ans').val(q_ans_arr[0][1]);
+    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
+}
+
+function edit_update_template_5(q_string, q_ans_arr) {
+    add_template_5();
+    $('#editable-question').trumbowyg('html', q_string);
+    $('#ans').val(q_ans_arr[0][0]);
+    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
+}
+
+function updateQtemplateDropdown() {
+    var html = `
+        <option id="4_option" value="1">4 Option</option>
+        <option id="MCQ" value="2">Multi-Tick</option>
+        <option id="TF" value="3">True/False</option>
+        <option id="Sb_numeric" value="4">Subjective Numeric</option>
+        <option id="Sb_non_numeric" value="5">Subjective Non-Numeric</option>
+        `;
+    $('#qa_template').html(html);
 }

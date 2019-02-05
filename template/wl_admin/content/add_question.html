@@ -108,6 +108,12 @@
                                                 1. Comparing with previous question group
                                                 2. Any update to current would lead to recomputation of the group numbers lying next
                                         -->
+                                        <span>
+                                            <button class="btn btn-outline-secondary taxonomy_body" type="button">
+                                            <select name='qa_template' id='qa_template' onchange="set_template(this.value)" onfocus="this.selectedIndex = -1;" required>
+                                            </select>
+                                            </button>
+                                        </span>
                                         <!-- For grouping questions -->
                                         <button class="btn btn-outline-secondary taxonomy_body mt-1" style="display:none" type="button" data-toggle="tooltip" title="This makes the question have the same group as of previous. Questions in same group are shuffled within the group. Others are shuffled within the section.">
                                             &nbsp;&nbsp;&nbsp;
@@ -194,16 +200,11 @@
                             <div class="option" id="add_options">
                             </div>
                             <div class="answer" style="text-align: center;">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>
-                                    <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
-                                    <!-- <h5 style="display: inline; text-decoration: underline;">ANSWER</h5>&nbsp;&nbsp;;&nbsp; -->
-                                    <select name='answer' id='answer' required>
-                                        <!--
-                                            Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
-                                            It keeps things robust, even when the answer array happens to be shorter than options array.
-                                        -->
-                                    </select>
-                                </button>
+                                <!-- <h5 style="display: inline; text-decoration: underline;">ANSWER</h5>&nbsp;&nbsp;;&nbsp; -->
+                                    <!--
+                                        Below makes sure that "Answers" dropdown has same number of options in dropdown, independant of the size of answer array stored in database.
+                                        It keeps things robust, even when the answer array happens to be shorter than options array.
+                                    -->
                             </div>
                             <br>
                             <div class="option">

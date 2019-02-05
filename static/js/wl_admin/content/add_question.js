@@ -19,14 +19,14 @@ function init_ontrigger(data) {
         2.Updating duplicate_into_other.
         3.Updating load_data_from_que.
     */
-   function objUpdate(id, arr) {
-       /*
-       Generic functiuon to do the tasks below:
-        1. +ve mark update
-        2. -ve mark update
-        3. Update language choosen
-        4. Updating Add Explanation Button for new questions.
-       */
+    function objUpdate(id, arr) {
+        /*
+        Generic functiuon to do the tasks below:
+         1. +ve mark update
+         2. -ve mark update
+         3. Update language choosen
+         4. Updating Add Explanation Button for new questions.
+        */
         var options = "";
         for (var idx = 0; idx < arr.length; ++idx) {
             child = arr[idx];
@@ -44,7 +44,6 @@ function init_ontrigger(data) {
             $(`#${id}`)[0].selectedIndex = -1;
         }
     }
-
     // Show the relevant parts for add question
     $('#follows_previous').parent().show();
     $('#duplicate_into_other').parent().show();
@@ -68,8 +67,17 @@ function init_ontrigger(data) {
     // Updating Add Explanation Button for new questions.
     $('#btn_add_exp span').html(`Add Explanation`)
     $('#btn_add_exp').show();
-    // Updating options for question (template_1)
-    add_template_1();
+    // Updating options for question (default parse add_template_1)
+    var c_val;
+    if(getCookies()["qs_qa_template"])
+        c_val = getCookies()["qs_qa_template"];
+    if(c_val) {
+        $('#qa_template').val(c_val);
+        set_template(c_val);
+    } else {
+        document.getElementById('qa_template').selectedIndex = -1;
+    }
+    init_trumbowyg(['#editable-question', '#editable-explanation']);
 }
 
 function addExplanationAction(obj) {
@@ -137,7 +145,7 @@ function editNext() {
 }
 
 function add5thOption() {
-   // Update option with new textarea
+    // Update option with new textarea
     var html = `
         <div>
             <div class="textbox_heading">
@@ -177,10 +185,8 @@ function modalSubmitAction() {
     $.getJSON(url, function (resp) {
         // Update question
         $('#editable-question').trumbowyg('html', resp.result.data.q_string);
-        // Update options
-        $.each(resp.result.data.q_option, function(idx, opt) {
-            $(`#editable-option${idx}`).trumbowyg('html', opt);
-        });
+        // Updating question template
+        set_edit_template(resp.result.data.qtmpl, resp.result.data.q_option, resp.result.data.q_string, resp.result.data.ans_arr);
         // Update explanation
         $(`#editable-explanation`).trumbowyg('html', resp.result.data.ans_arr[1]);
     });
@@ -201,6 +207,19 @@ function getCookies() {
 }
 
 function add_template_1() {
+    function addAnswer() {
+        return `
+        <button class="btn btn-sm btn-danger" type="button" disabled>
+            <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
+            <select name='answer' id='answer' required>
+                <option value="0">OPTION 1</option>
+                <option value="1">OPTION 2</option>
+                <option value="2">OPTION 3</option>
+                <option value="3">OPTION 4</option>
+            </select>
+        </button>
+        `;
+    }
     var html = `
     <div>
         <div class="textbox_heading">
@@ -237,11 +256,95 @@ function add_template_1() {
     $('#add_options').html(html);
     var t_ele = ['#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-explanation'];
     init_trumbowyg(t_ele);
-    html = `
-        <option value="0">OPTION 1</option>
-        <option value="1">OPTION 2</option>
-        <option value="2">OPTION 3</option>
-        <option value="3">OPTION 4</option>`;
-    $('#answer').html(html);
+    $(".answer").html(addAnswer());
+    $('#answer').parent().show();
     $('#add_5th_option').show();
 }
+
+function add_template_2() {
+    add_template_1();
+    $('#answer').attr('multiple', 'multiple');
+}
+
+function add_template_3() {
+    var html = `
+    <div class="form-group row">
+        <div class="col-md-9 col-form-label">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" value="1" name="radios" required>
+                <label class="form-check-label" for="true">
+                    <button class="btn btn-sm btn-primary" type="button" disabled>True</button>
+                </label>
+            </div>
+            <br>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" value="0" name="radios" required>
+                <label class="form-check-label" for="false">
+                    <button class="btn btn-sm btn-primary" type="button" disabled>False</button>
+                </label>
+            </div>
+        </div>
+    </div>`;
+    $('#add_options').html("");
+    $(".answer").html(html);
+    init_trumbowyg(['#editable-question', '#editable-explanation']);
+    $('#add_5th_option').hide();
+}
+
+function add_template_4() {
+    var html = `
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label" for="min_ans">
+            <button class="btn btn-sm btn-danger" type="button" disabled>MIN ANSWER :</button>
+        </label>
+        <div class="">
+            <input class="form-control" id="min_ans" type="text" name="min_ans" placeholder="Enter the Minimum Value" required>
+        </div>
+    </div>
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label" for="max_ans">
+            <button class="btn btn-sm btn-danger" type="button" disabled>MAX ANSWER :</button>
+        </label>
+        <div>
+            <input class="form-control" id="max_ans" type="text" name="max_ans" placeholder="Enter the Maximum Value" required>
+        </div>
+    </div>`;
+    $('#add_options').html("");
+    $(".answer").html(html);
+    init_trumbowyg(['#editable-question', '#editable-explanation']);
+    $('#add_5th_option').hide();
+}
+
+function add_template_5() {
+    var html = `
+    <div class="form-group row">
+        <label class="col-md-3 col-form-label" for="ans">
+            <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
+        </label>
+        <div class="col-md-9 col-form-label" style="text-align: left;">
+            <input class="form-control" type="text" placeholder="Enter the Subjective Answer" class="answer_inputarea" name="ans" required></input>
+            <span class="text-muted small">Case Sensitive</span>
+        </div>
+    </div>`;
+    $('#add_options').html("");
+    $(".answer").html(html);
+    $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
+    init_trumbowyg(['#editable-question', '#editable-explanation']);
+    $('#add_5th_option').hide();
+}
+
+function set_template(template_type) {
+    Order(template_type, 'qs_qa_template');
+    if (template_type == 1) {
+        add_template_1();
+    } else if (template_type == 2) {
+        add_template_2();
+    } else if (template_type == 3) {
+        add_template_3();
+    } else if (template_type == 4) {
+        add_template_4();
+    } else if (template_type == 5) {
+        add_template_5();
+    }
+}
+
