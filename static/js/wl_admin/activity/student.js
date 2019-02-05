@@ -35,7 +35,7 @@ function getStusentsDetails(page_id = null, user = null) {
                         <td>${data[3]}</td>
                         <td>${data[4]}</td>
                         <td>${nonDevReadableDateTime(data[5])}</td>
-                        <td><button onclick="getTestDetails(${data[6]})" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
+                        <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
                     </tr>
                 `;
             });
@@ -102,7 +102,7 @@ function nonDevReadableDateTime(data) {
     return ts.toLocaleString();
 }
 
-function getTestDetails(user) {
+function getTestDetails(user, user_name) {
     if (user) {
         $("#test_details").html('');
         $.ajax({ url: '/api/v1/wl_admin/ajax_student_activity_test_details?user='+user,  method: 'GET' }).done(function (response) {
@@ -117,7 +117,7 @@ function getTestDetails(user) {
                             <td>${data[1]}</td>
                             <td>${data[2]}</td>
                             <td>${nonDevReadableDateTime(data[3])}</td>
-                            <td><a href="/my_report/${data[5]}/${data[4]}" target="_blank">View Report</a></td>
+                            <td><a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a></td>
                         </tr>
                     `;
                 });
