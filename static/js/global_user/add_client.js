@@ -23,6 +23,7 @@ function pageLoadUpdates() {
         $('#edugorilla_settlement_relationship .card-body').html(getSettlementRelationShipTable(EDUGORILLA_RELATIONSHIP));
         $('#edugorilla_settlement_relationship').fadeIn(500);
         $('#settlement_model_decision').fadeIn(500);
+        $('#client_details').fadeIn(500);
     });
 }
 
