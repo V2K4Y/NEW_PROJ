@@ -93,8 +93,8 @@
 						</div>
 					</div>
 					<div class="col-xs-12 mobExm_unlock_paper" ng-if="pk">
-						<h2 class="mobExm_unlock_heading">Unlock All Tests</h2>
-						<p class="mobExm_unlock_text">Choose Any Pack and Start Preparing</p>
+						<h4 class="mobExm_unlock_heading">Unlock <span ng-bind="package_data.name"></span> Bundle <span ng-bind="topPKG"></span> at <span ng-if="package_data.data[0][1]>package_data.data[0][0]">on <span ng-bind="pack_discount(package_data.data[0][0], package_data.data[0][1])+'%'"></span> Discount</span></h4>
+						<p class="mobExm_unlock_text">Do yourself a favor, start practising more with India's Best Online Test Series</p>
 						<div ng-if="ajaxLoadingPk && !noPackMsg">
 							<center><h2 class="test-primary">Loading....</h2></center>
 						</div>
@@ -109,7 +109,8 @@
 										<div class="col-xs-12">
 											<div class="mobEx_ts_stamp_div">
 												<div class="mobEx_stamp_heading">
-													<h2 class="mobEx_tst_series_heading" ng-bind="package_data.test_total+' Tests'"></h2>
+													<h4 class="mobEx_tst_series_heading" ng-bind="package_data.name+' Bundle'"></h4>
+													<h5 class="mobEx_tst_series_desc" ng-bind="subPKG"></h5>
 												</div>
 												<div class="mobEx_stampImG">
 													<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
@@ -139,6 +140,7 @@
 													</li>
 													<li class="mobEx_packagePoint"><a href="javascript:void(0);"><i class="fa fa-angle-down"></i></a>
 														<ul class="mobEx_packagePoint_view" style="display: block;">
+															<li>Get One Counseling Free</li>
 															<li>All India</li>
 															<li>Personalised performance analysis</li>
 															<li>Online speed test as per latest pattern</li>
@@ -149,7 +151,7 @@
 															<li>A virtual tutor to access your test</li>
 															<li>Expected difficulty level</li>
 															<li>Trusted by 1 Million students</li>
-															<li><a ng-href="{{!x[3]}}" target="_self"><button type="button" class="btn center-block mobEx_package_buy">Get this!</button></a></li>
+															<li><a ng-href="{{!x[3]}}" target="_self"><button type="button" class="btn center-block mobEx_package_buy">Buy Now</button></a></li>
 														</ul>
 													</li>
 												</ul>

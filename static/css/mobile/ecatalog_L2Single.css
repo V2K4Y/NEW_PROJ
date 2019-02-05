@@ -171,7 +171,7 @@ body{
 .mobExm_unlock_heading {
   color: #060814;
   font-family: 'Raleway-semibold';
-  font-size: 29px;
+  font-size: 18px;
 }
 .mobExm_unlock_text {
   color: #95a4b7;
@@ -521,10 +521,12 @@ ul.mobEx_breadcrumb_div li + li::before {
 }
 .mobEx_stamp_heading {
   width: 67%;
+  text-align: left;
 }
 .mobEx_stampImG {
   width: 30%;
   padding: 0 0 0 5px;
+  margin-bottom: 15px;
 }
 .mobEx_stampImG img {
   -webkit-transform: rotate(-36deg);
@@ -536,10 +538,16 @@ ul.mobEx_breadcrumb_div li + li::before {
 }
 .mobEx_tst_series_heading {
   color: #060814;
-  font-size: 40px;
+  font-size: 20px;
   font-weight: 500;
   font-family: raleway-semibold;
-  transform: translateY(-34px);
+  white-space: normal !important;
+}
+.mobEx_tst_series_desc {
+  color: #060814;
+  font-weight: 500;
+  font-family: raleway-semibold;
+  white-space: normal !important;
 }
 .mobEx_popular_box {
   position: absolute;

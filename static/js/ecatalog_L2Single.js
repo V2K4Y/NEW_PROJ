@@ -23,6 +23,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
+	$scope.topPKG = "";
+	$scope.subPKG = "";
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -125,6 +127,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
+				var c = $scope.package_data.desc.split('<li>');
+				console.log(c);
+				var b = [];
+				var d = [];
+				for(i=1; i<c.length; i++){
+					var temp = c[i].replace(new RegExp('<li>','g'),'').replace(new RegExp('</li>','g'),'').replace(new RegExp('<ul>','g'),'').replace(new RegExp('</ul>','g'),'');
+					if(i < 5 && i < c.length) {
+						b.push(temp);
+						d.push(temp);
+					}
+					else if (i < 9 && i < c.length) {
+						d.push(temp);
+					}
+				}
+				$scope.topPKG = '(' + b.join(', ') + ' & more)';
+				$scope.subPKG = $scope.package_data.test_total + '+ Tests ' + d.join(', ') + ' & more';
 				$scope.ajaxLoadingPk = false;
 			}
 			else {

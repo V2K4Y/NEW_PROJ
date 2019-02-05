@@ -597,11 +597,14 @@ ul.TS_breadcrumb_div li a:hover {
   display: inline-block;
 }
 .tsP_stamp_heading {
-  width: 67%;
+  /* width: 67%; */
 }
 .tsP_stampImG {
-  width: 30%;
+  width: 10%;
   padding: 0 0 0 5px;
+  position: absolute;
+  right: 0;
+  bottom: 34px;
 }
 .tsP_stampImG img {
   -webkit-transform: rotate(-36deg);
@@ -613,10 +616,17 @@ ul.TS_breadcrumb_div li a:hover {
 }
 .tsP_tst_series_heading {
   color: #060814;
-  font-size: 40px;
+  font-size: 20px;
   font-weight: 500;
   font-family: raleway-semibold;
   transform: translateY(-34px);
+}
+.tsP_tst_series_desc {
+  color: #060814;
+  font-weight: 500;
+  font-family: raleway-semibold;
+  transform: translateY(-34px);
+  line-height: inherit;
 }
 .tsP_packagesDays {
   padding: 5px 0px 5px 0px;

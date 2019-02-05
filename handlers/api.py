@@ -1527,7 +1527,7 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count
+                    SELECT EP.ID, EP.pack_name, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
@@ -1538,7 +1538,8 @@ class EC_UnlockAjax(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
         if res:
             DS = {
-                'name': res[0]['pack_name'],            # L0_Name
+                'name': res[0]['pack_name'],
+                'desc': res[0]['l0_description'],            # L0_Name
                 'test_total': res[0]['l0_test_count'],  # Total no of tests in L0
                 'data': []                              # [current price, regular price, validity, url of the package, popular or not]
             }
