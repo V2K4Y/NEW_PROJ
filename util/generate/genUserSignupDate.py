@@ -39,10 +39,10 @@ async def main():
     async with pool.acquire() as connection:
         async with connection.transaction():
             # Check signup date
-            q = "SELECT id, user_name, user_email, user_phone FROM eg_users;"
+            q = "SELECT id, user_name, user_email, user_phone FROM eg_1_users;"
             users = await connection.fetch(q)
             for user in users:
-                q = "SELECT * FROM eg_signup_temp_session WHERE user_email=$1 AND user_phone=$2;"
+                q = "SELECT * FROM eg_1_signup_temp_session WHERE user_email=$1 AND user_phone=$2;"
                 temp_sess = await connection.fetch(q, user['user_email'], user['user_phone'])
                 if temp_sess:
                     # Choose the most recent attemp for successfull signup, and append in data
@@ -54,9 +54,9 @@ async def main():
                         1. Check if promotional coupon was used, i.e. 'EG100' & 'EG150'
                         2. Count transactions that happened without promotional coupon
                     '''
-                    q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1 AND coupon_id IN (10315, 10316);"
+                    q = "SELECT COUNT(1) FROM eg_1_payment_transactions WHERE user_id=$1 AND coupon_id IN (10315, 10316);"
                     promotional_coupons_activated = await connection.fetchval(q, user['id'])
-                    q = "SELECT COUNT(1) FROM eg_payment_transactions WHERE user_id=$1;"
+                    q = "SELECT COUNT(1) FROM eg_1_payment_transactions WHERE user_id=$1;"
                     total_transactions = await connection.fetchval(q, user['id'])
                     # Update array
                     data_with_signup_date.append([user['id'], temp_sess['user_name'], temp_sess['user_email'], temp_sess['user_phone'], signup_date_local, total_transactions - promotional_coupons_activated, promotional_coupons_activated])
