@@ -21,6 +21,18 @@ function load_body() {
         9. Updating Answer Dropdown.
     */
     updateQtemplateDropdown();
+
+    if(already_trumobyw()) {
+        // Destroy
+        $('#editable-question').trumbowyg('empty');
+        $('#editable-explanation').trumbowyg('empty');
+        $('#add_options').html("");
+        $('.answer').html("");
+        console.log("already_trumbowyg");
+    } else {
+        init_trumbowyg(['#editable-question', '#editable-explanation']);
+    }
+
     var hidden_q_obj = $('#hidden_q_no').length;
     if (hidden_q_obj) {
         console.log('>> Edit case');
@@ -159,4 +171,8 @@ function updateQtemplateDropdown() {
         <option id="Sb_non_numeric" value="5">Subjective Non-Numeric</option>
         `;
     $('#qa_template').html(html);
+}
+
+function already_trumobyw() {
+    return $('#editable-question').parent().hasClass("trumbowyg-box trumbowyg-editor-visible trumbowyg-en trumbowyg");
 }

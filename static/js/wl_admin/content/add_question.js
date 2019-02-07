@@ -77,7 +77,6 @@ function init_ontrigger(data) {
     } else {
         document.getElementById('qa_template').selectedIndex = -1;
     }
-    init_trumbowyg(['#editable-question', '#editable-explanation']);
 }
 
 function addExplanationAction(obj) {
@@ -311,6 +310,7 @@ function add_template_4() {
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
+    $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
     init_trumbowyg(['#editable-question', '#editable-explanation']);
     $('#add_5th_option').hide();
 }
@@ -322,7 +322,7 @@ function add_template_5() {
             <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
         </label>
         <div class="col-md-9 col-form-label" style="text-align: left;">
-            <input class="form-control" type="text" placeholder="Enter the Subjective Answer" class="answer_inputarea" name="ans" required></input>
+            <input class="form-control" type="text" placeholder="Enter the Subjective Answer" class="answer_inputarea" name="ans" id="ans" required></input>
             <span class="text-muted small">Case Sensitive</span>
         </div>
     </div>`;
