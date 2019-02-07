@@ -512,7 +512,7 @@ class TestEvaluation(BaseHandler):
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
-                'user_input': dict()        # {'qid_1': [0, [1], [2], 1], 'qid_2': [1, [3], [3], 2]}  # [correct/wrong, [orig_ans], [wrong_answer], lang_code]
+                'user_input': dict()        # {'qid_1': [0, [1], [2], 1, 3], 'qid_2': [1, [3], [3], 2, 1]}  # [correct/wrong, [orig_ans], [wrong_answer], lang_code, qtmpl]
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
@@ -559,11 +559,11 @@ class TestEvaluation(BaseHandler):
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
-                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
+                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, qtmpl]
                         else:
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
-                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
+                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, qtmpl]
                     else:
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
