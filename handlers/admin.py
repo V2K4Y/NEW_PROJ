@@ -994,7 +994,8 @@ class updateAjaxQuePreload(BaseHandler):
             'slug_pos': None,
             'slug_neg': None,
             'q_string': None,
-            'q_option': None
+            'q_option': None,
+            'qtmpl': None
         }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
@@ -1026,6 +1027,7 @@ class updateAjaxQuePreload(BaseHandler):
                             q_data['lang_code'] = lang_code
                             q_data['max_marks'] = que['max_marks']
                             q_data['neg_marks'] = que['neg_marks']
+                            q_data['qtmpl'] = que['qtmpl']
                             q_data['slug_pos'] = sect_data[L5_Section]['slug_pos']
                             q_data['slug_neg'] = sect_data[L5_Section]['slug_neg']
                             q_data['q_string'] = que['que'][lang_code]['q_string']
