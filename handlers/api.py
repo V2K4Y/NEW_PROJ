@@ -512,7 +512,7 @@ class TestEvaluation(BaseHandler):
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
-                'user_input': dict()        # {'qid_1': [0, [1], [2], 1, 3], 'qid_2': [1, [3], [3], 2, 1]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, qtmpl]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, qtmpl]
+                'user_input': dict()        # {'qid_1': [0, [1], [2], 1], 'qid_2': [1, [3], [3], 2]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code]
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
@@ -559,11 +559,11 @@ class TestEvaluation(BaseHandler):
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
-                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, qtmpl]
+                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
                         else:
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
-                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, qtmpl]
+                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
                     else:
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
@@ -750,7 +750,7 @@ class TestReportSubmissionData(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl]
         ]
         '''
         DS = {'shuffling': None, 'sec_questions': []}
@@ -790,7 +790,7 @@ class TestReportSubmissionData(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign']])
+                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'] ])
         self.write_api_response(DS)
 
 
