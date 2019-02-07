@@ -489,7 +489,7 @@ class TestEvaluation(BaseHandler):
                             x['sec_id']: {
                                         'sec_name': x['sec_name'][default_language],
                                         'sec_questions': {
-                                            y['qid']: [y['max_marks'], y['neg_marks']]
+                                            y['qid']: [y['max_marks'], y['neg_marks'], y['qtmpl']]
                                             for y in x['sec_questions']
                                         }
                             }
@@ -527,11 +527,33 @@ class TestEvaluation(BaseHandler):
                         Also the answer array that is stored in eg_user_report is modified in accordance with the test report generation requirements.
                         '''
                         lang_code = str(user_input['lang_code'])
-                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
+                        '''
+                        1,2,3 : 4 options, multi-tick, true/false
+                        4 : Subjective numeric
+                        5 : subjective non numeric
+                        '''
                         all_correct = True
-                        for idx in user_input['ans_arr']:
-                            idx = int(idx)
-                            if idx not in orig_ans_arr_mod:
+                        orig_ans_arr_mod = []
+                        if qtmpl in [1, 2, 3]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                            if len(orig_ans_arr_mod) != len(user_input['ans_arr']):
+                                all_correct = False
+                            else:
+                                for idx in user_input['ans_arr']:
+                                    if int(idx) not in orig_ans_arr_mod:
+                                        all_correct = False
+                                        break
+                        elif qtmpl in [4]:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                            user_input_ans = float(user_input['ans_arr'])
+                            if not( float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1]) ):
+                                all_correct = False
+                                break
+                        elif qtmpl in [5]:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
+                            user_input_ans = str(user_input['ans_arr'])
+                            if user_input_ans != orig_ans_arr_mod:
                                 all_correct = False
                                 break
                         if all_correct:

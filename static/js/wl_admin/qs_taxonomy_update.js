@@ -181,7 +181,7 @@ function chain(level) {
 }
 // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
 function cascadeClear(cidx) {
-    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code', 'qs_qa_template'];
+    var o = ['L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code', 'qa_template'];
     var f = [updateL1, updateL2, updateL3, updateL4, updateL5, updateL5_Section, updateL5_SectionMarks]
     for (var idx = cidx; idx < o.length; idx++) {
         if (idx == cidx)
