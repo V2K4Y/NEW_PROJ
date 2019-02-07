@@ -813,7 +813,7 @@ class TestReportDataForPdf(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl]
         ]
         '''
         DS = []
@@ -854,7 +854,7 @@ class TestReportDataForPdf(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname])
+                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl']])
         self.write_api_response(DS)
 
 
