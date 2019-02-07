@@ -123,6 +123,16 @@ class AddQuestion(BaseHandler):
         max_marks = self.get_body_argument('max_marks')
         neg_marks = self.get_body_argument('neg_marks')
         qstring = self.get_body_argument('question')
+        explanation = self.get_body_argument('explanation')
+        L1 = self.get_body_argument('L1')
+        L5 = self.get_body_argument('L5')
+        L5_Section = self.get_body_argument('L5_Section')
+        lang_code = self.get_body_argument('lang_code')
+        q_no = self.get_body_argument('q_no', None)
+        edit_next = self.get_body_argument('edit_next', None)
+        duplicate_into_other = self.get_body_argument('duplicate_into_other', None)
+        follows_previous = self.get_body_argument('follows_previous', None)
+        files = self.request.files.get('attachments')
         qa_template = int(self.get_body_argument('qa_template'))
         options = []
         q_answer_array = []
@@ -141,7 +151,7 @@ class AddQuestion(BaseHandler):
             option4 = self.get_body_argument('option4', None)       # This is for some cases when certain questions can optionally have 5 options
             if option4 is not None:
                 options.append(option4)
-            answer_input = self.get_arguments('answer')
+            answer_input = self.get_body_arguments('answer')
             # answer reshaping
             q_answer_array = [0] * len(options)
             for x in answer_input:
@@ -157,22 +167,16 @@ class AddQuestion(BaseHandler):
             else:
                 return self.write("<h1>Incorrect Qtemplate_3 Input</h1>")
         elif qa_template == 4:
-            q_answer_array.append(self.get_body_argument('min_ans'))
-            q_answer_array.append(self.get_body_argument('max_ans'))
+            try:
+                min_ans = int(self.get_body_argument('min_ans'))
+                max_ans = int(self.get_body_argument('max_ans'))
+            except ValueError:
+                min_ans = float(self.get_body_argument('min_ans'))
+                max_ans = float(self.get_body_argument('max_ans'))
+            q_answer_array.append(min_ans)
+            q_answer_array.append(max_ans)
         elif qa_template == 5:
             q_answer_array.append(self.get_body_argument('ans'))
-        
-        explanation = self.get_body_argument('explanation')
-        L1 = self.get_body_argument('L1')
-        L5 = self.get_body_argument('L5')
-        L5_Section = self.get_body_argument('L5_Section')
-        lang_code = self.get_body_argument('lang_code')
-        q_no = self.get_body_argument('q_no', None)
-        edit_next = self.get_body_argument('edit_next', None)
-        duplicate_into_other = self.get_body_argument('duplicate_into_other', None)
-        follows_previous = self.get_body_argument('follows_previous', None)
-        files = self.request.files.get('attachments')
-
 
         # Determine question signature fate
         if follows_previous == "1": follows_previous = True
