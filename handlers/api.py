@@ -512,7 +512,7 @@ class TestEvaluation(BaseHandler):
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
-                'user_input': dict()        # {'qid_1': [0, [1], [2], 1, 3], 'qid_2': [1, [3], [3], 2, 1]}  # [correct/wrong, [orig_ans], [wrong_answer], lang_code, qtmpl]
+                'user_input': dict()        # {'qid_1': [0, [1], [2], 1, 3], 'qid_2': [1, [3], [3], 2, 1]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, qtmpl]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, qtmpl]
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
