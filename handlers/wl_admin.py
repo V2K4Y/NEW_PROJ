@@ -169,9 +169,11 @@ class AddQuestion(BaseHandler):
         elif qa_template == 4:
             try:
                 min_ans = int(self.get_body_argument('min_ans'))
-                max_ans = int(self.get_body_argument('max_ans'))
             except ValueError:
                 min_ans = float(self.get_body_argument('min_ans'))
+            try:
+                max_ans = int(self.get_body_argument('max_ans'))
+            except ValueError:
                 max_ans = float(self.get_body_argument('max_ans'))
             q_answer_array.append(min_ans)
             q_answer_array.append(max_ans)
