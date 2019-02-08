@@ -29,59 +29,38 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def getCouponsByGroupCode(gcode, date_created):
+async def getCouponsByGroupCode(gcode, WL_CLIENT, date_created):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-                SELECT
-                    C.ID,
-                    C.coupon_code
-                FROM
-                    eg_coupons AS C
-                INNER JOIN
-                    eg_coupon_groups AS CG
-                ON
-                    C.coupongroup_id = CG.ID
-                WHERE
-                    CG.group_code=$1
-                AND
-                    C.date_created=$2
-                ORDER BY
-                    C.ID;
-                '''
-            res = [(i['id'], i['coupon_code']) for i in await connection.fetch(q, gcode, date_created)]
+                SELECT C.ID, CG.group_code, C.coupon_code, EP.validity
+                FROM eg_%s_coupons AS C
+                INNER JOIN eg_coupon_groups AS CG ON CG.ID = C.coupongroup_id
+                INNER JOIN eg_coupongroup_package_map AS CPM ON CPM.coupongroup_id = CG.ID
+                INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                WHERE CG.group_code=$1
+                AND C.date_created=$2
+                ORDER BY C.ID;
+                ''' % WL_CLIENT
+            res = [(i['id'], i['group_code'], i['validity'], i['coupon_code']) for i in await connection.fetch(q, gcode, date_created)]
     return res
 
 
 async def main():
     rows = []
     
-    date_created = "27/Oct/2018 12:00:00 AM"
-    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+    date_created = "08/Feb/2019 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    WL_CLIENT = 1
 
-    rows.append(['No.', 'ID', 'Group Code', 'Exam Category', 'Duration (month)', 'Coupon Code'])
-    gcode = '9000'
-    codes = await getCouponsByGroupCode(gcode, date_created)
+    rows.append(['No.', 'ID', 'Group Code', 'Duration (days)', 'Coupon Code'])
+    gcode = '1006'
+    codes = await getCouponsByGroupCode(gcode, WL_CLIENT, date_created)
     for i in codes:
-        rows.append([len(rows), i[0], gcode, 'P', 1, i[1]])
-    
-    gcode = '9001'
-    codes = await getCouponsByGroupCode(gcode, date_created)
-    for i in codes:
-        rows.append([len(rows), i[0], gcode, 'P', 12, i[1]])
+        rows.append([len(rows), i[0], i[1], i[2], i[3]])
 
-    gcode = '9002'
-    codes = await getCouponsByGroupCode(gcode, date_created)
-    for i in codes:
-        rows.append([len(rows), i[0], gcode, 'NP', 1, i[1]])
-
-    gcode = '9003'
-    codes = await getCouponsByGroupCode(gcode, date_created)
-    for i in codes:
-        rows.append([len(rows), i[0], gcode, 'NP', 12, i[1]])
-
-    with open('coupons.csv', 'w') as f:
+    with open('coupons_wl_client_%s.csv' % WL_CLIENT, 'w') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerows(rows)
 
