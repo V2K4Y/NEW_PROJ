@@ -122,20 +122,20 @@ def getCurrentTime():
 async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
     # Get the active packages (as of now these are guaranteed to be L0 only)
     q = '''
-        SELECT EEP.ID AS pack_id, EE.exam_name AS l0_name
+        SELECT EEP.ID AS pack_id, EEP.pack_name
         FROM eg_%s_exam_package_wl_client AS EEPWL
-        INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
-        INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id;
+        INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID;
         ''' % eg_hosttable_prefix
     packages = await connection.fetch(q)
     for pack in packages:
         # Get the L1 & L2 subscribed list whose name will come in description
         q = '''
-            SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, exam_id as L2_id
+            SELECT L0.exam_name as L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, exam_id as L2_id
             FROM eg_examid_package_map AS EPM
             INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.exam_id
             INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
             INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+            INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
             WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
             ''' % eg_hosttable_prefix
         L2_candidates = await connection.fetch(q, pack['pack_id'])
@@ -151,23 +151,31 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
             );
             ''' % eg_hosttable_prefix
         test_count = await connection.fetchval(q, [_['l2_id'] for _ in L2_candidates])
-        pack_name = pack['l0_name']
+        pack_name = pack['pack_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
-        L1_groups = [[L2_candidates[0]['l1_name'], []]]
+        L0_groups = dict()
         for L2 in L2_candidates:
-            if L2['l1_name'] != L1_groups[-1][0]:
-                L1_groups.append([L2['l1_name'], []])
-            L1_groups[-1][1].append('<li>'+L2['l2_name']+'</li>')
+            l0_name, l1_name, l2_name = L2['l0_name'], L2['l1_name'], L2['l2_name']
+            if l0_name not in L0_groups:
+                L0_groups[l0_name] = dict()
+            if l1_name not in L0_groups[l0_name]:
+                L0_groups[l0_name][l1_name] = []
+            L0_groups[l0_name][l1_name].append('<li>%s</li>' % l2_name)
+
         breakdown_candidates = ""
-        for L1_g in L1_groups:
-            # For L1 with only 1 L2 no need for extra list
-            if len(L1_g[1]) == 1:
-                breakdown_candidates += "<li>%s</li>" % L1_g[0]
-            else:
-                breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (L1_g[0], ''.join(L1_g[1]))
+        for l0_name, L1_groups in L0_groups.items():
+            temp = ""
+            for l1_name, L2s in L1_groups.items():
+                if len(L2s) == 1:
+                    # With 1 child, mostlt L2 and L1 name is same. So need to create extra list
+                    temp += "<li>%s</li>" % l1_name
+                else:
+                    temp += "<li>%s<ul>%s</ul></li>" % (l1_name, ''.join(L2s))
+            breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (l0_name, temp)
         breakdown = breakdown % breakdown_candidates
         description = description % (pack_name, breakdown)
+
         q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1, l0_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
         await connection.execute(q, description, test_count, pack['pack_id'])
 

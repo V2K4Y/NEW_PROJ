@@ -912,6 +912,25 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                 '''
                 # STEP 4: Add the packages from L0
                 '''
+                # Create a map of L0 ids and the various packages they are covered in (one to many)
+                eg_exam_packages_l0_map_reformed = dict()
+                for row in await connection.fetch("SELECT * FROM eg_exam_packages_l0_map;"):
+                    if row['l0_id'] not in eg_exam_packages_l0_map_reformed:
+                        eg_exam_packages_l0_map_reformed[row['l0_id']] = []
+                    eg_exam_packages_l0_map_reformed[row['l0_id']].append(row['package_id'])
+                # Get all the L0_IDS subscribed by the WL client
+                q = "SELECT ID FROM eg_%s_exam_subscription WHERE level=0;" % eg_hosttable_prefix
+                sub_L0s = [_['id'] for _ in await connection.fetch(q)]
+                # Accumulate packages which cover these L0 IDs
+                packages_required_for_sub_L0s = []
+                for l0_id in sub_L0s:
+                    # Using a check below, because there can be situations when new L0 was created, and its corresponding package doesn't exist now (this can be intentional in some cases)
+                    pack_id = eg_exam_packages_l0_map_reformed.get(l0_id)
+                    if pack_id:
+                        packages_required_for_sub_L0s.extend(pack_id)
+                # Using set conversion to prevent duplicates, as 1 pack can cover multiple L0s
+                packages_required_for_sub_L0s = list(set(packages_required_for_sub_L0s))
+                # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
                         SELECT ID, '__', orig_price, price, 0
@@ -921,13 +940,9 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
                         )
-                        AND exam_id IN (
-                            SELECT ID
-                            FROM eg_%s_exam_subscription
-                            WHERE level=0
-                        )
-                    RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q)
+                        AND ID = ANY($1::int[])
+                    RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                res = await connection.fetch(q, packages_required_for_sub_L0s)
                 print('>> Inherited following L0 packages:', res)
 
             # STEP 5: Update package description
@@ -1093,13 +1108,14 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     q = "DELETE FROM eg_%s_section_subscription WHERE ID IN (SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[])) RETURNING ID;" % (eg_hosttable_prefix, ('exam_id' if curr_level == 3 else 'parent_id'))
                     current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
-            
+
             # STEP 4: Deleting non-required L0 packages
             q = '''
                 DELETE FROM eg_%s_exam_package_wl_client
                 WHERE ID NOT IN (
                     SELECT EEP.ID FROM eg_exam_packages AS EEP
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EEP.exam_id
+                    INNER JOIN eg_exam_packages_l0_map AS EPLM ON EPLM.package_id = EEP.ID
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.l0_id
                     WHERE EES.level=0
                 ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
@@ -1198,14 +1214,14 @@ class ajaxPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EEP.ID AS pack_id, EE.ID AS exam_id, EE.exam_name, EEP.price AS min_curr_price, EEPWL.l0_orig_price, EEPWL.l0_curr_price, EEP.validity
+                        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.l0_orig_price, EEPWL.l0_curr_price, EEP.validity
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
-                        INNER JOIN eg_exams AS EE ON EE.ID = EEP.exam_id
-                        ORDER BY EE.popularity, EEP.validity;''' % self.eg_hosttable_prefix
+                        ORDER BY EEP.pack_name;
+                        ''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
-                        data.append([pack['pack_id'], pack['exam_id'], pack['exam_name'], int(pack['validity']), float(pack['l0_orig_price']), float(pack['l0_curr_price']), float(pack['min_curr_price'])])
+                        data.append([pack['pack_id'], pack['pack_name'], int(pack['validity']), float(pack['l0_orig_price']), float(pack['l0_curr_price']), float(pack['min_curr_price'])])
             self.set_header("Content-Type", "application/json; charset=UTF-8")
             self.write(escape.json_encode(data))
         else:

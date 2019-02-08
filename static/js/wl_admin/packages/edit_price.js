@@ -12,10 +12,10 @@ function getPackagesData() {
         var parsed_data = [];
         if (json_data) {
             $.each(json_data, function (_, node) {
-                if ($(`#${node[1]}`).length == 0) {
+                if ($(`#${getAsciiSum(node[1])}`).length == 0) {
                     $(`.data_area`).append(getCardElement(node));
                 }
-                $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
+                $(`#${getAsciiSum(node[1])} tbody`).append(getTableRow($(`#${getAsciiSum(node[1])} tbody tr`).length + 1, node));
             });
         }
     });
@@ -30,18 +30,18 @@ function getTableRow(idx, node) {
     return `
     <tr>
         <td>${idx}.</td>
-        <td>${node[3]}</td>
+        <td>${node[2]}</td>
+        <td>&#8377; ${node[3]}</td>
         <td>&#8377; ${node[4]}</td>
-        <td>&#8377; ${node[5]}</td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="l0_orig_price" min="${node[6]}" value="${node[4]}" step="0.01">
+                <input class="form-control" type="number" name="l0_orig_price" min="${node[5]}" value="${node[3]}" step="0.01">
                 <input type="submit" style="display: none">
             </form>
         </td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="l0_curr_price" min="${node[6]}" value="${node[5]}" step="0.01">
+                <input class="form-control" type="number" name="l0_curr_price" min="${node[5]}" value="${node[4]}" step="0.01">
                 <input type="submit" style="display: none">
             </form>
         </td>
@@ -132,12 +132,12 @@ function getCardElement(node) {
             <div class="card-header">
                 <h5 class="mb-0">
                     <button class="btn btn-link">
-                        <b>${node[2]} all tests bundle</b>
+                        <b>${node[1]} all tests bundle</b>
                     </button>
                 </h5>
             </div>
 
-            <div id="${node[1]}">
+            <div id="${getAsciiSum(node[1])}">
                 <div class="card-body">
                     <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem; text-align: center;">
                         <thead>
@@ -159,4 +159,13 @@ function getCardElement(node) {
         </div>
     </div>
     `;
+}
+
+function getAsciiSum(x) {
+    // This code is used to generate IDs in html tag from strings. Hence even string with invalid symbols can be used to generate safe IDS.
+    var code=0;
+    for(var i=0; i < x.length; ++i) {
+        code += x.charCodeAt(i);
+    }
+    return code;
 }
