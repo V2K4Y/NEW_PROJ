@@ -34,6 +34,7 @@ GROUP_META = {
         '1003': [499, 365],
         '1004': [199, 30],
         '1005': [99, 30],
+        '1006': [599, 365],
         '9000': [199, 30],
         '9001': [699, 365],
         '9002': [99, 30],
@@ -125,7 +126,7 @@ async def get_group_code_id_map(pool, CODES):
     return group_code_id_map
 
 
-async def insert_into_eg_coupons(CODES, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit):
+async def insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     # Get group id from group code
     group_code_id_map = await get_group_code_id_map(pool, CODES)
@@ -142,19 +143,17 @@ async def insert_into_eg_coupons(CODES, date_created, coupon_type, coupon_price,
                     max_discount = GROUP_META[group_code][0]
                     # Insert into 'eg_coupons'
                     if db_commit:
-                        q = '''INSERT INTO eg_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, EXPIRY_DATE)
-                                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ID;'''
+                        q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, EXPIRY_DATE)
+                                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ID;''' % WL_CLIENT_ID
                         await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, EXPIRY_DATE)
-                print('Added %s GROUP %s COUPONS. GID: %s' % (len(coupons), group_code, group_code_id_map[group_code]))
+                print('Added %s GROUP %s COUPONS. GID: %s  |  WL_CLIENT: %s' % (len(coupons), group_code, group_code_id_map[group_code], WL_CLIENT_ID))
 
 
 async def main_type_3(db_commit):
     GEN_CONFIG = {
-        '9000': 200,
-        '9001': 200,
-        '9002': 200,
-        '9003': 200,
+        '1006': 50
     }
+    WL_CLIENT_ID = 1
 
     if 0:
         # In case when codes were already generated, and need to be re-entered from CSV, use as below.
@@ -172,16 +171,16 @@ async def main_type_3(db_commit):
         print('PROCESS PASSED')
 
     # default coupon values
-    date_created = "27/Oct/2018 12:00:00 AM"
+    date_created = "08/Feb/2019 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     coupon_type = 3
     coupon_price = 0
     min_cart_value = 0
     total_issueable = 1
     per_user_count = 1
-    name_prefix = 'October'
+    name_prefix = 'February'
     # Insert into 'eg_coupons'
-    await insert_into_eg_coupons(CODES, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
+    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
 
 
 async def main_type_4(db_commit):
@@ -189,6 +188,7 @@ async def main_type_4(db_commit):
         '1004': 1,
         '1005': 1
     }
+    WL_CLIENT_ID  = 1
 
     CODES = generate_codes_by_config(GEN_CONFIG)
     if not verify_codes_by_config(GEN_CONFIG, CODES):
@@ -214,9 +214,9 @@ async def main_type_4(db_commit):
     per_user_count = 1
     name_prefix = 'November'
     # Insert into 'eg_coupons'
-    await insert_into_eg_coupons(CODES, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
+    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
 
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main_type_4(db_commit=False))
+    loop.run_until_complete(main_type_3(db_commit=False))
