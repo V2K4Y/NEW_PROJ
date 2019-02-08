@@ -897,5 +897,24 @@
 				}
 			}, 500);
 		}
+
+		$scope.numeric_keypad_add = function (arg) {
+			var prev_value = document.getElementsByName('numAnswers')[0].value;
+			if (arg == 'b') {
+				document.getElementsByName('numAnswers')[0].value = prev_value.substring(0, prev_value.length - 1);
+			}
+			else if (arg == '.') {
+				document.getElementsByName('numAnswers')[0].value = prev_value + arg;
+			}
+			else {
+				var next_value = prev_value + arg;
+				if (!isNaN(Number(next_value))) {
+					document.getElementsByName('numAnswers')[0].value = next_value;
+				}
+				else {
+					document.getElementsByName('numAnswers')[0].value = parseFloat(next_value);
+				}
+			}
+		}
 	}]);
 })(angular);
