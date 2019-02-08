@@ -549,13 +549,11 @@ class TestEvaluation(BaseHandler):
                             user_input_ans = float(user_input['ans_arr'])
                             if not( float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1]) ):
                                 all_correct = False
-                                break
                         elif qtmpl in [5]:
                             orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
                             user_input_ans = str(user_input['ans_arr'])
                             if user_input_ans != orig_ans_arr_mod:
                                 all_correct = False
-                                break
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
