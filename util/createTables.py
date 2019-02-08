@@ -378,36 +378,18 @@ For testpackages that will be offered
     • validity is in days
 
 "pack_type"
-    • 1: normal packages visible & buyable from testseries website
-    • 2: packages created for nontestseries purposes. These are not visible at testseries website
-        (wait for this to update)
-    • 3: packages for special passes (special cases like the one offered for Re.1)
+    • This column holds the category of package. Category doesn't only mean the type of package like "Prestigious",
+      "Non-Prestigious", but also the capability of the package, like "Ability to unlock 1 L0", "Ability to unlock multiple L0"
+    • For each of the pack_type, there will be an entry in the settlement relationship for the whitelabel client
+    • Types:
+        • PT_1 : Unlocks 1 Prestigious L0
+        • PT_2 : Unlocks 1 Non-Prestigious L0
+        • PT_3 : Unlocks all Non-Prestigious L0
 
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
     • 1: Applicable on level 1
     • 2: Applicable on level 2
-
-"exam_id" is a little controversial concept.
-    • Its nature has to be really understood well, and is very intrinsic to how packages are created.
-      We know that whatever packages are created, ultimately they map onto L2 in the table "eg_examid_package_map"
-
-      Whenever a package is created at L0 & L1, they cover just 1 child at L0 & L1 repectively.
-      That has been the design till now. So few concepts that arise from this is
-        • If a package at L1 has to cover all the L1 in that L0, better create the package at parent L0
-
-      So as of now, when a L1 package is created it will cover only 1 L1. Therefore we are keeping the column "exam_id",
-      as integer so that foreign key contraint can be established.
-      The day this design will cease to exist, we have to keep this column as JSON string, removing the constraint on it.
-
-    • Now as you might think, why we need this column.
-      The only point of this column is to auto-update entries in "eg_examid_package_map" using a utility, when
-        • new L1 is created in L0
-        • new L2 is created in L1
-      Whenever above event happens, it makes the entries in "eg_examid_package_map" out of sync, compared to the time,
-      when the package was created, and mapping was established in latter.
-
-      So auto-update will be achieved using the entry in "exam_id"
 
 "visibility" implies whether the normal users will be able to see.
 But even if the package is not visible, it can be bought by coupons, that activate it directly.
@@ -418,16 +400,35 @@ eg_exam_packages = '''
 CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
     pack_name VARCHAR(255) NOT NULL,
-    pack_type NUMERIC(1) NOT NULL,
+    pack_type VARCHAR(5) NOT NULL,
     description TEXT NOT NULL,
     price NUMERIC(7, 2) NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
     validity NUMERIC(4) NOT NULL,
     level_applicable NUMERIC(1) NOT NULL,
-    exam_id INTEGER NOT NULL,
     visibility NUMERIC(1) NOT NULL DEFAULT 9,
     PRIMARY KEY (ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+This table holds the L0 and its package id from eg_exam_packages.
+Reasons for having this table:
+    • To allow many to many mapping of a package or exams at L0 level.
+    • Technically you can also figure this out from "eg_examid_package_map", but we don't do so for certain reasons as listed below:
+        • To allow future verification of entris in "eg_examid_package_map" when
+          Content team makes an L2 or L1 change its parent to a different L0.
+        • To allow auto add update whenever a new L1 or L2 is created, based on the relation defined in this table.
+'''
+eg_exam_packages_L0_map = '''
+CREATE TABLE eg_exam_packages_L0_map (
+    ID SERIAL NOT NULL,
+    package_id INTEGER NOT NULL,
+    l0_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (l0_id) REFERENCES eg_exams(ID)
 );
 '''
 
