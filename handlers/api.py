@@ -549,13 +549,11 @@ class TestEvaluation(BaseHandler):
                             user_input_ans = float(user_input['ans_arr'])
                             if not( float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1]) ):
                                 all_correct = False
-                                break
                         elif qtmpl in [5]:
                             orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
                             user_input_ans = str(user_input['ans_arr'])
                             if user_input_ans != orig_ans_arr_mod:
                                 all_correct = False
-                                break
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
@@ -813,7 +811,7 @@ class TestReportDataForPdf(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl]
         ]
         '''
         DS = []
@@ -854,7 +852,7 @@ class TestReportDataForPdf(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname])
+                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl']])
         self.write_api_response(DS)
 
 
