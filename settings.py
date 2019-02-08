@@ -186,10 +186,11 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
 
         for grp in groups:
             q = '''
-                SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id
+                SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id, X.pack_name
                 FROM (
-                    SELECT EPM.package_id, EPM.exam_id
+                    SELECT EPM.package_id, EPM.exam_id, EP.pack_name
                     FROM eg_coupongroup_package_map AS CPM
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
                     INNER JOIN eg_examid_package_map AS EPM ON CPM.package_id = EPM.package_id
                     WHERE CPM.coupongroup_id=$1
                 ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.exam_id
@@ -204,13 +205,13 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
 
             order = OrderedDict()
             for r in res:
-                if r['l0_name'] in order:
-                    if r['l1_name'] in order[r['l0_name']][1]:
-                        order[r['l0_name']][1][r['l1_name']].append(r['l2_name'])
+                if r['pack_name'] in order:
+                    if r['l1_name'] in order[r['pack_name']][1]:
+                        order[r['pack_name']][1][r['l1_name']].append(r['l2_name'])
                     else:
-                        order[r['l0_name']][1][r['l1_name']] = [r['l2_name']]
+                        order[r['pack_name']][1][r['l1_name']] = [r['l2_name']]
                 else:
-                    order[r['l0_name']] = [r['package_id'], OrderedDict([(r['l1_name'], [r['l2_name']])])]
+                    order[r['pack_name']] = [r['package_id'], OrderedDict([(r['l1_name'], [r['l2_name']])])]
             dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
