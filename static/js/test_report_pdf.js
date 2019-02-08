@@ -218,7 +218,7 @@ function generatePageFooter() {
                 <div style="display: inline-block;">
                     <div style="display:table;">
                         <span style="display:table-cell; vertical-align:middle;">
-                            &nbsp;<img crossorigin="anonymous" src="`+document.getElementsByName('brand_url')[0].value+ `/` +document.getElementsByName('logo_link')[0].value+`" alt="logo"><br>
+                            &nbsp;<img crossorigin="anonymous" src="`+document.getElementsByName('brand_url')[0].value+ `/` +document.getElementsByName('logo_link')[0].value+`" alt="logo" style="max-width: 200px; max-height: 70px;"><br>
                             <span style="font-size: 60%">Copyright © 2018 `+document.getElementsByName('brand_name')[0].value+`</span>
                         </span>
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
