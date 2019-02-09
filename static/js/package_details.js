@@ -50,7 +50,7 @@
 					var data = response.data.result.data;
 					$scope.couponResponse.status = true;
 					$scope.couponResponse.discount = data.discount;
-					$scope.totalPrice = $scope.product[2] - $scope.couponResponse.discount;
+					$scope.totalPrice = ($scope.product[2] - $scope.couponResponse.discount).toFixed(2);
 					$scope.couponID = $scope.couponResponse.id;
 				}
 				else {
