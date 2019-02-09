@@ -31,6 +31,9 @@ async def create_coupongroup(pool, group_name, group_code, description, packages
     print('>> Generating Group: {1}  -->  {0}'.format(group_name, group_code))
     async with pool.acquire() as connection:
         async with connection.transaction():
+            if packages_covered_by_this_group == 'ALL':
+                q = "SELECT ID FROM eg_exam_packages;"
+                packages_covered_by_this_group = [_['id'] for _ in await connection.fetch(q)]
             q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description) VALUES ($1, $2, $3, $4) RETURNING ID;"
             if db_commit:
                 GID = await connection.fetchval(q, group_name, group_code, date_created, description)
@@ -50,10 +53,10 @@ async def main(db_commit):
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
-    group_name = 'Mega Package Non-Prestigious 12 month'
-    group_code = '1006'
-    description = "This mega package covers all the non-prestigious exams for 12 months"
-    packages_covered_by_this_group = [982]
+    group_name = 'All Packages'
+    group_code = '1008'
+    description = "This is a genaral purpose coupon group and includes all the packages. Currently its used exclusively by Type 1 coupons."
+    packages_covered_by_this_group = 'ALL'                  # 'ALL' is a keyword to pick all existing packages
 
     # Create group
     await create_coupongroup(pool, group_name, group_code, description, packages_covered_by_this_group, date_created, db_commit)
