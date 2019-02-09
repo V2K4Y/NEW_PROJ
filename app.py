@@ -72,7 +72,7 @@ class Application(tornado.web.Application):
             (r"/payment/failure", handlers.common.PaymentFailure),
             # API: Coupon
             (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
-            (r"/api/v1/couponPackagesAjax", handlers.api.CouponPackagesAjax),
+            (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),

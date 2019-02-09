@@ -1646,9 +1646,12 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
     if coupon['coupon_type'] == 1:
         if coupon['min_cart_value'] <= package['l0_curr_price']:
             DS['status'] = True
-            DS['discount'] = (package['l0_curr_price'] * coupon['percent_discount']) / 100
+            # Round is used to prevent any bad looking number with decimal
+            # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
+            DS['discount'] = round((package['l0_curr_price'] * coupon['percent_discount']) / 100)
             # If % discount exceeds the max, then overwrite with the coupon max applicable value
-            if DS['discount'] > coupon['max_discount']:
+            # Also there are cases, when max_discount constraint is not applicable. In those cases its kept as 0
+            if coupon['max_discount'] and DS['discount'] > coupon['max_discount']:
                 DS['discount'] = coupon['max_discount']
         else:
             DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
@@ -1671,19 +1674,16 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
     return DS
 
 
-# Ajax to get packages applicable against the entered coupon
-class CouponPackagesAjax(BaseHandler):
+class PackageActivationCodeAjax(BaseHandler):
+    '''
+    This class is to be exclusively used for activation code, and not for coupons.
+    Hence it rejects any valid coupon that would be enetered.
+    '''
     async def post(self):
-        DS = {
-            'status': False,
-            'error': '',
-            'json_url': None
-        }
         data = escape.json_decode(self.request.body)
         coupon_code = await self.sanitize_input(data.get("coupon", ""))
 
         if not coupon_code:
-            DS['error'] = "No coupon code entered"
             return self.write_api_response("", False, "No coupon code entered")
 
         async with self.settings['pool'].acquire() as connection:
@@ -1700,30 +1700,35 @@ class CouponPackagesAjax(BaseHandler):
         '''
         Checks
             1. Check if coupon code is valid
-            2. For a type 4 coupon check per user activation count
-            3. Check if coupon has expired
-            4. Check user independant 'activation_count' & 'total_issueable'
+            2. Only allow coupons which are direct activation codes for packages.
+               Reject the ones that are of other type like fixed % discount. Thus as of now only Type 3 & 4 qualify.
+            3. For a type 4 coupon check per user activation count
+            4. Check if coupon has expired
+            5. Check user independant 'activation_count' & 'total_issueable'
         '''
         # Check 1
         if not coupon:
-            DS['error'] = "Invalid coupon code"
-            return self.write_api_response("", False, "Invalid coupon code")
+            return self.write_api_response("", False, "Invalid activaion code")
 
         # Check 2
-        if coupon['coupon_type'] == 4:
-            if self.current_user is None:
-                return self.write_api_response("", False, "Please login to use this coupon")
-            else:
-                if per_user_count >= coupon['per_user_count']:
-                    return self.write_api_response("", False, "You have already used this coupon")
+        if coupon['coupon_type'] not in [3, 4]:
+            return self.write_api_response("", False, "This is not an activation code. Its a coupon ! Use it while purchasing package.")
 
         # Check 3
-        if getCurrentTime() >= coupon['expiry_date']:
-            return self.write_api_response("", False, "The coupon has expired")
+        if coupon['coupon_type'] == 4:
+            if self.current_user is None:
+                return self.write_api_response("", False, "Please login to use this activation code")
+            else:
+                if per_user_count >= coupon['per_user_count']:
+                    return self.write_api_response("", False, "You have already used this activation code")
 
         # Check 4
+        if getCurrentTime() >= coupon['expiry_date']:
+            return self.write_api_response("", False, "Activation code has expired")
+
+        # Check 5
         if coupon['activation_count'] >= coupon['total_issueable']:
-            return self.write_api_response("", False, "Coupon already used")
+            return self.write_api_response("", False, "Activation code already used")
         
         json_url = '/static/json/coupon_menu/coupgrp_%s_%s.json' % (self.eg_hosttable_prefix, coupon['coupongroup_id'])
         return self.write_api_response(json_url)

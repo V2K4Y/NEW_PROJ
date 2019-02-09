@@ -192,7 +192,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         }
         $scope.fetchRedeemPacks = function () {
             var couponCode = $scope.headerCouponCode;
-            var req = {method:'POST',url:'/api/v1/couponPackagesAjax',data:{'coupon':couponCode.toLowerCase()},headers:{'Content-Type':'application/json'}};
+            var req = {method:'POST',url:'/api/v1/packageActivationCodeAjax',data:{'coupon':couponCode.toLowerCase()},headers:{'Content-Type':'application/json'}};
                 $http(req).then(function(response){
                     var data = response.data;
                     if (data.status) {
