@@ -243,5 +243,21 @@
                 $scope.sec_home[index2] = temp;
             }
         }
+        $scope.check_right_wrong_ans_class = function (index, correct_ans_keys, user_inputs) {
+            if(correct_ans_keys.indexOf(index) > -1) {
+                return 'ts_right_ans'; 
+            }
+            else if(user_inputs) {
+                if(user_inputs.indexOf(index.toString()) > -1) {
+                    return 'ts_wrong_ans';
+                }
+                else {
+                    return '';
+                }
+            }
+            else {
+                return '';
+            }
+        }
     }]);
 })(angular);

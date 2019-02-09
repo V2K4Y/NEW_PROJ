@@ -7,7 +7,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="icon" href="{{ r_data['logo_favicon'] }}" />
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.1/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
 	<link rel="stylesheet" href="{{ static_url('css/test_application.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
@@ -124,9 +124,50 @@
 							<div class="NwQs_QuesFormatFirst" ng-if="!show_single_question['que'][viewLangInt]['fname']">
 								<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
 								<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
-								<ul class="quest_ans_click">
+								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 									<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
 								</ul>
+								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
+									<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+										<input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
+									</li>
+								</ul>
+								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
+									<li style="border-bottom:unset!important">
+										<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
+									</li>
+								</ul>
+								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
+									<li style="border-bottom:unset!important">
+										<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+									</li>
+								</ul>
+								<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
+									<center>
+										<table>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add(1)">1</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(2)">2</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(3)">3</button></td>
+											</tr>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add(4)">4</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(5)">5</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(6)">6</button></td>
+											</tr>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add(7)">7</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(8)">8</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(9)">9</button></td>
+											</tr>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add('.')">.</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(0)">0</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add('b')"><i class="fas fa-backspace"></i></button></td>
+											</tr>
+										</table>
+									</center>
+								</div>
 							</div>
 							<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname']" >
 								<div class="NwQs_FormatLeftPart">
@@ -138,9 +179,50 @@
 								<div class="NwQs_FormatLeftRight">
 									<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
 									<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
-									<ul class="quest_ans_click">
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 										<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
 									</ul>
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
+										<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+											<input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
+										</li>
+									</ul>
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
+										<li style="border-bottom:unset!important">
+											<input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+										</li>
+									</ul>
+									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
+										<li style="border-bottom:unset!important">
+											<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+										</li>
+									</ul>
+									<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
+										<center>
+											<table>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add(1)">1</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(2)">2</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(3)">3</button></td>
+												</tr>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add(4)">4</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(5)">5</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(6)">6</button></td>
+												</tr>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add(7)">7</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(8)">8</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(9)">9</button></td>
+												</tr>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add('.')">.</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(0)">0</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add('b')"><i class="fas fa-backspace"></i></button></td>
+												</tr>
+											</table>
+										</center>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -151,7 +233,7 @@
 		<div class="NwQs_stickyDiv">
 			<div class="row">
 				<div class="stickyDiv_left">
-					<button type="button" class="btn NwQs_ResponseBtn" ng-click="clear_response()">Clear Response</button>
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="clear_response(show_single_question.qtmpl)">Clear Response</button>
 				</div>
 				<div class="stickyDiv_right">
 					<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Solve this question later</button>
@@ -437,7 +519,7 @@
 				<div class="NwQs_stickyDiv NwIns_stickyDiv">
 					<div class="row">
 						<div class="stickyDiv_left">
-							<button ng-if="ins_step == 1" ng-click="nis('prev')" type="button" class="btn NwQs_ResponseBtn"><i class="fa fa-long-arrow-left"></i>Go back</button>
+							<button ng-if="ins_step == 1" ng-click="nis('prev')" type="button" class="btn NwQs_ResponseBtn"><i class="fa fa-long-arrow-alt-left"></i>Go back</button>
 						</div>
 						<div class="stickyDiv_right">
 							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')">Next</button>

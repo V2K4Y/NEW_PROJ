@@ -489,7 +489,7 @@ class TestEvaluation(BaseHandler):
                             x['sec_id']: {
                                         'sec_name': x['sec_name'][default_language],
                                         'sec_questions': {
-                                            y['qid']: [y['max_marks'], y['neg_marks']]
+                                            y['qid']: [y['max_marks'], y['neg_marks'], y['qtmpl']]
                                             for y in x['sec_questions']
                                         }
                             }
@@ -512,7 +512,7 @@ class TestEvaluation(BaseHandler):
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
-                'user_input': dict()        # {'qid_1': [0, [1], [2], 1], 'qid_2': [1, [3], [3], 2]}  # [correct/wrong, [orig_ans], [wrong_answer], lang_code]
+                'user_input': dict()        # {'qid_1': [0, [1], [2], 1], 'qid_2': [1, [3], [3], 2]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code]
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
@@ -527,13 +527,47 @@ class TestEvaluation(BaseHandler):
                         Also the answer array that is stored in eg_user_report is modified in accordance with the test report generation requirements.
                         '''
                         lang_code = str(user_input['lang_code'])
-                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
+                        '''
+                        1,2,3 : 4 options, multi-tick, true/false
+                        4 : Subjective numeric
+                        5 : subjective non numeric
+                        '''
                         all_correct = True
-                        for idx in user_input['ans_arr']:
-                            idx = int(idx)
-                            if idx not in orig_ans_arr_mod:
+                        orig_ans_arr_mod = []
+                        if qtmpl in [1, 3]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                            if len(orig_ans_arr_mod) != len(user_input['ans_arr']):
                                 all_correct = False
-                                break
+                            else:
+                                for idx in user_input['ans_arr']:
+                                    if int(idx) not in orig_ans_arr_mod:
+                                        all_correct = False
+                                        break
+                        if qtmpl in [2]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                            correct_count = 0
+                            for idx in user_input['ans_arr']:
+                                if int(idx) in orig_ans_arr_mod:
+                                    correct_count += 1
+                            # If Any wrong answer is marked
+                            if len(user_input['ans_arr'])-correct_count > 0:
+                                all_correct = False
+                            if 0 < correct_count < len(orig_ans_arr_mod) and all_correct:
+                                # Only if no wrong answer is marked and its not exactly same as the original answer
+                                # In short: Partially correct with no combination of wrong
+                                max_mark = qdata_reformed[sec_id]['sec_questions'][qid][0]
+                                qdata_reformed[sec_id]['sec_questions'][qid][0] = (correct_count * max_mark)/len(orig_ans_arr_mod)
+                        elif qtmpl in [4]:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                            user_input_ans = float(user_input['ans_arr'])
+                            if not( float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1]) ):
+                                all_correct = False
+                        elif qtmpl in [5]:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
+                            user_input_ans = str(user_input['ans_arr'])
+                            if user_input_ans != orig_ans_arr_mod:
+                                all_correct = False
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
@@ -728,7 +762,7 @@ class TestReportSubmissionData(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl]
         ]
         '''
         DS = {'shuffling': None, 'sec_questions': []}
@@ -768,7 +802,7 @@ class TestReportSubmissionData(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign']])
+                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'] ])
         self.write_api_response(DS)
 
 
@@ -791,7 +825,7 @@ class TestReportDataForPdf(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl]
         ]
         '''
         DS = []
@@ -832,7 +866,7 @@ class TestReportDataForPdf(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname])
+                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl']])
         self.write_api_response(DS)
 
 

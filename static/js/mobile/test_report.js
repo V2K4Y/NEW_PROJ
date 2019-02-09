@@ -236,5 +236,21 @@
         $scope._toString = function (arg) {
             return String.fromCharCode(65 + arg);
         }
+        $scope.check_right_wrong_ans_class = function (index, correct_ans_keys, user_inputs) {
+            if(correct_ans_keys.indexOf(index) > -1) {
+                return 'mob_pf_ts_right_ans'; 
+            }
+            else if(user_inputs) {
+                if(user_inputs.indexOf(index.toString()) > -1) {
+                    return 'mob_pf_ts_wrong_ans';
+                }
+                else {
+                    return '';
+                }
+            }
+            else {
+                return '';
+            }
+        }
     }]);
     })(angular);

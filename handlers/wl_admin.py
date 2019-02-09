@@ -123,12 +123,6 @@ class AddQuestion(BaseHandler):
         max_marks = self.get_body_argument('max_marks')
         neg_marks = self.get_body_argument('neg_marks')
         qstring = self.get_body_argument('question')
-        option0 = self.get_body_argument('option0')
-        option1 = self.get_body_argument('option1')
-        option2 = self.get_body_argument('option2')
-        option3 = self.get_body_argument('option3')
-        option4 = self.get_body_argument('option4', None)       # This is for some cases when certain questions can optionally have 5 options
-        answer_input = self.get_body_argument('answer')
         explanation = self.get_body_argument('explanation')
         L1 = self.get_body_argument('L1')
         L5 = self.get_body_argument('L5')
@@ -139,11 +133,52 @@ class AddQuestion(BaseHandler):
         duplicate_into_other = self.get_body_argument('duplicate_into_other', None)
         follows_previous = self.get_body_argument('follows_previous', None)
         files = self.request.files.get('attachments')
-
-        # Accounting for the optional option
-        options = [option0, option1, option2, option3]
-        if option4 is not None:
-            options.append(option4)
+        qa_template = int(self.get_body_argument('qa_template'))
+        options = []
+        q_answer_array = []
+        '''
+        1. 4 option                 :   Ans array = [[1, 0, 0, 0], ""]
+        2. Multi-tick               :   Ans array = [[1, 1, 0, 0], ""]
+        3. True False               :   Ans array = [[0, 0], ""]
+        4. Subjective Numeric       :   Ans array = [[0, 10], ""]                   # [0, 10]  ~  [min, max]
+        5. Subjective Non-Numeric   :   Ans array = [["hello"], ""]                 # Will become useful when we want to test againt a bunch of synonyms
+        '''
+        if qa_template == 1 or qa_template == 2:
+            options.append(self.get_body_argument('option0'))
+            options.append(self.get_body_argument('option1'))
+            options.append(self.get_body_argument('option2'))
+            options.append(self.get_body_argument('option3'))
+            option4 = self.get_body_argument('option4', None)       # This is for some cases when certain questions can optionally have 5 options
+            if option4 is not None:
+                options.append(option4)
+            answer_input = self.get_body_arguments('answer')
+            # answer reshaping
+            q_answer_array = [0] * len(options)
+            for x in answer_input:
+                q_answer_array[int(x)] = 1
+        elif qa_template == 3:
+            options.append("True")
+            options.append("False")
+            q_answer_array = [0] * 2
+            if self.get_body_argument('radios') == "1":
+                q_answer_array[0] = 1
+            elif self.get_body_argument('radios') == "0":
+                q_answer_array[1] = 1
+            else:
+                return self.write("<h1>Incorrect Qtemplate_3 Input</h1>")
+        elif qa_template == 4:
+            try:
+                min_ans = int(self.get_body_argument('min_ans'))
+            except ValueError:
+                min_ans = float(self.get_body_argument('min_ans'))
+            try:
+                max_ans = int(self.get_body_argument('max_ans'))
+            except ValueError:
+                max_ans = float(self.get_body_argument('max_ans'))
+            q_answer_array.append(min_ans)
+            q_answer_array.append(max_ans)
+        elif qa_template == 5:
+            q_answer_array.append(self.get_body_argument('ans'))
 
         # Determine question signature fate
         if follows_previous == "1": follows_previous = True
@@ -153,10 +188,6 @@ class AddQuestion(BaseHandler):
         else:                           duplicate_into_other = False
 
         # Basic checks
-        if len(options) < 4:
-            return self.write("<h1>Incorrect options length</h1>")
-        if not answer_input.isdigit():
-            return self.write("<h1>Incorrect answer_input</h1>")
         if not L5.isdigit():
             return self.write("<h1>Incorrect L5</h1>")
         if q_no is not None and not q_no.isdigit():
@@ -173,10 +204,6 @@ class AddQuestion(BaseHandler):
                 neg_marks = int(neg_marks)
         except:
             return self.write("<h1>Incorrect Question Marking QuestionSubmit()</h1>")
-
-        # answer reshaping
-        q_answer_array = [0 for _ in options]
-        q_answer_array[int(answer_input)] = 1
 
         if files:
             def getFileHash(x):
@@ -208,13 +235,13 @@ class AddQuestion(BaseHandler):
         options = [replaceSupSub(opt) for opt in options]
         explanation = replaceSupSub(explanation)
 
-        if L5 and L5_Section and qstring and options and answer_input:
+        if L5 and L5_Section and qstring and q_answer_array:
             try:
                 if q_no is not None:
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks)
+                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -226,7 +253,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks):
+async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -333,7 +360,8 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, follows_pre
                     'order_sign': order_sign,
                     'max_marks': max_marks,
                     'neg_marks': neg_marks,
-                    'que': que_dict
+                    'que': que_dict,
+                    'qtmpl': qa_template
                 })
                 # Update answer DS
                 answer[sec_id][qid] = ans_dict
