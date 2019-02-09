@@ -292,6 +292,11 @@ function add_template_3() {
 
 function add_template_4() {
     var html = `
+    <div class="allow_range">
+        <label class="col-md-3">Allow Range
+            <input type="checkbox" id="allow_range">
+        </label>
+    </div>
     <div class="form-group row">
         <label class="col-md-3 col-form-label" for="min_ans">
             <button class="btn btn-sm btn-danger" type="button" disabled>MIN ANSWER :</button>
@@ -300,7 +305,7 @@ function add_template_4() {
             <input class="form-control" id="min_ans" type="text" name="min_ans" placeholder="Enter the Minimum Value" required>
         </div>
     </div>
-    <div class="form-group row">
+    <div class="max_ans form-group row" style="display: none">
         <label class="col-md-3 col-form-label" for="max_ans">
             <button class="btn btn-sm btn-danger" type="button" disabled>MAX ANSWER :</button>
         </label>
@@ -311,6 +316,20 @@ function add_template_4() {
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
+    $("#allow_range").change(function() {
+        if(this.checked) {
+            $('.max_ans').show();
+        }
+        else {
+            $('.max_ans').hide();
+        }
+    });
+
+    $('#min_ans').change(function () {
+        if(!$('#allow_range').is(":checked")) {
+            $('#max_ans').val($('#min_ans').val());
+        }
+    });
     init_trumbowyg(['#editable-question', '#editable-explanation']);
     $('#add_5th_option').hide();
 }
