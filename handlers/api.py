@@ -535,7 +535,7 @@ class TestEvaluation(BaseHandler):
                         '''
                         all_correct = True
                         orig_ans_arr_mod = []
-                        if qtmpl in [1, 2, 3]:
+                        if qtmpl in [1, 3]:
                             orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
                             if len(orig_ans_arr_mod) != len(user_input['ans_arr']):
                                 all_correct = False
@@ -544,6 +544,20 @@ class TestEvaluation(BaseHandler):
                                     if int(idx) not in orig_ans_arr_mod:
                                         all_correct = False
                                         break
+                        if qtmpl in [2]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                            correct_count = 0
+                            for idx in user_input['ans_arr']:
+                                if int(idx) in orig_ans_arr_mod:
+                                    correct_count += 1
+                            # If Any wrong answer is marked
+                            if len(user_input['ans_arr'])-correct_count > 0:
+                                all_correct = False
+                            if 0 < correct_count < len(orig_ans_arr_mod) and all_correct:
+                                # Only if no wrong answer is marked and its not exactly same as the original answer
+                                # In short: Partially correct with no combination of wrong
+                                max_mark = qdata_reformed[sec_id]['sec_questions'][qid][0]
+                                qdata_reformed[sec_id]['sec_questions'][qid][0] = (correct_count * max_mark)/len(orig_ans_arr_mod)
                         elif qtmpl in [4]:
                             orig_ans_arr_mod = orig_ans_arr[lang_code][0]
                             user_input_ans = float(user_input['ans_arr'])
