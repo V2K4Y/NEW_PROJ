@@ -879,3 +879,13 @@ svg circle {
   left: 19px;
   display: none;
 }
+.numaric_key_space {
+  margin-top: 10px;
+}
+.numaric_key_space button {
+  margin: 0 10px 10px 0;
+  width: 5.3em;
+  height: 4em;
+  font-weight: bold;
+  border: 1px solid;
+}
