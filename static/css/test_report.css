@@ -738,3 +738,8 @@ ul.TS_breadcrumb_div li a:hover {
 .Ts_ques_explanation img, .question_class img, .question_exp img{
 	max-width: 100%;
 }
+.your_ans_tag {
+	position: absolute;
+	transform: translate(-37px,-33px);
+	right: 0;
+}

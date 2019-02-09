@@ -223,7 +223,6 @@
         $scope.next_jump = function (index) {
             $scope.show_single_data = $scope.show_data[index];
             $scope.current_index = index;
-            console.log($scope.show_single_data);
         }
         $scope.toogle_div = function (arg) {
             if (arg == 'close') {

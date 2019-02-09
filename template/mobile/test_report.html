@@ -223,20 +223,23 @@
 										</div>
 								  		<p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
 								  		<ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
-								  			<li ng-class="($index==show_single_data[4][0]) ? 'mob_pf_ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'mob_pf_ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]"><span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span> <span class="mob_pf_solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span><span class="mob_pf_solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong Answer</span></li>
+								  			<li ng-class="($index==show_single_data[4][0]) ? 'mob_pf_ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'mob_pf_ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]"><span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span> <span class="mob_pf_solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span><span class="mob_pf_solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong Answer</span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b>Your Answer</b></span></li>
 										</ul>
 										<ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 2">
-											<li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index"><span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="mob_pf_solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_right_ans'">Correct Answer</span><span class="mob_pf_solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_wrong_ans'">Wrong Answer</span></li>
+											<li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index"><span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="mob_pf_solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_right_ans'">Correct Answer</span><span class="mob_pf_solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_wrong_ans'">Wrong Answer</span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b>Your Answer</b></span></li>
 										</ul>
 										<ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 4">
 											<li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
 												<span ng-bind="show_single_data[5]"></span>
 												<span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
 												<span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
+												<span class="your_ans_tag"><b>Your Answer</b></span>
 											</li>
 											<li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
-												<span>The answer is in between <span ng-bind="show_single_data[4][0]"></span> and <span ng-bind="show_single_data[4][1]"></span></span>
+												<span ng-if="show_single_data[4][0] != show_single_data[4][1]">The answer is in between <span ng-bind="show_single_data[4][0]"></span> and <span ng-bind="show_single_data[4][1]"></span></span>
+												<span ng-if="show_single_data[4][0] == show_single_data[4][1]" ng-bind="show_single_data[4][0]"></span>
 												<span class="mob_pf_solution_right_ans">Correct Answer</span>
+												<span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your Answer</b></span>
 											</li>
 										</ul>
 										<ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 5">
@@ -244,10 +247,12 @@
 												<span ng-bind="show_single_data[5]"></span>
 												<span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
 												<span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
+												<span class="your_ans_tag"><b>Your Answer</b></span>
 											</li>
 											<li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
 												<span ng-bind="show_single_data[4]"></span>
 												<span class="mob_pf_solution_right_ans">Correct Answer</span>
+												<span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your Answer</b></span>
 											</li>
 										</ul>
 								  		<div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6]">
