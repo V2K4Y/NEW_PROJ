@@ -25,7 +25,8 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 
 EXPIRY_DATE  = "31/Dec/2026 11:59:59 PM"
-EXPIRY_DATE = datetime.strptime(EXPIRY_DATE, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+EXPIRY_DATE = datetime.strptime(EXPIRY_DATE, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+
 GROUP_META = {
         # group_code: [price, validity]
         '1000': [199, 30],
@@ -35,6 +36,7 @@ GROUP_META = {
         '1004': [199, 30],
         '1005': [99, 30],
         '1006': [599, 365],
+        '1008': [0, 0],                 # This is a fixed % discount applied on all packages. Hence these parameters are useless.
         '9000': [199, 30],
         '9001': [699, 365],
         '9002': [99, 30],
@@ -126,7 +128,7 @@ async def get_group_code_id_map(pool, CODES):
     return group_code_id_map
 
 
-async def insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit):
+async def insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     # Get group id from group code
     group_code_id_map = await get_group_code_id_map(pool, CODES)
@@ -143,10 +145,38 @@ async def insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type,
                     max_discount = GROUP_META[group_code][0]
                     # Insert into 'eg_coupons'
                     if db_commit:
-                        q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, EXPIRY_DATE)
-                                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING ID;''' % WL_CLIENT_ID
-                        await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, date_created, EXPIRY_DATE)
+                        q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, EXPIRY_DATE)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ID;''' % WL_CLIENT_ID
+                        await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, EXPIRY_DATE)
                 print('Added %s GROUP %s COUPONS. GID: %s  |  WL_CLIENT: %s' % (len(coupons), group_code, group_code_id_map[group_code], WL_CLIENT_ID))
+
+
+async def main_type_1(db_commit):
+    GEN_CONFIG = {
+        '1008': 10000
+    }
+    WL_CLIENT_ID = 1
+    CODES = generate_codes_by_config(GEN_CONFIG)
+
+    # Code verification
+    if not verify_codes_by_config(GEN_CONFIG, CODES):
+        print("PROCESS FAILED")
+        sys.exit()
+    else:
+        print("PROCESS PASSED")
+
+    # default coupon values
+    date_created = "10/Feb/2019 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    coupon_type = 1
+    coupon_price = 0
+    min_cart_value = 0
+    total_issueable = 1
+    per_user_count = 1
+    percent_discount = 40
+    name_prefix = 'February'
+    # Insert into 'eg_coupons'
+    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
 
 
 async def main_type_3(db_commit):
@@ -168,7 +198,7 @@ async def main_type_3(db_commit):
         print("PROCESS FAILED")
         sys.exit()
     else:
-        print('PROCESS PASSED')
+        print("PROCESS PASSED")
 
     # default coupon values
     date_created = "08/Feb/2019 12:00:00 AM"
@@ -178,9 +208,10 @@ async def main_type_3(db_commit):
     min_cart_value = 0
     total_issueable = 1
     per_user_count = 1
+    percent_discount = None
     name_prefix = 'February'
     # Insert into 'eg_coupons'
-    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
+    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
 
 
 async def main_type_4(db_commit):
@@ -195,14 +226,14 @@ async def main_type_4(db_commit):
         print("PROCESS FAILED")
         sys.exit()
     else:
-        print('PROCESS PASSED')
+        print("PROCESS PASSED")
 
     # Code verification
     if not verify_codes_by_config(GEN_CONFIG, CODES):
         print("PROCESS FAILED")
         sys.exit()
     else:
-        print('PROCESS PASSED')
+        print("PROCESS PASSED")
 
     # default coupon values
     date_created = "18/Nov/2018 12:00:00 AM"
@@ -212,11 +243,12 @@ async def main_type_4(db_commit):
     min_cart_value = 0
     total_issueable = 25000
     per_user_count = 1
+    percent_discount = None
     name_prefix = 'November'
     # Insert into 'eg_coupons'
-    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, name_prefix, db_commit)
+    await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
 
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main_type_3(db_commit=False))
+    loop.run_until_complete(main_type_1(db_commit=False))
