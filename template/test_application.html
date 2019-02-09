@@ -142,6 +142,32 @@
 										<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
 									</li>
 								</ul>
+								<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
+									<center>
+										<table>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add(1)">1</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(2)">2</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(3)">3</button></td>
+											</tr>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add(4)">4</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(5)">5</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(6)">6</button></td>
+											</tr>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add(7)">7</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(8)">8</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(9)">9</button></td>
+											</tr>
+											<tr>
+												<td><button class="btn" ng-click="numeric_keypad_add('.')">.</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add(0)">0</button></td>
+												<td><button class="btn" ng-click="numeric_keypad_add('b')"><i class="fas fa-backspace"></i></button></td>
+											</tr>
+										</table>
+									</center>
+								</div>
 							</div>
 							<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname']" >
 								<div class="NwQs_FormatLeftPart">
@@ -171,33 +197,33 @@
 											<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
 										</li>
 									</ul>
+									<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
+										<center>
+											<table>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add(1)">1</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(2)">2</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(3)">3</button></td>
+												</tr>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add(4)">4</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(5)">5</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(6)">6</button></td>
+												</tr>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add(7)">7</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(8)">8</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(9)">9</button></td>
+												</tr>
+												<tr>
+													<td><button class="btn" ng-click="numeric_keypad_add('.')">.</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add(0)">0</button></td>
+													<td><button class="btn" ng-click="numeric_keypad_add('b')"><i class="fas fa-backspace"></i></button></td>
+												</tr>
+											</table>
+										</center>
+									</div>
 								</div>
-							</div>
-							<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
-								<center>
-									<table>
-										<tr>
-											<td><button class="btn" ng-click="numeric_keypad_add(1)">1</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add(2)">2</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add(3)">3</button></td>
-										</tr>
-										<tr>
-											<td><button class="btn" ng-click="numeric_keypad_add(4)">4</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add(5)">5</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add(6)">6</button></td>
-										</tr>
-										<tr>
-											<td><button class="btn" ng-click="numeric_keypad_add(7)">7</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add(8)">8</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add(9)">9</button></td>
-										</tr>
-										<tr>
-											<td><button class="btn" ng-click="numeric_keypad_add('.')">.</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add(0)">0</button></td>
-											<td><button class="btn" ng-click="numeric_keypad_add('b')"><i class="fas fa-backspace"></i></button></td>
-										</tr>
-									</table>
-								</center>
 							</div>
 						</div>
 					</div>
