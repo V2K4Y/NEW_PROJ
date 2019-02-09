@@ -18,8 +18,8 @@
 						<div class="mob_Ts_payunlock_paper_head">
 							<h4 ng-bind="product[0]"></h4>
 							<p class="mob_TS_pay_paper_price"><span class="mob_TS_pay_priceless"><sup>₹</sup><span ng-bind="product[2]"></span></span>
-							<span class="mob_TS_pay_realprice"><sup>₹</sup><span class="mob_TS_pay_realprice_line"><span ng-bind="product[3]"></span></span></span> </p>
-							<p class="mob_TS_pay_disc_perc" ng-bind="'SAVE ' + pack_discount(product[2], product[3]) + '%'"></p>
+							<span class="mob_TS_pay_realprice" ng-if="product[2] != product[3]"><sup>₹</sup><span class="mob_TS_pay_realprice_line"><span ng-bind="product[3]"></span></span></span> </p>
+							<p class="mob_TS_pay_disc_perc" ng-bind="'SAVE ' + pack_discount(product[2], product[3]) + '%'" ng-if="product[2] != product[3]"></p>
 							<p class="mob_TS_item_valid">For  <ins ng-bind="' '+product[4]+' days '"></ins></p>
 						</div>
 						<div class="mob_payment_item_detail">
