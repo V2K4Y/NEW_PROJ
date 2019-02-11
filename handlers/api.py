@@ -1980,8 +1980,15 @@ class ExamNameAjaxSearch(BaseHandler):
                         url = '/exams/%s/%s' % (seo_transform(match['exam_name']), str(match['id']))
                     if match['level'] == 1:
                         url = '/ecatalog/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
+                        find_index = next((index for (index, d) in enumerate(DS) if d["name"] == match['exam_name']), None)
+                        if find_index != None:
+                            continue
                     elif match['level'] == 2:
                         url = '/tests/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
+                        find_index = next((index for (index, d) in enumerate(DS) if d["name"] == match['exam_name']), None)
+                        if find_index != None:
+                            DS[find_index] = {'name': match['exam_name'],'url': url}
+                            continue
                     DS.append({
                         'name': match['exam_name'],
                         'url': url
