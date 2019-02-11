@@ -241,7 +241,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self.settings['pool'], self.settings['log'], L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
+                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -253,7 +253,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -264,7 +264,7 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, follows_pre
     '''
 
     q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
-    async with pool.acquire() as connection:
+    async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             res = await connection.fetchrow(q, L5_id)
 
@@ -372,14 +372,22 @@ async def addUpdateQuestion(pool, log, L5_id, L5_Section, lang_code, follows_pre
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
             sect_data = escape.json_encode(sect_data)
-            async with pool.acquire() as connection:
+            async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
                     if q_no is None:
-                        log.info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (q_no, L5_id))
+                        self.settings['log'].info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
                     else:
-                        log.info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
+                        self.settings['log'].info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (q_no, L5_id))
+                    ################################################################################################
+                    # EXPERIMENTAL FEATURE TO GENERATE QUESTION INPUT / EDIT ANALYTICS
+                    # ALSO THE TABLE ONLY EXISTS FOR PRIVILEDGED CLIENT
+                    if str(self.eg_hosttable_prefix) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
+                        q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing) VALUES($1, $2, $3);"
+                        await connection.execute(q, self.current_user, L5_id, bool(q_no is not None))
+                        self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
+                    ################################################################################################
             break
     return (1, "<h1>Updated</h1>")
 
