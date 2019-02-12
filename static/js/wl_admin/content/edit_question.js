@@ -54,7 +54,7 @@ function load_body() {
                 add_edit_q(resp.result.data.last_q_no+1);
                 $('#edit_q select').val(q_no);
                 $('.disp_ques_no').hide();
-                $('.edit_q').css("padding-left","15px");
+                $('#edit_q').css("margin-left","0");
                 $('.ques_button').html(`Question No. ${q_no+1}`)
                 // Updating lang_supported in select.
                 update_lang_supp(resp.result.data.lang_supported, resp.result.data.lang_code);
