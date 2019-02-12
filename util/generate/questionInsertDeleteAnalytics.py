@@ -49,29 +49,29 @@ async def main():
     for ins in res:
         uid = ins['user_id']
         if uid not in USER_INSIGHT:
-           USER_INSIGHT[uid] = {
-               'name': ins['user_name'].title(),
-               'test_names': set(),
+            USER_INSIGHT[uid] = {
+                'name': ins['user_name'].title(),
+                'test_names': set(),
                 'edited': 0,
                 'inserted': 0
-           }
+                }
         USER_INSIGHT[uid]['test_names'].add(ins['test_name'])
         if ins['editing']:
             USER_INSIGHT[uid]['edited'] += 1
         else:
             USER_INSIGHT[uid]['inserted'] += 1
-    
+
     # Sort by username
     USER_INSIGHT_REFORMED = []
     for uid, node in USER_INSIGHT.items():
-        test_names = ','.join(sorted(list(node['test_names'])))
+        test_names = ', '.join(sorted(list(node['test_names'])))
         USER_INSIGHT_REFORMED.append([node['name'], test_names, node['edited'], node['inserted']])
     USER_INSIGHT_REFORMED.sort(key=lambda x: x[0])
 
     fname = getFileName(DATE_FROM, DATE_TO)
     with open(fname, 'w') as f:
         writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(['name', 'test_names', 'inserted', 'edited'])
+        writer.writerow(['name', 'test_names', 'edited', 'inserted'])
         writer.writerows(USER_INSIGHT_REFORMED)
 
 if __name__ == '__main__':
