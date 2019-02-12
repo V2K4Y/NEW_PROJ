@@ -259,5 +259,14 @@
                 return '';
             }
         }
+        $scope.convert_to_timer = function(secTime) {
+            if (secTime) {
+                var hours = Math.floor(secTime/3600);
+                var min_left = Math.floor(secTime - (hours*3600));
+                var min = Math.floor(min_left/60);
+                var sec = Math.floor(min_left - (min*60));
+                return $scope.add_zero_front(min) + ':' + $scope.add_zero_front(sec);
+            }
+		}
     }]);
 })(angular);

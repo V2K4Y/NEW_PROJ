@@ -174,11 +174,11 @@ ul.mobQS_quest_ans_click li {
   margin: 13px 0 13px 0;
 }
 .mobQS_ques_start_head_lft {
-  width: 50%;
+  width: 30%;
   display: inline-block;
 }
 .mobQS_ques_start_head_rgt {
-  width: 48%;
+  width: 68%;
   display: inline-block;
   text-align: right;
 }
@@ -195,7 +195,7 @@ ul.mobQS_quest_ans_click li {
 .mobQS_ques_start_head_rgt p ._star {
   color: #bfc5dd;
   font-size: 30px;
-  margin-left: 14px;
+  margin-left: 5px;
 }
 .mobQS_ques_start_head_rgt p {
   font-size: 15px;
@@ -560,7 +560,7 @@ ul.mobQS_quest_ans_click li {
 .ts_marking {
   padding: 0px 9px;
   color: white;
-  border-radius: 46%;
+  border-radius: 7px;
 }
 .positive {
   background: green;
@@ -888,4 +888,10 @@ svg circle {
   height: 4em;
   font-weight: bold;
   border: 1px solid;
+.timer_class {
+  margin-right: 5px;
+  background: lightgray;
+  padding: 5px;
+  border-radius: 5px;
+  font-family: sans-serif;
 }
