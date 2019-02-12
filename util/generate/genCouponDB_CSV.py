@@ -34,7 +34,7 @@ async def getCouponsByGroupCode(gcode, WL_CLIENT, date_created):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-                SELECT C.ID, CG.group_code, C.coupon_code, EP.validity
+                SELECT DISTINCT(C.ID), CG.group_code, C.coupon_code, EP.validity
                 FROM eg_%s_coupons AS C
                 INNER JOIN eg_coupon_groups AS CG ON CG.ID = C.coupongroup_id
                 INNER JOIN eg_coupongroup_package_map AS CPM ON CPM.coupongroup_id = CG.ID
@@ -50,12 +50,12 @@ async def getCouponsByGroupCode(gcode, WL_CLIENT, date_created):
 async def main():
     rows = []
     
-    date_created = "08/Feb/2019 12:00:00 AM"
+    date_created = "12/Feb/2019 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
-    WL_CLIENT = 1
+    WL_CLIENT = 3
 
     rows.append(['No.', 'ID', 'Group Code', 'Duration (days)', 'Coupon Code'])
-    gcode = '1006'
+    gcode = '1009'
     codes = await getCouponsByGroupCode(gcode, WL_CLIENT, date_created)
     for i in codes:
         rows.append([len(rows), i[0], i[1], i[2], i[3]])
