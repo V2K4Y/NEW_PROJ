@@ -127,10 +127,10 @@ function toggleTestDuration() {
 jQuery(function ($) {
     /*
     Tasks to complete before form submit:
-        1. Certain input tags like select are not submitted when "disabled", and hence are not submitted.
-           So they need to be enabled before submit
+        1. Certain input tags like select are not submitted when "disabled"
+           Enable them before submit
         2. When sectional timing is enabled, total duration gets hidden and holds a dummy value.
-           So in such cases, summation of individual sectional time, needs to be totalled into "duration"
+           Summation of individual sectional time, needs to be totalled into "duration"
     */
     $('form').bind('submit', function () {
         // TASK 1
