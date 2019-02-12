@@ -9,7 +9,7 @@ import requests, csv
 from collections import OrderedDict
 import random, sys
 
-dotenv_path = join(dirname(__file__), '../.env')
+dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 import asyncpg
@@ -35,7 +35,7 @@ async def main(BANNED_L5_section_ids):
     CSV_DUMP_DATA = dict()
     TAXONOMY_DATA = dict()
 
-    heading = ['L0_id', 'L1_id', 'L2_id', 'L3_id', 'L4_id', 'L5_id', 'L5_name', 'sec_id', 'sec_name', 'q_id', 'fid', 'fname', 'q_string', 'q_option', 'ans_array', 'explanation']
+    heading = ['L0_id', 'L1_id', 'L2_id', 'L3_id', 'L4_id', 'L5_id', 'L5_name', 'sec_id', 'sec_name', 'q_id', 'fid', 'qtmpl', 'lang_code', 'fname', 'q_string', 'q_option', 'ans_array', 'explanation']
 
     def getidTemplate(level, IID):
         x = "L%s_%s" % (level, IID)
@@ -43,93 +43,90 @@ async def main(BANNED_L5_section_ids):
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID FROM eg_tests WHERE section_id != ALL($1::int[]);"
+            q = "SELECT ID FROM eg_tests WHERE section_id != ALL($1::int[]) LIMIT 30;"
             L5_ids = [i['id'] for i in await connection.fetch(q, BANNED_L5_section_ids)]
 
             N, last_update = len(L5_ids), time.time()
             for idx_l5, L5_id in enumerate(L5_ids):
-                CSV_DUMP_DATA[L5_id] = []
-
                 q = '''
-                SELECT
-                    L0.ID as L0_id, L1.ID as L1_id, L2.ID as L2_id, L3.ID as L3_id, L4.ID as L4_id, L5.ID as L5_id,
-                    L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name as L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, L5.test_name as L5_name,
-                    L5.qdata, L5.answer
-                FROM
-                    eg_tests AS L5
-                INNER JOIN
-                    eg_sections AS L4
-                ON
-                    L5.section_id = L4.ID
-                INNER JOIN
-                    eg_sections AS L3
-                ON
-                    L4.parent_id = L3.ID
-                INNER JOIN
-                    eg_exams AS L2
-                ON
-                    L3.exam_id = L2.ID
-                INNER JOIN
-                    eg_exams AS L1
-                ON
-                    L2.parent_id = L1.ID
-                INNER JOIN
-                    eg_exams AS L0
-                ON
-                    L1.parent_id = L0.ID
-                WHERE L5.ID=$1;
-                '''
-
+                    SELECT
+                        L0.ID as L0_id, L1.ID as L1_id, L2.ID as L2_id, L3.ID as L3_id, L4.ID as L4_id, L5.ID as L5_id,
+                        L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name as L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, L5.test_name as L5_name,
+                        L5.qdata, L5.answer
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L5.section_id = L4.ID
+                    INNER JOIN eg_sections AS L3 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_exams AS L2 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_exams AS L0 ON L1.parent_id = L0.ID
+                    WHERE L5.ID=$1;
+                    '''
                 res = await connection.fetchrow(q, L5_id)
 
                 qdata = json.loads(res['qdata'])
                 answer = json.loads(res['answer'])
+                CSV_DUMP_DATA[L5_id] = []
 
                 for sec in qdata['sec_details']:
                     sec_id = sec['sec_id']
                     sec_name = sec['sec_name']
                     for que in sec['sec_questions']:
+                        # Language dependant part
                         q_id = que['qid']
                         fid = que.get('fid', None)
-                        fname = que.get('fname', None)
-                        q_string = que['q_string']
-                        q_option = json.dumps(que['q_option'])
-                        # Dumping option as |#%&@ separated
-                        q_option = '|#%'.join(que['q_option'])
-                        ans_array = json.dumps(answer[sec_id][q_id][0])
-                        # Dumping ans_array as |#%&@ separated
-                        ans_array = '|#%'.join([str(i) for i in answer[sec_id][q_id][0]])
-                        explanation = answer[sec_id][q_id][1]
+                        qtmpl = que['qtmpl']
+                        # Language independant part
+                        if 'que' not in que:
+                            continue
 
-                        #CSV_DUMP_DATA[L5_id].append([res['l0_name'], res['l1_name'], res['l2_name'], res['l3_name'], res['l4_name'], res['l5_name'], res['l5_id'], sec_id, sec_name, q_id, fid, fname, q_string, q_option, ans_array, explanation])
-                        CSV_DUMP_DATA[L5_id].append([
-                            getidTemplate(0, res['l0_id']),
-                            getidTemplate(1, res['l1_id']),
-                            getidTemplate(2, res['l2_id']),
-                            getidTemplate(3, res['l3_id']),
-                            getidTemplate(4, res['l4_id']),
-                            getidTemplate(5, res['l5_id']),
-                            res['l5_name'], sec_id, sec_name, q_id, fid, fname, q_string, q_option, ans_array, explanation])
+                        for lang_code, lang_handle in que['que'].items():
+                            fname = lang_handle.get('fname', None)
+                            q_string = lang_handle['q_string']
+                            # Dumping option as |#%&@ separated
+                            q_option = '|#%'.join(lang_handle['q_option'])
+                            # Dumping ans_array as |#%&@ separated
+                            ans_array = '|#%'.join([str(i) for i in answer[sec_id][q_id][lang_code][0]])
+                            explanation = answer[sec_id][q_id][lang_code][1]
 
-                        if time.time() - last_update > 2:
-                            last_update = time.time()
-                            print('Progress:', round(idx_l5/N*100, 2), end='\r')
+                            CSV_DUMP_DATA[L5_id].append([
+                                getidTemplate(0, res['l0_id']),
+                                getidTemplate(1, res['l1_id']),
+                                getidTemplate(2, res['l2_id']),
+                                getidTemplate(3, res['l3_id']),
+                                getidTemplate(4, res['l4_id']),
+                                getidTemplate(5, res['l5_id']),
+                                res['l5_name'],
+                                sec_id,
+                                sec_name[lang_code],
+                                q_id,
+                                fid,
+                                qtmpl,
+                                lang_code,
+                                fname,
+                                q_string,
+                                q_option,
+                                ans_array,
+                                explanation
+                            ])
+
+                            if time.time() - last_update > 2:
+                                last_update = time.time()
+                                print('Progress:', round(idx_l5/N*100, 2), end='\r')
 
             # Update taxonomy
             queries = [
-                    "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0;",
-                    "SELECT ID, exam_name AS name FROM eg_exams WHERE level=1;",
-                    "SELECT ID, exam_name AS name FROM eg_exams WHERE level=2;",
-                    "SELECT ID, section_name AS name FROM eg_sections WHERE level=3;",
-                    "SELECT ID, section_name AS name FROM eg_sections WHERE level=4;",
-                    "SELECT ID, test_name AS name FROM eg_tests;"
+                "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0;",
+                "SELECT ID, exam_name AS name FROM eg_exams WHERE level=1;",
+                "SELECT ID, exam_name AS name FROM eg_exams WHERE level=2;",
+                "SELECT ID, section_name AS name FROM eg_sections WHERE level=3;",
+                "SELECT ID, section_name AS name FROM eg_sections WHERE level=4;",
+                "SELECT ID, test_name AS name FROM eg_tests;"
             ]
 
             for level, q in enumerate(queries):
                 res = await connection.fetch(q)
                 t_key = "L%s" % level
                 TAXONOMY_DATA[t_key] = [[getidTemplate(level, i['id']), i['name']] for i in await connection.fetch(q)]
-
             print('Progress: 100', ' '*20)
 
     # Uniqueness Check for taxonomy ID
@@ -144,22 +141,24 @@ async def main(BANNED_L5_section_ids):
     print('Unique test passed')
 
     '''
-    00       res['l0_name']
-    01       res['l1_name']
-    02       res['l2_name']
-    03       res['l3_name']
-    04       res['l4_name']
-    05       res['l5_name']
-    06       res['l5_id']
-    07       sec_id
-    08       sec_name
-    09       q_id
+    0        L0_id
+    1        L1_id
+    2        L2_id
+    3        L3_id
+    4        L4_id
+    5        L5_id
+    6        L5_name
+    7        sec_id
+    8        sec_name
+    9        q_id
     10       fid
-    11       fname
-    12       q_string
-    13       q_option
-    14       ans_array
-    15       explanation
+    11       qtmpl
+    12       lang_code
+    13       fname
+    14       q_string
+    15       q_option
+    16       ans_array
+    17       explanation
     '''
 
     DMP = 'anirban'
@@ -170,6 +169,7 @@ async def main(BANNED_L5_section_ids):
     mkdir(DMP)
     mkdir(path1)
 
+    ################################################################################################
     # Dump Question
     all_rows = []
     for value in CSV_DUMP_DATA.values():
@@ -188,7 +188,9 @@ async def main(BANNED_L5_section_ids):
             count_calculated_by_write += len(batch_rows)
         if time.time() - last_update > 2:
             print("Progress:", round(st_idx/N*100, 2), end='\r')
+    ################################################################################################
 
+    ################################################################################################
     # Dump Taxonomy
     path4 = "%s/%s.csv" % (DMP, 'taxonomy_dat')
     with open(path4, 'a', encoding='utf8') as f:
@@ -199,6 +201,7 @@ async def main(BANNED_L5_section_ids):
 
     print("Progress: 100", " "*10)
     print('count_calculated_by_write:', count_calculated_by_write)
+    ################################################################################################
 
 
 if __name__ == '__main__':
