@@ -936,6 +936,7 @@
 					document.getElementsByName('numAnswers')[0].value = parseFloat(next_value);
 				}
 			}
+		}
 		var per_question_timer = function() {
 			var question_timer_interval = $interval(function(){
 				if ($scope.s ==1) {
