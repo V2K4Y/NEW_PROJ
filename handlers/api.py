@@ -1896,9 +1896,17 @@ class PaymentHandler(BaseHandler):
             if final_amount == 0:
                 # Changing url to keep local testing easy, otherwise it will render with mainsite url
                 data['surl'] = '/payment/success_handler'
-                return self.render("coupon_payment_transition.html", data=data)
+                if self.x_device_auth_mech == 'header_based':
+                    self.write_api_response(data)
+                else:
+                    return self.render("coupon_payment_transition.html", data=data)
             else:
-                return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
+                if self.x_device_auth_mech == 'header_based':
+                    # For header based devices (android), data needs to be sent in api response
+                    data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
+                    self.write_api_response(data)
+                else:
+                    return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
 
 
 class PaymentSuccess(BaseHandler):
@@ -1935,7 +1943,11 @@ class PaymentSuccess(BaseHandler):
                         q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                         await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
-                self.redirect("/payment/success")
+                if self.x_device_auth_mech == 'header_based':
+                    # For header based devices (android), data needs to be sent in api response
+                    self.write_api_response(1)
+                else:
+                    self.redirect("/payment/success")
             else:
                 self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
                 self.write("No matching txnid found in database: %s" % txnid)
