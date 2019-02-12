@@ -988,6 +988,7 @@ class updateAjaxQuePreload(BaseHandler):
         q_data = {
             'lang_code': None,
             'lang_supported': None,
+            'last_q_no': None,
             'ans_arr': None,
             'max_marks': None,
             'neg_marks': None,
@@ -1024,6 +1025,7 @@ class updateAjaxQuePreload(BaseHandler):
                         if 0 <= q_no < len(sec['sec_questions']):
                             que = sec['sec_questions'][q_no]
                             q_data['lang_supported'] = decodeLanguageCode(lang_supported)
+                            q_data['last_q_no'] = len(sec['sec_questions'])
                             q_data['lang_code'] = lang_code
                             q_data['max_marks'] = que['max_marks']
                             q_data['neg_marks'] = que['neg_marks']

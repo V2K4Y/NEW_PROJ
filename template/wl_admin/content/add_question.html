@@ -90,17 +90,21 @@
                             <div class="row">
                                 <div class="col-sm-12 col-md-4 col-lg-4">
                                     <!-- Pull left for big screens else be in center -->
-                                    <div class="mt-2 text-center pull-left-md">
-                                        <span class="btn-sm btn-pill btn-danger">
+                                    <div class="ques_no mt-2 text-center pull-left-md">
+                                        <span class="disp_ques_no btn-sm btn-pill btn-danger">
                                             <span>
                                                 Que No:
                                             </span>
                                             <span id="displayed_q_no">
                                             </span>
                                         </span>
+                                        <span id="edit_q" class="btn-sm btn-pill btn-warning">
+                                            <select onchange="edit_q(this.value)">
+                                            </select>
+                                        </span>
                                     </div>
                                 </div>
-                                <div class="col-sm-12 col-md-4 col-lg-4">
+                                <div class="col-sm-12 col-md-4 col-lg-4 mt-2">
                                     <div class="text-center">
                                         <!--
                                             To prevent extra compution on server side, this option is not required when old question is getting edited.
@@ -187,7 +191,7 @@
                         <div class="card-body">
                             <div class="question">
                                 <div class="textbox_heading">
-                                    <button class="btn btn-sm btn-danger" type="button" disabled>Question</button>
+                                    <button class="ques_button btn btn-sm btn-danger" type="button" disabled>Question</button>
                                 </div>
                                 <!-- Question area -->
                                 <div>
@@ -282,7 +286,7 @@
                 <div class="modal-header">
                     <h4 class="modal-title">Select question from dropdown</h4>
                     <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
+                        <span aria-hidden="true">Ãƒâ€”</span>
                     </button>
                 </div>
                 <div class="modal-body text-center">
