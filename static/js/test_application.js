@@ -520,8 +520,8 @@
 				if(save_data.ans_arr) {
 					$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr = save_data.ans_arr;
 				}
-				if(!$scope.user_input_arr[sec_index_id].sec_data[index_id].time) {
-					$scope.user_input_arr[sec_index_id].sec_data[index_id].time = 1;
+				if(!$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer) {
+					$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer = 1;
 				}
 			}
 			else {
@@ -943,10 +943,10 @@
 					$interval.cancel(question_timer_interval);
 				}
 				var index_id = $scope.user_input_arr[$scope.currentSecIndex].sec_data.findIndex(a_key => a_key.qid == $scope.show_single_question.qid)
-				var time_add = index_id > -1 ? ($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].time ? $scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].time : 0) : 0;
+				var time_add = index_id > -1 ? ($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer ? $scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer : 0) : 0;
 				time_add ++;
-				$scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].time = time_add;
-				convert_to_timer($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].time);
+				$scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer = time_add;
+				convert_to_timer($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer);
 				// console.log($scope.user_input_arr);
 			}, 1000);
 		}

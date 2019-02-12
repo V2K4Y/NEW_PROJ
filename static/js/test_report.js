@@ -267,6 +267,9 @@
                 var sec = Math.floor(min_left - (min*60));
                 return $scope.add_zero_front(min) + ':' + $scope.add_zero_front(sec);
             }
-		}
+        }
+        $scope.add_zero_front = function(arg) {
+			return (arg < 10) ? "0"+arg : arg;
+		} 
     }]);
 })(angular);
