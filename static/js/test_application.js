@@ -944,10 +944,9 @@
 				}
 				var index_id = $scope.user_input_arr[$scope.currentSecIndex].sec_data.findIndex(a_key => a_key.qid == $scope.show_single_question.qid)
 				var time_add = index_id > -1 ? ($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer ? $scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer : 0) : 0;
+				convert_to_timer(time_add);
 				time_add ++;
 				$scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer = time_add;
-				convert_to_timer($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer);
-				// console.log($scope.user_input_arr);
 			}, 1000);
 		}
 
