@@ -110,6 +110,7 @@
 		$scope.onGoingTestSubmit = false;
 		$scope.specialHost = false;
 		$scope.currentSecIndex = 0;
+		$scope.questionTimer = "00:00";
 
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
@@ -236,6 +237,7 @@
 						background_timer();
 					}
 					ckeckRightButton();
+					per_question_timer();
 		        }
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
@@ -332,6 +334,7 @@
 						$scope.sections[i].sec_set = json_data[1][$scope.sections[i]['sec_id']];
 						$scope.sections[i].lastCounter = 1;
 					}
+					$scope.save_answers($scope.show_questions.sec_id, $scope.show_single_question.qid, 'ch_none', 4);
 					$scope.ajaxLoading = false;
 				}
 			},
@@ -370,6 +373,11 @@
 					else {
 						$scope.q_no_count = $scope.sections[arg].lastCounter;
 						$scope.show_pin_q($scope.sections[arg].lastCounter, $scope.sections[arg].sec_id, $scope.sections[arg].sec_questions[$scope.sections[arg].lastCounter-1].qid);
+					}
+					var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === $scope.show_questions.sec_id);
+					var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(a_key => a_key.qid === $scope.show_single_question.qid);
+					if(index_id == -1) {
+						$scope.save_answers($scope.show_questions.sec_id, $scope.show_single_question.qid, 'ch_none', 4);
 					}
 				}
 			}
@@ -442,6 +450,11 @@
 				}
 				else {
 					$scope.show_single_question = $scope.show_questions['sec_questions'][arg+1];
+					var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
+					var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(a_key => a_key.qid === $scope.show_single_question.qid);
+					if(index_id == -1) {
+						$scope.save_answers(sec_id, $scope.show_single_question.qid, 'ch_none', 4);
+					}
 					$scope.change_counter('inc');
 				}
 				$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
@@ -501,7 +514,15 @@
 					}
 				}
 				$scope.show_questions.counterN.counterNV += 1;
-				$scope.user_input_arr[sec_index_id].sec_data[index_id] = save_data;
+				$scope.user_input_arr[sec_index_id].sec_data[index_id].qid = save_data.qid;
+				$scope.user_input_arr[sec_index_id].sec_data[index_id].q_state = save_data.q_state;
+				$scope.user_input_arr[sec_index_id].sec_data[index_id].lang_code = save_data.lang_code;
+				if(save_data.ans_arr) {
+					$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr = save_data.ans_arr;
+				}
+				if(!$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer) {
+					$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer = 1;
+				}
 			}
 			else {
 				$scope.user_input_arr[sec_index_id].sec_data.push(save_data);
@@ -915,6 +936,26 @@
 					document.getElementsByName('numAnswers')[0].value = parseFloat(next_value);
 				}
 			}
+		}
+		var per_question_timer = function() {
+			var question_timer_interval = $interval(function(){
+				if ($scope.s ==1) {
+					$interval.cancel(question_timer_interval);
+				}
+				var index_id = $scope.user_input_arr[$scope.currentSecIndex].sec_data.findIndex(a_key => a_key.qid == $scope.show_single_question.qid)
+				var time_add = index_id > -1 ? ($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer ? $scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer : 0) : 0;
+				convert_to_timer(time_add);
+				time_add ++;
+				$scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer = time_add;
+			}, 1000);
+		}
+
+		var convert_to_timer = function(secTime) {
+			var hours = Math.floor(secTime/3600);
+			var min_left = Math.floor(secTime - (hours*3600));
+			var min = Math.floor(min_left/60);
+			var sec = Math.floor(min_left - (min*60));
+			$scope.questionTimer = $scope.add_zero_front(min) + ':' + $scope.add_zero_front(sec);
 		}
 	}]);
 })(angular);
