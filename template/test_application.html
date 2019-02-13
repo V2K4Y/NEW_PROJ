@@ -77,18 +77,6 @@
 			</div>
 		</div>
 		<div id="main">
-			<div class="NwQs_ExamTopic NwQs_ExTiming">
-				<div class="NwQs_ExamNameTab">
-					<ul class="ques_paper_breadcrumb">
-						<li><a>Chapter</a></li>
-						<li ng-bind="show_questions['sec_name'][viewLangInt]"></li>
-					</ul>
-				</div>
-				<div class="NwQs_langS">
-					<p class="NwQs_marking">Marks: <span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
-					<p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time"></span></p>
-				</div>
-			</div>
 			<div class="NwQs_ExamTopic">
 				<div class="NwQs_ExamNameTab">
 					<span class="NwQs_sectionText">Sections | </span>
@@ -117,12 +105,25 @@
 				</div>
 				<div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span>Report</div>
 			</div>
+			<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px;">
+				<div class="NwQs_ExamNameTab">
+					<ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
+						<li><h4><b>Question <span ng-bind="q_no_count"></span>:</b></h4></li>
+						<!-- <li ng-bind="show_questions['sec_name'][viewLangInt]"></li> -->
+					</ul>
+				</div>
+				<div class="NwQs_langS">
+					<p class="NwQs_marking">Time: <span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
+					<p class="NwQs_marking">Marks: <span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
+					<p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time"></span></p>
+				</div>
+			</div>
 			<div  class="container-fluid">
 				<div class="row">
 					<div class="col-sm-12 col-md-12 NwQs_show_Ques">
 						<div id="General_Physics" class="NwQs_Content_Open">
 							<div class="NwQs_QuesFormatFirst" ng-if="!show_single_question['que'][viewLangInt]['fname']">
-								<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
+								<h5 class=""><b><u>Question:</u></b></h5>
 								<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 									<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
@@ -171,13 +172,13 @@
 							</div>
 							<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname']" >
 								<div class="NwQs_FormatLeftPart">
-									<h3 class="ques_heading_nob">Comprehension:</h3>
+									<h5><b><u>Comprehension:</u></b></h5>
 									<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
 										<p>Your browser does not support iframes.</p>
 									</iframe>
 								</div>
 								<div class="NwQs_FormatLeftRight">
-									<h3 class="ques_heading_nob">Question <span ng-bind="q_no_count"></span>:</h3>
+									<h5 class=""><b><u>Question:</u></b></h5>
 									<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 										<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>
