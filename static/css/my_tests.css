@@ -576,6 +576,7 @@ ul.report_breadcrumb li a:hover {
   width: 4%;
 }
 .test_paper_sidebar {
+	margin-top: 5px;
     border: 1px solid #e4e4e4;
     background: #fff;
 }

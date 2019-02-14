@@ -50,12 +50,15 @@
 							</a>
 						</div>
 					</div>
+					{% if r_data.get('whitelabel_priviledge_client') %}
+					<div class="test_paper_sidebar">
+						<ul class="test_paper_feedback">
+							<li><img src="{{ static_url('images/discussion.png') }}" class="img-responsive " alt="sidebar_image"><a target="_self" href="https://forum.edugorilla.com/">Discussion</a></li>
+						</ul>
+					</div>
+					{% end %}
 				</div>
-				{% if r_data.get('whitelabel_priviledge_client') %}
-				<div class="col-xs-12 col-sm-6 col-md-6">
-				{% else %}
 				<div class="col-xs-12 col-sm-9 col-md-9">
-				{% end %}
 					<ul class="nav nav-tabs profile_tabs">
 						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
 					</ul>
@@ -64,7 +67,7 @@
 							<div class="tab-pane fade in active">
 								<div class="profile_test_paper" ng-if="bought_test == 0">
 									<div ng-if="!(show_test_data[1].length > 0)">
-										<center><h3 ng-bind="blank_msg"></h3></center>
+										<center><h4>You have not attempted any test yet.</h4></center>
 									</div>
 									<div class="exam_course_test_paper" ng-repeat="x in show_test_data[1]" ng-show="(($index > 9) ? moreValue : true)">
 										<div class="exam_course_test_paper_name">
@@ -80,7 +83,7 @@
 								<!--  package bought start-->
 								<div id="TS_bought" class="tab-pane" ng-if="bought_test == 1">
 									<div ng-if="!(show_test_data[1].length > 0)">
-										<center><h3 ng-bind="blank_msg"></h3></center>
+										<center><h4>You have not purchased any package yet.</h4></center>
 									</div>
 									<div ng-if="show_test_data[1].length > 0">
 										<div class="profile_test_paper" ng-repeat="x in show_test_data[1]" ng-show="(($index > 9) ? moreValue : true)" ng-init="showPackModel=false;showExams=false">
@@ -93,13 +96,13 @@
 														</span>
 														<div class="TSpackage_open" id="TSpackage_modal" ng-if=" x[2].length>0 && closeAnother==$index">
 															<table class="table Package_informtn_tble" border="1">
-	                                                            <tbody>
-	                                                                <tr ng-repeat="y in x[2]">
-	                                                                	<th ng-bind="y[0]+':'"></th>
-	                                                                	<td ng-bind="y[1]"></td>
-	                                                                </tr>
-	                                                            </tbody>
-	                                                        </table>
+															<tbody>
+																<tr ng-repeat="y in x[2]">
+																	<th ng-bind="y[0]+':'"></th>
+																	<td ng-bind="y[1]"></td>
+																</tr>
+															</tbody>
+															</table>
 														</div>
 													</div>
 												</div>
@@ -131,15 +134,6 @@
 						</div>
 					</div>
 				</div>
-				{% if r_data.get('whitelabel_priviledge_client') %}
-				<div class="col-xs-12 col-sm-3 col-md-3">
-					<div class="test_paper_sidebar">
-						<ul class="test_paper_feedback">
-							<li><img src="{{ static_url('images/discussion.png') }}" class="img-responsive " alt="sidebar_image"><a target="_self" href="https://forum.edugorilla.com/">Discussion</a></li>
-						</ul>
-					</div>
-				</div>
-				{% end %}
 			</div>
 		</div>
 	</div>
