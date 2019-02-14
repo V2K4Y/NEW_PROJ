@@ -512,7 +512,7 @@ class TestEvaluation(BaseHandler):
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
-                'user_input': dict()        # {'qid_1': [0, [1], [2], 1], 'qid_2': [1, [3], [3], 2]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code]
+                'user_input': dict()        # {'qid_1': [0, [1], [2], 1, 56], 'qid_2': [1, [3], [3], 2, 56]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, ques_timer]
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
@@ -571,11 +571,11 @@ class TestEvaluation(BaseHandler):
                         if all_correct:
                             insight[sec_id]['correct'] += 1
                             insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['sec_questions'][qid][0]
-                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
+                            insight[sec_id]['user_input'][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
                         else:
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
-                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code]
+                            insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
                     else:
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
@@ -762,7 +762,7 @@ class TestReportSubmissionData(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer]
         ]
         '''
         DS = {'shuffling': None, 'sec_questions': []}
@@ -789,6 +789,7 @@ class TestReportSubmissionData(BaseHandler):
                     correct_answer = rep[que['qid']][1]
                     user_input     = rep[que['qid']][2]
                     lang_code      = rep[que['qid']][3]
+                    ques_timer     = rep[que['qid']][4]
                     fname          = que['que'][lang_code].get('fname', None)
                 else:
                     answer_status  = None
@@ -797,12 +798,13 @@ class TestReportSubmissionData(BaseHandler):
                     orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
                     orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
                     correct_answer   = orig_ans_arr_mod
+                    ques_timer = 0
                     user_input       = None
                     fname            = que['que'][lang_code].get('fname', None)
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'] ])
+                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer])
         self.write_api_response(DS)
 
 
@@ -825,7 +827,7 @@ class TestReportDataForPdf(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl, ques_timer]
         ]
         '''
         DS = []
@@ -853,6 +855,7 @@ class TestReportDataForPdf(BaseHandler):
                     correct_answer = rep[que['qid']][1]
                     user_input     = rep[que['qid']][2]
                     lang_code      = rep[que['qid']][3]
+                    ques_timer     = rep[que['qid']][4]
                     fname          = que['que'][lang_code].get('fname', None)
                 else:
                     answer_status  = None
@@ -861,12 +864,13 @@ class TestReportDataForPdf(BaseHandler):
                     orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
                     orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
                     correct_answer   = orig_ans_arr_mod
+                    ques_timer = 0
                     user_input       = None
                     fname            = que['que'][lang_code].get('fname', None)
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl']])
+                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer])
         self.write_api_response(DS)
 
 
@@ -1896,9 +1900,17 @@ class PaymentHandler(BaseHandler):
             if final_amount == 0:
                 # Changing url to keep local testing easy, otherwise it will render with mainsite url
                 data['surl'] = '/payment/success_handler'
-                return self.render("coupon_payment_transition.html", data=data)
+                if self.x_device_auth_mech == 'header_based':
+                    self.write_api_response(data)
+                else:
+                    return self.render("coupon_payment_transition.html", data=data)
             else:
-                return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
+                if self.x_device_auth_mech == 'header_based':
+                    # For header based devices (android), data needs to be sent in api response
+                    data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
+                    self.write_api_response(data)
+                else:
+                    return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
 
 
 class PaymentSuccess(BaseHandler):
@@ -1935,7 +1947,11 @@ class PaymentSuccess(BaseHandler):
                         q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                         await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                         self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
-                self.redirect("/payment/success")
+                if self.x_device_auth_mech == 'header_based':
+                    # For header based devices (android), data needs to be sent in api response
+                    self.write_api_response(1)
+                else:
+                    self.redirect("/payment/success")
             else:
                 self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
                 self.write("No matching txnid found in database: %s" % txnid)
