@@ -1,3 +1,19 @@
+#edit_q {
+    margin-left: -1.7em;
+    padding-left: 25px;
+}
+#edit_q select {
+    outline: none;
+    background: none;
+    border: none;
+}
+
+.disp_ques_no {
+    position: relative;
+    z-index: 1;
+}
+
+
 .question {
     padding-left: 10%;
     padding-right: 10%;

@@ -64,6 +64,7 @@ function init_ontrigger(data) {
     objUpdate("lang_code", data.lang_supported);
     // Update displayed question number
     $('#displayed_q_no').html(data.curr_que);
+    add_edit_q(data.curr_que); 
     // Updating Add Explanation Button for new questions.
     $('#btn_add_exp span').html(`Add Explanation`)
     $('#btn_add_exp').show();
@@ -366,4 +367,3 @@ function set_template(template_type) {
         add_template_5();
     }
 }
-

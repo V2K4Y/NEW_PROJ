@@ -6,6 +6,11 @@ $(document).on('card_visible', function() {
     load_body();
 });
 
+function edit_q(q_no) {
+    var url = window.location.href.split('?');
+    window.location = url[0] + '?q_no=' + (parseInt(q_no) + 1);
+}
+
 function load_body() {
     /*
     Tasks:
@@ -46,6 +51,11 @@ function load_body() {
             if (!resp.status) {
                 $('body').html(resp.msg);
             } else {
+                add_edit_q(resp.result.data.last_q_no+1);
+                $('#edit_q select').val(q_no);
+                $('.disp_ques_no').hide();
+                $('#edit_q').css("margin-left","0");
+                $('.ques_button').html(`Question No. ${q_no+1}`) 
                 // Updating lang_supported in select.
                 update_lang_supp(resp.result.data.lang_supported, resp.result.data.lang_code);
                 // Updating slug_pos in max_marks
@@ -177,4 +187,12 @@ function updateQtemplateDropdown() {
 
 function already_trumobyw() {
     return $('#editable-question').parent().hasClass("trumbowyg-box trumbowyg-editor-visible trumbowyg-en trumbowyg");
+}
+
+function add_edit_q(last_q_no) {
+    var html = `<option disabled selected>Edit Question</option>`;
+    for(var q_no=1; q_no < last_q_no;q_no++) {
+        html += `<option value="${q_no-1}">Edit Ques: ${q_no}</option>`;
+    }
+    $('#edit_q select').html(html); 
 }
