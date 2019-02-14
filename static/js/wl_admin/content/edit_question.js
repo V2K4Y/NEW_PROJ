@@ -55,7 +55,7 @@ function load_body() {
                 $('#edit_q select').val(q_no);
                 $('.disp_ques_no').hide();
                 $('#edit_q').css("margin-left","0");
-                $('.ques_button').html(`Question No. ${q_no+1}`)
+                $('.ques_button').html(`Question No. ${q_no+1}`) 
                 // Updating lang_supported in select.
                 update_lang_supp(resp.result.data.lang_supported, resp.result.data.lang_code);
                 // Updating slug_pos in max_marks
@@ -194,5 +194,5 @@ function add_edit_q(last_q_no) {
     for(var q_no=1; q_no < last_q_no;q_no++) {
         html += `<option value="${q_no-1}">Edit Ques: ${q_no}</option>`;
     }
-    $('#edit_q select').html(html);
+    $('#edit_q select').html(html); 
 }
