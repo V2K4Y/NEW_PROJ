@@ -25,16 +25,17 @@ function getBtn(id, tt) {
 function createOption(id) {
     return {
         btns: [
-            ['strong', 'em', '|'],
+            ['strong', 'em', 'underline', '|'],
             ['superscript', 'subscript'],
             ['unorderedList', 'orderedList'],
             ['symbols']
         ],
         btnsDef: {
             symbols: {
-                dropdown: ['sum', 'delta', 'theta', 'Omega', 'phi', 'lambda', 'cap_lambda', 'eta', 'psi', 'pi', 'omega', 'tau',
+                dropdown: ['sum', 'delta', 'theta', 'Omega', 'phi', 'lambda', 'nu', 'cap_lambda', 'eta', 'psi', 'pi', 'omega', 'tau',
                     'proportion', 'infinity', 'degree', 'angstrom', 'alpha', 'beta', 'gamma', 'rupee', 'sqrt',
-                    'x01', 'x02', 'x03', 'x04'],
+                    'x01', 'x02', 'x03', 'x04', 'integral', 'implication', 'micro', 'plus_minus', 'rho', 'therefore',
+                    'since', 'for_all', 'division'],
                 title: '&Darr;',
                 hasIcon: false
             },
@@ -62,7 +63,17 @@ function createOption(id) {
             x01: getBtn(id, '&#8712;'),
             x02: getBtn(id, '&#8800;'),
             x03: getBtn(id, '&#8804;'),
-            x04: getBtn(id, '&#8805;')
+            x04: getBtn(id, '&#8805;'),
+            integral: getBtn(id, '&#8747;'),
+            implication: getBtn(id, '&#8658;'),
+            micro: getBtn(id, '&#956;'),
+            plus_minus: getBtn(id, '&#177;'),
+            rho: getBtn(id, '&#961;'),
+            nu: getBtn(id, '&#957;'),
+            therefore: getBtn(id, '&#8756;'),
+            for_all: getBtn(id, '&#8704;'),
+            division: getBtn(id, '&#247;'),
+            since: getBtn(id, '&#8757;')
         },
         autogrow: false
     };
