@@ -130,9 +130,18 @@ function showAddedFiles() {
         <table border="1" align="center">
             <tr><th style="padding:0 20px;">Files Added</th></tr>
             ${html}
-        </table>`);
+        </table>
+        <br>
+        <button class="btn btn-sm" type="button" onclick="resetImages()">Reset Images</button>
+        `);
     $('#file').hide();
     $('#fileList').fadeIn(500);
+}
+
+function resetImages() {
+    $('#fileList').html('');
+    $('#file').val('');
+    $('#file').show();
 }
 
 function editNext() {
