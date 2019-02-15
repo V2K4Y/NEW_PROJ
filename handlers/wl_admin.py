@@ -91,6 +91,49 @@ class CustomizeHomepage(BaseHandler):
         self.render("wl_admin/settings/customize_homepage.html")
 
 
+class ClassroomAssistUsers(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/classroom_assist/users.html")
+
+class ClassroomAssistSchedules(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/classroom_assist/schedules.html")
+
+    @userLevel5
+    async def post(self):
+        test_name = self.get_body_argument('test_name')
+        test_desp = self.get_body_argument('test_desp')
+        start_test_time = self.get_body_argument('test_start_time')
+        end_test_time = self.get_body_argument('test_end_time')
+        utc_start = datetime.strptime(start_test_time, "%Y-%m-%dT%H:%M")
+        utc_end = datetime.strptime(end_test_time, "%Y-%m-%dT%H:%M")
+        q = "INSERT INTO eg_1_test_schedules(name, description, sch_start, sch_end) VALUES($1, $2, $3, $4);"
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                await connection.fetchrow(q, test_name, test_desp, utc_start, utc_end)
+                self.settings['log'].info(" ## DB_CALL: TEST SCHEDULE INSERTED")
+        self.redirect("/wl_admin/classroom_assist/schedules")
+
+
+class ClassroomAssistGroups(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/classroom_assist/groups.html")
+
+    @userLevel5
+    async def post(self):
+        group_name = self.get_body_argument('group_name')
+        group_desp = self.get_body_argument('group_desp')
+        q = "INSERT INTO eg_1_groups(name, description) VALUES($1, $2);"
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                await connection.fetchrow(q, group_name, group_desp)
+                self.settings['log'].info(" ## DB_CALL: GROUP INSERTED")
+        self.redirect("/wl_admin/classroom_assist/groups")
+
+
 class Revenue(BaseHandler):
     @userLevel5
     def get(self):
@@ -564,6 +607,18 @@ class TaxonomyCreateL5(BaseHandler):
 ##################################################################################################
 # AJAX Handlers
 
+class ajaxClassroomSchedules(BaseHandler):
+    @userLevel5
+    async def get(self):
+        res = None
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT name, description FROM eg_1_groups;"
+                res = await connection.fetch(q)
+        ls = []
+        for nm,desp in res:
+            ls.append(nm)
+        self.write_api_response(ls)
 
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
