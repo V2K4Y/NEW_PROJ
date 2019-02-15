@@ -25,7 +25,7 @@ function getBtn(id, tt) {
 function createOption(id) {
     return {
         btns: [
-            ['strong', 'em', '|'],
+            ['strong', 'em', 'underline', '|'],
             ['superscript', 'subscript'],
             ['unorderedList', 'orderedList'],
             ['symbols']
