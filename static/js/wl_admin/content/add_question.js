@@ -170,6 +170,7 @@ function add5thOption() {
     $('#editable-option4').trumbowyg(createOption('#editable-option4'));
     // Update answer dropdown
     $('.card_002 .answer select').append('<option value="4">OPTION 5</option>');
+    $('#answer').prop("selectedIndex",-1)
     // Hide the button
     $('#add_5th_option').hide();
 }
