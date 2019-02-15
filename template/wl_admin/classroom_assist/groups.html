@@ -1,0 +1,180 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    .help-block {
+        font-style: italic;
+        font-size: 0.8em;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card">
+            <form action="/wl_admin/classroom_assist/groups" method="POST" enctype="multipart/form-data">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>Add Group
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Group Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="group_name" type="text" name="group_name">
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Group Description</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="group_desp" type="text" name="group_desp">
+                            <span class="help-block">Describe the group in minimal words</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-brand btn-github btn-sm" id="submitBtn">Submit</button>
+                    <button type="reset" class="btn btn-brand btn-youtube btn-sm" id="resetBtn"> Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-6 col-lg-16 col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>Existing Groups
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" enctype="multipart/form-data">
+                    <div id="accordion" role="tablist">
+                        <div class="card">
+                            <h5 class="mb-0">
+                                <a data-toggle="modal" role="button" class="btn" href="#myModal">XII</a>
+                            </h5>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--modal -->
+<div>
+    <div class="modal hide fade" tabindex="-1" role="dialog" id="myModal" aria-labelledby="mylabelModal" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="mylabelModal">Group Details</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick=""><span
+                            aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div role="tabpanel">
+                        <!-- Nav tabs -->
+                        <ul class="nav nav-tabs" id="myTab" role="tablist">
+                            <li class="nav-item active">
+                                <a class="nav-link active" id="nav_details" data-toggle="tab" href="#tab_deatils" role="tab"
+                                    aria-controls="tab_deatils" aria-selected="true">Details</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="nav_active_tests" href="#tab_active_tests" aria-controls="tab_active_tests"
+                                    role="tab" data-toggle="tab" aria-selected="true">Current Active Tests</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="nav_alloted_students" href="#tab_alloted_students"
+                                    aria-controls="tab_alloted_students" role="tab" data-toggle="tab" aria-selected="true">Alloted
+                                    Students</a>
+                            </li>
+                        </ul>
+                        <!-- Tab panes -->
+                        <div class="tab-content">
+                            <!-- Details tab -->
+                            <div role="tabpanel" class="tab-pane active" id="tab_deatils" aria-labelledby="nav_details">
+                                <form class="form-horizontal">
+                                    <div class="form-group row" style="display: none;">
+                                        <label class="col-md-3 col-form-label">Group Id</label>
+                                        <div class="col-md-9">
+                                            <input class="form-control" id="grp_id" name="group_id" disabled>
+                                            </input>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label">Group Name</label>
+                                        <div class="col-md-9">
+                                            <input class="form-control" name="group_name" disabled>
+                                            </input>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label">Group Description</label>
+                                        <div class="col-md-9">
+                                            <input class="form-control" name="group_desp" disabled>
+                                            </input>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-md-3 col-form-label">Target Audience</label>
+                                        <div class="col-md-9">
+                                            <input class="form-control" name="target_audience" disabled>
+                                            </input>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab_active_tests" aria-labelledby="nav_active_tests">
+                                <form class="form-horizontal">
+                                    <div class="form-group-row">
+                                        <table class="table table-hover table-bordered animated fadeIn" style="text-align: center;">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th scope="col">#</th>
+                                                    <th scope="col">Test Name</th>
+                                                    <th scope="col">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>IBPS RRB Clerical</td>
+                                                    <td><button type="button" class="btn btn-sm btn-youtube" onclick="$(this).parent().parent().remove()">&times;</button></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </form>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab_alloted_students" aria-labelledby="nav_alloted_students">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/classroom_assist/groups.js') }}"></script>
+{% end %}
