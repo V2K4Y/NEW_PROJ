@@ -258,6 +258,7 @@ function add_template_1() {
     init_trumbowyg(t_ele);
     $(".answer").html(addAnswer());
     $('#answer').parent().show();
+    $("#answer").prop("selectedIndex", -1);
     $('#add_5th_option').show();
 }
 
