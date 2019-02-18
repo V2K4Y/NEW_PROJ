@@ -162,6 +162,7 @@ function createTable(FILTER_DATA) {
                 <td>${da[0]}</td>
                 <td>${da[1]}</td>
                 <td>${da[2]}</td>
+                <td>${da[6]}</td>
                 <td>${da[3]}</td>
                 <td>${da[4]}</td>
                 <td>${nonDevReadableDateTime(da[5])}</td>
