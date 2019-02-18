@@ -1359,7 +1359,6 @@ class ajaxPaymentActivity(BaseHandler):
                     WHERE PT.coupon_id IS NULL
                     ORDER BY PT.date_created DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                print(q)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
