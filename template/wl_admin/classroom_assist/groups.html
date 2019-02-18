@@ -17,8 +17,8 @@
 {% end %}
 
 {% block main %}
-<div class="row">
-    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+<div class="row justify-content-center">
+    <div class="col-sm-8 col-md-8 col-lg-8 col-xl-8">
         <div class="card">
             <form action="/wl_admin/classroom_assist/groups" method="POST" enctype="multipart/form-data">
                 <div class="card-header">
@@ -27,13 +27,13 @@
                 <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Group Name</label>
-                        <div class="col-md-9">
+                        <div class="col-md-6">
                             <input class="form-control" id="group_name" type="text" name="group_name">
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Group Description</label>
-                        <div class="col-md-9">
+                        <div class="col-md-6">
                             <input class="form-control" id="group_desp" type="text" name="group_desp">
                             <span class="help-block">Describe the group in minimal words</span>
                         </div>
@@ -46,7 +46,7 @@
             </form>
         </div>
     </div>
-    <div class="col-sm-12 col-md-6 col-lg-16 col-xl-6">
+    <div class="col-sm-8 col-md-8 col-lg-8 col-xl-8">
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>Existing Groups
@@ -54,11 +54,6 @@
             <div class="card-body">
                 <form class="form-horizontal" action="" enctype="multipart/form-data">
                     <div id="accordion" role="tablist">
-                        <div class="card">
-                            <h5 class="mb-0">
-                                <a data-toggle="modal" role="button" class="btn" href="#myModal">XII</a>
-                            </h5>
-                        </div>
                     </div>
                 </form>
             </div>
@@ -109,21 +104,14 @@
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Group Name</label>
                                         <div class="col-md-9">
-                                            <input class="form-control" name="group_name" disabled>
+                                            <input class="form-control" id="grp_name" name="group_name" disabled>
                                             </input>
                                         </div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Group Description</label>
                                         <div class="col-md-9">
-                                            <input class="form-control" name="group_desp" disabled>
-                                            </input>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label class="col-md-3 col-form-label">Target Audience</label>
-                                        <div class="col-md-9">
-                                            <input class="form-control" name="target_audience" disabled>
+                                            <input class="form-control" id="grp_desp" name="group_desp" disabled>
                                             </input>
                                         </div>
                                     </div>
@@ -131,23 +119,7 @@
                             </div>
                             <div role="tabpanel" class="tab-pane" id="tab_active_tests" aria-labelledby="nav_active_tests">
                                 <form class="form-horizontal">
-                                    <div class="form-group-row">
-                                        <table class="table table-hover table-bordered animated fadeIn" style="text-align: center;">
-                                            <thead class="thead-light">
-                                                <tr>
-                                                    <th scope="col">#</th>
-                                                    <th scope="col">Test Name</th>
-                                                    <th scope="col">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>1</td>
-                                                    <td>IBPS RRB Clerical</td>
-                                                    <td><button type="button" class="btn btn-sm btn-youtube" onclick="$(this).parent().parent().remove()">&times;</button></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <div class="form-group-row" id="modal_table">
                                     </div>
                                 </form>
                             </div>

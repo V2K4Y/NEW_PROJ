@@ -106,6 +106,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
             (r"/api/v1/wl_admin/classroom_assist/schedules", handlers.wl_admin.ajaxClassroomSchedules),
+            (r"/api/v1/wl_admin/classroom_assist/users", handlers.wl_admin.ajaxClassroomUsers),
+            (r"/api/v1/wl_admin/classroom_assist/groups", handlers.wl_admin.ajaxClassroomGroups),
             ##################
             # Broadcast Handlers
             (r"/wl_admin/memrefresh/wlclient", handlers.broadcast.WLClientRefresh),

@@ -34,8 +34,8 @@ function grpDropdown() {
     var url = "/api/v1/wl_admin/classroom_assist/schedules"
     $.getJSON(url, function(resp){
         var html = "<option></option>"
-        $.each(resp.result.data, function(id,name){
-            html += `<option value="${id}">${name}</option>`
+        $.each(resp.result.data, function(idx, dt){
+            html += `<option value="${dt[0]}">${dt[1]}</option>`
         });
         $('#test_group').html(html);
     });
@@ -44,20 +44,56 @@ function grpDropdown() {
 function add_exams() {
     $('.selected_exams_card').parent().show();
     var html = ""
-    $.each($('.bucket-body input[type=checkbox]:checked') , function(val, name) {
-        html += 
-        `&nbsp;<button class="btn btn-outline-primary btn-md animated fadeIn" type="button" ">
-            <span>
-                ${name.name}
-            </span>&nbsp;&nbsp;
-            <span class="cross pull-right" onclick="removeExams(this)">
-                <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
-            </span>
-        </button>`;
+    var flag = 0;
+    $.each($('.bucket-body input[type=checkbox]:checked') , function(val, data) {
+        var re = data.value
+        $.each($('.selected_exams_body button'), function(vl,dt){
+            if( (dt.value)==data.value ) {
+                flag = 1;
+            }
+        });
+        if( flag == 0 ) {
+            html += 
+            `&nbsp;<button class="btn btn-outline-primary btn-md animated fadeIn" type="button" value="${data.value}" ">
+                <span>
+                    ${data.name}
+                </span>&nbsp;&nbsp;
+                <span class="cross pull-right" onclick="removeExams(this)">
+                    <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
+                </span>
+            </button>`;
+        }
     });
     $('.selected_exams_body').append(html);
 }
 
 function removeExams(obj) {
     $(obj).parent().remove();
+}
+
+function group_map_l5() {
+    var arr = []
+    $.each($('.selected_exams_body button'), function(val,data){
+        arr.push(data.value);
+    });
+    console.log(arr, $('#test_group').val);
+    var test_group = $('#test_group').val()
+    var formData = new FormData();
+    formData.append('exam_id', arr);
+    formData.append('test_group', test_group);
+    var url = "/api/v1/wl_admin/classroom_assist/schedules";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
 }
