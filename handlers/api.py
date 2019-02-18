@@ -1532,6 +1532,7 @@ class Signup_ST3(BaseHandler):
                                 ({0}, 'profile_pic', '');
                             '''.format(uid, city, state, qualification, L1_ids) % self.eg_hosttable_prefix
                         await connection.execute(q)
+                        
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
                         msg = "No valid token exists in eg_signup_temp_session."
@@ -2045,9 +2046,10 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
 
         async with aiohttp.ClientSession() as session:
             result = await session.get(url, params=params)
-            
+
         if result:
-            result_cnf_data = await result.json()
+            if from_r == 'fb':
+                result_cnf_data = await result.json()
             if((result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID'))):
                 if not res_data:
                     password = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
