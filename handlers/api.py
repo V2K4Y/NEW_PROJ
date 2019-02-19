@@ -796,7 +796,17 @@ class TestReportSubmissionData(BaseHandler):
                     correct_answer = None
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                     orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
-                    orig_ans_arr_mod = [val for idx, val in enumerate(orig_ans_arr) if val]
+                    # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
+                    qtmpl = que['qtmpl']
+                    orig_ans_arr_mod = []
+                    if qtmpl in [1, 3]:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                    if qtmpl in [2]:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                    elif qtmpl in [4]:
+                        orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                    elif qtmpl in [5]:
+                        orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
                     correct_answer   = orig_ans_arr_mod
                     ques_timer = 0
                     user_input       = None
