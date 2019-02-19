@@ -306,7 +306,7 @@ function add_template_4() {
     var html = `
     <div class="allow_range">
         <label class="col-md-3">Allow Range
-            <input type="checkbox" id="allow_range" onclick="allowRange(this)">
+            <input type="checkbox" id="allow_range" onclick="allowRange()">
         </label>
     </div>
     <div class="form-group row justify-content-center">
@@ -372,9 +372,9 @@ function set_template(template_type) {
 }
 
 
-function allowRange(obj) {
+function allowRange() {
     var temp = $('#max_ans').val();
-    if(obj.checked) {
+    if($('#allow_range').is(":checked")) {
         $('#min_ans').parent().parent().find('label button').html("MIN ANSWER");
         $('.max_ans').fadeIn(500);
         $('#max_ans').val(temp);
