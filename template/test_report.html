@@ -268,7 +268,7 @@
 										</ul>
 										<ul class="Ts_solution_list" ng-if="show_single_data[10] == 4">
 											<li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
-												<span ng-bind="show_single_data[5]"></span>
+												<span ng-bind="show_single_data[5][0]"></span>
 												<span class="solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
 												<span class="solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
 												<span class="your_ans_tag"><b>Your Answer</b></span>
@@ -282,13 +282,13 @@
 										</ul>
 										<ul class="Ts_solution_list" ng-if="show_single_data[10] == 5">
 											<li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
-												<span ng-bind="show_single_data[5]"></span>
+												<span ng-bind="show_single_data[5][0]"></span>
 												<span class="solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
 												<span class="solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
 												<span class="your_ans_tag"><b>Your Answer</b></span>
 											</li>
 											<li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="ts_right_ans">
-												<span ng-bind="show_single_data[4]"></span>
+												<span ng-bind="show_single_data[4][0]"></span>
 												<span class="solution_right_ans">Correct Answer</span>
 												<span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your Answer</b></span>
 											</li>
