@@ -309,7 +309,7 @@ function add_template_4() {
             <input type="checkbox" id="allow_range" onclick="allowRange()">
         </label>
     </div>
-    <div class="form-group row justify-content-center">
+    <div class="row justify-content-center">
         <label class="col-md-3 col-form-label" for="min_ans">
             <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
         </label>
@@ -317,7 +317,7 @@ function add_template_4() {
             <input class="form-control" id="min_ans" type="text" name="min_ans" required>
         </div>
     </div>
-    <div class="max_ans form-group row justify-content-center" style="display: none">
+    <div class="max_ans row justify-content-center" style="display: none">
         <label class="col-md-3 col-form-label" for="max_ans">
             <button class="btn btn-sm btn-danger" type="button" disabled>MAX ANSWER :</button>
         </label>

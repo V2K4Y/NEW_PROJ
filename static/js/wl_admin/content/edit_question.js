@@ -161,8 +161,7 @@ function edit_update_template_4(q_string, q_ans_arr) {
     add_template_4();
     $('#editable-question').trumbowyg('html', q_string);
     if( q_ans_arr[0][0] != q_ans_arr[0][1] ) {
-        $('.allow_range input').attr('checked', 'checked');
-        allowRange();
+        $('#allow_range').click();
     }
     $('#min_ans').val(q_ans_arr[0][0]);
     $('#max_ans').val(q_ans_arr[0][1]);
