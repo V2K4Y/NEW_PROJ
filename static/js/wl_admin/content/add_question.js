@@ -306,36 +306,28 @@ function add_template_4() {
     var html = `
     <div class="allow_range">
         <label class="col-md-3">Allow Range
-            <input type="checkbox" id="allow_range">
+            <input type="checkbox" id="allow_range" onclick="allowRange()">
         </label>
     </div>
-    <div class="form-group row">
+    <div class="row justify-content-center">
         <label class="col-md-3 col-form-label" for="min_ans">
-            <button class="btn btn-sm btn-danger" type="button" disabled>MIN ANSWER :</button>
+            <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
         </label>
         <div class="">
-            <input class="form-control" id="min_ans" type="text" name="min_ans" placeholder="Enter the Minimum Value" required>
+            <input class="form-control" id="min_ans" type="text" name="min_ans" required>
         </div>
     </div>
-    <div class="max_ans form-group row" style="display: none">
+    <div class="max_ans row justify-content-center" style="display: none">
         <label class="col-md-3 col-form-label" for="max_ans">
             <button class="btn btn-sm btn-danger" type="button" disabled>MAX ANSWER :</button>
         </label>
         <div>
-            <input class="form-control" id="max_ans" type="text" name="max_ans" placeholder="Enter the Maximum Value" required>
+            <input class="form-control" id="max_ans" type="text" name="max_ans" required>
         </div>
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
-    $("#allow_range").change(function() {
-        if(this.checked) {
-            $('.max_ans').show();
-        }
-        else {
-            $('.max_ans').hide();
-        }
-    });
 
     $('#min_ans').change(function () {
         if(!$('#allow_range').is(":checked")) {
@@ -376,5 +368,20 @@ function set_template(template_type) {
         add_template_4();
     } else if (template_type == 5) {
         add_template_5();
+    }
+}
+
+
+function allowRange() {
+    var temp = $('#max_ans').val();
+    if($('#allow_range').is(":checked")) {
+        $('#min_ans').parent().parent().find('label button').html("MIN ANSWER");
+        $('.max_ans').fadeIn(500);
+        $('#max_ans').val(temp);
+    }
+    else {
+        $('#min_ans').parent().parent().find('label button').html("ANSWER");
+        $('.max_ans').fadeOut(500);
+        $('#max_ans').val($('#min_ans').val());
     }
 }
