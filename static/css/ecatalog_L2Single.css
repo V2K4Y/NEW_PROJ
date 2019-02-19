@@ -795,3 +795,269 @@ ul.TS_breadcrumb_div li a:hover {
   border: 1px solid #ec7866;
   background: #ffd9d3;
 }
+
+.tsUn_pkgForm_radio [type=radio]:checked,.tsUn_pkgForm_radio [type=radio]:not(:checked){
+  position:absolute;
+  left:-9999px;
+}
+.tsUn_pkgForm_radio [type=radio]:checked+label,.tsUn_pkgForm_radio [type=radio]:not(:checked)+label{
+  position:relative;
+  padding-left:55px;
+  cursor:pointer;
+  line-height:20px;
+  display:inline-block;
+  color:#666;
+}
+.tsUn_pkgForm_radio [type="radio"]:checked + label::before, .tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::before {
+content: '';
+position: absolute;
+left: 18px;
+top: 22px;
+width: 18px;
+height: 18px;
+border: 1px solid #2581cc;
+border-radius: 100%;
+background: #fff;
+}
+.tsUn_pkgForm_radio [type=radio]:not(:checked)+label::before{
+  border:1px solid #b5b5b5;
+}
+.tsUn_pkgForm_radio [type="radio"]:checked + label::after, .tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::after {
+content: '';
+width: 12px;
+height: 12px;
+background: #2480cb;
+position: absolute;
+top: 25px;
+left: 21px;
+border-radius: 100%;
+-webkit-transition: all .2s ease;
+transition: all .2s ease;
+}
+.tsUn_pkgForm_radio [type=radio]:not(:checked)+label:after{
+  opacity:0;
+  -webkit-transform:scale(0);
+  transform:scale(0);
+}
+.tsUn_pkgForm_radio [type=radio]:checked+label:after{
+  opacity:1;
+  -webkit-transform:scale(1);
+  transform:scale(1);
+}
+.tsUn_pkgForm_radio label{
+  font-weight:400;
+  font-size:21px;
+  color:#474747!important;
+  font-family:Raleway-semibold;
+}
+.tsP_paper_price {
+margin: 15px 0 0 0;
+font-family: Roboto;
+}
+.tsP_paper_price .tsP_priceless {
+font-size: 27px;
+color: #090e21;
+}
+.tsP_paper_price .tsP_realprice_line {
+text-decoration: line-through;
+color: #f94f50;
+}
+.tsP_paper_price .tsP_realprice {
+font-size: 21px;
+}
+.tsP_realprice_line span {
+color: #555;
+}
+.tsUn_pkg_block {
+box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
+-webkit-box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
+-moz-box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
+border: 1px solid #dcedff;
+padding: 0px 30px 50px 30px;
+font-family: Raleway-Medium;
+position: relative;
+}
+.tsUn_pkgPrice {
+border: 1px solid #eaeaea;
+padding: 38px 15px;
+width: 100%;
+margin: 34px 0 34px 0;
+ position: relative;
+}
+.tsUn_pkg_Head {
+padding: 50px 30px 31px 30px;
+background: #e2edff;
+margin: 0 -30px 0 -30px;
+}
+.tsUn_Megapkg_Head {
+background: #ffeacf;
+}
+.tsUn_pkgPrice,.tsUn_pkg_block {
+border-radius: 6px;
+}
+.tsUn_pkgHeading {
+margin: 0px 0 10px 0;
+color: #0c2e78;
+font-size: 28px;
+}
+.tsUn_pkgText {
+color: #555;
+font-size: 16px;
+}
+.tsUn_pkgText a {
+color: #8aafe6;
+text-decoration: underline;
+}
+.tsUn_pkgForm_radio {
+display: table-cell;
+vertical-align: middle;
+}
+.tsUn_pkgDays {
+font-size: 30px;
+color: #070c1f;
+}
+.tsP_disc_getButton .btn {
+background: #57bd69;
+color: #fff;
+font-family: raleway-semibold;
+font-size: 17px;
+margin: 23px auto 0px;
+}
+.tsUn_pkgDiscTag {
+position: absolute;
+top: 12px;
+right: 14px;
+border: 1px solid #fbbfc1;
+border-radius: 50px;
+background: #fbf5f5;
+text-transform: uppercase;
+font-size: 11px;
+color: #f1716e;
+padding: 1px 6px;
+}
+.tsUn_pkgPrice img {
+position: absolute;
+right: 15px;
+bottom: 13px;
+}
+.tsUn_pkgMegaBlock {
+border: 1px solid #f8d6a9;
+}
+.tsUn_pkgMegaHeading {
+color: #f09017;
+}
+.tsUn_pkg_ribbon {
+font-weight: 100;
+color: #fff;
+background: #f6a820;
+padding: 0 11px;
+line-height: 36px;
+max-width: 90vw;
+width: max-content;
+position: absolute;
+text-align: center;
+height: 36px;
+border-right: 2px solid #fff;
+border-left: 2px solid #fff;
+top: 8px;
+right: -2px;
+}
+.tsUn_pkg_ribbon::before {
+content: "";
+position: absolute;
+display: block;
+bottom: 0;
+border: 18px solid #f6a820;
+}
+.tsUn_pkg_ribbon::before {
+left: -27px;
+border-right-width: 10px;
+border-left-color: transparent;
+filter: drop-shadow(-6px 6px 3px rgba(0, 0, 0, 0.04));
+}
+.tsUn_pkg_popular_box {
+position: absolute;
+background: #fff;
+border: 1px solid #ed7119;
+top: 66px;
+right: -53px;
+border-radius: 6px;
+text-align: center;
+display: none;
+}
+.tsUn_pkg_popular_box:after, .tsUn_pkg_popular_box:before {
+top: 100%;
+left: 34%;
+border: solid transparent;
+content: " ";
+height: 0;
+width: 0;
+position: absolute;
+pointer-events: none;
+}
+
+.tsUn_pkg_popular_box:after {
+border-color: rgba(255, 255, 255, 0);
+border-top-color: #fff;
+border-width: 7px;
+margin-left: -7px;
+}
+.tsUn_pkg_popular_box:before {
+border-color: rgba(237, 113, 25, 0);
+border-top-color: #ed7119;
+border-width: 8px;
+margin-left: -8px;
+}
+.tsUn_pkg_populrText {
+color: #e66f13;
+margin: 0 0 0 0;
+padding: 3px 2px 3px 2px;
+}
+.tsUn_pkg_populr_div {
+position: relative;
+width: 121px;
+}
+.tsUn_featureDetails {
+border: 1px solid #d4d4d4;
+padding: 30px 20px 30px 20px;
+margin: 64px 0 0 0;
+border-radius: 5px;
+}
+.tsUn_pkgKey {
+margin: 0 0 15px 0;
+}
+.tsUn_KeyFeatureDiv {
+position: relative;
+overflow: hidden;
+width: 100%;
+}
+.tsUn_KeyInfo {
+width: 24%;
+float: left;
+font-family:Raleway-Medium;
+}
+.tsUn_KeyInfo ul {
+padding: 0;
+list-style: none;
+font-size: 16px;
+color: #404040;
+}
+.tsUn_KeyInfo ul li {
+display: table-row;
+}
+.tsUn_KeyInfo ul li span {
+display: table-cell;
+padding: 6px 4px;
+}
+.tsUn_KeyInfo ul li .fa {
+color: #f1cc4a;
+font-size: 14px;
+display: table-cell;
+padding: 0 9px 0 0px;
+}
+.tsUn_MostPopular_div:hover .tsUn_pkg_popular_box{
+display: block;
+}
+.tsUn_pkgFont {
+  font-family: Roboto;
+}

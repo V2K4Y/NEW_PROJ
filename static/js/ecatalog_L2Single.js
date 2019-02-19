@@ -24,7 +24,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
 	$scope.topPKG = "";
-	$scope.subPKG = "";
+	$scope.subPKG = [];
+	$scope.normalPack = [];
+	$scope.megaPack = [];
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -127,22 +129,24 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
-				var c = $scope.package_data.desc.split('<li>');
-				console.log(c);
-				var b = [];
-				var d = [];
-				for(i=1; i<c.length; i++){
-					var temp = c[i].replace(new RegExp('<li>','g'),'').replace(new RegExp('</li>','g'),'').replace(new RegExp('<ul>','g'),'').replace(new RegExp('</ul>','g'),'');
-					if(i < 5 && i < c.length) {
-						b.push(temp);
-						d.push(temp);
+				$.each($scope.package_data.data, function(index, data) {
+					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
+						$scope.normalPack.push(data);
 					}
-					else if (i < 9 && i < c.length) {
-						d.push(temp);
+					else if (data[5] == 'PT_3') {
+						$scope.megaPack.push(data);
 					}
+				});
+				if ('PT_1' in $scope.package_data.desc) {
+					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_1);
 				}
-				$scope.topPKG = '(' + b.join(', ') + ' & more)';
-				$scope.subPKG = $scope.package_data.test_total + '+ Tests ' + d.join(', ') + ' & more';
+				else if ('PT_2' in $scope.package_data.desc) {
+					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_2);
+				}
+				
+				if ('PT_3' in $scope.package_data.desc) {
+					$scope.subPKG[1] = refreshData($scope.package_data.desc.PT_3);
+				}
 				$scope.ajaxLoadingPk = false;
 			}
 			else {
@@ -166,6 +170,33 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.parseYourJSON = function (arg) {
 		return JSON.parse(arg);
+	}
+	$scope.redirectPack = function (arg) {
+		if (arg ==1) {
+			var val1 = $("input:radio[name=radio-group-normal]:checked").val();
+			console.log(val1);
+			location.href = val1;
+		}
+		else if (arg == 2) {
+			var val2 = $("input:radio[name=radio-group-mega]:checked").val();
+			location.href = val2;
+		}
+	}
+	var refreshData = function(html) {
+		var c = html.split('<li>');
+		var b = [];
+		var d = [];
+		for(i=1; i<c.length; i++){
+			var temp = c[i].replace(new RegExp('<li>','g'),'').replace(new RegExp('</li>','g'),'').replace(new RegExp('<ul>','g'),'').replace(new RegExp('</ul>','g'),'');
+			if(i < 5 && i < c.length) {
+				b.push(temp);
+				d.push(temp);
+			}
+			else if (i < 9 && i < c.length) {
+				d.push(temp);
+			}
+		}
+		return $scope.package_data.test_total + '+ Tests ' + d.join(', ');
 	}
 }]);
 })(angular);
