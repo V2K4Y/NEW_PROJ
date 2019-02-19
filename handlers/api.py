@@ -1586,7 +1586,7 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
+                    SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
@@ -1604,7 +1604,7 @@ class EC_UnlockAjax(BaseHandler):
             }
             max_element = [0, res[0]['l0_curr_price']]
             for idx, pack in enumerate(res):
-                info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False]
+                info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type']]
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
                     max_element = [idx, pack['l0_curr_price']]
