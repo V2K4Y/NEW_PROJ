@@ -148,13 +148,13 @@
 								<p class="tsUn_pkgText"><span ng-bind="subPKG[0]"></span> & <a ng-click="redirectPack(1)" style="cursor: pointer;">more</a></p>
 							</div>
 							<div class="tsUn_pkgPrice" ng-repeat="data in normalPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
-								<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'"></span>
+								<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 								<div class="form-group tsUn_pkgForm_radio">
 									<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-value="data[3]" checked="{{!data[4]?'checked':''}}">
 									<label for="normal_{{!($index+1)}}">
 										<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 										<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
-											<span class="tsP_realprice"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+											<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
 										</p>
 									</label>
 								</div>
@@ -176,13 +176,13 @@
 								<div class="tsUn_pkg_ribbon" contenteditable>Most Popular</div>
 							</div>
 							<div class="tsUn_pkgPrice" ng-repeat="data in megaPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
-								<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'"></span>
+								<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 								<div class="form-group tsUn_pkgForm_radio">
 									<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-value="data[3]" checked="{{!data[4]?'checked':''}}">
 									<label for="mega_{{!($index+1)}}">
 										<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 										<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
-											<span class="tsP_realprice"><span class="tsP_realprice_line" ng-bind="'₹'+data[1]"><span></span></span></span> 
+											<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line" ng-bind="'₹'+data[1]"><span></span></span></span> 
 										</p>
 									</label>
 								</div>
