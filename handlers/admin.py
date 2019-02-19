@@ -731,6 +731,9 @@ class TaxonomyDeleteL5(BaseHandler):
                     await connection.execute(q, L5_id)
                     q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % wlc['id']
                     await connection.execute(q, L5_id)
+                # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
+                q = "DELETE FROM eg_1_question_input_analytics WHERE test_id = $1;"
+                await connection.execute(q, L5_id)
                 # Delete test
                 q = "DELETE FROM eg_test_meta WHERE ID = $1;"
                 await connection.execute(q, L5_id)
