@@ -786,8 +786,18 @@ class TestReportSubmissionData(BaseHandler):
                 '''
                 if rep.get(que['qid']):
                     answer_status  = rep[que['qid']][0]
-                    correct_answer = rep[que['qid']][1]
-                    user_input     = rep[que['qid']][2]
+                    qtmpl = que['qtmpl']
+                    orig_ans_arr = rep[que['qid']][1]
+                    orig_user_input = rep[que['qid']][2]
+                    # for template 4, user_input for attempted was an string hence converting it to array
+                    if qtmpl in [4]:
+                        orig_user_input = [ orig_user_input ]
+                    # for template 5, correct_answer and user_input for attempted was an string hence converting it to array
+                    if qtmpl in [5]:
+                        orig_ans_arr = [ orig_ans_arr ]
+                        orig_user_input = [ orig_user_input ]
+                    correct_answer = orig_ans_arr
+                    user_input     = orig_user_input
                     lang_code      = rep[que['qid']][3]
                     ques_timer     = rep[que['qid']][4]
                     fname          = que['que'][lang_code].get('fname', None)
@@ -804,9 +814,9 @@ class TestReportSubmissionData(BaseHandler):
                     if qtmpl in [2]:
                         orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
                     elif qtmpl in [4]:
-                        orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                        orig_ans_arr_mod = orig_ans_arr
                     elif qtmpl in [5]:
-                        orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
+                        orig_ans_arr_mod = orig_ans_arr
                     correct_answer   = orig_ans_arr_mod
                     ques_timer = 0
                     user_input       = None
