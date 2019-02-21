@@ -38,7 +38,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
     return L1
 
 
-async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
+async def L2Details(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, L1_id, L2_ids=None):
     async with pool.acquire() as connection:
         async with connection.transaction():
             if L2_ids is None:
@@ -60,12 +60,13 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                     ON L4.ID = L5.section_id
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                     WHERE L4.exam_id = ANY($1::int[])
+                    AND L4.origin_wl_id = ANY($2::int[])
                     GROUP BY L4.exam_id
                 ) AS L3
                 ON L2.ID = L3.exam_id
                 ORDER BY L2.popularity;
                 ''' % eg_hosttable_prefix
-            res = await connection.fetch(q, L2_ids)
+            res = await connection.fetch(q, L2_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
 
     # Preparing data in standard L2 format
     L2 = []
@@ -79,7 +80,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
     return L2
 
 
-async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id, exam_available, user_has_pass):
+async def L4Details(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, current_user, L3_id, exam_available, user_has_pass):
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
@@ -88,9 +89,10 @@ async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id, exam_availab
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
                 WHERE ES.parent_id=$1
                 AND ES.level=4
+                AND ES.origin_wl_id = ANY($2::int[])
                 ORDER BY ES.popularity;
                 ''' % eg_hosttable_prefix
-            res = await connection.fetch(q, L3_id)
+            res = await connection.fetch(q, L3_id, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
 
     L4 = []
     L4_ids = [x['id'] for x in res]
@@ -269,7 +271,7 @@ class EC_L1(BaseHandler):
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, int(L1_id))
+        data = await L2Details(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, int(L1_id))
         self.write_api_response(data)
 
 
@@ -297,9 +299,10 @@ class EC_L3(BaseHandler):
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
                     WHERE ES.exam_id = $1
                     AND ES.level = 3
+                    AND ES.origin_wl_id = ANY($2::int[])
                     ORDER BY ES.popularity;
                     ''' % self.eg_hosttable_prefix
-                L4s = await connection.fetch(q, L2_id)
+                L4s = await connection.fetch(q, L2_id, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 # Getting stats data for tests_available & tests_taken
                 stat = [0, 0] # [tests_available, tests_taken]
                 q = '''
@@ -316,6 +319,7 @@ class EC_L3(BaseHandler):
                             GROUP BY ET.section_id
                         ) AS L5 ON L4.ID = L5.section_id
                         WHERE L4.exam_id = $1
+                        AND L4.origin_wl_id = ANY($2::int[])
                         GROUP BY L4.exam_id
                     ) AS x1,
                     (
@@ -328,11 +332,12 @@ class EC_L3(BaseHandler):
                                 SELECT ES.ID
                                 FROM eg_sections AS ES
                                 INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
-                                WHERE ES.exam_id = $1 AND ES.level=4
+                                WHERE ES.exam_id=$1 AND ES.level=4
+                                AND ES.origin_wl_id = ANY($2::int[])
                             ) AS ES_x ON ET.section_id = ES_x.ID
                         )
                     ) AS x2;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res_stat = await connection.fetchrow(q, L2_id)
+                res_stat = await connection.fetchrow(q, L2_id, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 stat[0] = int(res_stat['tests_available'])
                 stat[1] = int(res_stat['tests_taken'])
                 exam_available, user_has_pass = False, False
@@ -350,7 +355,7 @@ class EC_L3(BaseHandler):
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L4['id']),
                 'name': L4['section_name'],
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L4s[0]['id'], exam_available, user_has_pass)
+        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, self.current_user, L4s[0]['id'], exam_available, user_has_pass)
         self.write_api_response(data)
 
 
@@ -365,7 +370,7 @@ class EC_L4(BaseHandler):
         # If the user is logged in we check if he has bought the package so that tests are available
         if self.current_user:
             exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
-        data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L3_id, exam_available, user_has_pass)
+        data = await L4Details(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, self.current_user, L3_id, exam_available, user_has_pass)
         self.write_api_response(data)
 
 
@@ -1017,7 +1022,7 @@ class PackageInfoByTransaction(BaseHandler):
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
         if rem_timedelta.total_seconds() > 0:
             L2_ids = [r['l2_id'] for r in res]
-            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, L1_id=None, L2_ids=L2_ids)
+            L2_details = await L2Details(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, L1_id=None, L2_ids=L2_ids)
         else:
             L2_details = []
 
@@ -2033,7 +2038,6 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             'type':''
         }
         from_r = await self.sanitize_input(self.get_body_argument('from'))
-        id_r = await self.sanitize_input(self.get_body_argument('id'))
         name_r = await self.sanitize_input(self.get_body_argument('name'))
         # imgURL_r = await self.sanitize_input(self.get_body_argument('imgURL'))
         email_r = await self.sanitize_input(self.get_body_argument('email'))

@@ -143,12 +143,6 @@ class TestMetaEdit(BaseHandler):
         return self.redirect("/admin/testmeta_edit")
 
 
-class SpecialPassStat(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("admin/stats.html")
-
-
 class QuestionDelete(BaseHandler):
     '''
     This class's function needs an update.
@@ -361,7 +355,6 @@ class TaxonomyCreateL1(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_name)
                 if count > 0:
                     return self.write("<h1>L1_name '%s' already exists for L0_id: %s</h1>" % (L1_name, L0_id))
-
                 # If unique then add
                 q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1);"
                 await connection.execute(q, L1_name, L0_id)
@@ -392,7 +385,6 @@ class TaxonomyCreateL2(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_name)
                 if count > 0:
                     return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_name, L1_id))
-
                 # If unique then add
                 q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2);"
                 await connection.execute(q, L2_name, L1_id)
@@ -423,10 +415,9 @@ class TaxonomyCreateL3(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L3_name: %s" % L3_name)
                 if count > 0:
                     return self.write("<h1>L3_name '%s' already exists for L2_id: %s</h1>" % (L3_name, L2_id))
-
                 # If unique then add
-                q = "INSERT INTO eg_sections (section_name, exam_id, level) VALUES ($1, $2, 3);"
-                await connection.execute(q, L3_name, L2_id)
+                q = "INSERT INTO eg_sections (section_name, exam_id, level, origin_wl_id) VALUES ($1, $2, 3, $3);"
+                await connection.execute(q, L3_name, L2_id, self.eg_hosttable_prefix)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -459,10 +450,9 @@ class TaxonomyCreateL4(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L4_name: %s" % L4_name)
                 if count > 0:
                     return self.write("<h1>L4_name '%s' already exists for L3_id: %s</h1>" % (L4_name, L3_id))
-            
                 # If unique then add
-                q = "INSERT INTO eg_sections (section_name, parent_id, exam_id, level) VALUES ($1, $2, $3, 4);"
-                await connection.execute(q, L4_name, L3_id, L2_id)
+                q = "INSERT INTO eg_sections (section_name, parent_id, exam_id, level, origin_wl_id) VALUES ($1, $2, $3, 4, $4);"
+                await connection.execute(q, L4_name, L3_id, L2_id, self.eg_hosttable_prefix)
         self.redirect("/admin")
 
 
@@ -886,8 +876,10 @@ class UpdateAjaxL3(BaseHandler):
         L2_id = self.get_argument('L2_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3;"
-                res = await connection.fetch(q, int(L2_id))
+                # For below query level is important
+                # Show all the names by EduGorilla and current WL_Client
+                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3 AND origin_wl_id = ANY($2::int[]);"
+                res = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -899,8 +891,10 @@ class UpdateAjaxL4(BaseHandler):
         L3_id = self.get_argument('L3_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND level=4;"
-                res = await connection.fetch(q, int(L3_id))
+                # For below query, level is not important
+                # Show all the names by EduGorilla and current WL_Client
+                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]);"
+                res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -1104,56 +1098,6 @@ class UpdateAjaxPackages(BaseHandler):
             return a
         data = [(x['id'], getSelectVal(x)) for x in packages]
         self.write(escape.json_encode(data))
-
-
-class updateAjaxSpecialPackageList(BaseHandler):
-    @userLevel7
-    async def get(self):
-        test_type = self.get_argument('test_type')
-        L1_id = self.get_argument('L1_id')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT X.exam_id, E.exam_name, X.total
-                    FROM eg_exams AS E
-                    INNER JOIN
-                    (
-                        SELECT L4.exam_id, SUM(L5.total) AS total 
-                        FROM eg_sections AS L4 
-                        INNER JOIN (
-                            SELECT section_id, COUNT(*) AS total
-                            FROM eg_tests AS ET 
-                            INNER JOIN eg_test_meta
-                            AS ETM
-                            ON ETM.ID = ET.ID
-                            WHERE ETM.%s = true
-                            GROUP BY ET.section_id
-                        ) AS L5 ON L4.ID = L5.section_id
-                        WHERE L4.exam_id IN (
-                            SELECT id
-                            FROM eg_exams
-                            WHERE level = 2
-                            AND parent_id = $1
-                        )
-                        GROUP BY L4.exam_id
-                    ) AS X ON X.exam_id = E.ID
-                '''
-                res = await connection.fetch(q % (test_type), int(L1_id))
-        base = '''
-        <table border="1" width="1000" align="center">
-            <tr>
-                <th style="text-align: center;">L2 ID</th>
-                <th style="text-align: center;">Exam Name</th>
-                <th style="text-align: center;">Total</th>
-            </tr>
-            %s
-        </table>
-        '''
-        temp = ""
-        for x in res:
-            temp += "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (x['exam_id'], x['exam_name'], x['total'])
-        base = base % temp
-        self.write(base)
 
 
 class updateAjaxTaxonomyReorder(BaseHandler):
