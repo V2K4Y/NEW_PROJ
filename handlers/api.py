@@ -328,7 +328,7 @@ class EC_L3(BaseHandler):
                                 SELECT ES.ID
                                 FROM eg_sections AS ES
                                 INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
-                                WHERE ES.exam_id = $1 AND ES.level=4
+                                WHERE ES.exam_id=$1 AND ES.level=4
                             ) AS ES_x ON ET.section_id = ES_x.ID
                         )
                     ) AS x2;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -2046,7 +2046,6 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             'type':''
         }
         from_r = await self.sanitize_input(self.get_body_argument('from'))
-        id_r = await self.sanitize_input(self.get_body_argument('id'))
         name_r = await self.sanitize_input(self.get_body_argument('name'))
         # imgURL_r = await self.sanitize_input(self.get_body_argument('imgURL'))
         email_r = await self.sanitize_input(self.get_body_argument('email'))

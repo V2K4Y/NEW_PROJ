@@ -59,6 +59,9 @@ async def main():
                 # Delete the user report for those L5s tests given by client
                 q = "DELETE FROM eg_%s_user_report WHERE test_id = ANY($1::int[]);" % wl_id
                 await connection.execute(q, L5_ids)
+                # Delete any question reported by the user
+                q = "DELETE FROM eg_%s_report_question WHERE test_id = ANY($1::int[]);" % wl_id
+                await connection.execute(q, L5_ids)
                 # Delete L4s imported by client
                 q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]);" % wl_id
                 await connection.execute(q, L4_ids)
@@ -70,6 +73,9 @@ async def main():
             await connection.execute(q, L5_ids)
             q = "DELETE FROM eg_tests WHERE ID = ANY($1::int[]);"
             await connection.execute(q, L5_ids)
+            # Delete L3 and L4s from global table
+            q = "DELETE FROM eg_sections WHERE ID = ANY($1::int[]);"
+            await connection.execute(q, L4_ids + [L3_id])
 
 
 if __name__ == '__main__':
