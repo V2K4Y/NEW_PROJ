@@ -127,8 +127,6 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L1", handlers.admin.TaxonomyCreateL1),
             (r"/admin/taxonomy_create/L2", handlers.admin.TaxonomyCreateL2),
-            (r"/admin/taxonomy_create/L3", handlers.admin.TaxonomyCreateL3),
-            (r"/admin/taxonomy_create/L4", handlers.admin.TaxonomyCreateL4),
             (r"/admin/taxonomy_rename/L1", handlers.admin.TaxonomyRenameL1),
             (r"/admin/taxonomy_rename/L2", handlers.admin.TaxonomyRenameL2),
             (r"/admin/taxonomy_rename/L3", handlers.admin.TaxonomyRenameL3),
