@@ -791,13 +791,14 @@ class ajaxHomePage(BaseHandler):
                         FROM eg_exams AS L2 
                         INNER JOIN (
                             SELECT L4.exam_id, SUM(L5.total) AS total 
-                            FROM eg_sections AS L4 
+                            FROM eg_sections AS L4
                             INNER JOIN(
                                 SELECT section_id, COUNT(*) AS total 
                                 FROM eg_tests 
                                 GROUP BY section_id
                             ) AS L5 ON L4.ID = L5.section_id 
-                            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID 
+                            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                            WHERE L4.origin_wl_id = ANY($1::int[])
                             GROUP BY L4.exam_id
                         ) AS L3 ON L2.ID = L3.exam_id 
                         GROUP BY L2.parent_id
@@ -806,12 +807,12 @@ class ajaxHomePage(BaseHandler):
                ) AS L1_x ON L1_x.parent_id = L0.id 
                ORDER BY L0.popularity;
                ''' % self.eg_hosttable_prefix
-               exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q)]
+               exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])]
         data = {'user_count': user_count, 'test_count': test_count, 'exam_dist': exam_dist}
         self.write(data)
 
 
-async def chain_subscribe(pool, eg_hosttable_prefix, data):
+async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, data):
     '''
     After all the changes are done, following 2 steps need to be done:
         1. Packge description has to be updated
@@ -824,9 +825,9 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
             if start_level == -1:
                 # All subsctription
                 q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT ID, level FROM eg_exams WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.fetch(q)
-                q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.fetch(q)
+                await connection.execute(q)
+                q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription) AND origin_wl_id = ANY($1::int[]);" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
                 q = '''
@@ -967,18 +968,19 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                                 FROM eg_sections
                                 WHERE level=$1
                                 AND %s = ANY($2::int[])
+                                AND origin_wl_id = ANY($3::int[])
                                 AND ID NOT IN (
                                     SELECT ID
                                     FROM eg_%s_section_subscription
                                     WHERE level=$1
                                 )
                             RETURNING ID;''' % (eg_hosttable_prefix, 'exam_id' if curr_level == 3 else 'parent_id', eg_hosttable_prefix)
-                        res = await connection.fetch(q, curr_level, current_parent_ids)
+                        res = await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
                         print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
                         # Update 'current_parent_ids' from previous level to current level ids
-                        q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
-                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
+                        q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]) AND origin_wl_id = ANY($3::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
+                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])]
 
                 '''
                 # STEP 4: Add the packages from L0
@@ -1040,13 +1042,13 @@ class ajaxContentImport(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity, section_name;"
-                    res = await connection.fetch(q, int(L2_id))
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=3 ORDER BY popularity, section_name;"
+                    res = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity, section_name;"
-                    res = await connection.fetch(q, int(L3_id))
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=4 ORDER BY popularity, section_name;"
+                    res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
@@ -1069,7 +1071,7 @@ class ajaxContentImport(BaseHandler):
             print('>> ERROR: Impossible event occured')
             raise HTTPError(500)
         else:
-            await chain_subscribe(self.settings['pool'], self.eg_hosttable_prefix, data)
+            await chain_subscribe(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, data)
             return self.write("1")
 
 
@@ -1102,7 +1104,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 print('>> ERROR: Impossible event occured (298)')
                 raise HTTPError(500)
 
-            # STEp 2: Recursively delete parent until siblings exist
+            # STEP 2: Recursively delete parent until siblings exist
             curr_level, curr_id  = start_level, start_id
             while True:
                 # Delete parent entry if no other sibling of current node exist
