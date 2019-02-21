@@ -1,14 +1,68 @@
 (function () {
 
-TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$rootScope', function($scope, $sce, $http, $window, $anchorScroll, $location, $rootScope){
+	TestSeries.config(['$locationProvider',function($locationProvider) {
+		$locationProvider.html5Mode(true);
+	}]);
+
+	TestSeries.service('anchorSmoothScroll', function(){
+			
+		this.scrollTo = function(eID) {
+			var startY = currentYPosition();
+			var stopY = elmYPosition(eID);
+			var distance = stopY > startY ? stopY - startY : startY - stopY;
+			if (distance < 100) {
+				scrollTo(0, stopY); return;
+			}
+			var speed = 20; //Math.round(distance / 100);
+			// if (speed >= 20) speed = 20;
+			var step = Math.round(distance / 25);
+			var leapY = stopY > startY ? startY + step : startY - step;
+			var timer = 0;
+			if (stopY > startY) {
+				for ( var i=startY; i<stopY; i+=step ) {
+					setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
+					leapY += step; if (leapY > stopY) leapY = stopY; timer++;
+				} return;
+			}
+			for ( var i=startY; i>stopY; i-=step ) {
+				setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
+				leapY -= step; if (leapY < stopY) leapY = stopY; timer++;
+			}
+			
+			function currentYPosition() {
+				if (self.pageYOffset) return self.pageYOffset;
+				if (document.documentElement && document.documentElement.scrollTop)
+					return document.documentElement.scrollTop;
+				if (document.body.scrollTop) return document.body.scrollTop;
+				return 0;
+			}
+			
+			function elmYPosition(eID) {
+				var elm = document.getElementById(eID);
+				var y = elm.offsetTop;
+				var node = elm;
+				while (node.offsetParent && node.offsetParent != document.body) {
+					node = node.offsetParent;
+					y += node.offsetTop;
+				} return y;
+			}
+
+		};
+		
+	});
+
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$timeout', '$rootScope', 'anchorSmoothScroll', function($scope, $sce, $http, $window, $anchorScroll, $location, $timeout, $rootScope, anchorSmoothScroll){
 
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
 	}
 
-	$scope.goToUnlock = function () {
-		$location.hash('unlockTest');
-		$anchorScroll();
+	$scope.goToUnlock = function (arg) {
+		var t = 100;
+		$timeout(function(){
+			$location.hash('unlockTest');
+			anchorSmoothScroll.scrollTo('unlockTest');
+		}, t);
 	}
 
 	$scope.min_converter = function(sec_) {
@@ -33,7 +87,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load = function() {
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
-		if($location.hash() == 'unlockTest') {
+		if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
 			$scope.show_pk();
 		}
 	}
@@ -55,6 +109,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
+					$scope.show_pk();
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
@@ -129,6 +184,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
+				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
 				$.each($scope.package_data.data, function(index, data) {
 					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
 						$scope.normalPack.push(data);
@@ -138,14 +194,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 				});
 				if ('PT_1' in $scope.package_data.desc) {
-					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_1);
+					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_1, 'normal');
 				}
 				else if ('PT_2' in $scope.package_data.desc) {
-					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_2);
+					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_2, 'normal');
 				}
 				
 				if ('PT_3' in $scope.package_data.desc) {
-					$scope.subPKG[1] = refreshData($scope.package_data.desc.PT_3);
+					$scope.subPKG[1] = refreshData($scope.package_data.desc.PT_3, 'mega');
 				}
 				$scope.ajaxLoadingPk = false;
 			}
@@ -174,29 +230,42 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.redirectPack = function (arg) {
 		if (arg ==1) {
 			var val1 = $("input:radio[name=radio-group-normal]:checked").val();
-			console.log(val1);
-			location.href = val1;
+			if(val1){
+				location.href = val1;
+			}
 		}
 		else if (arg == 2) {
 			var val2 = $("input:radio[name=radio-group-mega]:checked").val();
-			location.href = val2;
+			if(val2) {
+				location.href = val2;
+			}
 		}
 	}
-	var refreshData = function(html) {
-		var c = html.split('<li>');
-		var b = [];
-		var d = [];
-		for(i=1; i<c.length; i++){
-			var temp = c[i].replace(new RegExp('<li>','g'),'').replace(new RegExp('</li>','g'),'').replace(new RegExp('<ul>','g'),'').replace(new RegExp('</ul>','g'),'');
-			if(i < 5 && i < c.length) {
-				b.push(temp);
-				d.push(temp);
-			}
-			else if (i < 9 && i < c.length) {
-				d.push(temp);
-			}
+	var refreshData = function(html, pack) {
+		var result_html = "";
+		var c = $.parseHTML(html);
+		var ul_child = c[4].children;
+		var column_count = 3;
+		if (ul_child.length < 3) {
+			var column_count = ul_child.length;
 		}
-		return $scope.package_data.test_total + '+ Tests ' + d.join(', ');
+		result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
+		for (var i=0; i<ul_child.length; i++) {
+			var temp = $.parseHTML(ul_child[i].innerHTML);
+			result_html += `<li><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
+			if (pack == 'normal') {
+				result_html += `<ul class="tsUn_ExamLevel_Second">`;
+				var L1_child = temp[1].children;
+				for (var j=0; j<L1_child.length; j++){
+					var temp2 = $.parseHTML(L1_child[j].innerHTML);
+					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				}
+				result_html += `</ul>`;
+			}
+			result_html += `</li>`;
+		}
+		result_html += `</ul>`;
+		return result_html;
 	}
 }]);
 })(angular);
