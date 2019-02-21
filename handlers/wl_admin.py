@@ -97,6 +97,40 @@ class Revenue(BaseHandler):
         self.render("wl_admin/activity/revenue.html")
 
 
+class TaxonomyCreateL3L4(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/content/taxonomy_create_L3_L4.html")
+
+    @userLevel5
+    async def post(self):
+        '''
+        As we are allowing clients to create L3, L4 ids at global level (which is a design flaw, but overcoming this would require lots of changes and we don't have time for that now)
+        we should also mark the client who created that.
+
+        Also the main idea is that:
+            > When EduGorilla (WHITELABEL_PRIVILEDGE_CLIENT_ID) creates an exam it should appear in all.
+            > But when a client creates his own, it should be limited to them only.
+        '''
+        data = escape.json_decode(self.request.body)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND level=$2 AND origin_wl_id = ANY($3::int[]);"
+                res = await connection.fetchval(q, data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                if res > 0 :
+                    return self.write_api_response("", False, "Level name already exists ! Choose a different name.")
+                else:
+                    if data['level_val'] == 3:
+                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5);"
+                        await connection.execute(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                    elif data['level_val'] == 4:
+                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6);"
+                        await connection.execute(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                    else:
+                        return self.write_api_response("", False, "Invalid level")
+                    return self.write_api_response("", True, "New level %s created successfully !" % data['level_val'])
+
+
 class AddQuestion(BaseHandler):
     @userLevel7
     async def get(self):
@@ -287,6 +321,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     for section in qdata['sec_details']:
         sec_id = section['sec_id']
         if sec_id == L5_Section:
+            print('>>', q_answer_array)
             if q_no is not None:
                 # For editing a question ('q_no' is not 'None' in these cases)
                 if 0 <= q_no < len(section['sec_questions']):
