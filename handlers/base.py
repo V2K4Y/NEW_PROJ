@@ -11,11 +11,11 @@ from hashlib import sha256
 Certain situation like authentication on test submit / OTP verification at signup can need a one time auth process,
 which cannot be satisfied by the standard logged-in auth because it can expire for current operation's conclusion based on its lifetime when it was originally set.
 E.g.:
-    Test submit evaluation doesn't happen with auth cookie, as it may happen that login auth data expired during the process of giving test
-    after test starting. That would make the login authentication on route reject the POST request, and eventual wastage of student's time.
+    Test submit evaluation doesn't happen with auth cookie, as it may happen that login auth data expired during the process of giving test.
+    That would make the login authentication on route reject the POST request, and eventual wastage of student's time.
     Instead when a test is started a unique auth is set for 8 hrs, which will allow to submit test even when user login auth is expired.
 
-And each XDA (x-device) can have their own unique way of authenticating in those scenario. Some are cookie dependant, and some cannot rely on it like Android apps.
+And each XDA (x-device) can have their own unique way of authenticating in those scenario. Some are cookie dependant, and some cannot rely on it (like Android apps).
 So all such requirements are clubbed by the use case handles like 1 (signup), 2.(test evaluation).
 And inside each handle we have an entry for each of the device mechanisms in "XDA_MECHANISMS".
 And the functions should be written in such a way that, if no allowed XDA match, then "DEFAULT" should be picked up which will be a cookie based one.

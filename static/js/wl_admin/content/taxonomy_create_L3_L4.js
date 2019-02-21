@@ -77,7 +77,7 @@ function getTaxonomyLevels(level4=false) {
     html = `
         <!-- Taxonomy -->
         <div class="row justify-content-center">
-            <div>
+            <div class="text-center">
                 ${html}
             </div>
         </div>
