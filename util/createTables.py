@@ -33,7 +33,9 @@ CREATE TABLE eg_sections (
     exam_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     level NUMERIC(1) NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
