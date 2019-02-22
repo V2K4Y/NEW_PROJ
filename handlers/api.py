@@ -951,7 +951,7 @@ class QuestionErrorReport(BaseHandler):
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
                 ticket = {
-                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section ID:- " + str(data['sec_id']) + ", Question ID:- " + str(data['qid']) + ")",
+                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section Name:- " + str(data['sec_name']) + ", Question No:- " + str(data['q_no']) + ")",
                     'description': comment,
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],

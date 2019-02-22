@@ -769,7 +769,9 @@
 					'test_id': $scope.test_data['test_id'],
 					'report_key': reportType,
 					'comment': commentBox,
-					'sec_id': $scope.show_questions.sec_id
+					'sec_id': $scope.show_questions.sec_id,
+					'sec_name': $scope.show_questions.sec_name[$scope.viewLangInt],
+					'q_no': $scope.q_no_count
 				},
 				headers: {
 					'Content-Type': 'application/json'
