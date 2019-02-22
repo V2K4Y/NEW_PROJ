@@ -87,9 +87,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load = function() {
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
-		if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
-			$scope.show_pk();
-		}
+		// if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
+		// 	$scope.show_pk();
+		// }
 	}
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
@@ -193,8 +193,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.megaPack.push(data);
 					}
 				});
-				$scope.subPKG[0] = refreshData($scope.package_data.desc, 'normal');
-				$scope.subPKG[1] = refreshData($scope.package_data.desc, 'mega');
 				if ('PT_1' in $scope.package_data.desc) {
 					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_1, 'normal');
 				}
