@@ -2157,3 +2157,39 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                 self.write_api_response(1)
             else:
                 self.write_api_response("", False)
+
+# Take Feedback from users
+class TakeFeedBack_FromUsers(BaseHandler):
+    @authenticated
+    async def post(self):
+        DS = dict()
+        data = escape.json_decode(self.request.body)
+        sub = await self.sanitize_input(data['sub'])
+        desc = await self.sanitize_input(data['desc'])
+        if sub and desc:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Fetch user data
+                    q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
+                    user_result = await connection.fetchrow(q, self.current_user)
+            if user_result:
+                url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
+                headers = {'Content-Type':'application/json'}
+                ticket = {
+                    'subject': 'Android (' + sub + ')',
+                    'description': desc,
+                    'name': user_result['user_name'],
+                    'email': user_result['user_email'],
+                    'phone': user_result['user_phone'],
+                    'priority': 1,
+                    'status': 2
+                }
+                # Calling FRESHDESK api to create ticket
+                async with aiohttp.ClientSession() as session:
+                    await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+                DS['msg'] = 'success'
+            else:
+                DS['msg'] = 'failed'
+        else:
+            DS['msg'] = 'Incomplete details'
+        self.write_api_response(DS)

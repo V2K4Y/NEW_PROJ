@@ -73,6 +73,8 @@ class Application(tornado.web.Application):
             # API: Coupon
             (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
             (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),
+            # API: Feedback
+            (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
