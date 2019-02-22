@@ -98,11 +98,11 @@ class Revenue(BaseHandler):
 
 
 class TaxonomyCreateL3L4(BaseHandler):
-    @userLevel5
+    @userLevel6
     def get(self):
         self.render("wl_admin/content/taxonomy_create_L3_L4.html")
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         '''
         As we are allowing clients to create L3, L4 ids at global level (which is a design flaw, but overcoming this would require lots of changes and we don't have time for that now)
@@ -111,6 +111,7 @@ class TaxonomyCreateL3L4(BaseHandler):
         Also the main idea is that:
             > When EduGorilla (WHITELABEL_PRIVILEDGE_CLIENT_ID) creates an exam it should appear in all.
             > But when a client creates his own, it should be limited to them only.
+            > After creating the ID auto-add into the subscription list
         '''
         data = escape.json_decode(self.request.body)
         async with self.settings['pool'].acquire() as connection:
@@ -121,11 +122,20 @@ class TaxonomyCreateL3L4(BaseHandler):
                     return self.write_api_response("", False, "Level name already exists ! Choose a different name.")
                 else:
                     if data['level_val'] == 3:
-                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5);"
-                        await connection.execute(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        # Create new section for the client
+                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5) RETURNING ID;"
+                        sec_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, 
+                        # Auto subscribe current client with that ID
+                        data['level_val'], self.eg_hosttable_prefix)
+                        q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % self.eg_hosttable_prefix
+                        await connection.execute(q, sec_id)
                     elif data['level_val'] == 4:
-                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6);"
-                        await connection.execute(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        # Create new section for the client
+                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                        sec_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        # Auto subscribe current client with that ID
+                        q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 4);" % self.eg_hosttable_prefix
+                        await connection.execute(q, sec_id)
                     else:
                         return self.write_api_response("", False, "Invalid level")
                     return self.write_api_response("", True, "New level %s created successfully !" % data['level_val'])
