@@ -15,6 +15,7 @@ function btnFunc(x) {
     node = $(x[0]).parent().find('.trumbowyg-editor');
     node.append(x[1]);
 }
+
 function getBtn(id, tt) {
     return {
         fn: btnFunc,
@@ -22,13 +23,15 @@ function getBtn(id, tt) {
         param: (id + '*' + tt)
     }
 }
+
 function createOption(id) {
     return {
         btns: [
             ['strong', 'em', 'underline', '|'],
             ['superscript', 'subscript'],
             ['unorderedList', 'orderedList'],
-            ['symbols']
+            ['symbols'],
+            ['removeformat'],
         ],
         btnsDef: {
             symbols: {
