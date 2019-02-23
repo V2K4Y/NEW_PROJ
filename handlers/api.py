@@ -369,6 +369,35 @@ class EC_L4(BaseHandler):
         self.write_api_response(data)
 
 
+##########################################################################################
+##########################################################################################
+# CLASSROOM ASSISTANCE PROGRAM API
+
+
+class ClassroomAssistance(BaseHandler):
+    @authenticated
+    async def get(self):
+        json = escape.json_decode(self.request.body)
+        arr = json['period'].split(':')
+        my_q_s = arr[1] + '-' + arr[0] + '-1'
+        my_q_e = arr[1] + '-' + arr[0] + '-30'
+        if int(arr[0]) is 2:
+            my_q_e = arr[1] + '-' + arr[0] + '-28' 
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT TS.ID AS sch_id, TS.name AS sch_name, TS.description AS sch_desp, TS.sch_start, TS.sch_end, T.id, T.test_name
+                    FROM eg_%s_group_user_map AS GUM
+                    INNER JOIN eg_%s_test_schedule_group_map AS TSGM ON TSGM.group_id = GUM.group_id
+                    INNER JOIN eg_%s_group_L5_alloted_map AS GLA ON GLA.sch_id = TSGM.sch_id
+                    INNER JOIN eg_%s_test_schedules AS TS ON TS.ID = TSGM.sch_id
+                    INNER JOIN eg_tests AS T ON T.id = GLA.l5_id
+                    WHERE GUM.user_id=$1 AND sch_start>$2 AND sch_end<$3;
+                    '''
+                schedules = await connection.fetch(q, self.current_user, my_q_s, my_q_e )
+        self.write_api_response(escape.json_encode(schedules))
+
+
 ###########################################################################################
 ###########################################################################################
 # TEST APPLICATION API

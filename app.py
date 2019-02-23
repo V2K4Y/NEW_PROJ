@@ -74,6 +74,9 @@ class Application(tornado.web.Application):
             (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
             (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),
             ##################
+            # Classroom Assistance
+            (r"/api/v1/ClassroomAssistance", handlers.api.ClassroomAssistance),
+            ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),

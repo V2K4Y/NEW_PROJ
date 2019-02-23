@@ -2,6 +2,7 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tempusdominus-bootstrap-4/5.0.1/css/tempusdominus-bootstrap-4.min.css" />
 <style>
     .help-block {
         font-style: italic;
@@ -15,137 +16,148 @@
         transform: translateX(-50%);
     }
     
+    @media screen and (max-width: 767px) {
+        .row {
+            display: block;
+        }
+    }
 </style>
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
     <form action="/wl_admin/classroom_assist/schedules" method="POST" enctype="multipart/form-data">
-        <div class="col">
-            <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                <div class="card">
-                    <div class="card-header">
-                        <i class="fa fa-align-justify"></i>Schedule Details
+        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <div class="card text-center">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>Schedule Details
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Name</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="test_name" type="text" name="test_name" required>
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <form class="form-horizontal" action="" method="post" enctype="multipart/form-data">
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Name</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" id="test_name" type="text" name="test_name" required>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Description</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" id="test_desp" type="text" name="test_desp" required>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Start-Time</label>
-                                <div class="col-md-3">
-                                    <input class="form-control" id="test_start_time" type="datetime-local" name="test_start_time" required>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">End-Time</label>
-                                <div class="col-md-3">
-                                    <input class="form-control" id="test_end_time" type="datetime-local" name="test_end_time" required>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="text-input">Group</label>
-                                <div class="col-md-3">
-                                    <select class="form-control" id="test_group" name="test_group" required>
-                                    </select>
-                                </div>
-                            </div>
-                        </form>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Description</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="test_desp" type="text" name="test_desp" required>
+                        </div>
                     </div>
-                    <div class="card-footer">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Start-Time</label>
+                        <div class="col-sm-6">
+                            <div class="input-group date" id="test_start_time_1" data-target-input="nearest">
+                                <input type="text" oninput="DateCheck()" id="test_start_time" name="test_start_time"
+                                    class="form-control datetimepicker-input" data-target="#test_start_time_1" />
+                                <div class="input-group-append" data-target="#test_start_time_1" data-toggle="datetimepicker">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">End-Time</label>
+                        <div class="col-sm-6">
+                            <div class="input-group date" id="test_end_time_1" data-target-input="nearest">
+                                <input type="text" oninput="DateCheck()" id="test_end_time" name="test_end_time"
+                                    class="form-control datetimepicker-input" data-target="#test_end_time_1" />
+                                <div class="input-group-append" data-target="#test_end_time_1" data-toggle="datetimepicker">
+                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Group</label>
+                        <div class="col-md-3">
+                            <select class="form-control" id="test_group" name="test_group" required>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card text-center card_001" style="display: none;">
+                        <div class="card-body">
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                                        <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
+                                        </select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
+                                        </select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
+                                        </select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
+                                        </select>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
+                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');add_L5()"
+                                            required>
+                                        </select>
+                                        <select id='L5' name='L5' style="display: none;">
+                                        </select>
+                                    </button>
+                                </div>
+                            </div>
+                            <br><br>
+                            <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="display:none;">
+                                <div class="bucket_card">
+                                    <div class="card-body bucket-body">
+                                    </div>
+                                </div>
+                            </div>
+                            &nbsp;&nbsp;
+                            <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="display:none;">
+                                <div class="selected_exams_card">
+                                    <div class="card-body selected_exams_body">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                <div class="card-footer">
+                    <input style="display:none;" id="update_sch" name="update_sch"></input>
+                    <button type="submit" class="btn btn-sm btn-primary" id="submitBtn" onclick="">
+                            <i class="fa fa-dot-circle-o"></i> Submit</button>
+                </div>
             </div>
-            <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                <div class="card text-center card_001" style="display: none;">
+
+        </div>
+        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <div class="card">
+                <div class="card text-center">
                     <div class="card-header text-left">
-                        <i class="fa fa-align-justify"></i> Add Exams
+                        <i class="fa fa-align-justify"></i>My Schedules
                     </div>
-                    <div class="card-body">
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                                <button class="btn btn-sm btn-light taxonomy_body " type="button">
-                                    <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <br><br>
-                        <button class="btn btn-sm btn-danger" type="button" onclick="add_L5()">Select Exams</button>
-                        <br><br>
-                        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="display:none;">
-                            <div class="bucket_card">
-                                <div class="card-header">
-                                    <i class="fa fa-align-justify"></i> Select Exams
-                                </div>
-                                <div class="card-body bucket-body">
-                                </div>
-                                <div class="card-footer">
-                                    <button type="button" class="btn btn-brand btn-github btn-sm" id="addBtn" onclick="add_exams()">Add</button>
-                                </div>
-                            </div>
-                        </div>
-                        &nbsp;&nbsp;
-                        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="display:none;">
-                            <div class="selected_exams_card">
-                                <div class="card-header">
-                                    <i class="fa fa-align-justify"></i> Selected Exams
-                                </div>
-                                <div class="card-body selected_exams_body">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-brand btn-github btn-sm" id="submitBtn" onclick="group_map_l5()">Submit</button>
-                        <button type="reset" class="btn btn-brand btn-youtube btn-sm" id="resetBtn"> Reset</button>
+                    <div class="card-body" id="my_schedules">
                     </div>
                 </div>
             </div>
@@ -167,4 +179,13 @@
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/classroom_assist/schedules.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.22.2/moment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tempusdominus-bootstrap-4/5.0.1/js/tempusdominus-bootstrap-4.min.js"></script>
+<script type="text/javascript">
+    $(function () {
+        $('#test_start_time_1').datetimepicker();
+        $('#test_end_time_1').datetimepicker();
+    });
+</script>
 {% end %}

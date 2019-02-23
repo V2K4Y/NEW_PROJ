@@ -103,21 +103,38 @@ class ClassroomAssistSchedules(BaseHandler):
 
     @userLevel5
     async def post(self):
+        update_sch = self.get_body_argument('update_sch')
         test_name = self.get_body_argument('test_name')
         test_desp = self.get_body_argument('test_desp')
         start_test_time = self.get_body_argument('test_start_time')
         end_test_time = self.get_body_argument('test_end_time')
-        utc_start = datetime.strptime(start_test_time, "%Y-%m-%dT%H:%M")
-        utc_end = datetime.strptime(end_test_time, "%Y-%m-%dT%H:%M")
+        utc_start = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p")
+        utc_end = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p")
         test_group = int(self.get_body_argument('test_group'))
+        btn_ids = self.get_body_arguments('btn_ids')
+        if len(update_sch):
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    #add delete mapping part for each sch_id
+                    q4 = "DELETE FROM eg_1_group_l5_alloted_map WHERE sch_id =$1"
+                    await connection.execute(q4, int(update_sch))
+                    q5 = "DELETE FROM eg_1_test_schedule_group_map WHERE sch_id =$1"
+                    await connection.execute(q5, int(update_sch))
+                    q6 = "DELETE FROM eg_1_test_schedules WHERE id =$1"
+                    await connection.execute(q6, int(update_sch))
+            
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "INSERT INTO eg_1_test_schedules(name, description, sch_start, sch_end) VALUES($1, $2, $3, $4) RETURNING id;"
                 v = await connection.fetchval(q, test_name, test_desp, utc_start, utc_end)
                 q1 = "INSERT INTO eg_1_test_schedule_group_map(sch_id, group_id) VALUES($1, $2)"
                 await connection.fetchrow(q1, v, test_group)
+                q3 = "INSERT INTO eg_1_group_l5_alloted_map (sch_id, l5_id) VALUES ($1,$2);"
+                for idx in btn_ids:
+                    await connection.execute(q3, v, int(idx))
+                self.settings['log'].info(" ## DB_CALL: L5 INSERTED")
                 self.settings['log'].info(" ## DB_CALL: TEST SCHEDULE INSERTED")
-        self.redirect("/wl_admin/classroom_assist/schedules")
+        self.redirect("/wl_admin/classroom_assist/schedules")   
 
 
 class ClassroomAssistGroups(BaseHandler):
@@ -613,136 +630,232 @@ class TaxonomyCreateL5(BaseHandler):
 class ajaxClassroomGroups(BaseHandler):
     @userLevel5
     async def get(self):
-        res = None
-        g_id = int(self.get_argument('group_id'))
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT G.id, G.name, G.description, Q.name as s_name
-                    FROM eg_1_groups AS G
-                    LEFT JOIN
-                    (SELECT sch_id, group_id FROM eg_1_test_schedule_group_map) AS P ON P.group_id = G.id
-                    LEFT JOIN
-                    (SELECT id, name FROM eg_1_test_schedules) AS Q ON Q.id = P.sch_id
-                    WHERE G.id = $1
-                    '''
-                res = await connection.fetch(q, g_id)
-                self.settings['log'].info(" ## DB_CALL: Selecting Details for group_id: %s" % g_id)
-        if res:
-            dt = [ [data['id'], data['name'], data['description'], data['s_name'] ] for data in res ]
-        self.write_api_response(dt)
+        g_id = self.get_argument('group_id',None)
+        if g_id is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT G.id AS grp_id, G.name, G.description, TS.id AS sch_id, TS.name as s_name, TS.description as s_desp, TS.sch_start, TS.sch_end, U.id AS user_id, U.user_name, U.user_email, U.user_phone
+                        FROM eg_1_groups AS G
+                        INNER JOIN eg_1_group_user_map AS GUM ON GUM.group_id = G.id
+                        INNER JOIN eg_1_users AS U ON U.id = GUM.user_id
+                        INNER JOIN eg_1_test_schedule_group_map AS TSGM ON TSGM.group_id = G.id
+                        INNER JOIN eg_1_test_schedules AS TS ON TS.id = TSGM.sch_id
+                        WHERE G.id = $1
+                        '''
+                    res = await connection.fetch(q, int(g_id) )
+                    self.settings['log'].info(" ## DB_CALL: Selecting Details for group_id: %s" % g_id)
+            if res:
+                dt = [ [data['grp_id'], data['name'], data['description'], data['sch_id'], data['s_name'], data['s_desp'], str(data['sch_start']), str(data['sch_end']), data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ] for data in res ]
+                self.write_api_response(dt)
+            else:
+                print(":>>No Details for group_id:", g_id)
+                g_id = None
+                self.write_api_response(0)
+            
+        elif g_id is None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT id, name, description, date_created FROM eg_1_groups;
+                        '''
+                    res = await connection.fetch(q)
+            if res:
+                dt = [ [data['id'], data['name'], data['description'], str(data['date_created']) ] for data in res ]
+            self.write_api_response(dt)
 
 
 class ajaxClassroomUsers(BaseHandler):
     @userLevel5
     async def get(self):
-        DS = {
-            'user_count': None,
-            'data': []
-        }
-        offset = 0
-        user = ""
-        count_q = "SELECT COUNT(1) FROM eg_1_users"
-        data_q = '''
-                SELECT U.id, U.user_name, U.user_phone, U.user_email, g_name, g_id
-                FROM eg_1_users AS U
-                LEFT JOIN 
-                (SELECT group_id as g_id, user_id FROM eg_1_group_user_map) AS P ON P.user_id = U.id
-                LEFT JOIN
-                (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
-                ORDER BY U.id DESC LIMIT $1 OFFSET $2
-                '''
-        if self.get_argument('page', None) is not None:
-            page_no = int(self.get_argument('page'))
-            offset = (page_no - 1) * 50
-        if self.get_argument('user', None) is not None:
-            user = self.get_argument('user')
-            keyword = '%'+user+'%'
-            if user:
-                if user.isdigit():
-                    count_q = '''
-                        SELECT COUNT(1) FROM eg_1_users
-                        WHERE user_phone ILIKE $1
-                    '''
-                    data_q = '''
-                        SELECT U.id, U.user_name, U.user_phone, U.user_email, g_name, g_id
-                        FROM eg_1_users AS U
-                        LEFT JOIN 
-                        (SELECT group_id as g_id, user_id FROM eg_1_group_user_map) AS P ON P.user_id = U.id
-                        LEFT JOIN
-                        (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
-                        WHERE user_phone ILIKE $1
-                        ORDER BY U.id DESC LIMIT $2 OFFSET $3
+        user_id = self.get_argument('user_id',None)
+        if user_id:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT G.id, G.name, G.description
+                        FROM eg_1_groups AS G
+                        INNER JOIN eg_1_group_user_map AS GUP ON GUP.group_id = G.id
+                        WHERE GUP.user_id = $1
                         '''
-                else:
-                    count_q = '''
-                        SELECT COUNT(1) FROM eg_1_users
-                        WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                    '''
-                    data_q = '''
-                        SELECT U.id, U.user_name, U.user_phone, U.user_email, g_name, g_id
-                        FROM eg_1_users AS U
-                        LEFT JOIN 
-                        (SELECT group_id as g_id, user_id FROM eg_1_group_user_map) AS P ON P.user_id = U.id
-                        LEFT JOIN
-                        (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
-                        WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                        ORDER BY U.id DESC LIMIT $3 OFFSET $4
-                        '''
+                    res = await connection.fetch(q, int(user_id))
+            dt = [ [data['id'], data['name'], data['description'] ] for data in res ]
+            self.write_api_response(dt)
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                
+        else:
+            DS = {
+                'user_count': None,
+                'data': {},
+                'temp': {}
+            }
+            offset = 0
+            user = ""
+            count_q = "SELECT COUNT(1) FROM eg_1_users"
+            data_q = '''
+                    SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                    FROM eg_1_users AS U
+                    LEFT JOIN 
+                    (SELECT group_id as g_id, user_id FROM eg_1_group_user_map) AS P ON P.user_id = U.id
+                    LEFT JOIN
+                    (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
+                    LIMIT $1 OFFSET $2
+                    '''
+            if self.get_argument('page', None) is not None:
+                page_no = int(self.get_argument('page'))
+                offset = (page_no - 1) * 50
+            if self.get_argument('user', None) is not None:
+                user = self.get_argument('user')
+                keyword = '%'+user+'%'
                 if user:
                     if user.isdigit():
-                        DS['user_count'] = await connection.fetchval(count_q, keyword)
-                        res = await connection.fetch(data_q, keyword, 50, offset)
+                        count_q = '''
+                            SELECT COUNT(1) FROM eg_1_users
+                            WHERE user_phone ILIKE $1
+                        '''
+                        data_q = '''
+                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                            FROM eg_1_users AS U
+                            LEFT JOIN 
+                            (SELECT group_id as g_id, user_id FROM eg_1_group_user_map) AS P ON P.user_id = U.id
+                            LEFT JOIN
+                            (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
+                            WHERE user_phone ILIKE $1
+                            LIMIT $2 OFFSET $3
+                            '''
                     else:
-                        DS['user_count'] = await connection.fetchval(count_q, keyword, keyword)
-                        res = await connection.fetch(data_q, keyword, keyword, 50, offset)
+                        count_q = '''
+                            SELECT COUNT(1) FROM eg_1_users
+                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                        '''
+                        data_q = '''
+                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                            FROM eg_1_users AS U
+                            LEFT JOIN 
+                            (SELECT group_id as g_id, user_id FROM eg_1_group_user_map) AS P ON P.user_id = U.id
+                            LEFT JOIN
+                            (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
+                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                            LIMIT $3 OFFSET $4
+                            '''
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                
+                    if user:
+                        if user.isdigit():
+                            DS['user_count'] = await connection.fetchval(count_q, keyword)
+                            res = await connection.fetch(data_q, keyword, 50, offset)
+                        else:
+                            DS['user_count'] = await connection.fetchval(count_q, keyword, keyword)
+                            res = await connection.fetch(data_q, keyword, keyword, 50, offset)
+                    else:
+                        DS['user_count'] = await connection.fetchval(count_q)
+                        res = await connection.fetch(data_q, 50, offset)
+                    self.settings['log'].info(" ## DB_CALL: Gathering student count")
+                    self.settings['log'].info(" ## DB_CALL: Gathering student data")
+            for data in res:
+                if data['u_id'] in DS['data']:
+                    DS['data'][data['u_id']][3].append(data['g_name'])
+                    DS['data'][data['u_id']][4].append(data['g_id'])
                 else:
-                    DS['user_count'] = await connection.fetchval(count_q)
-                    res = await connection.fetch(data_q, 50, offset)
-                self.settings['log'].info(" ## DB_CALL: Gathering student count")
-                self.settings['log'].info(" ## DB_CALL: Gathering student data")
-        DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], str(data['g_name'] if data['g_name'] is not None else 'Common'), data['id']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(DS))
+                    DS['data'][data['u_id']] = [ data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else 'Common') ], [ data['g_id'] ] ]
+        
+            #DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], str(data['g_name'] if data['g_name'] is not None else 'Common'), data['g_id']] for data in res]
+            self.set_header("Content-Type", "application/json; charset=UTF-8")
+            self.write(escape.json_encode(DS))
 
     @userLevel5
     async def post(self):
-        user_id = int(self.get_body_argument('user_id'))
-        group_id = int(self.get_body_argument('group_data'))
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "INSERT INTO eg_1_group_user_map (user_id, group_id) VALUES ($1,$2)"
-                await connection.execute(q, user_id, group_id)
-        return self.write("1")
+        user_id = self.get_argument('user_id',None)
+        del_group_id = self.get_argument('del_group_id',None)
+        if del_group_id:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q1 = "DELETE FROM eg_1_group_user_map WHERE user_id =$1 and group_id = $2"
+                    await connection.execute(q1, int(user_id), int(del_group_id) )
+            print("ROW DELETED FOR user_id:",user_id,"& group_id: ",del_group_id)
+            self.redirect("/wl_admin/classroom_assist/users.html")
+        else:
+            user_id = int(self.get_body_argument('user_id'))
+            group_id = int(self.get_body_argument('group_data'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q1 = "SELECT user_id, group_id FROM eg_1_group_user_map WHERE user_id=$1 AND group_id=$2"
+                    res = await connection.fetch(q1, user_id, group_id)
+                    if res:
+                        print('>> ERROR: User_id, Group_id Already in DB')
+                        return self.write_api_response("0")
+                    else:
+                        q = "INSERT INTO eg_1_group_user_map (user_id, group_id) VALUES ($1,$2)"
+                        await connection.execute(q, user_id, group_id)
+            return self.write("1")
 
 
 class ajaxClassroomSchedules(BaseHandler):
     @userLevel5
     async def get(self):
         res = None
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT id,name, description FROM eg_1_groups;"
-                res = await connection.fetch(q)
-        DS = []
-        if res:
-            DS = [ [data['id'],str(data['name']),str(data['description'])] for data in res]
-        self.write_api_response(DS)
+        sch_id = self.get_argument('sch_id', None)
+        if sch_id is None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT G.id AS grp_id, G.name AS grp_name, G.description AS grp_desp, Q.id AS sch_id, Q.name as sch_name, Q.description AS sch_desp, Q.sch_start, Q.sch_end
+                        FROM eg_1_groups AS G
+                        INNER JOIN eg_1_test_schedule_group_map AS P ON P.group_id = G.id
+                        INNER JOIN eg_1_test_schedules AS Q ON Q.id = P.sch_id
+                        '''
+                    res = await connection.fetch(q)
+            DS = []
+            if res:
+                DS = [ [data['grp_id'], str(data['grp_name']), str(data['grp_desp']), data['sch_id'], str(data['sch_name']), str(data['sch_desp']), str(data['sch_start']), str(data['sch_end']) ] for data in res]
+            self.write_api_response(DS)
+        else:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT Q.id AS sch_id, Q.name as sch_name, Q.description AS sch_desp, Q.sch_start, Q.sch_end, SGM.group_id, G.name AS group_name, SLM.l5_id, T.test_name
+                        FROM eg_1_test_schedules AS Q
+                        INNER JOIN eg_1_test_schedule_group_map AS SGM ON SGM.sch_id = Q.id
+                        INNER JOIN eg_1_groups AS G ON G.id = SGM.group_id
+                        INNER JOIN eg_1_group_l5_alloted_map AS SLM ON SLM.sch_id = Q.id
+                        INNER JOIN eg_tests AS T ON T.id = SLM.l5_id
+                        WHERE Q.id = $1
+                        '''
+                    res = await connection.fetch(q, int(sch_id) )
+            DS = {
+                sch_id: []
+            }
+            ls1 = []
+            ls2 = []
+            for data in res:
+                DS[sch_id] = [ data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['group_id'], data['group_name'], [ ], [ ] ]
+                ls1.append(data['l5_id'])
+                ls2.append(data['test_name'])
+            DS[sch_id][6] = ls1
+            DS[sch_id][7] = ls2
+            self.write_api_response(  escape.json_encode(DS) )
 
     @userLevel5
     async def post(self):
-        arr = self.get_body_arguments('exam_id')[0].split(',')
-        test_group = int(self.get_body_argument('test_group'))
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "INSERT INTO eg_1_group_l5_alloted_map (sch_id, l5_id) VALUES ($1,$2)"
-                for idx in arr:
-                    await connection.execute(q, test_group, int(idx))
-        return self.write("1")
+        update_sch = self.get_body_argument('update_sch')
+        if update_sch:
+            print(update_sch)
+        else:
+            arr = self.get_body_arguments('exam_id')[0].split(',')
+            test_group = int(self.get_body_argument('test_group'))
+            if test_group and len(arr):
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q2 = "SELECT sch_id, group_id FROM eg_1_test_schedule_group_map WHERE group_id = $1 ORDER BY sch_id DESC"
+                        sch_id = await connection.fetchval(q2, test_group)
+                        print(sch_id)
+                        q3 = "INSERT INTO eg_1_group_l5_alloted_map (sch_id, l5_id) VALUES ($1,$2);"
+                        for idx in arr:
+                            await connection.execute(q3, sch_id, int(idx))
+                        self.settings['log'].info(" ## DB_CALL: L5 INSERTED")
+                return self.write("1")
+
 
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5

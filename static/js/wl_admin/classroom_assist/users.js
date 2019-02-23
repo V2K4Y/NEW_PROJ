@@ -6,7 +6,7 @@ function init() {
 }
 
 function grpDropdown() {
-    var url = "/api/v1/wl_admin/classroom_assist/schedules"
+    var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
         var html = "<option></option>"
         $.each(resp.result.data, function(idx, dt){
@@ -37,17 +37,19 @@ function getUsersDetails(page_id = null, user = null) {
     ajaxObj.done(function (response) {
         var json_data = response;
         if (json_data.user_count) {
+            var count = 0;
             $.each(json_data.data, function (index, data) {
                 html += `
                     <tr>
-                        <td>${index + 1 + (current_page - 1) * 50}</td>
+                        <td>${ (count) + 1 + (current_page - 1) * 50}</td>
                         <td>${data[0]}</td>
                         <td>${data[1]}</td>
                         <td>${data[2]}</td>
                         <td>${data[3]}</td>
-                        <td><button href="#myModal" onclick="edit_group(this.value)" value=${data[4]} type="button" class="btn btn-sm btn-primary" data-toggle="modal">Edit Group</button></td>
+                        <td><button href="#myModal" onclick="edit_group(this.value)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">Edit Groups</button></td>
                     </tr>
                 `;
+                count++;
             });
             html = `
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
@@ -124,14 +126,76 @@ function pagination(current, last) {
 function modalsubmit() {
     user_id = $('#modal_user_id').val();
     group_data = $('#st_group').val();
-    var formData = new FormData();
-    formData.append('user_id', user_id);
-    formData.append('group_data', group_data);
-    var url = "/api/v1/wl_admin/classroom_assist/users";
+    if(group_data) {
+        var formData = new FormData();
+        formData.append('user_id', user_id);
+        formData.append('group_data', group_data);
+        var url = "/api/v1/wl_admin/classroom_assist/users";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function () {
+                generateAlert(true, "Succesfully Updated");
+            },
+            error: function (xhr, status, err) {
+                generateAlert(false, "Somethinhg went wrong");
+            }
+        });
+        $('#myModal').modal("hide");
+        window.location = window.location.href;
+    }
+}
+
+function edit_group(obj) {
+    $('#modal_user_id').val(obj);
+    //console.log(obj);
+    var url = "/api/v1/wl_admin/classroom_assist/users?user_id="+obj;
+    var html = ""
+    $.getJSON(url, function(resp){
+        console.log(resp.result.data);
+        $.each(resp.result.data, function(idx,vl){
+            console.log(idx,vl[0],vl[1],vl[2])
+            html +=`
+                <tr>
+                    <td>${idx+1}</td>
+                    <td>${vl[1]}</td>
+                    <td>${vl[2]}</td>
+                    <td><button onclick="delete_group(this.value)" value=${vl[0]} type="button" class="btn btn-sm btn-danger rounded-circle mt-1">
+                                <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+        });
+        html =`
+        <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+            <thead class="thead-light">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Group Name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${html}
+            </tbody>
+        </table>`;
+        $("#rm_group").html(html);
+    });
+}
+
+function delete_group(vl){
+    var user_id = $('#modal_user_id').val();
+    var group_id = vl
+    var url = `/api/v1/wl_admin/classroom_assist/users?user_id=${user_id}&del_group_id=${vl}`;
     $.ajax({
         type: 'POST',
         url: url,
-        data: formData,
         processData: false,
         contentType: false,
         cache: false,
@@ -142,10 +206,5 @@ function modalsubmit() {
             generateAlert(false, "Somethinhg went wrong");
         }
     });
-    $('#myModal').modal("hide");
-    location.reload();
-}
-
-function edit_group(obj) {
-    $('#modal_user_id').val(obj)
+    window.location = window.location.href;
 }
