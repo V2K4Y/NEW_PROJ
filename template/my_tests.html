@@ -29,7 +29,7 @@
 	<div class="test_report_start">
 		<div class="container">
 			<div class="row report_analysis">
-				<div class="col-xs-12 col-sm-5 col-md-3">
+				<!-- <div class="col-xs-12 col-sm-3 col-md-3">
 					<div class="test_series_score test_series_users"  ng-show="!profile_edit">
 						<div class="test_series_user_profile">
 							<img ng-src="{{!user_data.profile_image}}" class="img-responsive " alt="user image">
@@ -44,7 +44,6 @@
 							</ul>
 						</div>
 						<div class="update_user_link desktop_TS_edit">
-							<!-- <a target="_self" ng-click="show_test_model()">Edit Profile</a> -->
 							<a target="_self" href="/edit_profile">
 								<button id="TS_student_profile">Edit Profile</button>
 							</a>
@@ -57,8 +56,8 @@
 						</ul>
 					</div>
 					{% end %}
-				</div>
-				<div class="col-xs-12 col-sm-9 col-md-9">
+				</div> -->
+				<div class="col-xs-12 col-sm-8 col-md-8">
 					<ul class="nav nav-tabs profile_tabs">
 						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
 					</ul>
@@ -131,6 +130,82 @@
 									<a ng-if="bought_test == 1" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 10"></span> More Package<span ng-if="show_test_data[1].length > 11">s</span> +</a>
 								</div>
 							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-xs-12 col-sm-4 col-md-4">
+					<div class="TsC_calender">
+						<span class="TsC_Icon"><img src="{{ static_url('images/icon.png') }}" class="img-responsive " alt="CalendarIcon"> <span class="TsC_Heading">Upcoming Exams</span></span>
+						<div class="TsC_calndrShow">
+							<div class="TsC_calndrMonth">
+								<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown"><span ng-bind="currentMonth"></span>
+								<span class="fa fa-angle-down"></span></button>
+								<ul class="dropdown-menu">
+									<li ng-repeat="month in calMonths" ng-click="calenderINIT(month[0], '')"><a href="javascript:void(0)" ng-bind="month[0]"></a></li>
+								</ul>
+							</div>
+							<div class="TsC_calndrMonth TsC_calndrYear">
+								<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown"><span ng-bind="currentYear"></span>
+								<span class="fa fa-angle-down"></span></button>
+								<ul class="dropdown-menu">
+									<li ng-click="calenderINIT('', 2019)"><a href="javascript:void(0);">2019</a></li>
+									<li ng-click="calenderINIT('', 2020)"><a href="javascript:void(0));">2020</a></li>
+								</ul>
+							</div>
+							<div class="TsC_calView">
+								<ul class="TsC_weekdays">
+									<li>Sun</li>
+									<li>Mon</li>
+									<li>Tue</li>
+									<li>Wed</li>
+									<li>Thu</li>
+									<li>Fri</li>
+									<li>Sat</li>
+								</ul>
+								<ul class="TsC_days">
+									<li ng-repeat="x in [] | range:calMonths[currentMonthIndex][1]" ng-click="getSingleDayData($index+1)">
+										<span ng-bind="$index+1" ng-class="checkData($index+1) ? 'active': ''"></span>
+									</li>
+								</ul>
+							</div>
+							<a href="javascript:void(0);" class="TsC_upComingLink">Click to view upcoming exams</a>
+						</div>
+						<div class="TsC_eventShow">
+							<div class="eventBlock">
+								<a ng-click="hideNotifications()" href="javascript:void(0);" class="eventArrow TsC_ArrowBack"><i class="fa fa-long-arrow-left"></i></a>
+								<!-- <a href="javascript:void(0);" class="eventArrow TsC_ArrowLft"><i class="fa fa-angle-left"></i></a> -->
+								<span class="TsC_monthName"><span class="TsC_fontChange" ng-bind="currentDay"></span> <span ng-bind="currentMonth"></span></span>
+								<!-- <a href="javascript:void(0);" class="eventArrow TsC_ArrowRgt"><i class="fa fa-angle-right"></i></a> -->
+							</div>
+							<div class="TsC_eventScroll" id="ScrollStyle">
+								<div class="eventDetails event_blue" ng-repeat="data in singleDayNotifications">
+									<div>
+										<div class="TsC_Evnt_left">
+											<b class="calender_DetailsName" ng-bind="data[1]"></b>
+										</div>
+										<div class="TsC_Evnt_right">
+											<p class="calender_DetailsName" ng-if="dataDiffrence(data[3], data[4]) == 'Upcoming'">unlock in</p>
+											<p class="calender_DetailsName exam_DetailTime" ng-bind="timerTime[$index]" ng-if="dataDiffrence(data[3], data[4]) == 'Upcoming'"></p>
+											<p ng-if="dataDiffrence(data[3], data[4]) == 'Ongoing'" class="text-success">Ongoing</p>
+											<p ng-if="dataDiffrence(data[3], data[4]) == 'Expired'" class="text-danger">Expired</p>
+										</div>
+									</div>
+									<div ng-repeat="childData in data[5]" class="View_moreEvnt">
+										<div class="More_monthView_Details" style="display: block;">
+											<div class="TsC_Evnt_left">
+												<p class="calender_DetailsName" ng-bind="childData[1]"></p>
+											</div>
+											<div class="TsC_Evnt_right" ng-show="dataDiffrence(data[3], data[4]) == 'Ongoing'">
+												<a class="start_test_btn" ng-href="{{!'/testapp/'+data[0]}}" target="_self">Start</a>
+											</div>
+										</div>
+									</div>
+									<a class="View_moreEvnt_a" href="javascript:void(0)" ng-click="expandTab($event)"><i class="fa fa-angle-down"></i></a>
+								</div>
+							</div>
+						</div>
+						<div class="cal_loader">
+							<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 						</div>
 					</div>
 				</div>
