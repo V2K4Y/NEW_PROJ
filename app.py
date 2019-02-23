@@ -118,6 +118,7 @@ class Application(tornado.web.Application):
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
+            (r"/admin/get_sorting_group_signature", handlers.admin.getSortingGroupSignature),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),

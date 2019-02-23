@@ -8,7 +8,7 @@ from settings import replaceImage, replaceSupSub, decodeLanguageCode
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
-
+from . import services
 
 class HomePage(BaseHandler):
     @userLevel7
@@ -333,21 +333,21 @@ class EditQueContinuityData(BaseHandler):
                 q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
                 qdata = escape.json_decode(await connection.fetchval(q, testid))
                 update_needed = False
-                for idx_sec, sec in enumerate(qdata['sec_details']):
-                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % idx_sec)
-                    shuffling = self.get_body_argument("sec_shuffling_%s" % idx_sec, None) == '1'
+                for sec in qdata['sec_details']:
+                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % sec['sec_id'])
+                    print(order_sign_input_data)
+                    shuffling = self.get_body_argument("sec_shuffling_%s" % sec['sec_id'], None) == '1'
                     # Update for order-signature
-                    if order_sign_input_data:
-                        order_sign_input_data = {int(_) for _ in order_sign_input_data}
-                        group_code = 0
-                        for idx_que, que in enumerate(sec['sec_questions']):
-                            order_sign = [idx_que, group_code]
-                            if order_sign != que['order_sign']:
-                                print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
-                                que['order_sign'] = order_sign
-                                update_needed = True
-                            if idx_que+1 not in order_sign_input_data:
-                                group_code += 1
+                    order_sign_input_data = {int(_) for _ in order_sign_input_data}
+                    group_code = 0
+                    for idx_que, que in enumerate(sec['sec_questions']):
+                        order_sign = [idx_que, group_code]
+                        if order_sign != que['order_sign']:
+                            print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
+                            que['order_sign'] = order_sign
+                            update_needed = True
+                        if idx_que+1 not in order_sign_input_data:
+                            group_code += 1
                     # Update for shuffling flag
                     if shuffling != sec['shuffling']:
                         sec['shuffling'] = shuffling
@@ -1147,3 +1147,17 @@ class updateAjaxUserInfo(BaseHandler):
         <br>
         ''' % (res['user_name'], res['user_email'], res['user_phone'])
         self.write(data)
+
+
+class getSortingGroupSignature(BaseHandler):
+    @userLevel6
+    async def get(self):
+        L5_id = int(self.get_argument('L5_id'))
+        lang_code = self.get_argument('lang_code')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchrow(q, L5_id)
+        qdata = escape.json_decode(res['qdata'])
+        order_signatures = await IOLoop.current().run_in_executor(None, services.test_qdata_fixes_add_sorting_group_signature.main, qdata, lang_code)
+        return self.write_api_response(order_signatures)
