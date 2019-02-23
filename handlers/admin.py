@@ -256,6 +256,41 @@ class Delete5thOption(BaseHandler):
         self.redirect("/admin/delete_5th_option")
 
 
+class RenameTestSection(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/rename_test_section.html")
+    
+    @userLevel6
+    async def post(self):
+        L5 = int(self.get_body_argument('L5'))
+        L5_Section = self.get_body_argument('L5_Section')
+        lang_code = self.get_body_argument('lang_code')
+        new_L5_Section = self.get_body_argument('new_L5_Section')
+
+        # Read from DB
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                qdata = await connection.fetchval(q, L5)
+
+        # Rename
+        qdata = escape.json_decode(qdata)
+        for section in qdata['sec_details']:
+            if section['sec_id'] == L5_Section:
+                section['sec_name'][lang_code] = new_L5_Section
+                break
+
+        # Update DB
+        qdata = escape.json_encode(qdata)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
+                await connection.execute(q, qdata, L5)
+
+        self.redirect("/admin/rename_test_section")
+
+
 class TaxonomyCreateHome(BaseHandler):
     @userLevel6
     def get(self):

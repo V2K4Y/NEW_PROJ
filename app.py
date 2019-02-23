@@ -120,6 +120,7 @@ class Application(tornado.web.Application):
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
+            (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
