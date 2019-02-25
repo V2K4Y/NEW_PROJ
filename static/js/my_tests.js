@@ -422,18 +422,23 @@
             return index > -1;
         }
         var refreshData = function(data) {
-            var parent = [];
-            var child = [];
-            for(var i=0; i<data.length; i++){
-                var id = data[i][0];
-                if(prev_id == id) {
-                    child.push([data[i][5], data[i][6]]);
-                }
-                else {
-                    parent.push([data[i][0], data[i][1], data[i][2], data[i][3], data[i][4], child]);
-                }
-                var prev_id = data[i][0];
+            parent = [];
+            Array.prototype.groupBy = function(prop) {
+                return this.reduce(function(groups, item) {
+                    const val = item[prop]
+                    groups[val] = groups[val] || []
+                    groups[val].push(item)
+                    return groups
+                }, {});
             }
+            result = Object.values(data.groupBy(0));
+            result.forEach(function(d, index){
+                parent[index] = [d[0][0], d[0][1], d[0][2], d[0][3], d[0][4]];
+                parent[index][5] = [];
+                d.forEach(function (dd, index1) {
+                    parent[index][5].push([dd[5], dd[6]]);
+                });
+            });
             return parent;
         }
         $scope.expandTab = function (event){
