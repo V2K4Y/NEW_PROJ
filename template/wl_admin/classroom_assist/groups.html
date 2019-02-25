@@ -1,0 +1,120 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    .help-block {
+        font-style: italic;
+        font-size: 0.8em;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card text-center">
+            <form action="/wl_admin/classroom_assist/groups" method="POST" enctype="multipart/form-data">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>Add Group
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Group Name</label>
+                        <div class="col-md-6">
+                            <input class="form-control" id="group_name" type="text" name="group_name">
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Group Description</label>
+                        <div class="col-md-6">
+                            <input class="form-control" id="group_desp" type="text" name="group_desp">
+                            <span class="help-block">Describe the group in minimal words</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-sm btn-primary" id="submitBtn">
+                        <i class="fa fa-dot-circle-o"></i> Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>Existing Groups
+            </div>
+            <div class="card-body">
+                <div id="accordion" role="tablist">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--modal -->
+<div>
+    <div class="modal hide fade" tabindex="-1" role="dialog" id="myModal" aria-labelledby="mylabelModal" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="mylabelModal">Group Details</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick=""><span
+                            aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div role="tabpanel">
+                        <!-- Nav tabs -->
+                        <ul class="nav nav-tabs" id="myTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link" id="nav_active_tests" href="#tab_scheduled_tests" aria-controls="tab_scheduled_tests"
+                                    role="tab" data-toggle="tab" aria-selected="true">Scheduled Tests</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="nav_alloted_students" href="#tab_alloted_students"
+                                    aria-controls="tab_alloted_students" role="tab" data-toggle="tab" aria-selected="true">Alloted
+                                    Students</a>
+                            </li>
+                        </ul>
+                        <!-- Tab panes -->
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane" id="tab_scheduled_tests" aria-labelledby="nav_scheduled_tests">
+                                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="schedule_table">
+                                </div>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab_alloted_students" aria-labelledby="nav_alloted_students">
+                                <div class="alloted_student_body" id="alloted_student_table">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/classroom_assist/groups.js') }}"></script>
+{% end %}

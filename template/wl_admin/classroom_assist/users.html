@@ -1,0 +1,122 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    .filter-icon {
+        font-size: 1.8em;
+        cursor: pointer;
+    }
+    .filter-icon:hover {
+        color: gray;
+    }
+    input[type=search]::-webkit-search-cancel-button {
+        -webkit-appearance: searchfield-cancel-button;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-users"></i>
+                <strong>Users</strong>
+            </div>
+            <div class="card-body">
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                    <div class="col-sm-12 col-md-12 col-lg-4 col-xl-4 offset-lg-8 offset-xl-8">
+                        <form onsubmit="getUsersDetails(1, document.getElementById('search_text').value);return false;">
+                            <div class="input-group mb-3">
+                                <input type="search" class="form-control" placeholder="Name or Email or Phone No" name="search_text"
+                                    id="search_text" required>
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="users_table">
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
+        aria-hidden="true">
+        <div class="modal-dialog modal-info" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Groups</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input id="modal_user_id" style="display:none;"></input>
+                    <div role="tabpanel">
+                        <!-- Nav tabs -->
+                        <ul class="nav nav-tabs" id="myTab" role="tablist">
+                            <li class="nav-item active">
+                                <a class="nav-link active" id="nav_add_group" data-toggle="tab" href="#tab_add_group" role="tab"
+                                    aria-controls="tab_add_group" aria-selected="true">Add Group</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="nav_active_tests" href="#tab_remove_group" aria-controls="tab_remove_group"
+                                    role="tab" data-toggle="tab" aria-selected="true">Remove Group</a>
+                            </li>
+                        </ul>
+                        <!-- Tab panes -->
+                        <div class="tab-content">
+                            <!-- Details tab -->
+                            <div role="tabpanel" class="tab-pane active" id="tab_add_group" aria-labelledby="nav_add_group">
+                                <form class="form-horizontal">
+                                    <ul>
+                                        <div class="form-group row">
+                                            <label style="font-weight: bold;">Add Group</label>
+                                            <div class="col-md-5">
+                                                <select class="form-control" id="st_group" name="st_group" required>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </ul>
+                                </form>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab_remove_group" aria-labelledby="nav_remove_group">
+                                <form class="form-horizontal">
+                                    <div class="form-group-row" id="rm_group" name="rm_group">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-sm" id="submitBtn" onclick="modalsubmit()">
+                        <i class="fa fa-dot-circle-o"></i> Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/classroom_assist/users.js') }}"></script>
+{% end %}

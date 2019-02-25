@@ -41,7 +41,9 @@ function ajax(url, id, callback) {
             }
             obj = document.getElementById(id);
             obj.innerHTML = options;
-
+            
+            var event = new Event('taxonomy_dropdown_updated');
+            obj.dispatchEvent(event);
             console.log(">> 68 :", id, "cookie value", getCookies()["qs_" + id])
             c_val = getCookies()["qs_" + id];
             if (c_val) {

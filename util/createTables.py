@@ -118,6 +118,63 @@ CREATE TABLE eg_%s_section_subscription (
 
 ################################################################################################################
 
+eg_groups = '''
+CREATE TABLE eg_%s_groups (
+    ID SERIAL NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+eg_group_user_map = '''
+CREATE TABLE eg_%s_group_user_map (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    group_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users,
+    FOREIGN KEY (group_id) REFERENCES eg_%s_groups,
+    UNIQUE(user_id, group_id)
+);
+'''
+
+eg_test_schedules = '''
+CREATE TABLE eg_%s_test_schedules (
+    ID SERIAL NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    sch_start TIMESTAMP WITH TIME ZONE NOT NULL,
+    sch_end TIMESTAMP WITH TIME ZONE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+eg_test_schedule_l5_map = '''
+CREATE TABLE eg_%s_group_L5_alloted_map (
+    ID SERIAL NOT NULL,
+    sch_id INTEGER NOT NULL,
+    l5_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (sch_id) REFERENCES eg_%s_test_schedules,
+    FOREIGN KEY (l5_id) REFERENCES eg_tests,
+    UNIQUE(sch_id, l5_id)
+);
+'''
+
+eg_test_schedule_group_map = '''
+CREATE TABLE eg_%s_test_schedule_group_map (
+    ID SERIAL NOT NULL,
+    sch_id INTEGER NOT NULL,
+    group_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (sch_id) REFERENCES eg_%s_test_schedules,
+    FOREIGN KEY (group_id) REFERENCES eg_%s_groups,
+    UNIQUE(sch_id, group_id)
+);
+'''
 
 ############################
 # For user-management
