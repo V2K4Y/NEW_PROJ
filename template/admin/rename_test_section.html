@@ -1,0 +1,95 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+    #qid {
+        width: 80px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<form action="/admin/rename_test_section" method="POST" onsubmit="return submitConfirm();">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+                <th style="text-align: center;">Level 4</th>
+                <th style="text-align: center;">Level 5</th>
+                <th style="text-align: center;">Section</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L5_Section' name='L5_Section' required></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="band">
+        <div style="display: inline-block;">
+            <div>
+                Language
+            </div>
+            <div>
+                <select id="lang_code" name="lang_code" style="min-width: 6em;" required>
+                </select>
+            </div>
+        </div>
+        &nbsp;&nbsp;
+        <div style="display: inline-block;">
+            <div>
+                New Section Name
+            </div>
+            <div>
+                <input type="text" name="new_L5_Section" required>
+            </div>
+        </div>
+    </div>
+    <div class="band">
+        <input type="submit" value="Update">
+    </div>
+</form>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = updateL0();
+    document.getElementById("L5_Section").addEventListener('taxonomy_dropdown_updated', getLangDetails);
+    // ############################################################
+    function getLangDetails() {
+        var L5_id = $("#L5").val();
+        var sec_id = $('#L5_Section').val();
+        var url = `/admin/updateAjaxL5_SectionMarks?L5_id=${L5_id}&L5_Section=${sec_id}`;
+        $.getJSON(url, function(data) {
+            var options = "";
+            $.each(data['lang_supported'], function(_, node) {
+                options += `<option value="${node[0]}">${node[1]}</option>`;
+            });
+            $('#lang_code').html(options);
+            $('#lang_code')[0].selectedIndex = -1;
+        });
+    }
+    // It's possible that a cookie would be set for L5_Section for people editing the questions in the Add / Edit Question
+    // This might keep the value of L5_Section updated by default, but not questions because we haven't overwritten Order() from question_submit_taxonomy_update.js
+    document.cookie = 'qs_L5_Section' +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+    document.cookie = 'qs_L5_Section' +'=; Path=/admin; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+    // Submit confirm in case user clicked accidentally.
+    function submitConfirm() {
+        var obj = document.getElementById('lang_code')
+        var lang_choosen = obj.options[obj.selectedIndex].text
+        return confirm(`This will rename the section name for language: ${lang_choosen} !`);
+    }
+</script>
+{% end %}
