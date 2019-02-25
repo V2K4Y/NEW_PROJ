@@ -546,6 +546,29 @@ CREATE TABLE eg_%s_payment_transactions (
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
+
+'''
+This stores settlements transferred from affiliate to the client.
+Currently we support 2 types of settlements:
+    1. Base Price Model
+        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
+        • Based on that any sales made by client, amount above base price gets transferred to the client
+    2. % Revenue Sharing
+        • A base percentage is agrred upon for all the sales happening. And a cut from that
+          gets tranferred to the client
+'''
+eg_revenue_settlement = '''
+CREATE TABLE eg_%s_revenue_settlement (
+    ID SERIAL NOT NULL,
+    settlement_mode NUMERIC(1) NOT NULL,
+    settlement_relationship TEXT NOT NULL,
+    settlement_breakdown TEXT NOT NULL,
+    revenue NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
 ############################
 
 '''
@@ -568,7 +591,6 @@ CREATE TABLE eg_%s_report_question (
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
-
 
 ################################################################################################################
 # Whitelabel clients
@@ -636,6 +658,18 @@ CREATE TABLE eg_global_users (
 );
 '''
 
+eg_global_user_meta = '''
+CREATE TABLE eg_global_user_meta (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    meta_key VARCHAR(25) NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID),
+    UNIQUE(user_id, meta_key)
+);
+'''
+
 eg_global_login_session = '''
 CREATE TABLE eg_global_login_session (
     ID SERIAL NOT NULL,
@@ -643,6 +677,30 @@ CREATE TABLE eg_global_login_session (
     user_name VARCHAR(255) NOT NULL,
     access_level NUMERIC(1) NOT NULL,
     token VARCHAR(255) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
+);
+'''
+
+'''
+This stores settlements transferred from EduGorilla to the client.
+Currently we support 2 types of settlements:
+    1. Base Price Model
+        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
+        • Based on that any sales made by client, amount above base price gets transferred to the client
+    2. % Revenue Sharing
+        • A base percentage is agrred upon for all the sales happening. And a cut from that
+          gets tranferred to the client
+'''
+eg_global_revenue_settlement = '''
+CREATE TABLE eg_global_revenue_settlement (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    settlement_mode NUMERIC(1) NOT NULL,
+    settlement_relationship TEXT NOT NULL,
+    settlement_breakdown TEXT NOT NULL,
+    revenue NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
 );
