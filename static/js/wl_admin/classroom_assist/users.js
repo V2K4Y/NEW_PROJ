@@ -6,6 +6,7 @@ function init() {
 }
 
 function grpDropdown() {
+    // Filling group dropdown
     var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
         var html = "<option></option>"
@@ -17,6 +18,7 @@ function grpDropdown() {
 }
 
 function getUsersDetails(page_id = null, user = null) {
+    // Fills the Users table with groups and action
     var html = "";
     var ext = "";
     if (user == null && page_id == null) {
@@ -50,25 +52,8 @@ function getUsersDetails(page_id = null, user = null) {
                 `;
                 count++;
             });
-            html = `
-                <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                    <thead class="thead-light">
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Phone</th>
-                            <th scope="col">Email</th>
-                            <th scope="col">Group</th>
-                            <th scope="col">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${html}
-                    </tbody>
-                </table>
-            `;
             // Update table
-            $("#users_table").html(html);
+            $("#users_table_body").html(html);
             html = "";
             no_of_pages = Math.ceil(json_data.user_count / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
@@ -101,7 +86,7 @@ function getUsersDetails(page_id = null, user = null) {
             `;
             $(".card-footer").html(html);
         } else {
-            $('#users_table').html('<center><h3 class="text-center text-danger">No activity</h3><center>');
+            $('#users_table_body').html('<center><h3 class="text-center text-danger">No activity</h3><center>');
             $(".card-footer").html('');
         }
     });
@@ -123,7 +108,7 @@ function pagination(current, last) {
 }
 
 function modalsubmit() {
-    // Update the idea of the function
+    // Update the group for particular student
     user_id = $('#modal_user_id').val();
     group_data = $('#st_group').val();
     if(group_data) {
@@ -151,6 +136,7 @@ function modalsubmit() {
 }
 
 function edit_group(obj) {
+    // Fills the existing groups for that student in modal with action
     $('#modal_user_id').val(obj);
     var url = "/api/v1/wl_admin/classroom_assist/users?user_id="+obj;
     var html = ""
@@ -170,27 +156,13 @@ function edit_group(obj) {
                 </tr>
                 `;
         });
-        html =`
-        <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-            <thead class="thead-light">
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Group Name</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${html}
-            </tbody>
-        </table>`;
-        $("#rm_group").html(html);
+        $("#rm_group_body").html(html);
     });
 }
 
 function delete_group(vl){
+    // for delete particular student from group
     var user_id = $('#modal_user_id').val();
-    var group_id = vl
     var url = `/api/v1/wl_admin/classroom_assist/users?user_id=${user_id}&del_group_id=${vl}`;
     $.ajax({
         type: 'POST',
