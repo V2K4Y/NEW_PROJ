@@ -29,7 +29,7 @@ function init() {
                 clients_sales_after_last_settlement[node[0]] = [];
             }
             clients_sales_after_last_settlement[node[0]].push({
-                'pack_id': node[1],
+                'pack_type': node[1],
                 'validity': node[2],
                 'amount': node[3],
                 'date': new Date(node[4] + " UTC")
@@ -50,7 +50,6 @@ function init() {
         });
 
         // Calculate pending amounts
-        var prestigious_packages = [937, 939, 941, 938, 940, 942];
         $.each(clients_sales_after_last_settlement, function(client_id, sales) {
             var settlement_relationship = clients_meta_reformed[client_id]['settlement_relationship'];
             if(settlement_relationship['model_code'] == 1) {
@@ -58,8 +57,7 @@ function init() {
                 var is_prestigious = false, client_base_price = null, total = 0;
                 var DS = []
                 $.each(sales, function(_, node) {
-                    is_prestigious = (prestigious_packages.indexOf(node['pack_id']) == -1) ? false:true;
-                    client_base_price = settlement_relationship['model_breakdown'][(is_prestigious) ? 'PT_1':'PT_2'][node['validity']];
+                    client_base_price = settlement_relationship['model_breakdown'][node['pack_type']][node['validity']];
                     if (client_base_price == undefined) {
                         // This happened when the non-standard old packages that didn't belong to the 1 month or 12 month type existed
                         // They will eventually be deleted, hence this is just to make it fail-proof.
@@ -68,7 +66,7 @@ function init() {
                     DS.push([
                         showFormattedDate(node['date']),
                         getTimeDifference(node['date']),
-                        is_prestigious ? 'PT_1' : 'PT_2',
+                        node['pack_type'],
                         node['validity'],
                         node['amount'],
                         client_base_price,
@@ -79,14 +77,13 @@ function init() {
                 // Draw card
                 wrapInCard(clients_meta_reformed[client_id], total, DS);
             } else if(settlement_relationship['model_code'] == 2) {
-                var is_prestigious = false, total = 0
+                var total = 0
                 var DS = [];
                 $.each(sales, function(_, node) {
-                    is_prestigious = (prestigious_packages.indexOf(node['pack_id']) == -1) ? false:true;
                     DS.push([
                         showFormattedDate(node['date']),
                         getTimeDifference(node['date']),
-                        is_prestigious ? 'Package Type 1 (Prestigious)' : 'Package Type 2 (Non-Prestigious)',
+                        node['pack_type'],
                         node['validity'],
                         node['amount'],
                         node['amount'] * settlement_relationship['model_breakdown'] * 0.01
@@ -243,67 +240,64 @@ function getTimeDifference(date) {
     }
 }
 
-function drawClientRelationShipTable(settlement_relationship) {
-    if (settlement_relationship['model_code'] == 1) {
-        var html = `
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                <thead class="thead-light">
+function drawClientRelationShipTable(revenue_settlement_relationship) {
+    var html = "";
+    if (revenue_settlement_relationship['model_code'] == 1) {
+        function sortOnKeys(dict) {
+            // This function is to just make sure that pack types are listed in order (PT_1, PT_2, ...)
+            var sorted = [];
+            for(var key in dict) {
+                sorted[sorted.length] = key;
+            }
+            sorted.sort();
+            var tempDict = {};
+            for(var i = 0; i < sorted.length; i++) {
+                tempDict[sorted[i]] = dict[sorted[i]];
+            }
+            return tempDict;
+        }
+        revenue_settlement_relationship['model_breakdown'] = sortOnKeys(revenue_settlement_relationship['model_breakdown']);
+        // For each table
+        $.each(revenue_settlement_relationship['model_breakdown'], function(pack_type, packs) {
+            // For each pack type
+            var temp = "";
+            $.each(packs, function(duration, base_val) {
+                temp += `
                     <tr>
-                        <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
-                    </tr>
-                </thead>
-                <thead>
-                    <tr>
-                        <th>Days</th>
-                        <th>Base Price</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>30</td>
-                        <td>${settlement_relationship['model_breakdown']['PT_1']['30']}</td>
-                    </tr>
-                    <tr>
-                        <td>365</td>
-                        <td>${settlement_relationship['model_breakdown']['PT_1']['365']}</td>
-                    </tr>
-                </tbody>
-            </table>
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                <thead class="thead-light">
-                    <tr>
-                        <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
-                    </tr>
-                </thead>
-                <thead>
-                    <tr>
-                        <td>Days</td>
-                        <td>Base Price</td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>30</td>
-                        <td>${settlement_relationship['model_breakdown']['PT_2']['30']}</td>
-                    </tr>
-                    <tr>
-                        <td>365</td>
-                        <td>${settlement_relationship['model_breakdown']['PT_2']['365']}</td>
-                    </tr>
-                </tbody>
-            </table>`;
-        return html;
-    } else if(settlement_relationship['model_code'] == 2) {
-        var html = `
+                        <td>${duration}</td>
+                        <td>${base_val}</td>
+                    </tr>`;
+            });
+            html += `
+                <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+                    <thead class="thead-light">
+                        <tr>
+                        <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
+                        </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Days</th>
+                            <th>Base Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${temp}
+                    </tbody>
+                </table>
+                `;
+        });
+    } else if(revenue_settlement_relationship['model_code'] == 2) {
+        html = `
             <form class="form-horizontal">
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Revenue Share %</label>
                     <div class="col-md-9">
-                        <input class="form-control" type="text" disabled="" placeholder=${settlement_relationship['model_breakdown']}>
+                        <input class="form-control" type="text" disabled="" placeholder=${revenue_settlement_relationship['model_breakdown']}>
                     </div>
                 </div>
             </form>
         `;
-        return html;
     }
+    return html;
 }

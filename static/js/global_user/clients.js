@@ -87,53 +87,37 @@ function tabClientRelationshipAction() {
     $.getJSON(url, function(resp) {
         var data = JSON.parse(resp.result.data);
         if (data['model_code'] == 1) {
-            var html = `
-                <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                    <thead class="thead-light">
+            var html = "";
+            // For each table
+            $.each(data['model_breakdown'], function(pack_type, packs) {
+                // For each pack type
+                var temp = "";
+                $.each(packs, function(duration, base_val) {
+                    temp += `
                         <tr>
-                            <th colspan="2">Package Type 1<div class="small text-muted">Code: PT_1</div></th>
-                        </tr>
-                    </thead>
-                    <thead>
-                        <tr>
-                            <th>Days</th>
-                            <th>Base Price</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>30</td>
-                            <td>${data['model_breakdown']['PT_1']['30']}</td>
-                        </tr>
-                        <tr>
-                            <td>365</td>
-                            <td>${data['model_breakdown']['PT_1']['365']}</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                    <thead class="thead-light">
-                        <tr>
-                            <th colspan="2">Package Type 2<div class="small text-muted">Code: PT_2</div></th>
-                        </tr>
-                    </thead>
-                    <thead>
-                        <tr>
-                            <th>Days</th>
-                            <th>Base Price</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>30</td>
-                            <td>${data['model_breakdown']['PT_2']['30']}</td>
-                        </tr>
-                        <tr>
-                            <td>365</td>
-                            <td>${data['model_breakdown']['PT_2']['365']}</td>
-                        </tr>
-                    </tbody>
-                </table>`;
+                            <td>${duration}</td>
+                            <td>${base_val}</td>
+                        </tr>`;
+                });
+                html += `
+                    <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+                        <thead class="thead-light">
+                            <tr>
+                                <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
+                            </tr>
+                        </thead>
+                        <thead>
+                            <tr>
+                                <th>Days</th>
+                                <th>Base Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${temp}
+                        </tbody>
+                    </table>
+                    `;
+            });
             $('#tab_client_relationship').html(html);
         } else if(data['model_code'] == 2) {
             var html = `
