@@ -33,9 +33,8 @@ function getUsersDetails(page_id = null, user = null) {
     }
     var url = "/api/v1/wl_admin/classroom_assist/users?" + ext;
     var current_page = page_id ? page_id : 1;
-    var ajaxObj = $.ajax({ url: url, method: 'GET', headers: { 'Content-Type': 'application/json' } });
-    ajaxObj.done(function (response) {
-        var json_data = response;
+    $.getJSON(url, function(resp) {
+        var json_data = resp.result.data;
         if (json_data.user_count) {
             var count = 0;
             $.each(json_data.data, function (index, data) {
@@ -46,7 +45,7 @@ function getUsersDetails(page_id = null, user = null) {
                         <td>${data[1]}</td>
                         <td>${data[2]}</td>
                         <td>${data[3]}</td>
-                        <td><button href="#myModal" onclick="edit_group(this.value)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">Edit Groups</button></td>
+                        <td><button href="#myModal" onclick="edit_group(this.value)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">Change Group</button></td>
                     </tr>
                 `;
                 count++;
@@ -124,6 +123,7 @@ function pagination(current, last) {
 }
 
 function modalsubmit() {
+    // Update the idea of the function
     user_id = $('#modal_user_id').val();
     group_data = $('#st_group').val();
     if(group_data) {
@@ -152,7 +152,6 @@ function modalsubmit() {
 
 function edit_group(obj) {
     $('#modal_user_id').val(obj);
-    //console.log(obj);
     var url = "/api/v1/wl_admin/classroom_assist/users?user_id="+obj;
     var html = ""
     $.getJSON(url, function(resp){

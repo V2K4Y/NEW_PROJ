@@ -630,7 +630,7 @@ class TaxonomyCreateL5(BaseHandler):
 class ajaxClassroomGroups(BaseHandler):
     @userLevel5
     async def get(self):
-        g_id = self.get_argument('group_id',None)
+        g_id = self.get_argument('group_id', None)
         if g_id is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -656,12 +656,9 @@ class ajaxClassroomGroups(BaseHandler):
         elif g_id is None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = '''
-                        SELECT id, name, description, date_created FROM eg_1_groups;
-                        '''
+                    q = "SELECT id, name, description, date_created FROM eg_1_groups;"
                     res = await connection.fetch(q)
-            if res:
-                dt = [ [data['id'], data['name'], data['description'], str(data['date_created']) ] for data in res ]
+                dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
 
 
@@ -690,7 +687,7 @@ class ajaxClassroomUsers(BaseHandler):
             }
             offset = 0
             user = ""
-            count_q = "SELECT COUNT(1) FROM eg_1_users"
+            count_q = "SELECT COUNT(1) FROM eg_1_users;"
             data_q = '''
                     SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                     FROM eg_1_users AS U
@@ -698,7 +695,7 @@ class ajaxClassroomUsers(BaseHandler):
                     (SELECT group_id as g_id, user_id FROM eg_1_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
-                    LIMIT $1 OFFSET $2
+                    LIMIT $1 OFFSET $2;
                     '''
             if self.get_argument('page', None) is not None:
                 page_no = int(self.get_argument('page'))
@@ -710,8 +707,8 @@ class ajaxClassroomUsers(BaseHandler):
                     if user.isdigit():
                         count_q = '''
                             SELECT COUNT(1) FROM eg_1_users
-                            WHERE user_phone ILIKE $1
-                        '''
+                            WHERE user_phone ILIKE $1;
+                            '''
                         data_q = '''
                             SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                             FROM eg_1_users AS U
@@ -720,13 +717,13 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
                             WHERE user_phone ILIKE $1
-                            LIMIT $2 OFFSET $3
+                            LIMIT $2 OFFSET $3;
                             '''
                     else:
                         count_q = '''
                             SELECT COUNT(1) FROM eg_1_users
-                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                        '''
+                            WHERE user_name ILIKE $1 OR user_email ILIKE $2;
+                            '''
                         data_q = '''
                             SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                             FROM eg_1_users AS U
@@ -735,12 +732,11 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_1_groups) AS G ON G.id = g_id
                             WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                            LIMIT $3 OFFSET $4
+                            LIMIT $3 OFFSET $4;
                             '''
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                
                     if user:
                         if user.isdigit():
                             DS['user_count'] = await connection.fetchval(count_q, keyword)
@@ -758,11 +754,8 @@ class ajaxClassroomUsers(BaseHandler):
                     DS['data'][data['u_id']][3].append(data['g_name'])
                     DS['data'][data['u_id']][4].append(data['g_id'])
                 else:
-                    DS['data'][data['u_id']] = [ data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else 'Common') ], [ data['g_id'] ] ]
-        
-            #DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], str(data['g_name'] if data['g_name'] is not None else 'Common'), data['g_id']] for data in res]
-            self.set_header("Content-Type", "application/json; charset=UTF-8")
-            self.write(escape.json_encode(DS))
+                    DS['data'][data['u_id']] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else 'Common')], [ data['g_id']]]
+            self.write_api_response(DS)
 
     @userLevel5
     async def post(self):
@@ -794,9 +787,9 @@ class ajaxClassroomUsers(BaseHandler):
 class ajaxClassroomSchedules(BaseHandler):
     @userLevel5
     async def get(self):
-        res = None
         sch_id = self.get_argument('sch_id', None)
         if sch_id is None:
+            # Useful to get a general list of all test schedules
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
@@ -806,11 +799,10 @@ class ajaxClassroomSchedules(BaseHandler):
                         INNER JOIN eg_1_test_schedules AS Q ON Q.id = P.sch_id
                         '''
                     res = await connection.fetch(q)
-            DS = []
-            if res:
-                DS = [ [data['grp_id'], str(data['grp_name']), str(data['grp_desp']), data['sch_id'], str(data['sch_name']), str(data['sch_desp']), str(data['sch_start']), str(data['sch_end']) ] for data in res]
+            DS = [[data['grp_id'], data['grp_name'], data['grp_desp'], data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end'])] for data in res]
             self.write_api_response(DS)
         else:
+            # Get specific schedule details to be edited
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
@@ -822,39 +814,21 @@ class ajaxClassroomSchedules(BaseHandler):
                         INNER JOIN eg_tests AS T ON T.id = SLM.l5_id
                         WHERE Q.id = $1
                         '''
-                    res = await connection.fetch(q, int(sch_id) )
-            DS = {
-                sch_id: []
-            }
-            ls1 = []
-            ls2 = []
+                    res = await connection.fetch(q, int(sch_id))
+            DS = [
+                res[0]['sch_name'],
+                res[0]['sch_desp'],
+                str(res[0]['sch_start']),
+                str(res[0]['sch_end']),
+                res[0]['group_id'],
+                res[0]['group_name'],
+                [],                         # L5_ids
+                []                          # L5 names
+            ]
             for data in res:
-                DS[sch_id] = [ data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['group_id'], data['group_name'], [ ], [ ] ]
-                ls1.append(data['l5_id'])
-                ls2.append(data['test_name'])
-            DS[sch_id][6] = ls1
-            DS[sch_id][7] = ls2
-            self.write_api_response(  escape.json_encode(DS) )
-
-    @userLevel5
-    async def post(self):
-        update_sch = self.get_body_argument('update_sch')
-        if update_sch:
-            print(update_sch)
-        else:
-            arr = self.get_body_arguments('exam_id')[0].split(',')
-            test_group = int(self.get_body_argument('test_group'))
-            if test_group and len(arr):
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q2 = "SELECT sch_id, group_id FROM eg_1_test_schedule_group_map WHERE group_id = $1 ORDER BY sch_id DESC"
-                        sch_id = await connection.fetchval(q2, test_group)
-                        print(sch_id)
-                        q3 = "INSERT INTO eg_1_group_l5_alloted_map (sch_id, l5_id) VALUES ($1,$2);"
-                        for idx in arr:
-                            await connection.execute(q3, sch_id, int(idx))
-                        self.settings['log'].info(" ## DB_CALL: L5 INSERTED")
-                return self.write("1")
+                DS[6].append(data['l5_id'])
+                DS[7].append(data['test_name'])
+            self.write_api_response(DS)
 
 
 class ajaxUpdateSiteInfo(BaseHandler):

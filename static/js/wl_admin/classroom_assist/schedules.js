@@ -101,7 +101,7 @@ function my_schedules() {
     var url = "/api/v1/wl_admin/classroom_assist/schedules"
     var html = "";
     $.getJSON(url, function(resp){
-        $.each(resp.result.data, function(idx,data){
+        $.each(resp.result.data, function(idx, data){
             html += `
                 <tr>
                     <td>${idx+1}</td>
@@ -140,13 +140,13 @@ function edit_schedule(vl) {
     generateAlert(1,"Now you can Edit/Reschedule Tests")
     var url = `/api/v1/wl_admin/classroom_assist/schedules?sch_id=${vl}`;
     $.getJSON(url, function(resp) {
-        var obj = JSON.parse(resp.result.data)
-        $('#test_name').val(obj[vl][0]);
-        $('#test_desp').val(obj[vl][1]);
-        $('#test_start_time').val( new Date(obj[vl][2]).toLocaleDateString() + ' ' + edit_sch_time_check( new Date(obj[vl][2]).toLocaleTimeString() ) );
-        $('#test_end_time').val( new Date(obj[vl][3]).toLocaleDateString() + ' ' + edit_sch_time_check( new Date(obj[vl][3]).toLocaleTimeString() ) );
-        $('#test_group').val(obj[vl][4]);
-        var arr = obj[vl][6]
+        var obj = resp.result.data;
+        $('#test_name').val(obj[0]);
+        $('#test_desp').val(obj[1]);
+        $('#test_start_time').val( new Date(obj[2]).toLocaleDateString() + ' ' + edit_sch_time_check( new Date(obj[2]).toLocaleTimeString() ) );
+        $('#test_end_time').val( new Date(obj[3]).toLocaleDateString() + ' ' + edit_sch_time_check( new Date(obj[3]).toLocaleTimeString() ) );
+        $('#test_group').val(obj[4]);
+        var arr = obj[6]
         var html = "";
         $.each(arr, function(idx,ex){
             console.log(idx,ex)
@@ -154,7 +154,7 @@ function edit_schedule(vl) {
                 html += 
                 `&nbsp;<button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${ex}" ">
                     <span>
-                        ${obj[vl][7][idx]}
+                        ${obj[7][idx]}
                     </span>&nbsp;&nbsp;
                     <span class="cross pull-right" onclick="removeExams(this)">
                         <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>

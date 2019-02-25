@@ -4,7 +4,6 @@ function init() {
     groupUpdate();
 }
 
-
 function groupUpdate() {
     var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
@@ -51,7 +50,7 @@ function modalInfo(obj) {
     $.getJSON(url, function(resp) {
         var hash_stu = {};
         var hash_sch = {};
-        $.each(resp.result.data, function(idx, vl){
+        $.each(resp.result.data, function(idx, vl) {
             ls = [ vl[8], vl[9], vl[10], vl[11] ];
             ls_1 = [ vl[4], vl[5], vl[6], vl[7] ];
             hash_stu[vl[8]] = ls;
