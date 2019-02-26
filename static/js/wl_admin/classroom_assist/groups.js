@@ -35,33 +35,72 @@ function modalInfo(obj) {
         var hash_stu = {};
         var hash_sch = {};
         $.each(resp.result.data, function(idx, vl) {
-            ls = [ vl[8], vl[9], vl[10], vl[11] ];
-            ls_1 = [ vl[4], vl[5], vl[6], vl[7] ];
-            hash_stu[vl[8]] = ls;
-            hash_sch[vl[3]] = ls_1 ;
+            if(vl.length == 12) {
+                hash_stu[vl[8]] = [ vl[8], vl[9], vl[10], vl[11] ];
+                hash_sch[vl[3]] = [ vl[4], vl[5], vl[6], vl[7] ];
+            } else if(vl.length == 7) {
+                hash_stu[vl[8]] = [ vl[3], vl[4], vl[5], vl[6] ];
+            }
         });
+        if( Object.keys(hash_stu).length > 0 ) {
+            count = 1;
+            $.each(hash_stu, function(idx,vl){
+                html_stu += `
+                    <tr>
+                        <td>${count++}</td>
+                        <td>${vl[1]}</td>
+                        <td>${vl[2]}</td>
+                        <td>${vl[3]}</td>
+                    </tr>`;
+            });
+            html_stu = `
+            <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">User Name</th>
+                        <th scope="col">User Email</th>
+                        <th scope="col">User Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html_stu}
+                </tbody>
+            </table>`;
+            $('#alloted_student_table').html(html_stu);
+        } else{
+            $('#alloted_student_table').html('<center><h3 class="text-center text-danger">No Users on this group yet</h3><center>');
+        }
         count = 1;
-        $.each(hash_stu, function(idx,vl){
-            html_stu += `
-                <tr>
-                    <td>${count++}</td>
-                    <td>${vl[1]}</td>
-                    <td>${vl[2]}</td>
-                    <td>${vl[3]}</td>
-                </tr>`;
-        });
-        count = 1;
-        $.each(hash_sch, function(idx,vl){
-            html_sch += `
-                <tr>
-                    <td>${count++}</td>
-                    <td>${vl[0]}</td>
-                    <td>${vl[1]}</td>
-                    <td>${new Date(vl[2]).toLocaleDateString()}&nbsp;${new Date(vl[2]).toLocaleTimeString()}</td>
-                    <td>${new Date(vl[3]).toLocaleDateString()}&nbsp;${new Date(vl[3]).toLocaleTimeString()}</td>
-                </tr>`;
-        });
-        $('#schedule_table_body').html(html_sch);
-        $('#alloted_student_table_body').html(html_stu);
+        if( Object.keys(hash_sch).length > 0 ) {
+            $.each(hash_sch, function(idx,vl){
+                html_sch += `
+                    <tr>
+                        <td>${count++}</td>
+                        <td>${vl[0]}</td>
+                        <td>${vl[1]}</td>
+                        <td>${new Date(vl[2]).toLocaleDateString()}&nbsp;${new Date(vl[2]).toLocaleTimeString()}</td>
+                        <td>${new Date(vl[3]).toLocaleDateString()}&nbsp;${new Date(vl[3]).toLocaleTimeString()}</td>
+                    </tr>`;
+            });
+            html_sch = `
+            <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Schedule Name</th>
+                        <th scope="col">Schedule Description</th>
+                        <th scope="col">Start-Time</th>
+                        <th scope="col">End-Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html_sch}
+                </tbody>
+            </table>`;
+            $('#schedule_table').html(html_sch);
+        } else{
+            $('#schedule_table').html('<center><h3 class="text-center text-danger">No Schedules on this group yet</h3><center>');
+        }
     });
 }
