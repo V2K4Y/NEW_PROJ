@@ -1408,7 +1408,7 @@ class ajaxPaymentActivity(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
+        data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
@@ -1421,15 +1421,17 @@ class ajaxPaymentActivity(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
+                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEP.pack_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                    WHERE (PT.coupon_id IS NULL) AND (PT.date_created >= $1 AND PT.date_created <= $2) AND (PT.amount >= $3 AND PT.amount <= $4)
+                    INNER JOIN eg_%s_user_id_package_map AS UIP ON UIP.transaction_id = PT.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = UIP.package_id
+                    WHERE (PT.coupon_id IS NULL) AND (PT.date_created BETWEEN $1 AND $2) AND (PT.amount BETWEEN $3 AND $4)
                     ORDER BY PT.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, from_date, to_date, data['min_amount'], data['max_amount'])
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
+        data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
