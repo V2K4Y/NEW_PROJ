@@ -168,7 +168,7 @@ function edit_group(obj) {
             </table>`;
             $("#rm_group").html(html);
         } else {
-            $("#rm_group").html('<center><h3 class="text-center text-danger">No Group alloted for this student</h3><center>');
+            $("#rm_group").html('<center><h6 class="text-center text-danger">No group alloted for this student</h6><center>');
         }
     });
 }

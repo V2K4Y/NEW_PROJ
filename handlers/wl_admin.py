@@ -764,7 +764,7 @@ class ajaxClassroomUsers(BaseHandler):
                     DS['data'][data['u_id']][3].append(data['g_name'])
                     DS['data'][data['u_id']][4].append(data['g_id'])
                 else:
-                    DS['data'][data['u_id']] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else 'Common')], [ data['g_id']]]
+                    DS['data'][data['u_id']] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
             self.write_api_response(DS)
 
     @userLevel5
