@@ -37,7 +37,7 @@ function existingGroupUpdate() {
                     </tbody>
                 </table>`;
         } else {
-            html = '<center><h4 class="text-center text-danger">No groups created</h4><center>';
+            html = '<center><h5 class="text-center text-danger">No groups created</h5><center>';
         }
         console.log(html);
         $('#existing_groups').html(html);
@@ -89,7 +89,7 @@ function modalInfo(obj) {
             </table>`;
             $('#alloted_student_table').html(html_stu);
         } else{
-            $('#alloted_student_table').html('<center><h4 class="text-center text-danger">No user allotted for this group</h4><center>');
+            $('#alloted_student_table').html('<center><h5 class="text-center text-danger">No user allotted for this group</h5><center>');
         }
         count = 1;
         if( Object.keys(hash_sch).length > 0 ) {
@@ -120,7 +120,7 @@ function modalInfo(obj) {
             </table>`;
             $('#schedule_table').html(html_sch);
         } else{
-            $('#schedule_table').html('<center><h4 class="text-center text-danger">No schedule created for this group</h4><center>');
+            $('#schedule_table').html('<center><h5 class="text-center text-danger">No schedule created for this group</h5><center>');
         }
     });
 }

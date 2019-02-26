@@ -39,11 +39,9 @@ function add_exams(obj) {
     // this add exams button in selected exams cart
     var html = `
         <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
-            <span>
-                ${obj.name}
-            </span>&nbsp;&nbsp;
-            <span class="cross pull-right" onclick="removeExams(this)">
-                <i class="mt-1 nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
+            <span>${obj.name}</span>
+            <span onclick="removeExams(this)" class="mt-1">
+                <i class="mt-1 nav-icon cui-circle-x"></i>
             </span>
         </button>
         <input name="btn_ids" type="text" id="btn_ids" value="${obj.value}" style="display:none;">
@@ -117,12 +115,9 @@ function edit_schedule(vl) {
         $.each(arr, function(idx,ex){
             if(ex) {
                 html += 
-                `&nbsp;<button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${ex}" ">
-                    <span>
-                        ${obj[7][idx]}
-                    </span>&nbsp;&nbsp;
-                    <span class="cross pull-right" onclick="removeExams(this)">
-                        <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
+                `<button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${ex}" ">
+                    <span>${obj[7][idx]}</span>
+                    <span onclick="removeExams(this)"><i class="nav-icon cui-circle-x"></i>
                     </span>
                 </button>
                 <input name="btn_ids" type="text" id="btn_ids" value="${ex}" style="display:none;">`;

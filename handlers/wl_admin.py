@@ -1720,7 +1720,6 @@ class ajaxStudentActivity(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                
                 if user:
                     if user.isdigit():
                         DS['user_count'] = await connection.fetchval(count_q, keyword)
