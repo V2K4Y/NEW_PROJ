@@ -38,6 +38,20 @@
                     </div>
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="users_table">
+                    <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Phone</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Group</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users_table_body">
+                        </tbody>
+                    </table>
                 </div>
             </div>
             <div class="card-footer">
@@ -64,8 +78,8 @@
                         <!-- Nav tabs -->
                         <ul class="nav nav-tabs" id="myTab" role="tablist">
                             <li class="nav-item active">
-                                <a class="nav-link active" id="nav_add_group" data-toggle="tab" href="#tab_add_group" role="tab"
-                                    aria-controls="tab_add_group" aria-selected="true">Add Group</a>
+                                <a class="nav-link active" id="nav_add_group" data-toggle="tab" href="#tab_add_group"
+                                    role="tab" aria-controls="tab_add_group" aria-selected="true">Add Group</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="nav_active_tests" href="#tab_remove_group" aria-controls="tab_remove_group"
@@ -91,6 +105,18 @@
                             <div role="tabpanel" class="tab-pane" id="tab_remove_group" aria-labelledby="nav_remove_group">
                                 <form class="form-horizontal">
                                     <div class="form-group-row" id="rm_group" name="rm_group">
+                                        <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th scope="col">#</th>
+                                                    <th scope="col">Group Name</th>
+                                                    <th scope="col">Description</th>
+                                                    <th scope="col">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="rm_group_body">
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </form>
                             </div>

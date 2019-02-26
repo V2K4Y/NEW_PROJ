@@ -1,10 +1,11 @@
 window.onload = init()
 
 function init() {
-    groupUpdate();
+    existingGroupUpdate();
 }
 
-function groupUpdate() {
+function existingGroupUpdate() {
+    // Fills the existing groups table with details
     var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
         var html = "";
@@ -15,33 +16,16 @@ function groupUpdate() {
                     <td>${dt[1]}</td>
                     <td>${dt[2]}</td>
                     <td>${new Date(dt[3]).toLocaleDateString()}&nbsp;${new Date(dt[3]).toLocaleTimeString()}</td>
-                    <td>
-                        <button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${dt[0]}" onclick="modalInfo(this.value)">
-                        Details</button>
-                    </td>
+                    <td><button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${dt[0]}" onclick="modalInfo(this.value)">Details</button></td>
                 </tr>
                 `;
         });
-        html =`
-        <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-            <thead class="thead-light">
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Group Name</th>
-                    <th scope="col">Group Description</th>
-                    <th scope="col">Date Created</th>
-                    <th scope="col">Details</th>
-                </tr>
-            </thead>
-            <tbody style="overflow:scroll; height:100px;">
-                ${html}
-            </tbody>
-        </table>`;
-        $('#accordion').html(html);
+        $('#existing_group_body').html(html);
     });
 }
 
 function modalInfo(obj) {
+    // This will be called for specific group details, for scheduled tests and alloted student
     $('#myModal').modal("show");
     var g_id = obj
     var url = `/api/v1/wl_admin/classroom_assist/groups?group_id=${g_id}`;
@@ -77,37 +61,7 @@ function modalInfo(obj) {
                     <td>${new Date(vl[3]).toLocaleDateString()}&nbsp;${new Date(vl[3]).toLocaleTimeString()}</td>
                 </tr>`;
         });
-        html_sch = `
-        <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-            <thead class="thead-light">
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Schedule Name</th>
-                    <th scope="col">Schedule Description</th>
-                    <th scope="col">Start-Time</th>
-                    <th scope="col">End-Time</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${html_sch}
-            </tbody>
-        </table>`;
-        $('#schedule_table').html(html_sch);
-        /////////////
-        html_stu = `
-        <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-            <thead class="thead-light">
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">User Name</th>
-                    <th scope="col">User Email</th>
-                    <th scope="col">User Phone</th>
-                </tr>
-            </thead>
-            <tbody style="overflow:scroll; height:100px;">
-                ${html_stu}
-            </tbody>
-        </table>`;
-        $('#alloted_student_table').html(html_stu);
+        $('#schedule_table_body').html(html_sch);
+        $('#alloted_student_table_body').html(html_stu);
     });
 }
