@@ -9,7 +9,7 @@ function grpDropdown() {
     // Filling group dropdown
     var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
-        var html = "<option></option>"
+        var html = "";
         $.each(resp.result.data, function(idx, dt){
             html += `<option value="${dt[0]}">${dt[1]}</option>`
         });
@@ -132,6 +132,12 @@ function modalsubmit() {
         });
         $('#myModal').modal("hide");
         window.location = window.location.href;
+    } else {
+        if($('#st_group option').length) {
+            generateAlert(false, "Select group first !");
+        } else {
+            generateAlert(false, "Create atleast 1 group from 'Groups' option !");
+        }
     }
 }
 
@@ -192,3 +198,21 @@ function delete_group(vl){
     });
     window.location = window.location.href;
 }
+
+
+//######## UTILITY FUNCTIONS #################################
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(700).delay(1000).fadeOut();
+}
+
+//############################################################

@@ -79,26 +79,25 @@ function my_schedules() {
                     </tr>`;
             });
             html = `
-            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                <thead class="thead-light">
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Start Date-Time</th>
-                    <th scope="col">End Date-Time</th>
-                    <th scope="col">Actions</th>
-                </tr>
-                </thead>
+                <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Start Date-Time</th>
+                            <th scope="col">End Date-Time</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         ${html}
                     </tbody>
-            </table>`;
-            // Update table body
-            $("#my_schedules").html(html);
+                </table>`;
         } else {
-            $("#my_schedules").html('<center><h3 class="text-center text-danger">No Schedule Yet</h3><center>');
+            html = '<center><h4 class="text-center text-danger">No schedules created</h4><center>';
         }
+        $("#my_schedules").html(html);
     });
 }
 
@@ -134,7 +133,7 @@ function edit_schedule(vl) {
         $('.selected_exams_body').html(html);
         $('#update_sch').val(vl);
     });
-    $('#submitBtn').addClass('btn-success');
+    $('#submitBtn').addClass('btn-warning');
     $('html, body').animate({scrollTop: '0px'}, 500);
 }
 
