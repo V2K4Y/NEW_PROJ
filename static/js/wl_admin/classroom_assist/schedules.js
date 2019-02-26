@@ -11,11 +11,12 @@ function grpDropdown() {
     // Filling group dropdown
     var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
-        var html = "<option></option>"
+        var html = "";
         $.each(resp.result.data, function(idx, dt){
-            html += `<option value="${dt[0]}">${dt[1]}</option>`
+            html += `<option value="${dt[0]}">${dt[1]}</option>`;
         });
         $('#test_group').html(html);
+        $("#test_group").prop("selectedIndex", -1);
     });
 }
 

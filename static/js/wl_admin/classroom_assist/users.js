@@ -14,6 +14,7 @@ function grpDropdown() {
             html += `<option value="${dt[0]}">${dt[1]}</option>`
         });
         $('#st_group').html(html);
+        $('#st_group').prop("selectedIndex", -1);
     });
 }
 
