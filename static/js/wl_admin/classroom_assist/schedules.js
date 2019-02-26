@@ -72,8 +72,8 @@ function my_schedules() {
                         <td>${idx+1}</td>
                         <td>${data[4]}</td>
                         <td>${data[5]}</td>
-                        <td>${new Date(data[6]).toLocaleDateString()}&nbsp;${new Date(data[6]).toLocaleTimeString()}</td>
-                        <td>${new Date(data[7]).toLocaleDateString()}&nbsp;${new Date(data[7]).toLocaleTimeString()}</td>
+                        <td>${showFormattedDate(data[6])}</td>
+                        <td>${showFormattedDate(data[7])}</td>
                         <td><button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="edit_schedule(this.value)">Edit/Reschedule</button></td>
                     </tr>`;
             });
@@ -170,3 +170,13 @@ function generateAlert(status, msg) {
     }
     $(".egAlertTop").fadeIn(700).delay(1000).fadeOut();
 }
+
+
+//######## UTILITY FUNCTIONS #################################
+
+function showFormattedDate(date) {
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+}
+
+//############################################################

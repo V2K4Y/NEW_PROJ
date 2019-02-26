@@ -1,3 +1,9 @@
+var CONST_SEC = 1000;
+var CONST_MIN = CONST_SEC*60;
+var CONST_HOUR = CONST_MIN*60;
+var CONST_DAY = CONST_HOUR*24;
+var CONST_MONTH = CONST_DAY*30;
+
 window.onload = init()
 
 function init() {
@@ -16,7 +22,10 @@ function existingGroupUpdate() {
                         <td>${idx+1}</td>
                         <td>${dt[1]}</td>
                         <td>${dt[2]}</td>
-                        <td>${new Date(dt[3]).toLocaleDateString()}&nbsp;${new Date(dt[3]).toLocaleTimeString()}</td>
+                        <td>
+                            <div>${showFormattedDate(dt[3])}</div>
+                            <div class="small text-muted">${getTimeDifference(dt[3])}</div>
+                        </td>
                         <td><button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${dt[0]}" onclick="modalInfo(this.value)">Details</button></td>
                     </tr>
                     `;
@@ -39,7 +48,6 @@ function existingGroupUpdate() {
         } else {
             html = '<center><h5 class="text-center text-danger">No groups created</h5><center>';
         }
-        console.log(html);
         $('#existing_groups').html(html);
     });
 }
@@ -124,3 +132,34 @@ function modalInfo(obj) {
         }
     });
 }
+
+
+//######## UTILITY FUNCTIONS #################################
+
+function showFormattedDate(date) {
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifference(date) {
+    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
+}
+
+//############################################################
