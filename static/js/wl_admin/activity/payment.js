@@ -1,4 +1,11 @@
 "use strict";
+
+var CONST_SEC = 1000;
+var CONST_MIN = CONST_SEC*60;
+var CONST_HOUR = CONST_MIN*60;
+var CONST_DAY = CONST_HOUR*24;
+var CONST_MONTH = CONST_DAY*30;
+
 window.onload = init();
 var JSON_DATA, FILTER_DATA;
 var TRANSACTION_GRAPH = null;
@@ -165,7 +172,10 @@ function createTable(FILTER_DATA) {
                 <td>${da[6]}</td>
                 <td>${da[3]}</td>
                 <td>${da[4]}</td>
-                <td>${nonDevReadableDateTime(da[5])}</td>
+                <td>
+                    <div>${nonDevReadableDateTime(da[5])}</div>
+                    <div class="small text-muted">${getTimeDifference(da[5])}</div>
+                </td>
             </tr>
         `;
     });
@@ -253,9 +263,30 @@ function stdDate(date) {
     return localDate;
 }
 
-function nonDevReadableDateTime(data) {
-    var ts = new Date(data);
-    return ts.toLocaleString();
+function nonDevReadableDateTime(date) {
+    var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifference(date) {
+    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
 }
 
 function intersection(arr1, arr2) {
