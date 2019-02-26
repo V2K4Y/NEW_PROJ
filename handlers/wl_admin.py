@@ -1409,8 +1409,7 @@ class ajaxPaymentActivity(BaseHandler):
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
     @userLevel5
     async def post(self):
@@ -1432,8 +1431,7 @@ class ajaxPaymentActivity(BaseHandler):
                 res = await connection.fetch(q, from_date, to_date, data['min_amount'], data['max_amount'])
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        self.write_api_response(data)
 
 
 class ajaxStudentActivity(BaseHandler):
@@ -1509,8 +1507,7 @@ class ajaxStudentActivity(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Gathering student count")
                 self.settings['log'].info(" ## DB_CALL: Gathering student data")
         DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], int(data['no_pack'] if data['no_pack'] is not None else '0'), int(data['no_test'] if data['no_test'] is not None else '0'), str(data['date_created']), data['id']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(DS))
+        self.write_api_response(DS)
 
 
 class ajaxStudentActivityTestDetails(BaseHandler):
@@ -1533,7 +1530,7 @@ class ajaxStudentActivityTestDetails(BaseHandler):
                     res = await connection.fetch(q, int(user_id))
             if res:
                 DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id'])] for data in res]
-                self.write(escape.json_encode(DS))
+                self.write_api_response(DS)
 
 
 class ajaxActivityRevenue(BaseHandler):

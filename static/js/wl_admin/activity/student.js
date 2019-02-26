@@ -1,3 +1,11 @@
+"use strict";
+
+var CONST_SEC = 1000;
+var CONST_MIN = CONST_SEC*60;
+var CONST_HOUR = CONST_MIN*60;
+var CONST_DAY = CONST_HOUR*24;
+var CONST_MONTH = CONST_DAY*30;
+
 window.onload = init();
 
 function init() {
@@ -21,9 +29,8 @@ function getStusentsDetails(page_id = null, user = null) {
     }
     var url = "/api/v1/wl_admin/ajax_student_activity?" + ext;
     var current_page = page_id ? page_id : 1;
-    var ajaxObj = $.ajax({ url: url, method: 'GET', headers: { 'Content-Type': 'application/json' } });
-    ajaxObj.done(function (response) {
-        var json_data = response;
+    $.getJSON(url, function (response) {
+        var json_data = response.result.data;
         if (json_data.user_count) {
             $.each(json_data.data, function (index, data) {
                 html += `
@@ -34,7 +41,10 @@ function getStusentsDetails(page_id = null, user = null) {
                         <td>${data[2]}</td>
                         <td>${data[3]}</td>
                         <td>${data[4]}</td>
-                        <td>${nonDevReadableDateTime(data[5])}</td>
+                        <td>
+                            <div>${nonDevReadableDateTime(data[5])}</div>
+                            <div class="small text-muted">${getTimeDifference(data[5])}</div>
+                        </td>
                         <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
                     </tr>
                 `;
@@ -49,7 +59,7 @@ function getStusentsDetails(page_id = null, user = null) {
                             <th scope="col">Email</th>
                             <th scope="col">No of Packages Bought</th>
                             <th scope="col">No of Test Attempted</th>
-                            <th scope="col">Date</th>
+                            <th scope="col">Date Joined</th>
                             <th scope="col">Tests Details</th>
                         </tr>
                     </thead>
@@ -61,7 +71,7 @@ function getStusentsDetails(page_id = null, user = null) {
             // Update table
             $("#student_table").html(html);
             html = "";
-            no_of_pages = Math.ceil(json_data.user_count / 50);
+            var no_of_pages = Math.ceil(json_data.user_count / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
             $.each(pages_with_pagination, function(_, data){
                 if(isNaN(data)) {
@@ -97,26 +107,25 @@ function getStusentsDetails(page_id = null, user = null) {
         }
     });
 }
-function nonDevReadableDateTime(data) {
-    var ts = new Date(data);
-    return ts.toLocaleString();
-}
 
 function getTestDetails(user, user_name) {
     if (user) {
         $("#test_details").html('');
-        $.ajax({ url: '/api/v1/wl_admin/ajax_student_activity_test_details?user='+user,  method: 'GET' }).done(function (response) {
-            html = '';
+        var url = '/api/v1/wl_admin/ajax_student_activity_test_details?user='+user;
+        $.getJSON(url, function (response) {
+            var html = '';
             if(response) {
-                json_data = JSON.parse(response);
-                $.each(json_data, function(index, data) {
+                $.each(response.result.data, function(index, data) {
                     html += `
                         <tr>
                             <td>${index + 1}</td>
                             <td>${data[0]}</td>
                             <td>${data[1]}</td>
                             <td>${data[2]}</td>
-                            <td>${nonDevReadableDateTime(data[3])}</td>
+                            <td>
+                                <div>${nonDevReadableDateTime(data[3])}</div>
+                                <div class="small text-muted">${getTimeDifference(data[3])}</div>
+                            </td>
                             <td><a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a></td>
                         </tr>
                     `;
@@ -129,7 +138,7 @@ function getTestDetails(user, user_name) {
                                 <th scope="col">Test Name</th>
                                 <th scope="col">Student Score</th>
                                 <th scope="col">Topper Score</th>
-                                <th scope="col">Date</th>
+                                <th scope="col">Test Date</th>
                                 <th scope="col">Report</th>
                             </tr>
                         </thead>
@@ -161,3 +170,34 @@ function pagination(current, last) {
     }
     return paginationData;
 }
+
+
+//##################################### UTILITY FUNCTIONS #################################
+
+function nonDevReadableDateTime(date) {
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifference(date) {
+    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
+}
+
+//#######################################################################################

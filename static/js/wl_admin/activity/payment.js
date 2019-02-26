@@ -45,7 +45,7 @@ function getPaymentDetails(date_data = null, amount_data = null) {
         var from_date = (date_data == null) ? 0 : stdDate(date_data.from_date);
         var to_date = (date_data == null) ? 0 : stdDate(date_data.to_date);
         // ##############################################
-        JSON_DATA = response;
+        JSON_DATA = response.result.data;
         var total_amount = 0;
         var sales_graph_ds = { 'amount': [], 'date': [], 'xAxisDate': [] }
         if (JSON_DATA.length) {
@@ -264,7 +264,7 @@ function stdDate(date) {
 }
 
 function nonDevReadableDateTime(date) {
-    var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
 
