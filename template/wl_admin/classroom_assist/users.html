@@ -92,7 +92,7 @@
                             <div role="tabpanel" class="tab-pane active" id="tab_add_group" aria-labelledby="nav_add_group">
                                 <form class="form-horizontal">
                                     <ul>
-                                        <div class="form-group row">
+                                        <div class="form-group row" style="padding-left: 21%;">
                                             <label style="font-weight: bold;">Add Group</label>
                                             <div class="col-md-5">
                                                 <select class="form-control" id="st_group" name="st_group" required>
@@ -101,22 +101,14 @@
                                         </div>
                                     </ul>
                                 </form>
+                                <div class="text-center">
+                                    <button type="button" class="btn btn-primary btn-sm" id="submitBtn" onclick="modalsubmit()">
+                                            <i class="fa fa-dot-circle-o"></i> Submit</button>
+                                </div>
                             </div>
                             <div role="tabpanel" class="tab-pane" id="tab_remove_group" aria-labelledby="nav_remove_group">
                                 <form class="form-horizontal">
                                     <div class="form-group-row" id="rm_group" name="rm_group">
-                                        <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                                            <thead class="thead-light">
-                                                <tr>
-                                                    <th scope="col">#</th>
-                                                    <th scope="col">Group Name</th>
-                                                    <th scope="col">Description</th>
-                                                    <th scope="col">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="rm_group_body">
-                                            </tbody>
-                                        </table>
                                     </div>
                                 </form>
                             </div>
@@ -124,8 +116,6 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary btn-sm" id="submitBtn" onclick="modalsubmit()">
-                        <i class="fa fa-dot-circle-o"></i> Submit</button>
                 </div>
             </div>
         </div>

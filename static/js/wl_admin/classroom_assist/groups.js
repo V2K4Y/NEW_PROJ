@@ -39,7 +39,7 @@ function modalInfo(obj) {
                 hash_stu[vl[8]] = [ vl[8], vl[9], vl[10], vl[11] ];
                 hash_sch[vl[3]] = [ vl[4], vl[5], vl[6], vl[7] ];
             } else if(vl.length == 7) {
-                hash_stu[vl[8]] = [ vl[3], vl[4], vl[5], vl[6] ];
+                hash_stu[vl[3]] = [ vl[3], vl[4], vl[5], vl[6] ];
             }
         });
         if( Object.keys(hash_stu).length > 0 ) {
@@ -69,7 +69,7 @@ function modalInfo(obj) {
             </table>`;
             $('#alloted_student_table').html(html_stu);
         } else{
-            $('#alloted_student_table').html('<center><h3 class="text-center text-danger">No Users on this group yet</h3><center>');
+            $('#alloted_student_table').html('<center><h3 class="text-center text-danger">No user allotted for this group</h3><center>');
         }
         count = 1;
         if( Object.keys(hash_sch).length > 0 ) {
@@ -100,7 +100,7 @@ function modalInfo(obj) {
             </table>`;
             $('#schedule_table').html(html_sch);
         } else{
-            $('#schedule_table').html('<center><h3 class="text-center text-danger">No Schedules on this group yet</h3><center>');
+            $('#schedule_table').html('<center><h3 class="text-center text-danger">No schedule created for this group</h3><center>');
         }
     });
 }

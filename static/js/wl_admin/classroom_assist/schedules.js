@@ -35,7 +35,6 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
     $('.bucket-body').html(html);
 })
 
-
 function add_exams(obj) {
     // this add exams button in selected exams cart
     var html = `
@@ -67,20 +66,39 @@ function my_schedules() {
     var url = "/api/v1/wl_admin/classroom_assist/schedules"
     var html = "";
     $.getJSON(url, function(resp){
-        $.each(resp.result.data, function(idx, data){
-            html += `
+        if(resp.result.data.length) {
+            $.each(resp.result.data, function(idx, data){
+                html += `
+                    <tr>
+                        <td>${idx+1}</td>
+                        <td>${data[4]}</td>
+                        <td>${data[5]}</td>
+                        <td>${new Date(data[6]).toLocaleDateString()}&nbsp;${new Date(data[6]).toLocaleTimeString()}</td>
+                        <td>${new Date(data[7]).toLocaleDateString()}&nbsp;${new Date(data[7]).toLocaleTimeString()}</td>
+                        <td><button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="edit_schedule(this.value)">Edit/Reschedule</button></td>
+                    </tr>`;
+            });
+            html = `
+            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
                 <tr>
-                    <td>${idx+1}</td>
-                    <td>${data[4]}</td>
-                    <td>${data[5]}</td>
-                    <td>${new Date(data[6]).toLocaleDateString()}&nbsp;${new Date(data[6]).toLocaleTimeString()}</td>
-                    <td>${new Date(data[7]).toLocaleDateString()}&nbsp;${new Date(data[7]).toLocaleTimeString()}</td>
-                    <td><button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="edit_schedule(this.value)">Edit/Reschedule</button></td>
+                    <th scope="col">#</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Start Date-Time</th>
+                    <th scope="col">End Date-Time</th>
+                    <th scope="col">Actions</th>
                 </tr>
-            `;
-        });
-        // Update table body
-        $("#my_schedules_body").html(html);
+                </thead>
+                    <tbody>
+                        ${html}
+                    </tbody>
+            </table>`;
+            // Update table body
+            $("#my_schedules").html(html);
+        } else {
+            $("#my_schedules").html('<center><h3 class="text-center text-danger">No Schedule Yet</h3><center>');
+        }
     });
 }
 
@@ -109,6 +127,7 @@ function edit_schedule(vl) {
                     </span>
                 </button>
                 <input name="btn_ids" type="text" id="btn_ids" value="${ex}" style="display:none;">`;
+                $(`.bucket-body input[value="${ex}"]`).parent().fadeOut(500);
             }
         });
         $('.selected_exams_card').fadeIn(500);

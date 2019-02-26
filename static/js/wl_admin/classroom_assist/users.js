@@ -141,22 +141,35 @@ function edit_group(obj) {
     var url = "/api/v1/wl_admin/classroom_assist/users?user_id="+obj;
     var html = ""
     $.getJSON(url, function(resp){
-        console.log(resp.result.data);
-        $.each(resp.result.data, function(idx,vl){
-            console.log(idx,vl[0],vl[1],vl[2])
-            html +=`
-                <tr>
-                    <td>${idx+1}</td>
-                    <td>${vl[1]}</td>
-                    <td>${vl[2]}</td>
-                    <td><button onclick="delete_group(this.value)" value=${vl[0]} type="button" class="btn btn-sm btn-danger rounded-circle mt-1">
-                                <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
-                        </button>
-                    </td>
-                </tr>
-                `;
-        });
-        $("#rm_group_body").html(html);
+        if(resp.result.data.length) {
+            $.each(resp.result.data, function(idx,vl){
+                html +=`
+                    <tr>
+                        <td>${idx+1}</td>
+                        <td>${vl[1]}</td>
+                        <td>${vl[2]}</td>
+                        <td><button onclick="delete_group(this.value)" value=${vl[0]} type="button" class="btn btn-sm btn-danger mt-1">Remove</button></td>
+                    </tr>
+                    `;
+            });
+            html = `
+            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Group Name</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                ${html}
+                </tbody>
+            </table>`;
+            $("#rm_group").html(html);
+        } else {
+            $("#rm_group").html('<center><h3 class="text-center text-danger">No Group alloted for this student</h3><center>');
+        }
     });
 }
 

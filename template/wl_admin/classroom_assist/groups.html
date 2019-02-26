@@ -73,8 +73,8 @@
 </div>
 
 <!--modal -->
-<div>
-    <div class="modal hide fade" tabindex="-1" role="dialog" id="myModal" aria-labelledby="mylabelModal" aria-hidden="true">
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" role="dialog" id="myModal" aria-labelledby="mylabelModal" aria-hidden="true" style="display: none;">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -86,8 +86,8 @@
                     <div role="tabpanel">
                         <!-- Nav tabs -->
                         <ul class="nav nav-tabs" id="myTab" role="tablist">
-                            <li class="nav-item">
-                                <a class="nav-link" id="nav_active_tests" href="#tab_scheduled_tests" aria-controls="tab_scheduled_tests"
+                            <li class="nav-item active">
+                                <a class="nav-link active" id="nav_active_tests" href="#tab_scheduled_tests" aria-controls="tab_scheduled_tests"
                                     role="tab" data-toggle="tab" aria-selected="true">Scheduled Tests</a>
                             </li>
                             <li class="nav-item">
@@ -98,13 +98,17 @@
                         </ul>
                         <!-- Tab panes -->
                         <div class="tab-content">
-                            <div role="tabpanel" class="tab-pane" id="tab_scheduled_tests" aria-labelledby="nav_scheduled_tests">
-                                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="schedule_table">
-                                </div>
+                            <div role="tabpanel" class="tab-pane active" id="tab_scheduled_tests" aria-labelledby="nav_scheduled_tests">
+                                <form class="form-horizontal">
+                                    <div class="form-group-row" id="schedule_table">
+                                    </div>
+                                </form>
                             </div>
                             <div role="tabpanel" class="tab-pane" id="tab_alloted_students" aria-labelledby="nav_alloted_students">
-                                <div class="alloted_student_body" id="alloted_student_table">
-                                </div>
+                                <form class="form-horizontal">
+                                    <div class="form-group-row" id="alloted_student_table">
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>
