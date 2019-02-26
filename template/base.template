@@ -104,9 +104,10 @@
                        <a><img src="{{ static_url('images/user_profile.png') }}" alt="userimage" class="img-responsive"> <span><span ng-if="isLoggedIn()" ng-bind="root_user_data.name"></span><span ng-if="!isLoggedIn()">User</span> <i class="fa fa-angle-down"></i></span></a>
                        <div class="TS_logout">
                             <ul class="TS_logout_list">
-                                <li><a target="_self" href="/logout">Logout</a> </li>
-                                <li><a target="_self" href="/my_tests">View Profile</a> </li>
-                                <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin">Admin Panel</a> </li>
+                                <li><a target="_self" href="/my_tests"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Tests</a> </li>
+                                <li><a target="_self" href="/edit_profile"><i class="fa fa-user-circle" aria-hidden="true"></i>&nbsp;&nbsp; Edit Profile</a> </li>
+                                <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i>&nbsp;&nbsp; Admin Panel</a> </li>
+                                <li><a target="_self" href="/logout"><i class="fa fa-sign-out" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
                             </ul>
                        </div>
                     </li>

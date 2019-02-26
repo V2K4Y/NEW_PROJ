@@ -111,7 +111,8 @@
                         {% if r_data.get('whitelabel_priviledge_client') %}
                         <li class="ts_mob_examlist_one" id="ex_exams"><a>Exams</a></li>
                         {% end %}
-                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_tests">Profile</a></li>
+                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_tests">My Tests</a></li>
+                        <li class="ts_mob_examlist_one"><a target="_self" href="/edit_profile">Edit Profile</a></li>
                         <li id="admin_li" class="ts_mob_examlist_one" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin">Admin Panel</a></li>
                     </ul>
                 </div>
