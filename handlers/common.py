@@ -201,7 +201,6 @@ class RecruitmentTestStatus(BaseHandler):
 # Buy exam package
 
 class PackageDetails(BaseHandler):
-    @authenticated
     def get(self, pack_id):
         if self.isMobile():
             self.render("mobile/package_details.html", r_data=self.eg_hosttable_meta)

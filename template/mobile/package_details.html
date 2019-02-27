@@ -3,10 +3,510 @@
 {% block head %}
 	<title>Package Details &#8211; {{ r_data['name_brand'] }}</title>
 	<script src="{{ static_url('js/package_details.js') }}"></script>
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<link rel="stylesheet" type="text/css" href="{{ static_url('css/package_details.css') }}">
+	{% else %}
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/mobile/package_details.css') }}">
+	{% end %}
+	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+	<script src="https://apis.google.com/js/platform.js" async defer></script>
+	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 {% end %}
 
 {% block body %}
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<div class="Tst_payment" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
+		<input type="hidden" id="hiddenFieldForLogin" ng-model="hiddenFieldForLogin" />
+		<div class="TS_pay_heading">
+			<div class="container">
+				<p>Payment mode</p>
+			</div>
+		</div>
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-4 col-md-3 TS_payRight_Section">
+					<div class="TS_payOrder_Details TS_pay_RightPart ">
+						<p class="pay_orderHeading">Order Summary</p>
+						<div class="pay_borderBottom"></div>
+						<div class="TS_payPkgDetail">
+							<div class="TS_payPkg_Name">
+								<span class="TS_payPkgImage"></span>
+								<span class="TS_pkgDes">
+									<p class="pay_orderHeading TS_pkgDesHeading" ng-bind="product[0]"></p>
+									<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
+									<p class="TS_pkgDesText">Quantity X1</p>
+								</span>
+								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
+							</div>
+							<div class="pay_borderBottom"></div>
+							<div class="TS_payPkg_Info payPkg_Info_desktop">
+								<span class="TS_desc_Tag">Description</span>
+								<p class="TS_pkgDesText desc-more" ng-bind-html="toTrustedHTML(product[1])"></p>
+							</div>
+							<div class="TS_payPkg_Info payPkg_Info_mobile">
+								<span class="tsPay_profSetClose">
+									<span class="TS_desc_Tag">Description <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
+									<p class="TS_pkgDesText tsPay_profSetOpen" style="display: block;" ng-bind-html="toTrustedHTML(product[1])"></p>
+								</span>
+							</div>
+							<div class="show-more-style payPkg_Info_desktop">
+								<a href="javascript:void(0)" id="show_more_less">Show More</a>
+							</div>
+						</div>
+						<div class="pay_borderBottom"></div>
+						<div class="TS_pay_promoCode" ng-if="!couponApplied">
+							<span class="TS_pay_Promotext">Have a coupon code</span>
+							<form class="TS_pay_PromoApply">
+								<div class="input-group add-on">
+									<input class="form-control" name="srch-term" type="text" ng-model="coupon_code">
+									<div class="input-group-btn">
+										<button class="btn btn-default" ng-disabled="!coupon_code" type="button" ng-click="applyCoupon(coupon_code)">Apply</button>
+									</div>
+								</div>
+							</form>
+						</div>
+						<div class="TS_pay_promoCode" ng-if="couponApplied">
+							<span class="TS_pay_Promotext">Have a coupon code</span>
+							<form class="TS_pay_PromoApply">
+								<div class="input-group add-on">
+									<input disabled="disabled" class="form-control" type="text" ng-model="coupon_code">
+									<div class="input-group-btn">
+										<button ng-click="removeCoupon()" type="button" class="btn btn-default payment_remove_btn">Remove</button>
+									</div>
+								</div>
+							</form>
+							<span class="check_circle_class">
+								<p ng-if="couponResponse.status" class="text-success"><i class="fa fa-check-circle"></i> Coupon Applied!</p>
+								<p ng-if="!couponResponse.status" class="text-danger"><i class="fa fa-times-circle"></i> <span ng-bind="couponError"></span></p>
+							</span>
+						</div>
+						<div class="pay_borderBottom"></div>
+						<div class="TS_pay_priceTable">
+							<table class="table TS_payTable">
+								<tbody>
+									<tr ng-if="couponResponse.status">
+										<td class="TS_Table_Data">Subtotal</td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'₹' + product[2]"></td>
+									</tr>
+									<tr class="text-success" ng-if="couponResponse.status">
+										<td class="TS_Table_Data">Coupon Discount</td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'- ₹' + couponResponse.discount"></td>
+									</tr>
+									<!-- <tr>
+										<td class="TS_Table_Data">Taxes</td>
+										<td class="TS_Table_Data TS_Table_rgtData">-</td>
+									</tr> -->
+									<tr>
+										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''">Total</td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹ '+totalPrice"></td>
+									</tr>
+									<!-- <tr>
+										<td class="TS_Table_Data TS_Table_bdrTop">Payment Due</td>
+										<td class="TS_Table_Data TS_Table_bdrTop TS_Table_rgtData TS_Table_totalRs">₹1,299</td>
+									</tr> -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<div class="col-xs-12 col-sm-8 col-md-9 TS_payLeft_Section">
+					<div class="TS_pay_leftPart">
+						<ul class="TS_pay_tabHeading">
+							<li ng-style="{'cursor':loggedin?'not-allowed':''}"><span ng-class="loggedin?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="loggedin?'disable-card':''"> Login & Sign Up</span><span class="pull-right text-success" ng-if="loggedin"><i class="fa fa-check"></i></span>
+								<div class="TS_pay_SignUp" ng-class="loggedin?'toggle_cards':''">
+									<ul class="nav nav-tabs Ts_payloginTabs">
+										<li class="active"><a data-toggle="tab" href="#login" aria-expanded="true">Login</a></li>
+										<li><a data-toggle="tab" href="#signUp" aria-expanded="false">Sign Up</a></li>
+									</ul>
+									<div class="Ts_payform">
+										<div class="Ts_payTabForm Ts_payhalfPart">
+											<div class="Ts_payTabs_Open">
+												<div class="tab-content">
+													<div id="login" class="tab-pane fade active in">
+														<div class="login_signup_msg" ng-if="loginMSG">
+															<p ng-bind="loginMSG"></p>
+														</div>
+														<form class="Ts_paylogin_Form" ng-submit="login(loginUserName,loginPassword)">
+															<div class="form-group">
+																<label>E-mail or Number</label>
+																<input type="text" class="form-control" placeholder="xyz@example.com or 1234567890" ng-model="loginUserName" required>
+															</div>
+															<div class="form-group">
+																<label>Password</label>
+																<input autocomplete="password" type="password" class="form-control" ng-model="loginPassword" required>
+															</div>
+															<div class="Ts_payButton">
+																<button class="btn center-block Ts_paylogin_btn">Login</button>
+															</div>
+														</form>
+													</div>
+													<div id="signUp" class="tab-pane fade">
+														<p ng-if="signupERROR" ng-bind="signupERROR" class="text-danger"></p>
+														<form class="Ts_paylogin_Form" ng-submit="signup(signupFullName, signupEmail, signupPhoneNo)" ng-if="signup_process==0">
+															<div class="form-group">
+																<label>Full Name</label>
+																<input type="text" class="form-control" ng-model="signupFullName" required>
+															</div>
+															<div class="form-group">
+																<label>Email</label>
+																<input type="email" class="form-control" ng-model="signupEmail" required>
+															</div>
+															<div class="form-group">
+																<label>Contact No</label>
+																<div class="input-group">
+																	<div class="input-group-addon">
+																		<span>91</span> 
+																	</div>
+																	<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" required>
+																</div>
+															</div>
+															<label class="Pkg_cnfrm_text">I agree to all statements in <ins>terms of service</ins>
+																<input type="checkbox" required>
+																<span class="cnfrm_text_checkmark"></span>
+															</label>
+															<div class="Ts_payButton">
+																<button class="btn center-block Ts_paylogin_btn Ts_paySign_btn">Sign Up</button>
+															</div>
+														</form>
+														
+														<form class="Ts_paylogin_Form" ng-submit="verifyOTP(OTP_1, OTP_2, OTP_3, OTP_4, OTP_5, OTP_6)" ng-if="signup_process==1">
+															<div class="newC_formPart_second">
+																<h3 class="nw_sidebar_heading">Please enter the OTP to verify your mobile number</h3>
+																<div id="Nw_OTP_divOuter">
+																	<div id="Nw_OTP_divInner"> 
+																		<input class="Nw_OTP_eg-form-control" id="eg_otp_1" ng-model="OTP_1" data-num="1" placeholder="0" maxlength="1" onkeyup="moveOnMax(this,'eg_otp_2', event);" autofocus="" required>
+																		<input class="Nw_OTP_eg-form-control" id="eg_otp_2" ng-model="OTP_2" data-num="2" placeholder="0" maxlength="1" onkeyup="moveOnMax(this,'eg_otp_3', event);" required> 
+																		<input class="Nw_OTP_eg-form-control" id="eg_otp_3" ng-model="OTP_3" data-num="3" placeholder="0" maxlength="1" onkeyup="moveOnMax(this,'eg_otp_4', event);" required> 
+																		<input class="Nw_OTP_eg-form-control" id="eg_otp_4" ng-model="OTP_4" data-num="4" placeholder="0" maxlength="1" onkeyup="moveOnMax(this,'eg_otp_5', event);" required>
+																		<input class="Nw_OTP_eg-form-control" id="eg_otp_5" ng-model="OTP_5" data-num="5" placeholder="0" maxlength="1" onkeyup="moveOnMax(this,'eg_otp_6', event);" required>
+																		<input class="Nw_OTP_eg-form-control" id="eg_otp_6" ng-model="OTP_6" data-num="6" placeholder="0" maxlength="1" onkeyup="moveOnMax(this,'eg_otp_6', event);" required>
+																	</div>
+																</div>
+																<div class="otp_verify_block">
+																	<button type="submit" class="btn center-block Ts_paylogin_btn Ts_paySign_btn">Verify OTP</button> 
+																	<button ng-disabled="resendTime>0" type="button" class="btn center-block Ts_paylogin_btn Ts_paySign_btn signupp_form_resend" ng-click="resendOTP()">Resend OTP <span ng-if="resendTime>0" ng-bind="'(' + resendTime + ')'"></span></button>
+																</div>
+																<span ng-if="verifyMSG" ng-bind-html="toTrustedHTML(verifyMSG)"></span>
+																<span ng-if="resendMSG" ng-bind-html="toTrustedHTML(resendMSG)"></span>
+															</div>
+														</form>
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="Ts_paySeprator">OR</div>
+										<div class="Ts_payLogGoogle Ts_payhalfPart" ng-show="!loggedin">
+											<center class="social_signin_btn"><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center>
+											<!-- <button class="btn center-block Ts_payfb_btn">Sign in with Facebook</button> -->
+											<center><div class="g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div></center>
+											<!-- <button class="btn center-block Ts_payfb_btn Ts_payGoogle_btn">Sign in with Google</button> -->
+										</div>
+									</div>
+								</div>
+								<div class="signupLoadingPay">
+									<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+								</div>
+							</li>
+							<li ng-style="{'cursor':!loggedin?'not-allowed':''}"><span ng-class="!loggedin?'disable-card':''"><img src="{{static_url('images/login_icon1.png')}}" class="img-responsive" alt="PayIcon"></span> <span ng-class="!loggedin?'disable-card':''">Payment Information</span>
+								<div class="TS_pay_SignUp" ng-class="!loggedin?'toggle_cards':''">
+									<div class="TS_Payment_Method">
+										<div class="TS_PayMethod_text">
+											<h3>Payment Info</h3>
+											<p>Choose a payment option below and fillout the appropriate information</p>	
+										</div>
+										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice==0">
+											<li class="active" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
+												<!-- <a data-toggle="tab" aria-expanded="true" target="_self"> -->
+													<span class="payMethodTabs"></span>
+													<form method="post" action="/payment" novalidate >
+														<input type="hidden" name="coupon_code" ng-value="coupon_code">
+														<input type="hidden" name="pack_id" ng-value="product[5]">
+														<button type="submit" class="btn btn-success">Unlock Package</button>
+													</form>
+												<!-- </a> -->
+											</li>
+										</ul>
+										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice>0">
+											<li class="active payOnline">
+												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()">
+													<span class="payMethodTabs"></span>
+														Online Payment
+												</a>
+											</li>
+											<li class="Pay_paytm" ng-if="false">
+												<a data-toggle="tab" href="#paytm" aria-expanded="false">
+													<span class="payMethodTabs"></span>
+														Paytm us
+												</a>
+											</li>
+											<li class="Pay_CoD" ng-if="false">
+												<a data-toggle="tab" href="#COD" aria-expanded="false">
+													<span class="payMethodTabs"></span>
+														Cash on Delivery
+												</a>
+											</li>
+											<li class="Pay_ePay" ng-if="false">
+												<a data-toggle="tab" href="#epay" aria-expanded="false">
+													<span class="payMethodTabs"></span>
+														e-Pay Later
+												</a>
+											</li>
+										</ul>
+										<div class="Ts_payTabs_Open" ng-if="false">
+											<div class="tab-content">
+												<div id="onlinePay" class="tab-pane fade active in">
+
+												</div>
+												<div id="paytm" class="tab-pane fade">
+													<h3 class="paymentHeading">Paytm Us</h3>
+													<div class="Ts_payform paytm_num_qr">
+														<div class="Ts_payhalfPart">
+															<div class="Ts_paytmTxt">
+																<div class="Ts_paytmNumber">
+																	<img src="{{static_url('images/qr_code.png')}}" class="img-responsive" alt="QRIcon">
+																</div>
+															</div>
+														</div>
+														<div class="Ts_paySeprator Ts_payQr_seprate">OR</div>
+														<div class="Ts_payhalfPart">
+															<div class="Ts_paytmTxt">
+																<div class="Ts_paytmNumber">
+																	<p>you can use this Number</p>
+																	<h3 id="our_paytm_no" data-toggle="tooltip" data-placement="right" data-paytm-value="9898989898" title="Click to copy!">989-898-9898</h3>
+																</div>
+															</div>
+														</div>
+													</div>
+													<p class="PaytmText">The process can be used on any device running <span>Apple iOS</span> or <span>Google’s Android</span> software. QR can be displayed on phone and scanned by POS or other smartphone or tablet</p>
+													<form class="Ts_paylogin_Form Form_font">
+														<div class="row">
+															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
+																<label>Mobile Number</label>
+																<input type="text" class="form-control">
+															</div>
+															<div class="col-xs-12 col-sm-6 col-md-5 form-group">
+																<label>Transaction ID</label>
+																<input type="text" class="form-control" placeholder="00000000000">
+															</div>
+														</div>
+														<button class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Proceed to pay</button>
+													</form>
+												</div>
+												<div id="COD" class="tab-pane fade">
+													<h3 class="paymentHeading">Cash on delivery (CoD)</h3>
+													<form class="Ts_paylogin_Form">
+														<div class="row">
+															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
+																<label>Name</label>
+																<input type="text" class="form-control">
+															</div>
+															<div class="col-xs-12 col-sm-6 col-md-5 form-group">
+																<label>E-mail</label>
+																<input type="text" class="form-control" placeholder="xyz@example.com">
+															</div>
+															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
+																<label>Address</label>
+																<!-- <input type="text" class="form-control"> -->
+																<textarea class="form-control" rows="2"></textarea>
+															</div>
+															<div class="col-xs-12 col-sm-6 col-md-5 form-group Ts_paymentCity">
+																<label>City</label>
+																<select class="Coach_select">
+																	<option>Select City</option>
+																	<option>2</option>
+																	<option>3</option>
+																	<option>4</option>
+																</select>
+															</div>
+															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
+																<label>Postal code</label>
+																<input type="text" class="form-control">
+															</div>
+															<div class="col-xs-12 col-sm-6 col-md-5 form-group Ts_paymentCity">
+																<label>Region/State</label>
+																<select class="Coach_select">
+																	<option>Select Region/State</option>
+																	<option>2</option>
+																	<option>3</option>
+																	<option>4</option>
+																</select>
+															</div>
+															<!-- <div class="col-xs-12 col-sm-6 col-md-7 form-group Ts_paymentCity">
+																<label>Country</label>
+																<select class="Coach_select">
+																	<option>Select Country</option>
+																	<option>2</option>
+																	<option>3</option>
+																	<option>4</option>
+																</select>
+															</div> -->
+															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
+																<label>Contact Number</label>
+																<div class="input-group">
+																	<div class="input-group-addon">
+																		<span>91</span> 
+																	</div>
+																	<input class="form-control" id="COD_phone_no" name="COD_phone_no" type="number"/>
+																</div>
+															</div>
+														</div>
+														<button class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Place Order</button>
+													</form>
+												</div>
+												<div id="epay" class="tab-pane fade">
+													
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="signupLoadingPay" id="signupLoadingPayment">
+									<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+								</div>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div hidden>
+			<input type="hidden" id="pack_id" ng-value="product[5]">
+			<input type="hidden" id="coupon_code" ng-value="coupon_code">
+		</div>
+	</div>
+	<br>
+	<script src="{{static_url('js/select2.min.js')}}"></script>	
+	<script type="text/javascript">
+		$(document).ready(function() {
+			$('.Coach_select').select2();
+			$(".tsPay_profSetOpen").hide();
+			$(".tsPay_profSetClose").show();
+			
+			$('.tsPay_profSetClose').click(function(){
+				$( this ).find(".tsPay_profSetOpen").slideToggle();
+				$(this).find('.DBArrow').toggleClass('fa fa-angle-down fa fa-angle-up');
+			});
+			$('[data-toggle="tooltip"]').tooltip();
+			$('#our_paytm_no').click(function(){
+				var $temp = $("<input>");
+				$("body").append($temp);
+				$temp.val($('#our_paytm_no').data('paytm-value')).select();
+				document.execCommand("copy");
+				$temp.remove();
+
+				$('#our_paytm_no').attr('data-original-title', 'Copied!');
+				$('[data-toggle="tooltip"]').tooltip('show');
+			});
+			$("#show_more_less").click(function(){
+				if($(".desc-more").height()<=200) {
+					$("#show_more_less").html('Show Less');
+					var hh = $(".desc-more")[0].scrollHeight;
+					$(".desc-more").animate({'max-height':hh});
+				}
+				else {
+					$("#show_more_less").html('Show More');
+					$(".desc-more").animate({'max-height':'200px'});
+				}
+			});
+		});
+		function onSignIn (googleUser) {
+			$(".signupLoadingPay").show();
+			var profile = googleUser.getBasicProfile();
+			var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
+			var url = "/api/v1/auth/loginsignup/fb/go/st1";
+			var auth2 = gapi.auth2.getAuthInstance();
+			auth2.signOut();
+
+			var xhttp = new XMLHttpRequest();
+			xhttp.onreadystatechange = function() {
+				if (this.readyState == 4 && this.status == 200) {
+					var data = JSON.parse(xhttp.responseText);
+					var auth2 = gapi.auth2.getAuthInstance();
+					auth2.signOut().then(function () {
+						console.log('Fired!!');
+					});
+					if(data.status) {
+						$(".signupLoadingPay").hide();
+						if(data.result.data.type == 'signup'){
+							document.getElementById("temp").value = data.result.data.token;
+							$("#fb_go_signup_base").show();
+						}
+						else if (data.result.data.type == 'login') {
+							$("#hiddenFieldForLogin").val(1);
+							$(".loginbtn").hide();
+							$(".signupbtn").hide();
+							$(".myaccountbtn").show();
+						}
+					}
+				}
+			};
+			xhttp.open("POST", url, true);
+			xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+			xhttp.send(data);
+		}
+		function onFailure () {
+			console.log("Failed!!");
+		}
+
+		function fbLogin() {
+			$(".signupLoadingPay").show();
+			FB.getLoginStatus(function(response) {
+				if (response.status !== 'connected') {
+					FB.login(function (response) {
+						if (response.authResponse) {
+							getFbUserData(response.authResponse.accessToken);
+						} else {
+							console.log('User cancelled login or did not fully authorize.');
+						}
+					});
+				}
+				else {
+					getFbUserData(response.authResponse.accessToken);
+				}
+			});
+			return false;
+		}
+
+		function getFbUserData(authToken){
+			FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
+				var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
+				var url = "/api/v1/auth/loginsignup/fb/go/st1";
+				var xhttp = new XMLHttpRequest();
+				xhttp.onreadystatechange = function() {
+					if (this.readyState == 4 && this.status == 200) {
+						var data = JSON.parse(xhttp.responseText);
+						$(".signupLoadingPay").hide();
+						if(data.type == 'signup'){
+							document.getElementById("temp").value = data.result.data.token;
+							$("#fb_go_signup_base").show();
+						}
+						else if (data.result.data.type == 'login') {
+							$("#hiddenFieldForLogin").val(1);
+							$(".loginbtn").hide();
+							$(".signupbtn").hide();
+							$(".myaccountbtn").show();
+						}
+					}
+				};
+				xhttp.open("POST", url, true);
+				xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+				xhttp.send(data);	
+			});
+		}
+		moveOnMax =function (field, nextFieldID, e) {
+			if (field.value.length == 1 && $(`#${field.id}`).data('num') != 6) {
+				document.getElementById(nextFieldID).focus();
+			}
+			if(e.keyCode == 8){
+				var IID = $(`#${field.id}`).data('num') - 1;
+				if (IID > 0) {
+					document.getElementById(`eg_otp_${IID}`).focus();
+				}
+			}
+		}
+
+	</script>
+	{% else %}
 	<div class="mobTS_payment_Page" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
 		<div class="container">
 			<div class="row">
@@ -96,4 +596,5 @@
 			</div>
 		</div>
 	</div>
+	{% end %}
 {% end %}

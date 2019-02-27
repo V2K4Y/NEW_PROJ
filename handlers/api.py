@@ -4,7 +4,8 @@ from tornado.ioloop import IOLoop
 from .base import BaseHandler
 import aiohttp
 from uuid import uuid4
-from hashlib import sha512
+from hashlib import sha512, sha256
+import hmac
 from dateutil import tz
 from datetime import datetime, timedelta
 import random
@@ -1341,14 +1342,19 @@ class ForgotPassword_ST2(BaseHandler):
 
 class Signup_ST1(BaseHandler):
     async def post(self):
+        password_empty = False
         # Gather input
         data = escape.json_decode(self.request.body)
 
         # Sanitizing Input
         full_name = await self.sanitize_input(data["full_name"])
-        password = await self.sanitize_input(data["password"])
         mobile_no = await self.sanitize_input(data["phone"])
         email = await self.sanitize_input(data["email"])
+        if 'password' in data:
+            password = await self.sanitize_input(data["password"])
+        else:
+            password_empty = True
+            password = self.hash_password(email + str(random.randint(0,100000)))[:10]
 
         # Phone number sanitization
         #   1. keep only numbers
@@ -1401,6 +1407,10 @@ class Signup_ST1(BaseHandler):
 
         # Send email confirmation
         pass
+
+        # Send password to phone
+        if password_empty:
+            await sendOTP(password, mobile_no, m_type=2)
 
         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
         self.auth_data_set(0, token, mode=2)
@@ -1648,9 +1658,9 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
         'discount': 0
     }
 
-    if current_user is None:
-        DS['error'] = "User login required"
-        return DS
+    # if current_user is None:
+    #     DS['error'] = "User login required"
+    #     return DS
 
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -1658,6 +1668,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             '''
             Direct Coupon checks:
                 1. Check if coupon code is valid
+                    1.5. Check current user for coupon_type 4
                 2. Check if coupon has expired
                 3. Check user independant 'activation_count' & 'total_issueable'
                 4. Check if 'per_user_count' is within total activations made by the current user
@@ -1669,6 +1680,11 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             log.info(" ## DB_CALL: Get the coupon details for c_code: %s" % coupon_code)
             if not coupon:
                 DS['error'] = "Invalid coupon code"
+                return DS
+            
+            # Check 1.5
+            if coupon['coupon_type'] == 4 and current_user is None:
+                DS['error'] = "User login required"
                 return DS
 
             # Check 2
@@ -1798,7 +1814,6 @@ class PackageActivationCodeAjax(BaseHandler):
 
 # Ajax for updating amount after applying coupon on package
 class CouponApplyAjax(BaseHandler):
-    @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
         pack_id = await self.sanitize_input(data["pack_id"])
@@ -1866,8 +1881,15 @@ class PaymentHandler(BaseHandler):
 
     @authenticated
     async def post(self):
-        coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
-        pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
+        pack_id = await self.sanitize_input(self.get_body_argument("pack_id", None))
+        if pack_id:
+            gateway_type = 'payumoney'
+            coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
+        else:
+            body_data = escape.json_decode(self.request.body)
+            gateway_type = body_data['gateway_type']
+            coupon_code = body_data['coupon_code']
+            pack_id = body_data['pack_id']
         if not pack_id.isdigit():
             return self.write_api_response("", False, "Invalid pack_id")
 
@@ -1896,24 +1918,18 @@ class PaymentHandler(BaseHandler):
         if package:
             final_amount = max(0, float(package['l0_curr_price']) - coupon_discount)
             data, token = dict(), uuid4().hex
-            if self.eg_hosttable_meta['payu_exclusive']:
-                data['key'] = self.eg_hosttable_meta['payu_merchant_key']
+            if final_amount > 0:
+                if gateway_type == 'payumoney':
+                    data = await PayUmoneyPrePayment(self, package, final_amount, data, token, user)
+                elif gateway_type == 'razorpay':
+                    data['txnid'] = await RazorPayPrePayment(self, final_amount, package, token)
             else:
-                # If not exclusive then use the one defined in .env
-                data['key'] = os.getenv('PAYU_MERCHANT_KEY')
-            data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
-            data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success_handler'
-            data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
-            data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
-            data['productinfo'] = package['pack_name']
-            data['firstname'] = user['user_name']
-            data['email'] = user['user_email']
-            data['phone'] = user['user_phone']
-            data['amount'] = final_amount
-            hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
-            sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
-            data['hash'] = sha.hexdigest().lower()
+                data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
+                data['amount'] = final_amount
 
+            if data['txnid'] is None:
+                return self.write_api_response("", False, 'Invalid Request')
+            
             # Updating the temporary transaction data in eg_payment_temp_session
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1929,12 +1945,96 @@ class PaymentHandler(BaseHandler):
                 else:
                     return self.render("coupon_payment_transition.html", data=data)
             else:
-                if self.x_device_auth_mech == 'header_based':
-                    # For header based devices (android), data needs to be sent in api response
-                    data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
-                    self.write_api_response(data)
-                else:
-                    return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
+                if gateway_type == 'payumoney':
+                    if self.x_device_auth_mech == 'header_based':
+                        # For header based devices (android), data needs to be sent in api response
+                        data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
+                        self.write_api_response(data)
+                    else:
+                        return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
+                elif gateway_type == 'razorpay':
+                    DS = {
+                        'key': os.getenv('RAZORPAY_API_KEY'),
+                        'amount': float(final_amount) * 100,
+                        'name': self.eg_hosttable_meta['name_registered'],
+                        'description': package['pack_name'],
+                        'prefil': {
+                            'name': user['user_name'],
+                            'email': user['user_email'],
+                            'phone': user['user_phone']
+                        },
+                        'order_id': data['txnid']
+                    }
+                    self.write_api_response(DS)
+
+async def PayUmoneyPrePayment(self, package, final_amount, data, token, user):
+    if self.eg_hosttable_meta['payu_exclusive']:
+        data['key'] = self.eg_hosttable_meta['payu_merchant_key']
+    else:
+        # If not exclusive then use the one defined in .env
+        data['key'] = os.getenv('PAYU_MERCHANT_KEY')
+    data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
+    data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success_handler'
+    data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
+    data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
+    data['productinfo'] = package['pack_name']
+    data['firstname'] = user['user_name']
+    data['email'] = user['user_email']
+    data['phone'] = user['user_phone']
+    data['amount'] = final_amount
+    hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
+    sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
+    data['hash'] = sha.hexdigest().lower()
+    return data
+
+async def RazorPayPrePayment(self, amount, package, receipt):
+    params = dict()
+    params["amount"] = int(float(amount) * 100)
+    params["currency"] = "INR"
+    params["receipt"] = receipt
+    params["payment_capture"] = 1
+    params["notes"] =  {
+        "package_id": package["id"]
+    }
+    headers = {'Content-type': 'application/json'}
+    create_order_url = 'https://%s:%s@%s/v1/orders' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+    async with aiohttp.ClientSession() as session:
+        res = await session.post(create_order_url, data=escape.json_encode(params), headers=headers)
+    if res:
+        response_data = await res.json()
+        if 'error' in response_data:
+            return None
+        return response_data['id']
+
+async def RazorPayPostPayment(self, payment_id, order_id, signature):
+    DS = {}
+    if not payment_id:
+        return 'payment id required'
+    if not order_id:
+        return 'order id is required'
+    if not signature:
+        return 'signature is required'
+    raw_string = order_id + "|" + payment_id
+    sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
+    generated_signature = sha.hexdigest()
+    if generated_signature == signature:
+        payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+        async with aiohttp.ClientSession() as session:
+            res = await session.get(payment_fetch_url)
+        if res:
+            decode_res = await res.json()
+            if 'error' in decode_res:
+                DS['txnid'] = 0
+                DS['status'] = 'failed'
+                DS['amount'] = 0
+            elif decode_res['status'] == 'captured':
+                DS['txnid'] = decode_res['order_id']
+                DS['status'] = 'success'
+                DS['amount'] = int(decode_res['amount'])/100
+    return DS
+
+def razorpay_hash(msg):
+    return hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
 
 
 class PaymentSuccess(BaseHandler):
@@ -1948,9 +2048,22 @@ class PaymentSuccess(BaseHandler):
         6. Update eg_user_id_package_map so that use can access the tests
     '''
     async def post(self):
-        txnid = await self.sanitize_input(self.get_body_argument('txnid'))
-        status = await self.sanitize_input(self.get_body_argument('status'))
-        amount = await self.sanitize_input(self.get_body_argument('amount'))
+        raw_data = self.request.body
+        try:
+            data = escape.json_decode(raw_data)
+            gateway_type = data['gateway_type']
+            payment_data = data['data']
+        except:
+            gateway_type = None
+        if gateway_type == 'razorpay':
+            final_data = await RazorPayPostPayment(self, payment_data['payment_id'], payment_data['order_id'], payment_data['signature'])
+            txnid = final_data['txnid']
+            status = final_data['status']
+            amount = final_data['amount']
+        else:
+            txnid = await self.sanitize_input(self.get_body_argument('txnid'))
+            status = await self.sanitize_input(self.get_body_argument('status'))
+            amount = await self.sanitize_input(self.get_body_argument('amount'))
         if status == 'success':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1975,7 +2088,10 @@ class PaymentSuccess(BaseHandler):
                     # For header based devices (android), data needs to be sent in api response
                     self.write_api_response(1)
                 else:
-                    self.redirect("/payment/success")
+                    if gateway_type == 'razorpay':
+                        self.write_api_response(1)
+                    else:
+                        self.redirect("/payment/success")
             else:
                 self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
                 self.write("No matching txnid found in database: %s" % txnid)
