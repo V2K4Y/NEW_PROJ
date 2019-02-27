@@ -358,6 +358,61 @@ class EditQueContinuityData(BaseHandler):
                     await connection.execute(q, qdata, testid)
         self.redirect("/admin/edit_question_continuity_data")
 
+
+class feedbackCallAssistance(BaseHandler):
+    async def get(self):
+        self.render("admin/feedback_call_assistance.html")
+
+    async def post(self):
+        if self.get_argument('exam_name'):
+            name = self.get_argument('exam_name')
+            name = '%' + name.strip() + '%'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT ID, exam_name, level FROM eg_exams WHERE exam_name ILIKE $1;"
+                    res1 = await connection.fetch(q, name)
+                    q = "SELECT ID, section_name, level FROM eg_sections WHERE section_name ILIKE $1 AND origin_wl_id=1;"
+                    res2 = await connection.fetch(q, name)
+                    insight = []
+                    for _ in res1+res2:
+                        if _['level'] == 0:
+                            insight.append([0, [_['exam_name']]])
+                        if _['level'] == 1:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                WHERE L1.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([1, [res['l0'], res['l1']]])
+                        elif _['level'] == 2:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                                WHERE L2.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([2, [res['l0'], res['l1'], res['l2']]])
+                        elif _['level'] == 3:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                                WHERE L3.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([3, [res['l0'], res['l1'], res['l2'], res['l3']]])
+            self.write_api_response(insight)
+
+
 #################################################
 #################################################
 # Create Taxonomy

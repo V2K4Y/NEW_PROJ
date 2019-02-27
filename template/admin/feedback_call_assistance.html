@@ -1,0 +1,124 @@
+{% extends admin_base.html %}
+
+{% block head %}
+    <style>
+        td, th {
+            padding: 4px;
+        }
+    </style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center;">
+    <div id="search_area">
+        <p>
+            Exam name: <input type="text" name="exam_name" id="exam_name" onkeyup="enterSumit()" required>
+        </p>
+        <div>
+            <button onclick="submitAction();">Submit</button>
+        </div>
+    </div>
+    <div id="result_area">
+        <p id="gen_search_data">
+        </p>
+        <p id="table_data">
+        </p>
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    window.onload = init();
+    GLOB_INS = null;
+    function init() {
+        var url = '/static/json/exam_insights.json';
+        $.getJSON(url, function(resp) {
+            GLOB_INS = resp;
+        });
+    }
+
+    // To submit onpressing enter
+    function enterSumit() {
+        if (event.keyCode === 13) {
+            submitAction();
+        }
+    }
+
+    function getTestCount(level, hier) {
+        var count =  0;
+        if(level == 0) {
+            if (!(hier[0] in GLOB_INS))
+                return 0;
+            $.each(GLOB_INS[hier[0]], function(_, L1) {
+                $.each(L1, function(_, L2) {
+                    $.each(L2, function(_, child_count) {
+                        count += child_count;
+                    });
+                });
+            });
+        } else if(level == 1) {
+            if (!(hier[0] in GLOB_INS && hier[1] in GLOB_INS[hier[0]]))
+                return 0;
+            $.each(GLOB_INS[hier[0]][hier[1]], function(_, L2) {
+                $.each(L2, function(_, child_count) {
+                    count += child_count;
+                });
+            });
+        } else if(level == 2) {
+            if (!(hier[0] in GLOB_INS && hier[1] in GLOB_INS[hier[0]] && hier[2] in GLOB_INS[hier[0]][hier[1]]))
+                return 0;
+            $.each(GLOB_INS[hier[0]][hier[1]][hier[2]], function(_, child_count) {
+                count += child_count;
+            });
+        } else if(level == 3) {
+            if (!(hier[0] in GLOB_INS && hier[1] in GLOB_INS[hier[0]] && hier[2] in GLOB_INS[hier[0]][hier[1]] && hier[3] in GLOB_INS[hier[0]][hier[1]][hier[2]]))
+                return 0;
+            count += GLOB_INS[hier[0]][hier[1]][hier[2]][hier[3]];
+        }
+        return count;
+    }
+
+    function submitAction() {
+        if($('#exam_name').val().length < 3) {
+            alert('Enter minimum 3 characters !');
+            return;
+        }
+        var url ="/admin/feedbackCallAssistance?exam_name="+$('#exam_name').val();
+        $.post(url, function(resp) {
+            var search_data = resp.result.data;
+            var html = "";
+            var total = 0;
+            $.each(search_data, function(_, node) {
+                var part1 = node[1].join(' &#8594; ');
+                var part2 = getTestCount(node[0], node[1]);
+                total += part2;
+                html += `
+                    <tr><td>${node[0]}</td>
+                        <td>${part1}</td>
+                        <td>${part2}</td>
+                    </tr>
+                    `;
+            });
+            html = `
+                <table align="center" border="1">
+                    <tr>
+                        <th>Level</th>
+                        <th>Location</th>
+                        <th>Tests</th>
+                    </tr>
+                    ${html}
+                </table>
+                `;
+            var gen_search_html = `
+                <div>
+                    <u>Search Keyword</u>: <span style="font-weight: bold;">${$('#exam_name').val()}</span><br>
+                </div>
+                `;
+            $('#gen_search_data').html(gen_search_html);
+            $('#table_data').html(html);
+            $('#exam_name').val('');
+        });
+    }
+</script>
+{% end %}
