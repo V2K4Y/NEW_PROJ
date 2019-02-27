@@ -1,3 +1,5 @@
+"use strict";
+
 var CONST_SEC = 1000;
 var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
@@ -71,7 +73,7 @@ function modalInfo(obj) {
             }
         });
         if( Object.keys(hash_stu).length > 0 ) {
-            count = 1;
+            var count = 1;
             $.each(hash_stu, function(idx,vl){
                 html_stu += `
                     <tr>

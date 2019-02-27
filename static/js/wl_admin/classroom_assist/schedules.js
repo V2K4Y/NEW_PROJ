@@ -1,5 +1,7 @@
+"use strict";
+
 window.onload = init()
-var common = 0;
+
 function init() {
     updateL0("L4");
     $('.card_001').fadeIn(500);
@@ -26,8 +28,8 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
     var html = "";
     $("#L5 option").each(function()
     {
-        vl = $(this).val();
-        nm = $(this).text();
+        var vl = $(this).val();
+        var nm = $(this).text();
         html +=
             `<label class="btn btn-default">
                 <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="add_exams(this)"> ${nm}
@@ -53,13 +55,6 @@ function add_exams(obj) {
     $(obj).prop('checked', false);
 }
 
-function removeExams(obj) {
-    // Removes exams on clicking on cross button
-    $(`input#btn_ids[value="${$(obj).parent().val()}"]`).remove();
-    $(`.bucket-body input[value="${$(obj).parent().val()}"]`).parent().fadeIn(500);
-    $(obj).parent().remove();
-}
-
 function my_schedules() {
     // Updating the existing or Past Schedules
     var url = "/api/v1/wl_admin/classroom_assist/schedules"
@@ -74,7 +69,10 @@ function my_schedules() {
                         <td>${data[5]}</td>
                         <td>${showFormattedDate(data[6])}</td>
                         <td>${showFormattedDate(data[7])}</td>
-                        <td><button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="edit_schedule(this.value)">Edit/Reschedule</button></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="edit_schedule(this.value)">Edit/Reschedule</button>
+                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${data[3]}" onclick="delete_schedule(this.value)">Delete</button>
+                        </td>
                     </tr>`;
             });
             html = `
@@ -130,7 +128,34 @@ function edit_schedule(vl) {
         $('#update_sch').val(vl);
     });
     $('#submitBtn').addClass('btn-warning');
+    $('#submitBtn').html(`<i class="fa fa-dot-circle-o"></i> Save`);
     $('html, body').animate({scrollTop: '0px'}, 500);
+}
+
+function delete_schedule(obj) {
+    var url = "/api/v1/wl_admin/classroom_assist/schedules?sch_id=" + obj;
+    $.ajax({
+        type: 'POST',
+        url: url,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Schedule Deleted");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+    window.location = window.location.href;
+}
+
+//######## UTILITY FUNCTIONS #################################################
+function removeExams(obj) {
+    // Removes exams on clicking on cross button
+    $(`input#btn_ids[value="${$(obj).parent().val()}"]`).remove();
+    $(`.bucket-body input[value="${$(obj).parent().val()}"]`).parent().fadeIn(500);
+    $(obj).parent().remove();
 }
 
 function edit_sch_time_check(st){
@@ -170,9 +195,6 @@ function generateAlert(status, msg) {
     }
     $(".egAlertTop").fadeIn(700).delay(1000).fadeOut();
 }
-
-
-//######## UTILITY FUNCTIONS #################################
 
 function showFormattedDate(date) {
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };

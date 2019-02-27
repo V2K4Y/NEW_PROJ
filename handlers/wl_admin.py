@@ -840,6 +840,21 @@ class ajaxClassroomSchedules(BaseHandler):
                 DS[7].append(data['test_name'])
             self.write_api_response(DS)
 
+    @userLevel5
+    async def post(self):
+        sch_id = self.get_argument('sch_id', None)
+        if sch_id:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q2 = "DELETE FROM eg_%s_group_l5_alloted_map WHERE sch_id =$1" % self.eg_hosttable_prefix
+                    await connection.execute(q2, int(sch_id))
+                    q1 = "DELETE FROM eg_%s_test_schedule_group_map WHERE sch_id = $1" % self.eg_hosttable_prefix
+                    await connection.execute(q1, int(sch_id))
+                    q = "DELETE FROM eg_%s_test_schedules WHERE id = $1" % self.eg_hosttable_prefix
+                    await connection.execute(q, int(sch_id))
+                    self.settings['log'].info(" ## DB_CALL: SCHEDULE DELETED WITH SCHEDULE_ID : " + sch_id)
+            return self.write_api_response("1")
+
 
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
