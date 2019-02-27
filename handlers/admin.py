@@ -360,9 +360,11 @@ class EditQueContinuityData(BaseHandler):
 
 
 class feedbackCallAssistance(BaseHandler):
+    @userLevel6
     async def get(self):
         self.render("admin/feedback_call_assistance.html")
 
+    @userLevel6
     async def post(self):
         if self.get_argument('exam_name'):
             name = self.get_argument('exam_name')
