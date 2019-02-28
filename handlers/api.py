@@ -1844,7 +1844,7 @@ class PaymentTransitionNologin(BaseHandler):
         data = {
             'coupon_code': coupon_code,
             'pack_id': pack_id,
-            'gateway_type': 'razorpay' if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix else 'payumoney'
+            'gateway_type': 'razor' if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix else 'payu'
         }
         self.render("payment_transition_nologin.html", url='/payment', data=data)
 
@@ -1886,14 +1886,27 @@ class PaymentHandler(BaseHandler):
             > pack_id               : This is analogous to the product code
             > gateway_type          : The payment gateway to prefer
             > coupon_code           : This is either empty "", or contains the code used along with the purchase
+
+        Compliances for any payment gateway handler:
+            1. They should either "render" or "write_api_resonse" in their lifetime.
+               It will not be done by class "PaymentHandler"
+            2. They should return "gateway_txnid" which is their refernce for the current order.
+               Its exact counterpart on our server is "txnid" which is our reference for the current order.
+            3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
+
+        Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
         '''
+        # Aggregate data
         payment_req = escape.json_decode(self.request.body)
         pack_id = payment_req['pack_id']
-        gateway_type = payment_req['gateway_type']
         coupon_code = payment_req['coupon_code']
-        if not pack_id.isdigit():
-            return self.write_api_response("", False, "Invalid pack_id")
+        gateway_type = payment_req['gateway_type']
 
+        # Verify gateway_type
+        if gateway_type not in ['payu', 'razor']:
+            return self.write_api_response("", False, "Invalid payment gateway")
+
+        # Validate coupon & discout if applicable
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
@@ -1902,6 +1915,7 @@ class PaymentHandler(BaseHandler):
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
 
+        # Get user and package details
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
@@ -1916,65 +1930,63 @@ class PaymentHandler(BaseHandler):
                 package = await connection.fetchrow(q, pack_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
 
+        # Initiate transaction
         if package:
-            final_amount = max(0, float(package['l0_curr_price']) - coupon_discount)
-            data, token = dict(), uuid4().hex
+            final_amount = max(0, float(package['l0_curr_price']) - coupon_discount)        # Calculate final amount if discount was applied
+            txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                # Local reference order id generated from random token
+
+            gateway_txnid = None
             if final_amount > 0:
-                if gateway_type == 'payumoney':
-                    data = await PayUmoneyPrePayment(self, package, final_amount, data, token, user)
-                elif gateway_type == 'razorpay':
-                    data['txnid'] = await RazorPayPrePayment(self, final_amount, package, token)
+                # Use payment gateway for non-zero amounts
+                if gateway_type == 'payu':
+                    gateway_txnid = await payUmoneyPrePayment(self, txnid, package, final_amount, user)
+                elif gateway_type == 'razor':
+                    gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user)
+                if not gateway_txnid:
+                    return self.write_api_response("", False, "No gateway_txnid received")
             else:
-                data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
-                data['amount'] = final_amount
+                # Payment gateways can be bypassed for zero amounts
+                await zeroAmountPrePayment(self, txnid, final_amount)
+                gateway_txnid, gateway_type = '-', '-'               # Over-writing gateway info for correctness
 
-            if data['txnid'] is None:
-                return self.write_api_response("", False, 'Invalid Request')
-
-            # Updating the temporary transaction data in eg_payment_temp_session
+            # Updating the temporary transaction data in eg_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_%s_payment_temp_session (token, txnid, user_id, coupon_id, package_id) VALUES ($1, $2, $3, $4, $5);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, data['txnid'], self.current_user, coupon_id, package['id'])
+                    q = "INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                    await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'])
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
 
-            if final_amount == 0:
-                # Changing url to keep local testing easy, otherwise it will render with mainsite url
-                data['surl'] = '/payment/success_handler'
-                if self.x_device_auth_mech == 'header_based':
-                    self.write_api_response(data)
-                else:
-                    return self.render("coupon_payment_transition.html", data=data)
-            else:
-                if gateway_type == 'payumoney':
-                    if self.x_device_auth_mech == 'header_based':
-                        # For header based devices (android), data needs to be sent in api response
-                        data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
-                        self.write_api_response(data)
-                    else:
-                        return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
-                elif gateway_type == 'razorpay':
-                    DS = {
-                        'key': os.getenv('RAZORPAY_API_KEY'),
-                        'amount': float(final_amount) * 100,
-                        'name': self.eg_hosttable_meta['name_registered'],
-                        'description': package['pack_name'],
-                        'prefil': {
-                            'name': user['user_name'],
-                            'email': user['user_email'],
-                            'phone': user['user_phone']
-                        },
-                        'order_id': data['txnid']
-                    }
-                    self.write_api_response(DS)
 
-async def PayUmoneyPrePayment(self, package, final_amount, data, token, user):
+async def zeroAmountPrePayment(self, txnid, final_amount):
+    data = dict()
+    data['txnid'] = txnid
+    data['amount'] = final_amount
+    # Below URL structire makes local testing easy, otherwise it will render with "eg_hosttable_meta['fqdn']"
+    data['surl'] = '/payment/success_handler'
+    if self.x_device_auth_mech == 'header_based':
+        self.write_api_response(data)
+    else:
+        self.render("coupon_payment_transition.html", data=data)
+
+
+async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
+    '''
+    Compliances for any payment gateway handler:
+        1. They should either "render" or "write_api_resonse" in their lifetime.
+            It will not be done by class "PaymentHandler"
+        2. They should return "gateway_txnid" which is their refernce for the current order.
+            Its exact counterpart on our server is "txnid" which is our reference for the current order.
+        3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
+    
+    Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
+    '''
+    data = dict()
+    data['txnid'] = txnid
     if self.eg_hosttable_meta['payu_exclusive']:
         data['key'] = self.eg_hosttable_meta['payu_merchant_key']
     else:
         # If not exclusive then use the one defined in .env
         data['key'] = os.getenv('PAYU_MERCHANT_KEY')
-    data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
     data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success_handler'
     data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
     data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
@@ -1986,13 +1998,28 @@ async def PayUmoneyPrePayment(self, package, final_amount, data, token, user):
     hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
     sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
     data['hash'] = sha.hexdigest().lower()
-    return data
+    data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
+    self.write_api_response(data)
 
-async def RazorPayPrePayment(self, amount, package, receipt):
+    # TODO: This has to be updated with a secure gateway transaction ID obtained from Gateway
+    return txnid
+
+
+async def razorPayPrePayment(self, txnid, package, final_amount, user):
+    '''
+    Compliances for any payment gateway handler:
+        1. They should either "render" or "write_api_resonse" in their lifetime.
+            It will not be done by class "PaymentHandler"
+        2. They should return "gateway_txnid" which is their refernce for the current order.
+            Its exact counterpart on our server is "txnid" which is our reference for the current order.
+        3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
+
+    Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
+    '''
     params = dict()
-    params["amount"] = int(float(amount) * 100)
+    params["amount"] = int(final_amount * 100)
     params["currency"] = "INR"
-    params["receipt"] = receipt
+    params["receipt"] = txnid
     params["payment_capture"] = 1
     params["notes"] =  {
         "package_id": package["id"]
@@ -2005,7 +2032,22 @@ async def RazorPayPrePayment(self, amount, package, receipt):
         response_data = await res.json()
         if 'error' in response_data:
             return None
-        return response_data['id']
+        else:
+            data = {
+                'key': os.getenv('RAZORPAY_API_KEY'),
+                'amount': params["amount"],
+                'name': self.eg_hosttable_meta['name_registered'],
+                'description': package['pack_name'],
+                'prefil': {
+                    'name': user['user_name'],
+                    'email': user['user_email'],
+                    'phone': user['user_phone']
+                },
+                'order_id': response_data['id']
+            }
+            self.write_api_response(data)
+            return response_data['id']
+
 
 async def RazorPayPostPayment(self, payment_id, order_id, signature):
     DS = {}

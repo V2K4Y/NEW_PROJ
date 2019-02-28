@@ -207,7 +207,7 @@
 				data: {
 					'coupon_code': coupon_code,
 					'pack_id': pack_id,
-					'gateway_type': 'razorpay'
+					'gateway_type': 'razor'
 				},
 				headers: {'Content-Type': 'application/x-www-form-urlencoded'}
 			}
@@ -228,7 +228,7 @@
 						},
 						'handler': razorpay_response
 					}
-					var rzp1 = new Razorpay(options);
+					var rzp1 = new razor(options);
 					rzp1.open();
 				}
 			},
@@ -242,7 +242,7 @@
 				method: 'POST',
 				url: '/payment/success_handler',
 				data: {
-					'gateway_type': 'razorpay',
+					'gateway_type': 'razor',
 					'data':{
 						'order_id': result.razorpay_order_id,
 						'payment_id': result.razorpay_payment_id,
