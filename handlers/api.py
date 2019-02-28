@@ -1842,11 +1842,11 @@ class PaymentTransitionNologin(BaseHandler):
         # Render with data
         coupon_code, pack_id = argument_data.split('|||')
         data = {
-            'url': '/payment',
             'coupon_code': coupon_code,
-            'pack_id': pack_id
+            'pack_id': pack_id,
+            'gateway_type': 'razorpay' if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix else 'payumoney'
         }
-        self.render("payment_transition_nologin.html", data=data)
+        self.render("payment_transition_nologin.html", url='/payment', data=data)
 
 
 '''
@@ -1881,15 +1881,16 @@ class PaymentHandler(BaseHandler):
 
     @authenticated
     async def post(self):
-        pack_id = await self.sanitize_input(self.get_body_argument("pack_id", None))
-        if pack_id:
-            gateway_type = 'payumoney'
-            coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
-        else:
-            body_data = escape.json_decode(self.request.body)
-            gateway_type = body_data['gateway_type']
-            coupon_code = body_data['coupon_code']
-            pack_id = body_data['pack_id']
+        '''
+        For a successfull payment requests  below keys in JSON are mandatory
+            > pack_id               : This is analogous to the product code
+            > gateway_type          : The payment gateway to prefer
+            > coupon_code           : This is either empty "", or contains the code used along with the purchase
+        '''
+        payment_req = escape.json_decode(self.request.body)
+        pack_id = payment_req['pack_id']
+        gateway_type = payment_req['gateway_type']
+        coupon_code = payment_req['coupon_code']
         if not pack_id.isdigit():
             return self.write_api_response("", False, "Invalid pack_id")
 
@@ -1929,7 +1930,7 @@ class PaymentHandler(BaseHandler):
 
             if data['txnid'] is None:
                 return self.write_api_response("", False, 'Invalid Request')
-            
+
             # Updating the temporary transaction data in eg_payment_temp_session
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
