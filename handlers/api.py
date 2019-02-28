@@ -240,10 +240,10 @@ class EC_L0(BaseHandler):
                 stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
         data = {
-            'users_month': '2 Crore' if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
+            'users_month': 2 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
-            'questions_attempted': '100 Crore' if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
+            'questions_attempted': 100 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
             'L0': []
         }
         for x in res:
