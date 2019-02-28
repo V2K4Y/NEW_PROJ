@@ -2052,7 +2052,7 @@ class ZeroAmountPostPayment(BaseHandler):
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
         if status == 'success':
-            return await awaitPaymentSuccess(self, '-', gateway_txnid, amount)
+            return await awaitPaymentSuccess(self, gateway_txnid, amount)
         else:
             self.write_api_response("", False, status)
 
@@ -2063,7 +2063,7 @@ class PayUMoneyPostPayment(BaseHandler):
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
         if status == 'success':
-            return await awaitPaymentSuccess(self, 'payu', gateway_txnid, amount)
+            return await awaitPaymentSuccess(self, gateway_txnid, amount)
         else:
             return self.write_api_response("", False, "payu error")
 
@@ -2096,28 +2096,29 @@ class RazorPayPostPayment(BaseHandler):
                 elif decode_res['status'] == 'captured':
                     gateway_txnid = decode_res['order_id']
                     amount = int(decode_res['amount'])/100
-                    return await awaitPaymentSuccess(self, 'razor', gateway_txnid, amount)
+                    return await awaitPaymentSuccess(self, gateway_txnid, amount)
         else:
             return self.write_api_response("", False, "signature mismatch")
 
 
-async def awaitPaymentSuccess(self, gateway_type, gateway_txnid, amount):
+async def awaitPaymentSuccess(self, gateway_txnid, amount):
     '''
     Once the payment succeeds, below is the followed algorithm:
-        1. Check if the txnid obtained from PAYU money exists in eg_payment_temp_session
-        2. On finding the row, obtain the package_id and user_id associated with that txnid
-        3. Delete the existing temporary row in eg_payment_temp_session
-        4. Update it into permanent record table eg_payment_transactions
-        5. If coupon was used, update count in 'eg_coupons'
-        6. Update eg_user_id_package_map so that use can access the tests
+        1. Delete and obtain the transaction record using "gateway_txnid" that was saved temporarily in "eg_payment_temp_session"
+        2. Update it into table "eg_payment_transactions"
+        3. If coupon was used, update its count in table "eg_coupons"
+        4. Update eg_user_id_package_map so that use can access the tests of the package
+        5. Send response based on the payment gateways
     '''
-    success = False
+    gateway_type = None
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % self.eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
             self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
             if temp_session:
+                # Obtain gateway type
+                gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
                 q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
                 transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount)
@@ -2129,9 +2130,8 @@ async def awaitPaymentSuccess(self, gateway_type, gateway_txnid, amount):
                 q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
-                success = True
 
-    if success:
+    if gateway_type is not None:
         if gateway_type == 'payu':
             if self.x_device_auth_mech == 'header_based':
                 self.write_api_response(1)
@@ -2144,6 +2144,9 @@ async def awaitPaymentSuccess(self, gateway_type, gateway_txnid, amount):
                 self.write_api_response(1)
             else:
                 self.redirect("/payment/success")
+        else:
+            self.settings['log'].info(" >> Inavlid gateway type: %s" % gateway_type)
+            self.write_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
     else:
         self.settings['log'].info(" >> No matching gateway_txnid found in database: %s" % gateway_txnid)
         self.write_api_response("", False, "No matching gateway_txnid found in database: %s" % gateway_txnid)
