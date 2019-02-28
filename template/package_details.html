@@ -234,7 +234,7 @@
 												</a>
 											</li>
 											<li class="Pay_paytm" ng-if="false">
-												<a data-toggle="tab" href="#paytm" aria-expanded="false">
+												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="paytm_st1()">
 													<span class="payMethodTabs"></span>
 														Paytm us
 												</a>
@@ -602,14 +602,15 @@
 					</table>
 				</div>
 				<div class="col-xs-12 col-sm-12 col-md-12">
-					<form method="post" action="/payment">
-						<input type="hidden" name="pack_id" ng-value="product[5]">
-						<input type="hidden" name="coupon_code" ng-value="coupon_code">
+					<form method="post" ng-submit="send_payment('payu')">
+						<input type="hidden" class="pack_id" name="pack_id" ng-value="product[5]">
+						<input type="hidden" class="coupon_code" name="coupon_code" ng-value="coupon_code">
 						<button type="submit" class="Ts_pay_Proceed">Proceed to Payment</button>
 					</form>
 				</div>
 			</div>
 		</div>
+		<div id="payment_form_id"></div>
 	</div>
 	{% end %}
 {% end %}

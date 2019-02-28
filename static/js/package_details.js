@@ -24,6 +24,7 @@
 		$scope.resendMSG = "";
 		$scope.verifyMSG = "";
 		$scope.signupERROR = "";
+		$scope.payment_data = {};
 		$scope.load = function () {
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
@@ -197,6 +198,53 @@
 				}
 			},1000);
 		}
+		$scope.send_payment = function (arg) {
+			gateway_type = arg;
+			$("#signupLoadingPayment").show();
+			var pack_id = $(".pack_id").val();
+			var coupon_code = $(".coupon_code").val();
+			var req = {
+				method: 'POST',
+				url: '/payment',
+				data: {
+					'coupon_code': coupon_code,
+					'pack_id': pack_id,
+					'gateway_type': gateway_type
+				},
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded'
+				}
+			};
+			$http(req).then(function(response){
+				if (response.data.status) {
+					var payment_data = response.data.result.data;
+					var payment_form_html = "";
+					if(gateway_type == 'payu') {
+						payment_form_html = `
+						<form action=${payment_data.PAYU_GATEWAY_URL} method="post" name="payment_form" style="display: none;">
+							<input type="hidden" name="key" value="${payment_data.key}" />
+							<input type="hidden" name="hash" value="${payment_data.hash}" />
+							<input type="hidden" name="txnid" value="${payment_data.txnid}" />
+							<input type="hidden" name="amount" value="${payment_data.amount}" />
+							<input type="hidden" name="firstname" value="${payment_data.firstname}" />
+							<input type="hidden" name="email" value="${payment_data.email}" />
+							<input type="hidden" name="phone" value="${payment_data.phone}" />
+							<input type="hidden" name="productinfo" value="${payment_data.productinfo}" />
+							<input type="hidden" name="surl" value="${payment_data.surl}" />
+							<input type="hidden" name="furl" value="${payment_data.furl}" />
+							<input type="hidden" name="service_provider" value="${payment_data.service_provider}" />
+						</form>
+						`;
+						$("#payment_form_id").html(payment_form_html);
+						document.payment_form.submit();
+					}			
+				}
+				$("#signupLoadingPayment").hide();
+			},
+			function(){
+				console.log('Something went wrong! Please try again later!');
+			});
+		}
 		$scope.razorpay_st1 = function () {
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
@@ -228,7 +276,7 @@
 						},
 						'handler': razorpay_response
 					}
-					var rzp1 = new razor(options);
+					var rzp1 = new Razorpay(options);
 					rzp1.open();
 				}
 			},
