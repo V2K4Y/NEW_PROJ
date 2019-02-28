@@ -1882,18 +1882,17 @@ class PaymentHandler(BaseHandler):
     @authenticated
     async def post(self):
         '''
-        For a successfull payment requests  below keys in JSON are mandatory
+        For a successfull pre-payment requests  below keys in JSON are mandatory
             > pack_id               : This is analogous to the product code
             > gateway_type          : The payment gateway to prefer
             > coupon_code           : This is either empty "", or contains the code used along with the purchase
 
-        Compliances for any payment gateway handler:
-            1. They should either "render" or "write_api_resonse" in their lifetime.
+        Compliances for payment gateway handler:
+            1. They should either "render" or "write_api_response" in their lifetime.
                It will not be done by class "PaymentHandler"
             2. They should return "gateway_txnid" which is their refernce for the current order.
                Its exact counterpart on our server is "txnid" which is our reference for the current order.
             3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
-
         Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
         '''
         # Aggregate data
@@ -1946,8 +1945,8 @@ class PaymentHandler(BaseHandler):
                     return self.write_api_response("", False, "No gateway_txnid received")
             else:
                 # Payment gateways can be bypassed for zero amounts
-                await zeroAmountPrePayment(self, txnid, final_amount)
-                gateway_txnid, gateway_type = '-', '-'               # Over-writing gateway info for correctness
+                gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
+                gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
             # Updating the temporary transaction data in eg_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
@@ -1962,17 +1961,15 @@ async def zeroAmountPrePayment(self, txnid, final_amount):
     data['txnid'] = txnid
     data['amount'] = final_amount
     # Below URL structire makes local testing easy, otherwise it will render with "eg_hosttable_meta['fqdn']"
-    data['surl'] = '/payment/success_handler'
-    if self.x_device_auth_mech == 'header_based':
-        self.write_api_response(data)
-    else:
-        self.render("coupon_payment_transition.html", data=data)
+    data['surl'] = '/payment/gateways/zero_amount_bypass'
+    self.write_api_response(data)
+    return txnid
 
 
 async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
     '''
-    Compliances for any payment gateway handler:
-        1. They should either "render" or "write_api_resonse" in their lifetime.
+    Compliances for payment gateway handler:
+        1. They should either "render" or "write_api_response" in their lifetime.
             It will not be done by class "PaymentHandler"
         2. They should return "gateway_txnid" which is their refernce for the current order.
             Its exact counterpart on our server is "txnid" which is our reference for the current order.
@@ -1987,7 +1984,7 @@ async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
     else:
         # If not exclusive then use the one defined in .env
         data['key'] = os.getenv('PAYU_MERCHANT_KEY')
-    data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success_handler'
+    data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/payu'
     data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
     data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
     data['productinfo'] = package['pack_name']
@@ -2007,8 +2004,8 @@ async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
 
 async def razorPayPrePayment(self, txnid, package, final_amount, user):
     '''
-    Compliances for any payment gateway handler:
-        1. They should either "render" or "write_api_resonse" in their lifetime.
+    Compliances for payment gateway handler:
+        1. They should either "render" or "write_api_response" in their lifetime.
             It will not be done by class "PaymentHandler"
         2. They should return "gateway_txnid" which is their refernce for the current order.
             Its exact counterpart on our server is "txnid" which is our reference for the current order.
@@ -2023,7 +2020,7 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
     params["payment_capture"] = 1
     params["notes"] =  {
         "package_id": package["id"]
-    }
+        }
     headers = {'Content-type': 'application/json'}
     create_order_url = 'https://%s:%s@%s/v1/orders' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
     async with aiohttp.ClientSession() as session:
@@ -2049,38 +2046,63 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
             return response_data['id']
 
 
-async def RazorPayPostPayment(self, payment_id, order_id, signature):
-    DS = {}
-    if not payment_id:
-        return 'payment id required'
-    if not order_id:
-        return 'order id is required'
-    if not signature:
-        return 'signature is required'
-    raw_string = order_id + "|" + payment_id
-    sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
-    generated_signature = sha.hexdigest()
-    if generated_signature == signature:
-        payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
-        async with aiohttp.ClientSession() as session:
-            res = await session.get(payment_fetch_url)
-        if res:
-            decode_res = await res.json()
-            if 'error' in decode_res:
-                DS['txnid'] = 0
-                DS['status'] = 'failed'
-                DS['amount'] = 0
-            elif decode_res['status'] == 'captured':
-                DS['txnid'] = decode_res['order_id']
-                DS['status'] = 'success'
-                DS['amount'] = int(decode_res['amount'])/100
-    return DS
-
-def razorpay_hash(msg):
-    return hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
+class ZeroAmountPostPayment(BaseHandler):
+    async def post(self):
+        gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
+        status = await self.sanitize_input(self.get_body_argument('status'))
+        amount = await self.sanitize_input(self.get_body_argument('amount'))
+        if status == 'success':
+            return await awaitPaymentSuccess(self, '-', gateway_txnid, amount)
+        else:
+            self.write_api_response("", False, status)
 
 
-class PaymentSuccess(BaseHandler):
+class PayUMoneyPostPayment(BaseHandler):
+    async def post(self):
+        gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
+        status = await self.sanitize_input(self.get_body_argument('status'))
+        amount = await self.sanitize_input(self.get_body_argument('amount'))
+        if status == 'success':
+            return await awaitPaymentSuccess(self, 'payu', gateway_txnid, amount)
+        else:
+            return self.write_api_response("", False, "payu error")
+
+
+class RazorPayPostPayment(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        payment_id = data['data']['payment_id']
+        order_id = data['data']['order_id']
+        signature = data['data']['signature']
+        if not payment_id:
+            return self.write_api_response("", False, "payment id required")
+        if not order_id:
+            return self.write_api_response("", False, "order id is required")
+        if not signature:
+            return self.write_api_response("", False, "signature is required")
+
+        raw_string = order_id + "|" + payment_id
+        razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
+        sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
+        generated_signature = sha.hexdigest()
+        if generated_signature == signature:
+            payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+            async with aiohttp.ClientSession() as session:
+                res = await session.get(payment_fetch_url)
+            if res:
+                decode_res = await res.json()
+                print('>> decode_res', decode_res)
+                if 'error' in decode_res:
+                    return self.redirect('/payment/failure')
+                elif decode_res['status'] == 'captured':
+                    gateway_txnid = decode_res['order_id']
+                    amount = int(decode_res['amount'])/100
+                    return await awaitPaymentSuccess(self, 'razor', gateway_txnid, amount)
+        else:
+            return self.write_api_response("", False, "signature mismatch")
+
+
+async def awaitPaymentSuccess(self, gateway_type, gateway_txnid, amount):
     '''
     Once the payment succeeds, below is the followed algorithm:
         1. Check if the txnid obtained from PAYU money exists in eg_payment_temp_session
@@ -2090,54 +2112,42 @@ class PaymentSuccess(BaseHandler):
         5. If coupon was used, update count in 'eg_coupons'
         6. Update eg_user_id_package_map so that use can access the tests
     '''
-    async def post(self):
-        raw_data = self.request.body
-        try:
-            data = escape.json_decode(raw_data)
-            gateway_type = data['gateway_type']
-            payment_data = data['data']
-        except:
-            gateway_type = None
-        if gateway_type == 'razorpay':
-            final_data = await RazorPayPostPayment(self, payment_data['payment_id'], payment_data['order_id'], payment_data['signature'])
-            txnid = final_data['txnid']
-            status = final_data['status']
-            amount = final_data['amount']
-        else:
-            txnid = await self.sanitize_input(self.get_body_argument('txnid'))
-            status = await self.sanitize_input(self.get_body_argument('status'))
-            amount = await self.sanitize_input(self.get_body_argument('amount'))
-        if status == 'success':
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "DELETE FROM eg_%s_payment_temp_session WHERE txnid=$1 RETURNING *;" % self.eg_hosttable_prefix
-                    temp_session = await connection.fetchrow(q, txnid)
-                    self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % txnid)
+    success = False
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % self.eg_hosttable_prefix
+            temp_session = await connection.fetchrow(q, gateway_txnid)
+            self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
             if temp_session:
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        # Updaing eg_payment_transactions
-                        q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, amount) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
-                        transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], txnid, amount)
-                        self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
-                        # Update coupon used count
-                        q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
-                        await connection.execute(q, temp_session['coupon_id'])
-                        # Updating eg_user_id_package_map
-                        q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
-                        await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
-                        self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
-                if self.x_device_auth_mech == 'header_based':
-                    # For header based devices (android), data needs to be sent in api response
-                    self.write_api_response(1)
-                else:
-                    if gateway_type == 'razorpay':
-                        self.write_api_response(1)
-                    else:
-                        self.redirect("/payment/success")
+                # Updaing eg_payment_transactions
+                q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for gateway_txnid %s." % gateway_txnid)
+                # Update coupon used count
+                q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
+                await connection.execute(q, temp_session['coupon_id'])
+                # Updating eg_user_id_package_map
+                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
+                success = True
+
+    if success:
+        if gateway_type == 'payu':
+            if self.x_device_auth_mech == 'header_based':
+                self.write_api_response(1)
             else:
-                self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
-                self.write("No matching txnid found in database: %s" % txnid)
+                self.redirect("/payment/success")
+        elif gateway_type == 'razor':
+            self.write_api_response(1)
+        elif gateway_type == '-':
+            if self.x_device_auth_mech == 'header_based':
+                self.write_api_response(1)
+            else:
+                self.redirect("/payment/success")
+    else:
+        self.settings['log'].info(" >> No matching gateway_txnid found in database: %s" % gateway_txnid)
+        self.write_api_response("", False, "No matching gateway_txnid found in database: %s" % gateway_txnid)
 
 
 # Ajax Exam Name Search

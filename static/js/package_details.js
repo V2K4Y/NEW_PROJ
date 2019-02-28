@@ -288,7 +288,7 @@
 			console.log(result);
 			var req = {
 				method: 'POST',
-				url: '/payment/success_handler',
+				url: '/payment/gateways/razor',
 				data: {
 					'gateway_type': 'razor',
 					'data':{
