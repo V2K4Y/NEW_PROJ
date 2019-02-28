@@ -515,12 +515,18 @@ Its generated after the user has clicked on "Proceed to Payment" in package deta
 This will be kept for a limited lifetime, and will be cleaned after the user has successfully purchased.
 
 Thus its prsence can serve to keep a track of unsuccessfull payment, so that user can continue if anything went wrong in between.
+
+The idea of the following fields are expressed below:
+    • txnid             : Local transaction id for edugorilla shared to users
+    • gateway_txnid    : Payment gateway transaction id that may be required for any verification purpose
+    • gateway_type   : Name of payment gateway used
 '''
 eg_payment_temp_session = '''
 CREATE TABLE eg_%s_payment_temp_session (
     ID SERIAL NOT NULL,
-    token VARCHAR(255) NOT NULL,
     txnid VARCHAR(255) NOT NULL,
+    gateway_txnid VARCHAR(255) NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
@@ -532,13 +538,21 @@ CREATE TABLE eg_%s_payment_temp_session (
 );
 '''
 
-# If the transactions are successfull, they will have an entry in here
+'''
+If the transactions are successfull, they will have an entry in here
+The idea of the following fields are expressed below:
+    • txnid             : Local transaction id for edugorilla shared to users
+    • gateway_txnid    : Payment gateway transaction id that may be required for any verification purpose
+    • gateway_type   : Name of payment gateway used
+'''
 eg_payment_transactions = '''
 CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     txnid VARCHAR(255) NOT NULL,
+    gateway_txnid VARCHAR(255) NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
