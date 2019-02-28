@@ -1597,17 +1597,15 @@ class EC_UnlockAjax(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
         if res:
             DS = {
-                'name': res[0]['pack_name'],
-                'desc': dict(),
-                'test_total': res[0]['l0_test_count'],  # Total no of tests in L0
+                'meta': dict(),
                 'data': []                              # [current price, regular price, validity, url of the package, popular or not]
             }
             max_element = [0, res[0]['l0_curr_price']]
             for idx, pack in enumerate(res):
                 info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type']]
                 # Description is unique to package type. Clubbing it into "pack_type" key to reduce request size
-                if pack['pack_type'] not in DS['desc']:
-                    DS['desc'][pack['pack_type']] = pack['l0_description']
+                if pack['pack_type'] not in DS['meta']:
+                    DS['meta'][pack['pack_type']] = { 'name': pack['pack_name'], 'desc': pack['l0_description'], 'test_total': pack['l0_test_count'] }
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
                     max_element = [idx, pack['l0_curr_price']]
