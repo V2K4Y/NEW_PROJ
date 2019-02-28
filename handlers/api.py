@@ -2091,7 +2091,6 @@ class RazorPayPostPayment(BaseHandler):
                 res = await session.get(payment_fetch_url)
             if res:
                 decode_res = await res.json()
-                print('>> decode_res', decode_res)
                 if 'error' in decode_res:
                     return self.redirect('/payment/failure')
                 elif decode_res['status'] == 'captured':
