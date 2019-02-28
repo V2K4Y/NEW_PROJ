@@ -394,13 +394,20 @@
             </div>
             <div class="eg_copyright_section">
                 <ul class="eg_copyright_menu">
-                    <li><a itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
-                    <li><a itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
-                    <li><a itemprop="url" href="/sitemap_index.xml">Sitemap</a></li>
+                    {% if r_data.get('whitelabel_priviledge_client') %}
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
+                    <li><a target="_blank" itemprop="url" href="/sitemap.xml">Sitemap</a></li>
+                    {% else %}
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
+                    {% end %}
                 </ul>
                 <hr>
                 <div class="eg_copyright_text">

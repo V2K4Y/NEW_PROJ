@@ -36,7 +36,11 @@ class Logout(BaseHandler):
     @authenticated
     async def get(self):
         await self.logout_current_user()
-        self.redirect("/")
+        if self.x_device_auth_mech == 'header_based':
+            self.write_api_response(1)
+        else:
+            # redirects are significant for only browser based devices
+            self.redirect("/")
 
 
 ##############################################

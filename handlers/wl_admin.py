@@ -97,6 +97,50 @@ class Revenue(BaseHandler):
         self.render("wl_admin/activity/revenue.html")
 
 
+class TaxonomyCreateL3L4(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("wl_admin/content/taxonomy_create_L3_L4.html")
+
+    @userLevel6
+    async def post(self):
+        '''
+        As we are allowing clients to create L3, L4 ids at global level (which is a design flaw, but overcoming this would require lots of changes and we don't have time for that now)
+        we should also mark the client who created that.
+
+        Also the main idea is that:
+            > When EduGorilla (WHITELABEL_PRIVILEDGE_CLIENT_ID) creates an exam it should appear in all.
+            > But when a client creates his own, it should be limited to them only.
+            > After creating the ID auto-add into the subscription list
+        '''
+        data = escape.json_decode(self.request.body)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND level=$2 AND origin_wl_id = ANY($3::int[]);"
+                res = await connection.fetchval(q, data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                if res > 0 :
+                    return self.write_api_response("", False, "Level name already exists ! Choose a different name.")
+                else:
+                    if data['level_val'] == 3:
+                        # Create new section for the client
+                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5) RETURNING ID;"
+                        sec_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, 
+                        # Auto subscribe current client with that ID
+                        data['level_val'], self.eg_hosttable_prefix)
+                        q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % self.eg_hosttable_prefix
+                        await connection.execute(q, sec_id)
+                    elif data['level_val'] == 4:
+                        # Create new section for the client
+                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                        sec_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        # Auto subscribe current client with that ID
+                        q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 4);" % self.eg_hosttable_prefix
+                        await connection.execute(q, sec_id)
+                    else:
+                        return self.write_api_response("", False, "Invalid level")
+                    return self.write_api_response("", True, "New level %s created successfully !" % data['level_val'])
+
+
 class AddQuestion(BaseHandler):
     @userLevel7
     async def get(self):
@@ -287,6 +331,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     for section in qdata['sec_details']:
         sec_id = section['sec_id']
         if sec_id == L5_Section:
+            print('>>', q_answer_array)
             if q_no is not None:
                 # For editing a question ('q_no' is not 'None' in these cases)
                 if 0 <= q_no < len(section['sec_questions']):
@@ -756,13 +801,14 @@ class ajaxHomePage(BaseHandler):
                         FROM eg_exams AS L2 
                         INNER JOIN (
                             SELECT L4.exam_id, SUM(L5.total) AS total 
-                            FROM eg_sections AS L4 
+                            FROM eg_sections AS L4
                             INNER JOIN(
                                 SELECT section_id, COUNT(*) AS total 
                                 FROM eg_tests 
                                 GROUP BY section_id
                             ) AS L5 ON L4.ID = L5.section_id 
-                            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID 
+                            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                            WHERE L4.origin_wl_id = ANY($1::int[])
                             GROUP BY L4.exam_id
                         ) AS L3 ON L2.ID = L3.exam_id 
                         GROUP BY L2.parent_id
@@ -771,12 +817,12 @@ class ajaxHomePage(BaseHandler):
                ) AS L1_x ON L1_x.parent_id = L0.id 
                ORDER BY L0.popularity;
                ''' % self.eg_hosttable_prefix
-               exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q)]
+               exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])]
         data = {'user_count': user_count, 'test_count': test_count, 'exam_dist': exam_dist}
         self.write(data)
 
 
-async def chain_subscribe(pool, eg_hosttable_prefix, data):
+async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, data):
     '''
     After all the changes are done, following 2 steps need to be done:
         1. Packge description has to be updated
@@ -789,9 +835,9 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
             if start_level == -1:
                 # All subsctription
                 q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT ID, level FROM eg_exams WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.fetch(q)
-                q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.fetch(q)
+                await connection.execute(q)
+                q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription) AND origin_wl_id = ANY($1::int[]);" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
                 q = '''
@@ -932,18 +978,19 @@ async def chain_subscribe(pool, eg_hosttable_prefix, data):
                                 FROM eg_sections
                                 WHERE level=$1
                                 AND %s = ANY($2::int[])
+                                AND origin_wl_id = ANY($3::int[])
                                 AND ID NOT IN (
                                     SELECT ID
                                     FROM eg_%s_section_subscription
                                     WHERE level=$1
                                 )
                             RETURNING ID;''' % (eg_hosttable_prefix, 'exam_id' if curr_level == 3 else 'parent_id', eg_hosttable_prefix)
-                        res = await connection.fetch(q, curr_level, current_parent_ids)
+                        res = await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
                         print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
                         # Update 'current_parent_ids' from previous level to current level ids
-                        q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
-                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
+                        q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]) AND origin_wl_id = ANY($3::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
+                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])]
 
                 '''
                 # STEP 4: Add the packages from L0
@@ -1005,13 +1052,13 @@ class ajaxContentImport(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND level=3 ORDER BY popularity, section_name;"
-                    res = await connection.fetch(q, int(L2_id))
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=3 ORDER BY popularity, section_name;"
+                    res = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND level=4 ORDER BY popularity, section_name;"
-                    res = await connection.fetch(q, int(L3_id))
+                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=4 ORDER BY popularity, section_name;"
+                    res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
@@ -1034,7 +1081,7 @@ class ajaxContentImport(BaseHandler):
             print('>> ERROR: Impossible event occured')
             raise HTTPError(500)
         else:
-            await chain_subscribe(self.settings['pool'], self.eg_hosttable_prefix, data)
+            await chain_subscribe(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, data)
             return self.write("1")
 
 
@@ -1067,7 +1114,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 print('>> ERROR: Impossible event occured (298)')
                 raise HTTPError(500)
 
-            # STEp 2: Recursively delete parent until siblings exist
+            # STEP 2: Recursively delete parent until siblings exist
             curr_level, curr_id  = start_level, start_id
             while True:
                 # Delete parent entry if no other sibling of current node exist
@@ -1361,9 +1408,8 @@ class ajaxPaymentActivity(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
+        self.write_api_response(data)
 
     @userLevel5
     async def post(self):
@@ -1374,17 +1420,18 @@ class ajaxPaymentActivity(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone
+                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEP.pack_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                    WHERE (PT.coupon_id IS NULL) AND (PT.date_created >= $1 AND PT.date_created <= $2) AND (PT.amount >= $3 AND PT.amount <= $4)
+                    INNER JOIN eg_%s_user_id_package_map AS UIP ON UIP.transaction_id = PT.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = UIP.package_id
+                    WHERE (PT.coupon_id IS NULL) AND (PT.date_created BETWEEN $1 AND $2) AND (PT.amount BETWEEN $3 AND $4)
                     ORDER BY PT.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, from_date, to_date, data['min_amount'], data['max_amount'])
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], int(data['amount']), data['txnid'], str(data['date_created'])] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
+        self.write_api_response(data)
 
 
 class ajaxStudentActivity(BaseHandler):
@@ -1460,8 +1507,7 @@ class ajaxStudentActivity(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Gathering student count")
                 self.settings['log'].info(" ## DB_CALL: Gathering student data")
         DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], int(data['no_pack'] if data['no_pack'] is not None else '0'), int(data['no_test'] if data['no_test'] is not None else '0'), str(data['date_created']), data['id']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(DS))
+        self.write_api_response(DS)
 
 
 class ajaxStudentActivityTestDetails(BaseHandler):
@@ -1484,7 +1530,7 @@ class ajaxStudentActivityTestDetails(BaseHandler):
                     res = await connection.fetch(q, int(user_id))
             if res:
                 DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id'])] for data in res]
-                self.write(escape.json_encode(DS))
+                self.write_api_response(DS)
 
 
 class ajaxActivityRevenue(BaseHandler):

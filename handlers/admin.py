@@ -8,7 +8,7 @@ from settings import replaceImage, replaceSupSub, decodeLanguageCode
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
-
+from . import services
 
 class HomePage(BaseHandler):
     @userLevel7
@@ -143,12 +143,6 @@ class TestMetaEdit(BaseHandler):
         return self.redirect("/admin/testmeta_edit")
 
 
-class SpecialPassStat(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("admin/stats.html")
-
-
 class QuestionDelete(BaseHandler):
     '''
     This class's function needs an update.
@@ -262,6 +256,41 @@ class Delete5thOption(BaseHandler):
         self.redirect("/admin/delete_5th_option")
 
 
+class RenameTestSection(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("admin/rename_test_section.html")
+    
+    @userLevel6
+    async def post(self):
+        L5 = int(self.get_body_argument('L5'))
+        L5_Section = self.get_body_argument('L5_Section')
+        lang_code = self.get_body_argument('lang_code')
+        new_L5_Section = self.get_body_argument('new_L5_Section')
+
+        # Read from DB
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                qdata = await connection.fetchval(q, L5)
+
+        # Rename
+        qdata = escape.json_decode(qdata)
+        for section in qdata['sec_details']:
+            if section['sec_id'] == L5_Section:
+                section['sec_name'][lang_code] = new_L5_Section
+                break
+
+        # Update DB
+        qdata = escape.json_encode(qdata)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
+                await connection.execute(q, qdata, L5)
+
+        self.redirect("/admin/rename_test_section")
+
+
 class TaxonomyCreateHome(BaseHandler):
     @userLevel6
     def get(self):
@@ -304,21 +333,21 @@ class EditQueContinuityData(BaseHandler):
                 q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
                 qdata = escape.json_decode(await connection.fetchval(q, testid))
                 update_needed = False
-                for idx_sec, sec in enumerate(qdata['sec_details']):
-                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % idx_sec)
-                    shuffling = self.get_body_argument("sec_shuffling_%s" % idx_sec, None) == '1'
+                for sec in qdata['sec_details']:
+                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % sec['sec_id'])
+                    print(order_sign_input_data)
+                    shuffling = self.get_body_argument("sec_shuffling_%s" % sec['sec_id'], None) == '1'
                     # Update for order-signature
-                    if order_sign_input_data:
-                        order_sign_input_data = {int(_) for _ in order_sign_input_data}
-                        group_code = 0
-                        for idx_que, que in enumerate(sec['sec_questions']):
-                            order_sign = [idx_que, group_code]
-                            if order_sign != que['order_sign']:
-                                print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
-                                que['order_sign'] = order_sign
-                                update_needed = True
-                            if idx_que+1 not in order_sign_input_data:
-                                group_code += 1
+                    order_sign_input_data = {int(_) for _ in order_sign_input_data}
+                    group_code = 0
+                    for idx_que, que in enumerate(sec['sec_questions']):
+                        order_sign = [idx_que, group_code]
+                        if order_sign != que['order_sign']:
+                            print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
+                            que['order_sign'] = order_sign
+                            update_needed = True
+                        if idx_que+1 not in order_sign_input_data:
+                            group_code += 1
                     # Update for shuffling flag
                     if shuffling != sec['shuffling']:
                         sec['shuffling'] = shuffling
@@ -328,6 +357,63 @@ class EditQueContinuityData(BaseHandler):
                     q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
                     await connection.execute(q, qdata, testid)
         self.redirect("/admin/edit_question_continuity_data")
+
+
+class feedbackCallAssistance(BaseHandler):
+    @userLevel6
+    async def get(self):
+        self.render("admin/feedback_call_assistance.html")
+
+    @userLevel6
+    async def post(self):
+        if self.get_argument('exam_name'):
+            name = self.get_argument('exam_name')
+            name = '%' + name.strip() + '%'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT ID, exam_name, level FROM eg_exams WHERE exam_name ILIKE $1;"
+                    res1 = await connection.fetch(q, name)
+                    q = "SELECT ID, section_name, level FROM eg_sections WHERE section_name ILIKE $1 AND origin_wl_id=1;"
+                    res2 = await connection.fetch(q, name)
+                    insight = []
+                    for _ in res1+res2:
+                        if _['level'] == 0:
+                            insight.append([0, [_['exam_name']]])
+                        if _['level'] == 1:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                WHERE L1.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([1, [res['l0'], res['l1']]])
+                        elif _['level'] == 2:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                                WHERE L2.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([2, [res['l0'], res['l1'], res['l2']]])
+                        elif _['level'] == 3:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                                WHERE L3.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([3, [res['l0'], res['l1'], res['l2'], res['l3']]])
+            self.write_api_response(insight)
+
 
 #################################################
 #################################################
@@ -361,7 +447,6 @@ class TaxonomyCreateL1(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L1_name: %s" % L1_name)
                 if count > 0:
                     return self.write("<h1>L1_name '%s' already exists for L0_id: %s</h1>" % (L1_name, L0_id))
-
                 # If unique then add
                 q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1);"
                 await connection.execute(q, L1_name, L0_id)
@@ -392,78 +477,10 @@ class TaxonomyCreateL2(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for L2_name: %s" % L2_name)
                 if count > 0:
                     return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_name, L1_id))
-
                 # If unique then add
                 q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2);"
                 await connection.execute(q, L2_name, L1_id)
         self.redirect("/admin/taxonomy_home")
-
-
-class TaxonomyCreateL3(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("admin/taxonomy/taxonomy_create_L3.html")
-
-    @userLevel6
-    async def post(self):
-        L2_id = self.get_body_argument('L2')
-        L3_name = self.get_body_argument('L3_name')
-
-        # Checks
-        if not L2_id.isdigit():
-            return self.write("<h1>Invalid L2_id</h1>")
-        # Conversion
-        L2_id = int(L2_id)
-
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Uniqueness check
-                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND exam_id=$2 AND level=3;"
-                count = await connection.fetchval(q, L3_name, L2_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L3_name: %s" % L3_name)
-                if count > 0:
-                    return self.write("<h1>L3_name '%s' already exists for L2_id: %s</h1>" % (L3_name, L2_id))
-
-                # If unique then add
-                q = "INSERT INTO eg_sections (section_name, exam_id, level) VALUES ($1, $2, 3);"
-                await connection.execute(q, L3_name, L2_id)
-        self.redirect("/admin/taxonomy_home")
-
-
-class TaxonomyCreateL4(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("admin/taxonomy/taxonomy_create_L4.html")
-    
-    @userLevel6
-    async def post(self):
-        L2_id = self.get_body_argument('L2')
-        L3_id = self.get_body_argument('L3')
-        L4_name = self.get_body_argument('L4_name')
-
-        # Checks
-        if not L2_id.isdigit():
-            return self.write("<h1>Invalid L2_id</h1>")
-        if not L3_id.isdigit():
-            return self.write("<h1>Invalid L3_id</h1>")
-
-        # Conversion
-        L2_id = int(L2_id)
-        L3_id = int(L3_id)
-
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Uniqueness check
-                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND parent_id=$2 AND level=4;"
-                count = await connection.fetchval(q, L4_name, L3_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for L4_name: %s" % L4_name)
-                if count > 0:
-                    return self.write("<h1>L4_name '%s' already exists for L3_id: %s</h1>" % (L4_name, L3_id))
-            
-                # If unique then add
-                q = "INSERT INTO eg_sections (section_name, parent_id, exam_id, level) VALUES ($1, $2, $3, 4);"
-                await connection.execute(q, L4_name, L3_id, L2_id)
-        self.redirect("/admin")
 
 
 #################################################
@@ -731,6 +748,9 @@ class TaxonomyDeleteL5(BaseHandler):
                     await connection.execute(q, L5_id)
                     q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % wlc['id']
                     await connection.execute(q, L5_id)
+                # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
+                q = "DELETE FROM eg_1_question_input_analytics WHERE test_id = $1;"
+                await connection.execute(q, L5_id)
                 # Delete test
                 q = "DELETE FROM eg_test_meta WHERE ID = $1;"
                 await connection.execute(q, L5_id)
@@ -886,8 +906,10 @@ class UpdateAjaxL3(BaseHandler):
         L2_id = self.get_argument('L2_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3;"
-                res = await connection.fetch(q, int(L2_id))
+                # For below query level is important
+                # Show all the names by EduGorilla and current WL_Client
+                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3 AND origin_wl_id = ANY($2::int[]);"
+                res = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -899,8 +921,10 @@ class UpdateAjaxL4(BaseHandler):
         L3_id = self.get_argument('L3_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND level=4;"
-                res = await connection.fetch(q, int(L3_id))
+                # For below query, level is not important
+                # Show all the names by EduGorilla and current WL_Client
+                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]);"
+                res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -1106,56 +1130,6 @@ class UpdateAjaxPackages(BaseHandler):
         self.write(escape.json_encode(data))
 
 
-class updateAjaxSpecialPackageList(BaseHandler):
-    @userLevel7
-    async def get(self):
-        test_type = self.get_argument('test_type')
-        L1_id = self.get_argument('L1_id')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT X.exam_id, E.exam_name, X.total
-                    FROM eg_exams AS E
-                    INNER JOIN
-                    (
-                        SELECT L4.exam_id, SUM(L5.total) AS total 
-                        FROM eg_sections AS L4 
-                        INNER JOIN (
-                            SELECT section_id, COUNT(*) AS total
-                            FROM eg_tests AS ET 
-                            INNER JOIN eg_test_meta
-                            AS ETM
-                            ON ETM.ID = ET.ID
-                            WHERE ETM.%s = true
-                            GROUP BY ET.section_id
-                        ) AS L5 ON L4.ID = L5.section_id
-                        WHERE L4.exam_id IN (
-                            SELECT id
-                            FROM eg_exams
-                            WHERE level = 2
-                            AND parent_id = $1
-                        )
-                        GROUP BY L4.exam_id
-                    ) AS X ON X.exam_id = E.ID
-                '''
-                res = await connection.fetch(q % (test_type), int(L1_id))
-        base = '''
-        <table border="1" width="1000" align="center">
-            <tr>
-                <th style="text-align: center;">L2 ID</th>
-                <th style="text-align: center;">Exam Name</th>
-                <th style="text-align: center;">Total</th>
-            </tr>
-            %s
-        </table>
-        '''
-        temp = ""
-        for x in res:
-            temp += "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (x['exam_id'], x['exam_name'], x['total'])
-        base = base % temp
-        self.write(base)
-
-
 class updateAjaxTaxonomyReorder(BaseHandler):
     @userLevel6
     async def get(self):
@@ -1230,3 +1204,17 @@ class updateAjaxUserInfo(BaseHandler):
         <br>
         ''' % (res['user_name'], res['user_email'], res['user_phone'])
         self.write(data)
+
+
+class getSortingGroupSignature(BaseHandler):
+    @userLevel6
+    async def get(self):
+        L5_id = int(self.get_argument('L5_id'))
+        lang_code = self.get_argument('lang_code')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchrow(q, L5_id)
+        qdata = escape.json_decode(res['qdata'])
+        order_signatures = await IOLoop.current().run_in_executor(None, services.test_qdata_fixes_add_sorting_group_signature.main, qdata, lang_code)
+        return self.write_api_response(order_signatures)

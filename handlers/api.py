@@ -240,10 +240,10 @@ class EC_L0(BaseHandler):
                 stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
         data = {
-            'users_month': 1512500 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
+            'users_month': '2 Crore' if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
-            'questions_attempted': 2199000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
+            'questions_attempted': '100 Crore' if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
             'L0': []
         }
         for x in res:
@@ -328,7 +328,7 @@ class EC_L3(BaseHandler):
                                 SELECT ES.ID
                                 FROM eg_sections AS ES
                                 INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
-                                WHERE ES.exam_id = $1 AND ES.level=4
+                                WHERE ES.exam_id=$1 AND ES.level=4
                             ) AS ES_x ON ET.section_id = ES_x.ID
                         )
                     ) AS x2;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -786,8 +786,18 @@ class TestReportSubmissionData(BaseHandler):
                 '''
                 if rep.get(que['qid']):
                     answer_status  = rep[que['qid']][0]
-                    correct_answer = rep[que['qid']][1]
-                    user_input     = rep[que['qid']][2]
+                    qtmpl = que['qtmpl']
+                    orig_ans_arr = rep[que['qid']][1]
+                    orig_user_input = rep[que['qid']][2]
+                    # for template 4, user_input for attempted was an string hence converting it to array
+                    if qtmpl in [4]:
+                        orig_user_input = [ orig_user_input ]
+                    # for template 5, correct_answer and user_input for attempted was an string hence converting it to array
+                    if qtmpl in [5]:
+                        orig_ans_arr = [ orig_ans_arr ]
+                        orig_user_input = [ orig_user_input ]
+                    correct_answer = orig_ans_arr
+                    user_input     = orig_user_input
                     lang_code      = rep[que['qid']][3]
                     ques_timer     = rep[que['qid']][4]
                     fname          = que['que'][lang_code].get('fname', None)
@@ -796,7 +806,17 @@ class TestReportSubmissionData(BaseHandler):
                     correct_answer = None
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                     orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
-                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                    # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
+                    qtmpl = que['qtmpl']
+                    orig_ans_arr_mod = []
+                    if qtmpl in [1, 3]:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                    if qtmpl in [2]:
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                    elif qtmpl in [4]:
+                        orig_ans_arr_mod = orig_ans_arr
+                    elif qtmpl in [5]:
+                        orig_ans_arr_mod = orig_ans_arr
                     correct_answer   = orig_ans_arr_mod
                     ques_timer = 0
                     user_input       = None
@@ -931,7 +951,7 @@ class QuestionErrorReport(BaseHandler):
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
                 ticket = {
-                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section ID:- " + str(data['sec_id']) + ", Question ID:- " + str(data['qid']) + ")",
+                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section Name:- " + str(data['sec_name']) + ", Question No:- " + str(data['q_no']) + ")",
                     'description': comment,
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],
@@ -1566,7 +1586,7 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
+                    SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
@@ -1578,13 +1598,16 @@ class EC_UnlockAjax(BaseHandler):
         if res:
             DS = {
                 'name': res[0]['pack_name'],
-                'desc': res[0]['l0_description'],            # L0_Name
+                'desc': dict(),
                 'test_total': res[0]['l0_test_count'],  # Total no of tests in L0
                 'data': []                              # [current price, regular price, validity, url of the package, popular or not]
             }
             max_element = [0, res[0]['l0_curr_price']]
             for idx, pack in enumerate(res):
-                info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False]
+                info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type']]
+                # Description is unique to package type. Clubbing it into "pack_type" key to reduce request size
+                if pack['pack_type'] not in DS['desc']:
+                    DS['desc'][pack['pack_type']] = pack['l0_description']
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
                     max_element = [idx, pack['l0_curr_price']]
@@ -2023,7 +2046,6 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             'type':''
         }
         from_r = await self.sanitize_input(self.get_body_argument('from'))
-        id_r = await self.sanitize_input(self.get_body_argument('id'))
         name_r = await self.sanitize_input(self.get_body_argument('name'))
         # imgURL_r = await self.sanitize_input(self.get_body_argument('imgURL'))
         email_r = await self.sanitize_input(self.get_body_argument('email'))
@@ -2135,3 +2157,39 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                 self.write_api_response(1)
             else:
                 self.write_api_response("", False)
+
+# Take Feedback from users
+class TakeFeedBack_FromUsers(BaseHandler):
+    @authenticated
+    async def post(self):
+        DS = dict()
+        data = escape.json_decode(self.request.body)
+        sub = await self.sanitize_input(data['sub'])
+        desc = await self.sanitize_input(data['desc'])
+        if sub and desc:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Fetch user data
+                    q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
+                    user_result = await connection.fetchrow(q, self.current_user)
+            if user_result:
+                url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
+                headers = {'Content-Type':'application/json'}
+                ticket = {
+                    'subject': 'Android (' + sub + ')',
+                    'description': desc,
+                    'name': user_result['user_name'],
+                    'email': user_result['user_email'],
+                    'phone': user_result['user_phone'],
+                    'priority': 1,
+                    'status': 2
+                }
+                # Calling FRESHDESK api to create ticket
+                async with aiohttp.ClientSession() as session:
+                    await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+                DS['msg'] = 'success'
+            else:
+                DS['msg'] = 'failed'
+        else:
+            DS['msg'] = 'Incomplete details'
+        self.write_api_response(DS)

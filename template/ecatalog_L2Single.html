@@ -4,6 +4,7 @@
 	<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L2Single.css') }}">
 	<script src="{{ static_url('js/ecatalog_L2Single.js') }}"></script>
+	<link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
 {% end %}
 
 {% block body %}
@@ -99,7 +100,7 @@
 													<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}">Start Test</a>
 												</div>
 												<div ng-if="paper[4] != 1" ng-click="show_pk()" class=" test_paper_unlock">
-													<a ng-click="goToUnlock()"><i class="fa fa-lock" aria-hidden="true"></i>Unlock</a>
+													<a ng-click="goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i>Unlock</a>
 												</div>
 											</div>
 										</div>
@@ -131,86 +132,190 @@
 			</div>
 		</div>
 
-		<!-- package chart start -->
 		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk">
 			<div class="container">
 				<div class="row">
 					<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-						<h4 class="testSunlock_heading">Unlock <span ng-bind="package_data.name"></span> Bundle <span ng-bind="topPKG"></span> at <span ng-if="package_data.data[0][1]>package_data.data[0][0]">on <span ng-bind="pack_discount(package_data.data[0][0], package_data.data[0][1])+'%'"></span> Discount</span></h4>
-						<div class="tsP_stampImG">
-							<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
-						</div>
+						<h3 class="testSunlock_heading">Unlock <span ng-bind="package_data.name"></span> Test Packages on <span ng-bind="pack_discount(package_data.data[0][0], package_data.data[0][1])+'%'"></span> Discount</h3>
 						<p class="testSunlock_text">Do yourself a favor, start practising more with India's Best Online Test Series</p>
 					</div>
-					<div class="col-sm-12 col-md-12">
-						<ul class="tsP_packagesLeft_point">
-							<li class="tsP_point_firstDiv">
-								<div class="tsP_ts_stamp_div">
-									<div class="tsP_stamp_heading">
-										<h4 class="tsP_tst_series_heading" ng-bind="package_data.name+' Bundle'"></h4>
-										<h5 class="tsP_tst_series_desc" ng-bind="subPKG"></h5>
-									</div>
-								</div>
-							</li>
-							<li>Get One Counseling Free</li>
-							<li>All India Rank</li>
-							<li>Personalised performance analysis</li>
-							<li>Online speed test as per latest pattern</li>
-							<li>Topic-wise questions</li>
-							<li>Save your study time by 40%</li>
-							<li>Discussion forum</li>
-							<li>Save 50% from market price</li>
-							<li>A virtual tutor to access your test</li>
-							<li>Expected difficulty level</li>
-							<li>Trusted by 1 Million students</li>
-						</ul>
-						<div class="tsP_package_Hover" ng-repeat="x in package_data.data" ng-style="{'width':68/package_data.data.length+'%'}">
-							<ul class="tsP_packagesDays" ng-class="x[4]?'tsP_highlighted':''">
-								<li class="tsP_point_firstDiv">
-									<div class="TsP_popular_box" ng-if="x[4]">
-										<div class="tsP_populr_div">
-											<p class="tsP_populrText">Most Popular</p>
-											<a href="javascript:void(0);" class="tsP_populrClose" ></a>
+				</div>
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="tsUn_pkg_bundle">
+							<ul class="nav nav-tabs tsUn_pkgExamTabs">
+		    					<li class="active"><a data-toggle="tab" href="#home">Unlock <span ng-bind="package_data.name"></span> Bundle</a></li>
+		    					<li><a data-toggle="tab" href="#menu2" ng-if="megaPack.length>0">Unlock All Bundle</a></li>
+		 					</ul>
+							<div class="tab-content tsUn_pkg_bundleOpen">
+							    <div id="home" class="tab-pane fade in active">
+									<div class="pkg_bundleName">
+										<div class="pkg_bundleListing">
+											<h3 class="testSunlock_heading tsUn_pkgKey">What's included in </h3>
+											<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="package_data.test_total+'+'"></span> Mock Tests</p>
+											<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[0])">
+												<!-- <div class="tsUn_ExamList">
+													<ul class="tsUn_ExamLevel_first">
+														<li><span><i class="fa fa-check-circle"></i>SSC(Level1)</span>
+															<ul class="tsUn_ExamLevel_Second">
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+															</ul>
+														</li>
+														<li><span><i class="fa fa-check-circle"></i>SSC(Level1)</span>
+															<ul class="tsUn_ExamLevel_Second">
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+															</ul>
+														</li>
+														<li><span><i class="fa fa-check-circle"></i>SSC(Level1)</span>
+															<ul class="tsUn_ExamLevel_Second">
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+															</ul>
+														</li>
+													</ul>
+												</div>
+												<div class="tsUn_ExamList">
+													<ul class="tsUn_ExamLevel_first">
+														<li><span><i class="fa fa-check-circle"></i>SSC(Level1)</span>
+															<ul class="tsUn_ExamLevel_Second">
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+															</ul>
+														</li>
+														<li><span><i class="fa fa-check-circle"></i>SSC(Level1)</span>
+															<ul class="tsUn_ExamLevel_Second">
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+															</ul>
+														</li>
+													</ul>
+												</div>
+												<div class="tsUn_ExamList">
+													<ul class="tsUn_ExamLevel_first">
+														<li><span><i class="fa fa-check-circle"></i>SSC(Level1)</span>
+															<ul class="tsUn_ExamLevel_Second">
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+															</ul>
+														</li>
+														<li><span><i class="fa fa-check-circle"></i>SSC(Level1)</span>
+															<ul class="tsUn_ExamLevel_Second">
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+																<li>SSC(Level2)</li>
+															</ul>
+														</li>
+													</ul>
+												</div> -->
+											</div>
+										</div>
+										<div class="pkg_bundlePag_Select">
+											<div class="tsUn_pkg_block">
+												<div class="tsUn_pkgPrice" ng-repeat="data in normalPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
+													<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+													<div class="form-group tsUn_pkgForm_radio">
+														<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+						    							<label for="normal_{{!($index+1)}}">
+						    								<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
+						    								<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
+																<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+															</p>
+						    							</label>
+													</div>
+													<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+													<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
+														<div class="tsUn_pkg_populr_div">
+															<p class="tsUn_pkg_populrText">Recommended</p>
+														</div>
+													</div>
+												</div>
+												<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(1)">Buy Now</button> </div>
+											</div>
 										</div>
 									</div>
-									<div class="tsP_disPrice_div">
-										<div class="tsP_disc_days">
-											<p class="tsP_discPrice" ng-if="x[1]>x[0]">SAVE <span ng-bind="pack_discount(x[0], x[1])+'%'"></span></p>
-											<h3 class="days_text" ng-bind="x[2]+' Days'"></h3>
-											<img ng-if="x[4]" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+							    </div>
+							    <div id="menu2" class="tab-pane fade" ng-if="megaPack.length>0">
+							      	<div class="pkg_bundleName">
+										<div class="pkg_bundleListing">
+											<h3 class="testSunlock_heading tsUn_pkgKey">One pass .All Exams. Unlimited Tests </h3>
+											<p class="testSunlock_text">Buy Packages & Unlock all tests</p>
+											<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[1])">
+											</div>
 										</div>
-										<div class="tsP_package_pricing">
-											<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+x[0]"></span> 
-												<span ng-if="x[1]>x[0]" class="tsP_realprice"><sup>₹</sup><span class="tsP_realprice_line"><span ng-bind="x[1]"></span></span></span> 
-											</p>
+										<div class="pkg_bundlePag_Select">
+											<div class="tsUn_pkg_block">
+												<div class="tsUn_pkgPrice" ng-repeat="data in megaPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
+													<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+													<div class="form-group tsUn_pkgForm_radio">
+														<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+						    							<label for="mega_{{!($index+1)}}">
+						    								<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
+						    								<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
+																<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+															</p>
+						    							</label>
+													</div>
+													<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+													<div ng-if="data[2]==365" class="tsUn_pkg_popular_box">
+														<div class="tsUn_pkg_populr_div">
+															<p class="tsUn_pkg_populrText">Recommended</p>
+														</div>
+													</div>
+												</div>
+												<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(2)">Buy Now</button> </div>
+											</div>
 										</div>
 									</div>
-								</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-								<li><i class="fa fa-check" aria-hidden="true"></i> YES</li>
-							</ul>
-							<div class="tsP_disc_getButton">
-								<center>
-									<a ng-href="{{!x[3]}}" target="_self">
-										<button type="button" class="btn">Buy Now</button>
-									</a>
-								</center>
+							    </div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-sm-12 col-md-12 tsUn_featureDetails">
+						<h3 class="testSunlock_heading tsUn_pkgKey">Key Features</h3>
+						<div class="tsUn_KeyFeatureDiv">
+							<div class="tsUn_KeyInfo">
+								<ul>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>All India & State Rank </span></li>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Expected difficulty level </span></li>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Topic-wise questions </span></li>
+								</ul>
+							</div>
+							<div class="tsUn_KeyInfo">
+								<ul>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span> Personalised performance analysis</span></li>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Save your study time by 40%</span></li>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Discussion forum</span></li>
+								</ul>
+							</div>
+							<div class="tsUn_KeyInfo">
+								<ul>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Trusted by 1 Million students</span></li>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Online speed test as per latest pattern</span></li>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Get One Counseling Free</span></li>
+								</ul>
+							</div>
+							<div class="tsUn_KeyInfo">
+								<ul>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>A virtual tutor to access your test</span></li>
+									<li><i class="fa fa-star" aria-hidden="true"></i><span>Save 50% from market price</span></li>
+								</ul>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-		<!-- package chart end -->
+
 		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="testSeies_media_coverage">
 			<div class="container tst_media_coverage">

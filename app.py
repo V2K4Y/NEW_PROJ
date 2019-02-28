@@ -73,12 +73,15 @@ class Application(tornado.web.Application):
             # API: Coupon
             (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
             (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),
+            # API: Feedback
+            (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
             (r"/wl_admin/content/delete", handlers.wl_admin.ContentDelete),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
+            (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/publish_pending", handlers.wl_admin.PublishPending),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
@@ -112,12 +115,13 @@ class Application(tornado.web.Application):
             (r"/admin/package_view", handlers.admin.PackageView),
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
-            (r"/admin/special_pass_stat", handlers.admin.SpecialPassStat),
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
+            (r"/admin/get_sorting_group_signature", handlers.admin.getSortingGroupSignature),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
+            (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
@@ -127,8 +131,6 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L1", handlers.admin.TaxonomyCreateL1),
             (r"/admin/taxonomy_create/L2", handlers.admin.TaxonomyCreateL2),
-            (r"/admin/taxonomy_create/L3", handlers.admin.TaxonomyCreateL3),
-            (r"/admin/taxonomy_create/L4", handlers.admin.TaxonomyCreateL4),
             (r"/admin/taxonomy_rename/L1", handlers.admin.TaxonomyRenameL1),
             (r"/admin/taxonomy_rename/L2", handlers.admin.TaxonomyRenameL2),
             (r"/admin/taxonomy_rename/L3", handlers.admin.TaxonomyRenameL3),
@@ -149,9 +151,9 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxL5_SectionQuestion", handlers.admin.UpdateAjaxL5_SectionQuestion),
             (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
             (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages),
-            (r"/admin/updateAjaxSpecialPackageList", handlers.admin.updateAjaxSpecialPackageList),
             (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder),
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
+            (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
             ##########################################################################################
             # Global users
             (r"/global_user/login", handlers.global_user_common.Login),
