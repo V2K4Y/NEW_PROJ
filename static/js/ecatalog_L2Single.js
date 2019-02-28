@@ -81,6 +81,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.subPKG = [];
 	$scope.normalPack = [];
 	$scope.megaPack = [];
+	$scope.normal_package_name = "";
+	$scope.mega_package_name = "";
+	$scope.normal_test_count = 0;
+	$scope.mega_test_count = 0;
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -193,15 +197,21 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.megaPack.push(data);
 					}
 				});
-				if ('PT_1' in $scope.package_data.desc) {
-					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_1, 'normal');
+				if ('PT_1' in $scope.package_data.meta) {
+					$scope.normal_package_name = $scope.package_data.meta.PT_1.name;
+					$scope.normal_test_count = $scope.package_data.meta.PT_1.test_total;
+					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_1.desc, 'normal');
 				}
-				else if ('PT_2' in $scope.package_data.desc) {
-					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_2, 'normal');
+				else if ('PT_2' in $scope.package_data.meta) {
+					 $scope.normal_package_name = $scope.package_data.meta.PT_2.name;
+					 $scope.normal_test_count = $scope.package_data.meta.PT_2.test_total;
+					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_2.desc, 'normal');
 				}
 				
-				if ('PT_3' in $scope.package_data.desc) {
-					$scope.subPKG[1] = refreshData($scope.package_data.desc.PT_3, 'mega');
+				if ('PT_3' in $scope.package_data.meta) {
+					$scope.mega_package_name= $scope.package_data.meta.PT_2.name;
+					$scope.mega_test_count = $scope.package_data.meta.PT_3.test_total;
+					$scope.subPKG[1] = refreshData($scope.package_data.meta.PT_3.desc, 'mega');
 				}
 				$scope.ajaxLoadingPk = false;
 			}
