@@ -12,6 +12,8 @@ function resetTagColorDetails () {
     $.getJSON(url, function (json_data) {
         $('#masthead_tagline').val(json_data.tagline)
         $('#masthead_background').val(json_data.background.join('-'));
+        $(`input[type="radio"][name=masthead_inc_uq_count][value='${json_data.inc_uq_count}']`).prop("checked",true);
+        $('#masthead_eg_uq_count').val(json_data.eg_uq_count);
         preview_masthead_color();
         $('#masthead').fadeIn(500);
     });

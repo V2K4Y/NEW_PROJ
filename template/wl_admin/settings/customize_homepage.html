@@ -57,6 +57,28 @@
                             <div id="color_preview" class="preview_home_color"></div>
                         </div>
                     </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="user_count">
+                            User & Question Attempted Count
+                        </label>
+                        <div class="col-md-9">
+                            <label>
+                                <input type="radio" name="masthead_inc_uq_count" value="1" checked>&nbsp;&nbsp;Show Original Count
+                            </label>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <label>
+                                <input type="radio" name="masthead_inc_uq_count" value="2">&nbsp;&nbsp;
+                                <select name="masthead_eg_uq_count" id="masthead_eg_uq_count">
+                                    <option value="0"></option>
+                                    <option value="20">20</option>
+                                    <option value="40">40</option>
+                                    <option value="60">60</option>
+                                    <option value="80">80</option>
+                                    <option value="100">100</option>
+                                </select>&nbsp;&nbsp;% EduGorilla's Count
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-footer">
                     <button class="btn btn-sm btn-primary" type="button" onclick="sendTagColorDetails();">

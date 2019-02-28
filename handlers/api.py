@@ -240,12 +240,31 @@ class EC_L0(BaseHandler):
                 stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
         data = {
-            'users_month': 20000000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
+            'users_month': '',
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
-            'questions_attempted': 1000000000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
+            'questions_attempted': '',
             'L0': []
         }
+        ##############################################################
+        if self.eg_hosttable_meta.get('homepage_masthead')['inc_uq_count'] == '1':
+            if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
+                data['users_month'] = 20000000
+                data['questions_attempted'] = 1000000000
+            else:
+                data['users_month'] = stats['total_users']
+                data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
+        elif self.eg_hosttable_meta.get('homepage_masthead')['inc_uq_count'] == '2':
+            if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
+                data['users_month'] = 20000000
+                data['questions_attempted'] = 1000000000
+            else:
+                percentage = int(self.eg_hosttable_meta.get('homepage_masthead')['eg_uq_count'])
+                data['users_month'] = int((20000000*percentage)/100)
+                data['questions_attempted'] = int( (1000000000*percentage)/100)
+
+
+        ##############################################################
         for x in res:
             data['L0'].append({
                 'name': x['exam_name'],

@@ -18,7 +18,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
-        'masthead': ('tagline', 'background'),
+        'masthead': ('tagline', 'background', 'inc_uq_count', 'eg_uq_count'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
