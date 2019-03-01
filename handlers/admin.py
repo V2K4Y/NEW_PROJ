@@ -67,9 +67,9 @@ class PackageView(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Checking existing packages in eg_exam_packages.")
                 q = '''
                 SELECT EPM.package_id, E.exam_name
-                FROM eg_examid_package_map AS EPM
+                FROM eg_l2_id_package_map AS EPM
                 INNER JOIN eg_exams AS E
-                ON E.ID = EPM.exam_id
+                ON E.ID = EPM.l2_id
                 WHERE E.level=2;
                 '''
                 package_maps = await connection.fetch(q)
@@ -91,7 +91,6 @@ class PackageAllot(BaseHandler):
             async with connection.transaction():
                 q = "SELECT * FROM eg_%s_users ORDER BY user_name;" % self.eg_hosttable_prefix
                 users = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Deleting package mapping from eg_examid_package_map.")
         self.render("admin/package_allot.html", users=users)
 
     @userLevel6
@@ -1111,17 +1110,17 @@ class UpdateAjaxTestMeta(BaseHandler):
 class UpdateAjaxPackages(BaseHandler):
     @userLevel7
     async def get(self):
-        L2_id = self.get_argument('L2_id')
+        L2_id = int(self.get_argument('L2_id'))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
                     SELECT EP.ID, EP.pack_name, EP.price, EP.orig_price, EP.validity, EP.description
                     FROM eg_exam_packages AS EP
-                    INNER JOIN eg_examid_package_map AS EPM
+                    INNER JOIN eg_l2_id_package_map AS EPM
                     ON EP.ID = EPM.package_id
-                    WHERE EPM.exam_id=%s
-                    ''' % L2_id
-                packages = await connection.fetch(q)
+                    WHERE EPM.l2_id=$1;
+                    '''
+                packages = await connection.fetch(q, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdatePack ajax.")
         def getSelectVal(x):
             a = "%s | %s | %s | %s | %s" % (x['pack_name'], x['price'], x['orig_price'], x['validity'], x['description'])

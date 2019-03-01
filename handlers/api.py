@@ -185,15 +185,15 @@ async def checkExamSpassAvailability(log, pool, eg_hosttable_prefix, user_id, L2
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-            SELECT EPM.exam_id, EP.pack_type, EP.pack_name
-            FROM eg_examid_package_map AS EPM
+            SELECT EPM.l2_id, EP.pack_type, EP.pack_name
+            FROM eg_l2_id_package_map AS EPM
             INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
             WHERE package_id IN (
                 SELECT package_id
                 FROM eg_%s_user_id_package_map
                 WHERE user_id = $1
             )
-            AND EPM.exam_id = $2;
+            AND EPM.l2_id = $2;
             ''' % eg_hosttable_prefix
             res = await connection.fetch(q, user_id, L2_id)
             log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
@@ -987,8 +987,8 @@ class PackageInfoByTransaction(BaseHandler):
             async with connection.transaction():
                 q = '''
                     SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
-                    FROM eg_examid_package_map AS EPM
-                    INNER JOIN eg_exams AS E ON E.ID = EPM.exam_id
+                    FROM eg_l2_id_package_map AS EPM
+                    INNER JOIN eg_exams AS E ON E.ID = EPM.l2_id
                     INNER JOIN (
                         SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
                         FROM eg_%s_user_id_package_map AS UIPM
@@ -1589,7 +1589,7 @@ class EC_UnlockAjax(BaseHandler):
                     SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
+                    WHERE EP.ID in (SELECT package_id FROM eg_l2_id_package_map WHERE l2_id = $1)
                     AND EP.visibility=9
                     ORDER BY EP.pack_name, EP.validity;
                     ''' % self.eg_hosttable_prefix

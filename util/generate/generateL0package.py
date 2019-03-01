@@ -2,7 +2,7 @@
 This utility has following roles:
     1. Create any new L0 package that was missing
         > Updates "eg_exam_packages"
-        > Updates "eg_examid_package_map"
+        > Updates "eg_l2_id_package_map"
         > Updates "eg_examid_package_map_theoretical"
     2. Update "eg_coupongroup_package_map", with the ID of this package
     3. Auto subscribe any WL client to this package, that might have subscribed to the exam,
@@ -61,9 +61,9 @@ async def createPackL0(connection, PACKAGE_NAME, L0_IDS, PACKAGE_TYPE, flavours)
             pid = await connection.fetchval(q, PACKAGE_NAME, PACKAGE_TYPE, msg, fl[3], fl[2], fl[1], fl[0])
             packages_created.append(pid)
 
-            # Update "eg_examid_package_map"
+            # Update "eg_l2_id_package_map"
             for L2 in L2_ids:
-                q = "INSERT INTO eg_examid_package_map(exam_id, package_id) VALUES($1, $2);"
+                q = "INSERT INTO eg_l2_id_package_map(l2_id, package_id) VALUES($1, $2);"
                 await connection.execute(q, L2, pid)
             print('Added Package:', PACKAGE_NAME, fl)
 
