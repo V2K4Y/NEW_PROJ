@@ -58,7 +58,7 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="user_count">
+                        <label class="col-md-3 col-form-label">
                             User & Question Attempted Count
                         </label>
                         <div class="col-md-9">
@@ -68,8 +68,15 @@
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                             <label>
                                 <input type="radio" name="masthead_inc_uq_count" value="2">&nbsp;&nbsp;
-                                <select name="masthead_eg_uq_count" id="masthead_eg_uq_count">
-                                    <option value="0"></option>
+                                <select name="masthead_eg_uq_count" id="masthead_eg_uq_count" onclick="utility()"
+                                    required>
+                                    <option value="0.01">0.01</option>
+                                    <option value="0.05">0.05</option>
+                                    <option value="0.10">0.10</option>
+                                    <option value="0.50">0.50</option>
+                                    <option value="1">1</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
                                     <option value="20">20</option>
                                     <option value="40">40</option>
                                     <option value="60">60</option>

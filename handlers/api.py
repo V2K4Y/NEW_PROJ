@@ -259,7 +259,7 @@ class EC_L0(BaseHandler):
                 data['users_month'] = 20000000
                 data['questions_attempted'] = 1000000000
             else:
-                percentage = int(self.eg_hosttable_meta.get('homepage_masthead')['eg_uq_count'])
+                percentage = float(self.eg_hosttable_meta.get('homepage_masthead')['eg_uq_count'])
                 data['users_month'] = int((20000000*percentage)/100)
                 data['questions_attempted'] = int( (1000000000*percentage)/100)
 

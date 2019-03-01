@@ -7,13 +7,21 @@ function init() {
     resetSliderDetails();
 }
 
+function utility(){
+    $(`input[type="radio"][name=masthead_inc_uq_count][value='2']`).prop("checked",true);
+}
+
 function resetTagColorDetails () {
     var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.getJSON(url, function (json_data) {
         $('#masthead_tagline').val(json_data.tagline)
         $('#masthead_background').val(json_data.background.join('-'));
         $(`input[type="radio"][name=masthead_inc_uq_count][value='${json_data.inc_uq_count}']`).prop("checked",true);
-        $('#masthead_eg_uq_count').val(json_data.eg_uq_count);
+        if(json_data.inc_uq_count == '1'){
+            $('#masthead_eg_uq_count').prop("selectedIndex", -1);
+        } else {
+            $('#masthead_eg_uq_count').val(json_data.eg_uq_count);
+        }
         preview_masthead_color();
         $('#masthead').fadeIn(500);
     });
