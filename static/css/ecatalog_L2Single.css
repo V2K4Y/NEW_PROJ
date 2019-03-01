@@ -1035,7 +1035,6 @@ border-radius: 5px;
 }
 .pkg_bundleName {
 width: 100%;
-min-height: 300px;
 margin: 0 auto;
 display: -webkit-flex;
 display: flex;
@@ -1106,7 +1105,6 @@ padding: 0 0 0 27px;
   position: relative;
   overflow-y: auto;
   max-height: 312px;
-  min-height: 315px;
 }
 @media (min-width:260px) and (max-width:767px){
 .tsUn_pkg_block {
