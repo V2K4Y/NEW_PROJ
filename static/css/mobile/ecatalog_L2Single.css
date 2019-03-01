@@ -706,7 +706,8 @@ transition: all .2s ease;
 }
 .tsP_paper_price {
 margin: 15px 0 0 0;
-font-family: Roboto;
+font-family: montserrat;
+font-weight: 700;
 }
 .tsP_paper_price .tsP_priceless {
 font-size: 27px;
@@ -825,6 +826,10 @@ border-radius: 5px;
 }
 .tsUn_pkgKey {
 margin: 0 0 15px 0;
+}
+.tsUn_pkgKey span {
+  font-family: montserrat !important;
+  font-weight: 700;
 }
 .tsUn_KeyFeatureDiv {
 position: relative;
@@ -1091,7 +1096,6 @@ padding: 0 0 0 27px;
 		text-align: center;
 	}
 	.testSunlock_text {
-		color: #95a4b7;
 		font-size: 17px;
 	}
 	.testSunlock_heading {
