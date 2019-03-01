@@ -140,22 +140,22 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
             q = '''
                 SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, EPM.l2_id
                 FROM eg_l2_id_package_map AS EPM
-                INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.exam_id
-                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
+                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.l2_id
                 INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                 INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
+                INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.l2_id
+                WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity;
                 ''' % eg_hosttable_prefix
         elif pack['level_applicable'] == 2:
             # Get the subscribed L4s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, EPM.l2_id
                 FROM eg_l2_id_package_map AS EPM
-                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
+                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.l2_id
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                WHERE EPM.package_id=$1 ORDER BY L3.popularity, L4.popularity
+                WHERE EPM.package_id=$1 ORDER BY L3.popularity, L4.popularity;
                 ''' % eg_hosttable_prefix
         #######################################################################################
         # Aggregate and form insights
@@ -215,7 +215,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
                     INNER JOIN eg_l2_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                     WHERE CPM.coupongroup_id=$1
-                ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.exam_id
+                ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
                 INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
                 INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                 INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
