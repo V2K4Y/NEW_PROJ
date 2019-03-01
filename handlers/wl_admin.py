@@ -1,7 +1,7 @@
 from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
 from settings import replaceImage, replaceSupSub, decodeLanguageCode
-from settings import initializeWhiteLabelClientConfig, updateL0WLPackInfo, updateCouponPopupJSON
+from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
 from settings import broadcastUpdate
 import os
 from uuid import uuid4
@@ -841,7 +841,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client (ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
+                    INSERT INTO eg_%s_exam_package_wl_client (ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
                         WHERE ID NOT IN (
@@ -1016,7 +1016,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 packages_required_for_sub_exams = list(set(packages_required_for_sub_exams))
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
+                    INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
                         WHERE level_applicable = ANY(array[0, 2])
@@ -1033,7 +1033,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         print('   |', r)
 
             # STEP 5: Update package description
-            await updateL0WLPackInfo(connection, eg_hosttable_prefix)
+            await updatePackInfo(connection, eg_hosttable_prefix)
 
             # STEP 6: Update coupon-popup JSON
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
@@ -1206,10 +1206,10 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     WHERE EES.level = ANY(array[0, 2])
                 ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
-            print('>> Deleted L0 local packages:', res)
+            print('>> Deleted L0, L2 local packages:', res)
 
             # STEP 5: Update package description
-            await updateL0WLPackInfo(connection, eg_hosttable_prefix)
+            await updatePackInfo(connection, eg_hosttable_prefix)
 
             # STEP 6: Update coupon-popup JSON
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
@@ -1301,14 +1301,14 @@ class ajaxPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.l0_orig_price, EEPWL.l0_curr_price, EEP.validity
+                        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
                         ORDER BY EEP.pack_name;
                         ''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
-                        data.append([pack['pack_id'], pack['pack_name'], int(pack['validity']), float(pack['l0_orig_price']), float(pack['l0_curr_price']), float(pack['min_curr_price'])])
+                        data.append([pack['pack_id'], pack['pack_name'], int(pack['validity']), float(pack['pack_orig_price']), float(pack['pack_curr_price']), float(pack['min_curr_price'])])
             self.set_header("Content-Type", "application/json; charset=UTF-8")
             self.write(escape.json_encode(data))
         else:
@@ -1316,13 +1316,13 @@ class ajaxPackages(BaseHandler):
 
     @userLevel5
     async def post(self):
-        l0_orig_price = float(self.get_body_argument('l0_orig_price'))
-        l0_curr_price = float(self.get_body_argument('l0_curr_price'))
+        pack_orig_price = float(self.get_body_argument('pack_orig_price'))
+        pack_curr_price = float(self.get_body_argument('pack_curr_price'))
         pack_id = int(self.get_body_argument('pack_id'))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_%s_exam_package_wl_client SET l0_orig_price=$1, l0_curr_price=$2 WHERE ID=$3;" % self.eg_hosttable_prefix
-                await connection.execute(q, l0_orig_price, l0_curr_price, pack_id)
+                q = "UPDATE eg_%s_exam_package_wl_client SET pack_orig_price=$1, pack_curr_price=$2 WHERE ID=$3;" % self.eg_hosttable_prefix
+                await connection.execute(q, pack_orig_price, pack_curr_price, pack_id)
         return self.write("1")
 
 class ajaxCouponStatus(BaseHandler):

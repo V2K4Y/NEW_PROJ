@@ -28,11 +28,11 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
+async def updatePackInfo(connection, eg_hosttable_prefix):
     '''
-    This is derived from "settings.py" from function "updateL0WLPackInfo()"
+    This is derived from "settings.py" from function "updatePackInfo()"
     '''
-    # Get the active packages (as of now these are guaranteed to be L0 only)
+    # Get the active packages
     q = '''
         SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.level_applicable
         FROM eg_%s_exam_package_wl_client AS EEPWL
@@ -110,7 +110,7 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
         description = description % (pack_name, breakdown)
         #######################################################################################
         # Update database
-        q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1, l0_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
+        q = "UPDATE eg_%s_exam_package_wl_client SET pack_descr=$1, l5_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
         await connection.execute(q, description, test_count, pack['pack_id'])
 
 
@@ -145,7 +145,7 @@ async def autoSubscribeClients(connection):
         packages_required_for_sub_exams = list(set(packages_required_for_sub_exams))
         # Insert references into WL clients table from above chosen packages if, they don't exist already
         q = '''
-            INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
+            INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                 SELECT ID, '__', orig_price, price, 0
                 FROM eg_exam_packages
                 WHERE level_applicable = ANY(array[0, 2])
@@ -157,7 +157,7 @@ async def autoSubscribeClients(connection):
             RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
         res = await connection.fetch(q, packages_required_for_sub_exams)
         if res:
-            await updateL0WLPackInfo(connection, eg_hosttable_prefix)
+            await updatePackInfo(connection, eg_hosttable_prefix)
             print('>> Package added for client:', wlc['domain'])
             for r in res:
                 print('   |', r)

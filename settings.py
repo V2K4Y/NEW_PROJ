@@ -71,7 +71,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     2. replaceImage()           : Used for replacing uploaded image name with new random image name before question submit in admin.py
     3. replaceSupSub()          : Used for replacing superscript & subscript shortcode before question submit in admin.py
     4. getCurrentTime()         : Used to get the current UTC aware datetime object
-    5. updateL0WLPackInfo()     : To update the description, test_count for L0 packages based on the sunscribed content
+    5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the sunscribed content
     6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
     7. decodeLanguageCode()     : Used to convert a list of language code into a dictionary of code & name
     8. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
@@ -119,8 +119,8 @@ def replaceSupSub(x):
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
-    # Get the active packages (as of now these are guaranteed to be L0 only)
+async def updatePackInfo(connection, eg_hosttable_prefix):
+    # Get the active packages
     q = '''
         SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.level_applicable
         FROM eg_%s_exam_package_wl_client AS EEPWL
@@ -198,7 +198,7 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
         description = description % (pack_name, breakdown)
         #######################################################################################
         # Update database
-        q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1, l0_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
+        q = "UPDATE eg_%s_exam_package_wl_client SET pack_descr=$1, l5_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
         await connection.execute(q, description, test_count, pack['pack_id'])
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
