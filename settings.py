@@ -122,24 +122,44 @@ def getCurrentTime():
 async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
     # Get the active packages (as of now these are guaranteed to be L0 only)
     q = '''
-        SELECT EEP.ID AS pack_id, EEP.pack_name
+        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.level_applicable
         FROM eg_%s_exam_package_wl_client AS EEPWL
         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID;
         ''' % eg_hosttable_prefix
     packages = await connection.fetch(q)
     for pack in packages:
-        # Get the L1 & L2 subscribed list whose name will come in description
-        q = '''
-            SELECT L0.exam_name as L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, exam_id as L2_id
-            FROM eg_examid_package_map AS EPM
-            INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.exam_id
-            INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
-            INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-            INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-            WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
-            ''' % eg_hosttable_prefix
-        L2_candidates = await connection.fetch(q, pack['pack_id'])
-        # Get all the subscribed L4s for the subscribed L2s and update tests count based on that.
+        #######################################################################################
+        '''
+        Query level differentiation:
+            • JA is used to refer to L0 / L2 depending on level_applicable 1 / 2 respectively
+            • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
+            • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
+        '''
+        if pack['level_applicable'] == 1:
+            # Get the subscribed L2s with their parnet relationship whose name will come in description
+            q = '''
+                SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, EPM.exam_id as L2_id
+                FROM eg_examid_package_map AS EPM
+                INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.exam_id
+                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
+                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
+                ''' % eg_hosttable_prefix
+        elif pack['level_applicable'] == 2:
+            # Get the subscribed L4s with their parnet relationship whose name will come in description
+            q = '''
+                SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, EPM.exam_id AS L2_id
+                FROM eg_examid_package_map AS EPM
+                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
+                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                WHERE EPM.package_id=$1 ORDER BY L3.popularity, L4.popularity
+                '''
+        #######################################################################################
+        # Aggregate and form insights
+        candidates = await connection.fetch(q, pack['pack_id'])
         q = '''
             SELECT COUNT(1)
             FROM eg_tests
@@ -150,32 +170,34 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
                 WHERE ES.exam_id=ANY($1::int[]) AND ES.level=4
             );
             ''' % eg_hosttable_prefix
-        test_count = await connection.fetchval(q, [_['l2_id'] for _ in L2_candidates])
+        test_count = await connection.fetchval(q, set([_['l2_id'] for _ in candidates]))
         pack_name = pack['pack_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
-        L0_groups = dict()
-        for L2 in L2_candidates:
-            l0_name, l1_name, l2_name = L2['l0_name'], L2['l1_name'], L2['l2_name']
-            if l0_name not in L0_groups:
-                L0_groups[l0_name] = dict()
-            if l1_name not in L0_groups[l0_name]:
-                L0_groups[l0_name][l1_name] = []
-            L0_groups[l0_name][l1_name].append('<li>%s</li>' % l2_name)
-
+        JA_groups = dict()
+        for cand in candidates:
+            JA, JB, JC = cand['ja'], cand['jb'], cand['jc']
+            if JA not in JA_groups:
+                JA_groups[JA] = dict()
+            if JB not in JA_groups[JA]:
+                JA_groups[JA][JB] = []
+            JA_groups[JA][JB].append('<li>%s</li>' % JC)
+        #######################################################################################
+        # Generate HTML
         breakdown_candidates = ""
-        for l0_name, L1_groups in L0_groups.items():
+        for JA_name, JB_groups in JA_groups.items():
             temp = ""
-            for l1_name, L2s in L1_groups.items():
-                if len(L2s) == 1:
+            for JB_name, JCs in JB_groups.items():
+                if len(JCs) == 1:
                     # With 1 child, mostlt L2 and L1 name is same. So need to create extra list
-                    temp += "<li>%s</li>" % l1_name
+                    temp += "<li>%s</li>" % JB_name
                 else:
-                    temp += "<li>%s<ul>%s</ul></li>" % (l1_name, ''.join(L2s))
-            breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (l0_name, temp)
+                    temp += "<li>%s<ul>%s</ul></li>" % (JB_name, ''.join(JCs))
+            breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (JA_name, temp)
         breakdown = breakdown % breakdown_candidates
         description = description % (pack_name, breakdown)
-
+        #######################################################################################
+        # Update database
         q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1, l0_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
         await connection.execute(q, description, test_count, pack['pack_id'])
 
