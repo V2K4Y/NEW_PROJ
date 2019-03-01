@@ -144,7 +144,8 @@
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="tsUn_pkg_bundle">
 							<ul class="nav nav-tabs tsUn_pkgExamTabs">
-		    					<li class="active"><a data-toggle="tab" href="#home">Unlock <span ng-bind="normal_package_name"></span> Bundle</a></li>
+									<li class="active"><a data-toggle="tab" href="#home">Unlock <span ng-bind="normal_package_name"></span> Bundle</a></li>
+									<li ng-show="normal_package_name2"><a data-toggle="tab" href="#home2">Unlock <span ng-bind="normal_package_name2"></span> Bundle</a></li>
 		    					<li><a data-toggle="tab" href="#menu2" ng-if="megaPack.length>0">Unlock All Bundle</a></li>
 		 					</ul>
 							<div class="tab-content tsUn_pkg_bundleOpen">
@@ -179,7 +180,39 @@
 											</div>
 										</div>
 									</div>
-							    </div>
+									</div>
+									<div id="home2" class="tab-pane fade">
+											<div class="pkg_bundleName">
+												<div class="pkg_bundleListing">
+													<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count2+'+'"></span> Mock Tests</p>
+													<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[2])">
+													</div>
+												</div>
+												<div class="pkg_bundlePag_Select">
+													<div class="tsUn_pkg_block">
+														<div class="tsUn_pkgPrice" ng-repeat="data in normalPack2" ng-class="data[4]?'tsUn_MostPopular_div':''">
+															<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+															<div class="form-group tsUn_pkgForm_radio">
+																<input type="radio" id="normal2_{{!($index+1)}}" name="radio-group-normal2" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+																	<label for="normal2_{{!($index+1)}}">
+																		<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
+																		<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
+																		<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+																	</p>
+																	</label>
+															</div>
+															<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+															<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
+																<div class="tsUn_pkg_populr_div">
+																	<p class="tsUn_pkg_populrText">Recommended</p>
+																</div>
+															</div>
+														</div>
+														<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(3)">Buy Now</button> </div>
+													</div>
+												</div>
+											</div>
+											</div>
 							    <div id="menu2" class="tab-pane fade" ng-if="megaPack.length>0">
 							      	<div class="pkg_bundleName">
 										<div class="pkg_bundleListing">
