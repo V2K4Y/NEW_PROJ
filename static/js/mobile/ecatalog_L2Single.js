@@ -214,6 +214,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.subPKG[1] = refreshData($scope.package_data.meta.PT_3.desc, 'mega');
 				}
 				$scope.ajaxLoadingPk = false;
+				$timeout(function(){
+					var all_package = $(".tsUn_ExamScroll");
+					var down_keys = $(".un_pkg_down");
+					var clientHeight = all_package[0].clientHeight;
+					var scrollHeight = all_package[0].scrollHeight;
+					if(clientHeight < scrollHeight) {
+						down_keys[0].style.display = 'block';
+					}
+				}, 1000);
 			}
 			else {
 				$scope.noPackMsg = data.msg;
@@ -276,6 +285,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		result_html += `</ul>`;
 		return result_html;
+	}
+	$scope.megaPackDown = function() {
+		$timeout(function(){
+			var all_package = $(".tsUn_ExamScroll");
+			var down_keys = $(".un_pkg_down");
+			var clientHeight = all_package[1].clientHeight;
+			var scrollHeight = all_package[1].scrollHeight;
+			if(clientHeight < scrollHeight) {
+				down_keys[1].style.display = 'block';
+			}
+		}, 1000);
 	}
 }]);
 })(angular);
