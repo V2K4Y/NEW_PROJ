@@ -438,21 +438,20 @@ CREATE TABLE eg_examid_package_map_theoretical (
 
 '''
 For storing the varibale exam package parameters to be sold by whitelabel clients.
-As per the design this is to store only L0 packages. Still the name l0 is prefixed,
-so that it is unavoidably obvious.
 Therse parameters are:
-    • l0_test_count : The count of tests subscribed by the candidate in that L0 (Gets dynamically updated on tests import / upload )
-    • l0_description: Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
-    • l0_orig_price      : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
-    • l0_curr_price      : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_descr        : Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
+    • pack_orig_price   : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_curr_price   : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • l5_test_count     : The count of tests subscribed by the candidate in that package (Gets dynamically updated on tests import / upload)
+Also only if a reference of the original exam id exists in this table, it will be shown for WL Client.
 '''
 eg_exam_package_wl_client = '''
 CREATE TABLE eg_%s_exam_package_wl_client (
     ID INTEGER UNIQUE NOT NULL,
-    l0_test_count INTEGER NOT NULL DEFAULT 0,
-    l0_description TEXT NOT NULL,
-    l0_orig_price NUMERIC(7, 2) NOT NULL,
-    l0_curr_price NUMERIC(7, 2) NOT NULL,
+    pack_descr TEXT NOT NULL,
+    pack_orig_price NUMERIC(7, 2) NOT NULL,
+    pack_curr_price NUMERIC(7, 2) NOT NULL,
+    l5_test_count INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
 );
 '''
