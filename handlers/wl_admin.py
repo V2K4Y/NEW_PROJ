@@ -18,9 +18,18 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
-        'masthead': ('tagline', 'background', 'inc_uq_count', 'eg_uq_count'),
+        'masthead': ('tagline', 'background', 'um_so', 'um_egc'),
         'card_slider_banner': ('title', 'descr'),
-        'file_meta_keys': ('img')
+        'file_meta_keys': ('img'),
+    }
+}
+
+WEBSITE_CUSTOMIZATION_CONSTANTS = {
+    'homepage': {
+        'masthead': { 
+            'users_count': 20000000,  
+            'question_attempted_count': 100000000
+        }
     }
 }
 
@@ -766,10 +775,17 @@ class ajaxCW_Homepage(BaseHandler):
             non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['masthead']
             # Aggregate data
             data = dict()
+            tmp = 20000000
             for key in non_file_keys:
                 val = self.get_body_argument('%s_%s' % (masthead_handle, key))
                 if key == 'background':
                     val = val.split('-')
+                elif key == 'um_so':
+                    if key:
+                        percentage = float(self.get_body_argument('masthead_um_egc'))
+                        tmp = int((tmp*percentage)/100)
+                elif key == 'um_egc':
+                    val = tmp
                 data[key] = val
             # Update DB
             async with self.settings['pool'].acquire() as connection:

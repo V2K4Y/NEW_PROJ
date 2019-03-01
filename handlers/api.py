@@ -247,23 +247,17 @@ class EC_L0(BaseHandler):
             'L0': []
         }
         ##############################################################
-        if self.eg_hosttable_meta.get('homepage_masthead')['inc_uq_count'] == '1':
-            if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
-                data['users_month'] = 20000000
-                data['questions_attempted'] = 1000000000
-            else:
+        count = self.eg_hosttable_meta.get('homepage_masthead')['um_egc']
+        if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
+            data['users_month'] = 20000000
+            data['questions_attempted'] = 50 * data['users_month']
+        else:
+            if self.eg_hosttable_meta.get('homepage_masthead')['um_so'] == '0':
                 data['users_month'] = stats['total_users']
                 data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
-        elif self.eg_hosttable_meta.get('homepage_masthead')['inc_uq_count'] == '2':
-            if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
-                data['users_month'] = 20000000
-                data['questions_attempted'] = 1000000000
-            else:
-                percentage = float(self.eg_hosttable_meta.get('homepage_masthead')['eg_uq_count'])
-                data['users_month'] = int((20000000*percentage)/100)
-                data['questions_attempted'] = int( (1000000000*percentage)/100)
-
-
+            elif self.eg_hosttable_meta.get('homepage_masthead')['um_so'] == '1':
+                data['users_month'] = count
+                data['questions_attempted'] = 50 * count
         ##############################################################
         for x in res:
             data['L0'].append({

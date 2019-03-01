@@ -8,7 +8,7 @@ function init() {
 }
 
 function utility(){
-    $(`input[type="radio"][name=masthead_inc_uq_count][value='2']`).prop("checked",true);
+    $(`input[type="radio"][name=masthead_um_so][value='1']`).prop("checked",true);
 }
 
 function resetTagColorDetails () {
@@ -16,11 +16,12 @@ function resetTagColorDetails () {
     $.getJSON(url, function (json_data) {
         $('#masthead_tagline').val(json_data.tagline)
         $('#masthead_background').val(json_data.background.join('-'));
-        $(`input[type="radio"][name=masthead_inc_uq_count][value='${json_data.inc_uq_count}']`).prop("checked",true);
-        if(json_data.inc_uq_count == '1'){
-            $('#masthead_eg_uq_count').prop("selectedIndex", -1);
+        $(`input[type="radio"][name=masthead_um_so][value='${json_data.um_so}']`).prop("checked",true);
+        if(json_data.um_so == 0){
+            $('#masthead_um_egc').prop("selectedIndex", -1);
         } else {
-            $('#masthead_eg_uq_count').val(json_data.eg_uq_count);
+            var cl = parseFloat( (json_data.um_egc*100)/(20000000) )
+            $('#masthead_um_egc').val(cl);
         }
         preview_masthead_color();
         $('#masthead').fadeIn(500);
