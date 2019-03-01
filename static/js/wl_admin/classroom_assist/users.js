@@ -1,3 +1,5 @@
+"use strict";
+
 window.onload = init();
 
 function init() {
@@ -56,7 +58,7 @@ function getUsersDetails(page_id = null, user = null) {
             // Update table
             $("#users_table_body").html(html);
             html = "";
-            no_of_pages = Math.ceil(json_data.user_count / 50);
+            var no_of_pages = Math.ceil(json_data.user_count / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
             $.each(pages_with_pagination, function(_, data){
                 if(isNaN(data)) {
@@ -110,8 +112,8 @@ function pagination(current, last) {
 
 function modalsubmit() {
     // Update the group for particular student
-    user_id = $('#modal_user_id').val();
-    group_data = $('#st_group').val();
+    var user_id = $('#modal_user_id').val();
+    var group_data = $('#st_group').val();
     if(group_data) {
         var formData = new FormData();
         formData.append('user_id', user_id);
