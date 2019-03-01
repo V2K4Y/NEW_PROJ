@@ -1,12 +1,31 @@
 <html>
+    <body>
     <script>
         function post() {
             var xhr = new XMLHttpRequest();
             var url = '{{ url }}';
+            xhr.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    var data = JSON.parse(xhr.responseText);
+                    if(data.status) {
+                        var payment_get_html_code = `
+                            <form method="POST" action="${data.result.data.surl}" name="activation_get_code_success_form">
+                                <input type="hidden" name="txnid" value="${data.result.data.txnid}">
+                                <input type="hidden" name="status" value="success">
+                                <input type="hidden" name="amount" value="${data.result.data.amount}">
+                            </form>
+                        `;
+                    document.getElementById("activation_get_code_form_div").innerHTML = payment_get_html_code;
+                    document.activation_get_code_success_form.submit();
+                    }
+                }
+            };
             xhr.open("POST", url, true);
             xhr.setRequestHeader("Content-Type", "application/json");
             xhr.send('{% raw json_encode(data) %}');
         }
         window.onload = post();
     </script>
+    <div id="activation_get_code_form_div"></div>
+    </body>
 </html>

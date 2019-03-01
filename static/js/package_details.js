@@ -312,5 +312,41 @@
 				console.log('Something went wrong! Please try again later!');
 			});
 		}
+		$scope.unlock_full_coupon = function () {
+			var coupon_code = $("#coupon_code").val();
+			var product_id = $("#pack_id").val();
+			console.log(coupon_code);
+			console.log(product_id);
+			var req = {
+                method: 'POST',
+                url: '/payment',
+                data: {
+                    'coupon_code': coupon_code,
+                    'pack_id': product_id,
+                    'gateway_type': 'razor'
+                },
+                headers :{
+                    'Content-Type': 'application/json'
+                }
+            }
+            $http(req).then(function(response){
+                if(response.data.status) {
+                    var paymentResponseData = response.data.result.data;
+                    var payment_html_code = `
+                        <form method="POST" action="${paymentResponseData.surl}" name="activation_code_payment_form">
+                            <input type="hidden" name="txnid" value="${paymentResponseData.txnid}">
+                            <input type="hidden" name="status" value="success">
+                            <input type="hidden" name="amount" value="${paymentResponseData.amount}">
+                        </form>
+                    `;
+                    $("#activation_code_payment_form_div").html(payment_html_code);
+                    document.activation_code_payment_form.submit();
+                }
+                console.log(response.data);
+            },
+            function(){
+                console.log("Something went wrong! Please try again later!");
+            });
+		}
 	}]);
 })(angular);

@@ -218,11 +218,8 @@
 											<li class="active" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
 												<!-- <a data-toggle="tab" aria-expanded="true" target="_self"> -->
 													<span class="payMethodTabs"></span>
-													<form method="post" action="/payment" novalidate >
-														<input type="hidden" name="coupon_code" ng-value="coupon_code">
-														<input type="hidden" name="pack_id" ng-value="product[5]">
-														<button type="submit" class="btn btn-success">Unlock Package</button>
-													</form>
+													<div id="activation_code_payment_form_div"></div>
+													<button type="button" class="btn btn-success" ng-click="unlock_full_coupon()">Unlock Package</button>
 												<!-- </a> -->
 											</li>
 										</ul>
@@ -602,11 +599,17 @@
 					</table>
 				</div>
 				<div class="col-xs-12 col-sm-12 col-md-12">
-					<form method="post" ng-submit="send_payment('payu')">
+					<form method="post" ng-submit="send_payment('payu')" ng-if="totalPrice != 0">
 						<input type="hidden" class="pack_id" name="pack_id" ng-value="product[5]">
 						<input type="hidden" class="coupon_code" name="coupon_code" ng-value="coupon_code">
 						<button type="submit" class="Ts_pay_Proceed">Proceed to Payment</button>
 					</form>
+					<form method="post" ng-submit="unlock_full_coupon()" ng-if="totalPrice == 0">
+						<input type="hidden" id="pack_id" name="pack_id" ng-value="product[5]">
+						<input type="hidden" id="coupon_code" name="coupon_code" ng-value="coupon_code">
+						<button type="submit" class="Ts_pay_Proceed">Proceed to Payment</button>
+					</form>
+					<div id="activation_code_payment_form_div"></div>
 				</div>
 			</div>
 		</div>

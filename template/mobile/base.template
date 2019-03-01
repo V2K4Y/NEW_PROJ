@@ -185,7 +185,7 @@
                         <p class="TSMoB_attentionText">You will not be able to change the package after this!</p>
                         <p class="TSMoB_attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
 
-                        <form method="{{! (isLoggedIn() ? 'POST' : 'GET') }}" action="/payment">
+                        <form ng-if="!isLoggedIn()" method="GET" action="/payment">
                             <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
                             <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
 
@@ -198,6 +198,19 @@
                                 </div>
                             </div>
                         </form>
+                        <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
+                                <input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
+                                <input type="hidden" id="pack_id_header" ng-value="packageId">
+                                <div class="Ts_warningBtn">
+                                    <div class="Ts_warningBtn_left">
+                                        <button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
+                                    </div>
+                                    <div class="Ts_warningBtn_right">
+                                        <button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <div id="activation_code_form_div"></div>
                     </div>
                 </div>
             </div>
