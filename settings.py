@@ -135,7 +135,7 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
             • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
             • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
         '''
-        if pack['level_applicable'] == 1:
+        if pack['level_applicable'] == 0:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, EPM.exam_id as L2_id
@@ -156,7 +156,7 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                 WHERE EPM.package_id=$1 ORDER BY L3.popularity, L4.popularity
-                '''
+                ''' % eg_hosttable_prefix
         #######################################################################################
         # Aggregate and form insights
         candidates = await connection.fetch(q, pack['pack_id'])

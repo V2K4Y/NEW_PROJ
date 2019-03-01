@@ -417,19 +417,19 @@ CREATE TABLE eg_exam_packages (
 '''
 
 '''
-This table holds the L0 and its package id from eg_exam_packages.
+This table holds the exam_id and its package id from eg_exam_packages.
 Reasons for having this table:
-    • To allow many to many mapping of a package or exams at L0 level.
+    • To allow many to many mapping of a package or exams at the same level (right now L0, L2 is introduced)
     • Technically you can also figure this out from "eg_examid_package_map", but we don't do so for certain reasons as listed below:
         • To allow future verification of entris in "eg_examid_package_map" when
           Content team makes an L2 or L1 change its parent to a different L0.
         • To allow auto add update whenever a new L1 or L2 is created, based on the relation defined in this table.
 '''
-eg_exam_packages_L0_map = '''
-CREATE TABLE eg_exam_packages_L0_map (
+eg_examid_package_map_theoretical = '''
+CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
     package_id INTEGER NOT NULL,
-    l0_id INTEGER NOT NULL,
+    exam_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (l0_id) REFERENCES eg_exams(ID)

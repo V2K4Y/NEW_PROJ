@@ -3,7 +3,7 @@ This utility has following roles:
     1. Create any new L0 package that was missing
         > Updates "eg_exam_packages"
         > Updates "eg_examid_package_map"
-        > Updates "eg_exam_packages_l0_map"
+        > Updates "eg_examid_package_map_theoretical"
     2. Update "eg_coupongroup_package_map", with the ID of this package
     3. Auto subscribe any WL client to this package, that might have subscribed to the exam,
        but package couldn't be loaded, as it was missing then.
@@ -67,10 +67,10 @@ async def createPackL0(connection, PACKAGE_NAME, L0_IDS, PACKAGE_TYPE, flavours)
                 await connection.execute(q, L2, pid)
             print('Added Package:', PACKAGE_NAME, fl)
 
-            # Update "eg_exam_packages_l0_map"
-            # This will really help in future to ensure the L2_ids are correctly mapped to their L0s
+            # Update "eg_examid_package_map_theoretical"
+            # This will really help in future to ensure the L2_ids are correctly mapped to their parents
             for l0_id in L0_IDS:
-                q = "INSERT INTO eg_exam_packages_l0_map(l0_id, package_id) VALUES($1, $2);"
+                q = "INSERT INTO eg_examid_package_map_theoretical(exam_id, package_id) VALUES($1, $2);"
                 await connection.execute(q, l0_id, pid)
 
     return packages_created
@@ -106,23 +106,24 @@ async def main(PACKAGE_NAME, PACKAGE_TYPE, L0_IDS, COUPON_GRP_CODES_TO_UPDATE):
             # Create a map of L0 ids and the various packages they are covered in (one to many)
             for wlc in wl_clients:
                 eg_hosttable_prefix = wlc['id']
-                eg_exam_packages_l0_map_reformed = dict()
-                for row in await connection.fetch("SELECT * FROM eg_exam_packages_l0_map;"):
-                    if row['l0_id'] not in eg_exam_packages_l0_map_reformed:
-                        eg_exam_packages_l0_map_reformed[row['l0_id']] = []
-                    eg_exam_packages_l0_map_reformed[row['l0_id']].append(row['package_id'])
-                # Get all the L0_IDS subscribed by the WL client
-                q = "SELECT ID FROM eg_%s_exam_subscription WHERE level=0;" % eg_hosttable_prefix
-                sub_L0s = [_['id'] for _ in await connection.fetch(q)]
-                # Accumulate packages which cover these L0 IDs
-                packages_required_for_sub_L0s = []
-                for l0_id in sub_L0s:
-                    # Using a check below, because there can be situations when new L0 was created, and its corresponding package doesn't exist now (this can be intentional in some cases)
-                    pack_id = eg_exam_packages_l0_map_reformed.get(l0_id)
+                eg_examid_package_map_theoretical_reformed = dict()
+                for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
+                    if row['exam_id'] not in eg_examid_package_map_theoretical_reformed:
+                        eg_examid_package_map_theoretical_reformed[row['exam_id']] = []
+                    eg_examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
+
+                # Get all the exam ids subscribed by the WL client
+                q = "SELECT ID FROM eg_%s_exam_subscription;" % eg_hosttable_prefix
+                sub_exams = [_['id'] for _ in await connection.fetch(q)]
+                # Accumulate packages which cover these exam IDs
+                packages_required_for_sub_exams = []
+                for examid in sub_exams:
+                    # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
+                    pack_id = eg_examid_package_map_theoretical_reformed.get(examid)
                     if pack_id:
-                        packages_required_for_sub_L0s.extend(pack_id)
-                # Using set conversion to prevent duplicates, as 1 pack can cover multiple L0s
-                packages_required_for_sub_L0s = list(set(packages_required_for_sub_L0s))
+                        packages_required_for_sub_exams.extend(pack_id)
+                # Using set conversion to prevent duplicates, as 1 pack can cover multiple exams
+                packages_required_for_sub_L0s = list(set(packages_required_for_sub_exams))
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)

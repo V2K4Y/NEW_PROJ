@@ -993,26 +993,27 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])]
 
                 '''
-                # STEP 4: Add the packages from L0
+                # STEP 4: Add the packages from L0, L2
                 '''
-                # Create a map of L0 ids and the various packages they are covered in (one to many)
-                eg_exam_packages_l0_map_reformed = dict()
-                for row in await connection.fetch("SELECT * FROM eg_exam_packages_l0_map;"):
-                    if row['l0_id'] not in eg_exam_packages_l0_map_reformed:
-                        eg_exam_packages_l0_map_reformed[row['l0_id']] = []
-                    eg_exam_packages_l0_map_reformed[row['l0_id']].append(row['package_id'])
-                # Get all the L0_IDS subscribed by the WL client
-                q = "SELECT ID FROM eg_%s_exam_subscription WHERE level=0;" % eg_hosttable_prefix
-                sub_L0s = [_['id'] for _ in await connection.fetch(q)]
-                # Accumulate packages which cover these L0 IDs
-                packages_required_for_sub_L0s = []
-                for l0_id in sub_L0s:
-                    # Using a check below, because there can be situations when new L0 was created, and its corresponding package doesn't exist now (this can be intentional in some cases)
-                    pack_id = eg_exam_packages_l0_map_reformed.get(l0_id)
+                # Create a map of exam ids (L0, L2) and the various packages they are covered in (one to many)
+                eg_examid_package_map_theoretical_reformed = dict()
+                for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
+                    if row['exam_id'] not in eg_examid_package_map_theoretical_reformed:
+                        eg_examid_package_map_theoretical_reformed[row['exam_id']] = []
+                    eg_examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
+
+                # Get all the exam ids subscribed by the WL client
+                q = "SELECT ID FROM eg_%s_exam_subscription;" % eg_hosttable_prefix
+                sub_exams = [_['id'] for _ in await connection.fetch(q)]
+                # Accumulate packages which cover these exam IDs
+                packages_required_for_sub_exams = []
+                for examid in sub_exams:
+                    # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
+                    pack_id = eg_examid_package_map_theoretical_reformed.get(examid)
                     if pack_id:
-                        packages_required_for_sub_L0s.extend(pack_id)
-                # Using set conversion to prevent duplicates, as 1 pack can cover multiple L0s
-                packages_required_for_sub_L0s = list(set(packages_required_for_sub_L0s))
+                        packages_required_for_sub_exams.extend(pack_id)
+                # Using set conversion to prevent duplicates, as 1 pack can cover multiple exams
+                packages_required_for_sub_L0s = list(set(packages_required_for_sub_exams))
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
@@ -1197,8 +1198,8 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 DELETE FROM eg_%s_exam_package_wl_client
                 WHERE ID NOT IN (
                     SELECT EEP.ID FROM eg_exam_packages AS EEP
-                    INNER JOIN eg_exam_packages_l0_map AS EPLM ON EPLM.package_id = EEP.ID
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.l0_id
+                    INNER JOIN eg_examid_package_map_theoretical AS EPLM ON EPLM.package_id = EEP.ID
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.exam_id
                     WHERE EES.level=0
                 ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)

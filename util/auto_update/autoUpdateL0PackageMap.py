@@ -60,13 +60,13 @@ async def main(db_commit=False):
 
             # DATA 3
             PACKAGE_THEORITICAL_L2s = dict()
-            q = "SELECT * FROM eg_exam_packages_l0_map;"
+            q = "SELECT * FROM eg_examid_package_map_theoretical;"
             for res in await connection.fetch(q):
-                l0_id = res['l0_id']
+                exam_id = res['exam_id']
                 pid = res['package_id']
                 if pid not in PACKAGE_THEORITICAL_L2s:
                     PACKAGE_THEORITICAL_L2s[pid] = []
-                PACKAGE_THEORITICAL_L2s[pid].extend(L0_L2_MAP[l0_id])
+                PACKAGE_THEORITICAL_L2s[pid].extend(L0_L2_MAP[exam_id])
             for key, value in PACKAGE_THEORITICAL_L2s.items():
                 # Converting to set for efficient searches
                 PACKAGE_THEORITICAL_L2s[key] = set(value)
