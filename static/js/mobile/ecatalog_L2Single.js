@@ -221,7 +221,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 				
 				if ('PT_3' in $scope.package_data.meta) {
-					$scope.mega_package_name= $scope.package_data.meta.PT_2.name;
+					$scope.mega_package_name= $scope.package_data.meta.PT_3.name;
 					$scope.mega_test_count = $scope.package_data.meta.PT_3.test_total;
 					$scope.subPKG[1] = refreshData($scope.package_data.meta.PT_3.desc, 'mega');
 				}
