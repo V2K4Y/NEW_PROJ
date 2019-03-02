@@ -83,6 +83,10 @@
                                 </div>
                             </div>
                         </div>
+                        <center>
+                            <input type="file" value="drop json file here" style="display: none;" id="upload_json_files" multiple />
+                            <div id="json_file_content"></div>
+                        </center>
                     </div>
                 </div>
                 <div class="col-sm-12 col-md-6">
@@ -146,7 +150,6 @@
         </form>
     </div>
 </div>
-
 <!-- Modal -->
 <div class="row" style="z-index: 1;">
     <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
@@ -190,5 +193,6 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/upload_json.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/taxonomy_create_L5.js') }}"></script>
 {% end %}
