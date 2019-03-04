@@ -286,11 +286,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if (ul_child.length < 3) {
 			var column_count = ul_child.length;
 		}
-		result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
+		if (pack == 'normal') {
+			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:1;-webkit-column-count:1;column-count:1;">`;
+		}
+		else if (pack == 'mega') {
+			result_html += `<ul class="tsUn_ExamLevel_first ts_Bundle ts_MobileBundle" style="-moz-column-count:1;-webkit-column-count:1;column-count:1;">`;
+		}
 		for (var i=0; i<ul_child.length; i++) {
 			var temp = $.parseHTML(ul_child[i].innerHTML);
-			result_html += `<li><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
 			if (pack == 'normal') {
+				result_html += `<li class="tsUn_ExamHover"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
 				result_html += `<ul class="tsUn_ExamLevel_Second">`;
 				var L1_child = temp[1].children;
 				for (var j=0; j<L1_child.length; j++){
@@ -298,6 +303,20 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
 				}
 				result_html += `</ul>`;
+			}
+			else if (pack == 'mega') {
+				result_html += `<li class="tsUn_ExamHover mob_bundleListClose"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent} <i class="fa fa-plus ts_Mob_plus" aria-hidden="true"></i></span>`;
+				result_html += `<div class="Mob_Bundle_Hoverblock Bundle_hideBoxOpen">
+				<ul class="Hover_allExam">
+				`;
+				var L1_child = temp[1].children;
+				for (var j=0; j<L1_child.length; j++){
+					var temp2 = $.parseHTML(L1_child[j].innerHTML);
+					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				}
+				result_html += `</ul>
+				</div>
+				`;
 			}
 			result_html += `</li>`;
 		}

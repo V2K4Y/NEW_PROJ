@@ -280,7 +280,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
 		for (var i=0; i<ul_child.length; i++) {
 			var temp = $.parseHTML(ul_child[i].innerHTML);
-			result_html += `<li><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
+			result_html += `<li class="tsUn_ExamHover"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
 			if (pack == 'normal') {
 				result_html += `<ul class="tsUn_ExamLevel_Second">`;
 				var L1_child = temp[1].children;
@@ -289,6 +289,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
 				}
 				result_html += `</ul>`;
+			}
+			else if (pack == 'mega') {
+				result_html += `<div class="Exam_Hoverblock">
+				<ul class="Hover_allExam">
+				`;
+				var L1_child = temp[1].children;
+				for (var j=0; j<L1_child.length; j++){
+					var temp2 = $.parseHTML(L1_child[j].innerHTML);
+					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				}
+				result_html += `</ul>
+				</div>
+				`;
 			}
 			result_html += `</li>`;
 		}

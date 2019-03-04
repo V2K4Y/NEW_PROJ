@@ -1119,3 +1119,43 @@ padding: 0 0 0 27px;
 		margin-top: 20px;
 	}
 }
+
+.ts_MobileBundle{
+  display: none;
+}
+@media (min-width:280px) and (max-width:767px){
+  .ts_desktopBundle,.ts_MobileBundle .Exam_Hoverblock::after{
+    display: none;
+  }
+  .ts_MobileBundle{
+    display: block;
+  }
+  .Mob_Bundle_Hoverblock {
+      width: 100%;
+      border: 1px solid #e6e6e6;
+      padding: 15px 15px;
+      background: #fbfbfb;
+      border-radius: 7px;
+  }
+  .Mob_Bundle_Hoverblock .Hover_allExam {
+    padding: 0 0;
+    -moz-column-count: 2;
+    -webkit-column-count: 2;
+    column-count: 2;
+  }
+  .Mob_Bundle_Hoverblock .Hover_allExam li {
+    font-size: 13px;
+    color: #565656;
+    padding: 2px 2px;
+  }
+  .ts_MobileBundle li .ts_Mob_plus {
+    color: #bdbdbd;
+    background: #f3f3f3;
+    padding: 3px 7px;
+    font-size: 11px;
+    border-radius: 50px;
+  }
+}
+.Bundle_hideBoxOpen {
+  display: none;
+}
