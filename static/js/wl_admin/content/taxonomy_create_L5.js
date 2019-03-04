@@ -16,11 +16,14 @@ function init() {
 
 function updateLanguage() {
     // Initialize the select options with supported languages. Later it is to be obtained through API call.
-    var html = "";
-    for (var key in LANG_MAP) {
-        html += `<option value="${key}">${LANG_MAP[key]}</option>`;
-    }
-    document.getElementById('lang_supported').innerHTML = html;
+    var url = '/static/json/languages_map.json';
+    $.getJSON(url, function(json_data) {
+        var html = "";
+        for (var key in json_data) {
+            html += `<option value="${key}">${json_data[key]['fullname']}</option>`;
+        }
+        document.getElementById('lang_supported').innerHTML = html;
+    });
 }
 
 function addSection() {
