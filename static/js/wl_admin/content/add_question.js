@@ -28,15 +28,21 @@ function init_ontrigger(data) {
          4. Updating Add Explanation Button for new questions.
         */
         var options = "";
-        for (var idx = 0; idx < arr.length; ++idx) {
-            child = arr[idx];
-            if(id == 'lang_code') {
-                options += `<option value="${child[0]}">${child[1]}</option>`;
-            } else {
+        if(id == 'lang_code') {
+            $.getJSON('/static/json/languages_map.json', function(json_data) {
+                for(var idx = 0; idx<arr.length; ++idx) {
+                    options += `<option value="${arr[idx]}">${json_data[arr[idx]]['fullname']}</option>`;
+                }
+                $(`#${id}`).html(options);
+            });
+        }
+        else {
+            for (var idx = 0; idx < arr.length; ++idx) {
+                child = arr[idx];
                 options += `<option value="${child}">${child}</option>`;
             }
+            $(`#${id}`).html(options);
         }
-        $(`#${id}`).html(options);
         var c_val = getCookies()["qs_" + id];
         if (c_val) {
             $(`#${id}`).val(c_val);
