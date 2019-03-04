@@ -9,6 +9,7 @@ from time import sleep
 import bs4
 from bs4 import Tag
 from io import BytesIO
+import shutil, os
 # from eg_settings import *
 
 
@@ -496,7 +497,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 	current_api_link=base_api_url+"admin/updateAjaxL5_Section?L5_id="+str( l5_id )
 	if access_code != "" :
 		current_api_link +="&access_code="+access_code
-	cookies={ "zarget_visitor_info":'%7B%7D', "eg_user":user_cookie }
+	cookies={"eg_user":user_cookie}
 	r=requests.get( current_api_link, cookies=cookies )
 	# print( current_api_link )
 	# print( r.text )
@@ -531,6 +532,29 @@ def import_json_with( data_map ) :
 		defined_L4_name = L4_name[ index ]
 		create_defined_L4_name = True
 		read_json_file_and_submit( 0, 1 )
+
+
+def pluggable_import_init(session_id):
+	if not session_id:
+		return
+	fname = "%s/%s/data_map.json" % (os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH"), session_id)
+	with open(fname, 'r', encoding='utf-8') as f:
+		data_map = json.loads(f.read())
+	return data_map
+
+
+def pluggable_import_exit(session_id):
+	if not session_id:
+		return
+	shutil.rmtree("%s/%s" % (os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH"), session_id))
+
+
+if __name__ == "__main__":
+	session_id = sys.argv[1]
+	data_map = pluggable_import_init(session_id)
+	import_json_with(data_map)
+	pluggable_import_exit(session_id)
+
 
 # if __name__ == "__main__" :
 # 	# L0="521" #Banking

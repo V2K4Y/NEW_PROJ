@@ -3,6 +3,7 @@ function read_files_and_render_details() {
 	var all_files = document.getElementById('upload_json_files').files;
 	var tbl = document.createElement('table');
 	tbl.style.width = '100%';
+	tbl.style.borderCollapse = "collapse";
 	tbl.setAttribute('border', '1');
 	for ( var i = 0; i <all_files.length; i++ ) {
 		const selectedFile = all_files[i];
@@ -51,7 +52,9 @@ function read_files_and_render_details() {
 					"Json-Val": e.target.result
 				};
 				var tbdy = document.createElement('tbody');
+				tbdy.style.borderTop = "25px solid white";
 				var th = document.createElement('th');
+				th.style.background = "aliceblue";
 				var thr = document.createElement('tr');
 				th.appendChild( document.createTextNode( test_name ) );
 				th.setAttribute( 'colSpan', '2' );
@@ -65,10 +68,10 @@ function read_files_and_render_details() {
 						}
 						var td = document.createElement('td');
 						td.appendChild( document.createTextNode( td_key ) );
-						td.setAttribute( "style", "max-height: 200px;width: 500px;display: inline-block;overflow: auto;border:none;" );
+						td.setAttribute( "style", "max-height: 200px;display: inline-block;overflow: auto;border:none;" );
 						tr.appendChild(td);
 						var td = document.createElement('td');
-						td.setAttribute( "style", "max-height: 200px;width: 500px;display: inline-block;overflow: auto;border:none;" );
+						td.setAttribute( "style", "max-height: 200px;display: inline-block;overflow: auto;border:none;" );
 						if ( td_key == "Test-Name" || td_key == "L4-Name" || td_key == "Json-Val" ) {
 							var input = document.createElement( "input" );
 							input.setAttribute( "name", td_key );
@@ -87,7 +90,7 @@ function read_files_and_render_details() {
 							td.appendChild( span );
 						}
 						// td.appendChild(document.createTextNode(tr_data[ td_key ]));
-						tr.appendChild(td)
+						tr.appendChild(td);
 						tbdy.appendChild(tr);
 					}
 				}
@@ -105,17 +108,6 @@ function read_files_and_render_details() {
 }
 jQuery( "#upload_json_files" ).on( "change", function() {
 	read_files_and_render_details();
-	if ( document.getElementById( "submit_json_data_button" ) == null ) {
-		var submit_button = document.createElement('span');
-		submit_button.appendChild(document.createTextNode("Import From Json"));
-		// submit_button.setAttribute( "value", "Import From Json" );
-		submit_button.setAttribute( "id", "submit_json_data_button" );
-		submit_button.setAttribute( "style", "border: solid 1px;padding: 10px;display: inline-block;margin: 5px;background: #cccc;cursor:pointer;" );
-		document.getElementById( "json_file_content" ).parentElement.appendChild( submit_button );
-		jQuery("#submit_json_data_button").on( 'click', function() {
-			submit_data_to_url();
-		});
-	}
 });
 
 function submit_data_to_url() {
@@ -140,34 +132,29 @@ function submit_data_to_url() {
 		"L1"			: L1,
 		"L2"			: L2,
 		"L3"			: L3,
-		"base_api_url"	: "http://localhost:8001/",
+		"base_api_url"	: location.origin + '/',
 		"user_cookie"	: "cookie_value",
 		"L5_name"		: L5_name_arr,
 		"L4_name"		: L4_name_arr,
 		"json_val"		: json_val_arr
 	};
+	
 	jQuery.ajax({
-		"url" : "http://localhost/test.php",
-		"type": "POST",
-		"data": {
-			"data_map"	: JSON.stringify( submit_data_map )
-		},
+		url : location.pathname,
+		type: "POST",
+		contentType: "application/json",
+		data: JSON.stringify( submit_data_map ),
+		dataType: 'json',
 		success: function( response ) {
 			console.log( "Tests are being imported " );
 		}
 	});
-	jQuery("#submit_json_data_button").html( "Import in progress" );
-	jQuery("#submit_json_data_button").off( 'click' );
 }
-jQuery("#L3").on('change', function(){
-	if ( jQuery("#L3").val() != null ) {
-		jQuery("#upload_json_files").css("display", "unset");
+
+function submitCheck() {
+	if(!$('form')[0].checkValidity()) {
+		$("form input[type='submit']").click();
+	} else {
+		submit_data_to_url();
 	}
-});
-jQuery(window).ready( function() {
-	setTimeout( function(){
-		if ( jQuery("#L3").val() != null ) {
-			jQuery("#upload_json_files").css("display", "unset");
-		}
-	}, 1000);
-} );
+}
