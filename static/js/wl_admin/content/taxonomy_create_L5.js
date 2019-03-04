@@ -1,29 +1,26 @@
 // ###################################
-LANG_MAP = {
-    '1': 'English',
-    '2': 'Hindi',
-    '3': 'Eng-Hindi'
-}
 SEC_COUNT = 0
+LANG_MAP = {}
 window.onload = init();
 // ###################################
 
 function init() {
     updateL0("L4");
     $('.card_001').fadeIn(500);
-    updateLanguage();
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var key in json_data)
+            LANG_MAP[key] = json_data[key]['fullname'];
+        updateLanguage();
+    });
 }
 
 function updateLanguage() {
     // Initialize the select options with supported languages. Later it is to be obtained through API call.
-    var url = '/static/json/languages_map.json';
-    $.getJSON(url, function(json_data) {
-        var html = "";
-        for (var key in json_data) {
-            html += `<option value="${key}">${json_data[key]['fullname']}</option>`;
-        }
-        document.getElementById('lang_supported').innerHTML = html;
-    });
+    var html = "";
+    for (var key in LANG_MAP) {
+        html += `<option value="${key}">${LANG_MAP[key]}</option>`;
+    }
+    document.getElementById('lang_supported').innerHTML = html;
 }
 
 function addSection() {
@@ -95,10 +92,11 @@ function addSection() {
         // append html
         html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
         $('.test_detail').append(html);
-    } else {
-        alert("Max allowed section is 10");
-    }
-    SEC_COUNT += 1;
+        
+} else {
+    alert("Max allowed section is 10");
+}
+SEC_COUNT += 1;
 }
 
 function getSelectLanguages() {
