@@ -706,7 +706,8 @@ transition: all .2s ease;
 }
 .tsP_paper_price {
 margin: 15px 0 0 0;
-font-family: Roboto;
+font-family: montserrat;
+font-weight: 700;
 }
 .tsP_paper_price .tsP_priceless {
 font-size: 27px;
@@ -825,6 +826,10 @@ border-radius: 5px;
 }
 .tsUn_pkgKey {
 margin: 0 0 15px 0;
+}
+.tsUn_pkgKey span {
+  font-family: montserrat !important;
+  font-weight: 700;
 }
 .tsUn_KeyFeatureDiv {
 position: relative;
@@ -960,7 +965,6 @@ padding: 0 0 0 27px;
   position: relative;
   overflow-y: auto;
   max-height: 312px;
-  min-height: 315px;
 }
 @media (min-width:260px) and (max-width:767px){
 .tsUn_pkg_block {
@@ -1050,11 +1054,10 @@ padding: 0 0 0 27px;
 }
 @media (min-width:280px) and (max-width:767px){
   .tsUn_pkgExamTabs li {
-    width: 50%;
+    width: 100%;
 }
 .tsUn_pkgExamTabs > li > a {
   font-size: 13px;
-  height: 75px;
   vertical-align: middle;
   transform: unset;
   overflow: auto;
@@ -1062,7 +1065,7 @@ padding: 0 0 0 27px;
 .tsUn_pkgExamTabs > li.active > a, .tsUn_pkgExamTabs > li.active > a:hover, 
 .tsUn_pkgExamTabs > li.active > a:focus {
       font-size: 14px;
-      padding: 9px 13px;
+      padding: 0px;
       transform: unset;
 }
 .sub_package {
@@ -1074,11 +1077,12 @@ padding: 0 0 0 27px;
 
 @media (min-width:280px) and (max-width:767px){
 	.tsUn_pkgExamTabs li {
-		display: table;
+    display: table;
+    border-bottom: 1px solid #dbd6d6;
 	}
 	.tsUn_pkgExamTabs > li > a {
 		font-size: 15px;
-		height: 86px;
+		height: 56px;
 		vertical-align: middle;
 		transform: unset;
 		overflow: auto;
@@ -1087,13 +1091,11 @@ padding: 0 0 0 27px;
 		color: #060814;
 		font-family: raleway-semibold;
 		padding: 7px 6px;
-		transform: translateY(11px);
 	}
 	.testSunlock_quesPaper {
 		text-align: center;
 	}
 	.testSunlock_text {
-		color: #95a4b7;
 		font-size: 17px;
 	}
 	.testSunlock_heading {
