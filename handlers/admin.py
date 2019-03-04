@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
-from settings import replaceImage, replaceSupSub
+from settings import replaceImage, replaceSupSub, externalServices
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
@@ -288,6 +288,33 @@ class RenameTestSection(BaseHandler):
                 await connection.execute(q, qdata, L5)
 
         self.redirect("/admin/rename_test_section")
+
+
+class PluggableImportFromJSON(BaseHandler):
+    @userLevel6
+    def get(self):
+        if self.get_argument('new_import', None):
+            self.render("admin/pluggable_import/new_import.html")
+        elif self.get_argument('ongoing_import', None):
+            self.render("admin/pluggable_import/ongoing_imports.html")
+        else:
+            self.render("admin/pluggable_import/homepage.html")
+
+    @userLevel6
+    async def post(self):
+        data_map  = self.request.body
+        session_id = (await IOLoop.current().run_in_executor(None, uuid4)).hex
+        folder_path = "%s/%s" % (os.getenv('PLUGGABLE_IMPORT_QUEUE_PATH'), session_id)
+        os.mkdir(folder_path)
+        file_path = "%s/%s" % (folder_path, 'data_map.json')
+        with open(file_path, 'wb') as f:
+            f.write(data_map)
+        data = {
+            'session_id': session_id,
+            'eg_hosttable_prefix': self.eg_hosttable_prefix
+            }
+        agent_url = 'http://localhost:%s/%s' % (os.getenv('BROADCAST_AGENT_PORT'), 'process_queues/pluggable_import')
+        await externalServices(self.settings['log'], agent_url, data)
 
 
 class TaxonomyCreateHome(BaseHandler):
