@@ -266,7 +266,6 @@ body{
   font-size: 36px;
 }
 .testSunlock_text {
-  color: #95a4b7;
   font-size: 23px;
 }
 .testSunlock_paper {
@@ -852,7 +851,8 @@ transition: all .2s ease;
 }
 .tsP_paper_price {
 margin: 15px 0 0 0;
-font-family: Roboto;
+font-family: montserrat;
+font-weight: 700;
 }
 .tsP_paper_price .tsP_priceless {
 font-size: 27px;
@@ -972,6 +972,10 @@ border-radius: 5px;
 .tsUn_pkgKey {
 margin: 0 0 15px 0;
 }
+.tsUn_pkgKey span {
+  font-family: montserrat !important;
+  font-weight: 700;
+}
 .tsUn_KeyFeatureDiv {
 position: relative;
 overflow: hidden;
@@ -1035,7 +1039,6 @@ border-radius: 5px;
 }
 .pkg_bundleName {
 width: 100%;
-min-height: 300px;
 margin: 0 auto;
 display: -webkit-flex;
 display: flex;
@@ -1085,6 +1088,9 @@ overflow: hidden;
 }
 .tsUn_ExamLevel_Second {
 padding: 0 0 0 27px;
+-moz-column-count: 2;
+-webkit-column-count: 2;
+column-count: 2;
 }
 .tsUn_ExamLevel_Second > li::before {
   display: inline-block;
@@ -1106,7 +1112,6 @@ padding: 0 0 0 27px;
   position: relative;
   overflow-y: auto;
   max-height: 312px;
-  min-height: 315px;
 }
 @media (min-width:260px) and (max-width:767px){
 .tsUn_pkg_block {

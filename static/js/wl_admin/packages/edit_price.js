@@ -35,13 +35,13 @@ function getTableRow(idx, node) {
         <td>&#8377; ${node[4]}</td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="l0_orig_price" min="${node[5]}" value="${node[3]}" step="0.01">
+                <input class="form-control" type="number" name="pack_orig_price" min="${node[5]}" value="${node[3]}" step="0.01">
                 <input type="submit" style="display: none">
             </form>
         </td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="l0_curr_price" min="${node[5]}" value="${node[4]}" step="0.01">
+                <input class="form-control" type="number" name="pack_curr_price" min="${node[5]}" value="${node[4]}" step="0.01">
                 <input type="submit" style="display: none">
             </form>
         </td>
@@ -67,8 +67,8 @@ function updatePrice(obj) {
     });
     var old_l0_orig_price = parseFloat(tr_handle.find("td:eq(2)").text().split(" ")[1]);
     var old_l0_curr_price = parseFloat(tr_handle.find("td:eq(3)").text().split(" ")[1]);
-    var new_l0_orig_price = parseFloat(tr_handle.find("input[name=l0_orig_price]").val());
-    var new_l0_curr_price = parseFloat(tr_handle.find("input[name=l0_curr_price]").val());
+    var new_l0_orig_price = parseFloat(tr_handle.find("input[name=pack_orig_price]").val());
+    var new_l0_curr_price = parseFloat(tr_handle.find("input[name=pack_curr_price]").val());
     if(new_l0_orig_price < new_l0_curr_price) {
         form_valid = false;
         generateAlert(false, "Original price cannot be less than current price");
@@ -81,8 +81,8 @@ function updatePrice(obj) {
 
     // Submit form data
     var formData = new FormData();
-    formData.append('l0_orig_price', new_l0_orig_price);
-    formData.append('l0_curr_price', new_l0_curr_price);
+    formData.append('pack_orig_price', new_l0_orig_price);
+    formData.append('pack_curr_price', new_l0_curr_price);
     formData.append('pack_id', tr_handle.find("input[name=pack_id]").val());
     var url = "/api/v1/wl_admin/ajax_packages?update_price";
     $.ajax({
@@ -108,8 +108,8 @@ function updatePrice(obj) {
 }
 
 function resetFormData(tr_handle) {
-    tr_handle.find("input[name=l0_orig_price]").val(tr_handle.find("td:eq(2)").text().split(" ")[1]);
-    tr_handle.find("input[name=l0_curr_price]").val(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+    tr_handle.find("input[name=pack_orig_price]").val(tr_handle.find("td:eq(2)").text().split(" ")[1]);
+    tr_handle.find("input[name=pack_curr_price]").val(tr_handle.find("td:eq(3)").text().split(" ")[1]);
 }
 
 function generateAlert(status, msg) {

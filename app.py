@@ -122,6 +122,7 @@ class Application(tornado.web.Application):
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
+            (r"/admin/pluggable_import_from_json", handlers.admin.PluggableImportFromJSON),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
