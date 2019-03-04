@@ -110,7 +110,10 @@ function update_lang_supp(lg_arr, lang_code) {
     var options = "";
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         for(var idx = 0; idx<lg_arr.length; ++idx) {
-            options += `<option value="${lg_arr[idx]}">${json_data[lg_arr[idx]]['fullname']}</option>`;
+            if(lang_code == lg_arr[idx])
+                options += `<option value="${lg_arr[idx]}" selected>${json_data[lg_arr[idx]]['fullname']}</option>`;
+            else
+                options += `<option value="${lg_arr[idx]}">${json_data[lg_arr[idx]]['fullname']}</option>`;
         }
         $('#lang_code').html(options);
     });
