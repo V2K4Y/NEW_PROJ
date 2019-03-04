@@ -120,7 +120,7 @@
 								<ul class="nav nav-tabs tsUn_pkgExamTabs">
 									<li class="{{!(normal_package_name?'active':'')}}" ng-show="normal_package_name"><a data-toggle="tab" href="#home">Unlock <span ng-bind="normal_package_name"></span> Bundle</a></li>
 									<li class="{{!((!normal_package_name && normal_package_name2)?'active':'')}}" ng-show="normal_package_name2"><a data-toggle="tab" href="#home2">Unlock <span ng-bind="normal_package_name2"></span> Bundle</a></li>
-									<li class="{{!((!normal_package_name && !normal_package_name2 && mega_package_name)?'active':'')}}" ng-show="mega_package_name"></li><a data-toggle="tab" href="#menu2" ng-if="megaPack.length>0" ng-click="megaPackDown()">Unlock All Bundle</a></li>
+									<li class="{{!((!normal_package_name && !normal_package_name2 && mega_package_name)?'active':'')}}" ng-show="mega_package_name"><a data-toggle="tab" href="#menu2" ng-if="megaPack.length>0" ng-click="megaPackDown()">Unlock All Bundle</a></li>
 								 </ul>
 								<div class="tab-content tsUn_pkg_bundleOpen">
 									<div id="home" class="tab-pane fade {{!(normal_package_name?'in active':'')}}">
