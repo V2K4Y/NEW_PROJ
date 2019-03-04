@@ -10,6 +10,8 @@ Architecture for broadcasting changes from 1 app server to all app servers
 
 REFRESH_ROUTE_URL = 'http://localhost:%s/wl_admin/memrefresh/wlclient'
 LISTENING_AGENTS_PORTS = ['8001', '8002', '8003']
+PYTHON_PATH = 'python'
+MAX_PLUGGABLE_IMPORT_PROCESSES = 5
 
 from dotenv import load_dotenv
 import tornado.ioloop
@@ -18,7 +20,8 @@ import aiohttp
 from aiohttp.client_exceptions import ClientConnectionError
 import logging
 from os.path import dirname, join, exists
-import os
+import os, glob
+import subprocess
 
 dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
@@ -43,15 +46,34 @@ class Update(RequestHandler):
                 except ClientConnectionError as err:
                     logger.error(' | %s', err.strerror)
 
+
+class PluggableImportProcess(RequestHandler):
+    async def post(self):
+        ##############################################################
+        session_id = self.get_body_argument('session_id')
+        eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
+        if str(eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
+            return self.write("0")
+        ##############################################################
+        service_file = 'util/general/pluggable_import.py'
+        existing_processes = next(os.walk(os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")))[1]
+        if len(existing_processes) <= MAX_PLUGGABLE_IMPORT_PROCESSES and session_id in existing_processes:
+            cmd = [PYTHON_PATH, service_file, session_id]
+            subprocess.Popen(cmd)
+        return self.write("1")
+
+
 class Application(tornado.web.Application):
     def __init__(self, port):
         routes = [
-            (r"/", Update)
+            (r"/", Update),
+            (r"/process_queues/pluggable_import", PluggableImportProcess)
         ]
         tornado.web.Application.__init__(self, handlers=routes)
         logger.info('Listening on port: %s' % port)
         # For the world to exist peacefully, this application should always listen on localhost.
         self.listen(port, address='127.0.0.1')
+
 
 if __name__ == '__main__':
     application = Application(os.getenv('BROADCAST_AGENT_PORT'))
