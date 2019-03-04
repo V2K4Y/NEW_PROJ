@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
-from settings import replaceImage, replaceSupSub, decodeLanguageCode
+from settings import replaceImage, replaceSupSub
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
@@ -993,12 +993,11 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
         if res['origin_source'] == ehp or exclusive_access:
             sect = escape.json_decode(res['sect_data'])[L5_Section]
-            lang_supported = decodeLanguageCode(escape.json_decode(res['lang_supported']))
             data = {
                 'slug_pos': sect['slug_pos'],
                 'slug_neg': sect['slug_neg'],
                 'curr_que': sect['q_count']+1,
-                'lang_supported': lang_supported
+                'lang_supported': escape.json_decode(res['lang_supported'])
             }
             self.write(data)
         else:
@@ -1047,7 +1046,7 @@ class updateAjaxQuePreload(BaseHandler):
                     if sec['sec_id'] == L5_Section:
                         if 0 <= q_no < len(sec['sec_questions']):
                             que = sec['sec_questions'][q_no]
-                            q_data['lang_supported'] = decodeLanguageCode(lang_supported)
+                            q_data['lang_supported'] = lang_supported
                             q_data['last_q_no'] = len(sec['sec_questions']) 
                             q_data['lang_code'] = lang_code
                             q_data['max_marks'] = que['max_marks']

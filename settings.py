@@ -57,6 +57,7 @@ async def get_config():
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'recruitment_client_id': 28,
+        'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger()
     }
 ################################################################################################################################
@@ -73,8 +74,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     4. getCurrentTime()         : Used to get the current UTC aware datetime object
     5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the sunscribed content
     6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    7. decodeLanguageCode()     : Used to convert a list of language code into a dictionary of code & name
-    8. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
+    7. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
 '''
 
 def seo_transform(x):
@@ -238,14 +238,6 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
 
-def decodeLanguageCode(x):
-    DS = []
-    for i in x:
-        if   i == '1': DS.append((i, 'English'))
-        elif i == '2': DS.append((i, 'Hindi'))
-        elif i == '3': DS.append((i, 'Eng-Hindi'))
-        else         : return []
-    return DS
 
 async def broadcastUpdate(log, eg_hosttable_prefix):
     payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
@@ -261,10 +253,10 @@ async def broadcastUpdate(log, eg_hosttable_prefix):
 '''
 Below functions initialize various states, that are critical for application while running.
 They are listed below:
-    1. generate_menu()                      :   Create base.html from base.template having the updated static menu
-    2. generate_coupon_group_json()         :   Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    3. generate_external_common_menu_json() :   Generates the JSON for testseries menu shown in the edugorilla.com
-    4. initializeWhiteLabelClientConfig()   :   Initializes whilelabel client list critical for in-memory quick access throughout the application
+    1. generate_menu()                      :  Create base.html from base.template having the updated static menu
+    2. generate_external_common_menu_json() :  Generates the JSON for testseries menu shown in the edugorilla.com
+    3. initializeWhiteLabelClientConfig()   :  Initializes whilelabel client list critical for in-memory quick access throughout the application
+    4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
 '''
 
 #################################################################
@@ -469,5 +461,11 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 # This method of update is also apt for cases when a new client gets added for which no key with his domain will exist in "config['whitelabel_clientlist']"
                 config['whitelabel_clientlist'][dom] = data
 #################################################################
+
+# 4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
+def getSupportedLanguages():
+    with open('static/json/languages_map.json', 'r', encoding='utf-8') as f:
+        lang_data = escape.json_decode(f.read())
+    return lang_data
 
 ################################################################################################################################

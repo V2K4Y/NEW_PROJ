@@ -1,6 +1,6 @@
 from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
-from settings import replaceImage, replaceSupSub, decodeLanguageCode
+from settings import replaceImage, replaceSupSub
 from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
 from settings import broadcastUpdate
 import os
@@ -472,7 +472,7 @@ class TaxonomyCreateL5(BaseHandler):
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
         # Verify all the keys in languages supported
-        if not decodeLanguageCode(lang_supported):
+        if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
             return self.write("<h1>Invalid language choosen</h1>")
 
         # Conversions 1
