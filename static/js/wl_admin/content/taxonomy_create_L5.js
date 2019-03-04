@@ -1,24 +1,26 @@
 // ###################################
 SEC_COUNT = 0
+LANG_MAP = {}
 window.onload = init();
 // ###################################
 
 function init() {
     updateL0("L4");
     $('.card_001').fadeIn(500);
-    updateLanguage();
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var key in json_data)
+            LANG_MAP[key] = json_data[key]['fullname'];
+        updateLanguage();
+    });
 }
 
 function updateLanguage() {
     // Initialize the select options with supported languages. Later it is to be obtained through API call.
-    var url = '/static/json/languages_map.json';
-    $.getJSON(url, function(json_data) {
-        var html = "";
-        for (var key in json_data) {
-            html += `<option value="${key}">${json_data[key]['fullname']}</option>`;
-        }
-        document.getElementById('lang_supported').innerHTML = html;
-    });
+    var html = "";
+    for (var key in LANG_MAP) {
+        html += `<option value="${key}">${LANG_MAP[key]}</option>`;
+    }
+    document.getElementById('lang_supported').innerHTML = html;
 }
 
 function addSection() {
@@ -27,76 +29,74 @@ function addSection() {
         $('form').find(':submit').click();
         return;
     }
-    $.getJSON('/static/json/languages_map.json', function(json_data) {
-        // First section click actions
-        if (SEC_COUNT == 0) {
-            $('#infoModal').modal("show");                  // Show instructions in modal
-            $('#lang_supported').attr("disabled", true);    // Disable further language selection
-            $('#enable_sec_timing').attr("disabled", true);        // Disable sectional timing toggle
-            $('.card_003').show();                          // Unhide section card
-        }
-        // Geneal section add
-        if (SEC_COUNT < 10) {
-            function getInputBox(input_name, text_visible, text_placeholder, type = 'text') {
-                var elem = "";
-                if (type == 'text') {
-                    // Required
-                    elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
-                } else if (type == 'number') {
-                    // Required
-                    elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="0" max="10800" required>`;
-                } else if (type == 'checkbox') {
-                    // Optional
-                    elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
-                }
-                // For checkbox type, below construct update "for" attribute of label, to increase the area of click
-                return `
-                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
-                    <div class="col-md-8">
-                        ${elem}
-                    </div>
-                    `;
-            }
-            var selected_languages = getSelectLanguages();
-            // Incrementally ask for all languages section name
-            var html = "";
-            var input_name = ""; var text_visible = ""; var text_placeholder = "";
-            for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
-                input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
-                text_visible = `${json_data[selected_languages[idx_lang]]['fullname']} Sect. Name`;
-                text_placeholder = "Enter name";
-                html += getInputBox(input_name, text_visible, text_placeholder);
-            }
-            // +ve marks
-            text_placeholder = "Multiple values should be comma separated";
-            input_name = `mark_pos_${SEC_COUNT}`;
-            text_visible = `+ve Mark variations (per question)`;
-            html += getInputBox(input_name, text_visible, text_placeholder);
-            // -ve marks
-            text_placeholder = "Multiple values should be comma separated";
-            input_name = `mark_neg_${SEC_COUNT}`;
-            text_visible = `-ve Mark variations (per question)`;
-            html += getInputBox(input_name, text_visible, text_placeholder);
-            // Section time (optional)
-            if ($('#enable_sec_timing').prop("checked")) {
-                text_placeholder = "Maximum time in seconds";
-                input_name = `sec_time_${SEC_COUNT}`;
-                text_visible = `Section time`;
-                html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
-            }
-            // shuffling
-            input_name = `disable_shuffling_${SEC_COUNT}`;
-            text_visible = `Disable Shuffling`;
-            html += getInputBox(input_name, text_visible, '', 'checkbox');
-            // append html
-            html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
-            $('.test_detail').append(html);
-        
-    } else {
-        alert("Max allowed section is 10");
+    // First section click actions
+    if (SEC_COUNT == 0) {
+        $('#infoModal').modal("show");                  // Show instructions in modal
+        $('#lang_supported').attr("disabled", true);    // Disable further language selection
+        $('#enable_sec_timing').attr("disabled", true);        // Disable sectional timing toggle
+        $('.card_003').show();                          // Unhide section card
     }
-    SEC_COUNT += 1;
-    });
+    // Geneal section add
+    if (SEC_COUNT < 10) {
+        function getInputBox(input_name, text_visible, text_placeholder, type = 'text') {
+            var elem = "";
+            if (type == 'text') {
+                // Required
+                elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+            } else if (type == 'number') {
+                // Required
+                elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="0" max="10800" required>`;
+            } else if (type == 'checkbox') {
+                // Optional
+                elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
+            }
+            // For checkbox type, below construct update "for" attribute of label, to increase the area of click
+            return `
+                <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                <div class="col-md-8">
+                    ${elem}
+                </div>
+                `;
+        }
+        var selected_languages = getSelectLanguages();
+        // Incrementally ask for all languages section name
+        var html = "";
+        var input_name = ""; var text_visible = ""; var text_placeholder = "";
+        for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
+            input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
+            text_visible = `${LANG_MAP[selected_languages[idx_lang]]} Sect. Name`;
+            text_placeholder = "Enter name";
+            html += getInputBox(input_name, text_visible, text_placeholder);
+        }
+        // +ve marks
+        text_placeholder = "Multiple values should be comma separated";
+        input_name = `mark_pos_${SEC_COUNT}`;
+        text_visible = `+ve Mark variations (per question)`;
+        html += getInputBox(input_name, text_visible, text_placeholder);
+        // -ve marks
+        text_placeholder = "Multiple values should be comma separated";
+        input_name = `mark_neg_${SEC_COUNT}`;
+        text_visible = `-ve Mark variations (per question)`;
+        html += getInputBox(input_name, text_visible, text_placeholder);
+        // Section time (optional)
+        if ($('#enable_sec_timing').prop("checked")) {
+            text_placeholder = "Maximum time in seconds";
+            input_name = `sec_time_${SEC_COUNT}`;
+            text_visible = `Section time`;
+            html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
+        }
+        // shuffling
+        input_name = `disable_shuffling_${SEC_COUNT}`;
+        text_visible = `Disable Shuffling`;
+        html += getInputBox(input_name, text_visible, '', 'checkbox');
+        // append html
+        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
+        $('.test_detail').append(html);
+        
+} else {
+    alert("Max allowed section is 10");
+}
+SEC_COUNT += 1;
 }
 
 function getSelectLanguages() {

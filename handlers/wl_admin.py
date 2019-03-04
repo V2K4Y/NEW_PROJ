@@ -449,7 +449,6 @@ class TaxonomyCreateL5(BaseHandler):
         duration = self.get_body_argument('duration')
         origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
-        print(lang_supported)
         enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
         if origin_source is None:
             # These are the cases of operations team input
