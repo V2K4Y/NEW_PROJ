@@ -1,9 +1,14 @@
 "use strict";
+var LANG_MAP = {}
 window.onload = init_onload();
 
 function init_onload() {
     updateL0('L5_Section');
     $('.card_001').fadeIn(500);
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var key in json_data)
+            LANG_MAP[key] = json_data[key]['fullname'];
+    });
 }
 
 // One by one the functionality of updateL5_SectionMarksCallback() is transferred in init_ontrigger()
@@ -29,12 +34,10 @@ function init_ontrigger(data) {
         */
         var options = "";
         if(id == 'lang_code') {
-            $.getJSON('/static/json/languages_map.json', function(json_data) {
-                for(var idx = 0; idx<arr.length; ++idx) {
-                    options += `<option value="${arr[idx]}">${json_data[arr[idx]]['fullname']}</option>`;
-                }
-                $(`#${id}`).html(options);
-            });
+            for(var idx = 0; idx<arr.length; ++idx) {
+                options += `<option value="${arr[idx]}">${LANG_MAP[arr[idx]]}</option>`;
+            }
+            $(`#${id}`).html(options);
         }
         else {
             for (var idx = 0; idx < arr.length; ++idx) {
