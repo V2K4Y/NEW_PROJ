@@ -228,7 +228,7 @@ function getCookies() {
 function add_template_1() {
     function addAnswer() {
         return `
-        <button class="btn btn-sm btn-danger" type="button" disabled>
+        <div class="btn btn-sm btn-danger" type="button" disabled>
             <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
             <select name='answer' id='answer' required>
                 <option value="0">OPTION 1</option>
@@ -236,7 +236,7 @@ function add_template_1() {
                 <option value="2">OPTION 3</option>
                 <option value="3">OPTION 4</option>
             </select>
-        </button>
+        </div>
         `;
     }
     var html = `
