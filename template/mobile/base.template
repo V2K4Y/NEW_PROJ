@@ -78,12 +78,14 @@
                 <a target="_self" itemprop="url" href="/"> <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="lazyloading"></a>
                 <!-- mobile nob css start -->
                 <div class="mob_ts_Phone_modal">
+                {% if r_data.get('contact_no') %}
                     <a href="" id="mob_ts_mobNob">
                         <i class="fa fa-phone" aria-hidden="true"></i>
                     </a>
                     <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal">
                         <a href="tel:+91-{{ r_data['contact_no'] }}"><p id="phoneText">+91-{{ r_data['contact_no'] }}</p></a>
                     </div>
+                {% end %}
                 </div>
                 <!-- mobile nob css start -->
                 <a ng-click="open_redeem_promo()" class="MobTs_Promo_code">Activation Key</a>

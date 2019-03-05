@@ -57,6 +57,7 @@ async def get_config():
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'recruitment_client_id': 28,
+        'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger()
     }
 ################################################################################################################################
@@ -71,10 +72,9 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     2. replaceImage()           : Used for replacing uploaded image name with new random image name before question submit in admin.py
     3. replaceSupSub()          : Used for replacing superscript & subscript shortcode before question submit in admin.py
     4. getCurrentTime()         : Used to get the current UTC aware datetime object
-    5. updateL0WLPackInfo()     : To update the description, test_count for L0 packages based on the sunscribed content
+    5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the sunscribed content
     6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    7. decodeLanguageCode()     : Used to convert a list of language code into a dictionary of code & name
-    8. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
+    7. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
 '''
 
 def seo_transform(x):
@@ -119,27 +119,47 @@ def replaceSupSub(x):
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
-    # Get the active packages (as of now these are guaranteed to be L0 only)
+async def updatePackInfo(connection, eg_hosttable_prefix):
+    # Get the active packages
     q = '''
-        SELECT EEP.ID AS pack_id, EEP.pack_name
+        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.level_applicable
         FROM eg_%s_exam_package_wl_client AS EEPWL
         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID;
         ''' % eg_hosttable_prefix
     packages = await connection.fetch(q)
     for pack in packages:
-        # Get the L1 & L2 subscribed list whose name will come in description
-        q = '''
-            SELECT L0.exam_name as L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, exam_id as L2_id
-            FROM eg_examid_package_map AS EPM
-            INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.exam_id
-            INNER JOIN eg_exams AS L2 ON L2.ID = EPM.exam_id
-            INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-            INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-            WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity
-            ''' % eg_hosttable_prefix
-        L2_candidates = await connection.fetch(q, pack['pack_id'])
-        # Get all the subscribed L4s for the subscribed L2s and update tests count based on that.
+        #######################################################################################
+        '''
+        Query level differentiation:
+            • JA is used to refer to L0 / L2 depending on level_applicable 1 / 2 respectively
+            • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
+            • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
+        '''
+        if pack['level_applicable'] == 0:
+            # Get the subscribed L2s with their parnet relationship whose name will come in description
+            q = '''
+                SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, EPM.l2_id
+                FROM eg_l2_id_package_map AS EPM
+                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.l2_id
+                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.l2_id
+                WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity;
+                ''' % eg_hosttable_prefix
+        elif pack['level_applicable'] == 2:
+            # Get the subscribed L4s with their parnet relationship whose name will come in description
+            q = '''
+                SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, EPM.l2_id
+                FROM eg_l2_id_package_map AS EPM
+                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.l2_id
+                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                WHERE EPM.package_id=$1 ORDER BY L3.popularity, L4.popularity;
+                ''' % eg_hosttable_prefix
+        #######################################################################################
+        # Aggregate and form insights
+        candidates = await connection.fetch(q, pack['pack_id'])
         q = '''
             SELECT COUNT(1)
             FROM eg_tests
@@ -150,33 +170,35 @@ async def updateL0WLPackInfo(connection, eg_hosttable_prefix):
                 WHERE ES.exam_id=ANY($1::int[]) AND ES.level=4
             );
             ''' % eg_hosttable_prefix
-        test_count = await connection.fetchval(q, [_['l2_id'] for _ in L2_candidates])
+        test_count = await connection.fetchval(q, set([_['l2_id'] for _ in candidates]))
         pack_name = pack['pack_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
-        L0_groups = dict()
-        for L2 in L2_candidates:
-            l0_name, l1_name, l2_name = L2['l0_name'], L2['l1_name'], L2['l2_name']
-            if l0_name not in L0_groups:
-                L0_groups[l0_name] = dict()
-            if l1_name not in L0_groups[l0_name]:
-                L0_groups[l0_name][l1_name] = []
-            L0_groups[l0_name][l1_name].append('<li>%s</li>' % l2_name)
-
+        JA_groups = dict()
+        for cand in candidates:
+            JA, JB, JC = cand['ja'], cand['jb'], cand['jc']
+            if JA not in JA_groups:
+                JA_groups[JA] = dict()
+            if JB not in JA_groups[JA]:
+                JA_groups[JA][JB] = []
+            JA_groups[JA][JB].append('<li>%s</li>' % JC)
+        #######################################################################################
+        # Generate HTML
         breakdown_candidates = ""
-        for l0_name, L1_groups in L0_groups.items():
+        for JA_name, JB_groups in JA_groups.items():
             temp = ""
-            for l1_name, L2s in L1_groups.items():
-                if len(L2s) == 1:
+            for JB_name, JCs in JB_groups.items():
+                if len(JCs) == 1:
                     # With 1 child, mostlt L2 and L1 name is same. So need to create extra list
-                    temp += "<li>%s</li>" % l1_name
+                    temp += "<li>%s</li>" % JB_name
                 else:
-                    temp += "<li>%s<ul>%s</ul></li>" % (l1_name, ''.join(L2s))
-            breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (l0_name, temp)
+                    temp += "<li>%s<ul>%s</ul></li>" % (JB_name, ''.join(JCs))
+            breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (JA_name, temp)
         breakdown = breakdown % breakdown_candidates
         description = description % (pack_name, breakdown)
-
-        q = "UPDATE eg_%s_exam_package_wl_client SET l0_description=$1, l0_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
+        #######################################################################################
+        # Update database
+        q = "UPDATE eg_%s_exam_package_wl_client SET pack_descr=$1, l5_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
         await connection.execute(q, description, test_count, pack['pack_id'])
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
@@ -188,12 +210,12 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             q = '''
                 SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id, X.pack_name
                 FROM (
-                    SELECT EPM.package_id, EPM.exam_id, EP.pack_name
+                    SELECT EPM.package_id, EPM.l2_id, EP.pack_name
                     FROM eg_coupongroup_package_map AS CPM
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
-                    INNER JOIN eg_examid_package_map AS EPM ON CPM.package_id = EPM.package_id
+                    INNER JOIN eg_l2_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                     WHERE CPM.coupongroup_id=$1
-                ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.exam_id
+                ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
                 INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
                 INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                 INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
@@ -216,14 +238,6 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
 
-def decodeLanguageCode(x):
-    DS = []
-    for i in x:
-        if   i == '1': DS.append((i, 'English'))
-        elif i == '2': DS.append((i, 'Hindi'))
-        elif i == '3': DS.append((i, 'Eng-Hindi'))
-        else         : return []
-    return DS
 
 async def broadcastUpdate(log, eg_hosttable_prefix):
     payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
@@ -239,10 +253,10 @@ async def broadcastUpdate(log, eg_hosttable_prefix):
 '''
 Below functions initialize various states, that are critical for application while running.
 They are listed below:
-    1. generate_menu()                      :   Create base.html from base.template having the updated static menu
-    2. generate_coupon_group_json()         :   Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    3. generate_external_common_menu_json() :   Generates the JSON for testseries menu shown in the edugorilla.com
-    4. initializeWhiteLabelClientConfig()   :   Initializes whilelabel client list critical for in-memory quick access throughout the application
+    1. generate_menu()                      :  Create base.html from base.template having the updated static menu
+    2. generate_external_common_menu_json() :  Generates the JSON for testseries menu shown in the edugorilla.com
+    3. initializeWhiteLabelClientConfig()   :  Initializes whilelabel client list critical for in-memory quick access throughout the application
+    4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
 '''
 
 #################################################################
@@ -447,5 +461,11 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 # This method of update is also apt for cases when a new client gets added for which no key with his domain will exist in "config['whitelabel_clientlist']"
                 config['whitelabel_clientlist'][dom] = data
 #################################################################
+
+# 4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
+def getSupportedLanguages():
+    with open('static/json/languages_map.json', 'r', encoding='utf-8') as f:
+        lang_data = escape.json_decode(f.read())
+    return lang_data
 
 ################################################################################################################################

@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
-from settings import replaceImage, replaceSupSub, decodeLanguageCode
+from settings import replaceImage, replaceSupSub
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
@@ -67,9 +67,9 @@ class PackageView(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Checking existing packages in eg_exam_packages.")
                 q = '''
                 SELECT EPM.package_id, E.exam_name
-                FROM eg_examid_package_map AS EPM
+                FROM eg_l2_id_package_map AS EPM
                 INNER JOIN eg_exams AS E
-                ON E.ID = EPM.exam_id
+                ON E.ID = EPM.l2_id
                 WHERE E.level=2;
                 '''
                 package_maps = await connection.fetch(q)
@@ -91,7 +91,6 @@ class PackageAllot(BaseHandler):
             async with connection.transaction():
                 q = "SELECT * FROM eg_%s_users ORDER BY user_name;" % self.eg_hosttable_prefix
                 users = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Deleting package mapping from eg_examid_package_map.")
         self.render("admin/package_allot.html", users=users)
 
     @userLevel6
@@ -357,6 +356,63 @@ class EditQueContinuityData(BaseHandler):
                     q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
                     await connection.execute(q, qdata, testid)
         self.redirect("/admin/edit_question_continuity_data")
+
+
+class feedbackCallAssistance(BaseHandler):
+    @userLevel6
+    async def get(self):
+        self.render("admin/feedback_call_assistance.html")
+
+    @userLevel6
+    async def post(self):
+        if self.get_argument('exam_name'):
+            name = self.get_argument('exam_name')
+            name = '%' + name.strip() + '%'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT ID, exam_name, level FROM eg_exams WHERE exam_name ILIKE $1;"
+                    res1 = await connection.fetch(q, name)
+                    q = "SELECT ID, section_name, level FROM eg_sections WHERE section_name ILIKE $1 AND origin_wl_id=1;"
+                    res2 = await connection.fetch(q, name)
+                    insight = []
+                    for _ in res1+res2:
+                        if _['level'] == 0:
+                            insight.append([0, [_['exam_name']]])
+                        if _['level'] == 1:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                WHERE L1.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([1, [res['l0'], res['l1']]])
+                        elif _['level'] == 2:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                                WHERE L2.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([2, [res['l0'], res['l1'], res['l2']]])
+                        elif _['level'] == 3:
+                            q = '''
+                                SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3
+                                FROM eg_exams AS L0
+                                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                                WHERE L3.ID = $1;
+                                '''
+                            res = await connection.fetchrow(q, _['id'])
+                            if res is None: continue
+                            insight.append([3, [res['l0'], res['l1'], res['l2'], res['l3']]])
+            self.write_api_response(insight)
+
 
 #################################################
 #################################################
@@ -937,12 +993,11 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
         if res['origin_source'] == ehp or exclusive_access:
             sect = escape.json_decode(res['sect_data'])[L5_Section]
-            lang_supported = decodeLanguageCode(escape.json_decode(res['lang_supported']))
             data = {
                 'slug_pos': sect['slug_pos'],
                 'slug_neg': sect['slug_neg'],
                 'curr_que': sect['q_count']+1,
-                'lang_supported': lang_supported
+                'lang_supported': escape.json_decode(res['lang_supported'])
             }
             self.write(data)
         else:
@@ -991,7 +1046,7 @@ class updateAjaxQuePreload(BaseHandler):
                     if sec['sec_id'] == L5_Section:
                         if 0 <= q_no < len(sec['sec_questions']):
                             que = sec['sec_questions'][q_no]
-                            q_data['lang_supported'] = decodeLanguageCode(lang_supported)
+                            q_data['lang_supported'] = lang_supported
                             q_data['last_q_no'] = len(sec['sec_questions']) 
                             q_data['lang_code'] = lang_code
                             q_data['max_marks'] = que['max_marks']
@@ -1054,17 +1109,17 @@ class UpdateAjaxTestMeta(BaseHandler):
 class UpdateAjaxPackages(BaseHandler):
     @userLevel7
     async def get(self):
-        L2_id = self.get_argument('L2_id')
+        L2_id = int(self.get_argument('L2_id'))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
                     SELECT EP.ID, EP.pack_name, EP.price, EP.orig_price, EP.validity, EP.description
                     FROM eg_exam_packages AS EP
-                    INNER JOIN eg_examid_package_map AS EPM
+                    INNER JOIN eg_l2_id_package_map AS EPM
                     ON EP.ID = EPM.package_id
-                    WHERE EPM.exam_id=%s
-                    ''' % L2_id
-                packages = await connection.fetch(q)
+                    WHERE EPM.l2_id=$1;
+                    '''
+                packages = await connection.fetch(q, L2_id)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdatePack ajax.")
         def getSelectVal(x):
             a = "%s | %s | %s | %s | %s" % (x['pack_name'], x['price'], x['orig_price'], x['validity'], x['description'])

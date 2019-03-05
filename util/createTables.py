@@ -417,42 +417,41 @@ CREATE TABLE eg_exam_packages (
 '''
 
 '''
-This table holds the L0 and its package id from eg_exam_packages.
+This table holds the exam_id and its package id from eg_exam_packages.
 Reasons for having this table:
-    • To allow many to many mapping of a package or exams at L0 level.
-    • Technically you can also figure this out from "eg_examid_package_map", but we don't do so for certain reasons as listed below:
-        • To allow future verification of entris in "eg_examid_package_map" when
+    • To allow many to many mapping of a package or exams at the same level (right now L0, L2 is introduced)
+    • Technically you can also figure this out from "eg_l2_id_package_map", but we don't do so for certain reasons as listed below:
+        • To allow future verification of entris in "eg_l2_id_package_map" when
           Content team makes an L2 or L1 change its parent to a different L0.
         • To allow auto add update whenever a new L1 or L2 is created, based on the relation defined in this table.
 '''
-eg_exam_packages_L0_map = '''
-CREATE TABLE eg_exam_packages_L0_map (
+eg_examid_package_map_theoretical = '''
+CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
+    exam_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
-    l0_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (l0_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
 '''
 
 '''
 For storing the varibale exam package parameters to be sold by whitelabel clients.
-As per the design this is to store only L0 packages. Still the name l0 is prefixed,
-so that it is unavoidably obvious.
 Therse parameters are:
-    • l0_test_count : The count of tests subscribed by the candidate in that L0 (Gets dynamically updated on tests import / upload )
-    • l0_description: Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
-    • l0_orig_price      : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
-    • l0_curr_price      : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_descr        : Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
+    • pack_orig_price   : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_curr_price   : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • l5_test_count     : The count of tests subscribed by the candidate in that package (Gets dynamically updated on tests import / upload)
+Also only if a reference of the original exam id exists in this table, it will be shown for WL Client.
 '''
 eg_exam_package_wl_client = '''
 CREATE TABLE eg_%s_exam_package_wl_client (
     ID INTEGER UNIQUE NOT NULL,
-    l0_test_count INTEGER NOT NULL DEFAULT 0,
-    l0_description TEXT NOT NULL,
-    l0_orig_price NUMERIC(7, 2) NOT NULL,
-    l0_curr_price NUMERIC(7, 2) NOT NULL,
+    pack_descr TEXT NOT NULL,
+    pack_orig_price NUMERIC(7, 2) NOT NULL,
+    pack_curr_price NUMERIC(7, 2) NOT NULL,
+    l5_test_count INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
 );
 '''
@@ -460,13 +459,13 @@ CREATE TABLE eg_%s_exam_package_wl_client (
 # For mapping ids in eg_exams & eg_exam_package.
 # This isn't stored as meta is because that wouldn't allow for a foreign key mapping
 # Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
-eg_examid_package_map = '''
-CREATE TABLE eg_examid_package_map (
+eg_l2_id_package_map = '''
+CREATE TABLE eg_l2_id_package_map (
     ID SERIAL NOT NULL,
-    exam_id INTEGER NOT NULL,
+    l2_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
@@ -779,7 +778,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tests)
             await connection.execute(eg_test_meta)
             await connection.execute(eg_exam_packages)
-            await connection.execute(eg_examid_package_map)
+            await connection.execute(eg_l2_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 

@@ -1,7 +1,7 @@
 from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
-from settings import replaceImage, replaceSupSub, decodeLanguageCode
-from settings import initializeWhiteLabelClientConfig, updateL0WLPackInfo, updateCouponPopupJSON
+from settings import replaceImage, replaceSupSub
+from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
 from settings import broadcastUpdate
 import os
 from uuid import uuid4
@@ -472,7 +472,7 @@ class TaxonomyCreateL5(BaseHandler):
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
         # Verify all the keys in languages supported
-        if not decodeLanguageCode(lang_supported):
+        if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
             return self.write("<h1>Invalid language choosen</h1>")
 
         # Conversions 1
@@ -841,7 +841,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
                 # Copy all the packages existing at L0
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client (ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
+                    INSERT INTO eg_%s_exam_package_wl_client (ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
                         WHERE ID NOT IN (
@@ -993,43 +993,47 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])]
 
                 '''
-                # STEP 4: Add the packages from L0
+                # STEP 4: Add the packages from L0, L2
                 '''
-                # Create a map of L0 ids and the various packages they are covered in (one to many)
-                eg_exam_packages_l0_map_reformed = dict()
-                for row in await connection.fetch("SELECT * FROM eg_exam_packages_l0_map;"):
-                    if row['l0_id'] not in eg_exam_packages_l0_map_reformed:
-                        eg_exam_packages_l0_map_reformed[row['l0_id']] = []
-                    eg_exam_packages_l0_map_reformed[row['l0_id']].append(row['package_id'])
-                # Get all the L0_IDS subscribed by the WL client
-                q = "SELECT ID FROM eg_%s_exam_subscription WHERE level=0;" % eg_hosttable_prefix
-                sub_L0s = [_['id'] for _ in await connection.fetch(q)]
-                # Accumulate packages which cover these L0 IDs
-                packages_required_for_sub_L0s = []
-                for l0_id in sub_L0s:
-                    # Using a check below, because there can be situations when new L0 was created, and its corresponding package doesn't exist now (this can be intentional in some cases)
-                    pack_id = eg_exam_packages_l0_map_reformed.get(l0_id)
+                # Create a map of exam ids (L0, L2) and the various packages they are covered in (one to many)
+                eg_examid_package_map_theoretical_reformed = dict()
+                for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
+                    if row['exam_id'] not in eg_examid_package_map_theoretical_reformed:
+                        eg_examid_package_map_theoretical_reformed[row['exam_id']] = []
+                    eg_examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
+
+                # Get all the exam ids subscribed by the WL client
+                q = "SELECT ID FROM eg_%s_exam_subscription;" % eg_hosttable_prefix
+                sub_exams = [_['id'] for _ in await connection.fetch(q)]
+                # Accumulate packages which cover these exam IDs
+                packages_required_for_sub_exams = []
+                for examid in sub_exams:
+                    # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
+                    pack_id = eg_examid_package_map_theoretical_reformed.get(examid)
                     if pack_id:
-                        packages_required_for_sub_L0s.extend(pack_id)
-                # Using set conversion to prevent duplicates, as 1 pack can cover multiple L0s
-                packages_required_for_sub_L0s = list(set(packages_required_for_sub_L0s))
+                        packages_required_for_sub_exams.extend(pack_id)
+                # Using set conversion to prevent duplicates, as 1 pack can cover multiple exams
+                packages_required_for_sub_exams = list(set(packages_required_for_sub_exams))
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client(ID, l0_description, l0_orig_price, l0_curr_price, l0_test_count)
+                    INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
-                        WHERE level_applicable=0
+                        WHERE level_applicable = ANY(array[0, 2])
                         AND ID NOT IN (
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
                         )
                         AND ID = ANY($1::int[])
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q, packages_required_for_sub_L0s)
-                print('>> Inherited following L0 packages:', res)
+                res = await connection.fetch(q, packages_required_for_sub_exams)
+                if res:
+                    print('>> Inherited following packages')
+                    for r in res:
+                        print('   |', r)
 
             # STEP 5: Update package description
-            await updateL0WLPackInfo(connection, eg_hosttable_prefix)
+            await updatePackInfo(connection, eg_hosttable_prefix)
 
             # STEP 6: Update coupon-popup JSON
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
@@ -1192,20 +1196,20 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
 
-            # STEP 4: Deleting non-required L0 packages
+            # STEP 4: Deleting non-required L0, L2 packages
             q = '''
                 DELETE FROM eg_%s_exam_package_wl_client
                 WHERE ID NOT IN (
                     SELECT EEP.ID FROM eg_exam_packages AS EEP
-                    INNER JOIN eg_exam_packages_l0_map AS EPLM ON EPLM.package_id = EEP.ID
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.l0_id
-                    WHERE EES.level=0
+                    INNER JOIN eg_examid_package_map_theoretical AS EPLM ON EPLM.package_id = EEP.ID
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.exam_id
+                    WHERE EES.level = ANY(array[0, 2])
                 ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
-            print('>> Deleted L0 local packages:', res)
+            print('>> Deleted L0, L2 local packages:', res)
 
             # STEP 5: Update package description
-            await updateL0WLPackInfo(connection, eg_hosttable_prefix)
+            await updatePackInfo(connection, eg_hosttable_prefix)
 
             # STEP 6: Update coupon-popup JSON
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
@@ -1297,14 +1301,14 @@ class ajaxPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.l0_orig_price, EEPWL.l0_curr_price, EEP.validity
+                        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
                         ORDER BY EEP.pack_name;
                         ''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
-                        data.append([pack['pack_id'], pack['pack_name'], int(pack['validity']), float(pack['l0_orig_price']), float(pack['l0_curr_price']), float(pack['min_curr_price'])])
+                        data.append([pack['pack_id'], pack['pack_name'], int(pack['validity']), float(pack['pack_orig_price']), float(pack['pack_curr_price']), float(pack['min_curr_price'])])
             self.set_header("Content-Type", "application/json; charset=UTF-8")
             self.write(escape.json_encode(data))
         else:
@@ -1312,13 +1316,13 @@ class ajaxPackages(BaseHandler):
 
     @userLevel5
     async def post(self):
-        l0_orig_price = float(self.get_body_argument('l0_orig_price'))
-        l0_curr_price = float(self.get_body_argument('l0_curr_price'))
+        pack_orig_price = float(self.get_body_argument('pack_orig_price'))
+        pack_curr_price = float(self.get_body_argument('pack_curr_price'))
         pack_id = int(self.get_body_argument('pack_id'))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_%s_exam_package_wl_client SET l0_orig_price=$1, l0_curr_price=$2 WHERE ID=$3;" % self.eg_hosttable_prefix
-                await connection.execute(q, l0_orig_price, l0_curr_price, pack_id)
+                q = "UPDATE eg_%s_exam_package_wl_client SET pack_orig_price=$1, pack_curr_price=$2 WHERE ID=$3;" % self.eg_hosttable_prefix
+                await connection.execute(q, pack_orig_price, pack_curr_price, pack_id)
         return self.write("1")
 
 class ajaxCouponStatus(BaseHandler):

@@ -80,7 +80,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.topPKG = "";
 	$scope.subPKG = [];
 	$scope.normalPack = [];
+	$scope.normalPack2 = [];
 	$scope.megaPack = [];
+	$scope.normal_package_name = "";
+	$scope.normal_package_name2 = "";
+	$scope.mega_package_name = "";
+	$scope.normal_test_count = 0;
+	$scope.normal_test_count2 = 0;
+	$scope.mega_test_count = 0;
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -192,16 +199,31 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					else if (data[5] == 'PT_3') {
 						$scope.megaPack.push(data);
 					}
+					else if (data[5] == 'PT_4') {
+						$scope.normalPack2.push(data);
+					}
 				});
-				if ('PT_1' in $scope.package_data.desc) {
-					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_1, 'normal');
+				if ('PT_1' in $scope.package_data.meta) {
+					$scope.normal_package_name = $scope.package_data.meta.PT_1.name;
+					$scope.normal_test_count = $scope.package_data.meta.PT_1.test_total;
+					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_1.desc, 'normal');
 				}
-				else if ('PT_2' in $scope.package_data.desc) {
-					$scope.subPKG[0] = refreshData($scope.package_data.desc.PT_2, 'normal');
+				else if ('PT_2' in $scope.package_data.meta) {
+					 $scope.normal_package_name = $scope.package_data.meta.PT_2.name;
+					 $scope.normal_test_count = $scope.package_data.meta.PT_2.test_total;
+					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_2.desc, 'normal');
 				}
 				
-				if ('PT_3' in $scope.package_data.desc) {
-					$scope.subPKG[1] = refreshData($scope.package_data.desc.PT_3, 'mega');
+				if('PT_4' in $scope.package_data.meta) {
+					$scope.normal_package_name2 = $scope.package_data.meta.PT_4.name;
+					$scope.normal_test_count2 = $scope.package_data.meta.PT_4.test_total;
+					$scope.subPKG[2] = refreshData($scope.package_data.meta.PT_4.desc, 'normal');
+				}
+
+				if ('PT_3' in $scope.package_data.meta) {
+					$scope.mega_package_name= $scope.package_data.meta.PT_3.name;
+					$scope.mega_test_count = $scope.package_data.meta.PT_3.test_total;
+					$scope.subPKG[1] = refreshData($scope.package_data.meta.PT_3.desc, 'mega');
 				}
 				$scope.ajaxLoadingPk = false;
 			}
@@ -240,6 +262,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				location.href = val2;
 			}
 		}
+		else if (arg == 3) {
+			var val2 = $("input:radio[name=radio-group-normal2]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
 	}
 	var refreshData = function(html, pack) {
 		var result_html = "";
@@ -252,7 +280,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
 		for (var i=0; i<ul_child.length; i++) {
 			var temp = $.parseHTML(ul_child[i].innerHTML);
-			result_html += `<li><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
+			result_html += `<li class="tsUn_ExamHover"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
 			if (pack == 'normal') {
 				result_html += `<ul class="tsUn_ExamLevel_Second">`;
 				var L1_child = temp[1].children;
@@ -261,6 +289,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
 				}
 				result_html += `</ul>`;
+			}
+			else if (pack == 'mega') {
+				result_html += `<div class="Exam_Hoverblock">
+				<ul class="Hover_allExam">
+				`;
+				var L1_child = temp[1].children;
+				for (var j=0; j<L1_child.length; j++){
+					var temp2 = $.parseHTML(L1_child[j].innerHTML);
+					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				}
+				result_html += `</ul>
+				</div>
+				`;
 			}
 			result_html += `</li>`;
 		}

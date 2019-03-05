@@ -186,15 +186,15 @@ async def checkExamSpassAvailability(log, pool, eg_hosttable_prefix, user_id, L2
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-            SELECT EPM.exam_id, EP.pack_type, EP.pack_name
-            FROM eg_examid_package_map AS EPM
+            SELECT EPM.l2_id, EP.pack_type, EP.pack_name
+            FROM eg_l2_id_package_map AS EPM
             INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
             WHERE package_id IN (
                 SELECT package_id
                 FROM eg_%s_user_id_package_map
                 WHERE user_id = $1
             )
-            AND EPM.exam_id = $2;
+            AND EPM.l2_id = $2;
             ''' % eg_hosttable_prefix
             res = await connection.fetch(q, user_id, L2_id)
             log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
@@ -241,10 +241,10 @@ class EC_L0(BaseHandler):
                 stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
         data = {
-            'users_month': 1512500 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
+            'users_month': 20000000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
-            'questions_attempted': 2199000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
+            'questions_attempted': 1000000000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
             'L0': []
         }
         for x in res:
@@ -988,8 +988,8 @@ class PackageInfoByTransaction(BaseHandler):
             async with connection.transaction():
                 q = '''
                     SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
-                    FROM eg_examid_package_map AS EPM
-                    INNER JOIN eg_exams AS E ON E.ID = EPM.exam_id
+                    FROM eg_l2_id_package_map AS EPM
+                    INNER JOIN eg_exams AS E ON E.ID = EPM.l2_id
                     INNER JOIN (
                         SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
                         FROM eg_%s_user_id_package_map AS UIPM
@@ -1596,10 +1596,10 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
+                    SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
+                    WHERE EP.ID in (SELECT package_id FROM eg_l2_id_package_map WHERE l2_id = $1)
                     AND EP.visibility=9
                     ORDER BY EP.pack_name, EP.validity;
                     ''' % self.eg_hosttable_prefix
@@ -1607,20 +1607,18 @@ class EC_UnlockAjax(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
         if res:
             DS = {
-                'name': res[0]['pack_name'],
-                'desc': dict(),
-                'test_total': res[0]['l0_test_count'],  # Total no of tests in L0
+                'meta': dict(),
                 'data': []                              # [current price, regular price, validity, url of the package, popular or not]
             }
-            max_element = [0, res[0]['l0_curr_price']]
+            max_element = [0, res[0]['pack_curr_price']]
             for idx, pack in enumerate(res):
-                info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type']]
+                info = [float(pack['pack_curr_price']), float(pack['pack_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type']]
                 # Description is unique to package type. Clubbing it into "pack_type" key to reduce request size
-                if pack['pack_type'] not in DS['desc']:
-                    DS['desc'][pack['pack_type']] = pack['l0_description']
+                if pack['pack_type'] not in DS['meta']:
+                    DS['meta'][pack['pack_type']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
-                    max_element = [idx, pack['l0_curr_price']]
+                    max_element = [idx, pack['pack_curr_price']]
             # Set the max price package as the most popular
             DS['data'][max_element[0]][4] = True
             return self.write_api_response(DS)
@@ -1635,14 +1633,14 @@ class PackageDetailsAjax(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EP.pack_name, EPWL.l0_description AS description, EPWL.l0_curr_price, EPWL.l0_orig_price, EP.validity
+                    SELECT EP.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price, EPWL.pack_orig_price, EP.validity
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID=$1;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(pack_id))
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
-        DS = [res['pack_name'], res['description'], float(res['l0_curr_price']), float(res['l0_orig_price']), int(res['validity']), pack_id]
+        DS = [res['pack_name'], res['description'], float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), pack_id]
         self.write_api_response(DS)
 
 
@@ -1708,7 +1706,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             # Check 5
             # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
             q = '''
-                SELECT EPWL.l0_curr_price AS l0_curr_price
+                SELECT EPWL.pack_curr_price AS pack_curr_price
                 FROM eg_coupongroup_package_map AS CPM
                 INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
@@ -1722,11 +1720,11 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             #############################
 
     if coupon['coupon_type'] == 1:
-        if coupon['min_cart_value'] <= package['l0_curr_price']:
+        if coupon['min_cart_value'] <= package['pack_curr_price']:
             DS['status'] = True
             # Round is used to prevent any bad looking number with decimal
             # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
-            DS['discount'] = round((package['l0_curr_price'] * coupon['percent_discount']) / 100)
+            DS['discount'] = round((package['pack_curr_price'] * coupon['percent_discount']) / 100)
             # If % discount exceeds the max, then overwrite with the coupon max applicable value
             # Also there are cases, when max_discount constraint is not applicable. In those cases its kept as 0
             if coupon['max_discount'] and DS['discount'] > coupon['max_discount']:
@@ -1734,14 +1732,14 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
         else:
             DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
     elif coupon['coupon_type'] == 2:
-        if coupon['min_cart_value'] <= package['l0_curr_price']:
+        if coupon['min_cart_value'] <= package['pack_curr_price']:
             DS['status'] = True
             DS['discount'] = coupon['max_discount']
         else:
             DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
     elif coupon['coupon_type'] in [3, 4]:
         DS['status'] = True
-        DS['discount'] = package['l0_curr_price']
+        DS['discount'] = package['pack_curr_price']
     else:
         DS['error'] = "Invalid coupon type"
 
@@ -1921,7 +1919,7 @@ class PaymentHandler(BaseHandler):
                 user = await connection.fetchrow(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.l0_curr_price
+                    SELECT EP.ID, EP.pack_name, EPWL.pack_curr_price
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID=$1;
