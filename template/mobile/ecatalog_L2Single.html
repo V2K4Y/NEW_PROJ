@@ -355,6 +355,6 @@
 	</div>
 	<script>
 		jQuery(document).ready(function($){$('.mobEx_partner_logo_Slider').multislider({duration: 1500,interval: 5000,slideAll: false});});
-		setTimeout(function(){$(".ts_Mob_plus").click(function(){$(this).toggleClass('fa-plus');$(this).toggleClass('fa-minus');$(this).parent().next().toggle('slow');});$(".tsUn_ExamScroll").scroll(function(){var a=$(this);a[0].scrollTop+a[0].clientHeight>=a[0].scrollHeight?a[0].nextElementSibling.style.display="none":0<a[0].scrollTop?(a[0].previousElementSibling.style.display="block",a[0].nextElementSibling.style.display="block"):0==a[0].scrollTop&&(a[0].previousElementSibling.style.display="none")}),$(".un_pkg_up").click(function(){$(this).next().animate({scrollTop:"-=80px"})}),$(".un_pkg_down").click(function(){$(this).prev().animate({scrollTop:"+=80px"})})},1000);
+		setTimeout(function(){$(".tsUn_ExamScroll").scroll(function(){var a=$(this);a[0].scrollTop+a[0].clientHeight>=a[0].scrollHeight?a[0].nextElementSibling.style.display="none":0<a[0].scrollTop?(a[0].previousElementSibling.style.display="block",a[0].nextElementSibling.style.display="block"):0==a[0].scrollTop&&(a[0].previousElementSibling.style.display="none")}),$(".un_pkg_up").click(function(){$(this).next().animate({scrollTop:"-=80px"})}),$(".un_pkg_down").click(function(){$(this).prev().animate({scrollTop:"+=80px"})})},1000);
 	</script>
 {% end %}
