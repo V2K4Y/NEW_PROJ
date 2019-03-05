@@ -1929,7 +1929,7 @@ class PaymentHandler(BaseHandler):
 
         # Initiate transaction
         if package:
-            final_amount = max(0, float(package['l0_curr_price']) - coupon_discount)        # Calculate final amount if discount was applied
+            final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)        # Calculate final amount if discount was applied
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                # Local reference order id generated from random token
 
             gateway_txnid = None
