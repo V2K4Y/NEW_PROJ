@@ -72,7 +72,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     2. replaceImage()           : Used for replacing uploaded image name with new random image name before question submit in admin.py
     3. replaceSupSub()          : Used for replacing superscript & subscript shortcode before question submit in admin.py
     4. getCurrentTime()         : Used to get the current UTC aware datetime object
-    5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the sunscribed content
+    5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the subscribed content
     6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
     7. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
 '''

@@ -1666,11 +1666,11 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             '''
             Direct Coupon checks:
                 1. Check if coupon code is valid
-                    1.5. Check current user for coupon_type 4
-                2. Check if coupon has expired
-                3. Check user independant 'activation_count' & 'total_issueable'
-                4. Check if 'per_user_count' is within total activations made by the current user
-                5. Check if given package id is applicable on given coupon
+                2. Check current user for coupon_type 4
+                3. Check if coupon has expired
+                4. Check user independant 'activation_count' & 'total_issueable'
+                5. Check if 'per_user_count' is within total activations made by the current user
+                6. Check if given package id is applicable on given coupon
             '''
             # Check 1
             q = "SELECT * FROM eg_%s_coupons WHERE coupon_code=$1;" % eg_hosttable_prefix
@@ -1680,22 +1680,22 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
                 DS['error'] = "Invalid coupon code"
                 return DS
             
-            # Check 1.5
+            # Check 2
             if coupon['coupon_type'] == 4 and current_user is None:
                 DS['error'] = "User login required"
                 return DS
 
-            # Check 2
+            # Check 3
             if getCurrentTime() >= coupon['expiry_date']:
                 DS['error'] = "The coupon has expired"
                 return DS
 
-            # Check 3
+            # Check 4
             if coupon['activation_count'] >= coupon['total_issueable']:
                 DS['error'] = "Coupon already used"
                 return DS
 
-            # Check 4
+            # Check 5
             q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE user_id=$1 AND coupon_id=$2;" % eg_hosttable_prefix
             per_user_count = await connection.fetchval(q, current_user, coupon['id'])
             log.info(" ## DB_CALL: Get the per user activation count for this coupon")
@@ -1703,7 +1703,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
                 DS['error'] = "User limit for the coupon exceeded"
                 return DS
 
-            # Check 5
+            # Check 6
             # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
             q = '''
                 SELECT EPWL.pack_curr_price AS pack_curr_price
@@ -1929,8 +1929,8 @@ class PaymentHandler(BaseHandler):
 
         # Initiate transaction
         if package:
-            final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)        # Calculate final amount if discount was applied
-            txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                # Local reference order id generated from random token
+            final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)          # Calculate final amount if discount was applied
+            txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
 
             gateway_txnid = None
             if final_amount > 0:
