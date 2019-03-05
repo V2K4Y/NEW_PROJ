@@ -201,8 +201,8 @@
 		$scope.send_payment = function (arg) {
 			gateway_type = arg;
 			$("#signupLoadingPayment").show();
-			var pack_id = $(".pack_id").val();
-			var coupon_code = $(".coupon_code").val();
+			var pack_id = $("#pack_id").val();
+			var coupon_code = $("#coupon_code").val();
 			var req = {
 				method: 'POST',
 				url: '/payment',
