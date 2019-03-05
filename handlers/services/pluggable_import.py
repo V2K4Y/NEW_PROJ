@@ -89,7 +89,7 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		data[ "min_ans" ] = correct_option[ 'min' ]
 		data[ "max_ans" ] = correct_option[ 'max' ]
 	elif answer_type == "input" :
-		if correct_option.replace( '.', '', 1 ).isdigit() :
+		if str(correct_option).replace( '.', '', 1 ).isdigit() :
 			data[ "qa_template" ] = "4" # subjective numeric case
 			data[ "min_ans" ] = correct_option
 			data[ "max_ans" ] = correct_option
@@ -132,15 +132,15 @@ def read_json_file_and_submit( start, limit ):
 	while index < start+limit and index < len( files_content ):
 		test_name = ""
 		section_name = ""
-		check_var = is_grd_check_L1_name_L2_name_correct( files_content[ index ] )
+		check_var = is_grd_check_L1_name_L2_name_correct( json.loads( files_content[ index ] ) )
 		if check_var == False :
-			print( "Skipping file "+ str( files_content[ index ] ) )
+			print( "Skipping file "+ str( json.loads( files_content[ index ] ) ) )
 			index+=1
 			continue
 		if ( create_new_exam ) :
-			section_name, test_name = create_exams_and_sections_for_exams( files_content[ index ] )
+			section_name, test_name = create_exams_and_sections_for_exams( json.loads( files_content[ index ] ) )
 		print( "paper created with name = " + test_name )
-		glob_read_question( files_content[ index ], section_name, test_name )
+		glob_read_question( json.loads( files_content[ index ] ), section_name, test_name )
 		index+=1
 		paper_index +=1
 	print( image_timeout_log )
@@ -158,6 +158,7 @@ def is_grd_check_L1_name_L2_name_correct( file_content ):
 	# with io.open( current_file, "r", encoding="utf-8" ) as file:
 	# 	file_content=file.read()
 	current_json=json.loads( file_content )
+	# current_json=current_json["json_val"]
 	L2_name=current_json[ "l2" ]
 	L3_name=current_json[ "l3" ]
 	exam_name=current_json[ "test_name" ]
@@ -379,6 +380,7 @@ def extract_images_from_text_( text ):
 			img = BytesIO( response.content )
 			image_splt = image_link.split( "/" )
 			image_name = image_splt[ len( image_splt ) - 1 ]
+			image_name = image_name.split( "?" )[0]
 			text_span = Tag( soup, name="span" )
 			text_span.insert( 0, "{{"+image_name+"}}" )
 			tag.replaceWith( text_span )
@@ -390,6 +392,7 @@ def extract_images_from_text_( text ):
 				img = BytesIO( response.content )
 				image_splt = image_link.split( "/" )
 				image_name = image_splt[ len( image_splt ) - 1 ]
+				image_name = image_name.split( "?" )[0]
 				text_span = Tag( soup, name="span" )
 				text_span.insert( 0, "{{"+image_name+"}}" )
 				tag.replaceWith( text_span )
@@ -442,12 +445,12 @@ def get_level_id_under( level, parent_id, level_name ):
 
 
 def create_l4_for_name_under( l0_id, l1_id, l2_id, l3_id, l4_name ):
-	api_link=base_api_url+"admin/taxonomy_create/L4"
+	api_link=base_api_url+"wl_admin/content/add_categories"
 	cookies={ "zarget_visitor_info":'%7B%7D', "eg_user":user_cookie }
-	data={ "L0": l0_id, "L1": l1_id, "L2": l2_id, "L3": l3_id, "L4_name": l4_name }
+	data='{"level_val":4,"level_name":"'+l4_name+'","l2_id":'+l2_id+',"l3_id":'+l3_id+'}'
 	r=requests.post( api_link, cookies=cookies, data=data )
-	if "<html" not in r.text:
-		raise Exception( 'Exception occured = '+ r.text )
+	# if "<html" not in r.text:
+	# 	raise Exception( 'Exception occured = '+ r.text )
 	r.connection.close()
 
 def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
@@ -473,8 +476,8 @@ def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 	# print( "\r\n\r\n" )
 	r=requests.post( create_exam_link, cookies=cookies, data=data )
 	# print( r.text )
-	if "<html" not in r.text:
-		raise Exception( 'Exception occured = '+ r.text )
+	# if "<html" not in r.text:
+	# 	raise Exception( 'Exception occured = '+ r.text )
 	r.connection.close()
 
 def get_l5_id_from_name( l4_id, test_name ) :
@@ -551,7 +554,9 @@ def pluggable_import_exit(session_id):
 
 if __name__ == "__main__":
 	session_id = sys.argv[1]
+	user_cookie = sys.argv[2]
 	data_map = pluggable_import_init(session_id)
+	data_map[ "user_cookie" ] =user_cookie
 	import_json_with(data_map)
 	pluggable_import_exit(session_id)
 
