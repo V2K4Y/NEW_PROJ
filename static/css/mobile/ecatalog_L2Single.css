@@ -1148,6 +1148,17 @@ padding: 0 0 0 27px;
     color: #565656;
     padding: 2px 2px;
   }
+  .Mob_Bundle_Hoverblock .Hover_allExam > li::before {
+    display: inline-block;
+    content: '';
+    -webkit-border-radius: .375rem;
+    border-radius: .375rem;
+    height: .6rem;
+    width: .6rem;
+    margin-right: .5rem;
+    background-color: #989494;
+    vertical-align: middle;
+  }
   .ts_MobileBundle li .ts_Mob_plus {
     color: #bdbdbd;
     background: #f3f3f3;
