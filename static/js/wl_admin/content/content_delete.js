@@ -17,7 +17,7 @@ function btnAction(obj) {
     var curr_level = parseInt($(obj).attr('id').split('_')[0][1]);
     if (!$(obj).hasClass("active")) {
         // Remove active & cross from all
-        $(`#L${curr_level}`).find('button').each(function (_, node) {
+        $(`#L${curr_level}`).find('.btn').each(function (_, node) {
             $(node).removeClass("active");
             $(node).find('span:eq(1)').hide();
         });
@@ -109,13 +109,13 @@ function chainClean(curr_level) {
 
 function getBtnElement(level, node) {
     return `
-            <button class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L${level}_${node[0]}" onclick="btnAction(this)">
+            <div class="btn btn-outline-primary btn-md btn-block animated fadeIn" type="button" id="L${level}_${node[0]}" onclick="btnAction(this)">
                 <span>
                     ${node[1]}
                 </span>
                 <span class="cross pull-right" style="display: none;" onclick="crossAction(this);">
                     <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
                 </span>
-            </button>
+            </div>
         `;
 }
