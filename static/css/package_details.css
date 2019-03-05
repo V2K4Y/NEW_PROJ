@@ -1,291 +1,648 @@
-@font-face {
-  font-family: 'Raleway-semibold';
-  font-style: normal;
-  font-weight: 400;
-  src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+@font-face{
+    font-family:Raleway-semibold;
+    font-style:normal;
+    font-weight:400;
+    src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD
 }
-@font-face {
-  font-family: 'Raleway-Regular';
-  font-style: normal;
-  font-weight: 400;
-  src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+@font-face{
+    font-family:Raleway-Regular;
+    font-style:normal;
+    font-weight:400;
+    src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD
 }
-@font-face {
-  font-family: 'Raleway-Medium';
-  font-style: normal;
-  font-weight: 400;
-  src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+@font-face{
+    font-family:Raleway-Medium;
+    font-style:normal;
+    font-weight:400;
+    src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD
 }
 body{
- font-family: 'Raleway-Regular';
+    font-family:Raleway-Regular;
+    font-size:16px;
 }
-.TS_payment_Page {
-  background: #f3f8fe;
-  height: 100vh;
-  min-height: 100vh;
+.TS_payRight_Section{
+    float: right
 }
-.TS_payment_head {
-  position: relative;
+.TS_payLeft_Section{
+    float: left;
 }
-.TS_payment_head a {
-  color: #2ec5fc;
-  font-family: 'Raleway-Medium';
-  font-size: 16px;
-  position: absolute;
-  left: 0px;
-  top: 6px;
-  cursor: pointer;
+.TS_pay_heading {
+    background: #fff5f4;
 }
-.TS_payment_head a .fa {
-  font-size: 20px;
+.TS_pay_heading p {
+    color: #fc8080;
+    margin: 0;
+    font-family: Raleway-Medium;
+    padding: 14px 0;
 }
-.TS_payment_heading {
-  color: #060912;
-  font-family: roboto slab;
-  text-align: center;
-  font-weight: 700;
-  font-size: 28px;
-  margin-top: 50px;
+.TS_pay_tabHeading {
+    padding: 0 0 0 0;
+    list-style: none;
 }
-.Ts_Item_table {
-  background: #fff;
-  border: 1px solid #ebebeb;
-  margin: 58px 0 0 0;
+.TS_pay_tabHeading li {
+    background: #f2f2f2;
+    margin: 15px 0;
+    padding: 15px 15px 0;
+    cursor: pointer;
+    color: #bd4048;
+    font-family: Raleway-Medium;
 }
-.Ts_Item_table > thead > tr > th,.paycoupon_text,.TS_total {
-  font-family: 'Raleway-semibold';
-  font-weight: normal;
-  color: #525252;
-  font-size: 17px;
-  padding: 12px 15px 12px 15px;
-  border: none;
-}
-.Ts_payunlock_paper {
-  display: inline-block;
-  background: #fff;
-  border-radius: 5px;
-}
-.Ts_payunlock_paper_head {
-  width: 25%;
-  display: inline-block;
-  background: #f8f8f8;
-  padding: 15px 13px;
-  text-align: center;
-  border: 1px solid #ebebeb;
-  margin: 17px;
-}
-.Ts_payunlock_paper_head h4 {
-  color: #6987ab;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-family: 'Raleway-Medium';
-  margin-bottom: 18px;
-}
-.TS_pay_paper_price {
-  color: #060814;
-  font-family: 'Raleway-medium';
-}
-.TS_pay_paper_price .TS_pay_priceless {
-  font-size: 37px;
-}
-.TS_pay_priceless sup {
-  top: 6px;
-}
-.TS_pay_priceless sup, .TS_pay_realprice sup {
-  font-size: 17px;
-  vertical-align: super;
-}
-.TS_pay_paper_price .TS_pay_realprice {
-  font-size: 29px;
-}
-.TS_pay_realprice sup {
-  top: 3px;
-}
-.TS_pay_paper_price .TS_pay_realprice_line {
-  color: #ed413f;
-  text-decoration: line-through;
-}
-.TS_pay_disc_perc {
-  color: #ed403c;
-  border: 1px solid #ed403c;
-  width: 55%;
-  margin: 9px auto 4px;
-  border-radius: 50px;
-  padding: 1px 3px;
-}
-.TS_item_valid {
-  background: #fff;
-  margin: 15px -13px -15px -13px;
-  padding: 11px 8px;
-  color: #858585;
-  font-size: 15px;
-}
-.payment_item_detail {
-  width: 69%;
-  float: right;
-}
-.payment_item_detail h3 {
-  color: #000;
-  font-family: 'Raleway-Medium';
-}
-.payment_item_detail p,.payment_item_detail ul {
-  color: #858585;
-  font-size: 17px;
-}
-.payment_item_detail ul {
-  padding: 0 0 0 14px;
-}
-.Ts_Item_table > tbody > tr .payment_product {
-  width: 65%;
-}
-.Ts_Item_table > tbody > tr .payment_price{
-  width: 17%;
-}
-.Ts_Item_table > tbody > tr .payment_days{
-  width: 18%;
-}
-.Ts_Item_table > tbody > tr .payment_price, .Ts_Item_table > tbody > tr .payment_days {
-  text-align: center;
-  color: #000;
-  font-family: 'Raleway-semibold';
-  font-size: 27px;
-}
-.Ts_Item_table > tbody > tr > td {
-  border: 1px solid #ededed;
-}
-.coupon_Apply {
-  display: inline-block;
-}
-.coupon_Apply .form-control {
-  height: 50px;
-  border-radius: 10px !important;
-}
-.coupon_Apply .btn {
-  height: 39px;
-  margin-left: 16px !important;
-  background: #4eb9f1;
-  color: #fff;
-  font-family: 'Raleway-semibold';
-  border: 1px solid #4eb9f1;
-  border-radius: 4px !important;
-  font-size: 16px;
-  padding: 0 22px;
-}
-.Ts_pay_total {
-  vertical-align: middle !important;
-}
-.TS_total span {
-  border: 1px solid #d7d7d7;
-  padding: 5px 10px;
-  border-radius: 9px;
-  font-size: 21px;
-  color: #000;
-  margin-left: 17px;
-}
-.Ts_pay_Proceed {
-  background: url('../images/arrow.png') no-repeat;
-  background-position: right 17px bottom 11px;
-}
-.Ts_pay_Proceed {
-  background-color: #46c55c !important;
-  padding: 11px 47px 11px 11px;
-  color: #fff !important;
-  border-radius: 2px;
-  font-family: 'Raleway-semibold';
-  font-size: 16px;
-  text-decoration: none !important;
-  transition: .5s all;
-  text-align: center;
-  margin: 60px 0 10px 0;
-  border: none;
-  float: right;
-}
-.Ts_pay_Proceed:hover {
-    background-color: #3c9b4c !important;
-}
-.Ts_Item_table > thead > tr .Item_table_center {
-  text-align: center;
-}
-.Ts_Item_table > tbody > tr .Ts_pay_code,
-.Ts_Item_table > tbody > tr .Ts_pay_total {
-  border: 1px solid #fff;
-}
-@media (min-width: 280px) and (max-width: 767px){
-  .TS_payment_Page {
-  height: auto;
-  min-height: auto;
-}
-.Ts_Item_table {
-  display: block;
-  overflow-x: auto;
-}
-.Ts_payunlock_paper_head {
-  width: 100%;
-}
-.payment_item_detail {
-  width: 99%;
-  float: unset;
-}
-}
-.check_circle_class {
+.TS_pay_tabHeading li span img {
     display: inline-block;
-    transform: translateY(-15px);
-    margin-left: 17px;
+    margin: 0 9px 0 0;
+    height: 25px;
+    width: 25px;
 }
-.Ts_pay_total table {
-    color: #858585;
-    font-size: 17px;
+.TS_pay_SignUp {
+    background: #f6f6f6;
+    margin: 15px -15px 0;
+    padding: 0 30px;
 }
-.coupon_Apply .form-control {
-    height: 50px;
-    border-radius: 10px !important;
-    width: 233px !important;
-}
-.coupon_Apply .payment_remove_btn {
-    height: 24px !important;
-    padding: 1px 4px !important;
-    font-size: 11px !important;
+.Ts_paySeprator {
     position: absolute;
-    right: 12px;
-    bottom: 17px;
-    z-index: 999;
+    top: 32%;
+    color: #898989;
+    font-size: 22px;
+    left: 50%;
+    border: 1px solid;
+    border-radius: 50%;
+    padding: 4px 4px;
 }
-.coupon_Apply .btn:hover {
-    color: #4eb9f1;
+.Ts_payhalfPart {
+    width: 50%;
+    float: left;
+}
+.Ts_payform {
+    display: block;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    padding: 15px 0;
+}
+.Ts_payloginTabs {
+    border: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    padding: 7px 0 7px 0;
+}
+.Ts_payform .Ts_payloginTabs > li {
+    display: inline-block;
+    float: unset;
+    padding: 0;
+    background: none;
+}
+.Ts_payloginTabs li {
+    background: none;
+}
+.Ts_payloginTabs > li > a {
+    border-radius: 50px;
+    padding: 5px 12px;
+    margin-right: 14px;
+    color: #8d8d8d;
+    font-family: 'Raleway-Medium';
+    outline: none;
+    border-radius: 0;
+    border: none;
+}
+.Ts_payloginTabs > li.active > a, .Ts_payloginTabs > li > a:hover,
+.Ts_payloginTabs > li.active > a:hover, .Ts_payloginTabs > li.active > a:focus {
+    border-bottom: 2px solid #ee4236 !important;
+    border-radius: 0;
+    border: none;
     background: transparent;
 }
-.check_circle_class b {
-  margin-left: 10px;
-  color: red;
+.Ts_payloginTabs > li.active > a,.TS_Method_Tabs li a{
+    cursor: pointer !important;
 }
-.Ts_pay_total table {
-    font-family: 'Raleway-semibold';
-    text-align: right;
+.TS_Payment_Method {
+    overflow: hidden;
 }
-.Ts_pay_total table > tbody > tr > th {
-    color: #515151;
-    font-weight: normal;
-    font-size: 17px;
-    padding: 7px 10px;
+.TS_Method_Tabs {
+    border-bottom: none;
+    margin: 35px auto 33px;
+    width: -moz-fit-content;
+    width: fit-content;
 }
-.Ts_pay_total table > tbody > tr > td {
-    color: #000000;
-    font-size: 25px;
+.TS_Method_Tabs li {
+    padding: 0;
+    height: 98px;
+    width: 153px;
+    text-align: center;
+    font-size: 13px;
+    background: #fff;
+    margin: 0 25px 0 0;
+    display: table;
+    box-shadow: 0 0 2px #fff,0 2px 2px #a2a2a2;
 }
-.Ts_pay_total table > tbody > tr > .Coupon_pay span {
-    border: 1px solid #d7d7d7;
-    border-radius: 10px;
+.TS_Method_Tabs li a {
+    display: table-cell;
+    vertical-align: middle;
+    outline: none;
+    color: #545454;
+}
+.TS_Method_Tabs > li.active > a, .TS_Method_Tabs > li > a:hover,
+.TS_Method_Tabs > li.active > a:hover, .TS_Method_Tabs > li.active > a:focus {
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    background: #fee9e8;
+}
+.TS_Method_Tabs > li .payMethodTabs {
     display: block;
+    background: url(../images/image_s.png);
+    overflow: hidden;
+    /* text-indent: -9999px; */
+    margin: 0px auto 7px;
+}
+.TS_Method_Tabs .payOnline .payMethodTabs {
+    background-position: 0px 0px;
+    width: 47px;
+    height: 35px;
+}
+.TS_Method_Tabs .Pay_paytm .payMethodTabs {
+    background-position: 0px -40px;
+    width: 45px;
+    height: 43px;
+}
+.TS_Method_Tabs .Pay_CoD .payMethodTabs {
+    background-position: 50px 0px;
+    width: 50px;
+    height: 36px;
+}
+.TS_Method_Tabs .Pay_ePay .payMethodTabs {
+    background-position: -53px -49px;
+    width: 47px;
+    height: 35px;
+}
+.PaytmText {
+    font-size: 14px;
+    margin: 31px 0 31px 0;
+}
+.PaytmText span{
+    color: #000;
+}
+.Ts_paylogin_Form label,.PaytmText {
+    font-weight: normal;
+    color: #8f8f8f;
+    display: block;
+}
+.Ts_paylogin_Form .form-control {
+    border: 1px solid #e3e3e3;
+    box-shadow: unset;
+    border-radius: 1px;
+    width: 90%;
+}
+.Ts_paylogin_Form .input-group {
+    font-family: roboto;
+}
+.Ts_paylogin_btn {
+    background: #2da4ff;
+    color: #fff;
+    border-radius: 50px;
+    padding: 4px 18px;
+    margin: 33px auto 40px;
+}
+.Ts_paylogin_btn:hover,.Ts_payfb_btn:hover{
+    color: #fff;
+}
+.Ts_payButton {
+    width: 90%;
+}
+.Ts_paySign_btn {
+    background: #6eb86d;
+}
+.Ts_payfb_btn {
+    background: #345396;
+    color: #fff;
+    margin: 20px auto 30px;
+    padding: 16px 22px;
+    width: 52%;
+}
+.Ts_payGoogle_btn {
+    background: #ee4236;
+}
+.Ts_paymentCity .select2.select2-container {
+    max-width: 90%;
+    min-width: 90%;
+}
+.Ts_paymentCity .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 35px;
+    color: #8a8a8a;
+}
+.Ts_paymentCity .select2-container--default .select2-selection--single .select2-selection__arrow {
+    padding: 3px;
+    pointer-events: none;
+    border: solid #3f3f3f;
+    border-width: 0 1px 1px 0;
+    display: inline-block;
+    transform: rotate(45deg);
+    -webkit-transform: rotate(45deg);
+    height: 9px;
+    position: absolute;
+    top: 12px;
+    right: 13px;
+    width: 9px;
+}
+.Ts_paymentCity .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    display: none;
+}
+.Ts_paymentCity .select2-selection.select2-selection--single {
+    height: 35px;
+    border: 1px solid #e3e3e3;
+    border-radius: 1px;
+}
+.Ts_placeOr_btn {
+    background: #ff9352;
+    border-radius: 14px;
+    padding: 7px 60px;
+    font-size: 16px;
+}
+.TS_PayMethod_text {
+    text-align: center;
+    width: 50%;
+    margin: 0 auto 0;
+    padding: 22px 0 0 0;
+    color: #727272;
+}
+.TS_PayMethod_text p {
+    font-style: italic;
+}
+.paymentHeading {
+    color: #606060;
+    margin: 0px 0 30px 0;
+}
+.Ts_payQr_seprate {
+    top: 43%;
+}
+.Ts_paytmTxt {
+    background: #e9e9e9;
+    text-align: center;
+    border-radius: 50%;
+    height: 200px;
+    width: 200px;
+    margin: 0px auto 0px;
+    display: table;
+}
+.Ts_paytmNumber {
+    display: table-cell;
+    vertical-align: middle;
+}
+.Ts_paytmTxt p {
+    color: #9d9d9d;
+    font-size: 13px;
+}
+.Ts_paytmTxt h3 {
+    color: #f04043;
+    font-family: Roboto;
+    margin: 0 0 0 0;
+}
+/*checkbox*/
+.Pkg_cnfrm_text {
+  display: block;
+  position: relative;
+  padding-left: 30px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  font-weight: normal;
+  color: #404040;
+  text-align: left;
+  font-size: 14px;
+}
+.Pkg_cnfrm_text ins {
+    color: #626262;
+}
+.Pkg_cnfrm_text input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+.cnfrm_text_checkmark {
+  position: absolute;
+  top: 0px;
+  left: 0;
+  height: 19px;
+  width: 19px;
+  background-color: #ccc;
+  border-radius: 4px;
+}
+.Pkg_cnfrm_text:hover input ~ .cnfrm_text_checkmark {
+  background-color: #64975c;
+}
+.Pkg_cnfrm_text input:checked ~ .cnfrm_text_checkmark {
+  background-color: #64975c;
+}
+.cnfrm_text_checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+.Pkg_cnfrm_text input:checked ~ .cnfrm_text_checkmark:after {
+  display: block;
+}
+.Pkg_cnfrm_text .cnfrm_text_checkmark::after {
+  left: 7px;
+  top: 5px;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+  transform: rotate(45deg);
+}
+/*check box end*/
+
+.TS_pay_RightPart {
+    background: #f9f9f9;
+    margin: 15px -30px 0 -10px;
+    padding: 11px 15px;
+    box-shadow: 0 0 2px #fff,0 2px 2px #e0dddd;
+    font-family: Raleway-Medium;
+}
+.pay_orderHeading {
+    color: #535353;
+}
+.pay_orderHeading {
+    color: #535353;
+    margin: 0 0 0 0;
+}
+.pay_borderBottom {
+    background: #e2e2e2;
+    height: 1px;
+    margin: 9px -15px 9px -15px;
+}
+.TS_payPkg_Name {
+    position: relative;
+    display: table;
+    width: 100%;
+    padding: 6px 0px 5px 0px;
+}
+.TS_payPkg_Name .TS_payPkgImage,.TS_pkgDes,.TS_pkgPrice{
+    float: left; 
+}
+.TS_payPkg_Name .TS_payPkgImage {
+    background: url(../images/book_icon.png) no-repeat;
+    height: 42px;
+    width: 15%;
+    background-size: contain;
+    transform: translateY(7px);
+}
+.TS_pkgDes {
+    width: 70%;
+    padding: 0 7px;
+}
+.TS_pkgDesHeading {
+    max-width: 99%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap !important;
+    margin: 0 0 4px 0;
+}
+.TS_pkgDesText {
+    color: #989898;
+    margin: 0 0 0 0;
+}
+.TS_pkgPrice {
+    width: 15%;
+}
+.TS_payPkg_Info {
+    position: relative;
+}
+.TS_payPkg_Info {
+    position: relative;
+    padding: 7px 0px 32px;
+    font-size: 14px;
+    transform: translateY(6px);
+}
+.TS_desc_Tag {
+    position: absolute;
+    border: 1px solid #a4a4a4;
+    border-radius: 50px;
+    padding: 0px 13px;
+    background: #fff;
+    top: -26px;
+    font-size: 13px;
+}
+.TS_pay_Promotext {
+    font-size: 12px;
+    float: left;
+    margin-right: 5px;
+    transform: translateY(5px);
+}
+.TS_pay_PromoApply .btn {
+    margin-left: 4px !important;
+    border-radius: 50px;
+    border-top-left-radius: 50px !important;
+    border-bottom-left-radius: 50px !important;
+    padding: 1px 9px;
+    font-size: 13px;
+}
+.TS_pay_PromoApply .form-control {
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    height: 29px;
+}
+.TS_payTable {
+    margin: 27px 0px 20px 0px;
+    font-size: 15px;
+}
+.TS_payTable .TS_Table_Data {
+    border: none;
+}
+.TS_payTable .TS_Table_rgtData {
+    text-align: right;
+    font-family: sans-serif;
+}
+.TS_payTable .TS_Table_bdrTop {
+    border-top: 1px solid #e2e2e2;
+    padding: 12px 8px;
+    font-size: 17px;
+}
+.TS_payTable .TS_Table_totalRs {
+    color: #cd4752;
+}
+.Form_font .form-control {
+    font-family: Roboto;
+}
+.payPkg_Info_mobile{
+    display: none;
+}
+@media (min-width:280px) and (max-width:767px){
+    .payPkg_Info_mobile{
+        display: block;
+    }
+    .payPkg_Info_desktop,.paytm_num_qr,.PaytmText{
+        display: none;
+    }
+    .TS_pay_RightPart {
+        margin: 15px 0px 0 0px;
+    }
+    .Ts_paySeprator {
+        display: none;
+    }
+    .Ts_payhalfPart,.TS_PayMethod_text {
+        width: 100%;
+    }
+    .Ts_payfb_btn {
+        margin: 11px auto 16px;
+        padding: 8px 4px;
+        width: 49%;
+        display: inline-block;
+        font-size: 12px;
+    }
+    .Ts_payloginTabs li {
+        margin: 0px 0;
+    }
+    .Ts_paylogin_btn {
+        margin: 28px auto 20px;
+    }
+    .TS_Method_Tabs li {
+        height: 104px;
+        width: 110px;
+        margin: 0px 9px 17px 9px;
+    }
+    .Ts_paytmTxt {
+        margin: 27px auto 0px;
+    }
+    .TS_desc_Tag {
+        cursor: pointer;
+        background: #fee9e8;
+    }
+    .TS_payPkg_Info {
+        padding: 7px 0px 8px;
+    }
+}
+@media (min-width:768px) and (max-width:1024px){
+    .Ts_payhalfPart {
+        width: 100%;
+    }
+    .Ts_paySeprator {
+        display: none;
+    }
+    .Ts_payfb_btn {
+        margin: 11px auto 16px;
+        padding: 8px 4px;
+        width: 49%;
+        display: inline-block;
+        font-size: 12px;
+    }
+    .Ts_paylogin_btn {
+        margin: 30px auto 19px;
+    }
+    .TS_Method_Tabs li {
+        margin: 0 25px 16px 0;
+    }
+}
+.desc-more {
+    overflow: hidden;
+    max-height: 200px;
+}
+.show-more-style {
     text-align: center;
 }
-.payment_table {
-  float: right;
-  margin-right: 20px;
+.show-more-style a{
+    font-size: 14px;
 }
-.coupon_load {
-  background: lightgray;
-  position: absolute;
+.show-more-style a:hover, .show-more-style a:focus{
+    cursor: pointer;
+    text-decoration: none;
+}
+.show-more-style i{
+    /* transform: translate(0px,-4px); */
+}
+.toggle_cards {
+    visibility: hidden;
+    height: 0;
+}
+.disable-card {
+    filter: grayscale(100%);
+    color: lightgray;
+}
+.login_signup_msg {
+    border: 1px solid lightgreen;
+    border-radius: 36px;
+    background-color: lightgreen;
+    width: 90%;
+    margin-bottom: 5px;
+}
+.login_signup_msg p {
+    margin: 5px 0px 4px 10px;
+    width: 90%;
+}
+.social_signin_btn {
+    margin-top: 30px;
+    margin-bottom: 20px;
+}
+.signupLoadingPay {
+    top: 9px;
+    left: 0;
+    right: 0;
+    z-index: 99999999999999;
+    background-color: #757070c7;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    border-radius: 5px;
+    display: none;
+}
+.signupLoadingPay center {
+    margin-top: 24%;
+}
+
+.nw_sidebar_heading {
+    font-size: 14px;
+    color: #000;
+}
+#Nw_OTP_divOuter {
+    overflow: hidden;
+}
+#Nw_OTP_divInner {
+    left: 0;
+    position: sticky;
+    margin: 6px 0 6px 0;
+}
+.Nw_OTP_eg-form-control {
+    border: 0;
+    outline: 0;
+    background: 0 0;
+    border-bottom: 2px solid #a5a5a5;
+    width: 41px;
+    text-align: center;
+    padding: 5px;
+    margin-left: 10px;
+    font-size: 24px;
+}
+@media (min-width:280px) and (max-width:767px){
+    .signupLoadingPay center {
+        margin-top: 50%;
+    }
+    .Nw_OTP_eg-form-control {
+        border: 0;
+        outline: 0;
+        background: 0 0;
+        border-bottom: 2px solid #a5a5a5;
+        width: 25px;
+        text-align: center;
+        padding: 5px;
+        margin-left: 8px;
+        font-size: 15px;
+    }
+}
+.otp_verify_block button {
+    margin: 22px auto;
+    margin-right: 12px;
+}
+.signupp_form_resend {
+    background-color: tomato;
+}
+.otp_verify_block {
+    display: inline-flex;
 }
