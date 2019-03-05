@@ -52,13 +52,14 @@ class PluggableImportProcess(RequestHandler):
         ##############################################################
         session_id = self.get_body_argument('session_id')
         eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
+        user_cookie = self.get_body_argument('user_cookie')
         if str(eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
             return self.write("0")
         ##############################################################
         service_file = 'handlers/services/pluggable_import.py'
         existing_processes = next(os.walk(os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")))[1]
         if len(existing_processes) <= MAX_PLUGGABLE_IMPORT_PROCESSES and session_id in existing_processes:
-            cmd = [PYTHON_PATH, service_file, session_id]
+            cmd = [PYTHON_PATH, service_file, session_id, user_cookie]
             subprocess.Popen(cmd)
         return self.write("1")
 
