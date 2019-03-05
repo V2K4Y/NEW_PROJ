@@ -220,12 +220,16 @@
 					var payment_data = response.data.result.data;
 					var payment_form_html = "";
 					if(gateway_type == 'payu') {
+						var nit_amount = payment_data.amount;
+						if(Number.isInteger(payment_data.amount)){
+							nit_amount = payment_data.amount.toFixed(1)
+						}
 						payment_form_html = `
 						<form action=${payment_data.PAYU_GATEWAY_URL} method="post" name="payment_form" style="display: none;">
 							<input type="hidden" name="key" value="${payment_data.key}" />
 							<input type="hidden" name="hash" value="${payment_data.hash}" />
 							<input type="hidden" name="txnid" value="${payment_data.txnid}" />
-							<input type="hidden" name="amount" value="${payment_data.amount}" />
+							<input type="hidden" name="amount" value="${nit_amount}" />
 							<input type="hidden" name="firstname" value="${payment_data.firstname}" />
 							<input type="hidden" name="email" value="${payment_data.email}" />
 							<input type="hidden" name="phone" value="${payment_data.phone}" />
