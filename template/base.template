@@ -90,7 +90,9 @@
                  {% end %}
                  <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
                     <li class="tS_Phone_modal">
+                    {% if r_data.get('contact_no') %}
                         <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
+                    {% end %}
                     </li>
                     <li>
                         <a ng-click="open_redeem_promo()" class="redeem_egticket">Activation Key</a>
