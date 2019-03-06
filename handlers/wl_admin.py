@@ -18,6 +18,8 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
+        # um_so : User Metrics Show Original,
+        # um_egc : User Metrics Edugorilla's Count
         'masthead': ('tagline', 'background', 'um_so', 'um_egc'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
@@ -767,6 +769,7 @@ class ajaxCW_Homepage(BaseHandler):
             # Aggregate data
             data = dict()
             tmp = self.settings['homepage_masthead_users_count']
+            data['users_month'] = tmp
             for key in non_file_keys:
                 val = self.get_body_argument('%s_%s' % (masthead_handle, key))
                 if key == 'background':

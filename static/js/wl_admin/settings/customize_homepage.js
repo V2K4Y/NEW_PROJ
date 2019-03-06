@@ -20,7 +20,7 @@ function resetTagColorDetails () {
         if(json_data.um_so == 0){
             $('#masthead_um_egc').prop("selectedIndex", -1);
         } else {
-            var ch = ((json_data.um_egc*100)/(20000000)).toFixed(2)
+            var ch = ((json_data.um_egc*100)/(json_data.users_month)).toFixed(2)
             $('#masthead_um_egc').val(ch);
         }
         preview_masthead_color();
