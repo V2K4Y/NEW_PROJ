@@ -13,6 +13,9 @@ import os
 from settings import seo_transform, getCurrentTime
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 import urllib
+import string
+from Crypto.Cipher import AES
+import base64
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
@@ -1900,7 +1903,7 @@ class PaymentHandler(BaseHandler):
         gateway_type = payment_req['gateway_type']
 
         # Verify gateway_type
-        if gateway_type not in ['payu', 'razor']:
+        if gateway_type not in ['payu', 'razor', 'paytm']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         # Validate coupon & discout if applicable
@@ -1939,6 +1942,8 @@ class PaymentHandler(BaseHandler):
                     gateway_txnid = await payUmoneyPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'razor':
                     gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user)
+                elif gateway_type == 'paytm':
+                    gateway_txnid = await PayTmPrePayment(self, txnid, package, final_amount, user)
                 if not gateway_txnid:
                     return self.write_api_response("", False, "No gateway_txnid received")
             else:
@@ -2044,6 +2049,52 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
             return response_data['id']
 
 
+# PayTm pre payment method
+async def PayTmPrePayment(self, txnid, package, final_amount, user):
+    data = dict()
+    data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
+    data['ORDER_ID'] = txnid
+    data['CUST_ID'] = user['user_email']
+    data['TXN_AMOUNT'] = '{0:g}'.format(final_amount)
+    if self.x_device_auth_mech == 'header_based' or self.isMobile():
+        data['CHANNEL_ID'] = 'WAP'
+    else:
+        data['CHANNEL_ID'] = 'WEB'
+    data['WEBSITE'] = os.getenv('PAYTM_WEBSITE')
+    data['INDUSTRY_TYPE_ID'] = os.getenv('PAYTM_INDUSTRY_TYPE_ID')
+    data['MOBILE_NO'] = user['user_phone']
+    data['EMAIL'] = user['user_email']
+    data['CALLBACK_URL'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/paytm'
+    data['CHECKSUMHASH'] = await generate_checksumhash(self, data, os.getenv('PAYTM_MERCHANT_KEY'))
+    data['paytm_gateway_url'] = os.getenv('PAYTM_GATEWAY_URL')
+    self.write_api_response(data)
+    return txnid
+
+async def generate_checksumhash(self, data, mkey):
+    IV = "@@@@&&&&####$$$$"
+    BLOCK_SIZE = 16
+
+    params_strings = []
+    for key in sorted(data.keys()):
+        value = data[key]
+        params_strings.append('' if value == 'null' else str(value))
+
+    params_string = '|'.join(params_strings)
+    salt = ''.join(random.choice(string.ascii_uppercase + string.digits + string.ascii_lowercase) for _ in range(4))
+    final_string = '%s|%s' % (params_string, salt)
+    hasher = await IOLoop.current().run_in_executor(None, sha256, final_string.encode('utf-8'))
+    hash_string = hasher.hexdigest()
+    hash_string += salt
+
+    to_encode = hash_string + (BLOCK_SIZE - len(hash_string) % BLOCK_SIZE) * chr(BLOCK_SIZE - len(hash_string) % BLOCK_SIZE)
+    d = [mkey, IV]
+
+    paytm_encode = lambda d: AES.new(bytes(d[0].encode('utf-8')), AES.MODE_CBC, bytes(d[1].encode('utf-8')))
+    c = await IOLoop.current().run_in_executor(None, paytm_encode, d)
+    to_encode = c.encrypt(bytes(to_encode.encode('utf-8')))
+    to_encode = base64.b64encode(to_encode)
+    return to_encode.decode("UTF-8")
+
 class ZeroAmountPostPayment(BaseHandler):
     async def post(self):
         gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
@@ -2099,6 +2150,26 @@ class RazorPayPostPayment(BaseHandler):
             return self.write_api_response("", False, "signature mismatch")
 
 
+class PayTMPostPayment(BaseHandler):
+    async def post(self):
+        data = dict()
+        data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
+        data['ORDERID'] = await self.sanitize_input(self.get_body_argument('ORDERID'))
+        data['CHECKSUMHASH'] = await self.sanitize_input(self.get_body_argument('CHECKSUMHASH'))
+        headers = {
+            'content-type': 'application/json'
+        }
+        #fetch transaction data from paytm
+        async with aiohttp.ClientSession() as session:
+            res = await session.post(os.getenv('PAYTM_PAYMENT_VERIFY_URL'), data=escape.json_encode(data), headers=headers)
+        if res:
+            res_data = await res.json()
+            print(res_data)
+            if res_data['STATUS'] == 'TXN_SUCCESS':
+                return await awaitPaymentSuccess(self, data['ORDERID'], res_data['TXNAMOUNT'])
+            else:
+                return self.write_api_response("", False, "paytm error")
+
 async def awaitPaymentSuccess(self, gateway_txnid, amount):
     '''
     Once the payment succeeds, below is the followed algorithm:
@@ -2130,7 +2201,7 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
 
     if gateway_type is not None:
-        if gateway_type == 'payu':
+        if gateway_type == 'payu' or gateway_type == 'paytm':
             if self.x_device_auth_mech == 'header_based':
                 self.write_api_response(1)
             else:

@@ -215,7 +215,7 @@
 											<p>Choose a payment option below and fillout the appropriate information</p>	
 										</div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice==0">
-											<li class="active" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
+											<li class="" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
 												<!-- <a data-toggle="tab" aria-expanded="true" target="_self"> -->
 													<span class="payMethodTabs"></span>
 													<div id="activation_code_payment_form_div"></div>
@@ -223,15 +223,16 @@
 												<!-- </a> -->
 											</li>
 										</ul>
+										<div id="payment_form_id"></div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice>0">
-											<li class="active payOnline">
+											<li class="payOnline">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()">
 													<span class="payMethodTabs"></span>
 														Online Payment
 												</a>
 											</li>
-											<li class="Pay_paytm" ng-if="false">
-												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="paytm_st1()">
+											<li class="Pay_paytm">
+												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
 														Paytm us
 												</a>
