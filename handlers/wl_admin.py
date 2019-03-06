@@ -774,12 +774,9 @@ class ajaxCW_Homepage(BaseHandler):
                 val = self.get_body_argument('%s_%s' % (masthead_handle, key))
                 if key == 'background':
                     val = val.split('-')
-                elif key == 'um_so':
-                    percentage = float(self.get_body_argument('masthead_um_egc'))
-                    tmp = int((tmp*percentage)/100)
-                elif key == 'um_egc':
-                    val = tmp
                 data[key] = val
+            percentage = float(self.get_body_argument('masthead_um_egc'))
+            data['um_egc'] = int((tmp*percentage)/100)
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():

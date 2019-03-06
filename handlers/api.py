@@ -252,10 +252,10 @@ class EC_L0(BaseHandler):
             data['users_month'] = self.settings['homepage_masthead_users_count']
             data['questions_attempted'] = 50 * data['users_month']
         else:
-            if self.eg_hosttable_meta['homepage_masthead']['um_so'] == '0':
+            if self.eg_hosttable_meta['homepage_masthead']['um_so'] == '1':
                 data['users_month'] = stats['total_users']
                 data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
-            elif self.eg_hosttable_meta['homepage_masthead']['um_so'] == '1':
+            elif self.eg_hosttable_meta['homepage_masthead']['um_so'] == '0':
                 data['users_month'] = count
                 data['questions_attempted'] = 50 * count
         ##############################################################
