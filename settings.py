@@ -174,11 +174,11 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         pack_name = pack['pack_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
-        JA_groups = dict()
+        JA_groups = OrderedDict()
         for cand in candidates:
             JA, JB, JC = cand['ja'], cand['jb'], cand['jc']
             if JA not in JA_groups:
-                JA_groups[JA] = dict()
+                JA_groups[JA] = OrderedDict()
             if JB not in JA_groups[JA]:
                 JA_groups[JA][JB] = []
             JA_groups[JA][JB].append('<li>%s</li>' % JC)
@@ -244,7 +244,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                    ORDER BY L2.popularity, L3.section_name, L3.popularity, L4.popularity;
+                    ORDER BY L2.popularity, L3.popularity, L4.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q, grp['id'])
             if not res:
