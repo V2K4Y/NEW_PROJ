@@ -203,12 +203,12 @@
                         <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
                                 <input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
                                 <input type="hidden" id="pack_id_header" ng-value="packageId">
-                                <div class="Ts_warningBtn">
-                                    <div class="Ts_warningBtn_left">
-                                        <button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
+                                <div class="TSMoB_warningBtn">
+                                    <div class="TSMoB_warningBtn_left">
+                                        <button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am sure.</button>
                                     </div>
-                                    <div class="Ts_warningBtn_right">
-                                        <button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
+                                    <div class="TSMoB_warningBtn_right">
+                                        <button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
                                     </div>
                                 </div>
                             </form>
