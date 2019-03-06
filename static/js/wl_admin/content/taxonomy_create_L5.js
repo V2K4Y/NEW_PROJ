@@ -146,3 +146,7 @@ jQuery(function ($) {
         }
     });
 });
+
+function formSubmit() {
+    $('#myForm').submit();
+}
