@@ -3,6 +3,7 @@ import tornado.ioloop
 from tornado.web import authenticated
 from settings import seo_transform
 from datetime import datetime
+from urllib.parse import urlencode
 
 ##############################################
 # Login / Signup / Logout
@@ -202,6 +203,12 @@ class RecruitmentTestStatus(BaseHandler):
 
 class PackageDetails(BaseHandler):
     def get(self, pack_id):
+        if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id'] and not self.current_user:
+            # For non-priviledge_client, old payment page is used. Hence user should be signed in.
+            url = self.get_login_url()
+            next_url = self.request.uri
+            url += "?" + urlencode(dict(next=next_url))
+            return self.redirect(url)
         if self.isMobile():
             self.render("mobile/package_details.html", r_data=self.eg_hosttable_meta)
         else:
