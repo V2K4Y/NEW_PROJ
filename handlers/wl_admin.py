@@ -775,15 +775,14 @@ class ajaxCW_Homepage(BaseHandler):
             non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['masthead']
             # Aggregate data
             data = dict()
-            tmp = 20000000
+            tmp = self.settings['homepage_masthead_users_count']
             for key in non_file_keys:
                 val = self.get_body_argument('%s_%s' % (masthead_handle, key))
                 if key == 'background':
                     val = val.split('-')
                 elif key == 'um_so':
-                    if key:
-                        percentage = float(self.get_body_argument('masthead_um_egc'))
-                        tmp = int((tmp*percentage)/100)
+                    percentage = float(self.get_body_argument('masthead_um_egc'))
+                    tmp = int((tmp*percentage)/100)
                 elif key == 'um_egc':
                     val = tmp
                 data[key] = val

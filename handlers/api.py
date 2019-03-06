@@ -249,7 +249,7 @@ class EC_L0(BaseHandler):
         ##############################################################
         count = self.eg_hosttable_meta.get('homepage_masthead')['um_egc']
         if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
-            data['users_month'] = 20000000
+            data['users_month'] = self.settings['homepage_masthead_users_count']
             data['questions_attempted'] = 50 * data['users_month']
         else:
             if self.eg_hosttable_meta.get('homepage_masthead')['um_so'] == '0':
