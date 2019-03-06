@@ -20,16 +20,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
     'homepage': {
         'masthead': ('tagline', 'background', 'um_so', 'um_egc'),
         'card_slider_banner': ('title', 'descr'),
-        'file_meta_keys': ('img'),
-    }
-}
-
-WEBSITE_CUSTOMIZATION_CONSTANTS = {
-    'homepage': {
-        'masthead': { 
-            'users_count': 20000000,  
-            'question_attempted_count': 100000000
-        }
+        'file_meta_keys': ('img')
     }
 }
 
