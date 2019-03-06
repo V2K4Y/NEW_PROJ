@@ -220,16 +220,12 @@
 					var payment_data = response.data.result.data;
 					var payment_form_html = "";
 					if(gateway_type == 'payu') {
-						var nit_amount = payment_data.amount;
-						if(Number.isInteger(payment_data.amount)){
-							nit_amount = payment_data.amount.toFixed(1)
-						}
 						payment_form_html = `
 						<form action=${payment_data.PAYU_GATEWAY_URL} method="post" name="payment_form" style="display: none;">
 							<input type="hidden" name="key" value="${payment_data.key}" />
 							<input type="hidden" name="hash" value="${payment_data.hash}" />
 							<input type="hidden" name="txnid" value="${payment_data.txnid}" />
-							<input type="hidden" name="amount" value="${nit_amount}" />
+							<input type="hidden" name="amount" value="${payment_data.amount}" />
 							<input type="hidden" name="firstname" value="${payment_data.firstname}" />
 							<input type="hidden" name="email" value="${payment_data.email}" />
 							<input type="hidden" name="phone" value="${payment_data.phone}" />
@@ -239,9 +235,26 @@
 							<input type="hidden" name="service_provider" value="${payment_data.service_provider}" />
 						</form>
 						`;
-						$("#payment_form_id").html(payment_form_html);
-						document.payment_form.submit();
-					}			
+					}
+					else if(gateway_type == 'paytm') {
+						payment_form_html = `
+						<form action="${payment_data.paytm_gateway_url}" method="post" name="payment_form" style="display: none;">
+							<input type="hidden" name="MID" value="${payment_data.MID}" />
+							<input type="hidden" name="ORDER_ID" value="${payment_data.ORDER_ID}" />
+							<input type="hidden" name="CUST_ID" value="${payment_data.CUST_ID}" />
+							<input type="hidden" name="TXN_AMOUNT" value="${payment_data.TXN_AMOUNT}" />
+							<input type="hidden" name="CHANNEL_ID" value="${payment_data.CHANNEL_ID}" />
+							<input type="hidden" name="WEBSITE" value="${payment_data.WEBSITE}" />
+							<input type="hidden" name="INDUSTRY_TYPE_ID" value="${payment_data.INDUSTRY_TYPE_ID}" />
+							<input type="hidden" name="MOBILE_NO" value="${payment_data.MOBILE_NO}" />
+							<input type="hidden" name="EMAIL" value="${payment_data.EMAIL}" />
+							<input type="hidden" name="CALLBACK_URL" value="${payment_data.CALLBACK_URL}" />
+							<input type="hidden" name="CHECKSUMHASH" value="${payment_data.CHECKSUMHASH}" />
+						</form>
+						`;
+					}
+					$("#payment_form_id").html(payment_form_html);
+					document.payment_form.submit();
 				}
 				$("#signupLoadingPayment").hide();
 			},
