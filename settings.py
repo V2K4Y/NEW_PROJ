@@ -203,7 +203,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
     async with connection.transaction():
-        q = "SELECT ID, level_applicable FROM eg_coupon_groups;"
+        q = "SELECT ID, level_applicable FROM eg_coupon_groups WHERE activation_code_only=true;"
         groups = await connection.fetch(q)
 
         for grp in groups:
@@ -246,10 +246,11 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                     ORDER BY L2.popularity, L3.popularity, L4.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            else:
+                continue
             res = await connection.fetch(q, grp['id'])
             if not res:
                 continue
-
             order = OrderedDict()
             for r in res:
                 pack_name = r['pack_name']
@@ -264,7 +265,6 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
-
 
 async def broadcastUpdate(log, eg_hosttable_prefix):
     payload = {'eg_hosttable_prefix': eg_hosttable_prefix}

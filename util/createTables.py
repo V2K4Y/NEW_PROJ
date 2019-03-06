@@ -236,56 +236,37 @@ CREATE TABLE eg_%s_ranker (
 ############################
 
 '''
-Defined groups in eg_coupon_groups:
+• Some of the defined groups:
     1. Prestigious 1 month                      group_code: 1000
     2. Prestigious 12 months                    group_code: 1001
     3. Non-Prestigious 1 month                  group_code: 1002
     4. Non-Prestigious 12 months                group_code: 1003
 
-Group rules:
-    1. Prestigious 1 month                      group_code: 1000
-        • Package price     : 199 
-        • Packaga validity  : 30 days
+    Live Usage Coupon Groups code prefix: 1xxx
+    Testing Coupon Group code prefix    : 9xxx
 
-    2. Prestigious 12 months                    group_code: 1001
-        • Package price     : 699 
-        • Packaga validity  : 365 days
+• level_applicable
+    Currently we have introduced multi-level couponss. (L0 & L2)
+    So the groups in which they belong, carry the same idea.
+    This is useful while generating the JSON, because query differs based on the value of this parameter.
+    But the coupons are not supposed to inherit values from group, because a group can contain multiple level coupons.
 
-    3. Non-Prestigious 1 month                  group_code: 1002
-        • Package price     : 149
-        • Packaga validity  : 30 days
-
-    4. Non-Prestigious 12 months                group_code: 1003
-        • Package price     : 549
-        • Packaga validity  : 365 days
-
-Testing Coupon Group (9xxx)
-    5. Testing Prestigious 1 month              group_code: 9000
-        • Package price     : 199 
-        • Packaga validity  : 30 days
-
-    6. TestingPrestigious 12 months             group_code: 9001
-        • Package price     : 699 
-        • Packaga validity  : 365 days
-
-    7. Testing Non-Prestigious 1 month          group_code: 9002
-        • Package price     : 149
-        • Packaga validity  : 30 days
-
-    8. Testing Non-Prestigious 12 months        group_code: 9003
-        • Package price     : 549
-        • Packaga validity  : 365 days
-
+• activation_code_only
+    The JSON pop-up is generated for these coupon groups only.
+    So while generating coupons we have to be very sure about their groups.
+    And while generating coupon_groups we have to be very sure about their nature.
 '''
 eg_coupon_groups = '''
 CREATE TABLE eg_coupon_groups (
     ID SERIAL NOT NULL,
     group_name VARCHAR(255) NOT NULL,
     group_code VARCHAR(4) NOT NULL UNIQUE,
+    level_applicable NUMERIC(1),
+    activation_code_only BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     description TEXT NOT NULL,
     PRIMARY KEY(ID)
-)
+);
 '''
 
 '''
@@ -315,6 +296,7 @@ Coupon Types:
 
     ## Type 3 (NO-LOGIN)
         • This is an activation code meant for general audience
+        • Coupon pop-up JSON are shown for these codes only
         • It has "total_issueable" value 1, making it usable only ones in its lifetime.
         • Also it can be applied even before login, as "total_issueable" == "per_user_count",
           hence per user activation check can be bypassed.
@@ -389,6 +371,7 @@ For testpackages that will be offered
         • PT_1 : Unlocks 1 Prestigious L0
         • PT_2 : Unlocks 1 Non-Prestigious L0
         • PT_3 : Unlocks all Non-Prestigious L0
+        • PT_4 : Unlocks 1 L2
 
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
