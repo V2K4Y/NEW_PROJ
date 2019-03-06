@@ -203,37 +203,64 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
     async with connection.transaction():
-        q = "SELECT ID FROM eg_coupon_groups;"
+        q = "SELECT ID, level_applicable FROM eg_coupon_groups;"
         groups = await connection.fetch(q)
 
         for grp in groups:
-            q = '''
-                SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id, X.pack_name
-                FROM (
-                    SELECT EPM.package_id, EPM.l2_id, EP.pack_name
-                    FROM eg_coupongroup_package_map AS CPM
-                    INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
-                    INNER JOIN eg_l2_id_package_map AS EPM ON CPM.package_id = EPM.package_id
-                    WHERE CPM.coupongroup_id=$1
-                ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
-                INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
-                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
-                ''' % eg_hosttable_prefix
+            '''
+            Query level differentiation:
+                • JA is used to refer to L0 / L2 depending on level_applicable 1 / 2 respectively
+                • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
+                • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
+            '''
+            if grp['level_applicable'] == 0:
+                q = '''
+                    SELECT L0.exam_name AS JA, L1.exam_name AS JB, L2.exam_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EPM.l2_id, EP.pack_name
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_l2_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
+                    ''' % eg_hosttable_prefix
+            elif grp['level_applicable'] == 2:
+                q = '''
+                    SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EPM.l2_id, EP.pack_name
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_l2_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    ORDER BY L2.popularity, L3.section_name, L3.popularity, L4.popularity;
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q, grp['id'])
             if not res:
                 continue
 
             order = OrderedDict()
             for r in res:
-                if r['pack_name'] in order:
-                    if r['l1_name'] in order[r['pack_name']][1]:
-                        order[r['pack_name']][1][r['l1_name']].append(r['l2_name'])
+                pack_name = r['pack_name']
+                JB, JC = r['jb'], r['jc']
+                if pack_name in order:
+                    if JB in order[pack_name][1]:
+                        order[pack_name][1][JB].append(JC)
                     else:
-                        order[r['pack_name']][1][r['l1_name']] = [r['l2_name']]
+                        order[pack_name][1][JB] = [JC]
                 else:
-                    order[r['pack_name']] = [r['package_id'], OrderedDict([(r['l1_name'], [r['l2_name']])])]
+                    order[pack_name] = [r['package_id'], OrderedDict([(JB, [JC])])]
             dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
