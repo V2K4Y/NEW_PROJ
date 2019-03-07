@@ -7,11 +7,22 @@ function init() {
     resetSliderDetails();
 }
 
+function utility(){
+    $(`input[type="radio"][name=masthead_um_so][value='0']`).prop("checked",true);
+}
+
 function resetTagColorDetails () {
     var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.getJSON(url, function (json_data) {
         $('#masthead_tagline').val(json_data.tagline)
         $('#masthead_background').val(json_data.background.join('-'));
+        $(`input[type="radio"][name=masthead_um_so][value='${json_data.um_so}']`).prop("checked",true);
+        if(json_data.um_so == '1'){
+            $('#masthead_um_egc').prop("selectedIndex", -1);
+        } else {
+            var ch = String( ((json_data.um_egc*100)/(json_data.users_month)) );
+            $('#masthead_um_egc').val(ch);
+        }
         preview_masthead_color();
         $('#masthead').fadeIn(500);
     });

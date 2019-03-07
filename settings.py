@@ -56,6 +56,7 @@ async def get_config():
         'login_url_global_user': "/global_user/login",
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
+        'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
         'recruitment_client_id': 28,
         'log': logging.getLogger()
     }

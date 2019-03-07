@@ -57,6 +57,35 @@
                             <div id="color_preview" class="preview_home_color"></div>
                         </div>
                     </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">
+                            User Metrics
+                        </label>
+                        <div class="col-md-9">
+                            <label>
+                                <input type="radio" name="masthead_um_so" value=1 checked>&nbsp;&nbsp;Show Original
+                            </label>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <label>
+                                <input type="radio" name="masthead_um_so" value=0>&nbsp;&nbsp;
+                                <select name="masthead_um_egc" id="masthead_um_egc" onclick="utility()"
+                                    required>
+                                    <option value=0.01>0.01</option>
+                                    <option value=0.05>0.05</option>
+                                    <option value=0.15>0.15</option>
+                                    <option value=0.55>0.55</option>
+                                    <option value=1>1</option>
+                                    <option value=5>5</option>
+                                    <option value=10>10</option>
+                                    <option value=20>20</option>
+                                    <option value=40>40</option>
+                                    <option value=60>60</option>
+                                    <option value=80>80</option>
+                                    <option value=100>100</option>
+                                </select>&nbsp;&nbsp;% EduGorilla's Count
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-footer">
                     <button class="btn btn-sm btn-primary" type="button" onclick="sendTagColorDetails();">
