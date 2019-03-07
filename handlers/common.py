@@ -203,7 +203,7 @@ class RecruitmentTestStatus(BaseHandler):
 
 class PackageDetails(BaseHandler):
     def get(self, pack_id):
-        if self.settings['whitelabel_clientlist'][self.request.host]['payu_exclusive'] and not self.current_user:
+        if self.eg_hosttable_meta.get('payu_exclusive') and not self.current_user:
             # For payu_exclusive client, old payment page is used. Hence user should be signed in.
             url = self.get_login_url()
             next_url = self.request.uri
