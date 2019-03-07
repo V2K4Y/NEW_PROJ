@@ -27,6 +27,7 @@ hindi_only = False
 english_only = False
 create_new_L4_if_exists = False
 create_defined_L4_name = False # if it is False L4 and L5 will be of same name
+squash_five_options_into_four = False
 defined_L4_name = ""
 origin_source = "grd"
 access_code = "57f84228617"
@@ -57,6 +58,7 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 	global current_element
 	global language_id 
 	global access_code
+	global squash_five_options_into_four
 	language_id = lang_code
 	current_element = "question"
 	print( question )
@@ -74,6 +76,17 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 	# print( options )
 	if answer_type == "single_select" :
 		print( "answer type is single " )
+		# squashing five options into four
+		if squash_five_options_into_four :
+			print( "▌▌▌squashing▌▌▌" )
+			if len( options ) > 4 :
+				if correct_option.index( "1" ) == 4 :
+					correct_option = [ "0", "0", "0", "1" ]
+					options[3] = options[4]
+					options.pop()
+				else :
+					options.pop()
+		# squashing five options into four ends
 		opt_ind = 0
 		while opt_ind < len(options) :	
 			current_element = "option"+str(opt_ind + 1)
@@ -122,6 +135,16 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		raise Exception( 'Exception occured = '+ str( r.status_code ) + r.text )
 	print( "inserted" )
 	r.connection.close()
+
+def remove_internal_style_tag( text ):
+	soup = bs4.BeautifulSoup( text, "html.parser" )
+	all_style_tag = soup.find_all( 'style' )
+	files = []
+	for tag in all_style_tag:
+		text_span = Tag( soup, name="span" )
+		text_span.insert( 0, "" )
+		tag.replaceWith( text_span )
+	return re.sub( r"</font[^>]*>", "", re.sub( r"<font[^>]*>", "", str( soup ) ) ).replace( "�", "&times;" ).replace( "&apos;","'" )
 
 def read_json_file_and_submit( start, limit ):
 	global total_questions_without_option
@@ -364,6 +387,12 @@ def remove_anchor_tags( text ):
 	return str( soup )
 
 def extract_images_from_text_( text ):
+	text = remove_internal_style_tag( text )
+	text = re.sub("(<!--.*?-->)", "", text, flags=re.DOTALL)
+	text = text.replace( "<p></p>", "" )
+	text = text.replace( "<p> </p>", "" )
+	text = text.replace( "<span></span>", "" )
+	text = text.replace( "	", "" )
 	text = remove_anchor_tags( text )
 	text = text.replace( "र्इ", "ई" )
 	while "  " in text:
@@ -448,7 +477,11 @@ def create_l4_for_name_under( l0_id, l1_id, l2_id, l3_id, l4_name ):
 	api_link=base_api_url+"wl_admin/content/add_categories"
 	cookies={ "zarget_visitor_info":'%7B%7D', "eg_user":user_cookie }
 	data='{"level_val":4,"level_name":"'+l4_name+'","l2_id":'+l2_id+',"l3_id":'+l3_id+'}'
+	# print( "creating l4 for name " )
+	# print( data )
+	# print( api_link )
 	r=requests.post( api_link, cookies=cookies, data=data )
+	# print( r.text )
 	# if "<html" not in r.text:
 	# 	raise Exception( 'Exception occured = '+ r.text )
 	r.connection.close()
@@ -511,7 +544,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 			return section_data[0]
 
 def import_json_with( data_map ) :
-	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url
+	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four
 	paper_index=1
 	grd_L2_name = "*"
 	grd_L3_name = "*"
@@ -525,6 +558,7 @@ def import_json_with( data_map ) :
 	json_val = data_map[ "json_val" ]
 	base_api_url = data_map[ "base_api_url" ]
 	user_cookie = data_map[ "user_cookie" ]
+	merge_five_opt = data_map[ "merge_five_opt" ]
 	# base_api_url = "http://localhost:8001/"
 	# user_cookie = "2|1:0|10:1550470167|7:eg_user|48:MzIyO2Q2NGNjYzRkMmVjYzQ4Mjk4MjlkYTE3NjhlOWVlZDRl|796a95d7a8b08d341abfd678ad3f8615075547d88f8870aa50f032425ba23656"
 	url=base_api_url+"wl_admin/content/add_question"
@@ -533,6 +567,10 @@ def import_json_with( data_map ) :
 		files_content = [json.dumps(json_val[index])]
 		defined_test_name = L5_name[ index ]
 		defined_L4_name = L4_name[ index ]
+		if merge_five_opt[ index ] == "1" :
+			squash_five_options_into_four = True
+		else :
+			squash_five_options_into_four = False
 		create_defined_L4_name = True
 		read_json_file_and_submit( 0, 1 )
 
@@ -555,10 +593,10 @@ def pluggable_import_exit(session_id):
 if __name__ == "__main__":
 	session_id = sys.argv[1]
 	user_cookie = sys.argv[2]
-	data_map = pluggable_import_init(session_id)
-	data_map[ "user_cookie" ] =user_cookie
-	import_json_with(data_map)
-	pluggable_import_exit(session_id)
+	data_map = pluggable_import_init( session_id )
+	data_map[ "user_cookie" ] = user_cookie
+	import_json_with( data_map )
+	pluggable_import_exit( session_id )
 
 
 # if __name__ == "__main__" :
