@@ -113,7 +113,7 @@
 					</ul>
 				</div>
 				<div class="NwQs_langS">
-					<p class="NwQs_marking">Time: <span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
+					<p class="NwQs_marking" ng-show="false">Time: <span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
 					<p class="NwQs_marking">Marks: <span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
 					<p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time"></span></p>
 				</div>
