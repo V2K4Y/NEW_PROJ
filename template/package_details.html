@@ -3,7 +3,7 @@
 {% block head %}
 	<title>Package Details &#8211; {{ r_data['name_brand'] }}</title>
 	<script src="{{ static_url('js/package_details.js') }}"></script>
-	{% if r_data.get('whitelabel_priviledge_client') %}
+	{% if not r_data.get('payu_exclusive') %}
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/package_details.css') }}">
 	{% else %}
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/package_details_old.css') }}">
@@ -14,7 +14,7 @@
 {% end %}
 
 {% block body %}
-	{% if r_data.get('whitelabel_priviledge_client') %}
+	{% if not r_data.get('payu_exclusive') %}
 	<div class="Tst_payment" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
 		<input type="hidden" id="hiddenFieldForLogin" ng-model="hiddenFieldForLogin" />
 		<div class="TS_pay_heading">
