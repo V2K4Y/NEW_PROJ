@@ -43,7 +43,7 @@ async def main(BANNED_L5_section_ids):
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID FROM eg_tests WHERE section_id != ALL($1::int[]) LIMIT 30;"
+            q = "SELECT ID FROM eg_tests WHERE section_id != ALL($1::int[]);"
             L5_ids = [i['id'] for i in await connection.fetch(q, BANNED_L5_section_ids)]
 
             N, last_update = len(L5_ids), time.time()

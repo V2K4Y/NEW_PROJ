@@ -236,56 +236,37 @@ CREATE TABLE eg_%s_ranker (
 ############################
 
 '''
-Defined groups in eg_coupon_groups:
+• Some of the defined groups:
     1. Prestigious 1 month                      group_code: 1000
     2. Prestigious 12 months                    group_code: 1001
     3. Non-Prestigious 1 month                  group_code: 1002
     4. Non-Prestigious 12 months                group_code: 1003
 
-Group rules:
-    1. Prestigious 1 month                      group_code: 1000
-        • Package price     : 199 
-        • Packaga validity  : 30 days
+    Live Usage Coupon Groups code prefix: 1xxx
+    Testing Coupon Group code prefix    : 9xxx
 
-    2. Prestigious 12 months                    group_code: 1001
-        • Package price     : 699 
-        • Packaga validity  : 365 days
+• level_applicable
+    Currently we have introduced multi-level couponss. (L0 & L2)
+    So the groups in which they belong, carry the same idea.
+    This is useful while generating the JSON, because query differs based on the value of this parameter.
+    But the coupons are not supposed to inherit values from group, because a group can contain multiple level coupons.
 
-    3. Non-Prestigious 1 month                  group_code: 1002
-        • Package price     : 149
-        • Packaga validity  : 30 days
-
-    4. Non-Prestigious 12 months                group_code: 1003
-        • Package price     : 549
-        • Packaga validity  : 365 days
-
-Testing Coupon Group (9xxx)
-    5. Testing Prestigious 1 month              group_code: 9000
-        • Package price     : 199 
-        • Packaga validity  : 30 days
-
-    6. TestingPrestigious 12 months             group_code: 9001
-        • Package price     : 699 
-        • Packaga validity  : 365 days
-
-    7. Testing Non-Prestigious 1 month          group_code: 9002
-        • Package price     : 149
-        • Packaga validity  : 30 days
-
-    8. Testing Non-Prestigious 12 months        group_code: 9003
-        • Package price     : 549
-        • Packaga validity  : 365 days
-
+• activation_code_only
+    The JSON pop-up is generated for these coupon groups only.
+    So while generating coupons we have to be very sure about their groups.
+    And while generating coupon_groups we have to be very sure about their nature.
 '''
 eg_coupon_groups = '''
 CREATE TABLE eg_coupon_groups (
     ID SERIAL NOT NULL,
     group_name VARCHAR(255) NOT NULL,
     group_code VARCHAR(4) NOT NULL UNIQUE,
+    level_applicable NUMERIC(1),
+    activation_code_only BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     description TEXT NOT NULL,
     PRIMARY KEY(ID)
-)
+);
 '''
 
 '''
@@ -315,6 +296,7 @@ Coupon Types:
 
     ## Type 3 (NO-LOGIN)
         • This is an activation code meant for general audience
+        • Coupon pop-up JSON are shown for these codes only
         • It has "total_issueable" value 1, making it usable only ones in its lifetime.
         • Also it can be applied even before login, as "total_issueable" == "per_user_count",
           hence per user activation check can be bypassed.
@@ -389,6 +371,7 @@ For testpackages that will be offered
         • PT_1 : Unlocks 1 Prestigious L0
         • PT_2 : Unlocks 1 Non-Prestigious L0
         • PT_3 : Unlocks all Non-Prestigious L0
+        • PT_4 : Unlocks 1 L2
 
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
@@ -417,42 +400,41 @@ CREATE TABLE eg_exam_packages (
 '''
 
 '''
-This table holds the L0 and its package id from eg_exam_packages.
+This table holds the exam_id and its package id from eg_exam_packages.
 Reasons for having this table:
-    • To allow many to many mapping of a package or exams at L0 level.
-    • Technically you can also figure this out from "eg_examid_package_map", but we don't do so for certain reasons as listed below:
-        • To allow future verification of entris in "eg_examid_package_map" when
+    • To allow many to many mapping of a package or exams at the same level (right now L0, L2 is introduced)
+    • Technically you can also figure this out from "eg_l2_id_package_map", but we don't do so for certain reasons as listed below:
+        • To allow future verification of entris in "eg_l2_id_package_map" when
           Content team makes an L2 or L1 change its parent to a different L0.
         • To allow auto add update whenever a new L1 or L2 is created, based on the relation defined in this table.
 '''
-eg_exam_packages_L0_map = '''
-CREATE TABLE eg_exam_packages_L0_map (
+eg_examid_package_map_theoretical = '''
+CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
+    exam_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
-    l0_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (l0_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
 '''
 
 '''
 For storing the varibale exam package parameters to be sold by whitelabel clients.
-As per the design this is to store only L0 packages. Still the name l0 is prefixed,
-so that it is unavoidably obvious.
 Therse parameters are:
-    • l0_test_count : The count of tests subscribed by the candidate in that L0 (Gets dynamically updated on tests import / upload )
-    • l0_description: Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
-    • l0_orig_price      : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
-    • l0_curr_price      : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_descr        : Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
+    • pack_orig_price   : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_curr_price   : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • l5_test_count     : The count of tests subscribed by the candidate in that package (Gets dynamically updated on tests import / upload)
+Also only if a reference of the original exam id exists in this table, it will be shown for WL Client.
 '''
 eg_exam_package_wl_client = '''
 CREATE TABLE eg_%s_exam_package_wl_client (
     ID INTEGER UNIQUE NOT NULL,
-    l0_test_count INTEGER NOT NULL DEFAULT 0,
-    l0_description TEXT NOT NULL,
-    l0_orig_price NUMERIC(7, 2) NOT NULL,
-    l0_curr_price NUMERIC(7, 2) NOT NULL,
+    pack_descr TEXT NOT NULL,
+    pack_orig_price NUMERIC(7, 2) NOT NULL,
+    pack_curr_price NUMERIC(7, 2) NOT NULL,
+    l5_test_count INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
 );
 '''
@@ -460,13 +442,13 @@ CREATE TABLE eg_%s_exam_package_wl_client (
 # For mapping ids in eg_exams & eg_exam_package.
 # This isn't stored as meta is because that wouldn't allow for a foreign key mapping
 # Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
-eg_examid_package_map = '''
-CREATE TABLE eg_examid_package_map (
+eg_l2_id_package_map = '''
+CREATE TABLE eg_l2_id_package_map (
     ID SERIAL NOT NULL,
-    exam_id INTEGER NOT NULL,
+    l2_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
@@ -515,12 +497,19 @@ Its generated after the user has clicked on "Proceed to Payment" in package deta
 This will be kept for a limited lifetime, and will be cleaned after the user has successfully purchased.
 
 Thus its prsence can serve to keep a track of unsuccessfull payment, so that user can continue if anything went wrong in between.
+
+The idea of the following fields are expressed below:
+    • txnid             : Local transaction id for edugorilla shared to users
+    • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
+    • gateway_type      : Name of payment gateway used
+Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
 CREATE TABLE eg_%s_payment_temp_session (
     ID SERIAL NOT NULL,
-    token VARCHAR(255) NOT NULL,
-    txnid VARCHAR(255) NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
@@ -532,13 +521,22 @@ CREATE TABLE eg_%s_payment_temp_session (
 );
 '''
 
-# If the transactions are successfull, they will have an entry in here
+'''
+If the transactions are successfull, they will have an entry in here
+The idea of the following fields are expressed below:
+    • txnid             : Local transaction id for edugorilla shared to users
+    • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
+    • gateway_type      : Name of payment gateway used
+Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
+'''
 eg_payment_transactions = '''
 CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
-    txnid VARCHAR(255) NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
@@ -763,7 +761,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tests)
             await connection.execute(eg_test_meta)
             await connection.execute(eg_exam_packages)
-            await connection.execute(eg_examid_package_map)
+            await connection.execute(eg_l2_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 

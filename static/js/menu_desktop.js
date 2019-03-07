@@ -396,5 +396,39 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             }
             return url;
         }
+        $scope.sendCouponConf = function() {
+            cou = document.getElementById('coupon_code_header').value;
+            pac = document.getElementById('pack_id_header').value;
+            var req = {
+                method: 'POST',
+                url: '/payment',
+                data: {
+                    'coupon_code': cou,
+                    'pack_id': pac,
+                    'gateway_type': 'razor'
+                },
+                headers :{
+                    'Content-Type': 'application/json'
+                }
+            }
+            $http(req).then(function(response){
+                if(response.data.status) {
+                    var paymentResponseData = response.data.result.data;
+                    var payment_html_code = `
+                        <form method="POST" action="${paymentResponseData.surl}" name="activation_code_success_form">
+                            <input type="hidden" name="txnid" value="${paymentResponseData.txnid}">
+                            <input type="hidden" name="status" value="success">
+                            <input type="hidden" name="amount" value="${paymentResponseData.amount}">
+                        </form>
+                    `;
+                    $("#activation_code_form_div").html(payment_html_code);
+                    document.activation_code_success_form.submit();
+                }
+                console.log(response.data);
+            },
+            function(){
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
     }]);
 })();

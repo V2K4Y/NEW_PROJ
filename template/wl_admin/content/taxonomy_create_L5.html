@@ -3,6 +3,14 @@
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <style>
+    html [type="button"] {
+    -webkit-appearance: none;
+    }
+
+    select {
+        border: none;
+    }
+    
     .egAlertTop {
         position: fixed;
         top: 60px;
@@ -28,7 +36,7 @@
 {% block main %}
 <div class="row">
     <div class="col-12">
-        <form action="/wl_admin/content/add_test" method="POST" enctype="multipart/form-data">
+        <form action="/wl_admin/content/add_test" id="myForm" method="POST" enctype="multipart/form-data">
             <div class="row justify-content-center">
                 <div class="col-sm-12 col-md-11">
                     <!-- TAXONOMY CARD -->
@@ -40,46 +48,46 @@
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body " type="button">
                                         <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -136,7 +144,7 @@
                         <div class="card-body test_detail">
                         </div>
                         <div class="card-footer text-center">
-                            <button class="btn btn-sm btn-primary" type="submit">
+                            <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#submitModal">
                                 <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                             </button>
                         </div>
@@ -180,6 +188,27 @@
                             For example: <span style="border: 1px solid; padding: 0 5px;">1.25, 2</span>
                         </li>
                     </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Modal -->
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="submitModal" tabindex="-1" role="dialog" aria-labelledby="submitModal" style="display: none;"
+        aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Do you really want to submit the created Tests?</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" type="submit" id="btnSubmit" onclick="formSubmit()">Submit</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
                 </div>
             </div>
         </div>

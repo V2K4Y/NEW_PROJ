@@ -4,14 +4,16 @@ from tornado.ioloop import IOLoop
 from .base import BaseHandler
 import aiohttp
 from uuid import uuid4
-from hashlib import sha512
+from hashlib import sha512, sha256
+import hmac
 from dateutil import tz
 from datetime import datetime, timedelta
 import random
 import os
 from settings import seo_transform, getCurrentTime
-from base64 import urlsafe_b64encode, urlsafe_b64decode
+from base64 import urlsafe_b64encode, urlsafe_b64decode, b64encode
 import urllib
+from Crypto.Cipher import AES
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
@@ -185,15 +187,15 @@ async def checkExamSpassAvailability(log, pool, eg_hosttable_prefix, user_id, L2
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-            SELECT EPM.exam_id, EP.pack_type, EP.pack_name
-            FROM eg_examid_package_map AS EPM
+            SELECT EPM.l2_id, EP.pack_type, EP.pack_name
+            FROM eg_l2_id_package_map AS EPM
             INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
             WHERE package_id IN (
                 SELECT package_id
                 FROM eg_%s_user_id_package_map
                 WHERE user_id = $1
             )
-            AND EPM.exam_id = $2;
+            AND EPM.l2_id = $2;
             ''' % eg_hosttable_prefix
             res = await connection.fetch(q, user_id, L2_id)
             log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
@@ -1000,8 +1002,8 @@ class PackageInfoByTransaction(BaseHandler):
             async with connection.transaction():
                 q = '''
                     SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
-                    FROM eg_examid_package_map AS EPM
-                    INNER JOIN eg_exams AS E ON E.ID = EPM.exam_id
+                    FROM eg_l2_id_package_map AS EPM
+                    INNER JOIN eg_exams AS E ON E.ID = EPM.l2_id
                     INNER JOIN (
                         SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
                         FROM eg_%s_user_id_package_map AS UIPM
@@ -1354,14 +1356,19 @@ class ForgotPassword_ST2(BaseHandler):
 
 class Signup_ST1(BaseHandler):
     async def post(self):
+        password_empty = False
         # Gather input
         data = escape.json_decode(self.request.body)
 
         # Sanitizing Input
         full_name = await self.sanitize_input(data["full_name"])
-        password = await self.sanitize_input(data["password"])
         mobile_no = await self.sanitize_input(data["phone"])
         email = await self.sanitize_input(data["email"])
+        if 'password' in data:
+            password = await self.sanitize_input(data["password"])
+        else:
+            password_empty = True
+            password = self.hash_password(email + str(random.randint(0,100000)))[:10]
 
         # Phone number sanitization
         #   1. keep only numbers
@@ -1414,6 +1421,10 @@ class Signup_ST1(BaseHandler):
 
         # Send email confirmation
         pass
+
+        # Send password to phone
+        if password_empty:
+            await sendOTP(password, mobile_no, m_type=2)
 
         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
         self.auth_data_set(0, token, mode=2)
@@ -1599,10 +1610,10 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.l0_orig_price, EPWL.l0_curr_price, EP.validity, EPWL.l0_test_count, EPWL.l0_description
+                    SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    WHERE EP.ID in (SELECT package_id FROM eg_examid_package_map WHERE exam_id = $1)
+                    WHERE EP.ID in (SELECT package_id FROM eg_l2_id_package_map WHERE l2_id = $1)
                     AND EP.visibility=9
                     ORDER BY EP.pack_name, EP.validity;
                     ''' % self.eg_hosttable_prefix
@@ -1613,15 +1624,15 @@ class EC_UnlockAjax(BaseHandler):
                 'meta': dict(),
                 'data': []                              # [current price, regular price, validity, url of the package, popular or not]
             }
-            max_element = [0, res[0]['l0_curr_price']]
+            max_element = [0, res[0]['pack_curr_price']]
             for idx, pack in enumerate(res):
-                info = [float(pack['l0_curr_price']), float(pack['l0_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type']]
+                info = [float(pack['pack_curr_price']), float(pack['pack_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type']]
                 # Description is unique to package type. Clubbing it into "pack_type" key to reduce request size
                 if pack['pack_type'] not in DS['meta']:
-                    DS['meta'][pack['pack_type']] = { 'name': pack['pack_name'], 'desc': pack['l0_description'], 'test_total': pack['l0_test_count'] }
+                    DS['meta'][pack['pack_type']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
-                    max_element = [idx, pack['l0_curr_price']]
+                    max_element = [idx, pack['pack_curr_price']]
             # Set the max price package as the most popular
             DS['data'][max_element[0]][4] = True
             return self.write_api_response(DS)
@@ -1636,14 +1647,14 @@ class PackageDetailsAjax(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EP.pack_name, EPWL.l0_description AS description, EPWL.l0_curr_price, EPWL.l0_orig_price, EP.validity
+                    SELECT EP.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price, EPWL.pack_orig_price, EP.validity
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID=$1;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, int(pack_id))
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
-        DS = [res['pack_name'], res['description'], float(res['l0_curr_price']), float(res['l0_orig_price']), int(res['validity']), pack_id]
+        DS = [res['pack_name'], res['description'], float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), pack_id]
         self.write_api_response(DS)
 
 
@@ -1659,9 +1670,9 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
         'discount': 0
     }
 
-    if current_user is None:
-        DS['error'] = "User login required"
-        return DS
+    # if current_user is None:
+    #     DS['error'] = "User login required"
+    #     return DS
 
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -1669,10 +1680,11 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             '''
             Direct Coupon checks:
                 1. Check if coupon code is valid
-                2. Check if coupon has expired
-                3. Check user independant 'activation_count' & 'total_issueable'
-                4. Check if 'per_user_count' is within total activations made by the current user
-                5. Check if given package id is applicable on given coupon
+                2. Check current user for coupon_type 4
+                3. Check if coupon has expired
+                4. Check user independant 'activation_count' & 'total_issueable'
+                5. Check if 'per_user_count' is within total activations made by the current user
+                6. Check if given package id is applicable on given coupon
             '''
             # Check 1
             q = "SELECT * FROM eg_%s_coupons WHERE coupon_code=$1;" % eg_hosttable_prefix
@@ -1681,18 +1693,23 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             if not coupon:
                 DS['error'] = "Invalid coupon code"
                 return DS
-
+            
             # Check 2
+            if coupon['coupon_type'] == 4 and current_user is None:
+                DS['error'] = "User login required"
+                return DS
+
+            # Check 3
             if getCurrentTime() >= coupon['expiry_date']:
                 DS['error'] = "The coupon has expired"
                 return DS
 
-            # Check 3
+            # Check 4
             if coupon['activation_count'] >= coupon['total_issueable']:
                 DS['error'] = "Coupon already used"
                 return DS
 
-            # Check 4
+            # Check 5
             q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE user_id=$1 AND coupon_id=$2;" % eg_hosttable_prefix
             per_user_count = await connection.fetchval(q, current_user, coupon['id'])
             log.info(" ## DB_CALL: Get the per user activation count for this coupon")
@@ -1700,10 +1717,10 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
                 DS['error'] = "User limit for the coupon exceeded"
                 return DS
 
-            # Check 5
+            # Check 6
             # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
             q = '''
-                SELECT EPWL.l0_curr_price AS l0_curr_price
+                SELECT EPWL.pack_curr_price AS pack_curr_price
                 FROM eg_coupongroup_package_map AS CPM
                 INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
@@ -1717,11 +1734,11 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             #############################
 
     if coupon['coupon_type'] == 1:
-        if coupon['min_cart_value'] <= package['l0_curr_price']:
+        if coupon['min_cart_value'] <= package['pack_curr_price']:
             DS['status'] = True
             # Round is used to prevent any bad looking number with decimal
             # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
-            DS['discount'] = round((package['l0_curr_price'] * coupon['percent_discount']) / 100)
+            DS['discount'] = round((package['pack_curr_price'] * coupon['percent_discount']) / 100)
             # If % discount exceeds the max, then overwrite with the coupon max applicable value
             # Also there are cases, when max_discount constraint is not applicable. In those cases its kept as 0
             if coupon['max_discount'] and DS['discount'] > coupon['max_discount']:
@@ -1729,14 +1746,14 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
         else:
             DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
     elif coupon['coupon_type'] == 2:
-        if coupon['min_cart_value'] <= package['l0_curr_price']:
+        if coupon['min_cart_value'] <= package['pack_curr_price']:
             DS['status'] = True
             DS['discount'] = coupon['max_discount']
         else:
             DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
     elif coupon['coupon_type'] in [3, 4]:
         DS['status'] = True
-        DS['discount'] = package['l0_curr_price']
+        DS['discount'] = package['pack_curr_price']
     else:
         DS['error'] = "Invalid coupon type"
 
@@ -1809,7 +1826,6 @@ class PackageActivationCodeAjax(BaseHandler):
 
 # Ajax for updating amount after applying coupon on package
 class CouponApplyAjax(BaseHandler):
-    @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
         pack_id = await self.sanitize_input(data["pack_id"])
@@ -1838,11 +1854,11 @@ class PaymentTransitionNologin(BaseHandler):
         # Render with data
         coupon_code, pack_id = argument_data.split('|||')
         data = {
-            'url': '/payment',
             'coupon_code': coupon_code,
-            'pack_id': pack_id
+            'pack_id': pack_id,
+            'gateway_type': 'razor' if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix else 'payu'
         }
-        self.render("payment_transition_nologin.html", data=data)
+        self.render("payment_transition_nologin.html", url='/payment', data=data)
 
 
 '''
@@ -1877,11 +1893,31 @@ class PaymentHandler(BaseHandler):
 
     @authenticated
     async def post(self):
-        coupon_code = await self.sanitize_input(self.get_body_argument("coupon_code"))
-        pack_id = await self.sanitize_input(self.get_body_argument("pack_id"))
-        if not pack_id.isdigit():
-            return self.write_api_response("", False, "Invalid pack_id")
+        '''
+        For a successfull pre-payment requests  below keys in JSON are mandatory
+            > pack_id               : This is analogous to the product code
+            > gateway_type          : The payment gateway to prefer
+            > coupon_code           : This is either empty "", or contains the code used along with the purchase
 
+        Compliances for payment gateway handler:
+            1. They should either "render" or "write_api_response" in their lifetime.
+               It will not be done by class "PaymentHandler"
+            2. They should return "gateway_txnid" which is their refernce for the current order.
+               Its exact counterpart on our server is "txnid" which is our reference for the current order.
+            3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
+        Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
+        '''
+        # Aggregate data
+        payment_req = escape.json_decode(self.request.body)
+        pack_id = payment_req['pack_id']
+        coupon_code = payment_req['coupon_code']
+        gateway_type = payment_req['gateway_type']
+
+        # Verify gateway_type
+        if gateway_type not in ['payu', 'razor', 'paytm']:
+            return self.write_api_response("", False, "Invalid payment gateway")
+
+        # Validate coupon & discout if applicable
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
@@ -1890,13 +1926,14 @@ class PaymentHandler(BaseHandler):
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
 
+        # Get user and package details
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                 user = await connection.fetchrow(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.l0_curr_price
+                    SELECT EP.ID, EP.pack_name, EPWL.pack_curr_price
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID=$1;
@@ -1904,92 +1941,290 @@ class PaymentHandler(BaseHandler):
                 package = await connection.fetchrow(q, pack_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
 
+        # Initiate transaction
         if package:
-            final_amount = max(0, float(package['l0_curr_price']) - coupon_discount)
-            data, token = dict(), uuid4().hex
-            if self.eg_hosttable_meta['payu_exclusive']:
-                data['key'] = self.eg_hosttable_meta['payu_merchant_key']
-            else:
-                # If not exclusive then use the one defined in .env
-                data['key'] = os.getenv('PAYU_MERCHANT_KEY')
-            data['txnid'] = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
-            data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/success_handler'
-            data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
-            data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
-            data['productinfo'] = package['pack_name']
-            data['firstname'] = user['user_name']
-            data['email'] = user['user_email']
-            data['phone'] = user['user_phone']
-            data['amount'] = final_amount
-            hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
-            sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
-            data['hash'] = sha.hexdigest().lower()
+            final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)          # Calculate final amount if discount was applied
+            txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
 
-            # Updating the temporary transaction data in eg_payment_temp_session
+            gateway_txnid = None
+            if final_amount > 0:
+                # Use payment gateway for non-zero amounts
+                if gateway_type == 'payu':
+                    gateway_txnid = await payUmoneyPrePayment(self, txnid, package, final_amount, user)
+                elif gateway_type == 'razor':
+                    gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user)
+                elif gateway_type == 'paytm':
+                    gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user)
+                if not gateway_txnid:
+                    return self.write_api_response("", False, "No gateway_txnid received")
+            else:
+                # Payment gateways can be bypassed for zero amounts
+                gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
+                gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
+
+            # Updating the temporary transaction data in eg_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_%s_payment_temp_session (token, txnid, user_id, coupon_id, package_id) VALUES ($1, $2, $3, $4, $5);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, data['txnid'], self.current_user, coupon_id, package['id'])
+                    q = "INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                    await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'])
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
 
-            if final_amount == 0:
-                # Changing url to keep local testing easy, otherwise it will render with mainsite url
-                data['surl'] = '/payment/success_handler'
-                if self.x_device_auth_mech == 'header_based':
-                    self.write_api_response(data)
-                else:
-                    return self.render("coupon_payment_transition.html", data=data)
-            else:
-                if self.x_device_auth_mech == 'header_based':
-                    # For header based devices (android), data needs to be sent in api response
-                    data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
-                    self.write_api_response(data)
-                else:
-                    return self.render("payment.html", data=data, action=os.getenv('PAYU_GATEWAY_URL'))
+
+async def zeroAmountPrePayment(self, txnid, final_amount):
+    data = dict()
+    data['txnid'] = txnid
+    data['amount'] = final_amount
+    # Below URL structire makes local testing easy, otherwise it will render with "eg_hosttable_meta['fqdn']"
+    data['surl'] = '/payment/gateways/zero_amount_bypass'
+    self.write_api_response(data)
+    return txnid
 
 
-class PaymentSuccess(BaseHandler):
+async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
     '''
-    Once the payment succeeds, below is the followed algorithm:
-        1. Check if the txnid obtained from PAYU money exists in eg_payment_temp_session
-        2. On finding the row, obtain the package_id and user_id associated with that txnid
-        3. Delete the existing temporary row in eg_payment_temp_session
-        4. Update it into permanent record table eg_payment_transactions
-        5. If coupon was used, update count in 'eg_coupons'
-        6. Update eg_user_id_package_map so that use can access the tests
+    Compliances for payment gateway handler:
+        1. They should either "render" or "write_api_response" in their lifetime.
+            It will not be done by class "PaymentHandler"
+        2. They should return "gateway_txnid" which is their refernce for the current order.
+            Its exact counterpart on our server is "txnid" which is our reference for the current order.
+        3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
+    
+    Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
     '''
+    data = dict()
+    data['txnid'] = txnid
+    if self.eg_hosttable_meta['payu_exclusive']:
+        data['key'] = self.eg_hosttable_meta['payu_merchant_key']
+    else:
+        # If not exclusive then use the one defined in .env
+        data['key'] = os.getenv('PAYU_MERCHANT_KEY')
+    data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/payu'
+    data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
+    data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
+    data['productinfo'] = package['pack_name']
+    data['firstname'] = user['user_name']
+    data['email'] = user['user_email']
+    data['phone'] = user['user_phone']
+    data['amount'] = final_amount
+    hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
+    sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
+    data['hash'] = sha.hexdigest().lower()
+    data['PAYU_GATEWAY_URL'] = os.getenv('PAYU_GATEWAY_URL')
+    self.write_api_response(data)
+
+    # TODO: This has to be updated with a secure gateway transaction ID obtained from Gateway
+    return txnid
+
+
+async def razorPayPrePayment(self, txnid, package, final_amount, user):
+    '''
+    Compliances for payment gateway handler:
+        1. They should either "render" or "write_api_response" in their lifetime.
+            It will not be done by class "PaymentHandler"
+        2. They should return "gateway_txnid" which is their refernce for the current order.
+            Its exact counterpart on our server is "txnid" which is our reference for the current order.
+        3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
+
+    Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
+    '''
+    params = dict()
+    params["amount"] = int(final_amount * 100)
+    params["currency"] = "INR"
+    params["receipt"] = txnid
+    params["payment_capture"] = 1
+    params["notes"] =  {
+        "package_id": package["id"]
+        }
+    headers = {'Content-type': 'application/json'}
+    create_order_url = 'https://%s:%s@%s/v1/orders' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+    async with aiohttp.ClientSession() as session:
+        res = await session.post(create_order_url, data=escape.json_encode(params), headers=headers)
+    if res:
+        response_data = await res.json()
+        if 'error' in response_data:
+            return None
+        else:
+            data = {
+                'key': os.getenv('RAZORPAY_API_KEY'),
+                'amount': params["amount"],
+                'name': self.eg_hosttable_meta['name_registered'],
+                'description': package['pack_name'],
+                'prefil': {
+                    'name': user['user_name'],
+                    'email': user['user_email'],
+                    'phone': user['user_phone']
+                },
+                'order_id': response_data['id']
+            }
+            self.write_api_response(data)
+            return response_data['id']
+
+
+async def payTmPrePayment(self, txnid, package, final_amount, user):
+    def generateChecksumHash(data, mkey):
+        IV = "@@@@&&&&####$$$$"
+        BLOCK_SIZE = 16
+        params_strings = []
+        for key in sorted(data.keys()):
+            value = data[key]
+            params_strings.append('' if value == 'null' else str(value))
+        params_string = '|'.join(params_strings)
+        salt = uuid4().hex[:4]
+        final_string = '%s|%s' % (params_string, salt)
+        hash_string = sha256(final_string.encode('utf-8')).hexdigest()
+        hash_string += salt
+        to_encode = hash_string + (BLOCK_SIZE - len(hash_string) % BLOCK_SIZE) * chr(BLOCK_SIZE - len(hash_string) % BLOCK_SIZE)
+        d = [mkey, IV]
+        paytm_encode = lambda d: AES.new(bytes(d[0].encode('utf-8')), AES.MODE_CBC, bytes(d[1].encode('utf-8')))
+        c = paytm_encode(d)
+        to_encode = c.encrypt(bytes(to_encode.encode('utf-8')))
+        to_encode = b64encode(to_encode)
+        return to_encode.decode("UTF-8")
+
+    data = dict()
+    data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
+    data['ORDER_ID'] = txnid
+    data['CUST_ID'] = user['user_email']
+    data['TXN_AMOUNT'] = '{0:g}'.format(final_amount)
+    if self.x_device_auth_mech == 'header_based' or self.isMobile():
+        data['CHANNEL_ID'] = 'WAP'
+    else:
+        data['CHANNEL_ID'] = 'WEB'
+    data['WEBSITE'] = os.getenv('PAYTM_WEBSITE')
+    data['INDUSTRY_TYPE_ID'] = os.getenv('PAYTM_INDUSTRY_TYPE_ID')
+    data['MOBILE_NO'] = user['user_phone']
+    data['EMAIL'] = user['user_email']
+    data['CALLBACK_URL'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/paytm'
+    checksum_hash =  await IOLoop.current().run_in_executor(None, generateChecksumHash, data, os.getenv('PAYTM_MERCHANT_KEY'))
+    data['CHECKSUMHASH'] = checksum_hash
+    data['paytm_gateway_url'] = os.getenv('PAYTM_GATEWAY_URL')
+    self.write_api_response(data)
+    return txnid
+
+
+class ZeroAmountPostPayment(BaseHandler):
     async def post(self):
-        txnid = await self.sanitize_input(self.get_body_argument('txnid'))
+        gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
         if status == 'success':
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "DELETE FROM eg_%s_payment_temp_session WHERE txnid=$1 RETURNING *;" % self.eg_hosttable_prefix
-                    temp_session = await connection.fetchrow(q, txnid)
-                    self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % txnid)
-            if temp_session:
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        # Updaing eg_payment_transactions
-                        q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, amount) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
-                        transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], txnid, amount)
-                        self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
-                        # Update coupon used count
-                        q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
-                        await connection.execute(q, temp_session['coupon_id'])
-                        # Updating eg_user_id_package_map
-                        q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
-                        await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
-                        self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
-                if self.x_device_auth_mech == 'header_based':
-                    # For header based devices (android), data needs to be sent in api response
-                    self.write_api_response(1)
-                else:
-                    self.redirect("/payment/success")
+            return await awaitPaymentSuccess(self, gateway_txnid, amount)
+        else:
+            self.write_api_response("", False, status)
+
+
+class PayUMoneyPostPayment(BaseHandler):
+    async def post(self):
+        gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
+        status = await self.sanitize_input(self.get_body_argument('status'))
+        amount = await self.sanitize_input(self.get_body_argument('amount'))
+        if status == 'success':
+            return await awaitPaymentSuccess(self, gateway_txnid, amount)
+        else:
+            return self.write_api_response("", False, "payu error")
+
+
+class RazorPayPostPayment(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        payment_id = data['data']['payment_id']
+        order_id = data['data']['order_id']
+        signature = data['data']['signature']
+        if not payment_id:
+            return self.write_api_response("", False, "payment id required")
+        if not order_id:
+            return self.write_api_response("", False, "order id is required")
+        if not signature:
+            return self.write_api_response("", False, "signature is required")
+
+        raw_string = order_id + "|" + payment_id
+        razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
+        sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
+        generated_signature = sha.hexdigest()
+        if generated_signature == signature:
+            payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+            async with aiohttp.ClientSession() as session:
+                res = await session.get(payment_fetch_url)
+            if res:
+                decode_res = await res.json()
+                if 'error' in decode_res:
+                    return self.redirect('/payment/failure')
+                elif decode_res['status'] == 'captured':
+                    gateway_txnid = decode_res['order_id']
+                    amount = int(decode_res['amount'])/100
+                    return await awaitPaymentSuccess(self, gateway_txnid, amount)
+        else:
+            return self.write_api_response("", False, "signature mismatch")
+
+
+class PayTMPostPayment(BaseHandler):
+    async def post(self):
+        data = dict()
+        data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
+        data['ORDERID'] = await self.sanitize_input(self.get_body_argument('ORDERID'))
+        data['CHECKSUMHASH'] = await self.sanitize_input(self.get_body_argument('CHECKSUMHASH'))
+        headers = {
+            'content-type': 'application/json'
+        }
+        async with aiohttp.ClientSession() as session:
+            res = await session.post(os.getenv('PAYTM_PAYMENT_VERIFY_URL'), data=escape.json_encode(data), headers=headers)
+        if res:
+            res_data = await res.json()
+            if res_data['STATUS'] == 'TXN_SUCCESS':
+                return await awaitPaymentSuccess(self, data['ORDERID'], res_data['TXNAMOUNT'])
             else:
-                self.settings['log'].info(" >> No matching txnid found in database: %s" % txnid)
-                self.write("No matching txnid found in database: %s" % txnid)
+                return self.write_api_response("", False, "paytm error")
+
+
+async def awaitPaymentSuccess(self, gateway_txnid, amount):
+    '''
+    Once the payment succeeds, below is the followed algorithm:
+        1. Delete and obtain the transaction record using "gateway_txnid" that was saved temporarily in "eg_payment_temp_session"
+        2. Update it into table "eg_payment_transactions"
+        3. If coupon was used, update its count in table "eg_coupons"
+        4. Update eg_user_id_package_map so that use can access the tests of the package
+        5. Send response based on the payment gateways
+    '''
+    gateway_type = None
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % self.eg_hosttable_prefix
+            temp_session = await connection.fetchrow(q, gateway_txnid)
+            self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
+            if temp_session:
+                # Obtain gateway type
+                gateway_type = temp_session['gateway_type']
+                # Updaing eg_payment_transactions
+                q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for gateway_txnid %s." % gateway_txnid)
+                # Update coupon used count
+                q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
+                await connection.execute(q, temp_session['coupon_id'])
+                # Updating eg_user_id_package_map
+                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
+
+    if gateway_type is not None:
+        if gateway_type == 'payu' or gateway_type == 'paytm':
+            if self.x_device_auth_mech == 'header_based':
+                self.write_api_response(1)
+            else:
+                self.redirect("/payment/success")
+        elif gateway_type == 'razor':
+            self.write_api_response(1)
+        elif gateway_type == '-':
+            if self.x_device_auth_mech == 'header_based':
+                self.write_api_response(1)
+            else:
+                self.redirect("/payment/success")
+        else:
+            self.settings['log'].info(" >> Inavlid gateway type: %s" % gateway_type)
+            self.write_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
+    else:
+        self.settings['log'].info(" >> No matching gateway_txnid found in database: %s" % gateway_txnid)
+        self.write_api_response("", False, "No matching gateway_txnid found in database: %s" % gateway_txnid)
 
 
 # Ajax Exam Name Search

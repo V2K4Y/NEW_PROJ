@@ -1,8 +1,8 @@
 '''
 This utlity has 3 tasks:
-    1. Delete mismatching theoritically allowed L2s & currently allocated L2 in eg_examid_package_map
-    2. Delete the L2s in eg_examid_package_map, which cannot be reached from L0s
-    3. Auto update eg_examid_package_map based on theoritically allowed L2s
+    1. Delete mismatching theoritically allowed L2s & currently allocated L2 in eg_l2_id_package_map
+    2. Delete the L2s in eg_l2_id_package_map, which cannot be reached from L0s
+    3. Auto update eg_l2_id_package_map based on theoritically allowed L2s
 '''
 
 from dotenv import load_dotenv
@@ -60,13 +60,13 @@ async def main(db_commit=False):
 
             # DATA 3
             PACKAGE_THEORITICAL_L2s = dict()
-            q = "SELECT * FROM eg_exam_packages_l0_map;"
+            q = "SELECT * FROM eg_examid_package_map_theoretical;"
             for res in await connection.fetch(q):
-                l0_id = res['l0_id']
+                exam_id = res['exam_id']
                 pid = res['package_id']
                 if pid not in PACKAGE_THEORITICAL_L2s:
                     PACKAGE_THEORITICAL_L2s[pid] = []
-                PACKAGE_THEORITICAL_L2s[pid].extend(L0_L2_MAP[l0_id])
+                PACKAGE_THEORITICAL_L2s[pid].extend(L0_L2_MAP[exam_id])
             for key, value in PACKAGE_THEORITICAL_L2s.items():
                 # Converting to set for efficient searches
                 PACKAGE_THEORITICAL_L2s[key] = set(value)
@@ -76,7 +76,7 @@ async def main(db_commit=False):
             print('## FINDING MISMATCHING CUURENT PACK L2 <--> THEORITICALLY POSSIBLE L2s')
             for L0_pack in L0_packages:
                 pid = L0_pack['id']
-                q = "SELECT ID, exam_id AS L2_id FROM eg_examid_package_map WHERE package_id=$1;"
+                q = "SELECT ID, l2_id FROM eg_l2_id_package_map WHERE package_id=$1;"
                 for res in await connection.fetch(q, pid):
                     if res['l2_id'] not in PACKAGE_THEORITICAL_L2s[pid]:
                         if res['l2_id'] not in L2_L0_MAP:
@@ -88,9 +88,9 @@ async def main(db_commit=False):
                             l2_des = L2_L0_MAP[res['l2_id']]
                             print('  >> Mismatching id in pack: %s --> (%s > %s > %s)' % (L0_pack['pack_name'], l2_des[1], l2_des[2], l2_des[3]))
                         if db_commit:
-                            q = "DELETE FROM eg_examid_package_map WHERE ID=$1;"
+                            q = "DELETE FROM eg_l2_id_package_map WHERE ID=$1;"
                             await connection.execute(q, res['id'])
-                            print('    | Deleted above L2 from eg_examid_package_map')
+                            print('    | Deleted above L2 from eg_l2_id_package_map')
             ################################################################################################
 
             ################################################################################################
@@ -98,14 +98,14 @@ async def main(db_commit=False):
             print('\n## AUTO UPDATING WITH THEORITICALLY ALLOWED L2s')
             for L0_pack in L0_packages:
                 pid = L0_pack['id']
-                q = "SELECT ID, exam_id AS L2_id FROM eg_examid_package_map WHERE package_id=$1;"
+                q = "SELECT ID, l2_id FROM eg_l2_id_package_map WHERE package_id=$1;"
                 currently_alloted_L2s = {_['l2_id'] for _ in await connection.fetch(q, pid)}
                 for th_l2 in PACKAGE_THEORITICAL_L2s[pid]:
                     if th_l2 not in currently_alloted_L2s:
                         l2_des = L2_L0_MAP[th_l2]
                         print('    | Missing L2 in pack: %s --> (%s > %s > %s)' % (L0_pack['pack_name'], l2_des[1], l2_des[2], l2_des[3]))
                         if db_commit:
-                            q = "INSERT INTO eg_examid_package_map(exam_id, package_id) VALUES($1, $2);"
+                            q = "INSERT INTO eg_l2_id_package_map(l2_id, package_id) VALUES($1, $2);"
                             await connection.execute(q, th_l2, pid)
             ################################################################################################
 

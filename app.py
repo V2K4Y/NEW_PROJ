@@ -67,7 +67,10 @@ class Application(tornado.web.Application):
             # API: Payment
             (r"/payment", handlers.api.PaymentHandler),
             (r"/payment_transition_nologin", handlers.api.PaymentTransitionNologin),
-            (r"/payment/success_handler", handlers.api.PaymentSuccess),
+            (r"/payment/gateways/zero_amount_bypass", handlers.api.ZeroAmountPostPayment),
+            (r"/payment/gateways/payu", handlers.api.PayUMoneyPostPayment),
+            (r"/payment/gateways/razor", handlers.api.RazorPayPostPayment),
+            (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
             # API: Coupon

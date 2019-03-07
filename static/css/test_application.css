@@ -318,6 +318,7 @@ ul.quest_ans_click li{
   display:inline-block;
   white-space:pre-wrap;
   vertical-align: top;
+  width: 94%;
 }
 .NwQs_FormatLeftPart{
   height:558px;

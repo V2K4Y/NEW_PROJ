@@ -1,9 +1,14 @@
 "use strict";
+var LANG_MAP = {}
 window.onload = init_onload();
 
 function init_onload() {
     updateL0('L5_Section');
     $('.card_001').fadeIn(500);
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var key in json_data)
+            LANG_MAP[key] = json_data[key]['fullname'];
+    });
 }
 
 // One by one the functionality of updateL5_SectionMarksCallback() is transferred in init_ontrigger()
@@ -28,15 +33,19 @@ function init_ontrigger(data) {
          4. Updating Add Explanation Button for new questions.
         */
         var options = "";
-        for (var idx = 0; idx < arr.length; ++idx) {
-            child = arr[idx];
-            if(id == 'lang_code') {
-                options += `<option value="${child[0]}">${child[1]}</option>`;
-            } else {
+        if(id == 'lang_code') {
+            for(var idx = 0; idx<arr.length; ++idx) {
+                options += `<option value="${arr[idx]}">${LANG_MAP[arr[idx]]}</option>`;
+            }
+            $(`#${id}`).html(options);
+        }
+        else {
+            for (var idx = 0; idx < arr.length; ++idx) {
+                child = arr[idx];
                 options += `<option value="${child}">${child}</option>`;
             }
+            $(`#${id}`).html(options);
         }
-        $(`#${id}`).html(options);
         var c_val = getCookies()["qs_" + id];
         if (c_val) {
             $(`#${id}`).val(c_val);
@@ -219,7 +228,7 @@ function getCookies() {
 function add_template_1() {
     function addAnswer() {
         return `
-        <button class="btn btn-sm btn-danger" type="button" disabled>
+        <div class="btn btn-sm btn-danger" type="button" disabled>
             <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
             <select name='answer' id='answer' required>
                 <option value="0">OPTION 1</option>
@@ -227,7 +236,7 @@ function add_template_1() {
                 <option value="2">OPTION 3</option>
                 <option value="3">OPTION 4</option>
             </select>
-        </button>
+        </div>
         `;
     }
     var html = `
