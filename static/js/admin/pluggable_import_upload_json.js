@@ -5,6 +5,7 @@ function read_files_and_render_details() {
 	tbl.style.width = '100%';
 	tbl.style.borderCollapse = "collapse";
 	tbl.setAttribute('border', '1');
+	var cb_ind = 0;
 	for ( var i = 0; i <all_files.length; i++ ) {
 		const selectedFile = all_files[i];
 		var reader = new FileReader();
@@ -49,6 +50,7 @@ function read_files_and_render_details() {
 					"Test-Time": test_json[ "duration" ] + " Seconds",
 					"Sectional-Time" : test_json[ "sectional_timing" ],
 					"Available-Sections" : sections_name,
+					"Merge-Five-Option" : "1",
 					"Json-Val": e.target.result
 				};
 				var tbdy = document.createElement('tbody');
@@ -71,7 +73,7 @@ function read_files_and_render_details() {
 						td.setAttribute( "style", "max-height: 200px;display: inline-block;overflow: auto;border:none;" );
 						tr.appendChild(td);
 						var td = document.createElement('td');
-						td.setAttribute( "style", "max-height: 200px;display: inline-block;overflow: auto;border:none;" );
+						td.setAttribute( "style", "max-height: 200px;display: inline-block;border:none;" );
 						if ( td_key == "Test-Name" || td_key == "L4-Name" || td_key == "Json-Val" ) {
 							var input = document.createElement( "input" );
 							input.setAttribute( "name", td_key );
@@ -79,6 +81,19 @@ function read_files_and_render_details() {
 							input.setAttribute( "style", "width:100%;" );
 							input.setAttribute( "value", tr_data[ td_key ] );
 							td.appendChild( input );
+						}
+						else if ( td_key == "Merge-Five-Option" ) {
+							var input = document.createElement( "input" );
+							input.setAttribute( "type", "checkbox" );
+							input.setAttribute( "name", "Merge-Five-Option" );
+							input.setAttribute( "id", "Merge-Five-Option"+cb_ind );
+							input.setAttribute( "value", tr_data[ td_key ] );
+							td.appendChild( input );
+							var label = document.createElement( "label" );
+							label.innerHTML = " ( If five option exists merge into four )";
+							label.setAttribute( "for", "Merge-Five-Option"+cb_ind );
+							td.appendChild( label );
+							cb_ind++;
 						}
 						else {
 							var span = document.createElement( "span" );
@@ -119,13 +134,16 @@ function submit_data_to_url() {
 	var L5_name_arr = [];
 	var L4_name_arr = [];
 	var json_val_arr = [];
+	var merge_five_opt_arr = [];
 	for ( var i = 0; i < data_tables.length; i++ ) {
 		var L5_name = data_tables.eq(i).find( "input[name=Test-Name]" ).val();
 		var L4_name = data_tables.eq(i).find( "input[name=L4-Name]" ).val();
 		var json_val = data_tables.eq(i).find( "input[name=Json-Val]" ).val();
+		var merge_five_opt = data_tables.eq(i).find( "input[name=Merge-Five-Option]" ).prop( "checked" )?'1':'0';
 		L5_name_arr.push( L5_name );
 		L4_name_arr.push( L4_name );
 		json_val_arr.push( json_val );
+		merge_five_opt_arr.push( merge_five_opt );
 	}
 	var submit_data_map = {
 		"L0"			: L0,
@@ -136,6 +154,7 @@ function submit_data_to_url() {
 		"user_cookie"	: "cookie_value",
 		"L5_name"		: L5_name_arr,
 		"L4_name"		: L4_name_arr,
+		"merge_five_opt": merge_five_opt_arr,
 		"json_val"		: json_val_arr
 	};
 	
@@ -149,10 +168,11 @@ function submit_data_to_url() {
 			console.log( "Tests are being imported " );
 		}
 	});
+	jQuery(".band").find("button").html("Tests are being imported");
 }
 
 function submitCheck() {
-	if(!$('form')[0].checkValidity()) {
+	if ( !$('form')[0].checkValidity() ) {
 		$("form input[type='submit']").click();
 	} else {
 		submit_data_to_url();
