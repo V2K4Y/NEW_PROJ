@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 from os.path import dirname, join, exists
-from os import getenv, mkdir
+from os import getenv, mkdir, makedirs
 import sys, re, json
 import asyncpg
 import logging
@@ -41,6 +41,8 @@ if not exists("static/media/qdump"):
     mkdir("static/media/qdump")
 if not exists("static/json/coupon_menu"):
     mkdir("static/json/coupon_menu")
+if not exists(getenv("PLUGGABLE_IMPORT_QUEUE_PATH")):
+    makedirs(getenv("PLUGGABLE_IMPORT_QUEUE_PATH"))
 ################################################################################################################################
 
 
@@ -75,6 +77,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the subscribed content
     6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
     7. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
+    8. externalServices()       : Route for external services
 '''
 
 def seo_transform(x):
@@ -267,11 +270,18 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                 f.write(json.dumps(dmp_data))
 
 async def broadcastUpdate(log, eg_hosttable_prefix):
-    payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
+    data = {'eg_hosttable_prefix': eg_hosttable_prefix}
     agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
     async with aiohttp.ClientSession() as session:
         log.info('Calling broadcast agent at: %s' % agent_url)
-        await session.post(agent_url, data=payload)
+        await session.post(agent_url, data=data)
+
+
+async def externalServices(log, url, data):
+    async with aiohttp.ClientSession() as session:
+        log.info('Calling external service: %s' % url)
+        await session.post(url, data=data)
+
 
 ################################################################################################################################
 

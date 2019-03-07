@@ -1,0 +1,22 @@
+{% extends ..\admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div>
+    <ul>
+        <li>
+            <a href="/admin/pluggable_import_from_json?new_import=1">New Imports</a>
+        </li>
+        <li>
+            <a href="/admin/pluggable_import_from_json?ongoing_import=1">Ongoing Imports</a>
+        </li>
+    </ul>
+</div>
+{% end %}
