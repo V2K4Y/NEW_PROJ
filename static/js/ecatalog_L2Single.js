@@ -275,9 +275,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var ul_child = c[4].children;
 		var column_count = 3;
 		if (ul_child.length < 3) {
-			var column_count = ul_child.length;
+			column_count = ul_child.length;
 		}
-		result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
+		if (pack == 'normal') {
+			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
+		}
+		else if (pack == 'mega') {
+			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package allBundle_examsTest">`;
+		}
 		for (var i=0; i<ul_child.length; i++) {
 			var temp = $.parseHTML(ul_child[i].innerHTML);
 			result_html += `<li class="tsUn_ExamHover"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;

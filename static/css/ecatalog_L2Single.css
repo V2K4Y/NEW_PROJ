@@ -1113,6 +1113,12 @@ column-count: 2;
   overflow-y: auto;
   max-height: 312px;
 } */
+
+.allBundle_examsTest li {		
+  width: 30%;		
+  float: left;		
+  margin: 0 10px 0 0;		
+}
 @media (min-width:260px) and (max-width:767px){
 .tsUn_pkg_block {
     margin: 0 0px 30px 0;
@@ -1192,13 +1198,13 @@ column-count: 2;
   width: 100%;
 }
 }
-@media (min-width:768px) {
+/* @media (min-width:768px) {
   .sub_package {
     -moz-column-count: 3;
     -webkit-column-count: 3;
     column-count: 3;
   }
-}
+} */
 @media (min-width:280px) and (max-width:767px){
   .tsUn_pkgExamTabs li {
     width: 50%;
@@ -1263,6 +1269,7 @@ column-count: 2;
    font-size: 13px;
    color: #565656;
    padding: 2px 2px;
+   width: 100%;
   }
   .Hover_allExam > li::before {
    display: inline-block;
