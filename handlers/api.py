@@ -242,12 +242,21 @@ class EC_L0(BaseHandler):
                 stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
         data = {
-            'users_month': 20000000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else stats['total_users'],
+            'users_month': '',
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
-            'questions_attempted': 1000000000 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else (2*stats['total_users']+21*stats['total_users']),
+            'questions_attempted': '',
             'L0': []
         }
+        ##############################################################
+        if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
+            data['users_month'] = stats['total_users']
+            data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
+        elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
+            count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
+            data['users_month'] = count
+            data['questions_attempted'] = (2*count + 21*count)
+        ##############################################################
         for x in res:
             data['L0'].append({
                 'name': x['exam_name'],
