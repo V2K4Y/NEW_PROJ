@@ -744,7 +744,9 @@ def getHomepageMasthead():
     # For key "homepage_masthead" in table "eg_whitelabel_client_meta"
     data = {
         'tagline': 'SAVE YOUR STUDY TIME UPTO 40%',
-        'background': ["c92627", "f8693d"]
+        'background': ["c92627", "f8693d"],
+        'usm_so': '1',
+        'usm_cceg': 0
     }
     return json.dumps(data)
 
