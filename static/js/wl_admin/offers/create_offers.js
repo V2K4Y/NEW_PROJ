@@ -61,6 +61,9 @@ function my_offers() {
         $('#offer_package').prop('selectedIndex', -1);
         $("#my_offers").html(html);
     });
+    $('#offer_text').change(function () {
+        $('#sample_text').html($('#offer_text').val());
+    });
 }
 
 function edit_offer(vl) {
@@ -73,6 +76,9 @@ function edit_offer(vl) {
     $('html, body').animate({scrollTop: '0px'}, 500);
     $('#submitBtn').addClass('btn-warning');
     $('#resetBtn').hide();
+    $('.container').fadeIn(200);
+    $('#sample_image').attr( 'src', `${location.origin}/${image}` );
+    $('#sample_text').html($('#offer_text').val());
 }
 
 function delete_offer(obj) {
@@ -124,6 +130,12 @@ function getBlockElement(img) {
         <!-- Old file -->
         <input class="form-control" type="text" name="offer_img_1" id="offer_img_1" style="display: none">
     </div>
+    <div class="form-group row" >
+        <div class="container" style="display:none;">
+            <img id="sample_image" src="${location.origin}/${img}" style="width:30%;">
+            <div class="centered" id="sample_text"></div>
+        </div>
+    </div>
     `;
     return html;
 }
@@ -133,6 +145,7 @@ function imageChangeHandlerButtonClick(btn_obj) {
     $(btn_obj).fadeOut(200);
     $(btn_obj).parent().find('img').fadeOut(200);
     $(btn_obj).parent().find('input').fadeIn(1500);
+    $('.container').fadeIn(200);
 }
 
 function imageChangeHandlerImageFileChoosen(input_obj) {
@@ -150,6 +163,7 @@ function showAddedImage(input) {
         reader.onload = function(e) {
             var img_handle = $(input).parent().find('img');
             img_handle.attr('src', e.target.result);
+            $('#sample_image').attr( 'src', e.target.result );
             imageChangeHandlerImageFileChoosen(input);
         }
         reader.readAsDataURL(file);

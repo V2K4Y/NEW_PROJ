@@ -240,13 +240,20 @@ class EC_L0(BaseHandler):
                         (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 stats = await connection.fetchrow(q)
+                q = '''
+                    SELECT EEPWC.id, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.offer_info, EEP.pack_name, EEP.validity, EEPWC.pack_descr 
+                    FROM eg_%s_exam_package_wl_client AS EEPWC 
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EEPWC.id
+                    ''' % self.eg_hosttable_prefix
+                offer_data = await connection.fetch(q)
         # Preparing data from standard L1 format
         data = {
             'users_month': '',
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
             'questions_attempted': '',
-            'L0': []
+            'L0': [],
+            'offers': []
         }
         ##############################################################
         count = self.eg_hosttable_meta['homepage_masthead']['um_egc']
@@ -268,6 +275,13 @@ class EC_L0(BaseHandler):
                 'L1': [],
                 'id': x['id'],
             })
+
+        for x in offer_data:
+            data['offers'].append(
+                [x['id'], int(x['pack_curr_price']), int(x['pack_orig_price']), x['offer_info'], x['pack_name'], int(x['validity']), x['pack_descr']]
+            )
+
+
         if data['L0']:
             data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
         self.write_api_response(data)
