@@ -118,8 +118,13 @@ class TaxonomyCreateL3L4(BaseHandler):
         data = escape.json_decode(self.request.body)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND level=$2 AND origin_wl_id = ANY($3::int[]);"
-                res = await connection.fetchval(q, data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                if data['level_val']==3:
+                    q = "SELECT COUNT(1) FROM eg_sections WHERE exam_id=$1 AND section_name=$2 AND level=$3 AND origin_wl_id = ANY($4::int[]);"
+                    res = await connection.fetchval(q, data['l2_id'], data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                elif data['level_val']==4:
+                    q = "SELECT COUNT(1) FROM eg_sections WHERE parent_id=$1 AND exam_id=$2 AND section_name=$3 AND level=$4 AND origin_wl_id = ANY($5::int[]);"
+                    res = await connection.fetchval(q, data['l3_id'], data['l2_id'], data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+
                 if res > 0 :
                     return self.write_api_response("", False, "Level name already exists ! Choose a different name.")
                 else:
