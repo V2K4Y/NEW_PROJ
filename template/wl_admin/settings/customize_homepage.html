@@ -35,63 +35,60 @@
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="masthead_tagline">Tag Line</label>
                         <div class="col-md-9">
-                            <input class="form-control" id="masthead_tagline" type="text" name="masthead_tagline">
+                                <input class="form-control" id="masthead_tagline" type="text" name="masthead_tagline" required>
+                            <div class="help-block text-muted">Tagline displayed on homepage</div>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="masthead_background">Background Color</label>
-                        <div class="col-md-6">
-                            <select class="form-control" id="masthead_background" name="masthead_background" onchange="preview_masthead_color();">
-                                <option value="c92627-f8693d">Default</option>
-                                <option value="348f50-56b4d3">Background 1</option>
-                                <option value="134e5e-71b280">Background 2</option>
-                                <option value="3ca55c-b5ac49">Background 3</option>
-                                <option value="43cea2-185a9d">Background 4</option>
-                                <option value="43cea2-4a00e0">Background 5</option>
-                                <option value="8e2de2-4a00e0">Background 6</option>
-                                <option value="00b09b-96c93d">Background 7</option>
-                                <option value="ffd200-f7971e">Background 8</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <div id="color_preview" class="preview_home_color"></div>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <select class="form-control" id="masthead_background" name="masthead_background" onchange="preview_masthead_color();" required>
+                                        <option value="c92627-f8693d">Default</option>
+                                        <option value="348f50-56b4d3">Background 1</option>
+                                        <option value="134e5e-71b280">Background 2</option>
+                                        <option value="3ca55c-b5ac49">Background 3</option>
+                                        <option value="43cea2-185a9d">Background 4</option>
+                                        <option value="43cea2-4a00e0">Background 5</option>
+                                        <option value="8e2de2-4a00e0">Background 6</option>
+                                        <option value="00b09b-96c93d">Background 7</option>
+                                        <option value="ffd200-f7971e">Background 8</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <div id="color_preview" class="preview_home_color"></div>
+                                </div>
+                            </div>
+                            <div class="help-block text-muted">Background color used on homepage</div>
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label">
-                            User Metrics
+                    <div class="row">
+                        <label class="col-md-3">
+                            <div>Displayed User's Count</div>
                         </label>
                         <div class="col-md-9">
-                            <label>
-                                <input type="radio" name="masthead_um_so" value=1 checked>&nbsp;&nbsp;Show Original
-                            </label>
-                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                            <label>
-                                <input type="radio" name="masthead_um_so" value=0>&nbsp;&nbsp;
-                                <select name="masthead_um_egc" id="masthead_um_egc" onclick="utility()"
-                                    required>
-                                    <option value=0.01>0.01</option>
-                                    <option value=0.05>0.05</option>
-                                    <option value=0.15>0.15</option>
-                                    <option value=0.55>0.55</option>
-                                    <option value=1>1</option>
-                                    <option value=5>5</option>
-                                    <option value=10>10</option>
-                                    <option value=20>20</option>
-                                    <option value=40>40</option>
-                                    <option value=60>60</option>
-                                    <option value=80>80</option>
-                                    <option value=100>100</option>
-                                </select>&nbsp;&nbsp;% EduGorilla's Count
-                            </label>
+                            <div>
+                                <label>
+                                    <input type="radio" name="masthead_usm_so" value="1" onchange="usmSORadioChange(this)" required>&nbsp;&nbsp;Show Original
+                                </label>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <label>
+                                    <input type="radio" name="masthead_usm_so" value="0" onchange="usmSORadioChange(this)" required>&nbsp;&nbsp;
+                                    <select name="masthead_usm_cceg" id="masthead_usm_cceg" onclick="enableEGCRadio()">
+                                    </select>&nbsp;&nbsp;% EduGorilla's Count
+                                </label>
+                            </div>
+                            <div class="help-block text-muted">Changes the count of total numbers users displayed on site</div>
                         </div>
                     </div>
                 </div>
                 <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" type="button" onclick="sendTagColorDetails();">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="sendMastheadDetails();">
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
-                    <button class="btn btn-sm btn-danger" type="button" onclick="resetTagColorDetails();">
+                    <input type="submit" style="display: none;">
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetMastheadDetails();">
                         <i class="fa fa-ban"></i> Reset
                     </button>
                 </div>

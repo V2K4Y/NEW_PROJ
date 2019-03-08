@@ -249,17 +249,13 @@ class EC_L0(BaseHandler):
             'L0': []
         }
         ##############################################################
-        count = self.eg_hosttable_meta['homepage_masthead']['um_egc']
-        if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
-            data['users_month'] = self.settings['homepage_masthead_users_count']
-            data['questions_attempted'] = (2*data['users_month']+21*data['users_month'])
-        else:
-            if self.eg_hosttable_meta['homepage_masthead']['um_so'] == '1':
-                data['users_month'] = stats['total_users']
-                data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
-            elif self.eg_hosttable_meta['homepage_masthead']['um_so'] == '0':
-                data['users_month'] = count
-                data['questions_attempted'] = ( 2*count + 21*count )
+        if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
+            data['users_month'] = stats['total_users']
+            data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
+        elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
+            count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
+            data['users_month'] = count
+            data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         for x in res:
             data['L0'].append({

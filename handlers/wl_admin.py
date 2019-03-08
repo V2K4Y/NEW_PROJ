@@ -18,9 +18,9 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
-        # um_so : User Metrics Show Original,
-        # um_egc : User Metrics Edugorilla's Count
-        'masthead': ('tagline', 'background', 'um_so', 'um_egc'),
+        # usm_so   : User Metric Show Original,
+        # usm_cceg : User Metric Current Count EduGorilla
+        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
@@ -700,6 +700,7 @@ class ajaxCW_Homepage(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_masthead';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
 
     @userLevel5
@@ -763,20 +764,18 @@ class ajaxCW_Homepage(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_slider';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
-        
+
         elif self.get_argument(masthead_handle, None) is not None:
             non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['masthead']
             # Aggregate data
             data = dict()
-            tmp = self.settings['homepage_masthead_users_count']
-            data['users_month'] = tmp
             for key in non_file_keys:
                 val = self.get_body_argument('%s_%s' % (masthead_handle, key))
                 if key == 'background':
                     val = val.split('-')
+                elif key == 'usm_cceg':
+                    val = round((self.settings['homepage_masthead_users_count']*float(val))/100)
                 data[key] = val
-            percentage = float(self.get_body_argument('masthead_um_egc'))
-            data['um_egc'] = int((tmp*percentage)/100)
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
