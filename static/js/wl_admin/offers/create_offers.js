@@ -71,14 +71,13 @@ function edit_offer(vl) {
     image = image.substring(location.origin.length+1);
     $('#offer_text').val($(`#${vl}_text`).text());
     $('#offer_package').val(vl);
-    $('#target_img').attr('src', $(`#${vl}_img`).find('img').prop('src') );
+    $('.container').fadeIn(200);
+    $('#sample_image').attr( 'src', `${location.origin}/${image}` );
+    $('#sample_text').html($('#offer_text').val());
     $('#offer_img_1').attr('value', image );
     $('html, body').animate({scrollTop: '0px'}, 500);
     $('#submitBtn').addClass('btn-warning');
     $('#resetBtn').hide();
-    $('.container').fadeIn(200);
-    $('#sample_image').attr( 'src', `${location.origin}/${image}` );
-    $('#sample_text').html($('#offer_text').val());
 }
 
 function delete_offer(obj) {
@@ -90,7 +89,7 @@ function delete_offer(obj) {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Schedule Deleted");
+            generateAlert(true, "Offer Deleted");
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Somethinhg went wrong");
@@ -120,9 +119,6 @@ function getBlockElement(img) {
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Background Image</label>
         <div class="col-md-10">
-            <!-- To show old existing file, or locally selected file yet to be uploaded -->
-            <img id="target_img" class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${location.origin}/${img}" />
-            &nbsp;&nbsp;
             <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
             <!-- For new file -->
             <input type="file" name="offer_img" id="offer_img" style="display: none" onchange="showAddedImage(this);">
@@ -143,7 +139,6 @@ function getBlockElement(img) {
 function imageChangeHandlerButtonClick(btn_obj) {
     // When the button to change image is clicked
     $(btn_obj).fadeOut(200);
-    $(btn_obj).parent().find('img').fadeOut(200);
     $(btn_obj).parent().find('input').fadeIn(1500);
     $('.container').fadeIn(200);
 }
@@ -151,18 +146,14 @@ function imageChangeHandlerButtonClick(btn_obj) {
 function imageChangeHandlerImageFileChoosen(input_obj) {
     // When image file has been choosen locally by client
     $(input_obj).fadeOut(200);
-    $(input_obj).parent().find('img').fadeIn(200);
     $(input_obj).parent().find('button').fadeIn(1500);
 }
 
 function showAddedImage(input) {
-    console.log(input.files)
     var file;
     if (file = input.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-            var img_handle = $(input).parent().find('img');
-            img_handle.attr('src', e.target.result);
             $('#sample_image').attr( 'src', e.target.result );
             imageChangeHandlerImageFileChoosen(input);
         }

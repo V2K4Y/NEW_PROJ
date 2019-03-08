@@ -277,9 +277,10 @@ class EC_L0(BaseHandler):
             })
 
         for x in offer_data:
-            data['offers'].append(
-                [x['id'], int(x['pack_curr_price']), int(x['pack_orig_price']), x['offer_info'], x['pack_name'], int(x['validity']), x['pack_descr']]
-            )
+            if x['offer_info']:
+                data['offers'].append(
+                    [x['id'], int(x['pack_curr_price']), int(x['pack_orig_price']), x['offer_info'], x['pack_name'], int(x['validity']), x['pack_descr']]
+                )
 
 
         if data['L0']:
