@@ -537,8 +537,8 @@ class TaxonomyCreateL5(BaseHandler):
                 return self.write("<h1>Invalid marks in section name: %s</h1>" % next(iter(sec_name.values())))
             # Pos Marks check
             for idx_mp, mp in enumerate(mark_pos_variations):
-                if mp <= 0:
-                    return self.write("<h1>+ve marks should be non-zero.</h1>")
+                if mp < 0:
+                    return self.write("<h1>+ve marks cannot be negative.</h1>")
                 elif mp > 5:
                     return self.write("<h1>+ve marks cannot be more than 5.</h1>")
                 else:
