@@ -69,6 +69,12 @@ class PaymentActivity(BaseHandler):
         self.render("wl_admin/activity/payment.html")
 
 
+class PaymentOfflineActivity(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/activity/payment_offline.html")
+
+
 class StudentActivity(BaseHandler):
     @userLevel5
     def get(self):
@@ -1446,6 +1452,50 @@ class ajaxPaymentActivity(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
         self.write_api_response(data)
+
+
+class ajaxPaymentOfflineActivity(BaseHandler):
+    @userLevel6
+    async def get(self):
+        payment_id = self.get_argument('id', None)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if payment_id:
+                    # fetch full details regarding to the payment_id
+                    q = '''
+                        SELECT EOPS.full_address AS full_address,
+                        EU.user_name AS user_name, EU.user_email AS user_email, EU.user_phone AS user_phone,
+                        EEP.pack_name as pack_name, EEP.price AS pack_price, EEP.validity AS pack_validity,
+                        EC.coupon_code AS coupon_code
+                        FROM eg_%s_offline_payment_session AS EOPS
+                        INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
+                        INNER JOIN eg_exam_packages AS EEP ON EOPS.package_id = EEP.id
+                        LEFT JOIN eg_%s_coupons AS EC ON EOPS.coupon_id = EC.id
+                        WHERE EOPS.id = $1
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetchrow(q, int(payment_id))
+                else:
+                    # fetch all data from eg_offline_payment_session
+                    q = "SELECT id, txnid, final_amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering all offline payment data")
+        if payment_id:
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], float(res['pack_price']), int(res['pack_validity']), res['full_address'], res['coupon_code']]
+        else:
+            data = [[data['id'], data['txnid'], float(data['final_amount']), int(data['status']), str(data['date_created'])] for data in res]
+        self.write_api_response(data)
+
+    @userLevel6
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        payment_id = data['id']
+        status = data['status']
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # update status
+                q = "UPDATE eg_%s_offline_payment_session SET status = $1 WHERE id = $2" % self.eg_hosttable_prefix
+                await connection.execute(q, int(status), int(payment_id))
+        self.write_api_response(1)
 
 
 class ajaxStudentActivity(BaseHandler):

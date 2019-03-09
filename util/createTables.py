@@ -703,6 +703,41 @@ CREATE TABLE eg_global_revenue_settlement (
     FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
 );
 '''
+# Offline payments like COD, paytm wallet table
+#   --txnid (unique identification of the offline payment)
+#   --final_amount (final amount after using coupon)
+#       (If you don't use coupon then it will be the package price)
+#   --user_id (foriegn key referenced to the eg_users table)
+#   --coupon_id (foriegn key referenced to the eg_coupons table)
+#       It can be NULL if you don't use any coupon
+#   --package_id (foriegn key referenced to the eg_exam_packages table)
+#   --status
+#       0 - pending
+#       1 - despatched
+#       2 - confirmed
+#       3 - canceled
+#   --type (type of offline payment like COD and paytm wallet)
+#   --full_address (address of the buyer)
+#   --date_created (current timestamp)
+
+eg_offline_payment_session = '''
+CREATE TABLE eg_%s_offline_payment_session (
+    ID SERIAL NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    final_amount NUMERIC(7, 2) NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupon_id INTEGER,
+    package_id INTEGER NOT NULL,
+    status NUMERIC(1) NOT NULL,
+    type VARCHAR(5) NOT NULL,
+    full_address text,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
 
 ################################################################################################################
 
@@ -830,6 +865,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
+            await connection.execute(eg_offline_payment_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
