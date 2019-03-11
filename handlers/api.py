@@ -1371,10 +1371,14 @@ class Signup_ST1(BaseHandler):
         # Sanitizing Input
         full_name = await self.sanitize_input(data["full_name"])
         mobile_no = await self.sanitize_input(data["phone"])
-        if "email" not in data.keys():
-            email = mobile_no + "_dummy@random.com"
-        else:
+        if 'email' in data:
             email = await self.sanitize_input(data["email"])
+        else:
+            '''
+            Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
+            And it will be done based on the pattern below.
+            '''
+            email = "%s@random.com" % mobile_no
 
         if 'password' in data:
             password = await self.sanitize_input(data["password"])
