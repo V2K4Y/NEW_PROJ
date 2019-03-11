@@ -1371,9 +1371,10 @@ class Signup_ST1(BaseHandler):
         # Sanitizing Input
         full_name = await self.sanitize_input(data["full_name"])
         mobile_no = await self.sanitize_input(data["phone"])
-        email = await self.sanitize_input(data["email"])
-        if email == '':
+        if "email" not in data.keys():
             email = mobile_no + "_dummy@random.com"
+        else:
+            email = await self.sanitize_input(data["email"])
 
         if 'password' in data:
             password = await self.sanitize_input(data["password"])
