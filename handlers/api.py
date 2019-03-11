@@ -121,7 +121,7 @@ async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_availa
         async with connection.transaction():
             if current_user is None:
                 q = '''
-                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported
+                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported, ETM.origin_source
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM
                     ON ET.ID = ETM.ID
@@ -132,7 +132,7 @@ async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_availa
                 L5_res = await connection.fetch(q, L4_ids)
             else:
                 q = '''
-                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
+                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported, ETM.origin_source, UR.test_id IS NOT NULL AS attempted
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                     LEFT JOIN (
@@ -147,7 +147,19 @@ async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_availa
                 L5_res = await connection.fetch(q, L4_ids, current_user)
     # Preparing data in standard L5 format
     data = dict()
+    '''
+    TODO: Update the bad logic of choosing correct L5s
+    The current constraints are:
+        1. When WHITELABEL_PRIVILEDGE_CLIENT_ID adds a test it should appear for all clients
+        2. When non-WHITELABEL_PRIVILEDGE_CLIENT_ID client adds it should be limite dto them
+    And at the same time Vaibhav's import happen, which have a non-integer origin source. So that also technically belongs
+    to EduGorilla, but their origin_source is kept different, for later debugging.
+    The best way to do it is to update the schema, so that quick & efficient logic is written here.
+    '''
+    allowed_integer_origin_source = [str(eg_hosttable_prefix), os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')]
     for lr in L5_res:
+        if lr['origin_source'].isdigit() and lr['origin_source'] not in allowed_integer_origin_source:
+            continue
         sect_data = escape.json_decode(lr['sect_data'])
         questions, marks = 0, 0
         if current_user is not None and lr['attempted']:
