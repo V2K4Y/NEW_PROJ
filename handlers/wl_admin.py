@@ -851,8 +851,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 await connection.execute(q)
                 q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription) AND origin_wl_id = ANY($1::int[]);" % (eg_hosttable_prefix, eg_hosttable_prefix)
                 await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
-                print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
-                # Copy all the packages existing at L0
+                # Copy all the packages existing at L0, L2, L3
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client (ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
@@ -861,10 +860,9 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
                         )
-                        AND level_applicable=0
+                        AND level_applicable = ANY(array[0, 2, 3])
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
-                print('>> Inherited following L0 packages:', res)
             else:
                 '''
                 To make the things easier, the algorithm comprises of 3 steps
@@ -1006,38 +1004,55 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])]
 
                 '''
-                # STEP 4: Add the packages from L0, L2
+                # STEP 4: Add the packages from L0, L2, L3
                 '''
-                # Create a map of exam ids (L0, L2) and the various packages they are covered in (one to many)
-                eg_examid_package_map_theoretical_reformed = dict()
+                # Create a map of exam, section ids (L0, L2, L3) and the various packages they are covered in (one to many)
+                examid_package_map_theoretical_reformed = dict()
+                sectionid_package_map_theoretical_reformed = dict()
                 for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
-                    if row['exam_id'] not in eg_examid_package_map_theoretical_reformed:
-                        eg_examid_package_map_theoretical_reformed[row['exam_id']] = []
-                    eg_examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
+                    if row['exam_id']:
+                        if row['exam_id'] not in examid_package_map_theoretical_reformed:
+                            examid_package_map_theoretical_reformed[row['exam_id']] = []
+                        examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
+                    elif row['section_id']:
+                        if row['section_id'] not in examid_package_map_theoretical_reformed:
+                            examid_package_map_theoretical_reformed[row['section_id']] = []
+                        examid_package_map_theoretical_reformed[row['section_id']].append(row['package_id'])
+                    else:
+                        print('@@ ERROR: IMPOSSIBLE EVENT HAS OCCURED. WORLD WILL GET DESTROYED NOW @@')
 
-                # Get all the exam ids subscribed by the WL client
+                # Get all the exam, section ids subscribed by the WL client
                 q = "SELECT ID FROM eg_%s_exam_subscription;" % eg_hosttable_prefix
                 sub_exams = [_['id'] for _ in await connection.fetch(q)]
-                # Accumulate packages which cover these exam IDs
-                packages_required_for_sub_exams = []
+                q = "SELECT ID FROM eg_%s_section_subscription;" % eg_hosttable_prefix
+                sub_sections = [_['id'] for _ in await connection.fetch(q)]
+
+                # Accumulate packages which cover these exam, section IDs
+                packages_required_for_sub_exams, packages_required_for_sub_sections = [], []
                 for examid in sub_exams:
                     # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
-                    pack_id = eg_examid_package_map_theoretical_reformed.get(examid)
+                    pack_id = examid_package_map_theoretical_reformed.get(examid)
                     if pack_id:
                         packages_required_for_sub_exams.extend(pack_id)
+                for sectionid in sub_sections:
+                    # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
+                    pack_id = sectionid_package_map_theoretical_reformed.get(sectionid)
+                    if pack_id:
+                        packages_required_for_sub_sections.extend(pack_id)
+
                 # Using set conversion to prevent duplicates, as 1 pack can cover multiple exams
-                packages_required_for_sub_exams = list(set(packages_required_for_sub_exams))
+                packages_required_for_sub_exams, packages_required_for_sub_sections = set(packages_required_for_sub_exams + packages_required_for_sub_sections)
+
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
-                        WHERE level_applicable = ANY(array[0, 2])
+                        WHERE level_applicable = ANY(array[0, 2, 3])
                         AND ID NOT IN (
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
-                        )
-                        AND ID = ANY($1::int[])
+                        ) AND ID = ANY($1::int[])
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q, packages_required_for_sub_exams)
                 if res:

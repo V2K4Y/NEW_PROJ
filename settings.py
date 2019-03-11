@@ -142,7 +142,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         if pack['level_applicable'] == 0:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             q = '''
-                SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, L2.ID AS l2_id
+                SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, L2.ID AS count_param
                 FROM eg_exams AS L0
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -158,7 +158,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         elif pack['level_applicable'] == 2:
             # Get the subscribed L4s with their parnet relationship whose name will come in description
             q = '''
-                SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS l2_id
+                SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS count_param
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
@@ -172,6 +172,26 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 )
                 ORDER BY L3.popularity, L4.popularity;
                 ''' % eg_hosttable_prefix
+        elif pack['level_applicable'] == 3:
+            # Get the subscribed L5s with their parnet relationship whose name will come in description
+            q = '''
+                SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, L3.id AS count_param
+                FROM eg_sections AS L3
+                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                WHERE L4.ID IN (
+                    SELECT _L4.ID
+                    FROM eg_l3_id_package_map AS LIPM
+                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
+                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L3.popularity, L4.popularity, ETM.popularity;
+                ''' % eg_hosttable_prefix
+        else:
+            continue
         #######################################################################################
         # Aggregate and form insights
         candidates = await connection.fetch(q, pack['pack_id'])
@@ -183,11 +203,11 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 SELECT ES.ID
                 FROM eg_sections AS ES
                 INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
-                WHERE ES.exam_id=ANY($1::int[]) AND ES.level=4
+                WHERE ES.%s=ANY($1::int[]) AND ES.level=4
             )
             AND ETM.visible=true;
-            ''' % eg_hosttable_prefix
-        test_count = await connection.fetchval(q, set([_['l2_id'] for _ in candidates]))
+            ''' % (eg_hosttable_prefix, 'exam_id' if pack['level_applicable'] in [0, 2] else 'parent_id')
+        test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"

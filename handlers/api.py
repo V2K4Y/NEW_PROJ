@@ -134,7 +134,7 @@ async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, package_bou
         async with connection.transaction():
             if current_user is None:
                 q = '''
-                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported, ETM.origin_source
+                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, ETM.origin_source
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM
                     ON ET.ID = ETM.ID
