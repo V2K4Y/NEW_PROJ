@@ -109,7 +109,7 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		else :
 			print( "Non numeric input type question" )
 			print( correct_option )
-			input( "here here" )
+			# input( "here here" )
 			data[ "qa_template" ] = "5" # subjective non numeric case
 			data[ "ans" ] = correct_option
 	if access_code != "" :
