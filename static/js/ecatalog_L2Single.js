@@ -121,7 +121,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
-					$scope.show_pk();
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
@@ -129,6 +128,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.sub_data = $scope.all_test.L3[index_id];
 					$scope.toggle_div($scope.sub_data.name);
 				}
+				$scope.show_pk();
 				var temp = [];
 				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 					$scope.sub_data.L4[i].free = 0;
@@ -176,6 +176,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.sub_data = $scope.all_test.L3[index_id];
 			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
+			$scope.show_pk();
 		}
 		else {
 			$scope.ajaxLoading = true;
@@ -185,7 +186,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_pk = function(){
 		$scope.pk = true;
 		current_subdata_id = $scope.sub_data.id;
-		if(!allPKG[current_subdata_id]) {
+		if(true) {
 			$scope.normalPack = [];
 			$scope.normalPack2 = [];
 			$scope.normalPack3 = [];
@@ -249,6 +250,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			else {
 				$scope.noPackMsg = data.msg;
 			}
+			
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");
