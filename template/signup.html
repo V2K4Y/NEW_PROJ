@@ -44,11 +44,10 @@
 						<label>Phone no. *</label>
 					</div>
 					<div class="sign_up_group">
-						<input type="email" name="email" ng-model="email" autocomplete="email" ng-style="{'border-bottom':((sign_up_user.email.$touched && sign_up_user.email.$invalid) ? '1px solid red' : '')}"
-							>
+						<input type="email" name="email" ng-model="email" autocomplete="email">
 						<span class="sign_up_highlight"></span>
 						<span class="sign_up_bar"></span>
-						<label>Email *</label>
+						<label>Email</label>
 					</div>
 					<div class="sign_up_group">
 						<input type="password" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':((sign_up_user.password.$touched && sign_up_user.password.$invalid) ? '1px solid red' : '')}"
