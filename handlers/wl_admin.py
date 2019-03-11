@@ -471,7 +471,7 @@ class TaxonomyCreateL5(BaseHandler):
                   making tests indistinguishable.
                   So they have to explicitly mention the source name in non_numeric form
             '''
-            if origin_source.isnumeric():
+            if origin_source.isdigit():
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
             else:
                 pass
@@ -599,6 +599,9 @@ class TaxonomyCreateL5(BaseHandler):
         L5_DATA['sect_data'] = escape.json_encode(L5_DATA['sect_data'])
         L5_DATA['answer'] = escape.json_encode(L5_DATA['answer'])
 
+        # Origin source will be non-digit for import jobs. Make them visible by default, to reduce any ops team effort
+        test_visible = False if origin_source.isdigit() else True
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Update eg_tests
@@ -606,8 +609,8 @@ class TaxonomyCreateL5(BaseHandler):
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, $2, false, $3);"
-                await connection.execute(q, L5_id, origin_source, escape.json_encode(lang_supported))
+                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, $2, $3, $4);"
+                await connection.execute(q, L5_id, origin_source, test_visible, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         self.redirect("/wl_admin/content/add_test")
 
