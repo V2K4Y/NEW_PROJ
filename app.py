@@ -115,7 +115,6 @@ class Application(tornado.web.Application):
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/user_create", handlers.admin.UserCreate),
-            (r"/admin/package_view", handlers.admin.PackageView),
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/render_test", handlers.admin.RenderTest),

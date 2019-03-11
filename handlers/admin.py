@@ -57,33 +57,6 @@ class UserCreate(BaseHandler):
         self.redirect("/admin")
 
 
-class PackageView(BaseHandler):
-    @adminauthenticated
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT * FROM eg_exam_packages ORDER BY ID;"
-                packages = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Checking existing packages in eg_exam_packages.")
-                q = '''
-                SELECT EPM.package_id, E.exam_name
-                FROM eg_l2_id_package_map AS EPM
-                INNER JOIN eg_exams AS E
-                ON E.ID = EPM.l2_id
-                WHERE E.level=2;
-                '''
-                package_maps = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Checking exams on which package was applicable.")
-        package_map_reshaped = dict()
-        for x in package_maps:
-            pid = x['package_id']
-            if pid in package_map_reshaped:
-                package_map_reshaped[pid].append(x['exam_name'])
-            else:
-                package_map_reshaped[pid] = [x['exam_name']]
-        self.render("admin/package_view.html", packages=packages, package_map=package_map_reshaped)
-
-
 class PackageAllot(BaseHandler):
     @userLevel6
     async def get(self):
