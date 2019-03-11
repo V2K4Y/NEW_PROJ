@@ -121,6 +121,7 @@
 									<li class="{{!((mega_package_name)?'active':'')}}" ng-show="mega_package_name"><a data-toggle="tab" href="#menu2" ng-if="megaPack.length>0" ng-click="megaPackDown()">Unlock All Bundles</a></li>
 									<li class="{{!(!mega_package_name && normal_package_name?'active':'')}}" ng-show="normal_package_name"><a data-toggle="tab" href="#home">Unlock <span ng-bind="normal_package_name"></span> Bundle</a></li>
 									<li class="{{!((!mega_package_name && !normal_package_name && normal_package_name2)?'active':'')}}" ng-show="normal_package_name2"><a data-toggle="tab" href="#home2">Unlock <span ng-bind="normal_package_name2"></span> Bundle</a></li>
+									<li class="{{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'active':'')}}" ng-show="normal_package_name3"><a data-toggle="tab" href="#home3">Unlock <span ng-bind="normal_package_name3"></span> Bundle</a></li>
 								 </ul>
 								<div class="tab-content tsUn_pkg_bundleOpen">
 									<div id="home" class="tab-pane fade {{!(!mega_package_name && normal_package_name?'in active':'')}}">
@@ -187,6 +188,40 @@
 														</div>
 													</div>
 													<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(3)">Buy Now</button> </div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div id="home3" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'in active':'')}}">
+										<div class="pkg_bundleName">
+											<div class="pkg_bundleListing">
+												<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count3+'+'"></span> Mock Tests</p>
+												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
+												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[3])">
+												</div>
+												<center class="un_pkg_down" style="display:none;"><i class="fa fa-chevron-down"></i></center>
+											</div>
+											<div class="pkg_bundlePag_Select">
+												<div class="tsUn_pkg_block">
+													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack3" ng-class="data[4]?'tsUn_MostPopular_div':''">
+														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+														<div class="form-group tsUn_pkgForm_radio">
+															<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+															<label for="normal3_{{!($index+1)}}">
+																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
+																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
+																	<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+																</p>
+															</label>
+														</div>
+														<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+														<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
+															<div class="tsUn_pkg_populr_div">
+																<p class="tsUn_pkg_populrText">Recommended</p>
+															</div>
+														</div>
+													</div>
+													<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(4)">Buy Now</button> </div>
 												</div>
 											</div>
 										</div>

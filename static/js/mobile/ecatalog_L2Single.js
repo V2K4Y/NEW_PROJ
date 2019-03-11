@@ -81,12 +81,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.subPKG = [];
 	$scope.normalPack = [];
 	$scope.normalPack2 = [];
+	$scope.normalPack3 = [];
 	$scope.megaPack = [];
 	$scope.normal_package_name = "";
 	$scope.normal_package_name2 = "";
+	$scope.normal_package_name3 = "";
 	$scope.mega_package_name = "";
 	$scope.normal_test_count = 0;
 	$scope.normal_test_count2 = 0;
+	$scope.normal_test_count3 = 0;
 	$scope.mega_test_count = 0;
 	var current_subdata_id = 0;
 	var allPKG = {};
@@ -185,6 +188,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(!allPKG[current_subdata_id]) {
 			$scope.normalPack = [];
 			$scope.normalPack2 = [];
+			$scope.normalPack3 = [];
 			$scope.megaPack = [];
 			$scope.load_packages();
 		}
@@ -209,6 +213,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					else if (data[5] == 'PT_4') {
 						$scope.normalPack2.push(data);
 					}
+					else if (data[5] == 'PT_5') {
+						$scope.normalPack3.push(data);
+					}
 				});
 				if ('PT_1' in $scope.package_data.meta) {
 					$scope.normal_package_name = $scope.package_data.meta.PT_1.name;
@@ -225,6 +232,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.normal_package_name2 = $scope.package_data.meta.PT_4.name;
 					$scope.normal_test_count2 = $scope.package_data.meta.PT_4.test_total;
 					$scope.subPKG[2] = refreshData($scope.package_data.meta.PT_4.desc, 'normal');
+				}
+				if('PT_5' in $scope.package_data.meta) {
+					$scope.normal_package_name3 = $scope.package_data.meta.PT_5.name;
+					$scope.normal_test_count3 = $scope.package_data.meta.PT_5.test_total;
+					$scope.subPKG[3] = refreshData($scope.package_data.meta.PT_5.desc, 'normal');
 				}
 				
 				if ('PT_3' in $scope.package_data.meta) {
@@ -281,6 +293,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		else if (arg == 3) {
 			var val2 = $("input:radio[name=radio-group-normal2]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 4) {
+			var val2 = $("input:radio[name=radio-group-normal3]:checked").val();
 			if(val2) {
 				location.href = val2;
 			}
