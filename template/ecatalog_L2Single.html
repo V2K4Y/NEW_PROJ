@@ -136,7 +136,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-						<h3 class="testSunlock_heading">Unlock <span ng-bind="package_data.name"></span> Test Packages on <span ng-bind="pack_discount(package_data.data[0][0], package_data.data[0][1])+'%'"></span> Discount</h3>
+						<h3 class="testSunlock_heading">Unlock <span ng-bind="package_data.name"></span> Test Packages <span ng-bind="'on ' + pack_discount(package_data.data[0][0], package_data.data[0][1])+'% Discount'" ng-if="package_data.data[0][0] < package_data.data[0][1]"></span></h3>
 						<p class="testSunlock_text">Do yourself a favor, start practising more with India's Best Online Test Series</p>
 					</div>
 				</div>
