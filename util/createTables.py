@@ -400,22 +400,31 @@ CREATE TABLE eg_exam_packages (
 '''
 
 '''
-This table holds the exam_id and its package id from eg_exam_packages.
+This table holds package id from eg_exam_packages and  the original theoritical exam_id or section_id for which it was created.
 Reasons for having this table:
     • To allow many to many mapping of a package or exams at the same level (right now L0, L2 is introduced)
-    • Technically you can also figure this out from "eg_l2_id_package_map", but we don't do so for certain reasons as listed below:
-        • To allow future verification of entris in "eg_l2_id_package_map" when
-          Content team makes an L2 or L1 change its parent to a different L0.
-        • To allow auto add update whenever a new L1 or L2 is created, based on the relation defined in this table.
+    • To ensure that the l3 ids stored in "eg_l3_id_package_map", are in "SYNC" & "UPDATED". Both these aspects are discussed below
+        • SYNC:
+            Content team makes an L2 or L1 change its parent to a different L0.
+            So the L3 ids in "eg_l3_id_package_map" gets outdated, as the L3 which is still associated to a package ID is now,
+            in a different hierarchy.
+        • UPDATED:
+            To allow auto add update entried in  "eg_l3_id_package_map" whenever a new L1 or L2 is created,
+            based on the relation defined in this table.
+
+Also we are having both the columns "exam_id", "section_id" because the offered package can be from any level L0, L1, L2, L3.
+So "section_id" becomes relevant if the offered package belongs to level 3.
 '''
 eg_examid_package_map_theoretical = '''
 CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
-    exam_id INTEGER NOT NULL,
+    exam_id INTEGER,
+    section_id INTEGER,
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
 );
 '''
 
@@ -439,16 +448,20 @@ CREATE TABLE eg_%s_exam_package_wl_client (
 );
 '''
 
-# For mapping ids in eg_exams & eg_exam_package.
-# This isn't stored as meta is because that wouldn't allow for a foreign key mapping
-# Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
-eg_l2_id_package_map = '''
-CREATE TABLE eg_l2_id_package_map (
+'''
+Below table is meant to hold the the L3 children of the packages created at various levels (L0, L1, L2, L3).
+This is to allow for quick lookup of the package when L3 id is passed to the server.
+
+This table thus encapsulates the idea that if it holds L3s, then packages can be cerated only till L3s.
+Earlier it used to be till L2s, but with new requirements, it evolved accordingly.
+'''
+eg_l3_id_package_map = '''
+CREATE TABLE eg_l3_id_package_map (
     ID SERIAL NOT NULL,
-    l2_id INTEGER NOT NULL,
+    l3_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (l3_id) REFERENCES eg_sections(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
@@ -763,7 +776,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tests)
             await connection.execute(eg_test_meta)
             await connection.execute(eg_exam_packages)
-            await connection.execute(eg_l2_id_package_map)
+            await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 
