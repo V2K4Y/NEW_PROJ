@@ -88,6 +88,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.normal_test_count = 0;
 	$scope.normal_test_count2 = 0;
 	$scope.mega_test_count = 0;
+	var current_subdata_id = 0;
+	var allPKG = {};
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -179,7 +181,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.show_pk = function(){
 		$scope.pk = true;
-		if($scope.package_data.length == 0) {
+		current_subdata_id = $scope.sub_data.id;
+		if(!allPKG[current_subdata_id]) {
+			$scope.normalPack = [];
+			$scope.normalPack2 = [];
+			$scope.megaPack = [];
 			$scope.load_packages();
 		}
 	}
@@ -187,10 +193,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
-		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + location.pathname.split('/')[2]}).then(function(response){
+		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
+				allPKG[current_subdata_id] = $scope.package_data;
 				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
 				$.each($scope.package_data.data, function(index, data) {
 					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
