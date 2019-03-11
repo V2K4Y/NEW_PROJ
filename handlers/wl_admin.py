@@ -1041,7 +1041,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         packages_required_for_sub_sections.extend(pack_id)
 
                 # Using set conversion to prevent duplicates, as 1 pack can cover multiple exams
-                packages_required_for_sub_exams, packages_required_for_sub_sections = set(packages_required_for_sub_exams + packages_required_for_sub_sections)
+                packages_required_joint = set(packages_required_for_sub_exams + packages_required_for_sub_sections)
 
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
@@ -1054,7 +1054,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                             FROM eg_%s_exam_package_wl_client
                         ) AND ID = ANY($1::int[])
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q, packages_required_for_sub_exams)
+                res = await connection.fetch(q, packages_required_joint)
                 if res:
                     print('>> Inherited following packages')
                     for r in res:
