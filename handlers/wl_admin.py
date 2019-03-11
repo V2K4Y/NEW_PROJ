@@ -1007,17 +1007,16 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 # STEP 4: Add the packages from L0, L2, L3
                 '''
                 # Create a map of exam, section ids (L0, L2, L3) and the various packages they are covered in (one to many)
-                examid_package_map_theoretical_reformed = dict()
-                sectionid_package_map_theoretical_reformed = dict()
+                examid_package_map_theoretical_reformed, sectionid_package_map_theoretical_reformed = dict(), dict()
                 for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
                     if row['exam_id']:
                         if row['exam_id'] not in examid_package_map_theoretical_reformed:
                             examid_package_map_theoretical_reformed[row['exam_id']] = []
                         examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
                     elif row['section_id']:
-                        if row['section_id'] not in examid_package_map_theoretical_reformed:
-                            examid_package_map_theoretical_reformed[row['section_id']] = []
-                        examid_package_map_theoretical_reformed[row['section_id']].append(row['package_id'])
+                        if row['section_id'] not in sectionid_package_map_theoretical_reformed:
+                            sectionid_package_map_theoretical_reformed[row['section_id']] = []
+                        sectionid_package_map_theoretical_reformed[row['section_id']].append(row['package_id'])
                     else:
                         print('@@ ERROR: IMPOSSIBLE EVENT HAS OCCURED. WORLD WILL GET DESTROYED NOW @@')
 
