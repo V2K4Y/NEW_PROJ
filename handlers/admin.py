@@ -1,4 +1,4 @@
-from .base import BaseHandler, adminauthenticated, userLevel7, userLevel6
+from .base import BaseHandler, adminauthenticated, privdomainauthenticated, userLevel7, userLevel6
 from tornado.web import escape
 from tornado.ioloop import IOLoop
 import random, os, re
@@ -11,16 +11,19 @@ from tornado.web import escape, HTTPError
 from . import services
 
 class HomePage(BaseHandler):
+    @privdomainauthenticated
     @userLevel7
     def get(self):
         self.render("admin/homepage.html")
 
 
 class UserCreate(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/user_create.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         user_name = await self.sanitize_input(self.get_body_argument('user_name'))
@@ -58,6 +61,7 @@ class UserCreate(BaseHandler):
 
 
 class PackageAllot(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
@@ -66,6 +70,7 @@ class PackageAllot(BaseHandler):
                 users = await connection.fetch(q)
         self.render("admin/package_allot.html", users=users)
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         pack_id = int(self.get_body_argument('pack'))
@@ -91,10 +96,12 @@ class PackageAllot(BaseHandler):
 
 
 class TestMetaEdit(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render('admin/testmeta_edit.html')
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
@@ -129,10 +136,12 @@ class QuestionDelete(BaseHandler):
         2. Currently it will also break, as it was written in an age, when the questions were not
            language aware. So it also needs to account for the language handle.
     '''
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/question_delete.html")
     
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
@@ -180,10 +189,12 @@ class QuestionDelete(BaseHandler):
 
 
 class Delete5thOption(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/delete_5th_option.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
@@ -229,10 +240,12 @@ class Delete5thOption(BaseHandler):
 
 
 class RenameTestSection(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/rename_test_section.html")
-    
+
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5 = int(self.get_body_argument('L5'))
@@ -264,6 +277,7 @@ class RenameTestSection(BaseHandler):
 
 
 class PluggableImportFromJSON(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         if self.get_argument('new_import', None):
@@ -273,6 +287,7 @@ class PluggableImportFromJSON(BaseHandler):
         else:
             self.render("admin/pluggable_import/homepage.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         data_map  = self.request.body
@@ -292,6 +307,7 @@ class PluggableImportFromJSON(BaseHandler):
 
 
 class TaxonomyCreateHome(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy_home.html")
@@ -302,10 +318,12 @@ class RenderTest(BaseHandler):
     The main idea behind this is to assist the content team in viewing tests,
     that aren't visible to the world, but should be reviewed before it goes live.
     '''
+    @privdomainauthenticated
     @userLevel7
     def get(self):
         self.render("admin/render_test.html")
-    
+
+    @privdomainauthenticated
     @userLevel7
     def post(self):
         L5_id = self.get_body_argument('L5')
@@ -315,16 +333,19 @@ class RenderTest(BaseHandler):
 
 
 class GetQueShuffleMap(BaseHandler):
+    @privdomainauthenticated
     @userLevel7
     def get(self):
         self.render("admin/get_que_shuffle_map.html")
 
 
 class EditQueContinuityData(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/edit_question_continuity_data.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         testid = int(self.get_body_argument('testid'))
@@ -360,10 +381,12 @@ class EditQueContinuityData(BaseHandler):
 
 
 class feedbackCallAssistance(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         self.render("admin/feedback_call_assistance.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         if self.get_argument('exam_name'):
@@ -424,10 +447,12 @@ L1 & L2 should be kept admin authenticaed because, any name chamge at this level
 require package name updates, which content team is not aware of.
 '''
 class TaxonomyCreateL1(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L1.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L0_id = self.get_body_argument('L0')
@@ -454,10 +479,12 @@ class TaxonomyCreateL1(BaseHandler):
 
 
 class TaxonomyCreateL2(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L2.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L1_id = self.get_body_argument('L1')
@@ -492,10 +519,12 @@ L1 & L2 should be kept admin authenticaed because, any name chamge at this level
 require package name updates, which content team is not aware of.
 '''
 class TaxonomyRenameL1(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L1.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L0_id = self.get_body_argument('L0')
@@ -527,10 +556,12 @@ class TaxonomyRenameL1(BaseHandler):
 
 
 class TaxonomyRenameL2(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L2.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L1_id = self.get_body_argument('L1')
@@ -562,10 +593,12 @@ class TaxonomyRenameL2(BaseHandler):
 
 
 class TaxonomyRenameL3(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L3.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L2_id = self.get_body_argument('L2')
@@ -597,10 +630,12 @@ class TaxonomyRenameL3(BaseHandler):
 
 
 class TaxonomyRenameL4(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L4.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L3_id = self.get_body_argument('L3')
@@ -632,10 +667,12 @@ class TaxonomyRenameL4(BaseHandler):
 
 
 class TaxonomyRenameL5(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L5.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L4_id = self.get_body_argument('L4')
@@ -675,6 +712,7 @@ class TaxonomyRenameL5(BaseHandler):
 # Reorder Taxonomy
 
 class TaxonomyReorder(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         if self.get_argument('L1', None) is not None:
@@ -687,7 +725,8 @@ class TaxonomyReorder(BaseHandler):
             return self.render("admin/taxonomy/taxonomy_reorder_L4.html")
         elif self.get_argument('L5', None) is not None:
             return self.render("admin/taxonomy/taxonomy_reorder_L5.html")
-    
+
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         # Ids is base64 encoded just so that the list of ids could be submitted by a normal "text" input form by POST request.
@@ -726,12 +765,14 @@ class TaxonomyReorder(BaseHandler):
 # Delete Taxonomy
 
 class TaxonomyDeleteL5(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
             return self.write('<h1>Allowed for PRIVILEDGED CLIENT only</h1>')
         return self.render('admin/taxonomy/taxonomy_delete_L5.html')
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
@@ -765,12 +806,14 @@ class TaxonomyDeleteL5(BaseHandler):
 # Coupons
 
 class CouponsHome(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/coupons_home.html")
 
 
 class CouponsGroupCheck(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
@@ -791,6 +834,7 @@ class CouponsGroupCheck(BaseHandler):
 
 
 class CouponsActiveCount(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         insight = []
@@ -832,10 +876,12 @@ class CouponsActiveCount(BaseHandler):
 
 
 class CouponCheckBySerialRange(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         self.render("admin/coupons/checkbyrange.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         serial_start = self.get_argument('serial_start')
@@ -1097,6 +1143,7 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
             raise HTTPError(403, "Not authenticated by origin source")
 
 class UpdateAjaxTestMeta(BaseHandler):
+    @privdomainauthenticated
     @userLevel7
     async def get(self):
         L5_id = self.get_argument('L5_id')
@@ -1110,6 +1157,7 @@ class UpdateAjaxTestMeta(BaseHandler):
 
 
 class updateAjaxTaxonomyReorder(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         res = None
@@ -1165,6 +1213,7 @@ class updateAjaxTaxonomyReorder(BaseHandler):
 
 
 class updateAjaxUserInfo(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         uid = self.get_argument('uid')
@@ -1186,6 +1235,7 @@ class updateAjaxUserInfo(BaseHandler):
 
 
 class getSortingGroupSignature(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         L5_id = int(self.get_argument('L5_id'))
