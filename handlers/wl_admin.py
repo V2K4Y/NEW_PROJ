@@ -147,7 +147,7 @@ class TaxonomyCreateL3L4(BaseHandler):
                         await updateNewL3packageMap(connection, self.eg_hosttable_prefix, l3_id)
                         # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l3_id
                         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                            await privilegeClientL1L2L3L4Creation(connection, self.settings['whitelabel_priviledge_client_id'], data['level_val'], l3_id, data['l2_id'])
+                            await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l3_id, data['l2_id'])
                     elif data['level_val'] == 4:
                         # Create new section for the client
                         q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
@@ -157,7 +157,7 @@ class TaxonomyCreateL3L4(BaseHandler):
                         await connection.execute(q, l4_id)
                         # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l4_id
                         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                            await privilegeClientL1L2L3L4Creation(connection, self.settings['whitelabel_priviledge_client_id'], data['level_val'], l4_id, data['l3_id'])
+                            await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l4_id, data['l3_id'])
                     else:
                         return self.write_api_response("", False, "Invalid level")
                     return self.write_api_response("", True, "New level %s created successfully !" % data['level_val'])

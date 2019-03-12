@@ -4,7 +4,7 @@ from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
-from settings import replaceImage, replaceSupSub, externalServices
+from settings import replaceImage, replaceSupSub, externalServices, privilegeClientL1L2L3L4Creation
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
@@ -473,8 +473,11 @@ class TaxonomyCreateL1(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L1_name '%s' already exists for L0_id: %s</h1>" % (L1_name, L0_id))
                 # If unique then add
-                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1);"
-                await connection.execute(q, L1_name, L0_id)
+                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1) RETURNING ID;"
+                L1_id = await connection.fetchval(q, L1_name, L0_id)
+                # When privileged client creates an L1, update all WL clients that have the parent L0 subscribed.
+                # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
+                await privilegeClientL1L2L3L4Creation(connection, 1, L1_id, L0_id)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -505,8 +508,11 @@ class TaxonomyCreateL2(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_name, L1_id))
                 # If unique then add
-                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2);"
-                await connection.execute(q, L2_name, L1_id)
+                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2) RETURNING ID;"
+                L2_id = await connection.fetchval(q, L2_name, L1_id)
+                # When privileged client creates an L2, update all WL clients that have the parent L1 subscribed.
+                # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
+                await privilegeClientL1L2L3L4Creation(connection, 2, L2_id, L1_id)
         self.redirect("/admin/taxonomy_home")
 
 
