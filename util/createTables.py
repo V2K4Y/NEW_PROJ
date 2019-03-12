@@ -56,30 +56,23 @@ CREATE TABLE eg_tests (
 '''
 
 '''
- For test / report management and related metrics
-    • lang_supported holds the ids of languages that the current test is available in
-    • test_free is kept exclusively in test_meta after certain thoughts:
-        1. User logged in
-            • Free tests
-            • Unavailable Tests / All available test (Either is possible, not both)
-            (Above is based on the discussion after pricing model)
-        2. User not logged in
-            • Free tests
-            • Unavailable Test
-        To simpify the query & improve performance free test is kept outside the package offered cases.
-        Otherwise it would have to referred from the package information & weather the user owns that package or not.
-    • Because some students were offered 50 tests for Re. 1, we are keeping an exclusive parameter,
-      pass_applicable.
-      For those students, that had the packages bought, for this this field can be used to show special packages.
-    • Column 'origin_source' keeps a track of original source where the test came from, to debug later.
-      Below are the codes, and their meaning:
-        code    |   meaning
-        ----------------------------
-        2       |   content team
-        19      |   tcy
-    • visible: If set to false the test won't be visible to general users
+To store meta data of tests
+    • lang_supported
+        Holds the ids of languages that the current test is available in
+    • test_free
+        Whether the test is free to give irrepective of the packages bought
+    • origin_source
+        Keeps a track of original source where the test was imported by Vaibhav's tool.
+        Hence its primarily meant for EduGorilla use only and doesn't decides the fate of visibility of test.
+        For normal tests created via WL Admin dashboard, it stores user id of person creating the test.
+    • origin_wl_id
+        The whitelabel client id who owns it. This decides the visibility of a test in a domain.
+        Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
+    • visible
+        If set to false the test won't be visible to general users.
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
+        Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -88,11 +81,13 @@ CREATE TABLE eg_test_meta (
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     visible BOOLEAN NOT NULL DEFAULT TRUE,
-    pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
-    origin_source NUMERIC(2) NOT NULL,
+    origin_source VARCHAR(255),
+    origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
 );
 '''
 ################################################################################################################
@@ -372,6 +367,7 @@ For testpackages that will be offered
         • PT_2 : Unlocks 1 Non-Prestigious L0
         • PT_3 : Unlocks all Non-Prestigious L0
         • PT_4 : Unlocks 1 L2
+        • PT_5 : Unlocks 1 L3
 
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
