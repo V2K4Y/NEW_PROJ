@@ -81,9 +81,10 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
     return L2
 
 
-async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id):
+async def L4Details(self, L3_id):
     package_bought = False
-    async with pool.acquire() as connection:
+    L4 = []
+    async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = '''
                 SELECT ES.ID, ES.section_name
@@ -92,9 +93,9 @@ async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id):
                 WHERE ES.parent_id=$1
                 AND ES.level=4
                 ORDER BY ES.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
-            if current_user:
+            if self.current_user:
                 # Check if package is bought by the user
                 q = '''
                     SELECT COUNT(1)
@@ -106,76 +107,52 @@ async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id):
                         WHERE user_id = $1
                     )
                     AND EPM.l3_id = $2;
-                    ''' % eg_hosttable_prefix
-                package_bought = (await connection.fetchval(q, current_user, L3_id)) > 0
-    L4 = []
-    if res:
-        L5 = await L5Details(pool, eg_hosttable_prefix, current_user, [x['id'] for x in res], package_bought)
-        for x in res:
-            L4.append({
-                'L5': L5.get(x['id'], []),
-                'name': x['section_name']
-            })
+                    ''' % self.eg_hosttable_prefix
+                package_bought = (await connection.fetchval(q, self.current_user, L3_id)) > 0
+            
+            if res:
+                # reusing the same connection opened by this function
+                L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought)
+    for x in res:
+        L4.append({
+            'L5': L5.get(x['id'], []),
+            'name': x['section_name']
+        })
     return L4
 
 
-async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, package_bought):
-    '''
-    Following are the cases
-        1. User logged in
-            > Free tests
-            > Unavailable Tests / All available test (Either is possible, not both)
-            (Above is based on the discussion after pricing model which limits it to L1 & L2)
-        2. User not logged in
-            > Free tests
-            > Unavailable Test
-    '''
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            if current_user is None:
-                q = '''
-                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, ETM.origin_source
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM
-                    ON ET.ID = ETM.ID
-                    WHERE section_id = ANY($1::int[])
-                    AND visible = true
-                    ORDER BY ETM.popularity;
-                    '''
-                L5_res = await connection.fetch(q, L4_ids)
-            else:
-                q = '''
-                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, ETM.origin_source, UR.test_id IS NOT NULL AS attempted
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    LEFT JOIN (
-                        SELECT DISTINCT test_id
-                        FROM eg_%s_user_report
-                        WHERE user_id=$2
-                    ) AS UR ON UR.test_id = ET.ID
-                    WHERE ET.section_id = ANY($1::int[])
-                    AND ETM.visible = true
-                    ORDER BY  ETM.popularity;
-                    ''' % eg_hosttable_prefix
-                L5_res = await connection.fetch(q, L4_ids, current_user)
+async def L5Details(self, connection, L4_ids, package_bought):
+    allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+    if self.current_user is None:
+        q = '''
+            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
+            FROM eg_tests AS ET
+            INNER JOIN eg_test_meta AS ETM
+            ON ET.ID = ETM.ID
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($2::int[])
+            ORDER BY ETM.popularity;
+            '''
+        L5_res = await connection.fetch(q, L4_ids, allowed_origin_wl_ids)
+    else:
+        q = '''
+            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
+            FROM eg_tests AS ET
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+            LEFT JOIN (
+                SELECT DISTINCT test_id
+                FROM eg_%s_user_report
+                WHERE user_id=$2
+            ) AS UR ON UR.test_id = ET.ID
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($3::int[])
+            ORDER BY  ETM.popularity;
+            ''' % self.eg_hosttable_prefix
+        L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_origin_wl_ids)
     # Preparing data in standard L5 format
     data = dict()
-    '''
-    TODO: Update the bad logic of choosing correct L5s
-    The current constraints are:
-        1. When WHITELABEL_PRIVILEDGE_CLIENT_ID adds a test it should appear for all clients
-        2. When non-WHITELABEL_PRIVILEDGE_CLIENT_ID client adds it should be limite dto them
-    And at the same time Vaibhav's import happen, which have a non-integer origin source. So that also technically belongs
-    to EduGorilla, but their origin_source is kept different, for later debugging.
-    The best way to do it is to update the schema, so that quick & efficient logic is written here.
-    '''
-    allowed_integer_origin_source = [str(eg_hosttable_prefix), os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')]
     for lr in L5_res:
-        if lr['origin_source'].isdigit() and lr['origin_source'] not in allowed_integer_origin_source:
-            continue
         sect_data = escape.json_decode(lr['sect_data'])
         questions, marks = 0, 0
-        if current_user is not None and lr['attempted']:
+        if self.current_user is not None and lr['attempted']:
             attempted = True
         else: attempted = False
         # Caluctate total questions & marks
@@ -195,8 +172,10 @@ async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, package_bou
         data[lr['section_id']].append(tdata)
     return data
 
+
 ###########################################################################################
 ###########################################################################################
+
 
 class EC_L0(BaseHandler):
     async def get(self):
@@ -326,7 +305,7 @@ class EC_L3(BaseHandler):
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
                 'L4': []
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L3s[0]['l3_id'])
+        data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
         self.write_api_response(data)
 
 
@@ -335,7 +314,7 @@ class EC_L4(BaseHandler):
         if not L2_id.isdigit() or not L3_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L2_id, L3_id = int(L2_id), int(L3_id)
-        data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L3_id)
+        data = await L4Details(self, L3_id)
         self.write_api_response(data)
 
 
