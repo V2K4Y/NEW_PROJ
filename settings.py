@@ -71,15 +71,16 @@ async def get_config():
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
 Hence trying to keep it as light as possible. Listed below are those functions:
-    1. seo_transform()          : This small child does the transformation of a string to a url friendly string worthy of being put in the url
-    2. replaceImage()           : Used for replacing uploaded image name with new random image name before question submit in admin.py
-    3. replaceSupSub()          : Used for replacing superscript & subscript shortcode before question submit in admin.py
-    4. getCurrentTime()         : Used to get the current UTC aware datetime object
-    5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the subscribed content
-    6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    7. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
-    8. externalServices()       : Route for external services
-    9. updateNewL3packageMap()  : When a new L3 is created, update the "eg_l3_id_package_map" with it
+    01. seo_transform()                   : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    02. replaceImage()                    : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    03. replaceSupSub()                   : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    04. getCurrentTime()                  : Used to get the current UTC aware datetime object
+    05. updatePackInfo()                  : To update the description, test_count for L0, L2 packages based on the subscribed content
+    06. updateCouponPopupJSON()           : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+    07. broadcastUpdate()                 : Used to bradcast the update to all running instances of this application
+    08. externalServices()                : Route for external services
+    09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
+    10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
 '''
 
 def seo_transform(x):
@@ -323,9 +324,10 @@ async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
     ''''
     Get all the packages that the L3 might be covered into.
     Going from exams/setions to packages will be more efficient than the other way round.
-    So below is the algorithm:
-        1. Get the L2, L1, L0 for the current L3.
-        2. Then for the packages offered at various level, update their map
+    Below is the algorithm:
+        1. Get the L2, L1, L0 for the current L3
+        2. Then for each of these level, obtain the package offered from "eg_examid_package_map_theoretical"
+        3. Update in "eg_l3_id_package_map" for the packages obtained from above
     '''
     # Get the L2, L1, L0 for the given L3
     q = '''
@@ -358,6 +360,52 @@ async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
             if pack['exam_id'] == l3s_parents['l2_id']:
                 q = "INSERT INTO eg_l3_id_package_map(package_id, l3_id) VALUES($1, $2);"
                 await connection.execute(q, pack['id'], l3_id)
+
+
+async def privilegeClientL1L2L3L4Creation(connection, whitelabel_priviledge_client_id, new_id_level, new_id, parent_id):
+    print('@@', whitelabel_priviledge_client_id, new_id_level, new_id, parent_id)
+    '''
+    Auto-subscribe all WL client with newly created ID, only if its immediate parent was in their subscription list.
+    If parent is missing, this implies that the client is not interested in that type of exams.
+    '''
+    # Get all WL client ids except the whitelabel_priviledge_client_id
+    q = "SELECT ID, domain FROM eg_whitelabel_clients WHERE ID != $1;"
+    wl_clients = await connection.fetch(q, whitelabel_priviledge_client_id)
+    # Update their subscription lists. Below query combines search and insert into the same.
+    # Thus, looks bad, but the fact that it will have to be iterated over all the clients, makes it worthy
+    if new_id_level in [1, 2]:
+        for wlc in wl_clients:
+            # Insert only if parent exist
+            q = '''
+                INSERT INTO eg_%s_exam_subscription(id, level)
+                SELECT $1, $2
+                WHERE EXISTS(
+                    SELECT ID FROM eg_%s_exam_subscription WHERE ID=$3 AND level=$4
+                );
+                ''' % (wlc['id'], wlc['id'])
+            await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
+    elif new_id_level == 3:
+        for wlc in wl_clients:
+            # Insert only if parent exist
+            q = '''
+                INSERT INTO eg_%s_section_subscription(id, level)
+                SELECT $1, $2
+                WHERE EXISTS(
+                    SELECT ID FROM eg_%s_exam_subscription WHERE ID=$3 AND level=$4
+                );
+                ''' % (wlc['id'], wlc['id'])
+            await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
+    elif new_id_level == 4:
+        for wlc in wl_clients:
+            # Insert only if parent exist
+            q = '''
+                INSERT INTO eg_%s_section_subscription(id, level)
+                SELECT $1, $2
+                WHERE EXISTS(
+                    SELECT ID FROM eg_%s_section_subscription WHERE ID=$3 AND level=$4
+                );
+                ''' % (wlc['id'], wlc['id'])
+            await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
 
 
 ################################################################################################################################
