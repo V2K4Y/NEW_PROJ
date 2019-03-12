@@ -449,7 +449,7 @@ CREATE TABLE eg_%s_exam_package_wl_client (
 '''
 
 '''
-Below table is meant to hold the the L3 children of the packages created at various levels (L0, L1, L2, L3).
+Below table is meant to hold the the L3 children of the packages created at various levels (L0, L2, L3).
 This is to allow for quick lookup of the package when L3 id is passed to the server.
 
 This table thus encapsulates the idea that if it holds L3s, then packages can be cerated only till L3s.
@@ -462,7 +462,8 @@ CREATE TABLE eg_l3_id_package_map (
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (l3_id) REFERENCES eg_sections(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    UNIQUE(l3_id, package_id)
 );
 '''
 

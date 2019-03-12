@@ -79,6 +79,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
     7. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
     8. externalServices()       : Route for external services
+    9. updateNewL3packageMap()  : When a new L3 is created, update the "eg_l3_id_package_map" with it
 '''
 
 def seo_transform(x):
@@ -316,6 +317,47 @@ async def externalServices(log, url, data):
     async with aiohttp.ClientSession() as session:
         log.info('Calling external service: %s' % url)
         await session.post(url, data=data)
+
+
+async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
+    ''''
+    Get all the packages that the L3 might be covered into.
+    Going from exams/setions to packages will be more efficient than the other way round.
+    So below is the algorithm:
+        1. Get the L2, L1, L0 for the current L3.
+        2. Then for the packages offered at various level, update their map
+    '''
+    # Get the L2, L1, L0 for the given L3
+    q = '''
+        SELECT L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id
+        FROM eg_sections AS L3
+        INNER JOIN eg_exams AS L2 ON L3.exam_id = L2.ID
+        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+        WHERE L3.ID=$1;
+        '''
+    l3s_parents = await connection.fetchrow(q, l3_id)
+
+    # Get the packages covered by them
+    q = '''
+        SELECT EP.ID, EP.pack_name, EP.validity, EP.level_applicable, EPMT.exam_id, EPMT.section_id
+        FROM eg_exam_packages AS EP
+        INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = EP.ID
+        WHERE EP.level_applicable != 3;
+        '''
+    packages = await connection.fetch(q)
+    for pack in packages:
+        if pack['level_applicable'] == 0:
+            if pack['exam_id'] == l3s_parents['l0_id']:
+                q = "INSERT INTO eg_l3_id_package_map(package_id, l3_id) VALUES($1, $2);"
+                await connection.execute(q, pack['id'], l3_id)
+        elif pack['level_applicable'] == 1:
+            # No L1 packages defined as of now
+            pass
+        elif pack['level_applicable'] == 2:
+            if pack['exam_id'] == l3s_parents['l2_id']:
+                q = "INSERT INTO eg_l3_id_package_map(package_id, l3_id) VALUES($1, $2);"
+                await connection.execute(q, pack['id'], l3_id)
 
 
 ################################################################################################################################
