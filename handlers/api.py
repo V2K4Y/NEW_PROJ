@@ -935,19 +935,18 @@ class PackageInfoByTransaction(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, L2.ID AS l2_id
+                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_created, L2.ID AS l2_id
                     FROM eg_l3_id_package_map AS EPM
                     INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN (
-                        SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
-                        FROM eg_%s_user_id_package_map AS UIPM
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
-                        INNER JOIN eg_%s_payment_transactions AS PT ON UIPM.transaction_id = PT.ID
-                        WHERE UIPM.user_id=$1 AND UIPM.transaction_id = $2
+                        SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, PT.date_created
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                        WHERE PT.user_id=$1 AND PT.id = $2
                     ) AS DD
                     ON DD.package_id = EPM.package_id;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, self.current_user, int(tid))
                 self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
         if not res:
@@ -955,7 +954,7 @@ class PackageInfoByTransaction(BaseHandler):
 
         # Transaction / Package details
         validity = int(res[0]['validity'])
-        date_bought = res[0]['date_started']
+        date_bought = res[0]['date_created']
         txnid = res[0]['txnid']
         date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
         date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
@@ -1010,11 +1009,11 @@ class MyTestsAttempted(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
                 # Get data of packages bought
                 q = '''
-                    SELECT EP.pack_name, UIPM.transaction_id
-                    FROM eg_%s_user_id_package_map AS UIPM
-                    INNER JOIN eg_exam_packages AS EP ON UIPM.package_id = EP.ID
+                    SELECT EP.pack_name, PT.id AS transaction_id
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_exam_packages AS EP ON PT.package_id = EP.ID
                     WHERE user_id=$1
-                    ORDER BY UIPM.date_started DESC;
+                    ORDER BY PT.date_created DESC;
                     ''' % self.eg_hosttable_prefix
                 bought = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
@@ -2151,13 +2150,14 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
-                q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount)
+                q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for gateway_txnid %s." % gateway_txnid)
                 # Update coupon used count
                 q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
                 await connection.execute(q, temp_session['coupon_id'])
                 # Updating eg_user_id_package_map
+                # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
                 q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
