@@ -544,7 +544,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 			return section_data[0]
 
 def import_json_with( data_map ) :
-	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four
+	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source
 	paper_index=1
 	grd_L2_name = "*"
 	grd_L3_name = "*"
@@ -565,6 +565,10 @@ def import_json_with( data_map ) :
 	for index in range(0,len( json_val )):
 		print( index )
 		files_content = [json.dumps(json_val[index])]
+		files_content_for_org = json.loads( json_val[index] )
+		if "origin_source" in files_content_for_org :
+			origin_source = files_content_for_org[ "origin_source" ]
+		print( origin_source )
 		defined_test_name = L5_name[ index ]
 		defined_L4_name = L4_name[ index ]
 		if merge_five_opt[ index ] == "1" :
