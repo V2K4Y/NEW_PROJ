@@ -71,7 +71,7 @@
 										</div>
 										<div class="mobEx_exam_paper_start">
 											<p class="lang_style">
-												<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span></span>
+												<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
 											</p>
 											<div ng-if="paper[4] == 1">
 												<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}">Re attempt</a>
@@ -110,7 +110,7 @@
 				<div class="container">
 					<div class="row">
 						<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-							<h3 class="testSunlock_heading">Unlock <span ng-bind="package_data.name"></span> Test Packages on <span ng-bind="pack_discount(package_data.data[0][0], package_data.data[0][1])+'%'"></span> Discount</h3>
+							<h3 class="testSunlock_heading">Unlock <span ng-bind="package_data.name"></span> Test Packages <span ng-bind="'on ' + pack_discount(package_data.data[0][0], package_data.data[0][1])+'% Discount'" ng-if="package_data.data[0][0] < package_data.data[0][1]"></span></h3>
 							<p class="testSunlock_text" style="margin-top:15px;">Do yourself a favor, start practising more with India's Best Online Test Series</p>
 						</div>
 					</div>
@@ -118,12 +118,13 @@
 						<div class="col-xs-12 col-sm-12 col-md-12">
 							<div class="tsUn_pkg_bundle">
 								<ul class="nav nav-tabs tsUn_pkgExamTabs">
-									<li class="{{!(normal_package_name?'active':'')}}" ng-show="normal_package_name"><a data-toggle="tab" href="#home">Unlock <span ng-bind="normal_package_name"></span> Bundle</a></li>
-									<li class="{{!((!normal_package_name && normal_package_name2)?'active':'')}}" ng-show="normal_package_name2"><a data-toggle="tab" href="#home2">Unlock <span ng-bind="normal_package_name2"></span> Bundle</a></li>
-									<li class="{{!((!normal_package_name && !normal_package_name2 && mega_package_name)?'active':'')}}" ng-show="mega_package_name"><a data-toggle="tab" href="#menu2" ng-if="megaPack.length>0" ng-click="megaPackDown()">Unlock All Bundle</a></li>
+									<li class="{{!((mega_package_name)?'active':'')}}" ng-show="mega_package_name"><a data-toggle="tab" href="#menu2" ng-if="megaPack.length>0" ng-click="megaPackDown()">Unlock All Bundles</a></li>
+									<li class="{{!(!mega_package_name && normal_package_name?'active':'')}}" ng-show="normal_package_name"><a data-toggle="tab" href="#home">Unlock <span ng-bind="normal_package_name"></span> Bundle</a></li>
+									<li class="{{!((!mega_package_name && !normal_package_name && normal_package_name2)?'active':'')}}" ng-show="normal_package_name2"><a data-toggle="tab" href="#home2">Unlock <span ng-bind="normal_package_name2"></span> Bundle</a></li>
+									<li class="{{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'active':'')}}" ng-show="normal_package_name3"><a data-toggle="tab" href="#home3">Unlock <span ng-bind="normal_package_name3"></span> Bundle</a></li>
 								 </ul>
 								<div class="tab-content tsUn_pkg_bundleOpen">
-									<div id="home" class="tab-pane fade {{!(normal_package_name?'in active':'')}}">
+									<div id="home" class="tab-pane fade {{!(!mega_package_name && normal_package_name?'in active':'')}}">
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count+'+'"></span> Mock Tests</p>
@@ -157,7 +158,7 @@
 											</div>
 										</div>
 									</div>
-									<div id="home2" class="tab-pane fade {{!((!normal_package_name && normal_package_name2)?'in active':'')}}">
+									<div id="home2" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && normal_package_name2)?'in active':'')}}">
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count2+'+'"></span> Mock Tests</p>
@@ -191,7 +192,41 @@
 											</div>
 										</div>
 									</div>
-									<div id="menu2" class="tab-pane fade {{!((!normal_package_name && !normal_package_name2 && mega_package_name)?'in active':'')}}" ng-if="megaPack.length>0">
+									<div id="home3" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'in active':'')}}">
+										<div class="pkg_bundleName">
+											<div class="pkg_bundleListing">
+												<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count3+'+'"></span> Mock Tests</p>
+												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
+												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[3])">
+												</div>
+												<center class="un_pkg_down" style="display:none;"><i class="fa fa-chevron-down"></i></center>
+											</div>
+											<div class="pkg_bundlePag_Select">
+												<div class="tsUn_pkg_block">
+													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack3" ng-class="data[4]?'tsUn_MostPopular_div':''">
+														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+														<div class="form-group tsUn_pkgForm_radio">
+															<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+															<label for="normal3_{{!($index+1)}}">
+																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
+																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
+																	<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+																</p>
+															</label>
+														</div>
+														<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+														<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
+															<div class="tsUn_pkg_populr_div">
+																<p class="tsUn_pkg_populrText">Recommended</p>
+															</div>
+														</div>
+													</div>
+													<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(4)">Buy Now</button> </div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div id="menu2" class="tab-pane fade {{!((mega_package_name)?'in active':'')}}" ng-if="megaPack.length>0">
 										  <div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<h3 class="testSunlock_heading tsUn_pkgKey">One pass. All Exams. <span ng-bind="mega_test_count"></span> Tests </h3>

@@ -24,37 +24,37 @@ function getTaxonomyLevels(level4=false) {
         <div class="btn-group mb-1 animated_long fadeIn">
             <div class="btn-group-vertical">
                 <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                <div class="btn btn-sm btn-light taxonomy_body " type="button">
                     <form>
                         <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
                         </select>
                         <input type="submit" style="display: none;">
                     </form>
-                </button>
+                </div>
             </div>
         </div>
         <div class="btn-group mb-1 animated_long fadeIn">
             <div class="btn-group-vertical">
                 <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
-                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                <div class="btn btn-sm btn-light taxonomy_body" type="button">
                     <form>
                         <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
                         </select>
                         <input type="submit" style="display: none;">
                     </form>
-                </button>
+                </div>
             </div>
         </div>
         <div class="btn-group mb-1 animated_long fadeIn">
             <div class="btn-group-vertical">
                 <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
-                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                <div class="btn btn-sm btn-light taxonomy_body" type="button">
                     <form>
                         <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
                         </select>
                         <input type="submit" style="display: none;">
                     </form>
-                </button>
+                </div>
             </div>
         </div>
         `;
@@ -63,13 +63,13 @@ function getTaxonomyLevels(level4=false) {
         <div class="btn-group mb-1 animated_long fadeIn">
             <div class="btn-group-vertical">
                 <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
-                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                <div class="btn btn-sm btn-light taxonomy_body" type="button">
                     <form>
                         <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
                         </select>
                         <input type="submit" style="display: none;">
                     </form>
-                </button>
+                </div>
             </div>
         </div>
             `;

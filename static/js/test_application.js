@@ -1,6 +1,6 @@
 (function() {
 
-	var QuestionPaper = angular.module('QuestionPaperApp', []);
+	var QuestionPaper = angular.module('QuestionPaperApp', ['ngAnimate']);
 	
 	QuestionPaper.config(['$locationProvider',function($locationProvider) {
 		$locationProvider.html5Mode(true);
@@ -9,13 +9,13 @@
 	QuestionPaper.run(['$rootScope', '$sce', function($rootScope, $sce) {
 		$rootScope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
-		}
+		};
 	
 		$rootScope.min_converter = function(sec_) {
 			var min = Math.floor(sec_/60);
 			var sec = Math.floor(sec_ - (min*60));
 			return min + " Min " + ((sec>0) ? sec + " Sec": "");
-		}
+		};
 	}]);
 	
 	QuestionPaper.filter("ucwords", function () {
@@ -111,20 +111,23 @@
 		$scope.specialHost = false;
 		$scope.currentSecIndex = 0;
 		$scope.questionTimer = "00:00";
+		$scope.allLang = [];
 
+		var fetchLang = function () {
+			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
+				$scope.allLang = Object.values(response.data);
+			});
+		}
+
+		$scope.confAlang = function (arg) {
+			var index_id = $scope.totalLang.findIndex(a_key=>a_key[0] == arg);
+			return index_id > -1;
+		}
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
-			if(arg=="ENG") {
-				$scope.viewLangInt = 1;
-			}
-			else if(arg=="HIN") {
-				$scope.viewLangInt = 2;
-			}
-			else if(arg=="BIL") {
-				$scope.viewLangInt = 3;
-			}
-			else {
-				$scope.viewLang = 1;
+			var index_id = $scope.allLang.findIndex(akey=>akey.lang_code == arg);
+			if (index_id > -1) {
+				$scope.viewLangInt = index_id + 1;
 			}
 		}
 
@@ -140,23 +143,16 @@
 			if ($location.search().render == 'test_mode') {
 				$scope.test_mode = true;
 			}
+			fetchLang();
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
 		}
 		
 		$scope.changeDefaultLang = function(arg) {
 			$scope.defaultLang = arg;
 			$scope.viewLang = arg;
-			if(arg=="ENG") {
-				$scope.defaultLangINT = 1;
-			}
-			else if(arg=="HIN") {
-				$scope.defaultLangINT = 2;
-			}
-			else if(arg=="BIL") {
-				$scope.defaultLangINT = 3;
-			}
-			else {
-				$scope.defaultLangINT = 1;
+			var index_id = $scope.allLang.findIndex(akey=>akey.lang_code == arg);
+			if (index_id > -1) {
+				$scope.defaultLangINT = index_id + 1;
 			}
 			$scope.viewLangInt = $scope.defaultLangINT;
 		}
@@ -270,20 +266,8 @@
 			}
 		}
 		var enLangChange = function (arg, arr) {
-			var a = "ENG",
-				b = "English";
-			if(arg == 1) {
-				a = "ENG";
-				b = "English";
-			}
-			else if(arg == 2) {
-				a = "HIN";
-				b = "हिन्दी";
-			}
-			else if(arg == 3) {
-				a = "BIL";
-				b = "Bi-Lingual";
-			}
+			var a = $scope.allLang[arg - 1].lang_code;
+			var	b = $scope.allLang[arg - 1].fullname;
 			return arr ? [a, b] : a;
 		}
 
@@ -605,6 +589,13 @@
 				return_style = {
 					"background" : state,
 				};
+			}
+			if(state == 'white') {
+				return_style['border'] = '1px solid #00000082';
+				return_style['color'] = 'black';
+			}
+			if($scope.show_single_question.qid == qid) {
+				return_style['border-radius'] = '15px';
 			}
 			return return_style;
 		}

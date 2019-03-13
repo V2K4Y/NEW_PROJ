@@ -3,6 +3,7 @@ import tornado.ioloop
 from tornado.web import authenticated
 from settings import seo_transform
 from datetime import datetime
+from urllib.parse import urlencode
 
 ##############################################
 # Login / Signup / Logout
@@ -138,9 +139,9 @@ class ECatalog_L2Single(BaseHandler):
 
 class TestApp(BaseHandler):
     @authenticated
-    async def get(self):
+    async def get(self, l5_id):
         if self.current_user and self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self):
+            if await testAlreadySubmitted(self, l5_id=int(l5_id)):
                 return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
@@ -164,8 +165,7 @@ class MyTests(BaseHandler):
     @authenticated
     async def get(self):
         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self):
-                return self.render("recruitment_test_status.html")
+            return self.render("recruitment_test_status.html")
         if self.isMobile():
             self.render("mobile/my_tests.html", r_data=self.eg_hosttable_meta)
         else:
@@ -174,9 +174,9 @@ class MyTests(BaseHandler):
 
 class MyReport(BaseHandler):
     @authenticated
-    async def get(self):
+    async def get(self, report_id):
         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self):
+            if await testAlreadySubmitted(self, report_id=int(report_id)):
                 return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
@@ -186,9 +186,9 @@ class MyReport(BaseHandler):
 
 class MyReportPDF(BaseHandler):
     @authenticated
-    async def get(self):
+    async def get(self, report_id):
         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self):
+            if await testAlreadySubmitted(self, report_id=int(report_id)):
                 return self.redirect("/exams/recruitment_test_status")
         self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
 
@@ -201,8 +201,13 @@ class RecruitmentTestStatus(BaseHandler):
 # Buy exam package
 
 class PackageDetails(BaseHandler):
-    @authenticated
     def get(self, pack_id):
+        if self.eg_hosttable_meta['payu_exclusive'] and not self.current_user:
+            # For payu_exclusive client, old payment page is used. Hence user should be signed in.
+            url = self.get_login_url()
+            next_url = self.request.uri
+            url += "?" + urlencode(dict(next=next_url))
+            return self.redirect(url)
         if self.isMobile():
             self.render("mobile/package_details.html", r_data=self.eg_hosttable_meta)
         else:
@@ -226,11 +231,15 @@ class PaymentFailure(BaseHandler):
 ##############################################
 
 
-async def testAlreadySubmitted(self):
+async def testAlreadySubmitted(self, l5_id=None, report_id=None):
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "SELECT COUNT(1) FROM eg_%s_user_report WHERE user_id=$1;" % self.eg_hosttable_prefix
-            if await connection.fetchval(q, self.current_user):
-                return True
-            else:
-                return False
+            if l5_id is not None:
+                q = "SELECT COUNT(1) FROM eg_%s_user_report WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
+                if not await connection.fetchval(q, self.current_user, l5_id):
+                    return False
+            elif report_id is not None:
+                q = "SELECT COUNT(1) FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
+                if not await connection.fetchval(q, report_id):
+                    return False
+            return True

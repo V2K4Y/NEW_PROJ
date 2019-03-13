@@ -28,7 +28,7 @@ body{
 }
 .exam_course_details {
   width: 80%;
-  margin: 0px auto;287
+  margin: 0px auto;
   padding-bottom: 20px;
 }
 .exam_course_heading {
@@ -1043,20 +1043,20 @@ margin: 0 auto;
 display: -webkit-flex;
 display: flex;
 }
-.pkg_bundleListing {
+/* .pkg_bundleListing {
 padding: 10px;
 -webkit-flex: 3;
 -ms-flex: 3;
 flex: 3;
 font-family: Raleway-Medium;
 overflow-x: auto;
-}
-.pkg_bundlePag_Select {
+} */
+/* .pkg_bundlePag_Select {
 padding: 10px;
 -webkit-flex: 1;
 -ms-flex: 1;
 flex: 1;
-}
+} */
 .tsUn_ExamList {
 width: 100%;
 float: left;
@@ -1108,10 +1108,16 @@ column-count: 2;
   font-size: 14px;
   padding: 7px 3px;
 }
-.tsUn_ExamScroll {
+/* .tsUn_ExamScroll {
   position: relative;
   overflow-y: auto;
   max-height: 312px;
+} */
+
+.allBundle_examsTest li {		
+  width: 30%;		
+  float: left;		
+  margin: 0 10px 0 0;		
 }
 @media (min-width:260px) and (max-width:767px){
 .tsUn_pkg_block {
@@ -1192,13 +1198,13 @@ column-count: 2;
   width: 100%;
 }
 }
-@media (min-width:768px) {
+/* @media (min-width:768px) {
   .sub_package {
     -moz-column-count: 3;
     -webkit-column-count: 3;
     column-count: 3;
   }
-}
+} */
 @media (min-width:280px) and (max-width:767px){
   .tsUn_pkgExamTabs li {
     width: 50%;
@@ -1221,4 +1227,80 @@ column-count: 2;
   -webkit-column-count: 1 !important;
   column-count: 1 !important;
 }
+}
+
+.tsUn_ExamHover{
+  cursor: pointer;
+  }
+  .tsUn_ExamHover:hover .Exam_Hoverblock{
+   display: block;
+  }
+  .Exam_Hoverblock {
+   padding: 15px 15px;
+   position: absolute;
+   background: #efefef;
+   width: 400px;
+   border-radius: 9px;
+   margin-top: -5px;
+   z-index: 1;
+   display: none;
+  }
+  .Exam_Hoverblock::after {
+   bottom: 100%;
+   left: 9%;
+   border: solid transparent;
+   content: " ";
+   height: 0;
+   width: 0;
+   position: absolute;
+   pointer-events: none;
+   border-color: transparent;
+   border-bottom-color: #edecec;
+   border-width: 10px;
+   margin-left: -10px;
+  }
+  .Exam_Hoverblock .Hover_allExam {
+   padding: 0 0;
+   -moz-column-count: 2;
+   -webkit-column-count: 2;
+   column-count: 2;
+  }
+  .Exam_Hoverblock .Hover_allExam li {
+   font-size: 13px;
+   color: #565656;
+   padding: 2px 2px;
+   width: 100%;
+  }
+  .Hover_allExam > li::before {
+   display: inline-block;
+   content: '';
+   -webkit-border-radius: .375rem;
+   border-radius: .375rem;
+   height: .6rem;
+   width: .6rem;
+   margin-right: .5rem;
+   background-color: #989494;
+   vertical-align: middle;
+  }
+  @media (min-width:280px) and (max-width:767px){
+   .Exam_Hoverblock {
+     width: 277px;
+   }
+  }
+  .pkg_bundleListing {
+    padding: 10px;
+    font-family: Raleway-Medium;
+    width: 70%;
+    display: inline-block;
+    float: left;
+}
+.pkg_bundlePag_Select {
+    padding: 10px;
+    width: 28%;
+    display: inline-block;
+}
+.tsUn_ExamScroll {
+    position: relative;
+    /* overflow-y: auto; */
+    /* max-height: 312px; */
 }

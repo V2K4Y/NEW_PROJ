@@ -81,13 +81,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.subPKG = [];
 	$scope.normalPack = [];
 	$scope.normalPack2 = [];
+	$scope.normalPack3 = [];
 	$scope.megaPack = [];
 	$scope.normal_package_name = "";
 	$scope.normal_package_name2 = "";
+	$scope.normal_package_name3 = "";
 	$scope.mega_package_name = "";
 	$scope.normal_test_count = 0;
 	$scope.normal_test_count2 = 0;
+	$scope.normal_test_count3 = 0;
 	$scope.mega_test_count = 0;
+	var current_subdata_id = 0;
+	var allPKG = {};
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -116,7 +121,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
-					$scope.show_pk();
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
@@ -124,6 +128,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.sub_data = $scope.all_test.L3[index_id];
 					$scope.toggle_div($scope.sub_data.name);
 				}
+				$scope.show_pk();
 				var temp = [];
 				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 					$scope.sub_data.L4[i].free = 0;
@@ -171,6 +176,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.sub_data = $scope.all_test.L3[index_id];
 			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
+			$scope.show_pk();
 		}
 		else {
 			$scope.ajaxLoading = true;
@@ -179,7 +185,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.show_pk = function(){
 		$scope.pk = true;
-		if($scope.package_data.length == 0) {
+		current_subdata_id = $scope.sub_data.id;
+		if(true) {
+			$scope.normalPack = [];
+			$scope.normalPack2 = [];
+			$scope.normalPack3 = [];
+			$scope.megaPack = [];
 			$scope.load_packages();
 		}
 	}
@@ -187,10 +198,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
-		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + location.pathname.split('/')[2]}).then(function(response){
+		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
+				allPKG[current_subdata_id] = $scope.package_data;
 				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
 				$.each($scope.package_data.data, function(index, data) {
 					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
@@ -201,6 +213,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 					else if (data[5] == 'PT_4') {
 						$scope.normalPack2.push(data);
+					}
+					else if (data[5] == 'PT_5') {
+						$scope.normalPack3.push(data);
 					}
 				});
 				if ('PT_1' in $scope.package_data.meta) {
@@ -219,6 +234,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.normal_test_count2 = $scope.package_data.meta.PT_4.test_total;
 					$scope.subPKG[2] = refreshData($scope.package_data.meta.PT_4.desc, 'normal');
 				}
+				if('PT_5' in $scope.package_data.meta) {
+					$scope.normal_package_name3 = $scope.package_data.meta.PT_5.name;
+					$scope.normal_test_count3 = $scope.package_data.meta.PT_5.test_total;
+					$scope.subPKG[3] = refreshData($scope.package_data.meta.PT_5.desc, 'normal');
+				}
 
 				if ('PT_3' in $scope.package_data.meta) {
 					$scope.mega_package_name= $scope.package_data.meta.PT_3.name;
@@ -230,6 +250,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			else {
 				$scope.noPackMsg = data.msg;
 			}
+			
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");
@@ -268,6 +289,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				location.href = val2;
 			}
 		}
+		else if (arg == 4) {
+			var val2 = $("input:radio[name=radio-group-normal3]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
 	}
 	var refreshData = function(html, pack) {
 		var result_html = "";
@@ -275,12 +302,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var ul_child = c[4].children;
 		var column_count = 3;
 		if (ul_child.length < 3) {
-			var column_count = ul_child.length;
+			column_count = ul_child.length;
 		}
-		result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
+		if (pack == 'normal') {
+			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
+		}
+		else if (pack == 'mega') {
+			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package allBundle_examsTest">`;
+		}
 		for (var i=0; i<ul_child.length; i++) {
 			var temp = $.parseHTML(ul_child[i].innerHTML);
-			result_html += `<li><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
+			result_html += `<li class="tsUn_ExamHover"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
 			if (pack == 'normal') {
 				result_html += `<ul class="tsUn_ExamLevel_Second">`;
 				var L1_child = temp[1].children;
@@ -289,6 +321,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
 				}
 				result_html += `</ul>`;
+			}
+			else if (pack == 'mega') {
+				result_html += `<div class="Exam_Hoverblock">
+				<ul class="Hover_allExam">
+				`;
+				var L1_child = temp[1].children;
+				for (var j=0; j<L1_child.length; j++){
+					var temp2 = $.parseHTML(L1_child[j].innerHTML);
+					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				}
+				result_html += `</ul>
+				</div>
+				`;
 			}
 			result_html += `</li>`;
 		}

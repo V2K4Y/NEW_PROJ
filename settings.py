@@ -58,6 +58,7 @@ async def get_config():
         'login_url_global_user': "/global_user/login",
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
+        'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
         'recruitment_client_id': 28,
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger()
@@ -70,14 +71,16 @@ async def get_config():
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
 Hence trying to keep it as light as possible. Listed below are those functions:
-    1. seo_transform()          : This small child does the transformation of a string to a url friendly string worthy of being put in the url
-    2. replaceImage()           : Used for replacing uploaded image name with new random image name before question submit in admin.py
-    3. replaceSupSub()          : Used for replacing superscript & subscript shortcode before question submit in admin.py
-    4. getCurrentTime()         : Used to get the current UTC aware datetime object
-    5. updatePackInfo()         : To update the description, test_count for L0, L2 packages based on the sunscribed content
-    6. updateCouponPopupJSON()  : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    7. broadcastUpdate()        : Used to bradcast the update to all running instances of this application
-    8. externalServices()       : Route for external services
+    01. seo_transform()                   : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    02. replaceImage()                    : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    03. replaceSupSub()                   : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    04. getCurrentTime()                  : Used to get the current UTC aware datetime object
+    05. updatePackInfo()                  : To update the description, test_count for L0, L2 packages based on the subscribed content
+    06. updateCouponPopupJSON()           : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+    07. broadcastUpdate()                 : Used to bradcast the update to all running instances of this application
+    08. externalServices()                : Route for external services
+    09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
+    10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
 '''
 
 def seo_transform(x):
@@ -141,47 +144,80 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         if pack['level_applicable'] == 0:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             q = '''
-                SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, EPM.l2_id
-                FROM eg_l2_id_package_map AS EPM
-                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.l2_id
-                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = EPM.l2_id
-                WHERE EPM.package_id=$1 ORDER BY L1.popularity, L1.exam_name, L2.popularity;
+                SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, L2.ID AS count_param
+                FROM eg_exams AS L0
+                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = L2.ID
+                WHERE L2.ID IN (
+                    SELECT _L3.exam_id
+                    FROM eg_l3_id_package_map AS LIPM
+                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L1.popularity, L1.exam_name, L2.popularity;
                 ''' % eg_hosttable_prefix
         elif pack['level_applicable'] == 2:
             # Get the subscribed L4s with their parnet relationship whose name will come in description
             q = '''
-                SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, EPM.l2_id
-                FROM eg_l2_id_package_map AS EPM
-                INNER JOIN eg_exams AS L2 ON L2.ID = EPM.l2_id
+                SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS count_param
+                FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                WHERE EPM.package_id=$1 ORDER BY L3.popularity, L4.popularity;
+                WHERE L4.ID IN (
+                    SELECT _L4.ID
+                    FROM eg_l3_id_package_map AS LIPM
+                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
+                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L3.popularity, L4.popularity;
                 ''' % eg_hosttable_prefix
+        elif pack['level_applicable'] == 3:
+            # Get the subscribed L5s with their parnet relationship whose name will come in description
+            q = '''
+                SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, L3.id AS count_param
+                FROM eg_sections AS L3
+                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                WHERE L4.ID IN (
+                    SELECT _L4.ID
+                    FROM eg_l3_id_package_map AS LIPM
+                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
+                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L3.popularity, L4.popularity, ETM.popularity;
+                ''' % eg_hosttable_prefix
+        else:
+            continue
         #######################################################################################
         # Aggregate and form insights
         candidates = await connection.fetch(q, pack['pack_id'])
         q = '''
             SELECT COUNT(1)
-            FROM eg_tests
+            FROM eg_tests AS ET
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
             WHERE section_id IN (
                 SELECT ES.ID
                 FROM eg_sections AS ES
                 INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
-                WHERE ES.exam_id=ANY($1::int[]) AND ES.level=4
-            );
-            ''' % eg_hosttable_prefix
-        test_count = await connection.fetchval(q, set([_['l2_id'] for _ in candidates]))
+                WHERE ES.%s=ANY($1::int[]) AND ES.level=4
+            )
+            AND ETM.visible=true;
+            ''' % (eg_hosttable_prefix, 'exam_id' if pack['level_applicable'] in [0, 2] else 'parent_id')
+        test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
         description = "Buy the best online tests available for %s in the lowest price.%s"
         breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
-        JA_groups = dict()
+        JA_groups = OrderedDict()
         for cand in candidates:
             JA, JB, JC = cand['ja'], cand['jb'], cand['jc']
             if JA not in JA_groups:
-                JA_groups[JA] = dict()
+                JA_groups[JA] = OrderedDict()
             if JB not in JA_groups[JA]:
                 JA_groups[JA][JB] = []
             JA_groups[JA][JB].append('<li>%s</li>' % JC)
@@ -206,41 +242,69 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
     async with connection.transaction():
-        q = "SELECT ID FROM eg_coupon_groups;"
+        q = "SELECT ID, level_applicable FROM eg_coupon_groups WHERE activation_code_only=true;"
         groups = await connection.fetch(q)
 
         for grp in groups:
-            q = '''
-                SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, X.package_id, X.pack_name
-                FROM (
-                    SELECT EPM.package_id, EPM.l2_id, EP.pack_name
-                    FROM eg_coupongroup_package_map AS CPM
-                    INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
-                    INNER JOIN eg_l2_id_package_map AS EPM ON CPM.package_id = EPM.package_id
-                    WHERE CPM.coupongroup_id=$1
-                ) AS X INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
-                INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
-                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
-                ''' % eg_hosttable_prefix
+            '''
+            Query level differentiation:
+                • JA is used to refer to L0 / L2 depending on level_applicable 1 / 2 respectively
+                • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
+                • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
+            '''
+            if grp['level_applicable'] == 0:
+                q = '''
+                    SELECT L0.exam_name AS JA, L1.exam_name AS JB, L2.exam_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EP.pack_name, _L2.ID AS l2_id
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        INNER JOIN eg_sections as _L3 ON _L3.ID = EPM.l3_id
+                        INNER JOIN eg_exams as _L2 ON _L2.ID = _L3.exam_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
+                    ''' % eg_hosttable_prefix
+            elif grp['level_applicable'] == 2:
+                q = '''
+                    SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EPM.l3_id, EP.pack_name
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    ORDER BY L2.popularity, L3.popularity, L4.popularity;
+                    ''' % eg_hosttable_prefix
+            else:
+                continue
             res = await connection.fetch(q, grp['id'])
             if not res:
                 continue
-
             order = OrderedDict()
             for r in res:
-                if r['pack_name'] in order:
-                    if r['l1_name'] in order[r['pack_name']][1]:
-                        order[r['pack_name']][1][r['l1_name']].append(r['l2_name'])
+                pack_name = r['pack_name']
+                JB, JC = r['jb'], r['jc']
+                if pack_name in order:
+                    if JB in order[pack_name][1]:
+                        order[pack_name][1][JB].append(JC)
                     else:
-                        order[r['pack_name']][1][r['l1_name']] = [r['l2_name']]
+                        order[pack_name][1][JB] = [JC]
                 else:
-                    order[r['pack_name']] = [r['package_id'], OrderedDict([(r['l1_name'], [r['l2_name']])])]
+                    order[pack_name] = [r['package_id'], OrderedDict([(JB, [JC])])]
             dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
-
 
 async def broadcastUpdate(log, eg_hosttable_prefix):
     data = {'eg_hosttable_prefix': eg_hosttable_prefix}
@@ -254,6 +318,93 @@ async def externalServices(log, url, data):
     async with aiohttp.ClientSession() as session:
         log.info('Calling external service: %s' % url)
         await session.post(url, data=data)
+
+
+async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
+    ''''
+    Get all the packages that the L3 might be covered into.
+    Going from exams/setions to packages will be more efficient than the other way round.
+    Below is the algorithm:
+        1. Get the L2, L1, L0 for the current L3
+        2. Then for each of these level, obtain the package offered from "eg_examid_package_map_theoretical"
+        3. Update in "eg_l3_id_package_map" for the packages obtained from above
+    '''
+    # Get the L2, L1, L0 for the given L3
+    q = '''
+        SELECT L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id
+        FROM eg_sections AS L3
+        INNER JOIN eg_exams AS L2 ON L3.exam_id = L2.ID
+        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+        WHERE L3.ID=$1;
+        '''
+    l3s_parents = await connection.fetchrow(q, l3_id)
+
+    # Get the packages covered by them
+    q = '''
+        SELECT EP.ID, EP.pack_name, EP.validity, EP.level_applicable, EPMT.exam_id, EPMT.section_id
+        FROM eg_exam_packages AS EP
+        INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = EP.ID
+        WHERE EP.level_applicable != 3;
+        '''
+    packages = await connection.fetch(q)
+    for pack in packages:
+        if pack['level_applicable'] == 0:
+            if pack['exam_id'] == l3s_parents['l0_id']:
+                q = "INSERT INTO eg_l3_id_package_map(package_id, l3_id) VALUES($1, $2);"
+                await connection.execute(q, pack['id'], l3_id)
+        elif pack['level_applicable'] == 1:
+            # No L1 packages defined as of now
+            pass
+        elif pack['level_applicable'] == 2:
+            if pack['exam_id'] == l3s_parents['l2_id']:
+                q = "INSERT INTO eg_l3_id_package_map(package_id, l3_id) VALUES($1, $2);"
+                await connection.execute(q, pack['id'], l3_id)
+
+
+async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, parent_id):
+    '''
+    Auto-subscribe all WL client with newly created ID, only if its immediate parent was in their subscription list.
+    If parent is missing, this implies that the client is not interested in that type of exams.
+    '''
+    # Get all WL client ids except the whitelabel_priviledge_client_id
+    q = "SELECT ID, domain FROM eg_whitelabel_clients WHERE ID != $1;"
+    wl_clients = await connection.fetch(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
+    # Update their subscription lists. Below query combines search and insert into the same.
+    # Thus, looks bad, but the fact that it will have to be iterated over all the clients, makes it worthy
+    if new_id_level in [1, 2]:
+        for wlc in wl_clients:
+            # Insert only if parent exist
+            q = '''
+                INSERT INTO eg_%s_exam_subscription(id, level)
+                SELECT $1, $2
+                WHERE EXISTS(
+                    SELECT ID FROM eg_%s_exam_subscription WHERE ID=$3 AND level=$4
+                );
+                ''' % (wlc['id'], wlc['id'])
+            await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
+    elif new_id_level == 3:
+        for wlc in wl_clients:
+            # Insert only if parent exist
+            q = '''
+                INSERT INTO eg_%s_section_subscription(id, level)
+                SELECT $1, $2
+                WHERE EXISTS(
+                    SELECT ID FROM eg_%s_exam_subscription WHERE ID=$3 AND level=$4
+                );
+                ''' % (wlc['id'], wlc['id'])
+            await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
+    elif new_id_level == 4:
+        for wlc in wl_clients:
+            # Insert only if parent exist
+            q = '''
+                INSERT INTO eg_%s_section_subscription(id, level)
+                SELECT $1, $2
+                WHERE EXISTS(
+                    SELECT ID FROM eg_%s_section_subscription WHERE ID=$3 AND level=$4
+                );
+                ''' % (wlc['id'], wlc['id'])
+            await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
 
 
 ################################################################################################################################

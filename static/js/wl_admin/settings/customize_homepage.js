@@ -1,24 +1,45 @@
 "use strict";
 
+const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 80, 100];
+
 window.onload = init();
 function init() {
-    resetTagColorDetails();
+    updatePercentDropdownOptions();
+    resetMastheadDetails();
     resetBannerDetails();
     resetSliderDetails();
 }
 
-function resetTagColorDetails () {
+function resetMastheadDetails () {
     var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
-    $.getJSON(url, function (json_data) {
+    $.getJSON(url, function (resp) {
+        var json_data = JSON.parse(resp['meta']);
+        // Tagline & Background changes
         $('#masthead_tagline').val(json_data.tagline)
         $('#masthead_background').val(json_data.background.join('-'));
         preview_masthead_color();
+        // User metric changes
+        $(`input[type="radio"][name=masthead_usm_so][value='${json_data.usm_so}']`).prop("checked", true);
+        if(json_data.usm_so == '0') {
+            $('#masthead_usm_cceg').val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
+            $('#masthead_usm_cceg').prop('required', true);
+        } else {
+            $('#masthead_usm_cceg').prop("selectedIndex", -1);
+        }
         $('#masthead').fadeIn(500);
     });
 }
 
-function sendTagColorDetails () {
+function sendMastheadDetails () {
+    if(!$('#form_0')[0].checkValidity()) {
+        $("#form_0 input[type='submit']").click();
+        return;
+    }
     var formData = new FormData($('#form_0')[0]);
+    // Add the key masthead_usm_cceg, because when its choosen to "show original", required attribute is removed  as well as the selection. But server expects the form key.
+    if(!formData.has('masthead_usm_cceg')) {
+        formData.append('masthead_usm_cceg', '0');
+    }
     var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.ajax({
         type: 'POST',
@@ -113,11 +134,6 @@ function sendSliderDetails() {
             generateAlert(false, "Somethinhg went wrong");
         }
     });
-}
-
-function preview_masthead_color () {
-    var current_colors = $("#masthead_background").val().split('-');
-    $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
 }
 
 function getBlockElement(id, title, descr, img) {
@@ -232,6 +248,51 @@ function addSlide() {
             generateAlert(false, "Complete the last slide !");
         }
     }
+}
+
+
+// ####################### UTILITY FUNCTIONS ###########################################
+
+function enableEGCRadio() {
+    // To enable the explicitly enable radio.
+    $(`input[type="radio"][name=masthead_usm_so][value='0']`).prop("checked", true);
+}
+
+function usmSORadioChange(obj) {
+    if(obj.value == '0') {
+        // Add attribute to % dropdown
+        $("#masthead_usm_cceg").prop('required',true);
+    } else if(obj.value == '1') {
+        /*
+        1. Remove the required attribute to % dropdown
+        2. Remove any selection from the dropdown
+        */
+        $('#masthead_usm_cceg').prop("selectedIndex", -1);
+        $('#masthead_usm_cceg').removeAttr('required');
+    }
+}
+
+function updatePercentDropdownOptions() {
+    var html = "";
+    $.each(PERCENT_DROPDOWN_VALUES, function(_, node) {
+        html += `<option value=${node}>${node}</option>`;
+    });
+    $('#masthead_usm_cceg').html(html);
+}
+
+function getClosestPercentFromCurrentCount(current_count, total) {
+    var curr_percent = (current_count/total)*100;
+    // Get nearest % available from option list
+    // This overcomes any approximation error, or when EG's constant value changes, and existing value of usm_cceg was calculated with previous one.
+    var closest = PERCENT_DROPDOWN_VALUES.reduce(function(prev, curr) {
+        return (Math.abs(curr - curr_percent) < Math.abs(prev - curr_percent) ? curr : prev);
+    });
+    return closest;
+};
+
+function preview_masthead_color () {
+    var current_colors = $("#masthead_background").val().split('-');
+    $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
 }
 
 function generateAlert(status, msg) {

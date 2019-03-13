@@ -176,8 +176,7 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
                 qp1 = ['''(
                             SELECT %s AS client_id, PT.date_created, PT.amount, EP.pack_type, EP.validity
                             FROM eg_%s_payment_transactions AS PT
-                            INNER JOIN eg_%s_user_id_package_map AS UIPM ON UIPM.transaction_id = PT.ID
-                            INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
+                            INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                             WHERE PT.date_created >= (
                                 SELECT COALESCE(
                                     (

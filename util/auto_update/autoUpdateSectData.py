@@ -102,17 +102,20 @@ async def main(db_commit, verbose=False):
             '''
             q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID;"
             L5_ids = [i['id'] for i in await connection.fetch(q)]
-            batch_size, N = 500, len(L5_ids)
 
-            def get_cat_marking_data_format(marks):
-                # This conversion should be the same as followed in handlers/admin.py in POST request for function "QuestionSubmit()"
-                xx1 = dec_rational_bridge(marks)
-                xx2 = float(round(xx1, int(getenv('MARKS_MAX_DECIMAL_PLACES'))))
-                if xx2.is_integer():
-                    return int(xx2)
-                return xx2
+    def get_cat_marking_data_format(marks):
+        # This conversion should be the same as followed in handlers/admin.py in POST request for function "QuestionSubmit()"
+        xx1 = dec_rational_bridge(marks)
+        xx2 = float(round(xx1, int(getenv('MARKS_MAX_DECIMAL_PLACES'))))
+        if xx2.is_integer():
+            return int(xx2)
+        return xx2
 
-            for st_idx in range(0, len(L5_ids), batch_size):
+    batch_size, N = 200, len(L5_ids)
+    for st_idx in range(0, len(L5_ids), batch_size):
+        # Release connection after every batch so that input data by people isn't lost during its runtime
+        async with pool.acquire() as connection:
+            async with connection.transaction():
                 print("Progress:", round(st_idx/N*100, 2), end='\r')
                 q = "SELECT ID, qdata, sect_data FROM eg_tests WHERE ID = ANY($1::int[]);"
                 L5s = await connection.fetch(q, L5_ids[st_idx : st_idx + batch_size])
@@ -191,7 +194,7 @@ async def main(db_commit, verbose=False):
                         q = "UPDATE eg_tests SET sect_data=$1 WHERE ID=$2;"
                         await connection.execute(q, new_section_data, L5['id'])
 
-            print("Progress: 100", " "*20)
+    print("Progress: 100", " "*20)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()

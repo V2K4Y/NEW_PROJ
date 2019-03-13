@@ -1,26 +1,29 @@
-from .base import BaseHandler, adminauthenticated, userLevel7, userLevel6
+from .base import BaseHandler, adminauthenticated, privdomainauthenticated, userLevel7, userLevel6
 from tornado.web import escape
 from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
-from settings import replaceImage, replaceSupSub, externalServices
+from settings import replaceImage, replaceSupSub, externalServices, privilegeClientL1L2L3L4Creation
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
 from . import services
 
 class HomePage(BaseHandler):
+    @privdomainauthenticated
     @userLevel7
     def get(self):
         self.render("admin/homepage.html")
 
 
 class UserCreate(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/user_create.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         user_name = await self.sanitize_input(self.get_body_argument('user_name'))
@@ -57,34 +60,8 @@ class UserCreate(BaseHandler):
         self.redirect("/admin")
 
 
-class PackageView(BaseHandler):
-    @adminauthenticated
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT * FROM eg_exam_packages ORDER BY ID;"
-                packages = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Checking existing packages in eg_exam_packages.")
-                q = '''
-                SELECT EPM.package_id, E.exam_name
-                FROM eg_l2_id_package_map AS EPM
-                INNER JOIN eg_exams AS E
-                ON E.ID = EPM.l2_id
-                WHERE E.level=2;
-                '''
-                package_maps = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Checking exams on which package was applicable.")
-        package_map_reshaped = dict()
-        for x in package_maps:
-            pid = x['package_id']
-            if pid in package_map_reshaped:
-                package_map_reshaped[pid].append(x['exam_name'])
-            else:
-                package_map_reshaped[pid] = [x['exam_name']]
-        self.render("admin/package_view.html", packages=packages, package_map=package_map_reshaped)
-
-
 class PackageAllot(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
@@ -93,6 +70,7 @@ class PackageAllot(BaseHandler):
                 users = await connection.fetch(q)
         self.render("admin/package_allot.html", users=users)
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         pack_id = int(self.get_body_argument('pack'))
@@ -118,27 +96,26 @@ class PackageAllot(BaseHandler):
 
 
 class TestMetaEdit(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render('admin/testmeta_edit.html')
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
         test_free = self.get_body_argument('test_free', '0')
-        pass_applicable = self.get_body_argument('pass_applicable', '0')
         visible = self.get_body_argument('visible', '0')
         # Converting varibles into required datatype
         L5_id = int(L5_id)
         test_free = bool(int(test_free))
-        pass_applicable = bool(int(pass_applicable))
         visible = bool(int(visible))
         ##########
-        print(L5_id, repr(test_free), repr(pass_applicable))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_test_meta SET test_free=$1, pass_applicable=$2, visible=$3 WHERE ID=$4"
-                await connection.execute(q, test_free, pass_applicable, visible, L5_id)
+                q = "UPDATE eg_test_meta SET test_free=$1, visible=$2 WHERE ID=$3"
+                await connection.execute(q, test_free, visible, L5_id)
         return self.redirect("/admin/testmeta_edit")
 
 
@@ -156,10 +133,12 @@ class QuestionDelete(BaseHandler):
         2. Currently it will also break, as it was written in an age, when the questions were not
            language aware. So it also needs to account for the language handle.
     '''
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/question_delete.html")
     
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
@@ -207,10 +186,12 @@ class QuestionDelete(BaseHandler):
 
 
 class Delete5thOption(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/delete_5th_option.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
@@ -256,10 +237,12 @@ class Delete5thOption(BaseHandler):
 
 
 class RenameTestSection(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/rename_test_section.html")
-    
+
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5 = int(self.get_body_argument('L5'))
@@ -291,6 +274,7 @@ class RenameTestSection(BaseHandler):
 
 
 class PluggableImportFromJSON(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         if self.get_argument('new_import', None):
@@ -300,6 +284,7 @@ class PluggableImportFromJSON(BaseHandler):
         else:
             self.render("admin/pluggable_import/homepage.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         data_map  = self.request.body
@@ -319,6 +304,7 @@ class PluggableImportFromJSON(BaseHandler):
 
 
 class TaxonomyCreateHome(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy_home.html")
@@ -329,10 +315,12 @@ class RenderTest(BaseHandler):
     The main idea behind this is to assist the content team in viewing tests,
     that aren't visible to the world, but should be reviewed before it goes live.
     '''
+    @privdomainauthenticated
     @userLevel7
     def get(self):
         self.render("admin/render_test.html")
-    
+
+    @privdomainauthenticated
     @userLevel7
     def post(self):
         L5_id = self.get_body_argument('L5')
@@ -342,16 +330,19 @@ class RenderTest(BaseHandler):
 
 
 class GetQueShuffleMap(BaseHandler):
+    @privdomainauthenticated
     @userLevel7
     def get(self):
         self.render("admin/get_que_shuffle_map.html")
 
 
 class EditQueContinuityData(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/edit_question_continuity_data.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         testid = int(self.get_body_argument('testid'))
@@ -387,10 +378,12 @@ class EditQueContinuityData(BaseHandler):
 
 
 class feedbackCallAssistance(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         self.render("admin/feedback_call_assistance.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         if self.get_argument('exam_name'):
@@ -451,10 +444,12 @@ L1 & L2 should be kept admin authenticaed because, any name chamge at this level
 require package name updates, which content team is not aware of.
 '''
 class TaxonomyCreateL1(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L1.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L0_id = self.get_body_argument('L0')
@@ -475,16 +470,21 @@ class TaxonomyCreateL1(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L1_name '%s' already exists for L0_id: %s</h1>" % (L1_name, L0_id))
                 # If unique then add
-                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1);"
-                await connection.execute(q, L1_name, L0_id)
+                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 1) RETURNING ID;"
+                L1_id = await connection.fetchval(q, L1_name, L0_id)
+                # When privileged client creates an L1, update all WL clients that have the parent L0 subscribed.
+                # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
+                await privilegeClientL1L2L3L4Creation(connection, 1, L1_id, L0_id)
         self.redirect("/admin/taxonomy_home")
 
 
 class TaxonomyCreateL2(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L2.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L1_id = self.get_body_argument('L1')
@@ -505,8 +505,11 @@ class TaxonomyCreateL2(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_name, L1_id))
                 # If unique then add
-                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2);"
-                await connection.execute(q, L2_name, L1_id)
+                q = "INSERT INTO eg_exams (exam_name, parent_id, level) VALUES ($1, $2, 2) RETURNING ID;"
+                L2_id = await connection.fetchval(q, L2_name, L1_id)
+                # When privileged client creates an L2, update all WL clients that have the parent L1 subscribed.
+                # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
+                await privilegeClientL1L2L3L4Creation(connection, 2, L2_id, L1_id)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -519,10 +522,12 @@ L1 & L2 should be kept admin authenticaed because, any name chamge at this level
 require package name updates, which content team is not aware of.
 '''
 class TaxonomyRenameL1(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L1.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L0_id = self.get_body_argument('L0')
@@ -554,10 +559,12 @@ class TaxonomyRenameL1(BaseHandler):
 
 
 class TaxonomyRenameL2(BaseHandler):
+    @privdomainauthenticated
     @adminauthenticated
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L2.html")
 
+    @privdomainauthenticated
     @adminauthenticated
     async def post(self):
         L1_id = self.get_body_argument('L1')
@@ -589,10 +596,12 @@ class TaxonomyRenameL2(BaseHandler):
 
 
 class TaxonomyRenameL3(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L3.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L2_id = self.get_body_argument('L2')
@@ -624,10 +633,12 @@ class TaxonomyRenameL3(BaseHandler):
 
 
 class TaxonomyRenameL4(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L4.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L3_id = self.get_body_argument('L3')
@@ -659,10 +670,12 @@ class TaxonomyRenameL4(BaseHandler):
 
 
 class TaxonomyRenameL5(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L5.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L4_id = self.get_body_argument('L4')
@@ -702,6 +715,7 @@ class TaxonomyRenameL5(BaseHandler):
 # Reorder Taxonomy
 
 class TaxonomyReorder(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         if self.get_argument('L1', None) is not None:
@@ -714,7 +728,8 @@ class TaxonomyReorder(BaseHandler):
             return self.render("admin/taxonomy/taxonomy_reorder_L4.html")
         elif self.get_argument('L5', None) is not None:
             return self.render("admin/taxonomy/taxonomy_reorder_L5.html")
-    
+
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         # Ids is base64 encoded just so that the list of ids could be submitted by a normal "text" input form by POST request.
@@ -753,12 +768,14 @@ class TaxonomyReorder(BaseHandler):
 # Delete Taxonomy
 
 class TaxonomyDeleteL5(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
             return self.write('<h1>Allowed for PRIVILEDGED CLIENT only</h1>')
         return self.render('admin/taxonomy/taxonomy_delete_L5.html')
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         if str(self.eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
@@ -775,6 +792,8 @@ class TaxonomyDeleteL5(BaseHandler):
                     await connection.execute(q, L5_id)
                     q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % wlc['id']
                     await connection.execute(q, L5_id)
+                    q = "DELETE FROM eg_%s_report_question WHERE test_id = $1;" % wlc['id']
+                    await connection.execute(q, L5_id)
                 # Also delete from question insert edit analytics table (Currently its experimental and only exists for main table)
                 q = "DELETE FROM eg_1_question_input_analytics WHERE test_id = $1;"
                 await connection.execute(q, L5_id)
@@ -790,12 +809,14 @@ class TaxonomyDeleteL5(BaseHandler):
 # Coupons
 
 class CouponsHome(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/coupons_home.html")
 
 
 class CouponsGroupCheck(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
@@ -816,6 +837,7 @@ class CouponsGroupCheck(BaseHandler):
 
 
 class CouponsActiveCount(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         insight = []
@@ -857,10 +879,12 @@ class CouponsActiveCount(BaseHandler):
 
 
 class CouponCheckBySerialRange(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         self.render("admin/coupons/checkbyrange.html")
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         serial_start = self.get_argument('serial_start')
@@ -931,12 +955,13 @@ class UpdateAjaxL3(BaseHandler):
     @userLevel7
     async def get(self):
         L2_id = self.get_argument('L2_id')
+        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # For below query level is important
                 # Show all the names by EduGorilla and current WL_Client
                 q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3 AND origin_wl_id = ANY($2::int[]);"
-                res = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                res = await connection.fetch(q, int(L2_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -946,12 +971,13 @@ class UpdateAjaxL4(BaseHandler):
     @userLevel7
     async def get(self):
         L3_id = self.get_argument('L3_id')
+        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # For below query, level is not important
                 # Show all the names by EduGorilla and current WL_Client
                 q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]);"
-                res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                res = await connection.fetch(q, int(L3_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -960,66 +986,63 @@ class UpdateAjaxL4(BaseHandler):
 class UpdateAjaxL5(BaseHandler):
     @userLevel7
     async def get(self):
-        '''
-        For the bot made by Vaibhav, there is a dependency to access ID independant of origin source.
-        So exclusively when the bot is running on our domain & has the access_code, it will be allowed the ID of all sources.
-        '''
         L4_id = self.get_argument('L4_id')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.ID, ET.test_name, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.section_id=$1;"
-                res = await connection.fetch(q, int(L4_id))
+                q = '''
+                    SELECT ET.ID, ET.test_name
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+                    WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetch(q, int(L4_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
-        data = [(x['id'], x['test_name']) for x in res if (x['origin_source'] == ehp or exclusive_access)]
+        data = [(x['id'], x['test_name']) for x in res]
         self.write(escape.json_encode(data))
 
 
 class UpdateAjaxL5_Section(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Get all the sections present in the test with their ID and names in all languages
+        '''
         L5_id = self.get_argument('L5_id')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.qdata, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                q = '''
+                    SELECT ET.qdata
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                qdata = await connection.fetchval(q, int(L5_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax for L5_id: %s" % L5_id)
-        if res['origin_source'] == ehp or exclusive_access:
-            if res['qdata']:
-                qdata = escape.json_decode(res['qdata'])
-                sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
-                self.write(escape.json_encode(sec_id_name_mapping))
-            else:
-                return self.write("<h1>Invalid L5_id: %s</h1>" % L5_id)
-        else:
-            raise HTTPError(403, "Not authenticated by origin source")
+        if qdata:
+            qdata = escape.json_decode(qdata)
+            sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
+            self.write(escape.json_encode(sec_id_name_mapping))
 
 
 class UpdateAjaxL5_SectionMarks(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Get the marking data for a section and language supported by the test
+        '''
         L5_id = self.get_argument('L5_id')
         L5_Section = self.get_argument('L5_Section')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.sect_data, ETM.lang_supported, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                q = '''
+                    SELECT ET.sect_data, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetchrow(q, int(L5_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
-        if res['origin_source'] == ehp or exclusive_access:
+        if res:
             sect = escape.json_decode(res['sect_data'])[L5_Section]
             data = {
                 'slug_pos': sect['slug_pos'],
@@ -1028,13 +1051,14 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 'lang_supported': escape.json_decode(res['lang_supported'])
             }
             self.write(data)
-        else:
-            raise HTTPError(403, "Not authenticated by origin source")
 
 
 class updateAjaxQuePreload(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Get a question using L5 ID, Section ID and Que ID
+        '''
         q_data = {
             'lang_code': None,
             'lang_supported': None,
@@ -1052,15 +1076,16 @@ class updateAjaxQuePreload(BaseHandler):
         L5_id = int(self.get_argument('qs_L5'))
         L5_Section = self.get_argument('qs_L5_Section')
         lang_code = self.get_argument('qs_lang_code', 'default')
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.origin_source, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, L5_id)
-        if res['origin_source'] == ehp or exclusive_access:
+                q = '''
+                    SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
+                    '''
+                res = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
+        if res:
             lang_supported = escape.json_decode(res['lang_supported'])
             # Default cases happen when page is reloaded without any language selection being made.
             if lang_code == 'default':
@@ -1098,65 +1123,48 @@ class updateAjaxQuePreload(BaseHandler):
 class UpdateAjaxL5_SectionQuestion(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Retrieve all the question by section id
+        '''
         L5_id = self.get_argument('L5_id')
         L5_Section = self.get_argument('L5_Section')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT ET.qdata, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
-                self.settings['log'].info(" ## DB_CALL: Admin Page ajax for question count dropdown in L5_Section: %s" % L5_Section)
-        if res['origin_source'] == ehp or exclusive_access:
-            qdata = escape.json_decode(res['qdata'])
-            data = None
-            for section in qdata['sec_details']:
-                if section['sec_id'] == L5_Section:
-                    data = [(que['qid'], idx+1) for idx, que in enumerate(section['sec_questions'])]
-                    break
-            self.write(escape.json_encode(data))
-        else:
-            raise HTTPError(403, "Not authenticated by origin source")
-
-class UpdateAjaxTestMeta(BaseHandler):
-    @userLevel7
-    async def get(self):
-        L5_id = self.get_argument('L5_id')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT test_free, pass_applicable, visible FROM eg_test_meta WHERE ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
-                self.settings['log'].info(" ## DB_CALL: Admin page test meta edit for L5_id: %s" % L5_id)
-        data = {'test_free': res['test_free'], 'pass_applicable': res['pass_applicable'], 'visible': res['visible']}
-        self.write(data)
-
-
-class UpdateAjaxPackages(BaseHandler):
-    @userLevel7
-    async def get(self):
-        L2_id = int(self.get_argument('L2_id'))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EP.price, EP.orig_price, EP.validity, EP.description
-                    FROM eg_exam_packages AS EP
-                    INNER JOIN eg_l2_id_package_map AS EPM
-                    ON EP.ID = EPM.package_id
-                    WHERE EPM.l2_id=$1;
+                    SELECT ET.qdata
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
                     '''
-                packages = await connection.fetch(q, L2_id)
-                self.settings['log'].info(" ## DB_CALL: Admin Page UpdatePack ajax.")
-        def getSelectVal(x):
-            a = "%s | %s | %s | %s | %s" % (x['pack_name'], x['price'], x['orig_price'], x['validity'], x['description'])
-            return a
-        data = [(x['id'], getSelectVal(x)) for x in packages]
-        self.write(escape.json_encode(data))
+                qdata = await connection.fetchval(q, int(L5_id), self.eg_hosttable_prefix)
+                self.settings['log'].info(" ## DB_CALL: Admin Page ajax for question count dropdown in L5_Section: %s" % L5_Section)
+        if qdata:
+            qdata = escape.json_decode(qdata)
+            for section in qdata['sec_details']:
+                if section['sec_id'] == L5_Section:
+                    data = [(que['qid'], idx+1) for idx, que in enumerate(section['sec_questions'])]
+                    self.write(escape.json_encode(data))
+                    break
+        else:
+            raise HTTPError(403, "Not authenticated by origin source")
+
+
+class UpdateAjaxTestMeta(BaseHandler):
+    @privdomainauthenticated
+    @userLevel7
+    async def get(self):
+        L5_id = self.get_argument('L5_id')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT test_free, visible FROM eg_test_meta WHERE ID=$1;"
+                res = await connection.fetchrow(q, int(L5_id))
+                self.settings['log'].info(" ## DB_CALL: Admin page test meta edit for L5_id: %s" % L5_id)
+        data = {'test_free': res['test_free'], 'visible': res['visible']}
+        self.write(data)
 
 
 class updateAjaxTaxonomyReorder(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         res = None
@@ -1212,6 +1220,7 @@ class updateAjaxTaxonomyReorder(BaseHandler):
 
 
 class updateAjaxUserInfo(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         uid = self.get_argument('uid')
@@ -1233,6 +1242,7 @@ class updateAjaxUserInfo(BaseHandler):
 
 
 class getSortingGroupSignature(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         L5_id = int(self.get_argument('L5_id'))

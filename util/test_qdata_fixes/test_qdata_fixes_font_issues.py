@@ -87,16 +87,22 @@ def check_key(key_to_remove, data, iid):
 
 async def main(db_commit=False, show_intermediate_output=True, show_L5_presence_details=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    #########################################################################
+    key_to_remove = r'font-family: Arial, Verdana, Helvetica;'
+    key_to_remove = r'font-size: 0.875rem;'
+    #########################################################################
+
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT ID FROM eg_tests ORDER BY ID;"
             L5_ids = [i['id'] for i in await connection.fetch(q)]
-            batch_size, N = 500, len(L5_ids)
-            #########################################################################
-            key_to_remove = r'font-family: Arial, Verdana, Helvetica;'
-            key_to_remove = r'font-size: 0.875rem;'
-            #########################################################################
-            for st_idx in range(0, len(L5_ids), batch_size):
+
+    batch_size, N = 200, len(L5_ids)
+    for st_idx in range(0, len(L5_ids), batch_size):
+        # Release connection after every batch so that input data by people isn't lost during its runtime
+        async with pool.acquire() as connection:
+            async with connection.transaction():
                 print("Progress:", round(st_idx/N*100, 2), end='\r')
                 q = "SELECT ID, qdata, answer FROM eg_tests WHERE ID = ANY($1::int[]);"
                 L5s = await connection.fetch(q, L5_ids[st_idx : st_idx + batch_size])
