@@ -466,41 +466,55 @@ class TaxonomyCreateL5(BaseHandler):
 
     @userLevel6
     async def post(self):
+        '''
+        Difference between:
+            • origin_source
+                Keeps a track of original source where the test was imported by Vaibhav's tool.
+                Hence its primarily meant for EduGorilla use only and doesn't decides the fate of visibility of test.
+                For normal tests created via WL Admin dashboard, it stores user id of person creating the test.
+            • origin_wl_id
+                The whitelabel client id who owns it. This decides the visibility of a test in a domain.
+                Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
+        '''
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
         duration = self.get_body_argument('duration')
         origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
         enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+
+        # Bevioural change based on "origin_source"
         if origin_source is None:
-            # These are the cases of operations team input
-            origin_source = str(self.eg_hosttable_prefix)
+            '''
+            This implies a normal test creation via WL Admin dashboard.
+            It will not be visible, until the its explicitly marked by team to be published.
+            '''
+            origin_source = str(self.current_user)
+            test_visible = False
         else:
             '''
-            These belong to API input.
-            Rule:
-                > Name should be non-numeric names
-            Reason:
-                > Numeric names are reserved because it would be mapped to WL_Client ID & User ID
-                  And it cannot be mappeed to developer user id because a he/she can use the same account for multiple source dumping,
-                  making tests indistinguishable.
-                  So they have to explicitly mention the source name in non_numeric form
+            This belong to API input as "origin_source" argument was explicitly passed.
+            Following things should be known about it.
+                > "origin_source" should be non-numeric
+                    Numeric names are reserved because it would imply the user id of the person creating test using WL Admin dashboard.
+                    So API input has to explicitly mention the source name in non_numeric form
+                > These test will be automatically become visible
+                    This is to reduce OPS team effort.
+                    Otherwise, it would have to be explicitly published from "Publish Pending Test" section in WL Admin dashboard.
             '''
+            # CHECK 1: L4 id should be numeric
             if origin_source.isdigit():
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
-            else:
-                pass
-        # Checks
+            test_visible = True
+
+        # CHECK 2: L4 id should be numeric
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
-        # Verify all the keys in languages supported
+        # CHECK 3: Verify all the keys in languages supported, with existing allowed
         if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
             return self.write("<h1>Invalid language choosen</h1>")
-
-        # Conversions 1
+        # CHECK 4: Test name should be unique in that L4
         L4_id = int(L4_id)
-
-        # Test Uniqueness name check
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
@@ -509,7 +523,7 @@ class TaxonomyCreateL5(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (test_name, L4_id))
 
-        # Database columns
+        # Generate as DS as per Database columns
         '''
         'test_name' that occurs inside 'qdata' should never be exposed / edited.
         It was originally kept as the last link that holds the true name for the XXY datasource.
@@ -614,18 +628,15 @@ class TaxonomyCreateL5(BaseHandler):
         L5_DATA['sect_data'] = escape.json_encode(L5_DATA['sect_data'])
         L5_DATA['answer'] = escape.json_encode(L5_DATA['answer'])
 
-        # Origin source will be non-digit for import jobs. Make them visible by default, to reduce any ops team effort
-        test_visible = False if origin_source.isdigit() else True
-
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Update eg_tests
-                q = "INSERT INTO eg_tests (test_name, qdata, answer, sect_data, duration, section_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                q = "INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, $2, $3, $4);"
-                await connection.execute(q, L5_id, origin_source, test_visible, escape.json_encode(lang_supported))
+                q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visible, lang_supported) VALUES($1, $2, $3, $4, $5);"
+                await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visible, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         self.redirect("/wl_admin/content/add_test")
 
@@ -1412,10 +1423,10 @@ class ajaxPublishPending(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE ETM.origin_source=$1 AND ETM.visible=false
+                    WHERE ETM.origin_wl_id=$1 AND ETM.visible=false
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
                     '''
-                res = await connection.fetch(q, str(self.eg_hosttable_prefix))
+                res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
@@ -1427,8 +1438,8 @@ class ajaxPublishPending(BaseHandler):
             updated = None
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_test_meta SET visible=true WHERE ID=$1 AND origin_source=$2 RETURNING ID;"
-                    updated = await connection.fetchval(q, int(l5_id), str(self.eg_hosttable_prefix))
+                    q = "UPDATE eg_test_meta SET visible=true WHERE ID=$1 AND origin_wl_id=$2 RETURNING ID;"
+                    updated = await connection.fetchval(q, int(l5_id), self.eg_hosttable_prefix)
                     if updated is not None:
                         return self.write("1")
         raise HTTPError(403, "ERROR")
