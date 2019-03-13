@@ -935,9 +935,10 @@ class PackageInfoByTransaction(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
+                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, L2.ID AS l2_id
                     FROM eg_l3_id_package_map AS EPM
-                    INNER JOIN eg_exams AS E ON E.ID = EPM.l2_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN (
                         SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
                         FROM eg_%s_user_id_package_map AS UIPM
