@@ -33,6 +33,7 @@ origin_source = "grd"
 access_code = "57f84228617"
 total_questions_without_option = 0
 enable_sectional_timing = False
+disable_shuffling = False
 
 base_api_url = ""
 user_cookie = ""
@@ -488,7 +489,7 @@ def create_l4_for_name_under( l0_id, l1_id, l2_id, l3_id, l4_name ):
 
 def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 	create_exam_link=base_api_url+"wl_admin/content/add_test"
-	global origin_source, enable_sectional_timing
+	global origin_source, enable_sectional_timing, disable_shuffling
 	data={ "L0": L0, "L1": L1, "L2": L2, "L3": L3, "L4": str( L4 ), "test_name": paper_details['test_name'], "duration": paper_details['duration'], "origin_source": origin_source }
 	langs_supported = paper_details[ "lang_supported" ]
 	data[ "lang_supported" ] = langs_supported
@@ -500,7 +501,11 @@ def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 			data.update({ "sect_name_" + str( section_index ) + "_" + str( lang_id ) : section[ "name" ][ lang_id ] })
 		data.update({ "mark_pos_" + str( section_index ) : section[ "positiveMarks" ] })
 		data.update({ "mark_neg_" + str( section_index ) : section[ "negativeMarks" ] })
-		data.update({ "disable_shuffling_" + str( section_index ) : "1" })
+		if ( disable_shuffling ) :
+			data.update({ "disable_shuffling_" + str( section_index ) : "1" })
+			print( "shuffling Disabled" )
+		else : 
+			print( "shuffling Enabled" )
 		if ( enable_sectional_timing ) :
 			data.update({ "sec_time_" + str( section_index ) : section[ "sec_time" ] })
 		section_index+=1
@@ -544,7 +549,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 			return section_data[0]
 
 def import_json_with( data_map ) :
-	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source
+	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling
 	paper_index=1
 	grd_L2_name = "*"
 	grd_L3_name = "*"
@@ -559,6 +564,7 @@ def import_json_with( data_map ) :
 	base_api_url = data_map[ "base_api_url" ]
 	user_cookie = data_map[ "user_cookie" ]
 	merge_five_opt = data_map[ "merge_five_opt" ]
+	shuffling_arr = data_map[ "shuffle_on" ]
 	# base_api_url = "http://localhost:8001/"
 	# user_cookie = "2|1:0|10:1550470167|7:eg_user|48:MzIyO2Q2NGNjYzRkMmVjYzQ4Mjk4MjlkYTE3NjhlOWVlZDRl|796a95d7a8b08d341abfd678ad3f8615075547d88f8870aa50f032425ba23656"
 	url=base_api_url+"wl_admin/content/add_question"
@@ -566,6 +572,10 @@ def import_json_with( data_map ) :
 		print( index )
 		files_content = [json.dumps(json_val[index])]
 		files_content_for_org = json.loads( json_val[index] )
+		if str( shuffling_arr[index] ) == "1" :
+			disable_shuffling = False
+		else :
+			disable_shuffling = True
 		if "origin_source" in files_content_for_org :
 			origin_source = files_content_for_org[ "origin_source" ]
 		print( origin_source )
