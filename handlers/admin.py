@@ -106,19 +106,16 @@ class TestMetaEdit(BaseHandler):
     async def post(self):
         L5_id = self.get_body_argument('L5')
         test_free = self.get_body_argument('test_free', '0')
-        pass_applicable = self.get_body_argument('pass_applicable', '0')
         visible = self.get_body_argument('visible', '0')
         # Converting varibles into required datatype
         L5_id = int(L5_id)
         test_free = bool(int(test_free))
-        pass_applicable = bool(int(pass_applicable))
         visible = bool(int(visible))
         ##########
-        print(L5_id, repr(test_free), repr(pass_applicable))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_test_meta SET test_free=$1, pass_applicable=$2, visible=$3 WHERE ID=$4"
-                await connection.execute(q, test_free, pass_applicable, visible, L5_id)
+                q = "UPDATE eg_test_meta SET test_free=$1, visible=$2 WHERE ID=$3"
+                await connection.execute(q, test_free, visible, L5_id)
         return self.redirect("/admin/testmeta_edit")
 
 
@@ -1159,10 +1156,10 @@ class UpdateAjaxTestMeta(BaseHandler):
         L5_id = self.get_argument('L5_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT test_free, pass_applicable, visible FROM eg_test_meta WHERE ID=$1;"
+                q = "SELECT test_free, visible FROM eg_test_meta WHERE ID=$1;"
                 res = await connection.fetchrow(q, int(L5_id))
                 self.settings['log'].info(" ## DB_CALL: Admin page test meta edit for L5_id: %s" % L5_id)
-        data = {'test_free': res['test_free'], 'pass_applicable': res['pass_applicable'], 'visible': res['visible']}
+        data = {'test_free': res['test_free'], 'visible': res['visible']}
         self.write(data)
 
 
