@@ -182,6 +182,7 @@ async def main(phase, db_commit):
         JS_FIDS = []
         async with pool.acquire() as connection:
             async with connection.transaction():
+                # VERSION UPDATE: "origin_source" idea has changed. New column "origin_wl_id" is added. Refer to "util/createTables.py"
                 q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID WHERE ETM.origin_source=19;"
                 L5_ids = [i['id'] for i in await connection.fetch(q)]
 
@@ -237,11 +238,13 @@ async def main(phase, db_commit):
                 L5_ids = [i['id'] for i in await connection.fetch(q)]
                 for idx_L5, L5_id in enumerate(L5_ids):
                     # Read from Database
+                    # VERSION UPDATE: "origin_source" idea has changed. New column "origin_wl_id" is added. Refer to "util/createTables.py"
                     q = "SELECT ET.qdata, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID AND ET.ID=$1;"
                     L5 = await connection.fetchrow(q, L5_id)
                     qdata = json.loads(L5['qdata'])
                     #####################################################
                     # Update "qdata"
+                    # VERSION UPDATE: "origin_source" idea has changed. New column "origin_wl_id" is added. Refer to "util/createTables.py"
                     if L5['origin_source'] == 19:
                         '''
                         # There are some exceptional cases where URL was not formed correctly, due to which its tcyonline URL is not correctly escaped.
@@ -277,6 +280,7 @@ async def main(phase, db_commit):
                                     confirmQuestionSimilarity(que_node, que_db, True)
                                     sys.exit()
                     elif L5['origin_source'] == 2:
+                        # VERSION UPDATE: "origin_source" idea has changed. New column "origin_wl_id" is added. Refer to "util/createTables.py"
                         for idx_sec, sec in enumerate(qdata['sec_details']):
                             max_marks = sec.pop('q_mark')
                             neg_marks = sec.pop('neg_mark')
