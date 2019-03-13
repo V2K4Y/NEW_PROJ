@@ -87,7 +87,7 @@ CREATE TABLE eg_test_meta (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
-    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 ################################################################################################################
@@ -463,15 +463,19 @@ CREATE TABLE eg_l3_id_package_map (
 );
 '''
 
-# Again a user can have multiple packs
-# As the primary key is unique, this can allow same package to be bought by the user multiple times
+'''
+This table is meant to hold only the active package currently owned by user.
+When their package expires, its entry from this table is automatically removed.
+Its just to make quick lookups during L2 single page load which decides whether to show tests in unlocked fashion to the current user.
+This prevents the hassle of date comparisons, as it would be needed if done through "eg_payment_transactions",
+because we have validity of package, instead of explicit expiry time of transaction.
+'''
 eg_user_id_package_map = '''
 CREATE TABLE eg_%s_user_id_package_map (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     transaction_id INTEGER NOT NULL,
-    date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
@@ -534,6 +538,8 @@ CREATE TABLE eg_%s_payment_temp_session (
 '''
 If the transactions are successfull, they will have an entry in here
 The idea of the following fields are expressed below:
+    • package_id        : Package purchased in the transaction
+    • coupon_id         : Its optional as a coupon might not be used to purchase a particular package
     • txnid             : Local transaction id for edugorilla shared to users
     • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
     • gateway_type      : Name of payment gateway used
@@ -543,6 +549,7 @@ eg_payment_transactions = '''
 CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
     coupon_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
@@ -550,8 +557,9 @@ CREATE TABLE eg_%s_payment_transactions (
     amount NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
-    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID)
 );
 '''
 
