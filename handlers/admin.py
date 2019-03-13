@@ -958,12 +958,13 @@ class UpdateAjaxL3(BaseHandler):
     @userLevel7
     async def get(self):
         L2_id = self.get_argument('L2_id')
+        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # For below query level is important
                 # Show all the names by EduGorilla and current WL_Client
                 q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3 AND origin_wl_id = ANY($2::int[]);"
-                res = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                res = await connection.fetch(q, int(L2_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -973,12 +974,13 @@ class UpdateAjaxL4(BaseHandler):
     @userLevel7
     async def get(self):
         L3_id = self.get_argument('L3_id')
+        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # For below query, level is not important
                 # Show all the names by EduGorilla and current WL_Client
                 q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]);"
-                res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                res = await connection.fetch(q, int(L3_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -987,66 +989,63 @@ class UpdateAjaxL4(BaseHandler):
 class UpdateAjaxL5(BaseHandler):
     @userLevel7
     async def get(self):
-        '''
-        For the bot made by Vaibhav, there is a dependency to access ID independant of origin source.
-        So exclusively when the bot is running on our domain & has the access_code, it will be allowed the ID of all sources.
-        '''
         L4_id = self.get_argument('L4_id')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.ID, ET.test_name, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.section_id=$1;"
-                res = await connection.fetch(q, int(L4_id))
+                q = '''
+                    SELECT ET.ID, ET.test_name
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+                    WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetch(q, int(L4_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
-        data = [(x['id'], x['test_name']) for x in res if (x['origin_source'] == ehp or exclusive_access)]
+        data = [(x['id'], x['test_name']) for x in res]
         self.write(escape.json_encode(data))
 
 
 class UpdateAjaxL5_Section(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Get all the sections present in the test with their ID and names in all languages
+        '''
         L5_id = self.get_argument('L5_id')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.qdata, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                q = '''
+                    SELECT ET.qdata
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                qdata = await connection.fetchval(q, int(L5_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_Section ajax for L5_id: %s" % L5_id)
-        if res['origin_source'] == ehp or exclusive_access:
-            if res['qdata']:
-                qdata = escape.json_decode(res['qdata'])
-                sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
-                self.write(escape.json_encode(sec_id_name_mapping))
-            else:
-                return self.write("<h1>Invalid L5_id: %s</h1>" % L5_id)
-        else:
-            raise HTTPError(403, "Not authenticated by origin source")
+        if qdata:
+            qdata = escape.json_decode(qdata)
+            sec_id_name_mapping = [(sec['sec_id'], next(iter(sec['sec_name'].values()))) for sec in qdata['sec_details']]
+            self.write(escape.json_encode(sec_id_name_mapping))
 
 
 class UpdateAjaxL5_SectionMarks(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Get the marking data for a section and language supported by the test
+        '''
         L5_id = self.get_argument('L5_id')
         L5_Section = self.get_argument('L5_Section')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.sect_data, ETM.lang_supported, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                q = '''
+                    SELECT ET.sect_data, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetchrow(q, int(L5_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
-        if res['origin_source'] == ehp or exclusive_access:
+        if res:
             sect = escape.json_decode(res['sect_data'])[L5_Section]
             data = {
                 'slug_pos': sect['slug_pos'],
@@ -1055,13 +1054,14 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 'lang_supported': escape.json_decode(res['lang_supported'])
             }
             self.write(data)
-        else:
-            raise HTTPError(403, "Not authenticated by origin source")
 
 
 class updateAjaxQuePreload(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Get a question using L5 ID, Section ID and Que ID
+        '''
         q_data = {
             'lang_code': None,
             'lang_supported': None,
@@ -1079,15 +1079,16 @@ class updateAjaxQuePreload(BaseHandler):
         L5_id = int(self.get_argument('qs_L5'))
         L5_Section = self.get_argument('qs_L5_Section')
         lang_code = self.get_argument('qs_lang_code', 'default')
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.origin_source, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, L5_id)
-        if res['origin_source'] == ehp or exclusive_access:
+                q = '''
+                    SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
+                    '''
+                res = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
+        if res:
             lang_supported = escape.json_decode(res['lang_supported'])
             # Default cases happen when page is reloaded without any language selection being made.
             if lang_code == 'default':
@@ -1125,28 +1126,31 @@ class updateAjaxQuePreload(BaseHandler):
 class UpdateAjaxL5_SectionQuestion(BaseHandler):
     @userLevel7
     async def get(self):
+        '''
+        Retrieve all the question by section id
+        '''
         L5_id = self.get_argument('L5_id')
         L5_Section = self.get_argument('L5_Section')
-        access_code = self.get_argument('access_code', None)
-        ehp = str(self.eg_hosttable_prefix)
-        exclusive_access = False
-        if ehp == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID') or access_code == '57f84228617':
-            exclusive_access = True
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ET.qdata, ETM.origin_source FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID WHERE ET.ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                q = '''
+                    SELECT ET.qdata
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
+                    '''
+                qdata = await connection.fetchval(q, int(L5_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page ajax for question count dropdown in L5_Section: %s" % L5_Section)
-        if res['origin_source'] == ehp or exclusive_access:
-            qdata = escape.json_decode(res['qdata'])
-            data = None
+        if qdata:
+            qdata = escape.json_decode(qdata)
             for section in qdata['sec_details']:
                 if section['sec_id'] == L5_Section:
                     data = [(que['qid'], idx+1) for idx, que in enumerate(section['sec_questions'])]
+                    self.write(escape.json_encode(data))
                     break
-            self.write(escape.json_encode(data))
         else:
             raise HTTPError(403, "Not authenticated by origin source")
+
 
 class UpdateAjaxTestMeta(BaseHandler):
     @privdomainauthenticated
