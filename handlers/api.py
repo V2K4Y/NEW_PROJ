@@ -954,9 +954,8 @@ class PackageInfoByTransaction(BaseHandler):
 
         # Transaction / Package details
         validity = int(res[0]['validity'])
-        date_bought = res[0]['date_created']
+        date_bought_utc_aware = res[0]['date_created']
         txnid = res[0]['txnid']
-        date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
         date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
         date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
         rem_timedelta = date_expires_utc_aware - datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
