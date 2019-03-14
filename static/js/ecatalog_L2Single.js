@@ -81,13 +81,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.subPKG = [];
 	$scope.normalPack = [];
 	$scope.normalPack2 = [];
+	$scope.normalPack3 = [];
 	$scope.megaPack = [];
 	$scope.normal_package_name = "";
 	$scope.normal_package_name2 = "";
+	$scope.normal_package_name3 = "";
 	$scope.mega_package_name = "";
 	$scope.normal_test_count = 0;
 	$scope.normal_test_count2 = 0;
+	$scope.normal_test_count3 = 0;
 	$scope.mega_test_count = 0;
+	var current_subdata_id = 0;
+	var allPKG = {};
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -116,7 +121,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
-					$scope.show_pk();
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
@@ -124,11 +128,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.sub_data = $scope.all_test.L3[index_id];
 					$scope.toggle_div($scope.sub_data.name);
 				}
+				$scope.show_pk();
 				var temp = [];
 				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 					$scope.sub_data.L4[i].free = 0;
 					if ($scope.sub_data.L4[i].L5.length > 0) {
-						if ($scope.all_test.package_bought == false) {
+						if (!$scope.all_test.package_bought) {
 							for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
 								if ($scope.sub_data.L4[i].L5[j][5]) {
 									++ $scope.sub_data.L4[i].free; 
@@ -171,6 +176,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.sub_data = $scope.all_test.L3[index_id];
 			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
+			$scope.show_pk();
 		}
 		else {
 			$scope.ajaxLoading = true;
@@ -179,7 +185,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.show_pk = function(){
 		$scope.pk = true;
-		if($scope.package_data.length == 0) {
+		current_subdata_id = $scope.sub_data.id;
+		if(true) {
+			$scope.normalPack = [];
+			$scope.normalPack2 = [];
+			$scope.normalPack3 = [];
+			$scope.megaPack = [];
 			$scope.load_packages();
 		}
 	}
@@ -187,10 +198,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
-		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + location.pathname.split('/')[2]}).then(function(response){
+		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
+				allPKG[current_subdata_id] = $scope.package_data;
 				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
 				$.each($scope.package_data.data, function(index, data) {
 					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
@@ -201,6 +213,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 					else if (data[5] == 'PT_4') {
 						$scope.normalPack2.push(data);
+					}
+					else if (data[5] == 'PT_5') {
+						$scope.normalPack3.push(data);
 					}
 				});
 				if ('PT_1' in $scope.package_data.meta) {
@@ -219,6 +234,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.normal_test_count2 = $scope.package_data.meta.PT_4.test_total;
 					$scope.subPKG[2] = refreshData($scope.package_data.meta.PT_4.desc, 'normal');
 				}
+				if('PT_5' in $scope.package_data.meta) {
+					$scope.normal_package_name3 = $scope.package_data.meta.PT_5.name;
+					$scope.normal_test_count3 = $scope.package_data.meta.PT_5.test_total;
+					$scope.subPKG[3] = refreshData($scope.package_data.meta.PT_5.desc, 'normal');
+				}
 
 				if ('PT_3' in $scope.package_data.meta) {
 					$scope.mega_package_name= $scope.package_data.meta.PT_3.name;
@@ -230,6 +250,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			else {
 				$scope.noPackMsg = data.msg;
 			}
+			
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");
@@ -264,6 +285,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		else if (arg == 3) {
 			var val2 = $("input:radio[name=radio-group-normal2]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 4) {
+			var val2 = $("input:radio[name=radio-group-normal3]:checked").val();
 			if(val2) {
 				location.href = val2;
 			}

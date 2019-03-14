@@ -56,30 +56,23 @@ CREATE TABLE eg_tests (
 '''
 
 '''
- For test / report management and related metrics
-    • lang_supported holds the ids of languages that the current test is available in
-    • test_free is kept exclusively in test_meta after certain thoughts:
-        1. User logged in
-            • Free tests
-            • Unavailable Tests / All available test (Either is possible, not both)
-            (Above is based on the discussion after pricing model)
-        2. User not logged in
-            • Free tests
-            • Unavailable Test
-        To simpify the query & improve performance free test is kept outside the package offered cases.
-        Otherwise it would have to referred from the package information & weather the user owns that package or not.
-    • Because some students were offered 50 tests for Re. 1, we are keeping an exclusive parameter,
-      pass_applicable.
-      For those students, that had the packages bought, for this this field can be used to show special packages.
-    • Column 'origin_source' keeps a track of original source where the test came from, to debug later.
-      Below are the codes, and their meaning:
-        code    |   meaning
-        ----------------------------
-        2       |   content team
-        19      |   tcy
-    • visible: If set to false the test won't be visible to general users
+To store meta data of tests
+    • lang_supported
+        Holds the ids of languages that the current test is available in
+    • test_free
+        Whether the test is free to give irrepective of the packages bought
+    • origin_source
+        Keeps a track of original source where the test was imported by Vaibhav's tool.
+        Hence its primarily meant for EduGorilla use only and doesn't decides the fate of visibility of test.
+        For normal tests created via WL Admin dashboard, it stores user id of person creating the test.
+    • origin_wl_id
+        The whitelabel client id who owns it. This decides the visibility of a test in a domain.
+        Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
+    • visible
+        If set to false the test won't be visible to general users.
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
+        Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -88,11 +81,13 @@ CREATE TABLE eg_test_meta (
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     visible BOOLEAN NOT NULL DEFAULT TRUE,
-    pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
-    origin_source NUMERIC(2) NOT NULL,
+    origin_source VARCHAR(5),
+    origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 ################################################################################################################
@@ -372,6 +367,7 @@ For testpackages that will be offered
         • PT_2 : Unlocks 1 Non-Prestigious L0
         • PT_3 : Unlocks all Non-Prestigious L0
         • PT_4 : Unlocks 1 L2
+        • PT_5 : Unlocks 1 L3
 
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
@@ -400,22 +396,31 @@ CREATE TABLE eg_exam_packages (
 '''
 
 '''
-This table holds the exam_id and its package id from eg_exam_packages.
+This table holds package id from eg_exam_packages and  the original theoritical exam_id or section_id for which it was created.
 Reasons for having this table:
     • To allow many to many mapping of a package or exams at the same level (right now L0, L2 is introduced)
-    • Technically you can also figure this out from "eg_l2_id_package_map", but we don't do so for certain reasons as listed below:
-        • To allow future verification of entris in "eg_l2_id_package_map" when
-          Content team makes an L2 or L1 change its parent to a different L0.
-        • To allow auto add update whenever a new L1 or L2 is created, based on the relation defined in this table.
+    • To ensure that the l3 ids stored in "eg_l3_id_package_map", are in "SYNC" & "UPDATED". Both these aspects are discussed below
+        • SYNC:
+            Content team makes an L2 or L1 change its parent to a different L0.
+            So the L3 ids in "eg_l3_id_package_map" gets outdated, as the L3 which is still associated to a package ID is now,
+            in a different hierarchy.
+        • UPDATED:
+            To allow auto add update entried in  "eg_l3_id_package_map" whenever a new L1 or L2 is created,
+            based on the relation defined in this table.
+
+Also we are having both the columns "exam_id", "section_id" because the offered package can be from any level L0, L1, L2, L3.
+So "section_id" becomes relevant if the offered package belongs to level 3.
 '''
 eg_examid_package_map_theoretical = '''
 CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
-    exam_id INTEGER NOT NULL,
+    exam_id INTEGER,
+    section_id INTEGER,
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
 );
 '''
 
@@ -439,29 +444,38 @@ CREATE TABLE eg_%s_exam_package_wl_client (
 );
 '''
 
-# For mapping ids in eg_exams & eg_exam_package.
-# This isn't stored as meta is because that wouldn't allow for a foreign key mapping
-# Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
-eg_l2_id_package_map = '''
-CREATE TABLE eg_l2_id_package_map (
+'''
+Below table is meant to hold the the L3 children of the packages created at various levels (L0, L2, L3).
+This is to allow for quick lookup of the package when L3 id is passed to the server.
+
+This table thus encapsulates the idea that if it holds L3s, then packages can be cerated only till L3s.
+Earlier it used to be till L2s, but with new requirements, it evolved accordingly.
+'''
+eg_l3_id_package_map = '''
+CREATE TABLE eg_l3_id_package_map (
     ID SERIAL NOT NULL,
-    l2_id INTEGER NOT NULL,
+    l3_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (l3_id) REFERENCES eg_sections(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    UNIQUE(l3_id, package_id)
 );
 '''
 
-# Again a user can have multiple packs
-# As the primary key is unique, this can allow same package to be bought by the user multiple times
+'''
+This table is meant to hold only the active package currently owned by user.
+When their package expires, its entry from this table is automatically removed.
+Its just to make quick lookups during L2 single page load which decides whether to show tests in unlocked fashion to the current user.
+This prevents the hassle of date comparisons, as it would be needed if done through "eg_payment_transactions",
+because we have validity of package, instead of explicit expiry time of transaction.
+'''
 eg_user_id_package_map = '''
 CREATE TABLE eg_%s_user_id_package_map (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     transaction_id INTEGER NOT NULL,
-    date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
@@ -513,7 +527,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
@@ -524,6 +538,8 @@ CREATE TABLE eg_%s_payment_temp_session (
 '''
 If the transactions are successfull, they will have an entry in here
 The idea of the following fields are expressed below:
+    • package_id        : Package purchased in the transaction
+    • coupon_id         : Its optional as a coupon might not be used to purchase a particular package
     • txnid             : Local transaction id for edugorilla shared to users
     • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
     • gateway_type      : Name of payment gateway used
@@ -533,15 +549,17 @@ eg_payment_transactions = '''
 CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
     coupon_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID)
 );
 '''
 
@@ -798,7 +816,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tests)
             await connection.execute(eg_test_meta)
             await connection.execute(eg_exam_packages)
-            await connection.execute(eg_l2_id_package_map)
+            await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 

@@ -95,6 +95,7 @@ async def main(phase, BANNED_L5_section_ids):
 
     async with pool.acquire() as connection:
         async with connection.transaction():
+            # VERSION UPDATE: "origin_source" idea has changed. New column "origin_wl_id" is added. Refer to "util/createTables.py"
             q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID WHERE ET.section_id != ALL($1::int[]) AND ETM.origin_source = 19;"
             L5_ids = [i['id'] for i in await connection.fetch(q, BANNED_L5_section_ids)]
 
