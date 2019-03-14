@@ -1,6 +1,6 @@
 "use strict"
 
-var statusArr = ["Pending", "Despatched", "Confirmed" , "Canceled"];
+var statusArr = ["Pending", "Dispatched", "Confirmed" , "Canceled"];
 var CONST_SEC = 1000;
 var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
@@ -21,15 +21,17 @@ function getOfflinePaymentDetails(){
         $.each(json_data, function(index, data){
             html += `
                 <tr>
-                    <td>${index + 1}</td>
-                    <td>${data[1]}</td>
-                    <td>${data[2]}</td>
-                    <td class="${(data[3]==0?'text-warning':(data[3]==1?'text-primary':(data[3]==2?'text-success':'text-danger')))}">${statusArr[data[3]]}</td>
-                    <td>
+                    <td class="align-middle">${index + 1}</td>
+                    <td class="align-middle">${data[1]}</td>
+                    <td class="align-middle">${data[2]}</td>
+                    <td class="align-middle ${(data[3]==0?'text-warning':(data[3]==1?'text-primary':(data[3]==2?'text-success':'text-danger')))}">${statusArr[data[3]]}</td>
+                    <td class="align-middle">
                         <div>${nonDevReadableDateTime(data[4])}</div>
                         <div class="small text-muted">${getTimeDifference(data[4])}</div>
+                    </td class="align-middle">
+                    <td class="align-middle">
+                        <button class="btn btn-primary btn-sm" type="button" onclick="getFullDetails(${data[0]}, ${data[3]})" data-toggle="modal" data-target=".order-modal-lg">Click Here</button>
                     </td>
-                    <td><button class="btn btn-primary btn-sm" type="button" onclick="getFullDetails(${data[0]}, ${data[3]})" data-toggle="modal" data-target=".order-modal-lg">Click Here</button></td>
                 </tr>
             `;
         });
@@ -74,8 +76,8 @@ function getFullDetails(payment_id, status) {
             html += `
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="callout b-t-1 b-r-1 b-b-1">
-                            <small class="text-muted">User Details</small><br>
+                        <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                            <small class="text-info">User Details</small><br>
                             <div class="form-group row">
                                 <label class="col-md-2 col-form-label">Name:</label>
                                 <label class="col-md-10 col-form-label"><b>${json_data[0]}</b></label>
@@ -89,9 +91,8 @@ function getFullDetails(payment_id, status) {
                                 <label class="col-md-10 col-form-label"><b>${json_data[2]}</b></label>
                             </div>
                         </div>
-
                         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                            <small class="text-muted">Package Details</small><br>
+                            <small class="text-info">Package Details</small><br>
                             <div class="form-group row">
                                 <label class="col-md-2 col-form-label">Package Name:</label>
                                 <label class="col-md-4 col-form-label"><b>${json_data[3]}</b></label>
@@ -105,9 +106,8 @@ function getFullDetails(payment_id, status) {
                                 <label class="col-md-4 col-form-label"><b>${json_data[7]}</b></label>
                             </div>
                         </div>
-
-                        <div class="callout callout-primary b-t-1 b-r-1 b-b-1">
-                            <small class="text-muted">COD Details</small><br>
+                        <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                            <small class="text-info">COD Details</small><br>
                             <div class="form-group row">
                                 <label class="col-md-2 col-form-label">Name:</label>
                                 <label class="col-md-4 col-form-label"><b>${cod_data.name}</b></label>
@@ -132,25 +132,45 @@ function getFullDetails(payment_id, status) {
                             </div>
                         </div>
                     </div>
-                </div>
-            `;
+                </div>`;
             var footer_html = '';
             if (status < 2) {
                 footer_html = `
                     <div class="col-md-6">
-                        <button type="button" class="btn ${status==0?'btn-primary':'btn-success'} float-right" onclick="updateOrder(${payment_id}, ${status+1})">${status==0?'Despatch Order':(status==1?'Confirm Order':'')}</button>
+                        <button type="button" class="btn ${status==0?'btn-primary':'btn-success'} float-right" onclick="updateOrder(${payment_id}, ${status+1})">${status==0?'Order Dispatched':(status==1?'Confirm Order':'')}</button>
                     </div>
                     <div class="col-md-6">
                         <button type="button" class="btn btn-danger" onclick="updateOrder(${payment_id}, 3)">Cancel Order</button>
                     </div>
                 `;
             }
-            $("#order_details").html(html);
-            $(".button_footer").html(footer_html);
+            $(".modal-body").html(html);
+            $(".modal-footer").html(footer_html);
         });
     }
 }
+
 function updateOrder(id, status) {
+    if(status == 1) {
+        var confirm_message = "Are you sure the order its dispatched ?"
+        if(!confirm(confirm_message)) {
+            return
+        }
+    } else if(status == 2) {
+        var confirm_message = "This will activate the package bought by the user. Are you sure payment is received ?"
+        if(!confirm(confirm_message)) {
+            return
+        }
+    } else if(status == 3) {
+        var confirm_message = "This will cancel the order placed by the user. Are you sure ?"
+        if(!confirm(confirm_message)) {
+            return
+        }
+    } else {
+        alert("Invalid status");
+        return;
+    }
+
     $.ajax({
         url: '/api/v1/wl_admin/ajax_payment_offline_activity',
         type: 'post',
@@ -160,9 +180,12 @@ function updateOrder(id, status) {
         },
         success: function (data) {
             if(data.result.data == 1) {
+                $('.modal').modal('hide');
                 generateAlert(true, 'Success');
                 getOfflinePaymentDetails();
                 getFullDetails(id, status);
+            } else {
+                generateAlert(false, 'Something went wrong');
             }
         }
     });
