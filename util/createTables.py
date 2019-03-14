@@ -721,35 +721,32 @@ CREATE TABLE eg_global_revenue_settlement (
     FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
 );
 '''
-# Offline payments like COD, paytm wallet table
-#   --txnid (unique identification of the offline payment)
-#   --final_amount (final amount after using coupon)
-#       (If you don't use coupon then it will be the package price)
-#   --user_id (foriegn key referenced to the eg_users table)
-#   --coupon_id (foriegn key referenced to the eg_coupons table)
-#       It can be NULL if you don't use any coupon
-#   --package_id (foriegn key referenced to the eg_exam_packages table)
-#   --status
-#       0 - pending
-#       1 - despatched
-#       2 - confirmed
-#       3 - canceled
-#   --type (type of offline payment like COD and paytm wallet)
-#   --full_address (address of the buyer)
-#   --date_created (current timestamp)
 
+'''
+For capturing offline payments like COD, PayTM wallet
+  • txnid        : Local transaction id for edugorilla shared to users
+  • amount       : Final amount with or withou using coupon
+  • coupon_id    : Can be NULL if you don't use any coupon
+  • status       : Staus of the offline Payment
+                    0 - Pending
+                    1 - Dispatched
+                    2 - Confirmed
+                    3 - Canceled
+  • pay_type     : Type of offline payment like COD or PayTM wallet
+  • full_address : Address of the buyer
+'''
 eg_offline_payment_session = '''
 CREATE TABLE eg_%s_offline_payment_session (
     ID SERIAL NOT NULL,
-    txnid VARCHAR(255) UNIQUE NOT NULL,
-    final_amount NUMERIC(7, 2) NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
     status NUMERIC(1) NOT NULL,
-    type VARCHAR(5) NOT NULL,
-    full_address text,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    pay_type VARCHAR(5) NOT NULL,
+    full_address TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
