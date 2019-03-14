@@ -1423,9 +1423,10 @@ class ajaxPublishPending(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
                     WHERE ETM.origin_wl_id=$1 AND ETM.visible=false
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
