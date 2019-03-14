@@ -14,7 +14,7 @@
 
 {% block body %}
 
-<div class="container-fluid" id="signup_background_img" ng-controller="signupCtrl" ng-init="load()">
+<div class="container-fluid" id="signup_background_img" ng-controller="signupCtrl" ng-init="load()" ng-cloak>
 	<div id="ajaxLoadingSignUp" class="update_loading">
 		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
@@ -235,6 +235,7 @@
 </div>
 <script src="{{ static_url('js/select2.min.js') }}"></script>
 <script type="text/javascript">
+	jQuery("#testSModal").show();
 	$(function () {
 
 		$('.slct').select2({
