@@ -4,6 +4,8 @@ from os.path import dirname, join
 import asyncpg
 import asyncio
 import json, csv
+from datetime import datetime
+from dateutil import tz
 
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -19,20 +21,32 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+def getLocalReadabeDate(x):
+    return x.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    users_insight = []
+    users_test_insight = []
+
+    date = "09/Mar/2019 10:00:00 AM"        # date after which the students who signed up and gave test
+    l5_id = 13358                           # test id for which report has to be extracted
+
+    #################################################################
+    date = datetime.strptime(date, "%d/%b/%Y %I:%M:%S %p")
+    date = date.replace(tzinfo=tz.gettz('Asia/Kolkata'))
+    #################################################################
+
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT * FROM eg_28_user_report ORDER BY date_submitted;"
-            reports = await connection.fetch(q)
+            q = "SELECT * FROM eg_28_user_report WHERE test_id=$1 AND date_submitted >= $2 ORDER BY date_submitted;"
+            reports = await connection.fetch(q, l5_id, date)
 
             organized_report = dict()
             for report in reports:
                 organized_report[report['user_id']] = report
 
-            q = "SELECT * FROM eg_28_users;"
-            users = await connection.fetch(q)
+            q = "SELECT * FROM eg_28_users WHERE date_created >= $1;"
+            users = await connection.fetch(q, date)
 
             for user in users:
                 user_info = {
@@ -42,7 +56,9 @@ async def main():
                     'College Name': None,
                     'Job Profile': None,
                     'Interested In': None,
-                    'Marks Scored': organized_report[user['id']]['marks_scored'] if user['id'] in organized_report else None,
+                    'Signup Date': getLocalReadabeDate(user['date_created']),
+                    'Test Submitted Date':  getLocalReadabeDate(organized_report[user['id']]['date_submitted']) if user['id'] in organized_report else None,
+                    'Marks Scored': organized_report[user['id']]['marks_scored'] if user['id'] in organized_report else None
                 }
                 metas = ['job_profile', 'emp_type', 'clg_name']
                 q = "SELECT meta_key, meta_value FROM eg_28_usermeta WHERE user_id = $1 AND meta_key = ANY($2::text[]);"
@@ -54,13 +70,13 @@ async def main():
                         user_info['College Name'] = r['meta_value']
                     elif r['meta_key'] == 'emp_type':
                         user_info['Interested In'] = r['meta_value']
-                users_insight.append(user_info)
-    
+                users_test_insight.append(user_info)
+
     with open('recruitment_report.csv', 'w') as f:
         writer = csv.writer(f)
-        headers = ['Name', 'Email', 'Phone', 'College Name', 'Job Profile', 'Interested In', 'Marks Scored']
+        headers = ['Name', 'Email', 'Phone', 'College Name', 'Job Profile', 'Interested In', 'Signup Date', 'Test Submitted Date', 'Marks Scored']
         writer.writerow(headers)
-        for user in users_insight:
+        for user in users_test_insight:
             row = [user[h] for h in headers]
             writer.writerow(row)
 

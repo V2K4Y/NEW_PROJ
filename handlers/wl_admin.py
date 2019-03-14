@@ -2,7 +2,7 @@ from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
 from settings import replaceImage, replaceSupSub
 from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
-from settings import broadcastUpdate
+from settings import broadcastUpdate, updateNewL3packageMap, privilegeClientL1L2L3L4Creation
 import os
 from uuid import uuid4
 from hashlib import sha256
@@ -18,9 +18,9 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
-        # um_so : User Metrics Show Original,
-        # um_egc : User Metrics Edugorilla's Count
-        'masthead': ('tagline', 'background', 'um_so', 'um_egc'),
+        # usm_so   : User Metric Show Original,
+        # usm_cceg : User Metric Current Count EduGorilla
+        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
@@ -123,26 +123,46 @@ class TaxonomyCreateL3L4(BaseHandler):
         data = escape.json_decode(self.request.body)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name=$1 AND level=$2 AND origin_wl_id = ANY($3::int[]);"
-                res = await connection.fetchval(q, data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                if data['level_val']==3:
+                    q = "SELECT COUNT(1) FROM eg_sections WHERE exam_id=$1 AND section_name=$2 AND level=$3 AND origin_wl_id = ANY($4::int[]);"
+                    res = await connection.fetchval(q, data['l2_id'], data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                elif data['level_val']==4:
+                    q = "SELECT COUNT(1) FROM eg_sections WHERE parent_id=$1 AND exam_id=$2 AND section_name=$3 AND level=$4 AND origin_wl_id = ANY($5::int[]);"
+                    res = await connection.fetchval(q, data['l3_id'], data['l2_id'], data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+
                 if res > 0 :
                     return self.write_api_response("", False, "Level name already exists ! Choose a different name.")
                 else:
+                    '''
+                    Below code is responsible to:
+                        1. Create new L3/L4 for the client
+                        2. Subscribe the current client with newly created ID
+                        2. Update the "eg_l3_id_package_map" so that clicking on unlock brings the right package
+                        4. If a privilege client creates L3, L4, then do following things extra
+                            • auto-subscribe all the clients with it
+                    '''
                     if data['level_val'] == 3:
                         # Create new section for the client
                         q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5) RETURNING ID;"
-                        sec_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, 
+                        l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix)
                         # Auto subscribe current client with that ID
-                        data['level_val'], self.eg_hosttable_prefix)
                         q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % self.eg_hosttable_prefix
-                        await connection.execute(q, sec_id)
+                        await connection.execute(q, l3_id)
+                        # Update eg_l3_id_package_map
+                        await updateNewL3packageMap(connection, self.eg_hosttable_prefix, l3_id)
+                        # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l3_id
+                        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                            await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l3_id, data['l2_id'])
                     elif data['level_val'] == 4:
                         # Create new section for the client
                         q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
-                        sec_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        l4_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
                         # Auto subscribe current client with that ID
                         q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 4);" % self.eg_hosttable_prefix
-                        await connection.execute(q, sec_id)
+                        await connection.execute(q, l4_id)
+                        # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l4_id
+                        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                            await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l4_id, data['l3_id'])
                     else:
                         return self.write_api_response("", False, "Invalid level")
                     return self.write_api_response("", True, "New level %s created successfully !" % data['level_val'])
@@ -451,41 +471,55 @@ class TaxonomyCreateL5(BaseHandler):
 
     @userLevel6
     async def post(self):
+        '''
+        Difference between:
+            • origin_source
+                Keeps a track of original source where the test was imported by Vaibhav's tool.
+                Hence its primarily meant for EduGorilla use only and doesn't decides the fate of visibility of test.
+                For normal tests created via WL Admin dashboard, it stores user id of person creating the test.
+            • origin_wl_id
+                The whitelabel client id who owns it. This decides the visibility of a test in a domain.
+                Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
+        '''
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
         duration = self.get_body_argument('duration')
         origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
         enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+
+        # Bevioural change based on "origin_source"
         if origin_source is None:
-            # These are the cases of operations team input
-            origin_source = str(self.eg_hosttable_prefix)
+            '''
+            This implies a normal test creation via WL Admin dashboard.
+            It will not be visible, until the its explicitly marked by team to be published.
+            '''
+            origin_source = str(self.current_user)
+            test_visible = False
         else:
             '''
-            These belong to API input.
-            Rule:
-                > Name should be non-numeric names
-            Reason:
-                > Numeric names are reserved because it would be mapped to WL_Client ID & User ID
-                  And it cannot be mappeed to developer user id because a he/she can use the same account for multiple source dumping,
-                  making tests indistinguishable.
-                  So they have to explicitly mention the source name in non_numeric form
+            This belong to API input as "origin_source" argument was explicitly passed.
+            Following things should be known about it.
+                > "origin_source" should be non-numeric
+                    Numeric names are reserved because it would imply the user id of the person creating test using WL Admin dashboard.
+                    So API input has to explicitly mention the source name in non_numeric form
+                > These test will be automatically become visible
+                    This is to reduce OPS team effort.
+                    Otherwise, it would have to be explicitly published from "Publish Pending Test" section in WL Admin dashboard.
             '''
-            if origin_source.isnumeric():
+            # CHECK 1: L4 id should be numeric
+            if origin_source.isdigit():
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
-            else:
-                pass
-        # Checks
+            test_visible = True
+
+        # CHECK 2: L4 id should be numeric
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
-        # Verify all the keys in languages supported
+        # CHECK 3: Verify all the keys in languages supported, with existing allowed
         if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
             return self.write("<h1>Invalid language choosen</h1>")
-
-        # Conversions 1
+        # CHECK 4: Test name should be unique in that L4
         L4_id = int(L4_id)
-
-        # Test Uniqueness name check
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
@@ -494,7 +528,7 @@ class TaxonomyCreateL5(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (test_name, L4_id))
 
-        # Database columns
+        # Generate as DS as per Database columns
         '''
         'test_name' that occurs inside 'qdata' should never be exposed / edited.
         It was originally kept as the last link that holds the true name for the XXY datasource.
@@ -537,8 +571,8 @@ class TaxonomyCreateL5(BaseHandler):
                 return self.write("<h1>Invalid marks in section name: %s</h1>" % next(iter(sec_name.values())))
             # Pos Marks check
             for idx_mp, mp in enumerate(mark_pos_variations):
-                if mp <= 0:
-                    return self.write("<h1>+ve marks should be non-zero.</h1>")
+                if mp < 0:
+                    return self.write("<h1>+ve marks cannot be negative.</h1>")
                 elif mp > 5:
                     return self.write("<h1>+ve marks cannot be more than 5.</h1>")
                 else:
@@ -602,12 +636,12 @@ class TaxonomyCreateL5(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Update eg_tests
-                q = "INSERT INTO eg_tests (test_name, qdata, answer, sect_data, duration, section_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                q = "INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta (ID, origin_source, visible, lang_supported) VALUES ($1, $2, false, $3);"
-                await connection.execute(q, L5_id, origin_source, escape.json_encode(lang_supported))
+                q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visible, lang_supported) VALUES($1, $2, $3, $4, $5);"
+                await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visible, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         self.redirect("/wl_admin/content/add_test")
 
@@ -755,6 +789,7 @@ class ajaxCW_Homepage(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_masthead';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
 
     @userLevel5
@@ -818,20 +853,18 @@ class ajaxCW_Homepage(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_slider';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
-        
+
         elif self.get_argument(masthead_handle, None) is not None:
             non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['masthead']
             # Aggregate data
             data = dict()
-            tmp = self.settings['homepage_masthead_users_count']
-            data['users_month'] = tmp
             for key in non_file_keys:
                 val = self.get_body_argument('%s_%s' % (masthead_handle, key))
                 if key == 'background':
                     val = val.split('-')
+                elif key == 'usm_cceg':
+                    val = round((self.settings['homepage_masthead_users_count']*float(val))/100)
                 data[key] = val
-            percentage = float(self.get_body_argument('masthead_um_egc'))
-            data['um_egc'] = int((tmp*percentage)/100)
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -899,8 +932,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 await connection.execute(q)
                 q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription) AND origin_wl_id = ANY($1::int[]);" % (eg_hosttable_prefix, eg_hosttable_prefix)
                 await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
-                print('>> All L0, L1, L2, L3, L4, L5 subscriptions done')
-                # Copy all the packages existing at L0
+                # Copy all the packages existing at L0, L2, L3
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client (ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
@@ -909,10 +941,9 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
                         )
-                        AND level_applicable=0
+                        AND level_applicable = ANY(array[0, 2, 3])
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
-                print('>> Inherited following L0 packages:', res)
             else:
                 '''
                 To make the things easier, the algorithm comprises of 3 steps
@@ -1054,40 +1085,56 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])]
 
                 '''
-                # STEP 4: Add the packages from L0, L2
+                # STEP 4: Add the packages from L0, L2, L3
                 '''
-                # Create a map of exam ids (L0, L2) and the various packages they are covered in (one to many)
-                eg_examid_package_map_theoretical_reformed = dict()
+                # Create a map of exam, section ids (L0, L2, L3) and the various packages they are covered in (one to many)
+                examid_package_map_theoretical_reformed, sectionid_package_map_theoretical_reformed = dict(), dict()
                 for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
-                    if row['exam_id'] not in eg_examid_package_map_theoretical_reformed:
-                        eg_examid_package_map_theoretical_reformed[row['exam_id']] = []
-                    eg_examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
+                    if row['exam_id']:
+                        if row['exam_id'] not in examid_package_map_theoretical_reformed:
+                            examid_package_map_theoretical_reformed[row['exam_id']] = []
+                        examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
+                    elif row['section_id']:
+                        if row['section_id'] not in sectionid_package_map_theoretical_reformed:
+                            sectionid_package_map_theoretical_reformed[row['section_id']] = []
+                        sectionid_package_map_theoretical_reformed[row['section_id']].append(row['package_id'])
+                    else:
+                        print('@@ ERROR: IMPOSSIBLE EVENT HAS OCCURED. WORLD WILL GET DESTROYED NOW @@')
 
-                # Get all the exam ids subscribed by the WL client
+                # Get all the exam, section ids subscribed by the WL client
                 q = "SELECT ID FROM eg_%s_exam_subscription;" % eg_hosttable_prefix
                 sub_exams = [_['id'] for _ in await connection.fetch(q)]
-                # Accumulate packages which cover these exam IDs
-                packages_required_for_sub_exams = []
+                q = "SELECT ID FROM eg_%s_section_subscription;" % eg_hosttable_prefix
+                sub_sections = [_['id'] for _ in await connection.fetch(q)]
+
+                # Accumulate packages which cover these exam, section IDs
+                packages_required_for_sub_exams, packages_required_for_sub_sections = [], []
                 for examid in sub_exams:
                     # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
-                    pack_id = eg_examid_package_map_theoretical_reformed.get(examid)
+                    pack_id = examid_package_map_theoretical_reformed.get(examid)
                     if pack_id:
                         packages_required_for_sub_exams.extend(pack_id)
+                for sectionid in sub_sections:
+                    # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
+                    pack_id = sectionid_package_map_theoretical_reformed.get(sectionid)
+                    if pack_id:
+                        packages_required_for_sub_sections.extend(pack_id)
+
                 # Using set conversion to prevent duplicates, as 1 pack can cover multiple exams
-                packages_required_for_sub_exams = list(set(packages_required_for_sub_exams))
+                packages_required_joint = set(packages_required_for_sub_exams + packages_required_for_sub_sections)
+
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
                         FROM eg_exam_packages
-                        WHERE level_applicable = ANY(array[0, 2])
+                        WHERE level_applicable = ANY(array[0, 2, 3])
                         AND ID NOT IN (
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
-                        )
-                        AND ID = ANY($1::int[])
+                        ) AND ID = ANY($1::int[])
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q, packages_required_for_sub_exams)
+                res = await connection.fetch(q, packages_required_joint)
                 if res:
                     print('>> Inherited following packages')
                     for r in res:
@@ -1431,10 +1478,11 @@ class ajaxPublishPending(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE ETM.origin_source=$1 AND ETM.visible=false
+                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
+                    WHERE ETM.origin_wl_id=$1 AND ETM.visible=false
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
-                    '''
-                res = await connection.fetch(q, str(self.eg_hosttable_prefix))
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
@@ -1446,8 +1494,8 @@ class ajaxPublishPending(BaseHandler):
             updated = None
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_test_meta SET visible=true WHERE ID=$1 AND origin_source=$2 RETURNING ID;"
-                    updated = await connection.fetchval(q, int(l5_id), str(self.eg_hosttable_prefix))
+                    q = "UPDATE eg_test_meta SET visible=true WHERE ID=$1 AND origin_wl_id=$2 RETURNING ID;"
+                    updated = await connection.fetchval(q, int(l5_id), self.eg_hosttable_prefix)
                     if updated is not None:
                         return self.write("1")
         raise HTTPError(403, "ERROR")
@@ -1466,11 +1514,10 @@ class ajaxPaymentActivity(BaseHandler):
                     SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEP.pack_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                    INNER JOIN eg_%s_user_id_package_map AS UIP ON UIP.transaction_id = PT.id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = UIP.package_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     WHERE PT.coupon_id IS NULL
                     ORDER BY PT.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
@@ -1488,11 +1535,10 @@ class ajaxPaymentActivity(BaseHandler):
                     SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEP.pack_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                    INNER JOIN eg_%s_user_id_package_map AS UIP ON UIP.transaction_id = PT.id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = UIP.package_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     WHERE (PT.coupon_id IS NULL) AND (PT.date_created BETWEEN $1 AND $2) AND (PT.amount BETWEEN $3 AND $4)
                     ORDER BY PT.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, from_date, to_date, data['min_amount'], data['max_amount'])
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
@@ -1513,7 +1559,7 @@ class ajaxStudentActivity(BaseHandler):
                 SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
                 FROM eg_%s_users AS U
                 LEFT JOIN 
-                (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
+                (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                 LEFT JOIN
                 (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                 ORDER BY U.id DESC LIMIT $1 OFFSET $2
@@ -1534,7 +1580,7 @@ class ajaxStudentActivity(BaseHandler):
                         SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
                         FROM eg_%s_users AS U
                         LEFT JOIN 
-                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
+                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                         LEFT JOIN
                         (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                         WHERE user_phone ILIKE $1
@@ -1549,7 +1595,7 @@ class ajaxStudentActivity(BaseHandler):
                         SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, no_pack, no_test
                         FROM eg_%s_users AS U
                         LEFT JOIN 
-                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_user_id_package_map GROUP BY user_id) AS P ON P.user_id = U.id
+                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                         LEFT JOIN
                         (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                         WHERE user_name ILIKE $1 OR user_email ILIKE $2

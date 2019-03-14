@@ -81,8 +81,10 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
     return L2
 
 
-async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id, exam_available, user_has_pass):
-    async with pool.acquire() as connection:
+async def L4Details(self, L3_id):
+    package_bought = False
+    L4 = []
+    async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = '''
                 SELECT ES.ID, ES.section_name
@@ -91,141 +93,89 @@ async def L4Details(pool, eg_hosttable_prefix, current_user, L3_id, exam_availab
                 WHERE ES.parent_id=$1
                 AND ES.level=4
                 ORDER BY ES.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
-
-    L4 = []
-    L4_ids = [x['id'] for x in res]
-    if L4_ids:
-        L5 = await L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_available, user_has_pass)
-        for x in res:
-            L4.append({
-                'L5': L5.get(x['id'], []),
-                'name': x['section_name']
-            })
+            if self.current_user:
+                # Check if package is bought by the user
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_l3_id_package_map AS EPM
+                    INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
+                    WHERE package_id IN (
+                        SELECT package_id
+                        FROM eg_%s_user_id_package_map
+                        WHERE user_id = $1
+                    )
+                    AND EPM.l3_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                package_bought = (await connection.fetchval(q, self.current_user, L3_id)) > 0
+            
+            if res:
+                # reusing the same connection opened by this function
+                L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought)
+    for x in res:
+        L4.append({
+            'L5': L5.get(x['id'], []),
+            'name': x['section_name']
+        })
     return L4
 
 
-async def L5Details(pool, eg_hosttable_prefix, current_user, L4_ids, exam_available, user_has_pass):
-    '''
-    Following are the cases
-        1. User logged in
-            > Free tests
-            > Unavailable Tests / All available test (Either is possible, not both)
-            (Above is based on the discussion after pricing model which limits it to L1 & L2)
-        2. User not logged in
-            > Free tests
-            > Unavailable Test
-    '''
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            if current_user is None:
-                q = '''
-                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM
-                    ON ET.ID = ETM.ID
-                    WHERE section_id = ANY($1::int[])
-                    AND visible = true
-                    ORDER BY ETM.popularity;
-                    '''
-                L5_res = await connection.fetch(q, L4_ids)
-            else:
-                q = '''
-                    SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.pass_applicable, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    LEFT JOIN (
-                        SELECT DISTINCT test_id
-                        FROM eg_%s_user_report
-                        WHERE user_id=$2
-                    ) AS UR ON UR.test_id = ET.ID
-                    WHERE ET.section_id = ANY($1::int[])
-                    AND ETM.visible = true
-                    ORDER BY  ETM.popularity;
-                    ''' % eg_hosttable_prefix
-                L5_res = await connection.fetch(q, L4_ids, current_user)
+async def L5Details(self, connection, L4_ids, package_bought):
+    allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+    if self.current_user is None:
+        q = '''
+            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
+            FROM eg_tests AS ET
+            INNER JOIN eg_test_meta AS ETM
+            ON ET.ID = ETM.ID
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($2::int[])
+            ORDER BY ETM.popularity;
+            '''
+        L5_res = await connection.fetch(q, L4_ids, allowed_origin_wl_ids)
+    else:
+        q = '''
+            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
+            FROM eg_tests AS ET
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+            LEFT JOIN (
+                SELECT DISTINCT test_id
+                FROM eg_%s_user_report
+                WHERE user_id=$2
+            ) AS UR ON UR.test_id = ET.ID
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($3::int[])
+            ORDER BY  ETM.popularity;
+            ''' % self.eg_hosttable_prefix
+        L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_origin_wl_ids)
     # Preparing data in standard L5 format
     data = dict()
     for lr in L5_res:
         sect_data = escape.json_decode(lr['sect_data'])
         questions, marks = 0, 0
-        if current_user is not None and lr['attempted']:
+        if self.current_user is not None and lr['attempted']:
             attempted = True
         else: attempted = False
         # Caluctate total questions & marks
         for val in sect_data.values():
             questions += val['q_count']
             marks += val['max_marks']
-        '''
-        Find if the test is available
-           > 0: not available
-           > 1: available
-        '''
-        if exam_available or lr['test_free'] or (user_has_pass and lr['pass_applicable']):        # <- This is such a beautiful logic. I am so much in love with myself for this.
+        # Generate test element and decide visibility
+        if package_bought or lr['test_free']:
             # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted)
             tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted)
         else:
             # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted)
             tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted)
-        if lr['section_id'] in data:
-            data[lr['section_id']].append(tdata)
-        else:
-            data[lr['section_id']] = [tdata]
+        # Update DS
+        if lr['section_id'] not in data:
+            data[lr['section_id']] = []
+        data[lr['section_id']].append(tdata)
     return data
 
 
-'''
-Takes user_id & L2_id and checks if the exam is available & whether the user has any special pass
-for the given L2_id.
-Important point to know is that
-    > If a package exists for L2 that is not of type 3, then there is no point of checking if user has pass
-      This is because type 3 can only activate a test in that L2
-      Whereas a non-type 3 can activate all the tests in that L2
-'''
-async def checkExamSpassAvailability(log, pool, eg_hosttable_prefix, user_id, L2_id):
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = '''
-            SELECT EPM.l2_id, EP.pack_type, EP.pack_name
-            FROM eg_l2_id_package_map AS EPM
-            INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
-            WHERE package_id IN (
-                SELECT package_id
-                FROM eg_%s_user_id_package_map
-                WHERE user_id = $1
-            )
-            AND EPM.l2_id = $2;
-            ''' % eg_hosttable_prefix
-            res = await connection.fetch(q, user_id, L2_id)
-            log.info(" ## DB_CALL: Checking user's %s exam & special pass availibility for L2: %s" % (user_id, L2_id))
-    exam_available, user_has_pass = False, None
-    '''
-    user_has_pass can be in 3 states
-        1. None
-        2. False
-        3. True
-        CASE 1 & 2:
-          > If its found that user has a type 1 & 2 package, then break out of the loop immediately saving CPU cycles,
-            We also broke out as now no need to even check for special pass, as it unlocks all test in that L2.
-            So if a special pass came in between or didn't, 'user_has_pass' can be either 'None' or 'False'
-        CASE 3:
-          > If no package 1 & 2 exist, then the availability of type 3 becomes extremely important
-            So in this case we have to be sure.
-            Eventually for this 'user_has_pass' will become 'True'
-    '''
-    for x in res:
-        #print(' $$ Pack Type', x['pack_type'],  x['pack_name'], repr(x['pack_type']), x['pack_type'] == 1)
-        if x['pack_type'] != 3:
-            exam_available = True
-            break
-        else:
-            user_has_pass = True
-    return exam_available, user_has_pass
-
-
 ###########################################################################################
 ###########################################################################################
+
 
 class EC_L0(BaseHandler):
     async def get(self):
@@ -249,17 +199,13 @@ class EC_L0(BaseHandler):
             'L0': []
         }
         ##############################################################
-        count = self.eg_hosttable_meta['homepage_masthead']['um_egc']
-        if self.eg_hosttable_meta.get('whitelabel_priviledge_client'):
-            data['users_month'] = self.settings['homepage_masthead_users_count']
-            data['questions_attempted'] = (2*data['users_month']+21*data['users_month'])
-        else:
-            if self.eg_hosttable_meta['homepage_masthead']['um_so'] == '1':
-                data['users_month'] = stats['total_users']
-                data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
-            elif self.eg_hosttable_meta['homepage_masthead']['um_so'] == '0':
-                data['users_month'] = count
-                data['questions_attempted'] = ( 2*count + 21*count )
+        if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
+            data['users_month'] = stats['total_users']
+            data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
+        elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
+            count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
+            data['users_month'] = count
+            data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         for x in res:
             data['L0'].append({
@@ -300,22 +246,20 @@ class EC_L3(BaseHandler):
             'tests_taken': 0,
             'tests_available': 0,
             'students': 1200,
-            'package_bought': False,
             'L3': []
         }
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Get a general list
                 q = '''
-                    SELECT ES.ID, ES.section_name, E.exam_name
-                    FROM eg_sections AS ES
-                    INNER JOIN eg_exams AS E ON E.ID = ES.exam_id
-                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
-                    WHERE ES.exam_id = $1
-                    AND ES.level = 3
-                    ORDER BY ES.popularity;
+                    SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
+                    WHERE L2.ID = $1 AND L2.level=2 AND L3.level=3
+                    ORDER BY L3.popularity;
                     ''' % self.eg_hosttable_prefix
-                L4s = await connection.fetch(q, L2_id)
+                L3s = await connection.fetch(q, L2_id)
                 # Getting stats data for tests_available & tests_taken
                 stat = [0, 0] # [tests_available, tests_taken]
                 q = '''
@@ -351,22 +295,18 @@ class EC_L3(BaseHandler):
                 res_stat = await connection.fetchrow(q, L2_id)
                 stat[0] = int(res_stat['tests_available'])
                 stat[1] = int(res_stat['tests_taken'])
-                exam_available, user_has_pass = False, False
-                # If the user is logged in we check if he has bought the package so that tests are available
-                if self.current_user:
-                    exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
         # Preparing Data for standard L3 format
-        data['name'] = L4s[0]['exam_name']
-        data['package_bought'] = exam_available
+        data['name'] = L3s[0]['l2_name']
         data['tests_available'] = stat[0]
         data['tests_taken'] = (10000+7*stat[1]) if stat[1] != 0 else 5028
-        for L4 in L4s:
+        for L3 in L3s:
             data['L3'].append({
-                'L4': [],
-                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L4['id']),
-                'name': L4['section_name'],
+                'name': L3['l3_name'],
+                'id': L3['l3_id'],
+                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
+                'L4': []
             })
-        data['L3'][0]['L4'] = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L4s[0]['id'], exam_available, user_has_pass)
+        data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
         self.write_api_response(data)
 
 
@@ -375,13 +315,7 @@ class EC_L4(BaseHandler):
         if not L2_id.isdigit() or not L3_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L2_id, L3_id = int(L2_id), int(L3_id)
-        # If the user if logged in we check if he has bought the package so that tests are available
-        # which are in general locked. Which is why we are catching L2_id in EC_L4.
-        exam_available, user_has_pass = False, False
-        # If the user is logged in we check if he has bought the package so that tests are available
-        if self.current_user:
-            exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
-        data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L3_id, exam_available, user_has_pass)
+        data = await L4Details(self, L3_id)
         self.write_api_response(data)
 
 ###########################################################################################
@@ -1023,18 +957,18 @@ class PackageInfoByTransaction(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_started, E.ID AS L2_id
-                    FROM eg_l2_id_package_map AS EPM
-                    INNER JOIN eg_exams AS E ON E.ID = EPM.l2_id
+                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_created, L2.ID AS l2_id
+                    FROM eg_l3_id_package_map AS EPM
+                    INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN (
-                        SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, UIPM.date_started
-                        FROM eg_%s_user_id_package_map AS UIPM
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
-                        INNER JOIN eg_%s_payment_transactions AS PT ON UIPM.transaction_id = PT.ID
-                        WHERE UIPM.user_id=$1 AND UIPM.transaction_id = $2
+                        SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, PT.date_created
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                        WHERE PT.user_id=$1 AND PT.id = $2
                     ) AS DD
                     ON DD.package_id = EPM.package_id;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, self.current_user, int(tid))
                 self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
         if not res:
@@ -1042,9 +976,8 @@ class PackageInfoByTransaction(BaseHandler):
 
         # Transaction / Package details
         validity = int(res[0]['validity'])
-        date_bought = res[0]['date_started']
+        date_bought_utc_aware = res[0]['date_created']
         txnid = res[0]['txnid']
-        date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
         date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
         date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
         rem_timedelta = date_expires_utc_aware - datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
@@ -1097,11 +1030,11 @@ class MyTestsAttempted(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
                 # Get data of packages bought
                 q = '''
-                    SELECT EP.pack_name, UIPM.transaction_id
-                    FROM eg_%s_user_id_package_map AS UIPM
-                    INNER JOIN eg_exam_packages AS EP ON UIPM.package_id = EP.ID
+                    SELECT EP.pack_name, PT.id AS transaction_id
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_exam_packages AS EP ON PT.package_id = EP.ID
                     WHERE user_id=$1
-                    ORDER BY UIPM.date_started DESC;
+                    ORDER BY PT.date_created DESC;
                     ''' % self.eg_hosttable_prefix
                 bought = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
@@ -1385,7 +1318,15 @@ class Signup_ST1(BaseHandler):
         # Sanitizing Input
         full_name = await self.sanitize_input(data["full_name"])
         mobile_no = await self.sanitize_input(data["phone"])
-        email = await self.sanitize_input(data["email"])
+        if 'email' in data:
+            email = await self.sanitize_input(data["email"])
+        else:
+            '''
+            Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
+            And it will be done based on the pattern below.
+            '''
+            email = "%s@random.com" % mobile_no
+
         if 'password' in data:
             password = await self.sanitize_input(data["password"])
         else:
@@ -1619,13 +1560,26 @@ class Signup_ST3(BaseHandler):
 # Test Packages
 
 class EC_UnlockAjax(BaseHandler):
-    async def get(self, L2_id):
-        if not L2_id.isdigit():
+    async def get(self, L3_id):
+        if not L3_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
-        L2_id = int(L2_id)
+        L3_id = int(L3_id)
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                if self.x_device_auth_mech == 'header_based':
+                    '''
+                    Temporary fix for android device, until Abhinay makes changes live.
+                    Android app still keeps calling with L2 id. So for the time being we convert it into L3.
+                    '''
+                    q = '''
+                        SELECT L3.ID
+                        FROM eg_sections AS L3
+                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
+                        WHERE L3.level=3 AND L3.exam_id = $1;
+                        ''' % self.eg_hosttable_prefix
+                    L3_id = await connection.fetchval(q, L3_id)
+
                 '''
                 Below order by ensures that the if package exists for both L1 & L2,
                 then all L1 will exist together with sorting based on days, instead of getting mixed with
@@ -1635,12 +1589,12 @@ class EC_UnlockAjax(BaseHandler):
                     SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    WHERE EP.ID in (SELECT package_id FROM eg_l2_id_package_map WHERE l2_id = $1)
+                    WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
                     AND EP.visibility=9
                     ORDER BY EP.pack_name, EP.validity;
                     ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, L2_id)
-                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L2_id)
+                res = await connection.fetch(q, L3_id)
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
         if res:
             DS = {
                 'meta': dict(),
@@ -2217,13 +2171,14 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
-                q = "INSERT INTO eg_%s_payment_transactions (user_id, coupon_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount)
+                q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for gateway_txnid %s." % gateway_txnid)
                 # Update coupon used count
                 q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
                 await connection.execute(q, temp_session['coupon_id'])
                 # Updating eg_user_id_package_map
+                # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
                 q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))

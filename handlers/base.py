@@ -266,7 +266,23 @@ class BaseHandler(RequestHandler):
             }
         self.write(resp)
 
+
+def privdomainauthenticated(method):
+    '''
+    Authentication check for pages to open only on privileged client's domain
+    '''
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            return method(self, *args, **kwargs)
+        raise HTTPError(403, "Not priviledged domain authenticated")
+    return wrapper
+
+
 def adminauthenticated(method):
+    '''
+    Domain independant admin check based on user level
+    '''
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) == 0:

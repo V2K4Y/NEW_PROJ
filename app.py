@@ -17,11 +17,11 @@ class Application(tornado.web.Application):
             (r"/exams/([0-9a-zA-Z-]+)/(\d+)", handlers.common.ECatalog_L0Single),
             (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
             (r"/tests/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L2Single),
-            (r"/testapp/\d+", handlers.common.TestApp),
+            (r"/testapp/(\d+)", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
-            (r"/my_report/\d+/\d+", handlers.common.MyReport),
-            (r"/my_report/pdf/\d+", handlers.common.MyReportPDF),
+            (r"/my_report/\d+/(\d+)", handlers.common.MyReport),
+            (r"/my_report/pdf/(\d+)", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             ##################
@@ -119,7 +119,6 @@ class Application(tornado.web.Application):
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/user_create", handlers.admin.UserCreate),
-            (r"/admin/package_view", handlers.admin.PackageView),
             (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/render_test", handlers.admin.RenderTest),
@@ -129,6 +128,7 @@ class Application(tornado.web.Application):
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
+            (r"/admin/pluggable_import_from_json", handlers.admin.PluggableImportFromJSON),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
@@ -157,7 +157,6 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxQuePreload", handlers.admin.updateAjaxQuePreload),
             (r"/admin/updateAjaxL5_SectionQuestion", handlers.admin.UpdateAjaxL5_SectionQuestion),
             (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
-            (r"/admin/updateAjaxPackages", handlers.admin.UpdateAjaxPackages),
             (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder),
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),

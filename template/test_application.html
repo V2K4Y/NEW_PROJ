@@ -65,8 +65,10 @@
 						<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
 					</ul>
 				</div>
+				<div class="section_name_class">
+    				<b>Section: </b> <span ng-bind="show_questions.sec_name[defaultLangINT]"></span>
+				</div>
 				<div class="quest_nobs_details">
-					<p>Questions</p>
 					<ul class="question_nob_list">
 						<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
 					</ul>
@@ -113,9 +115,9 @@
 					</ul>
 				</div>
 				<div class="NwQs_langS">
-					<p class="NwQs_marking" ng-show="false">Time: <span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
+					<p class="NwQs_marking">Time: <span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
 					<p class="NwQs_marking">Marks: <span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
-					<p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time"></span></p>
+					<p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time" style="font-family:roboto;"></span></p>
 				</div>
 			</div>
 			<div  class="container-fluid">
@@ -123,7 +125,6 @@
 					<div class="col-sm-12 col-md-12 NwQs_show_Ques">
 						<div id="General_Physics" class="NwQs_Content_Open">
 							<div class="NwQs_QuesFormatFirst" ng-if="!show_single_question['que'][viewLangInt]['fname']">
-								<h5 class=""><b><u>Question:</u></b></h5>
 								<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 									<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></li>

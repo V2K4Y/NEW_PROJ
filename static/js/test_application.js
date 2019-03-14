@@ -1,6 +1,6 @@
 (function() {
 
-	var QuestionPaper = angular.module('QuestionPaperApp', []);
+	var QuestionPaper = angular.module('QuestionPaperApp', ['ngAnimate']);
 	
 	QuestionPaper.config(['$locationProvider',function($locationProvider) {
 		$locationProvider.html5Mode(true);
@@ -9,13 +9,13 @@
 	QuestionPaper.run(['$rootScope', '$sce', function($rootScope, $sce) {
 		$rootScope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
-		}
+		};
 	
 		$rootScope.min_converter = function(sec_) {
 			var min = Math.floor(sec_/60);
 			var sec = Math.floor(sec_ - (min*60));
 			return min + " Min " + ((sec>0) ? sec + " Sec": "");
-		}
+		};
 	}]);
 	
 	QuestionPaper.filter("ucwords", function () {
@@ -589,6 +589,13 @@
 				return_style = {
 					"background" : state,
 				};
+			}
+			if(state == 'white') {
+				return_style['border'] = '1px solid #00000082';
+				return_style['color'] = 'black';
+			}
+			if($scope.show_single_question.qid == qid) {
+				return_style['border-radius'] = '15px';
 			}
 			return return_style;
 		}

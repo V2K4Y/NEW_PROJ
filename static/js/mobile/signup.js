@@ -78,7 +78,7 @@
 				$scope.otp_ = 0;
 				if (response.data.status) {
 					// $scope.signup_process = 2;
-					var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+					var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 					$http(req).then(function(response) {
 						if (response.data.status) {
 							$window.location.href = getUrlArgument("next");
