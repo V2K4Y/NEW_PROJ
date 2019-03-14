@@ -66,7 +66,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment
             (r"/payment", handlers.api.PaymentHandler),
-            (r"/payment/offline", handlers.api.CODprePayment),
+            (r"/payment/gateways/offline_mode", handlers.api.OfflineModePrePayment),
             (r"/payment_transition_nologin", handlers.api.PaymentTransitionNologin),
             (r"/payment/gateways/zero_amount_bypass", handlers.api.ZeroAmountPostPayment),
             (r"/payment/gateways/payu", handlers.api.PayUMoneyPostPayment),
@@ -94,7 +94,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/customize_homepage", handlers.wl_admin.CustomizeHomepage),
             (r"/wl_admin/activity/payment", handlers.wl_admin.PaymentActivity),
-            (r"/wl_admin/activity/payment-offline", handlers.wl_admin.PaymentOfflineActivity),
+            (r"/wl_admin/activity/payment_offline", handlers.wl_admin.PaymentOfflineActivity),
             (r"/wl_admin/activity/student", handlers.wl_admin.StudentActivity),
             (r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
             # WL Admin Ajax Handlers

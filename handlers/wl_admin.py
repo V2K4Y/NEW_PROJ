@@ -1503,28 +1503,26 @@ class ajaxPaymentOfflineActivity(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if payment_id:
-                    # fetch full details regarding to the payment_id
+                    # Fetch details using payment_id
                     q = '''
-                        SELECT EOPS.full_address AS full_address,
-                        EU.user_name AS user_name, EU.user_email AS user_email, EU.user_phone AS user_phone,
-                        EEP.pack_name as pack_name, EEP.price AS pack_price, EEP.validity AS pack_validity,
-                        EC.coupon_code AS coupon_code
+                        SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone,
+                        EEP.pack_name, EEP.price AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
                         FROM eg_%s_offline_payment_session AS EOPS
                         INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
                         INNER JOIN eg_exam_packages AS EEP ON EOPS.package_id = EEP.id
                         LEFT JOIN eg_%s_coupons AS EC ON EOPS.coupon_id = EC.id
-                        WHERE EOPS.id = $1
+                        WHERE EOPS.id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetchrow(q, int(payment_id))
                 else:
-                    # fetch all data from eg_offline_payment_session
-                    q = "SELECT id, txnid, final_amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
+                    # Fetch all data to be displayed on offline payment homepage
+                    q = "SELECT id, txnid, amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering all offline payment data")
         if payment_id:
             data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], float(res['pack_price']), int(res['pack_validity']), res['full_address'], res['coupon_code']]
         else:
-            data = [[data['id'], data['txnid'], float(data['final_amount']), int(data['status']), str(data['date_created'])] for data in res]
+            data = [[_['id'], _['txnid'], float(_['amount']), int(_['status']), str(_['date_created'])] for _ in res]
         self.write_api_response(data)
 
     @userLevel6
