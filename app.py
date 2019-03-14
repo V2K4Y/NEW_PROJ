@@ -33,6 +33,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
             (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
+            # API : Offers
+            (r"/api/v1/offers", handlers.api.Offers),
             # API: Testapp
             (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
@@ -89,6 +91,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/publish_pending", handlers.wl_admin.PublishPending),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
+            (r"/wl_admin/offers/create", handlers.wl_admin.CreateOffers),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/customize_homepage", handlers.wl_admin.CustomizeHomepage),
@@ -108,6 +111,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
             (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
+            (r"/api/v1/wl_admin/ajax_offers", handlers.wl_admin.ajaxOffers),
             ##################
             # Broadcast Handlers
             (r"/wl_admin/memrefresh/wlclient", handlers.broadcast.WLClientRefresh),

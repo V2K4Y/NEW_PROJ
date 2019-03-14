@@ -268,6 +268,7 @@ class EC_L0(BaseHandler):
                 'L1': [],
                 'id': x['id'],
             })
+
         if data['L0']:
             data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
         self.write_api_response(data)
@@ -381,6 +382,27 @@ class EC_L4(BaseHandler):
         if self.current_user:
             exam_available, user_has_pass = await checkExamSpassAvailability(self.settings['log'], self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L2_id)
         data = await L4Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L3_id, exam_available, user_has_pass)
+        self.write_api_response(data)
+
+###########################################################################################
+###########################################################################################
+# OFFERS API
+
+class Offers(BaseHandler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT EEPWC.id, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.offer_info, EEP.pack_name, EEP.validity, EEPWC.pack_descr
+                    FROM eg_%s_exam_package_wl_client AS EEPWC
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EEPWC.id
+                    ''' % self.eg_hosttable_prefix
+                offer_data = await connection.fetch(q)
+
+        data = []
+        for x in offer_data:
+            if x['offer_info']:
+                data.append( [x['id'], int(x['pack_curr_price']), int(x['pack_orig_price']), x['offer_info'], x['pack_name'], int(x['validity']), x['pack_descr']] )
         self.write_api_response(data)
 
 

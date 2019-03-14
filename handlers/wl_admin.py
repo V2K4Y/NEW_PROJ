@@ -50,6 +50,11 @@ class PackagesView(BaseHandler):
     def get(self):
         return self.render("wl_admin/packages/view.html")
 
+class CreateOffers(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_admin/offers/create_offers.html")
+
 
 class CouponsStatus(BaseHandler):
     @userLevel6
@@ -611,6 +616,56 @@ class TaxonomyCreateL5(BaseHandler):
 ##################################################################################################
 # AJAX Handlers
 
+
+class ajaxOffers(BaseHandler):
+    @userLevel5
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.offer_info
+                    FROM eg_%s_exam_package_wl_client AS EEPWC
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EEPWC.id
+                    ORDER BY id ASC;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q)
+        data = [ [ x['id'], x['pack_name'], int(x['validity']), int(x['pack_curr_price']), x['offer_info'] ] for x in res ]
+        self.write_api_response(data)
+
+    @userLevel5
+    async def post(self):
+        def saveFile(filehandle):
+            filename = filehandle['filename']
+            extension = os.path.splitext(filename)[1]
+            token = uuid4().hex
+            img_filename = token + extension
+            file_abspath = "%s/%s" % (os.getenv("WHITELABEL_IMAGE_PATH"), img_filename)
+            with open(file_abspath, 'wb') as f:
+                f.write(filehandle['body'])
+                self.settings['log'].info(" >> File successfully written to disk.")
+            return file_abspath
+            
+        pack_id = self.get_argument('pack_id',None)
+        if pack_id is None:
+            #Aggregate Data
+            data = dict()
+            data['text'] = self.get_body_argument('offer_text')
+            data['package'] = int(self.get_body_argument('offer_package'))
+            form_file = self.request.files.get('offer_img')
+            if form_file:
+                data['img'] = saveFile(form_file[0])
+            else:
+                data['img'] = self.get_body_argument('offer_img_1')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_exam_package_wl_client SET offer_info=$1 WHERE id=$2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, escape.json_encode(data), data['package'] )
+        else:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_exam_package_wl_client SET offer_info = NULL WHERE id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, int(pack_id) )
+        return self.redirect("/wl_admin/offers/create")
 
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
