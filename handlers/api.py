@@ -2055,7 +2055,8 @@ async def payTmPrePayment(self, txnid, package, final_amount, user):
     self.write_api_response(data)
     return txnid
 
-class CODprePayment(BaseHandler):
+
+class OfflineModePrePayment(BaseHandler):
     @authenticated
     async def post(self):
         # Aggregate data
@@ -2063,6 +2064,18 @@ class CODprePayment(BaseHandler):
         pack_id = payment_req['pack_id']
         coupon_code = payment_req['coupon_code']
         cod_data = payment_req['cod_data']
+        pay_type = payment_req['pay_type']
+
+        # Verify pay_type (Current plan is to allow for COD & PayTM Wallet)
+        if pay_type not in ['COD']:
+            return self.write_api_response("", False, "Invalid payment type")
+
+        # Verify PIN & Number
+        if str(cod_data['pincode']).isdigit() and str(cod_data['phone']).isdigit():
+            pincode = cod_data['pincode']
+            phone = cod_data['phone']
+        else:
+            return self.write_api_response("", False, "Invalid input details")
 
         # Validate coupon & discout if applicable
         pack_id = int(pack_id)
@@ -2073,12 +2086,9 @@ class CODprePayment(BaseHandler):
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
 
-        # Get user and package details
+        # Get package details
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
-                user = await connection.fetchrow(q, self.current_user)
-                self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
                 q = '''
                     SELECT EP.ID, EP.pack_name, EPWL.pack_curr_price
                     FROM eg_exam_packages AS EP
@@ -2093,11 +2103,6 @@ class CODprePayment(BaseHandler):
             final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)          # Calculate final amount if discount was applied
             txnid = 'COD_%s_%s' % ((uuid4().hex)[:7].upper(), str(random.randint(0,10000)))     # Local reference order id generated from random token
             if final_amount >= 99:
-                if str(cod_data['pincode']).isdigit() and str(cod_data['phone']).isdigit():
-                    pincode = cod_data['pincode']
-                    phone = cod_data['phone']
-                else:
-                    return
                 full_address = {
                     'name' : await self.sanitize_input(cod_data['name']),
                     'email' : await self.sanitize_input(cod_data['email']),
@@ -2107,20 +2112,22 @@ class CODprePayment(BaseHandler):
                     'state' : await self.sanitize_input(cod_data['state']),
                     'phone' : phone
                 }
-                
-                # Status Type
-                #     0 - pending
-                #     1 - despatched
-                #     2 - confirmed
-                #     3 - canceled
-                
+                '''
+                Status Type
+                    0 - Pending
+                    1 - Dispatched
+                    2 - Confirmed
+                    3 - Canceled
+                '''
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = "INSERT INTO eg_%s_offline_payment_session (txnid, final_amount, user_id, coupon_id, package_id, status, type, full_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                        await connection.execute(q, txnid, final_amount, self.current_user, coupon_id, package['id'], 0, 'COD', escape.json_encode(full_address))
-                self.write_api_response({'txnid':txnid})
+                        q = "INSERT INTO eg_%s_offline_payment_session (user_id, coupon_id, package_id, txnid, amount, status, pay_type, full_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, coupon_id, package['id'], txnid, final_amount, 0, pay_type, escape.json_encode(full_address))
+                self.write_api_response({'txnid': txnid})
             else:
                 self.write_api_response("", False, "Minimum amount should be 99")
+        else:
+            self.write_api_response("", False, "Invalid package choosen")
 
 
 class ZeroAmountPostPayment(BaseHandler):

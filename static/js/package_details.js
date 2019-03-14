@@ -389,11 +389,12 @@
 			};
 			var req = {
 				method: 'POST',
-				url: '/payment/offline',
+				url: '/payment/gateways/offline_mode',
 				data: {
 					'pack_id': pack_id,
 					'coupon_code': coupon_code,
-					'cod_data': codDetails
+					'cod_data': codDetails,
+					'pay_type': 'COD'
 				}
 			};
 			$http(req).then(function(response) {
