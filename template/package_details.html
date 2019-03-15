@@ -238,7 +238,7 @@
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
-											<li class="Pay_CoD" ng-if="totalPrice >= 99">
+											<li class="Pay_CoD" ng-if="totalPrice >= 99" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
 													<span class="payMethodTabs"></span>
 														Cash on Delivery

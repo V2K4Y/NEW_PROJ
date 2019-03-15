@@ -27,6 +27,7 @@
 		$scope.payment_data = {};
 		$scope.allSTATES = [];
 		$scope.offlineTXNID = "";
+		$scope.user_data = {};
 		$scope.load = function () {
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
@@ -410,6 +411,24 @@
 			function(){
 				console.log("Something went wrong! Please try again later!");
 			})
+		}
+		$scope.get_user_data = function() {
+			$("#signupLoadingPayment").fadeIn();
+			$http({
+				method: 'GET',
+				url: '/api/v1/mytests/profilecard'
+			}).then(function(response) {
+				$scope.user_data = response.data.result.data;
+				$scope.user_name = $scope.user_data.name;
+				$scope.user_email = $scope.user_data.email;
+				$scope.user_phone = parseInt($scope.user_data.phone_no);
+				$timeout(function(){
+					$("#signupLoadingPayment").fadeOut();
+				},500);
+			},
+			function(error) {
+				console.log("Something went wrong! Please try again later!");
+			});
 		}
 	}]);
 })(angular);
