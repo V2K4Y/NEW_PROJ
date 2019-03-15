@@ -102,7 +102,16 @@ function getStusentsDetails(page_id = null, user = null) {
             `;
             $(".card-footer").html(html);
         } else {
-            $('#student_table').html('<center><h3 class="text-center text-danger">No activity</h3><center>');
+            html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No Activity
+                    </div>
+                </div>`;
+            $('#student_table').html(html);
             $(".card-footer").html('');
         }
     });
