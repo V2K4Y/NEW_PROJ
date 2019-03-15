@@ -1030,7 +1030,7 @@ class MyTestsAttempted(BaseHandler):
         DS = {
             'attempted': ['Attempted', []],
             'bought': ['Packages Bought', []],
-            'pending_purchases': ['Pending Purchases', []]
+            'offline_purchases': ['Offline Purchases', []]
         }
 
         # For tests attempted
@@ -1049,7 +1049,7 @@ class MyTestsAttempted(BaseHandler):
 
         # For pending purchases done through offline mode
         for x in pending_purchases:
-            DS['pending_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
+            DS['offline_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
 
         # Return final DS
         self.write_api_response(DS)

@@ -98,6 +98,53 @@
 								</div>
 							</div>
 							<!-- package end -->
+							<!--  offline start-->
+							<div id="TS_bought" ng-if="bought_test == 2">
+									<div ng-if="!(show_test_data[1].length > 0)">
+										<center><h4>You have not purchased any package yet.</h4></center>
+									</div>
+									<div ng-if="show_test_data[1].length > 0">
+										<div class="MoB_profile_test_paper" ng-repeat="x in show_test_data[1]" ng-click="showPP=!showPP" ng-init="showPP=false">
+											<div class="MoB_tS_Package">
+												<div class="MoB_tS_PackageName">
+													<h3 ng-bind="x[3]"></h3>
+												</div>
+												<div class="MoB_tS_Package_arrow">
+														<p><span style="margin-top:20px;" ng-class="showPP?'fa-angle-up fa':'fa-angle-down fa'"></span></p>
+												</div>
+											</div>
+											<div class="MoB_tS_Package_content_open" ng-show="showPP">
+												<table class="table table-bordered">
+													<tr>
+														<td><b>Name:</b></td>
+														<td ng-bind="x[2]"></td>
+													</tr>
+													<tr>
+														<td><b>TXN ID:</b></td>
+														<td ng-bind="x[3]"></td>
+													</tr>
+													<tr>
+														<td><b>Payment Type:</b></td>
+														<td ng-bind="x[1]"></td>
+													</tr>
+													<tr>
+														<td><b>Amount:</b></td>
+														<td ng-bind="'₹ '+x[4]"></td>
+													</tr>
+													<tr>
+														<td><b>Status:</b></td>
+														<td><span class="label" ng-class="x[5]==0?'label-warning':(x[5]==1?'label-primary':(x[5]==2?'label-success':(x[5]==3?'label-danger':'')))" ng-bind="offline_purchases_status[x[5]]"></span></td>
+													</tr>
+													<tr>
+														<td><b>Date:</b></td>
+														<td ng-bind="nonDevReadableDateTime(x[6])"></td>
+													</tr>
+												</table>
+										</div>
+										</div>
+									</div>
+								</div>
+								<!-- offline end -->
 
 							<div class="test_exam_load_more" ng-if="show_test_data[1].length > 10" ng-show="moreValue == false">
 								<a ng-if="bought_test == 0" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 10"></span> More Test<span ng-if="show_test_data[1].length > 11">s</span> +</a>
