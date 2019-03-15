@@ -32,12 +32,41 @@ function getOfflinePaymentDetails(){
                         <span class="badge badge-${getColorCodeByStatus(data[3])}">${statusArr[data[3]]}</span>
                     </td>
                     <td class="align-middle">
-                        <button class="btn btn-primary btn-sm" type="button" onclick="getFullDetails(${data[0]}, ${data[3]})" data-toggle="modal" data-target=".order-modal-lg">Click Here</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="getFullDetails(${data[0]}, ${data[3]})" data-toggle="modal" data-target=".order-modal-lg">${data[3] < 2 ? 'Update Status' : 'Details'}</button>
                     </td>
                 </tr>
             `;
         });
-        $('#payment_offline_table').html(html);
+        if (html) {
+            html = `
+                <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">TXNID</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Order Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${html}
+                    </tbody>
+                </table>
+                `;
+        } else {
+            html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No Activity
+                    </div>
+                </div>`;
+        }
+        $('#card_transactions_table .card-body').html(html);
         $('#card_transactions_table').fadeIn(500);
     });
 }
@@ -154,7 +183,7 @@ function getFullDetails(payment_id, status) {
 
 function updateOrder(id, status) {
     if(status == 1) {
-        var confirm_message = "Are you sure the order its dispatched ?"
+        var confirm_message = "Are you sure the order is dispatched ?"
         if(!confirm(confirm_message)) {
             return
         }
