@@ -1020,8 +1020,9 @@ class MyTestsAttempted(BaseHandler):
 
                 # Get any pending purchases made by user
                 q = '''
-                    SELECT id, txnid, amount, status, date_created
-                    FROM eg_%s_offline_payment_session
+                    SELECT OPS.id AS order_id, OPS.pay_type, EP.pack_name, OPS.txnid, OPS.amount, OPS.status, OPS.date_created
+                    FROM eg_%s_offline_payment_session AS OPS
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = OPS.package_id
                     WHERE user_id=$1 AND status = ANY(array[0, 1]);
                     ''' % self.eg_hosttable_prefix
                 pending_purchases = await connection.fetch(q, self.current_user)
@@ -1048,7 +1049,7 @@ class MyTestsAttempted(BaseHandler):
 
         # For pending purchases done through offline mode
         for x in pending_purchases:
-            DS['pending_purchases'][1].append([x['id'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
+            DS['pending_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
 
         # Return final DS
         self.write_api_response(DS)
