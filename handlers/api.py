@@ -1006,6 +1006,7 @@ class MyTestsAttempted(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 attempted = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
+
                 # Get data of packages bought
                 q = '''
                     SELECT EP.pack_name, PT.id AS transaction_id
@@ -1017,9 +1018,18 @@ class MyTestsAttempted(BaseHandler):
                 bought = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
 
+                # Get any pending purchases made by user
+                q = '''
+                    SELECT id, txnid, amount, status, date_created
+                    FROM eg_%s_offline_payment_session
+                    WHERE user_id=$1 AND status = ANY(array[0, 1]);
+                    ''' % self.eg_hosttable_prefix
+                pending_purchases = await connection.fetch(q, self.current_user)
+
         DS = {
             'attempted': ['Attempted', []],
-            'bought': ['Packages Bought', []]
+            'bought': ['Packages Bought', []],
+            'pending_purchases': ['Pending Purchases', []]
         }
 
         # For tests attempted
@@ -1035,6 +1045,10 @@ class MyTestsAttempted(BaseHandler):
         for x in bought:
             # DS['bought'][1] = ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
             DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
+
+        # For pending purchases done through offline mode
+        for x in pending_purchases:
+            DS['pending_purchases'][1].append([x['id'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
 
         # Return final DS
         self.write_api_response(DS)
