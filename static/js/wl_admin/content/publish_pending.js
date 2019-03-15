@@ -24,17 +24,20 @@ function getPendingData() {
         $('.data_area').fadeIn();
     });
 }
+
 function getActionButtons(l5_id) {
     return `
     <button class="btn btn-sm btn-warning" type="button" id="ren_${l5_id}" onclick="render(this)">Render</button>
     <button class="btn btn-sm btn-success" type="button" id="pub_${l5_id}" onclick="publish(this)">Publish</button>
     `;
 }
+
 function render(obj) {
     var id = $(obj).attr('id').split('_')[1];
     var url = `/testapp/${id}?render=test_mode`;
     window.open(url, '_blank');
 }
+
 function publish(obj) {
     var id = $(obj).attr('id').split('_')[1];
     var url = "/api/v1/wl_admin/ajax_content_publish_pending"
@@ -49,6 +52,7 @@ function publish(obj) {
         alertUpdate(0, "You are not authorized to publish");
     });
 }
+
 function alertUpdate(status, msg) {
     // Remove existing classes
     $('.egAlertTop div').removeClass('alert-success');
@@ -64,13 +68,14 @@ function alertUpdate(status, msg) {
     // Alert
     $(".egAlertTop").fadeIn(500).delay(2000).fadeOut();
 }
+
 function noDataAction() {
-    $('.card-body').html(`
-    <div>
-    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-    </div>
-    <div>
-    All tests published.
-    </div>
-    `);
+    var html = `
+        <div>
+            <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+        </div>
+        <div>
+            All tests published.
+        </div>`;
+    $('.card-body').html(html);
 }

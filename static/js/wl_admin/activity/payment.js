@@ -77,7 +77,16 @@ function getPaymentDetails(date_data = null, amount_data = null) {
                 TRANSACTION_GRAPH.destroy();
                 $('#transactions_graph').fadeOut(500);
             }
-            $('#card_transactions_table table').html('<b class="text-center text-danger">No activity</b>');
+            var html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No Activity
+                    </div>
+                </div>`;
+            $('#card_transactions_table table').html(html);
         }
         $('#card_transactions_table').fadeIn(500);
     });

@@ -3,6 +3,7 @@ from tornado.web import escape, HTTPError
 from settings import replaceImage, replaceSupSub
 from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
 from settings import broadcastUpdate, updateNewL3packageMap, privilegeClientL1L2L3L4Creation
+from .api import awaitPaymentSuccess
 import os
 from uuid import uuid4
 from hashlib import sha256
@@ -67,6 +68,12 @@ class PaymentActivity(BaseHandler):
     @userLevel5
     def get(self):
         self.render("wl_admin/activity/payment.html")
+
+
+class PaymentOfflineActivity(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/activity/payment_offline.html")
 
 
 class StudentActivity(BaseHandler):
@@ -1488,6 +1495,63 @@ class ajaxPaymentActivity(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
         self.write_api_response(data)
+
+
+class ajaxPaymentOfflineActivity(BaseHandler):
+    @userLevel6
+    async def get(self):
+        payment_id = self.get_argument('id', None)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if payment_id:
+                    # Fetch details using payment_id
+                    q = '''
+                        SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone,
+                        EEP.pack_name, EEP.price AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
+                        FROM eg_%s_offline_payment_session AS EOPS
+                        INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
+                        INNER JOIN eg_exam_packages AS EEP ON EOPS.package_id = EEP.id
+                        LEFT JOIN eg_%s_coupons AS EC ON EOPS.coupon_id = EC.id
+                        WHERE EOPS.id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetchrow(q, int(payment_id))
+                else:
+                    # Fetch all data to be displayed on offline payment homepage
+                    q = "SELECT id, txnid, amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering all offline payment data")
+        if payment_id:
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], float(res['pack_price']), int(res['pack_validity']), res['full_address'], res['coupon_code']]
+        else:
+            data = [[_['id'], _['txnid'], float(_['amount']), int(_['status']), str(_['date_created'])] for _ in res]
+        self.write_api_response(data)
+
+    @userLevel6
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        payment_id = data['id']
+        status = data['status']
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Update status and get transaction session
+                q = "UPDATE eg_%s_offline_payment_session SET status = $1 WHERE id = $2 RETURNING *;" % self.eg_hosttable_prefix
+                trans_sess = await connection.fetchrow(q, int(status), int(payment_id))
+                if status == 2:
+                    # "2" implies that payment received has been acknowledged
+                    # Create a temp session in eg_payment transaction for a transparent use of existing payment functionality
+                    q = '''
+                        INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id)
+                        VALUES ($1, $2, $3, $4, $5, $6);
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, trans_sess['txnid'], trans_sess['txnid'], trans_sess['pay_type'],
+                                             trans_sess['user_id'], trans_sess['coupon_id'], trans_sess['package_id'])
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session." % trans_sess['txnid'])
+
+        if status == 2:
+            # Previous connection should be released as "awaitPaymentSuccess" will start a new connection. Otherwise above changes won't be visible to new connection.
+            await awaitPaymentSuccess(self, trans_sess['txnid'], trans_sess['amount'])
+
+        self.write_api_response(1)
 
 
 class ajaxStudentActivity(BaseHandler):

@@ -722,6 +722,38 @@ CREATE TABLE eg_global_revenue_settlement (
 );
 '''
 
+'''
+For capturing offline payments like COD, PayTM wallet
+  • txnid        : Local transaction id for edugorilla shared to users
+  • amount       : Final amount with or withou using coupon
+  • coupon_id    : Can be NULL if you don't use any coupon
+  • status       : Staus of the offline Payment
+                    0 - Pending
+                    1 - Dispatched
+                    2 - Confirmed
+                    3 - Canceled
+  • pay_type     : Type of offline payment like COD or PayTM wallet
+  • full_address : Address of the buyer
+'''
+eg_offline_payment_session = '''
+CREATE TABLE eg_%s_offline_payment_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupon_id INTEGER,
+    package_id INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    status NUMERIC(1) NOT NULL,
+    pay_type VARCHAR(5) NOT NULL,
+    full_address TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -848,6 +880,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
+            await connection.execute(eg_offline_payment_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
