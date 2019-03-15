@@ -654,17 +654,52 @@ class TaxonomyCreateL5(BaseHandler):
 class ajaxOffers(BaseHandler):
     @userLevel5
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.offer_info
-                    FROM eg_%s_exam_package_wl_client AS EEPWC
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EEPWC.id
-                    ORDER BY id ASC;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q)
-        data = [ [ x['id'], x['pack_name'], int(x['validity']), int(x['pack_curr_price']), x['offer_info'] ] for x in res ]
-        self.write_api_response(data)
+        dropdown = self.get_argument('dropdown',None)
+        if dropdown is None:
+            data = dict()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT id, offer_info, date_created
+                        FROM eg_%s_offers
+                        ORDER BY id ASC;
+                        ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+            data = [ [ x['id'], x['offer_info'], str(x['date_created']) ] for x in res ]
+            self.write_api_response(data)
+
+        else:
+            data = dict()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if dropdown != 'PT_5':
+                        q = '''
+                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            FROM eg_exam_packages AS EEP
+                            INNER JOIN eg_1_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            INNER JOIN eg_examid_package_map_theoretical AS EEPMT ON EEPMT.package_id = EEP.id
+                            INNER JOIN eg_exams AS EE ON EE.id = EEPMT.exam_id
+                            WHERE pack_type=$1
+                            ORDER BY EEP.pack_name
+                            '''
+                    else:
+                        q = '''
+                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            FROM eg_exam_packages AS EEP
+                            INNER JOIN eg_1_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            INNER JOIN eg_examid_package_map_theoretical AS EEPMT ON EEPMT.package_id = EEP.id
+                            INNER JOIN eg_sections AS ES ON ES.id = EEPMT.section_id
+                            WHERE pack_type=$1
+                            ORDER BY EEP.pack_name
+                            '''
+                    res = await connection.fetch(q, dropdown)
+            for x in res:
+                if x['pack_name'] in data:
+                    if data[ x['pack_name'] ][len(data[ x['pack_name'] ])-1][0] != x['id']:
+                        data[ x['pack_name'] ].append( [x['id'], int(x['validity']), int(x['price'])] )
+                else:
+                    data[ x['pack_name'] ] = [ [x['id'], int(x['validity']), int(x['price'])] ]
+            self.write_api_response(data)
 
     @userLevel5
     async def post(self):
@@ -678,28 +713,46 @@ class ajaxOffers(BaseHandler):
                 f.write(filehandle['body'])
                 self.settings['log'].info(" >> File successfully written to disk.")
             return file_abspath
-            
-        pack_id = self.get_argument('pack_id',None)
-        if pack_id is None:
-            #Aggregate Data
-            data = dict()
-            data['text'] = self.get_body_argument('offer_text')
-            data['package'] = int(self.get_body_argument('offer_package'))
-            form_file = self.request.files.get('offer_img')
-            if form_file:
-                data['img'] = saveFile(form_file[0])
-            else:
-                data['img'] = self.get_body_argument('offer_img_1')
+
+        offer_id = self.get_argument('offer_id',None)
+        if offer_id is None:
+            data = {
+                'pack_type': self.get_body_argument('offer_pack_type'),
+                'pack_name': self.get_body_argument('offer_package'),
+                'packages': []
+            }
+            package_ids = self.get_body_arguments('offers_checkbox')
+            images_arr = self.request.files.get('offer_img')
+            old_images = self.get_body_arguments('offer_img_1')
+
+            for x in range(len(images_arr)):
+                img = ''
+                pck = ''
+                if package_ids[x] is not None:
+                    pck =  int(package_ids[x])
+
+                form_file = images_arr[x]
+                if form_file:
+                    img = saveFile(form_file)
+                else:
+                    img =  old_images[x]
+                data['packages'].append( [pck, img] )
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_%s_exam_package_wl_client SET offer_info=$1 WHERE id=$2;" % self.eg_hosttable_prefix
-                    await connection.execute(q, escape.json_encode(data), data['package'] )
+                    q = "INSERT INTO eg_%s_offers (offer_info) VALUES ($1) RETURNING ID;" % self.eg_hosttable_prefix
+                    id = await connection.fetch(q, escape.json_encode(data) )
+
+                    for x in data['packages']:
+                        q = "INSERT INTO eg_%s_offer_package_map (offer_id, package_id) VALUES ($1, $2)" % self.eg_hosttable_prefix
+                        await connection.execute(q, id[0]['id'], x[0] )
         else:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_%s_exam_package_wl_client SET offer_info = NULL WHERE id=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, int(pack_id) )
+                    q = "DELETE FROM eg_%s_offers WHERE id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, int(offer_id) )
         return self.redirect("/wl_admin/offers/create")
+
 
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5

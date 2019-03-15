@@ -324,19 +324,31 @@ class EC_L4(BaseHandler):
 
 class Offers(BaseHandler):
     async def get(self):
+        data = {
+            'offers': []
+        }
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EEPWC.id, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.offer_info, EEP.pack_name, EEP.validity, EEPWC.pack_descr
-                    FROM eg_%s_exam_package_wl_client AS EEPWC
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EEPWC.id
-                    ''' % self.eg_hosttable_prefix
+                    SELECT EO.id, EO.offer_info, EEPWC.id AS pack_id, EEP.pack_name, EEP.pack_type, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEP.description
+                    FROM eg_1_offers AS EO
+                    INNER JOIN eg_1_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                    INNER JOIN eg_1_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
+                    '''
                 offer_data = await connection.fetch(q)
 
-        data = []
-        for x in offer_data:
-            if x['offer_info']:
-                data.append( [x['id'], int(x['pack_curr_price']), int(x['pack_orig_price']), x['offer_info'], x['pack_name'], int(x['validity']), x['pack_descr']] )
+                for x in offer_data:
+                    offer_info = escape.json_decode(x['offer_info'])
+                    for y in offer_info['packages']:
+                        
+                        tmp = dict()
+                        tmp['pack_type'] = offer_info['pack_type']
+                        tmp['pack_name'] = offer_info['pack_name']
+                        tmp['desc'] = x['description']
+                        tmp['l5_count'] = x['l5_test_count']
+                        tmp['packages'] = [ y[1], "/cart/exam_package/%s" % y[0], int(x['pack_curr_price']), int(x['pack_orig_price']), int(x['validity']) ]
+                    data['offers'].append(tmp)
         self.write_api_response(data)
 
 

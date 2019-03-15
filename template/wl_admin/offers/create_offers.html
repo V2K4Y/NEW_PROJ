@@ -30,14 +30,37 @@
             <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers" method="post" enctype="multipart/form-data" id="form_1">
                 <div class="card-body">
                     <div id="offers">
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label" for="offer_pack_type">Select Package Type</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="updateDropdown(this.value)">
+                                    <option value="PT_1"> PT_1 </option>
+                                    <option value="PT_2"> PT_2 </option>
+                                    <option value="PT_3"> PT_3 </option>
+                                    <option value="PT_4"> PT_4 </option>
+                                    <option value="PT_5"> PT_5 </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-2 col-form-label" for="offer_package">Select Package</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="offer_package" name="offer_package" onchange="updateLastDropdown(this.value)">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row" style="display:none;">
+                            <label class="col-md-2 col-form-label" for="select_offers">Select Offers</label>
+                            <div class="col-md-9" id="fill_offers">
+                            </div>
+                        </div>
+                        <div id="images">
+                        </div>
                     </div>
                 </div>
                 <div class="card-footer">
                     <button class="btn btn-sm btn-primary" type="submit" id="submitBtn">
                         <i class="fa fa-dot-circle-o"></i> Submit
-                    </button>
-                    <button class="btn btn-sm btn-danger" type="button" id="resetBtn">
-                        <i class="fa fa-ban"></i> Reset
                     </button>
                 </div>
             </form>
