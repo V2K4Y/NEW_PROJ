@@ -24,11 +24,13 @@ function getOfflinePaymentDetails(){
                     <td class="align-middle">${index + 1}</td>
                     <td class="align-middle">${data[1]}</td>
                     <td class="align-middle">${data[2]}</td>
-                    <td class="align-middle ${(data[3]==0?'text-warning':(data[3]==1?'text-primary':(data[3]==2?'text-success':'text-danger')))}">${statusArr[data[3]]}</td>
                     <td class="align-middle">
                         <div>${nonDevReadableDateTime(data[4])}</div>
                         <div class="small text-muted">${getTimeDifference(data[4])}</div>
-                    </td class="align-middle">
+                    </td>
+                    <td class="align-middle">
+                        <span class="badge badge-${getColorCodeByStatus(data[3])}">${statusArr[data[3]]}</span>
+                    </td>
                     <td class="align-middle">
                         <button class="btn btn-primary btn-sm" type="button" onclick="getFullDetails(${data[0]}, ${data[3]})" data-toggle="modal" data-target=".order-modal-lg">Click Here</button>
                     </td>
@@ -137,7 +139,7 @@ function getFullDetails(payment_id, status) {
             if (status < 2) {
                 footer_html = `
                     <div class="col-md-6">
-                        <button type="button" class="btn ${status==0?'btn-primary':'btn-success'} float-right" onclick="updateOrder(${payment_id}, ${status+1})">${status==0?'Order Dispatched':(status==1?'Confirm Order':'')}</button>
+                        <button type="button" class="btn ${status==0?'btn-primary':'btn-success'} float-right" onclick="updateOrder(${payment_id}, ${status+1})">${status==0?'Order Dispatched':(status==1?'Activate Package':'')}</button>
                     </div>
                     <div class="col-md-6">
                         <button type="button" class="btn btn-danger" onclick="updateOrder(${payment_id}, 3)">Cancel Order</button>
@@ -191,6 +193,21 @@ function updateOrder(id, status) {
     });
 }
 
+
+//######## UTILITY FUNCTIONS #################################
+
+function getColorCodeByStatus(status) {
+    if(status == 0) {
+        return 'warning';
+    } else if(status == 1) {
+        return 'primary';
+    } else if(status == 2) {
+        return 'success';
+    } else if(status == 3) {
+        return 'danger';
+    }
+}
+
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
@@ -203,3 +220,5 @@ function generateAlert(status, msg) {
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
+
+//############################################################
