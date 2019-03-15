@@ -28,7 +28,7 @@
 			<div class="row">
 				<div class="col-xs-12">
 					<ul class="nav nav-tabs mob_prof_score_camparison_tabs">
-						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
+						<li ng-hide="key == 'offline_purchases' && value[1].length == 0" ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought' || key == 'offline_purchases'" ng-bind="'('+value[1].length+')'"></span></a></li>
 					</ul>
 					<!-- <div ng-if="ajaxLoading" class="update_loading">
 						<center><img src="{{ static_url('images/gif/spinner.gif') }}" /></center>
@@ -108,6 +108,7 @@
 											<div class="MoB_tS_Package">
 												<div class="MoB_tS_PackageName">
 													<h3 ng-bind="x[3]"></h3>
+													<span class="label" ng-class="x[5]==0?'label-warning':(x[5]==1?'label-primary':(x[5]==2?'label-success':(x[5]==3?'label-danger':'')))" ng-bind="offline_purchases_status[x[5]]"></span>
 												</div>
 												<div class="MoB_tS_Package_arrow">
 														<p><span style="margin-top:20px;" ng-class="showPP?'fa-angle-up fa':'fa-angle-down fa'"></span></p>
