@@ -155,13 +155,14 @@
                             <i class="fa fa-edit"></i>Section Details
                             <div class="card-header-actions">
                                 <span class="card-header-action" style="cursor:pointer;" onclick="showInfo()">
-                                    <small class="" style="color:firebrick;font-size: 83%;">DOCS</small>
+                                    <small class="text-muted">DOCS</small>
                                 </span>
                             </div>
                         </div>
                         <div class="card-body test_detail">
                         </div>
                         <div class="card-footer text-center">
+                            <input type="submit" style="display:none;">
                             <button class="btn btn-sm btn-primary" type="button" onclick="submitCheck()">
                                 <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                             </button>
@@ -169,28 +170,28 @@
                     </div>
                 </div>
             </div>
-            <!-- Submit Modal -->
-            <div class="row" style="z-index: 1;">
-                <div class="modal fade" id="submitModal" tabindex="-1" role="dialog" aria-labelledby="submitModal"
-                    style="display: none;" aria-hidden="true">
-                    <div class="modal-dialog modal-danger" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h4 class="modal-title">Do you really want to submit the created Tests?</h4>
-                                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">×</span>
-                                </button>
-                            </div>
-                            <div class="modal-footer">
-                                <input type="submit" style="display: None;">
-                                <button class="btn btn-danger" type="button" id="btnSubmit" onclick="formSubmit()">Submit</button>
-                                <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                            </div>
-                        </div>
-                    </div>
+        </form>
+    </div>
+</div>
+
+<!-- Submit Modal -->
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="submitModal" tabindex="-1" role="dialog" aria-labelledby="submitModal"
+        style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Do you really want to submit the created Tests?</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" type="button" id="btnSubmit" onclick="formSubmit()">Submit</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
                 </div>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 
