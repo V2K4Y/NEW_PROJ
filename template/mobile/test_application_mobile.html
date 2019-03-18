@@ -142,7 +142,8 @@
 								        	<th>Negative Marks</th>
 											<th>Positive Marks</th>
 											<th ng-if="test_data.sec_timing">Sectional Timing</th>
-								    	</tr>
+											<th ng-if="optionalCats.length > 0">Type</th>
+										</tr>
 								   </thead>
 								   <thead ng-if="viewLangINS=='HIN'">
 								    	<tr>
@@ -153,7 +154,8 @@
 								        	<th>नकारात्मक अंक</th>
 											<th>सकारात्मक अंक</th>
 											<th ng-if="test_data.sec_timing">अनुभागीय समय</th>
-								    	</tr>
+											<th ng-if="optionalCats.length > 0">प्रकार</th>
+										</tr>
 								   </thead>
 								   <thead ng-if="viewLangINS=='TEL'">
 										<tr>
@@ -164,6 +166,7 @@
 											<th>ప్రతికూల మార్కులు</th>
 											<th>అనుకూల మార్కులు</th>
 											<th ng-if="test_data.sec_timing">సెక్షనల్ టైమింగ్</th>
+											<th ng-if="optionalCats.length > 0">రకం</th>
 										</tr>
 									</thead>
 								   <tbody>
@@ -185,9 +188,24 @@
 												</li>
 											</td>
 											<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
-								      	</tr>
+											<td class="text-center" ng-if="optionalCats.length > 0"><span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span></td>
+										</tr>
 								   </tbody>
 								</table>
+								<div ng-if="optionalCats.length > 0">
+									<b class="text-danger">Choose maximum {{!test_data['mx_non_comp']}} Optional Section{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b>
+									<table>
+										<tr>				
+											<td>
+												<div class="checkbox" ng-repeat="item in optionalCats">
+													<label>
+														<input type="checkbox" name="mycheckbox" ng-model= "item.checked" ng-click="checkedFun(item)" ng-disabled="checkedCount >= test_data['mx_non_comp'] && !item.checked" ng-value='item.id' ng-checked='item.checked'/> {{!item.name[defaultLangINT]}}
+													</label>
+												</div>
+											</td>
+										</tr>
+									</table>
+								</div>
 								<b class="table-arrow table-left-arrow" id="leftArrow"><i class="fa fa-angle-left"></i></b>
 								<b class="table-arrow table-right-arrow" id="rightArrow"><i class="fa fa-angle-right"></i></b>
 	  							<ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
@@ -243,7 +261,7 @@
 							</div>
 							<div class="ts_inst_link_div">
 								<div class="ts_inst_lang ts_inst_link_div_left">
-									<button ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test();toggleFullScreen();">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
+									<button ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn ts_inst_link_btn ts_inst_begin_btn" ng-click="start_test();toggleFullScreen();">I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>	
 								</div>
 								<div class="ts_inst_gn_heading ts_inst_link_div_left">
 									<button ng-click="nis('prev')" type="button" class="btn ts_inst_link_btn ts_inst_previous"><i class="fa fa-angle-left"></i>&nbsp; Previous</button>	
