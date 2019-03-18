@@ -24,17 +24,10 @@ function updateLanguage() {
 }
 
 function addSection() {
-    
-    $('#mn_non_com_sctn').removeAttr('required');
-    $('#mx_non_com_sctn').removeAttr('required');
     // General existing form checks
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
-    }
-    if ($('#enable_optional_sec').prop("checked")){
-        $('#mn_non_com_sctn').prop('required',true);
-        $('#mx_non_com_sctn').prop('required',true);
     }
     // First section click actions
     if (SEC_COUNT == 0) {
@@ -56,11 +49,7 @@ function addSection() {
                 elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="0" max="10800" required>`;
             } else if (type == 'checkbox') {
                 // Optional
-                if ( input_name===`non_compulsory_`+SEC_COUNT ) {
-                    elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
-                } else {
-                    elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
-                }
+                elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
             }
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
@@ -177,6 +166,10 @@ function formSubmit() {
 }
 
 function submitCheck() {
+    if ($('#enable_optional_sec').prop("checked")){
+        $('#mn_non_com_sctn').prop('required',true);
+        $('#mx_non_com_sctn').prop('required',true);
+    }
     if ( !$('form')[0].checkValidity() ) {
         $("form input[type='submit']").click();
         $('html, body').animate({scrollTop: '0px'}, 500);

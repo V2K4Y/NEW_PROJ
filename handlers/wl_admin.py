@@ -552,8 +552,6 @@ class TaxonomyCreateL5(BaseHandler):
             L5_DATA['qdata']['optional_sec'] = enable_optional_sec
             L5_DATA['qdata']['mn_non_comp'] = mn_non_comp_sctn
             L5_DATA['qdata']['mx_non_comp'] = mx_non_comp_sctn
-        else:
-            L5_DATA['qdata']['optional_sec'] = enable_optional_sec
 
         # Section count is variable. So keep iterating until the next in pattern is not found.
         sec_details, sec_count = [], 0
