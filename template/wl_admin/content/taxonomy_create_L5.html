@@ -125,6 +125,24 @@
                                     <input class="pull-left-md" type="checkbox" id="enable_sec_timing" name="enable_sec_timing" value="1" onclick="toggleTestDuration();">
                                 </div>
                             </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="enable_optional_sec">Optional Section</label>
+                                <div class="col-md-9">
+                                    <input class="pull-left-md" type="checkbox" id="enable_optional_sec" name="enable_optional_sec" value="1" onclick="toggleOptionalSection();">
+                                </div>
+                            </div>
+                            <div class="form-group row" style="display:none;">
+                                <label class="col-md-3 col-form-label" for="mn_non_com_sctn">Minimum Allowed Non-Compulsory Sections</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="number" id="mn_non_com_sctn" name="mn_non_com_sctn" min="1" max="10" step="1">
+                                </div>
+                            </div>
+                            <div class="form-group row" id="mncs" style="display:none;">
+                                <label class="col-md-3 col-form-label" for="mx_non_com_sctn">Maximum Allowed Non-Compulsory Sections</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="number" id="mx_non_com_sctn" name="mx_non_com_sctn" min="1" max="10" step="1">
+                                </div>
+                            </div>
                         </div>
                         <div class="card-footer text-center">
                             <button class="btn btn-sm btn-warning" type="button" onclick="addSection()">
@@ -137,14 +155,15 @@
                             <i class="fa fa-edit"></i>Section Details
                             <div class="card-header-actions">
                                 <span class="card-header-action" style="cursor:pointer;" onclick="showInfo()">
-                                    <small class="text-muted">docs</small>
+                                    <small class="text-muted">DOCS</small>
                                 </span>
                             </div>
                         </div>
                         <div class="card-body test_detail">
                         </div>
                         <div class="card-footer text-center">
-                            <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#submitModal">
+                            <input type="submit" style="display:none;">
+                            <button class="btn btn-sm btn-primary" type="button" onclick="submitCheck()">
                                 <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                             </button>
                         </div>
@@ -154,6 +173,28 @@
         </form>
     </div>
 </div>
+
+<!-- Submit Modal -->
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="submitModal" tabindex="-1" role="dialog" aria-labelledby="submitModal"
+        style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Do you really want to submit the created Tests?</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" type="button" id="btnSubmit" onclick="formSubmit()">Submit</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal -->
 <div class="row" style="z-index: 1;">
     <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
@@ -186,28 +227,11 @@
                             </div>
                             For example: <span style="border: 1px solid; padding: 0 5px;">1.25, 2</span>
                         </li>
+                        <li>
+                            <div style="font-weight: bold;">Mark as Non-Compulsory tag is used to mark section as Optional, i.e. user has option to attempt among Non-Compulsory sections if maximum allowed Non-Compulsory Sections is greater than 1.
+                            </div>
+                        </li>
                     </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Submit Modal -->
-<div class="row" style="z-index: 1;">
-    <div class="modal fade" id="submitModal" tabindex="-1" role="dialog" aria-labelledby="submitModal" style="display: none;"
-        aria-hidden="true">
-        <div class="modal-dialog modal-danger" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Do you really want to submit the created Tests?</h4>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-danger" type="submit" id="btnSubmit" onclick="formSubmit()">Submit</button>
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
                 </div>
             </div>
         </div>
