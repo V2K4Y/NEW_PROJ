@@ -369,6 +369,12 @@ For testpackages that will be offered
         • PT_4 : Unlocks 1 L2
         • PT_5 : Unlocks 1 L3
 
+"bundle_id"
+    • This column is meant to identify packages that belong to the same "group".
+      By "group", it implies that they unlock the same exams, but differ in terms of validity, as a consequence of which they can differ in price as well.
+    • Hence packages in same group will have matching bundle_id
+    • As of now they are supposed to be automatically updated by the utility "util/auto_update/autoAssignBundleIdToPackages.py"
+
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
     • 1: Applicable on level 1
@@ -384,6 +390,7 @@ CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
     pack_name VARCHAR(255) NOT NULL,
     pack_type VARCHAR(5) NOT NULL,
+    bundle_id INTEGER NOT NULL,
     description TEXT NOT NULL,
     price NUMERIC(7, 2) NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
