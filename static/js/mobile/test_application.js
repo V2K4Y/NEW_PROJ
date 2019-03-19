@@ -483,7 +483,7 @@
 				typeAns = 'SL';
 			}
 			else {
-				if($scope.show_single_question.qtmpl == 2 || $scope.show_single_question.qtmpl == 4 || $scope.show_single_question.qtmpl == 5) {
+				if($scope.show_single_question.qtmpl == 2) {
 					$scope.temp_ans_arr = $scope.answer_key;
 				}
 				else {
@@ -549,8 +549,8 @@
 				if (index_id > -1) {
 					if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr')) {
 						var answer_keys = $scope.user_input_arr[sec_index_id].sec_data[index_id]['ans_arr'];
-						if (answer_keys) {
-							return answer_keys;
+						if (answer_keys[0]) {
+							return answer_keys[0];
 						}
 						else {
 							return "";
