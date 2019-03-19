@@ -471,16 +471,17 @@ class TestEvaluation(BaseHandler):
                 else:
                     if 'ans_arr' in user_input:
                         '''
-                        This design is flexible with the multiple choice input as well.
-                        To obtain correct score, all the option for that question need to be correct.
-                        Also the answer array that is stored in eg_user_report is modified in accordance with the test report generation requirements.
+                        Some design choices to be aware of regarding 'ans_arr':
+                            1. For consistency, always array is expected from: user_input['ans_arr']
+                               This is saved as in the same form in report insight.
+                               So across all API calls (test evaluation, receiving submitted data later, ...) same idea has to be carried.
                         '''
                         lang_code = str(user_input['lang_code'])
                         qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
                         '''
-                        1,2,3 : 4 options, multi-tick, true/false
-                        4 : Subjective numeric
-                        5 : subjective non numeric
+                        1, 2, 3 : 4 options, multi-tick, true/false
+                        4       : Subjective numeric
+                        5       : subjective non numeric
                         '''
                         all_correct = True
                         orig_ans_arr_mod = []
@@ -493,7 +494,7 @@ class TestEvaluation(BaseHandler):
                                     if int(idx) not in orig_ans_arr_mod:
                                         all_correct = False
                                         break
-                        if qtmpl in [2]:
+                        if qtmpl == 2:
                             orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
                             correct_count = 0
                             for idx in user_input['ans_arr']:
@@ -507,15 +508,21 @@ class TestEvaluation(BaseHandler):
                                 # In short: Partially correct with no combination of wrong
                                 max_mark = qdata_reformed[sec_id]['sec_questions'][qid][0]
                                 qdata_reformed[sec_id]['sec_questions'][qid][0] = (correct_count * max_mark)/len(orig_ans_arr_mod)
-                        elif qtmpl in [4]:
+                        elif qtmpl == 4:
                             orig_ans_arr_mod = orig_ans_arr[lang_code][0]
-                            user_input_ans = float(user_input['ans_arr'])
-                            if not( float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1]) ):
+                            # Temporary check to ensure compliance
+                            if not isinstance(user_input['ans_arr'], list):
+                                return self.write_api_response('', False, "qtmpl 4 should be array")
+                            user_input_ans = float(user_input['ans_arr'][0])
+                            if not(float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1])):
                                 all_correct = False
-                        elif qtmpl in [5]:
-                            orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
-                            user_input_ans = str(user_input['ans_arr'])
-                            if user_input_ans != orig_ans_arr_mod:
+                        elif qtmpl == 5:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                            # Temporary check to ensure compliance
+                            if not isinstance(user_input['ans_arr'], list):
+                                return self.write_api_response('', False, "qtmpl 5 should be array")
+                            user_input_ans = str(user_input['ans_arr'][0])
+                            if user_input_ans != orig_ans_arr_mod[0]:
                                 all_correct = False
                         if all_correct:
                             insight[sec_id]['correct'] += 1
@@ -726,11 +733,11 @@ class TestReportSubmissionData(BaseHandler):
                 # Keep the default language for questions that were not choosen by user
                 lang_code = res['default_language']
                 '''
-                > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
-                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
-                > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
-                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
-                > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                • While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                  because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                • Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                  the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
                   Hence get is extensively used with proper return types
                 '''
                 if rep.get(que['qid']):
@@ -738,13 +745,6 @@ class TestReportSubmissionData(BaseHandler):
                     qtmpl = que['qtmpl']
                     orig_ans_arr = rep[que['qid']][1]
                     orig_user_input = rep[que['qid']][2]
-                    # for template 4, user_input for attempted was an string hence converting it to array
-                    if qtmpl in [4]:
-                        orig_user_input = [ orig_user_input ]
-                    # for template 5, correct_answer and user_input for attempted was an string hence converting it to array
-                    if qtmpl in [5]:
-                        orig_ans_arr = [ orig_ans_arr ]
-                        orig_user_input = [ orig_user_input ]
                     correct_answer = orig_ans_arr
                     user_input     = orig_user_input
                     lang_code      = rep[que['qid']][3]
