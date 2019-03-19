@@ -31,11 +31,12 @@ function addSection() {
     }
     // First section click actions
     if (SEC_COUNT == 0) {
-        $('#infoModal').modal("show");                  // Show instructions in modal
-        $('#lang_supported').attr("disabled", true);    // Disable further language selection
-        $('#enable_sec_timing').attr("disabled", true);        // Disable sectional timing toggle
-        $('#enable_optional_sec').attr("disabled", true);
-        $('.card_003').show();                          // Unhide section card
+        $('#infoModal').modal("show");                          // Show instructions in modal
+        $('#lang_supported').attr("disabled", true);            // Disable further language selection
+        $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
+        $('#enable_optional_sec').attr("disabled", true);       // Disable optional section toggle
+        $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
+        $('.card_003').show();                                  // Unhide section card
     }
     // Geneal section add
     if (SEC_COUNT < 10) {
@@ -166,9 +167,9 @@ function formSubmit() {
 }
 
 function submitCheck() {
-    if ($('#enable_optional_sec').prop("checked")){
-        $('#mn_non_com_sctn').prop('required',true);
-        $('#mx_non_com_sctn').prop('required',true);
+    if ($('#enable_optional_sec').prop("checked")) {
+        $('#mn_non_com_sctn').prop('required', true);
+        $('#mx_non_com_sctn').prop('required', true);
     }
     if ( !$('form')[0].checkValidity() ) {
         $("form input[type='submit']").click();
