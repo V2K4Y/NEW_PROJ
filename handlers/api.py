@@ -1560,19 +1560,6 @@ class EC_UnlockAjax(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                if self.x_device_auth_mech == 'header_based':
-                    '''
-                    Temporary fix for android device, until Abhinay makes changes live.
-                    Android app still keeps calling with L2 id. So for the time being we convert it into L3.
-                    '''
-                    q = '''
-                        SELECT L3.ID
-                        FROM eg_sections AS L3
-                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
-                        WHERE L3.level=3 AND L3.exam_id = $1;
-                        ''' % self.eg_hosttable_prefix
-                    L3_id = await connection.fetchval(q, L3_id)
-
                 '''
                 Below order by ensures that the if package exists for both L1 & L2,
                 then all L1 will exist together with sorting based on days, instead of getting mixed with
