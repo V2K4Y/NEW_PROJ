@@ -1,5 +1,4 @@
 "use strict";
-var last_dropdown = {}
 
 window.onload = init();
 function init() {
@@ -104,12 +103,11 @@ function showAddedImage(input) {
 
 function updateDropdown(vl) {
     $('#fill_offers').parent().hide();
-    var url = "/api/v1/wl_admin/ajax_offers?dropdown="+vl;
+    var url = "/api/v1/wl_admin/ajax_offers?pack_type="+vl;
     var html_select = "";
     $.getJSON(url, function(resp){
-        last_dropdown = resp.result.data;
         $.each(resp.result.data, function(idx, dt){
-            html_select += `<option value="${idx}"> ${idx}</option>`;
+            html_select += `<option value="${dt[1]}"> ${dt[0]}</option>`;
         });
         $('#offer_package').html(html_select);
         $('#offer_package').prop('selectedIndex', -1);
@@ -118,15 +116,18 @@ function updateDropdown(vl) {
 
 function updateLastDropdown(idx) {
     $('#fill_offers').parent().show();
+    var pack_type = $('#offer_pack_type').val();
+    var url = `/api/v1/wl_admin/ajax_offers?pack_type=${pack_type}&bundle_id=${idx}`;
     var html = "";
-    var html_img = "";
-    $.each(last_dropdown[idx], function(idx, dt){
-        html += `
-                <label class="col-md-3">
-                    <input type="checkbox" name="offers_checkbox" id="${dt[0]}_offers" value="${dt[0]}" onclick="updateImageBox(this.value)"> ${dt[1]} days At &#8377 ${dt[2]}
-                </label>`;
+    $.getJSON(url, function(resp){
+        $.each(resp.result.data, function(idx, dt){
+            html += `
+                    <label class="col-md-3 pull-left-md">
+                        <input type="checkbox" name="offers_checkbox" id="${dt[0]}_offers" value="${dt[0]}" onclick="updateImageBox(this.value)"> ${dt[1]} days At &#8377 ${dt[2]}
+                    </label>`;
+        });
+        $('#fill_offers').html(html);
     });
-    $('#fill_offers').html(html);
 }
 
 function updateImageBox(vl) {
@@ -139,7 +140,7 @@ function updateImageBox(vl) {
                         <div class="col-md-10">
                             <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
                             <!-- For new file -->
-                            <input type="file" name="offer_img" id="${vl}_offer_img" style="display: none" onchange="showAddedImage(this);">
+                            <input type="file" name="offer_img" id="${vl}_offer_img" style="display: none" onchange="showAddedImage(this);" required>
                         </div>
                         <!-- Old file -->
                         <input class="form-control" type="text" name="offer_img_1" id="offer_img_1" style="display: none">
@@ -154,9 +155,9 @@ function updateImageBox(vl) {
                     `;
         $('#images').append(html_img);
     } else {
-        //console.log( `#${vl}_offer_box` );
         $(`.container`).hide();
         $(`#${vl}_offer_box`).hide();
-        $(`#${vl}_offer_box`).html('');
+        $(`#${vl}_offer_box`).remove();
+        $(`#${vl}_sample_image`).parent().parent().remove();
     }
 }

@@ -53,7 +53,7 @@ class PackagesView(BaseHandler):
 class CreateOffers(BaseHandler):
     @userLevel6
     def get(self):
-        return self.render("wl_admin/offers/create_offers.html")
+        return self.render("wl_admin/settings/create_offers.html")
 
 
 class CouponsStatus(BaseHandler):
@@ -654,9 +654,9 @@ class TaxonomyCreateL5(BaseHandler):
 class ajaxOffers(BaseHandler):
     @userLevel5
     async def get(self):
-        dropdown = self.get_argument('dropdown',None)
-        if dropdown is None:
-            data = dict()
+        pack_type = self.get_argument('pack_type',None)
+        bundle_id = self.get_argument('bundle_id', None)
+        if pack_type is None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
@@ -668,37 +668,48 @@ class ajaxOffers(BaseHandler):
             data = [ [ x['id'], x['offer_info'], str(x['date_created']) ] for x in res ]
             self.write_api_response(data)
 
-        else:
-            data = dict()
+        elif pack_type is not None and bundle_id is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    if dropdown != 'PT_5':
+                    q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
+                    la = await connection.fetch(q, int(bundle_id))
+                    if la[0]['level_applicable'] == 3:
                         q = '''
                             SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
                             FROM eg_exam_packages AS EEP
-                            INNER JOIN eg_1_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
                             INNER JOIN eg_examid_package_map_theoretical AS EEPMT ON EEPMT.package_id = EEP.id
-                            INNER JOIN eg_exams AS EE ON EE.id = EEPMT.exam_id
-                            WHERE pack_type=$1
-                            ORDER BY EEP.pack_name
-                            '''
+                            INNER JOIN eg_sections AS ES ON ES.id = EEPMT.section_id
+                            WHERE bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            ''' % self.eg_hosttable_prefix
                     else:
                         q = '''
                             SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
                             FROM eg_exam_packages AS EEP
-                            INNER JOIN eg_1_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
                             INNER JOIN eg_examid_package_map_theoretical AS EEPMT ON EEPMT.package_id = EEP.id
-                            INNER JOIN eg_sections AS ES ON ES.id = EEPMT.section_id
-                            WHERE pack_type=$1
-                            ORDER BY EEP.pack_name
-                            '''
-                    res = await connection.fetch(q, dropdown)
-            for x in res:
-                if x['pack_name'] in data:
-                    if data[ x['pack_name'] ][len(data[ x['pack_name'] ])-1][0] != x['id']:
-                        data[ x['pack_name'] ].append( [x['id'], int(x['validity']), int(x['price'])] )
-                else:
-                    data[ x['pack_name'] ] = [ [x['id'], int(x['validity']), int(x['price'])] ]
+                            INNER JOIN eg_exams AS EE ON EE.id = EEPMT.exam_id
+                            WHERE bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, int(bundle_id) )
+            data = [ [x['id'], int(x['validity']), int(x['pack_curr_price'])] for x in res ]
+            self.write_api_response(data)
+
+        elif pack_type is not None and bundle_id is None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT EEP.pack_name, EEP.bundle_id
+                        FROM eg_exam_packages AS EEP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                        WHERE pack_type=$1
+                        GROUP BY pack_name, bundle_id
+                        ORDER BY pack_name
+                        ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, pack_type)
+                data = [ [ x['pack_name'], x['bundle_id'] ] for x in res]
             self.write_api_response(data)
 
     @userLevel5
@@ -718,9 +729,13 @@ class ajaxOffers(BaseHandler):
         if offer_id is None:
             data = {
                 'pack_type': self.get_body_argument('offer_pack_type'),
-                'pack_name': self.get_body_argument('offer_package'),
                 'packages': []
             }
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT pack_name FROM eg_exam_packages WHERE bundle_id=$1 GROUP BY pack_name"
+                    nm = await connection.fetch(q, int(self.get_body_argument('offer_package')) )
+            data['pack_name'] = nm[0]['pack_name']
             package_ids = self.get_body_arguments('offers_checkbox')
             images_arr = self.request.files.get('offer_img')
             old_images = self.get_body_arguments('offer_img_1')
@@ -749,6 +764,8 @@ class ajaxOffers(BaseHandler):
         else:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1" % self.eg_hosttable_prefix
+                    await connection.execute(q, int(offer_id) )
                     q = "DELETE FROM eg_%s_offers WHERE id=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, int(offer_id) )
         return self.redirect("/wl_admin/offers/create")

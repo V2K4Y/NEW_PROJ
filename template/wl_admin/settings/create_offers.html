@@ -16,6 +16,12 @@
 .table td {
     vertical-align: inherit;
 }
+@media (min-width: 768px) {
+    .pull-left-md {
+        float: left;
+        margin-top: 0.4em;
+    }
+}
 </style>
 {% end %}
 
@@ -33,7 +39,7 @@
                         <div class="form-group row">
                             <label class="col-md-2 col-form-label" for="offer_pack_type">Select Package Type</label>
                             <div class="col-md-6">
-                                <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="updateDropdown(this.value)">
+                                <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="updateDropdown(this.value)" required>
                                     <option value="PT_1"> PT_1 </option>
                                     <option value="PT_2"> PT_2 </option>
                                     <option value="PT_3"> PT_3 </option>
@@ -45,7 +51,7 @@
                         <div class="form-group row">
                             <label class="col-md-2 col-form-label" for="offer_package">Select Package</label>
                             <div class="col-md-6">
-                                <select class="form-control" id="offer_package" name="offer_package" onchange="updateLastDropdown(this.value)">
+                                <select class="form-control" id="offer_package" name="offer_package" onchange="updateLastDropdown(this.value)" required>
                                 </select>
                             </div>
                         </div>
@@ -90,5 +96,5 @@
 {% end %}
 
 {% block resources_footer %}
-<script src="{{ static_url('js/wl_admin/offers/create_offers.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/settings/create_offers.js') }}"></script>
 {% end %}
