@@ -7,7 +7,7 @@ function init() {
 }
 
 function my_offers() {
-    var url = "/api/v1/wl_admin/ajax_offers";
+    var url = `/api/v1/wl_admin/ajax_offers?action=${"my_offers"}`;
     var html = "";
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
@@ -54,7 +54,7 @@ function my_offers() {
 }
 
 function delete_offer(obj) {
-    var url = "/api/v1/wl_admin/ajax_offers?offer_id=" + obj;
+    var url = `/api/v1/wl_admin/ajax_offers?offer_id=${obj}`;
     $.ajax({
         type: 'POST',
         url: url,
@@ -103,7 +103,7 @@ function showAddedImage(input) {
 
 function updateDropdown(vl) {
     $('#fill_offers').parent().hide();
-    var url = "/api/v1/wl_admin/ajax_offers?pack_type="+vl;
+    var url = `/api/v1/wl_admin/ajax_offers?action=${"select_pack_type"}&pack_type=`+vl;
     var html_select = "";
     $.getJSON(url, function(resp){
         $.each(resp.result.data, function(idx, dt){
@@ -117,7 +117,7 @@ function updateDropdown(vl) {
 function updateLastDropdown(idx) {
     $('#fill_offers').parent().show();
     var pack_type = $('#offer_pack_type').val();
-    var url = `/api/v1/wl_admin/ajax_offers?pack_type=${pack_type}&bundle_id=${idx}`;
+    var url = `/api/v1/wl_admin/ajax_offers?action=${"select_packages"}&pack_type=${pack_type}&bundle_id=${idx}`;
     var html = "";
     $.getJSON(url, function(resp){
         $.each(resp.result.data, function(idx, dt){

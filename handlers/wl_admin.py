@@ -654,9 +654,8 @@ class TaxonomyCreateL5(BaseHandler):
 class ajaxOffers(BaseHandler):
     @userLevel5
     async def get(self):
-        pack_type = self.get_argument('pack_type',None)
-        bundle_id = self.get_argument('bundle_id', None)
-        if pack_type is None:
+        action = self.get_argument('action', None)
+        if action == 'my_offers':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
@@ -665,10 +664,12 @@ class ajaxOffers(BaseHandler):
                         ORDER BY id ASC;
                         ''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
-            data = [ [ x['id'], x['offer_info'], str(x['date_created']) ] for x in res ]
+            data = [ [ _['id'], _['offer_info'], str(_['date_created']) ] for _ in res ]
             self.write_api_response(data)
 
-        elif pack_type is not None and bundle_id is not None:
+        elif action == 'select_packages':
+            pack_type = self.get_argument('pack_type',None)
+            bundle_id = self.get_argument('bundle_id', None)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
@@ -694,10 +695,11 @@ class ajaxOffers(BaseHandler):
                             GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
                             ''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(bundle_id) )
-            data = [ [x['id'], int(x['validity']), int(x['pack_curr_price'])] for x in res ]
+            data = [ [_['id'], int(_['validity']), int(_['pack_curr_price'])] for _ in res ]
             self.write_api_response(data)
 
-        elif pack_type is not None and bundle_id is None:
+        elif action == 'select_pack_type':
+            pack_type = self.get_argument('pack_type')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
@@ -709,7 +711,7 @@ class ajaxOffers(BaseHandler):
                         ORDER BY pack_name
                         ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, pack_type)
-                data = [ [ x['pack_name'], x['bundle_id'] ] for x in res]
+                data = [ [ _['pack_name'], _['bundle_id'] ] for _ in res]
             self.write_api_response(data)
 
     @userLevel5
@@ -740,17 +742,17 @@ class ajaxOffers(BaseHandler):
             images_arr = self.request.files.get('offer_img')
             old_images = self.get_body_arguments('offer_img_1')
 
-            for x in range(len(images_arr)):
+            for _ in range(len(images_arr)):
                 img = ''
                 pck = ''
-                if package_ids[x] is not None:
-                    pck =  int(package_ids[x])
+                if package_ids[_] is not None:
+                    pck =  int(package_ids[_])
 
-                form_file = images_arr[x]
+                form_file = images_arr[_]
                 if form_file:
                     img = saveFile(form_file)
                 else:
-                    img =  old_images[x]
+                    img =  old_images[_]
                 data['packages'].append( [pck, img] )
 
             async with self.settings['pool'].acquire() as connection:
@@ -758,9 +760,9 @@ class ajaxOffers(BaseHandler):
                     q = "INSERT INTO eg_%s_offers (offer_info) VALUES ($1) RETURNING ID;" % self.eg_hosttable_prefix
                     id = await connection.fetch(q, escape.json_encode(data) )
 
-                    for x in data['packages']:
+                    for _ in data['packages']:
                         q = "INSERT INTO eg_%s_offer_package_map (offer_id, package_id) VALUES ($1, $2)" % self.eg_hosttable_prefix
-                        await connection.execute(q, id[0]['id'], x[0] )
+                        await connection.execute(q, id[0]['id'], _[0] )
         else:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():

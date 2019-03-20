@@ -338,15 +338,15 @@ class Offers(BaseHandler):
                     '''
                 offer_data = await connection.fetch(q)
 
-        for x in offer_data:
-            offer_info = escape.json_decode(x['offer_info'])
-            for y in offer_info['packages']:
+        for _ in offer_data:
+            offer_info = escape.json_decode(_['offer_info'])
+            for __ in offer_info['packages']:
                 tmp = dict()
                 tmp['pack_type'] = offer_info['pack_type']
                 tmp['pack_name'] = offer_info['pack_name']
-                tmp['desc'] = x['description']
-                tmp['l5_count'] = x['l5_test_count']
-                tmp['packages'] = [ y[1], "/cart/exam_package/%s" % y[0], int(x['pack_curr_price']), int(x['pack_orig_price']), int(x['validity']) ]
+                tmp['desc'] = _['description']
+                tmp['l5_count'] = _['l5_test_count']
+                tmp['packages'] = [ __[1], "/cart/exam_package/%s" % __[0], int(_['pack_curr_price']), int(_['pack_orig_price']), int(_['validity']) ]
             data['offers'].append(tmp)
         self.write_api_response(data)
 
