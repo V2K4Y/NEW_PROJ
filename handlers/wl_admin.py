@@ -482,6 +482,22 @@ class TaxonomyCreateL5(BaseHandler):
             • origin_wl_id
                 The whitelabel client id who owns it. This decides the visibility of a test in a domain.
                 Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
+        
+        Unbalanced keys in qdata
+            • Unbalanced keys implies that they are not guaranteed to be present in all tests.
+              So all the client applications have to check for the unbalanced keys, and decide the behaviour of test.
+            
+            • The reason for this design is that these keys basically decide the properties of tests.
+              And not all properties are major. Hence to prevent adding keys un-necesarily, we go for unbalanced.
+
+            • Following are the currently defined un-balanced keys:
+                • optional_sec
+                    Implies that the test has optional sections.
+                    If this key is present in qdata, then it will have 2 more keys
+                        mn_non_comp_sctn    :   minimum non compulsory sections to be attempted
+                        mx_non_comp_sctn    :   maximum non compulsory sections to be attempted
+
+        TODO: Move all the un-balanced keys to columns. This will help to sort tests into based from Database level
         '''
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
@@ -489,6 +505,9 @@ class TaxonomyCreateL5(BaseHandler):
         origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
         enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+        enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
+        mn_non_comp_sctn = self.get_body_argument('mn_non_com_sctn', None)
+        mx_non_comp_sctn = self.get_body_argument('mx_non_com_sctn', None)
 
         # Bevioural change based on "origin_source"
         if origin_source is None:
@@ -514,13 +533,22 @@ class TaxonomyCreateL5(BaseHandler):
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
             test_visible = True
 
-        # CHECK 2: L4 id should be numeric
+        # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp_sctn" & "mx_non_comp_sctn" should be present
+        if enable_optional_sec:
+            if mn_non_comp_sctn is None or not mn_non_comp_sctn.isdigit():
+                return self.write("<h1>Invalid minimum non-compulsory section</h1>")
+            if mx_non_comp_sctn is None or not mx_non_comp_sctn.isdigit():
+                return self.write("<h1>Invalid minimum non-compulsory section</h1>")
+            mn_non_comp_sctn = int(mn_non_comp_sctn)
+            mx_non_comp_sctn = int(mx_non_comp_sctn)
+
+        # CHECK 3: L4 id should be numeric
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
-        # CHECK 3: Verify all the keys in languages supported, with existing allowed
+        # CHECK 4: Verify all the keys in languages supported, with existing allowed
         if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
             return self.write("<h1>Invalid language choosen</h1>")
-        # CHECK 4: Test name should be unique in that L4
+        # CHECK 5: Test name should be unique in that L4
         L4_id = int(L4_id)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -552,6 +580,12 @@ class TaxonomyCreateL5(BaseHandler):
             'section_id': int(L4_id)
         }
 
+        if enable_optional_sec:
+            # If this key was passed, then its corrsponding keys should also be present
+            L5_DATA['qdata']['optional_sec'] = enable_optional_sec
+            L5_DATA['qdata']['mn_non_comp'] = mn_non_comp_sctn
+            L5_DATA['qdata']['mx_non_comp'] = mx_non_comp_sctn
+
         # Section count is variable. So keep iterating until the next in pattern is not found.
         sec_details, sec_count = [], 0
         while True:
@@ -560,6 +594,7 @@ class TaxonomyCreateL5(BaseHandler):
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
             shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
             sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
+            non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
 
             # Conversions 2.
             #   > First convert to float. (This will preserve any default decimals)
@@ -594,7 +629,10 @@ class TaxonomyCreateL5(BaseHandler):
                     else:
                         mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             # Append
-            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
+            if enable_optional_sec:
+                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time, non_comp])
+            else:
+                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
             sec_count += 1
 
             # Keep a check on max section
@@ -614,6 +652,10 @@ class TaxonomyCreateL5(BaseHandler):
                 'sec_questions': [],
                 'shuffling': sd[3]
             }
+
+            if enable_optional_sec:
+                per_sect_qdata['non_comp'] = sd[5]
+
             if enable_sec_timing:
                 per_sect_qdata['sec_time'] = sd[4]
             # Update qdata
@@ -629,6 +671,7 @@ class TaxonomyCreateL5(BaseHandler):
             }
             # Update answer
             L5_DATA['answer'][sec_id] = dict()
+
 
         # Update in database
         L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])

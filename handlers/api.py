@@ -450,6 +450,8 @@ class TestEvaluation(BaseHandler):
         # 3. test evaluation: started
         insight, marks_scored_total = dict(), 0
         for sec_id in org_answers.keys():
+            if sec_id not in submitted_data_reformed:
+                continue
             # Sectional Loop
             insight[sec_id] = {
                 'sec_name': qdata_reformed[sec_id]['sec_name'],
