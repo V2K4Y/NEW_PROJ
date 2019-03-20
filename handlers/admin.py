@@ -765,7 +765,7 @@ class TaxonomyReorder(BaseHandler):
 
 #################################################
 #################################################
-# Delete Taxonomy
+# Delete / Duplicate Taxonomy
 
 class TaxonomyDeleteL5(BaseHandler):
     @privdomainauthenticated
@@ -803,6 +803,49 @@ class TaxonomyDeleteL5(BaseHandler):
                 q = "DELETE FROM eg_tests WHERE ID = $1;"
                 await connection.execute(q, L5_id)
         return self.redirect('/admin/taxonomy_delete/L5')
+
+
+class TaxonomyDuplicateL5(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    def get(self):
+        return self.render('admin/taxonomy/taxonomy_duplicate_L5.html')
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        source_l5_id = int(data['source_l5_id'])
+        destination_l4_id = int(data['destination_l4_id'])
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Ensure that no test with same name exists in destination
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
+                    WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
+                    AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
+                    '''
+                if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
+                    return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
+                # Update eg_tests
+                q = '''
+                    INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                        SELECT test_name, qdata, answer, sect_data, duration, $2
+                        FROM eg_tests WHERE ID=$1
+                    RETURNING ID;
+                    '''
+                new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
+                # Update eg_test_meta
+                q = '''
+                    INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
+                        SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                        FROM eg_test_meta WHERE ID=$2;
+                    '''
+                await connection.execute(q, new_l5_id, source_l5_id)
+        return self.write_api_response(1)
+
 
 #################################################
 #################################################
