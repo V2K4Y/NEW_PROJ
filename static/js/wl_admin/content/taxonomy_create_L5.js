@@ -134,9 +134,9 @@ function toggleTestDuration() {
 }
 
 function toggleOptionalSection() {
-    $('#mn_non_com_sctn').parent().parent().toggle(duration = 600, complete = function () {
+    $('#mn_non_comp').parent().parent().toggle(duration = 600, complete = function () {
     });
-    $('#mx_non_com_sctn').parent().parent().toggle(duration = 600, complete = function () {
+    $('#mx_non_comp').parent().parent().toggle(duration = 600, complete = function () {
     });
 }
 
@@ -168,8 +168,8 @@ function formSubmit() {
 
 function submitCheck() {
     if ($('#enable_optional_sec').prop("checked")) {
-        $('#mn_non_com_sctn').prop('required', true);
-        $('#mx_non_com_sctn').prop('required', true);
+        $('#mn_non_comp').prop('required', true);
+        $('#mx_non_comp').prop('required', true);
     }
     if ( !$('form')[0].checkValidity() ) {
         $("form input[type='submit']").click();

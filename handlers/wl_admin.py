@@ -494,8 +494,8 @@ class TaxonomyCreateL5(BaseHandler):
                 • optional_sec
                     Implies that the test has optional sections.
                     If this key is present in qdata, then it will have 2 more keys
-                        mn_non_comp_sctn    :   minimum non compulsory sections to be attempted
-                        mx_non_comp_sctn    :   maximum non compulsory sections to be attempted
+                        mn_non_comp    :   minimum non compulsory sections to be attempted
+                        mx_non_comp    :   maximum non compulsory sections to be attempted
 
         TODO: Move all the un-balanced keys to columns. This will help to sort tests into based from Database level
         '''
@@ -506,8 +506,8 @@ class TaxonomyCreateL5(BaseHandler):
         lang_supported = self.get_arguments('lang_supported')
         enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
         enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
-        mn_non_comp_sctn = self.get_body_argument('mn_non_com_sctn', None)
-        mx_non_comp_sctn = self.get_body_argument('mx_non_com_sctn', None)
+        mn_non_comp = self.get_body_argument('mn_non_comp', None)
+        mx_non_comp = self.get_body_argument('mx_non_comp', None)
 
         # Bevioural change based on "origin_source"
         if origin_source is None:
@@ -533,14 +533,14 @@ class TaxonomyCreateL5(BaseHandler):
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
             test_visible = True
 
-        # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp_sctn" & "mx_non_comp_sctn" should be present
+        # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
         if enable_optional_sec:
-            if mn_non_comp_sctn is None or not mn_non_comp_sctn.isdigit():
+            if mn_non_comp is None or not mn_non_comp.isdigit():
                 return self.write("<h1>Invalid minimum non-compulsory section</h1>")
-            if mx_non_comp_sctn is None or not mx_non_comp_sctn.isdigit():
+            if mx_non_comp is None or not mx_non_comp.isdigit():
                 return self.write("<h1>Invalid minimum non-compulsory section</h1>")
-            mn_non_comp_sctn = int(mn_non_comp_sctn)
-            mx_non_comp_sctn = int(mx_non_comp_sctn)
+            mn_non_comp = int(mn_non_comp)
+            mx_non_comp = int(mx_non_comp)
 
         # CHECK 3: L4 id should be numeric
         if not L4_id.isdigit():
@@ -583,8 +583,8 @@ class TaxonomyCreateL5(BaseHandler):
         if enable_optional_sec:
             # If this key was passed, then its corrsponding keys should also be present
             L5_DATA['qdata']['optional_sec'] = enable_optional_sec
-            L5_DATA['qdata']['mn_non_comp'] = mn_non_comp_sctn
-            L5_DATA['qdata']['mx_non_comp'] = mx_non_comp_sctn
+            L5_DATA['qdata']['mn_non_comp'] = mn_non_comp
+            L5_DATA['qdata']['mx_non_comp'] = mx_non_comp
 
         # Section count is variable. So keep iterating until the next in pattern is not found.
         sec_details, sec_count = [], 0
