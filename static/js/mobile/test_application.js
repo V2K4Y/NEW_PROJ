@@ -233,7 +233,7 @@
 					$scope.ajaxLoading = false;
 					
 					// for compulsory and optional sections
-					$scope.totalLang = [];
+					// $scope.totalLang = [];
 					$scope.user_input_arr = [];
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
@@ -257,16 +257,16 @@
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-					for(var i = 0; i < json_data[2].length; i++) {
-						$scope.totalLang.push(enLangChange(json_data[2][i], true));
-					}
-					$scope.viewLangInt = json_data[2][0];
-					$scope.viewLang = enLangChange($scope.viewLangInt, false);
-					if($scope.viewLang != 'BIL') {
-						$scope.viewLangINS = $scope.viewLang;
-					}
-					$scope.defaultLangINT = json_data[2][0];
-					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
+					// for(var i = 0; i < json_data[2].length; i++) {
+					// 	$scope.totalLang.push(enLangChange(json_data[2][i], true));
+					// }
+					// $scope.viewLangInt = json_data[2][0];
+					// $scope.viewLang = enLangChange($scope.viewLangInt, false);
+					// if($scope.viewLang != 'BIL') {
+					// 	$scope.viewLangINS = $scope.viewLang;
+					// }
+					// $scope.defaultLangINT = json_data[2][0];
+					// $scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
 							'sec_id': $scope.sections[i].sec_id,
