@@ -802,8 +802,9 @@ def getHomepageMasthead():
     data = {
         'tagline': 'SAVE YOUR STUDY TIME UPTO 40%',
         'background': ["c92627", "f8693d"],
-        'usm_so': '1',
-        'usm_cceg': 0
+        'usm_so': '1',              # User Metric Show Original
+        'usm_cceg': 0,              # User Metric Current Count EduGorilla
+        'show_actv_key': '1'        # Show Activation Key
     }
     return json.dumps(data)
 
