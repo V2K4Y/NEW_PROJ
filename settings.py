@@ -418,6 +418,7 @@ They are listed below:
     2. generate_external_common_menu_json() :  Generates the JSON for testseries menu shown in the edugorilla.com
     3. initializeWhiteLabelClientConfig()   :  Initializes whilelabel client list critical for in-memory quick access throughout the application
     4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
+    5. generatePackageBundleLocationJSON()  :  JS file that holds the location of the exam on which the current bundle applies
 '''
 
 #################################################################
@@ -630,3 +631,86 @@ def getSupportedLanguages():
     return lang_data
 
 ################################################################################################################################
+
+# For each bundle (multiple package of same exam), generate the location of various exams covered by these bundles.
+# Currently this is used to display information of bundles in wl_admin (View Packages, Edit Price)
+async def generatePackageBundleLocationJSON(pool):
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Get details per bundle
+            q = '''
+                SELECT EP.bundle_id, EP.level_applicable, EPMT.exam_id, EPMT.section_id
+                FROM eg_examid_package_map_theoretical AS EPMT
+                INNER JOIN (
+                    SELECT DISTINCT ON (bundle_id) ID AS package_id, bundle_id, level_applicable
+                    FROM eg_exam_packages
+                ) AS EP ON EP.package_id = EPMT.package_id;
+                '''
+            bundle_results = await connection.fetch(q)
+
+            # Put all the IDS at same level in same bucket so that they can be queried at ones
+            level_bucket = {
+                0: dict(),
+                2: dict(),
+                3: dict()
+            }
+            for res in bundle_results:
+                level = res['level_applicable']
+                if level == 0:
+                    level_bucket[level][res['exam_id']] = []
+                elif level == 2:
+                    level_bucket[level][res['exam_id']] = []
+                elif level == 3:
+                    level_bucket[level][res['section_id']] = []
+                else:
+                    raise Exception
+
+            # Extract the location of each of these ID in the same bucket
+            for level, level_dict in level_bucket.items():
+                if level == 0:
+                    q = "SELECT ID, exam_name FROM eg_exams WHERE ID = ANY($1::int[]);"
+                    level_res = await connection.fetch(q, level_dict.keys())
+                    for lr in level_res:
+                        level_dict[lr['id']] = [lr['exam_name']]
+                elif level == 2:
+                    q = '''
+                        SELECT L2.ID, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        WHERE L2.ID = ANY($1::int[]);
+                        '''
+                    level_res = await connection.fetch(q, level_dict.keys())
+                    for lr in level_res:
+                        level_dict[lr['id']] = [lr['l0_name'], lr['l1_name'], lr['l2_name']]
+                elif level == 3:
+                    q = '''
+                        SELECT L3.ID, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                        WHERE L3.ID = ANY($1::int[]);
+                        '''
+                    level_res = await connection.fetch(q, level_dict.keys())
+                    for lr in level_res:
+                        level_dict[lr['id']] = [lr['l0_name'], lr['l1_name'], lr['l2_name'], lr['l3_name']]
+                else:
+                    raise Exception
+
+    # Get info about the various ids in the bundle
+    DS = dict()
+    for res in bundle_results:
+        bundle_id, level = res['bundle_id'], res['level_applicable']
+        if bundle_id not in DS:
+            DS[bundle_id] = []
+        if level in [0, 2]:
+            DS[bundle_id].append(level_bucket[level][res['exam_id']])
+        elif level == 3:
+            DS[bundle_id].append(level_bucket[level][res['section_id']])
+        else:
+            raise Exception
+
+    # Dump as JSON
+    with open('static/json/package_bundle_info.json', 'w', encoding='utf-8') as f:
+        f.write(escape.json_encode(DS))
