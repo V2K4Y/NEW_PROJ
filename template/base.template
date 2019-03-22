@@ -89,7 +89,7 @@
                  ##$$%%%_desktop_model
                  {% end %}
                  <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
-                    <li class="tS_Phone_modal">
+                    <li class="tS_Phone_modal" {% if r_data['homepage_masthead']['show_actv_key'] != '1' %} style="margin-right: 20px;" {% end %}>
                     {% if r_data.get('contact_no') %}
                         <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
                     {% end %}

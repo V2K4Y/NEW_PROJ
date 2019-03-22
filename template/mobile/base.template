@@ -77,7 +77,7 @@
             <div class="mob_ts_main_menu">
                 <a target="_self" itemprop="url" href="/"> <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="lazyloading"></a>
                 <!-- mobile nob css start -->
-                <div class="mob_ts_Phone_modal">
+                <div class="mob_ts_Phone_modal" {% if r_data['homepage_masthead']['show_actv_key'] != '1' %} style="right: 60px;" {% end %}>
                 {% if r_data.get('contact_no') %}
                     <a href="" id="mob_ts_mobNob">
                         <i class="fa fa-phone" aria-hidden="true"></i>
