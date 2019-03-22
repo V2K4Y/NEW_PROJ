@@ -26,20 +26,37 @@ function resetMastheadDetails () {
         } else {
             $('#masthead_usm_cceg').prop("selectedIndex", -1);
         }
+        if(json_data.show_actv_key == '1') { $('#masthead_show_actv_key').prop('checked', true) };
         $('#masthead').fadeIn(500);
     });
 }
 
 function sendMastheadDetails () {
+    // Ensure validity
     if(!$('#form_0')[0].checkValidity()) {
         $("#form_0 input[type='submit']").click();
         return;
     }
     var formData = new FormData($('#form_0')[0]);
-    // Add the key masthead_usm_cceg, because when its choosen to "show original", required attribute is removed  as well as the selection. But server expects the form key.
+    // ############### Add missing keys #################################################
+    /*
+    Below keys are directly / indirectly related with "checkbox" and are not sent to the server when checkbox is in false state.
+    But as the server expects them, it needs to be sent in False default state. Those keys are discussed below:
+        1. "masthead_usm_cceg"
+            When its choosen to "show original", required attribute is removed from it along with previous selection. Hence send in default state with value 0.
+            This 0 carries the idea of number 0. Though it won't make any difference.
+        2. "masthead_show_actv_key"
+            When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
+            This "0" carries the idea of Boolean.
+    */
     if(!formData.has('masthead_usm_cceg')) {
         formData.append('masthead_usm_cceg', '0');
     }
+    if(!formData.has('masthead_show_actv_key')) {
+        formData.append('masthead_show_actv_key', '0');
+    }
+    // ##################################################################################
+    // Send data
     var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.ajax({
         type: 'POST',

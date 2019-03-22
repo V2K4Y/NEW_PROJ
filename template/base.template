@@ -94,9 +94,11 @@
                         <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
                     {% end %}
                     </li>
+                    {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                     <li>
                         <a ng-click="open_redeem_promo()" class="redeem_egticket">Activation Key</a>
                     </li>
+                    {% end %}
                     {% if r_data.get('whitelabel_priviledge_client') %}
                     ##$$%%_desktop
                     {% end %}

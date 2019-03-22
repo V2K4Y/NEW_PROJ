@@ -19,9 +19,10 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
-        # usm_so   : User Metric Show Original,
-        # usm_cceg : User Metric Current Count EduGorilla
-        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg'),
+        # usm_so        : User Metric Show Original,
+        # usm_cceg      : User Metric Current Count EduGorilla
+        # show_actv_key : Show Activation Key
+        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }

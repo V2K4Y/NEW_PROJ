@@ -88,7 +88,9 @@
                 {% end %}
                 </div>
                 <!-- mobile nob css start -->
+                {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                 <a ng-click="open_redeem_promo()" class="MobTs_Promo_code">Activation Key</a>
+                {% end %}
                 <span class="mobQS_mobbars">&#9776;</span>
                 <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">
                     <a href="javascript:void(0)" class="mobQS_closebtn"></a>
