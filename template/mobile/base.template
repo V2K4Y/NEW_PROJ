@@ -59,12 +59,12 @@
         {% end %}
         {% if not r_data.get('whitelabel_priviledge_client') %}
         <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-6"></script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['google_analytics_id'] }}"></script>
         <script>
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'UA-77283231-6');
+            gtag('config', '{{ r_data['google_analytics_id'] }}');
         </script>
         {% end %}
     </head>

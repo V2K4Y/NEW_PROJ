@@ -71,7 +71,7 @@
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'UA-77283231-6');
+            gtag('config', '{{ r_data['google_analytics_id'] }}');
         </script>
         {% end %}
     </head>
