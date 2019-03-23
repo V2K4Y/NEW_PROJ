@@ -728,31 +728,33 @@ class ajaxClassroomGroups(BaseHandler):
     async def get(self):
         g_id = self.get_argument('group_id', None)
         if g_id is not None:
+            g_id = int(g_id)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q1 = "SELECT id, sch_id, group_id FROM eg_%s_test_schedule_user_group_map AS TSGM WHERE TSGM.group_id = $1" % self.eg_hosttable_prefix
-                    check = await connection.fetch(q1, int(g_id) )
-                    if check:
+                    q = "SELECT COUNT(1) FROM eg_%s_test_schedules WHERE user_group_id = $1" % self.eg_hosttable_prefix
+                    if await connection.fetchval(q, g_id):
                         q = '''
-                            SELECT G.id AS grp_id, G.name, G.description, TS.id AS sch_id, TS.name as s_name, TS.description as s_desp, TS.sch_start, TS.sch_end, U.id AS user_id, U.user_name, U.user_email, U.user_phone
-                            FROM eg_%s_user_groups AS G
-                            INNER JOIN eg_%s_group_user_map AS GUM ON GUM.group_id = G.id
+                            SELECT UG.id AS grp_id, UG.name, UG.description,
+                                   TS.id AS sch_id, TS.name as s_name, TS.description as s_desp, TS.sch_start, TS.sch_end,
+                                   U.id AS user_id, U.user_name, U.user_email, U.user_phone
+                            FROM eg_%s_user_groups AS UG
+                            INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.id
                             INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
-                            INNER JOIN eg_%s_test_schedule_user_group_map AS TSGM ON TSGM.group_id = G.id
-                            INNER JOIN eg_%s_test_schedules AS TS ON TS.id = TSGM.sch_id
-                            WHERE G.id = $1
-                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                            INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = UG.id
+                            WHERE UG.id = $1;
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q, int(g_id) )
                         self.settings['log'].info(" ## DB_CALL: Selecting Details for group_id: %s" % g_id)
                         dt = [ [data['grp_id'], data['name'], data['description'], data['sch_id'], data['s_name'], data['s_desp'], str(data['sch_start']), str(data['sch_end']), data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ] for data in res ]
                         self.write_api_response(dt)
                     else:
                         q = '''
-                            SELECT G.id AS grp_id, G.name, G.description, U.id AS user_id, U.user_name, U.user_email, U.user_phone
-                            FROM eg_%s_user_groups AS G
-                            INNER JOIN eg_%s_group_user_map AS GUM ON GUM.group_id = G.id
+                            SELECT UG.id AS grp_id, UG.name, UG.description,
+                            U.id AS user_id, U.user_name, U.user_email, U.user_phone
+                            FROM eg_%s_user_groups AS UG
+                            INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = G.id
                             INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
-                            WHERE G.id = $1
+                            WHERE UG.id = $1;
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q, int(g_id) )
                         self.settings['log'].info(" ## DB_CALL: Selecting Details for group_id: %s" % g_id)
@@ -781,7 +783,7 @@ class ajaxClassroomUsers(BaseHandler):
                     q = '''
                         SELECT G.id, G.name, G.description
                         FROM eg_%s_user_groups AS G
-                        INNER JOIN eg_%s_group_user_map AS GUP ON GUP.group_id = G.id
+                        INNER JOIN eg_%s_group_user_map AS GUP ON GUP.user_group_id = G.id
                         WHERE GUP.user_id = $1
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q, int(user_id))
@@ -802,7 +804,7 @@ class ajaxClassroomUsers(BaseHandler):
                     SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                     FROM eg_%s_users AS U
                     LEFT JOIN 
-                    (SELECT group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
+                    (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                     LIMIT $1 OFFSET $2
@@ -823,7 +825,7 @@ class ajaxClassroomUsers(BaseHandler):
                             SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                             FROM eg_%s_users AS U
                             LEFT JOIN 
-                            (SELECT group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
+                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_phone ILIKE $1
@@ -838,7 +840,7 @@ class ajaxClassroomUsers(BaseHandler):
                             SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                             FROM eg_%s_users AS U
                             LEFT JOIN 
-                            (SELECT group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
+                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_name ILIKE $1 OR user_email ILIKE $2
@@ -874,7 +876,7 @@ class ajaxClassroomUsers(BaseHandler):
         if del_group_id:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q1 = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and group_id = $2"% self.eg_hosttable_prefix
+                    q1 = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix
                     await connection.execute(q1, int(user_id), int(del_group_id) )
             print("ROW DELETED FOR user_id:",user_id,"& group_id: ",del_group_id)
             self.redirect("/wl_admin/classroom_assist/users.html")
@@ -883,13 +885,12 @@ class ajaxClassroomUsers(BaseHandler):
             group_id = int(self.get_body_argument('group_data'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q1 = "SELECT user_id, group_id FROM eg_%s_group_user_map WHERE user_id=$1 AND group_id=$2"% self.eg_hosttable_prefix
-                    res = await connection.fetch(q1, user_id, group_id)
-                    if res:
+                    q = "SELECT COUNT(1) FROM eg_%s_group_user_map WHERE user_id=$1 AND user_group_id=$2"% self.eg_hosttable_prefix
+                    if await connection.fetchval(q, user_id, group_id):
                         print('>> ERROR: User_id, Group_id Already in DB')
                         return self.write_api_response("0")
                     else:
-                        q = "INSERT INTO eg_%s_group_user_map (user_id, group_id) VALUES ($1,$2)"% self.eg_hosttable_prefix
+                        q = "INSERT INTO eg_%s_group_user_map (user_id, user_group_id) VALUES ($1,$2)"% self.eg_hosttable_prefix
                         await connection.execute(q, user_id, group_id)
             return self.write("1")
 
@@ -908,9 +909,8 @@ class ajaxClassroomSchedules(BaseHandler):
                             SELECT TS.id AS sch_id, TS.name as sch_name, TS.description AS sch_descr, TS.sch_start, TS.sch_end,
                                    UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
                             FROM eg_%s_test_schedules AS TS
-                            INNER JOIN eg_%s_test_schedule_user_group_map AS TSUGM ON TSUGM.sch_id = TS.id
-                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TSUGM.group_id;
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id;
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q)
                 DS = [[data['grp_id'], data['grp_name'], data['grp_descr'], data['sch_id'], data['sch_name'], data['sch_descr'], str(data['sch_start']), str(data['sch_end'])] for data in res]
                 self.write_api_response(DS)
@@ -920,21 +920,20 @@ class ajaxClassroomSchedules(BaseHandler):
                     async with connection.transaction():
                         q = '''
                             SELECT TS.name as sch_name, TS.description, TS.sch_start, TS.sch_end,
-                                   TSUGM.group_id, UG.name AS group_name, TSL5M.l5_id, L5.test_name
+                                   TS.user_group_id, UG.name AS group_name, TSL5M.l5_id, L5.test_name
                             FROM eg_%s_test_schedules AS TS
                             INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
-                            INNER JOIN eg_%s_test_schedule_user_group_map AS TSUGM ON TSUGM.sch_id = TS.id
-                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TSUGM.group_id
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
                             INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
                             WHERE TS.id = $1;
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q, int(sch_id))
                 DS = [
                     res[0]['sch_name'],
                     res[0]['description'],
                     str(res[0]['sch_start']),
                     str(res[0]['sch_end']),
-                    res[0]['group_id'],
+                    res[0]['user_group_id'],
                     res[0]['group_name'],
                     [],                         # L5_ids
                     []                          # L5 names
@@ -979,20 +978,17 @@ class ajaxClassroomSchedules(BaseHandler):
             async with connection.transaction():
                 if action == 'sch_add':
                     # Insert in test schedule
-                    q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end) VALUES($1, $2, $3, $4) RETURNING id;" % self.eg_hosttable_prefix
-                    sch_id = await connection.fetchval(q, test_name, test_descr, utc_start, utc_end)
+                    q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
+                    sch_id = await connection.fetchval(q, test_name, test_descr, utc_start, utc_end, user_group)
                     # Insert in "test-schedule : L5 maps"
                     q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
                     await connection.executemany(q, data)
-                    # Insert in "test-schedule : user-group map"
-                    q = "INSERT INTO eg_%s_test_schedule_user_group_map(sch_id, group_id) VALUES($1, $2)" % self.eg_hosttable_prefix
-                    await connection.execute(q, sch_id, user_group)
                 elif action == 'sch_edit':
                     sch_id = int(self.get_body_argument('update_sch_id'))
                     # Update test schedule
-                    q = "UPDATE eg_%s_test_schedules SET name=$1, description=$2, sch_start=$3, sch_end=$4 WHERE ID=$5;" % self.eg_hosttable_prefix
-                    await connection.execute(q, test_name, test_descr, utc_start, utc_end, sch_id)
+                    q = "UPDATE eg_%s_test_schedules SET name=$1, description=$2, sch_start=$3, sch_end=$4, user_group_id=$5 WHERE ID=$6;" % self.eg_hosttable_prefix
+                    await connection.execute(q, test_name, test_descr, utc_start, utc_end, user_group, sch_id)
                     # Delete old tests mapped to this schedule
                     q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE sch_id=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, sch_id)
@@ -1000,9 +996,6 @@ class ajaxClassroomSchedules(BaseHandler):
                     q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
                     await connection.executemany(q, data)
-                    # Update in "test-schedule : user-group map"
-                    q = "UPDATE eg_%s_test_schedule_user_group_map SET group_id=$1 WHERE sch_id=$2;" % self.eg_hosttable_prefix
-                    await connection.execute(q, user_group, sch_id)
                 else:
                     raise Exception
 
