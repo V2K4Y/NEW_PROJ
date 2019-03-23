@@ -15,13 +15,17 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    #test_start_time, #test_end_time {
+        background-color: #e4e7ea;
+    }
 </style>
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-sm-10 col-md-10 col-lg-10 col-xl-10">
-        <form action="/wl_admin/classroom_assist/schedules" method="POST" enctype="multipart/form-data">
+        <!-- In case of editing, JS will modify the action to "sch_edit". The main idea is to re-use the existing built form handler. -->
+        <form id="sch_add_edit_form" action="/api/v1/wl_admin/classroom_assist/schedules?action=sch_add" method="POST" enctype="multipart/form-data">
             <div class="card text-center">
                 <div class="card-header">
                     <i class="fa fa-align-justify"></i>Schedule Details
@@ -36,16 +40,14 @@
                     <div class="form-group row justify-content-center">
                         <label class="col-md-2 text-left" for="text-input">Description</label>
                         <div class="col-md-6">
-                            <input class="form-control" id="test_desp" type="text" name="test_desp" required>
+                            <input class="form-control" id="test_descr" type="text" name="test_descr" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-2 text-left" for="text-input">Start-Time</label>
+                        <label class="col-md-2 text-left" for="text-input">Start Time</label>
                         <div class="col-sm-6">
                             <div class="input-group date" id="test_start_time_1" data-target-input="nearest">
-                                <input type="text" placeholder="Click on the Icon to enter" oninput="DateCheck()" id="test_start_time" name="test_start_time"
-                                    class="form-control datetimepicker-input" data-target="#test_start_time_1"
-                                    readonly="readonly" />
+                                <input type="text" id="test_start_time" name="test_start_time" placeholder="Click on the Icon to enter" oninput="dateCheck()" class="form-control datetimepicker-input" data-target="#test_start_time_1" required />
                                 <div class="input-group-append" data-target="#test_start_time_1" data-toggle="datetimepicker">
                                     <div class="input-group-text"><i class="fa fa-calendar"></i></div>
                                 </div>
@@ -53,11 +55,10 @@
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-2 text-left" for="text-input">End-Time</label>
+                        <label class="col-md-2 text-left" for="text-input">End Time</label>
                         <div class="col-sm-6">
                             <div class="input-group date" id="test_end_time_1" data-target-input="nearest">
-                                <input type="text" placeholder="Click on the Icon to enter" oninput="DateCheck()" id="test_end_time" name="test_end_time" class="form-control datetimepicker-input"
-                                    data-target="#test_end_time_1" required readonly="readonly" />
+                                <input type="text" id="test_end_time" name="test_end_time" placeholder="Click on the Icon to enter" oninput="dateCheck()" class="form-control datetimepicker-input" data-target="#test_end_time_1" required />
                                 <div class="input-group-append" data-target="#test_end_time_1" data-toggle="datetimepicker">
                                     <div class="input-group-text"><i class="fa fa-calendar"></i></div>
                                 </div>
@@ -67,7 +68,7 @@
                     <div class="form-group row justify-content-center">
                         <label class="col-md-2 text-left" for="text-input">Group</label>
                         <div class="col-md-6">
-                            <select class="form-control" id="test_group" name="test_group" required>
+                            <select class="form-control" id="user_group" name="user_group" required>
                             </select>
                         </div>
                     </div>
@@ -133,9 +134,10 @@
                     </div>
                 </div>
                 <div class="card-footer">
-                    <input style="display:none;" id="update_sch" name="update_sch"></input>
-                    <button type="submit" class="btn btn-sm btn-primary" id="submitBtn" onclick="">
-                        <i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <input id="update_sch_id" name="update_sch_id" style="display: none;">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
                 </div>
             </div>
         </form>

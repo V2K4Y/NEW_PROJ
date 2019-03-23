@@ -111,42 +111,6 @@ class ClassroomAssistSchedules(BaseHandler):
     def get(self):
         self.render("wl_admin/classroom_assist/schedules.html")
 
-    @userLevel5
-    async def post(self):
-        update_sch = self.get_body_argument('update_sch')
-        test_name = self.get_body_argument('test_name')
-        test_desp = self.get_body_argument('test_desp')
-        start_test_time = self.get_body_argument('test_start_time')
-        end_test_time = self.get_body_argument('test_end_time')
-        utc_start = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p")
-        utc_end = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p")
-        test_group = int(self.get_body_argument('test_group'))
-        btn_ids = self.get_body_arguments('btn_ids')
-        if len(update_sch):
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    #add delete mapping part for each sch_id
-                    q4 = "DELETE FROM eg_%s_group_l5_alloted_map WHERE sch_id =$1" % self.eg_hosttable_prefix
-                    await connection.execute(q4, int(update_sch))
-                    q5 = "DELETE FROM eg_%s_test_schedule_group_map WHERE sch_id =$1" % self.eg_hosttable_prefix
-                    await connection.execute(q5, int(update_sch))
-                    q6 = "DELETE FROM eg_%s_test_schedules WHERE id =$1" % self.eg_hosttable_prefix
-                    await connection.execute(q6, int(update_sch))
-            
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end) VALUES($1, $2, $3, $4) RETURNING id;" % self.eg_hosttable_prefix
-                v = await connection.fetchval(q, test_name, test_desp, utc_start, utc_end)
-                q1 = "INSERT INTO eg_%s_test_schedule_group_map(sch_id, group_id) VALUES($1, $2)" % self.eg_hosttable_prefix
-                await connection.fetchrow(q1, v, test_group)
-                q3 = "INSERT INTO eg_%s_group_l5_alloted_map (sch_id, l5_id) VALUES ($1,$2);" % self.eg_hosttable_prefix
-                for idx in btn_ids:
-                    await connection.execute(q3, v, int(idx))
-                self.settings['log'].info(" ## DB_CALL: L5 INSERTED")
-                self.settings['log'].info(" ## DB_CALL: TEST SCHEDULE INSERTED")
-        self.redirect("/wl_admin/classroom_assist/schedules")   
-
-
 class ClassroomAssistGroups(BaseHandler):
     @userLevel5
     def get(self):
@@ -156,7 +120,7 @@ class ClassroomAssistGroups(BaseHandler):
     async def post(self):
         group_name = self.get_body_argument('group_name')
         group_desp = self.get_body_argument('group_desp')
-        q = "INSERT INTO eg_%s_groups(name, description) VALUES($1, $2);" % self.eg_hosttable_prefix
+        q = "INSERT INTO eg_%s_user_groups(name, description) VALUES($1, $2);" % self.eg_hosttable_prefix
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 await connection.fetchrow(q, group_name, group_desp)
@@ -766,15 +730,15 @@ class ajaxClassroomGroups(BaseHandler):
         if g_id is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q1 = "SELECT id, sch_id, group_id FROM eg_%s_test_schedule_group_map AS TSGM WHERE TSGM.group_id = $1" % self.eg_hosttable_prefix
+                    q1 = "SELECT id, sch_id, group_id FROM eg_%s_test_schedule_user_group_map AS TSGM WHERE TSGM.group_id = $1" % self.eg_hosttable_prefix
                     check = await connection.fetch(q1, int(g_id) )
                     if check:
                         q = '''
                             SELECT G.id AS grp_id, G.name, G.description, TS.id AS sch_id, TS.name as s_name, TS.description as s_desp, TS.sch_start, TS.sch_end, U.id AS user_id, U.user_name, U.user_email, U.user_phone
-                            FROM eg_%s_groups AS G
+                            FROM eg_%s_user_groups AS G
                             INNER JOIN eg_%s_group_user_map AS GUM ON GUM.group_id = G.id
                             INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
-                            INNER JOIN eg_%s_test_schedule_group_map AS TSGM ON TSGM.group_id = G.id
+                            INNER JOIN eg_%s_test_schedule_user_group_map AS TSGM ON TSGM.group_id = G.id
                             INNER JOIN eg_%s_test_schedules AS TS ON TS.id = TSGM.sch_id
                             WHERE G.id = $1
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -785,7 +749,7 @@ class ajaxClassroomGroups(BaseHandler):
                     else:
                         q = '''
                             SELECT G.id AS grp_id, G.name, G.description, U.id AS user_id, U.user_name, U.user_email, U.user_phone
-                            FROM eg_%s_groups AS G
+                            FROM eg_%s_user_groups AS G
                             INNER JOIN eg_%s_group_user_map AS GUM ON GUM.group_id = G.id
                             INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
                             WHERE G.id = $1
@@ -794,11 +758,13 @@ class ajaxClassroomGroups(BaseHandler):
                         self.settings['log'].info(" ## DB_CALL: Selecting Details for group_id: %s" % g_id)
                         dt = [ [data['grp_id'], data['name'], data['description'], data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ] for data in res ]
                         self.write_api_response(dt)
-            
+                dt = [ [data['grp_id'], data['name'], data['description'], data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ] for data in res ]
+
         elif g_id is None:
+            # Called at page load time
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, name, description, date_created FROM eg_%s_groups;" % self.eg_hosttable_prefix
+                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
@@ -807,13 +773,14 @@ class ajaxClassroomGroups(BaseHandler):
 class ajaxClassroomUsers(BaseHandler):
     @userLevel5
     async def get(self):
-        user_id = self.get_argument('user_id',None)
+        user_id = self.get_argument('user_id', None)
         if user_id:
+            # Get info for 1 user
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         SELECT G.id, G.name, G.description
-                        FROM eg_%s_groups AS G
+                        FROM eg_%s_user_groups AS G
                         INNER JOIN eg_%s_group_user_map AS GUP ON GUP.group_id = G.id
                         WHERE GUP.user_id = $1
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -822,6 +789,7 @@ class ajaxClassroomUsers(BaseHandler):
             self.write_api_response(dt)
 
         else:
+            # Get general info at page load
             DS = {
                 'user_count': None,
                 'data': {},
@@ -836,7 +804,7 @@ class ajaxClassroomUsers(BaseHandler):
                     LEFT JOIN 
                     (SELECT group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
-                    (SELECT name as g_name, id FROM eg_%s_groups) AS G ON G.id = g_id
+                    (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                     LIMIT $1 OFFSET $2
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             if self.get_argument('page', None) is not None:
@@ -857,7 +825,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN 
                             (SELECT group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                             LEFT JOIN
-                            (SELECT name as g_name, id FROM eg_%s_groups) AS G ON G.id = g_id
+                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_phone ILIKE $1
                             LIMIT $2 OFFSET $3
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -872,7 +840,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN 
                             (SELECT group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                             LEFT JOIN
-                            (SELECT name as g_name, id FROM eg_%s_groups) AS G ON G.id = g_id
+                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_name ILIKE $1 OR user_email ILIKE $2
                             LIMIT $3 OFFSET $4
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -929,63 +897,116 @@ class ajaxClassroomUsers(BaseHandler):
 class ajaxClassroomSchedules(BaseHandler):
     @userLevel5
     async def get(self):
-        sch_id = self.get_argument('sch_id', None)
-        if sch_id is None:
-            # Useful to get a general list of all test schedules
+        action = self.get_argument('action')
+        if action == 'sch_get':
+            sch_id = self.get_argument('sch_id', None)
+            if sch_id is None:
+                # Useful to get a general list of all test schedules on page load
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            SELECT TS.id AS sch_id, TS.name as sch_name, TS.description AS sch_descr, TS.sch_start, TS.sch_end,
+                                   UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
+                            FROM eg_%s_test_schedules AS TS
+                            INNER JOIN eg_%s_test_schedule_user_group_map AS TSUGM ON TSUGM.sch_id = TS.id
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TSUGM.group_id;
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        res = await connection.fetch(q)
+                DS = [[data['grp_id'], data['grp_name'], data['grp_descr'], data['sch_id'], data['sch_name'], data['sch_descr'], str(data['sch_start']), str(data['sch_end'])] for data in res]
+                self.write_api_response(DS)
+            else:
+                # Get specific schedule details to be edited
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            SELECT TS.name as sch_name, TS.description, TS.sch_start, TS.sch_end,
+                                   TSUGM.group_id, UG.name AS group_name, TSL5M.l5_id, L5.test_name
+                            FROM eg_%s_test_schedules AS TS
+                            INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
+                            INNER JOIN eg_%s_test_schedule_user_group_map AS TSUGM ON TSUGM.sch_id = TS.id
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TSUGM.group_id
+                            INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
+                            WHERE TS.id = $1;
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        res = await connection.fetch(q, int(sch_id))
+                DS = [
+                    res[0]['sch_name'],
+                    res[0]['description'],
+                    str(res[0]['sch_start']),
+                    str(res[0]['sch_end']),
+                    res[0]['group_id'],
+                    res[0]['group_name'],
+                    [],                         # L5_ids
+                    []                          # L5 names
+                ]
+                for data in res:
+                    DS[6].append(data['l5_id'])
+                    DS[7].append(data['test_name'])
+                self.write_api_response(DS)
+
+        elif action == 'sch_del':
+            sch_id = int(self.get_argument('sch_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = '''
-                        SELECT G.id AS grp_id, G.name AS grp_name, G.description AS grp_desp, Q.id AS sch_id, Q.name as sch_name, Q.description AS sch_desp, Q.sch_start, Q.sch_end
-                        FROM eg_%s_groups AS G
-                        INNER JOIN eg_%s_test_schedule_group_map AS P ON P.group_id = G.id
-                        INNER JOIN eg_%s_test_schedules AS Q ON Q.id = P.sch_id
-                        '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q)
-            DS = [[data['grp_id'], data['grp_name'], data['grp_desp'], data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end'])] for data in res]
-            self.write_api_response(DS)
+                    q = "DELETE FROM eg_%s_test_schedule_group_map WHERE sch_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id)
+                    q = "DELETE FROM eg_test_%s_schedule_user_group_map WHERE sch_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id)
+                    q = "DELETE FROM eg_%s_test_schedules WHERE id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id)
+                    self.settings['log'].info(" ## DB_CALL: SCHEDULE DELETED WITH SCHEDULE_ID : " + sch_id)
+            return self.write_api_response("1")
+
         else:
-            # Get specific schedule details to be edited
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT Q.id AS sch_id, Q.name as sch_name, Q.description AS sch_desp, Q.sch_start, Q.sch_end, SGM.group_id, G.name AS group_name, SLM.l5_id, T.test_name
-                        FROM eg_%s_test_schedules AS Q
-                        INNER JOIN eg_%s_test_schedule_group_map AS SGM ON SGM.sch_id = Q.id
-                        INNER JOIN eg_%s_groups AS G ON G.id = SGM.group_id
-                        INNER JOIN eg_%s_group_l5_alloted_map AS SLM ON SLM.sch_id = Q.id
-                        INNER JOIN eg_tests AS T ON T.id = SLM.l5_id
-                        WHERE Q.id = $1
-                        '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q, int(sch_id))
-            DS = [
-                res[0]['sch_name'],
-                res[0]['sch_desp'],
-                str(res[0]['sch_start']),
-                str(res[0]['sch_end']),
-                res[0]['group_id'],
-                res[0]['group_name'],
-                [],                         # L5_ids
-                []                          # L5 names
-            ]
-            for data in res:
-                DS[6].append(data['l5_id'])
-                DS[7].append(data['test_name'])
-            self.write_api_response(DS)
+            raise Exception
 
     @userLevel5
     async def post(self):
-        sch_id = self.get_argument('sch_id', None)
-        if sch_id:
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q2 = "DELETE FROM eg_%s_group_l5_alloted_map WHERE sch_id =$1" % self.eg_hosttable_prefix
-                    await connection.execute(q2, int(sch_id))
-                    q1 = "DELETE FROM eg_%s_test_schedule_group_map WHERE sch_id = $1" % self.eg_hosttable_prefix
-                    await connection.execute(q1, int(sch_id))
-                    q = "DELETE FROM eg_%s_test_schedules WHERE id = $1" % self.eg_hosttable_prefix
-                    await connection.execute(q, int(sch_id))
-                    self.settings['log'].info(" ## DB_CALL: SCHEDULE DELETED WITH SCHEDULE_ID : " + sch_id)
-            return self.write_api_response("1")
+        action = self.get_argument('action')
+        ##############################################################
+        # Aggregate basic form details common to Add / Edit
+        test_name = self.get_body_argument('test_name')
+        test_descr = self.get_body_argument('test_descr')
+        start_test_time = self.get_body_argument('test_start_time')
+        end_test_time = self.get_body_argument('test_end_time')
+        utc_start = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p")
+        utc_end = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p")
+        user_group = int(self.get_body_argument('user_group'))
+        btn_ids = self.get_body_arguments('btn_ids')
+        ##############################################################
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if action == 'sch_add':
+                    # Insert in test schedule
+                    q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end) VALUES($1, $2, $3, $4) RETURNING id;" % self.eg_hosttable_prefix
+                    sch_id = await connection.fetchval(q, test_name, test_descr, utc_start, utc_end)
+                    # Insert in "test-schedule : L5 maps"
+                    q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
+                    data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
+                    await connection.executemany(q, data)
+                    # Insert in "test-schedule : user-group map"
+                    q = "INSERT INTO eg_%s_test_schedule_user_group_map(sch_id, group_id) VALUES($1, $2)" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id, user_group)
+                elif action == 'sch_edit':
+                    sch_id = int(self.get_body_argument('update_sch_id'))
+                    # Update test schedule
+                    q = "UPDATE eg_%s_test_schedules SET name=$1, description=$2, sch_start=$3, sch_end=$4 WHERE ID=$5;" % self.eg_hosttable_prefix
+                    await connection.execute(q, test_name, test_descr, utc_start, utc_end, sch_id)
+                    # Delete old tests mapped to this schedule
+                    q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE sch_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id)
+                    # Update in "test-schedule : L5 maps"
+                    q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
+                    data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
+                    await connection.executemany(q, data)
+                    # Update in "test-schedule : user-group map"
+                    q = "UPDATE eg_%s_test_schedule_user_group_map SET group_id=$1 WHERE sch_id=$2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_group, sch_id)
+                else:
+                    raise Exception
+
+        self.redirect("/wl_admin/classroom_assist/schedules")   
 
 
 class ajaxUpdateSiteInfo(BaseHandler):

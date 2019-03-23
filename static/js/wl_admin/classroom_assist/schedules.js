@@ -17,8 +17,8 @@ function grpDropdown() {
         $.each(resp.result.data, function(idx, dt){
             html += `<option value="${dt[0]}">${dt[1]}</option>`;
         });
-        $('#test_group').html(html);
-        $("#test_group").prop("selectedIndex", -1);
+        $('#user_group').html(html);
+        $("#user_group").prop("selectedIndex", -1);
     });
 }
 
@@ -57,7 +57,7 @@ function add_exams(obj) {
 
 function my_schedules() {
     // Updating the existing or Past Schedules
-    var url = "/api/v1/wl_admin/classroom_assist/schedules"
+    var url = "/api/v1/wl_admin/classroom_assist/schedules?action=sch_get"
     var html = "";
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
@@ -70,8 +70,8 @@ function my_schedules() {
                         <td>${showFormattedDate(data[6])}</td>
                         <td>${showFormattedDate(data[7])}</td>
                         <td>
-                            <button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="edit_schedule(this.value)">Edit/Reschedule</button>
-                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${data[3]}" onclick="delete_schedule(this.value)">Delete</button>
+                            <button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit/Reschedule</button>
+                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${data[3]}" onclick="deleteSchedule(this.value)">Delete</button>
                         </td>
                     </tr>`;
             });
@@ -98,17 +98,29 @@ function my_schedules() {
     });
 }
 
-function edit_schedule(vl) {
-    // For Edit/Reschedule Tests
-    generateAlert(1,"Now you can Edit/Reschedule Tests")
-    var url = `/api/v1/wl_admin/classroom_assist/schedules?sch_id=${vl}`;
+function editSchedule(sch_id) {
+    /*
+        For Editing / Rescheduling
+        It has following tasks:
+            1. Change the action value of form POST request
+            2. Get details for the schedule
+            3. Update HTML elements
+            4. Show notification
+    */
+    // Get existing POST action URL
+    var post_action_url = $('#sch_add_edit_form').prop('action')
+    post_action_url = post_action_url.replace('?action=sch_add', '?action=sch_edit')
+    // Update with new URL
+    $('#sch_add_edit_form').prop('action', post_action_url);
+    var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_get&sch_id=${sch_id}`;
+    // Get schedule id details
     $.getJSON(url, function(resp) {
         var obj = resp.result.data;
         $('#test_name').val(obj[0]);
-        $('#test_desp').val(obj[1]);
+        $('#test_descr').val(obj[1]);
         $('#test_start_time').val( new Date(obj[2]).toLocaleDateString() + ' ' + edit_sch_time_check( new Date(obj[2]).toLocaleTimeString() ) );
         $('#test_end_time').val( new Date(obj[3]).toLocaleDateString() + ' ' + edit_sch_time_check( new Date(obj[3]).toLocaleTimeString() ) );
-        $('#test_group').val(obj[4]);
+        $('#user_group').val(obj[4]);
         var arr = obj[6]
         var html = "";
         $.each(arr, function(idx,ex){
@@ -125,30 +137,33 @@ function edit_schedule(vl) {
         });
         $('.selected_exams_card').fadeIn(500);
         $('.selected_exams_body').html(html);
-        $('#update_sch').val(vl);
+        $('#update_sch_id').val(sch_id);
+        generateAlert(true,"Now you can Edit/Reschedule Tests")
     });
-    $('#submitBtn').addClass('btn-warning');
-    $('#submitBtn').html(`<i class="fa fa-dot-circle-o"></i> Save`);
+    // Update other HTML elements
+    $('#sch_add_edit_form button[type="submit"]').addClass('btn-warning');
+    $('#sch_add_edit_form button[type="submit"]').html(`<i class="fa fa-dot-circle-o"></i> Save`);
     $('html, body').animate({scrollTop: '0px'}, 500);
 }
 
-function delete_schedule(obj) {
-    var url = "/api/v1/wl_admin/classroom_assist/schedules?sch_id=" + obj;
-    $.ajax({
-        type: 'POST',
-        url: url,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Schedule Deleted");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
+function deleteSchedule(sch_id) {
+    var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_del&sch_id=${sch_id}`;
+    $.getJSON(url, function() {
+        generateAlert(true, "Schedule Deleted");
+        window.location = window.location.href;
     });
-    window.location = window.location.href;
 }
+
+// ##########################################################################
+
+// Because "required" & "readonly" cannot exist together. We undo any manual input given to the datetime input fields.
+$("test_start_time").on('keydown paste', function(e){
+    e.preventDefault();
+});
+// Because "required" & "readonly" cannot exist together. We undo any manual input given to the datetime input fields.
+$("test_end_time").on('keydown paste', function(e){
+    e.preventDefault();
+});
 
 //######## UTILITY FUNCTIONS #################################################
 function removeExams(obj) {
@@ -170,16 +185,16 @@ function edit_sch_time_check(st){
     nw_st += ' ' + st.substr(st.length-2);
     return nw_st;
 }
-function DateCheck() {
+
+function dateCheck() {
     // generateAlert if end_time is smaller than start_time
-  var Start = $('#test_start_time').val();
-  var End = $('#test_end_time').val();
-  var eDate = new Date(End);
-  var sDate = new Date(Start);
-  if(Start!= '' && Start!= '' && sDate>= eDate)
-    {
-    generateAlert(0, "Please ensure that the End-Time is greater than or equal to the Start-Time.");
-    return false;
+    var start = $('#test_start_time').val();
+    var end = $('#test_end_time').val();
+    var eDate = new Date(end);
+    var sDate = new Date(start);
+    if(start != '' && end != '' && sDate>= eDate) {
+        generateAlert(false, "Please ensure that the 'End Time' is greater than 'StartTime'.");
+        return false;
     }
 }
 
@@ -193,7 +208,7 @@ function generateAlert(status, msg) {
         $('.egAlertTop div').addClass('alert-danger');
         $('.egAlertTop div strong').html(msg);
     }
-    $(".egAlertTop").fadeIn(700).delay(1000).fadeOut();
+    $(".egAlertTop").fadeIn(700).delay(6000).fadeOut();
 }
 
 function showFormattedDate(date) {
