@@ -5,7 +5,6 @@ window.onload = init();
 function init() {
     var url = "/api/v1/global_user/revenue";
     $.getJSON (url, function(resp) {
-        console.log(resp.result.data);
         updateRelationShipCard(resp.result.data['revenue_settlement_relationship']);
         updatePreviousSettlementCard(resp.result.data['past_revenue_settlements']);
     });
@@ -34,66 +33,63 @@ function updatePreviousSettlementCard(past_revenue_settlements) {
 }
 
 function drawClientRelationShipTable(revenue_settlement_relationship) {
+    var html = "";
     if (revenue_settlement_relationship['model_code'] == 1) {
-        var html = `
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                <thead class="thead-light">
+        function sortOnKeys(dict) {
+            // This function is to just make sure that pack types are listed in order (PT_1, PT_2, ...)
+            var sorted = [];
+            for(var key in dict) {
+                sorted[sorted.length] = key;
+            }
+            sorted.sort();
+            var tempDict = {};
+            for(var i = 0; i < sorted.length; i++) {
+                tempDict[sorted[i]] = dict[sorted[i]];
+            }
+            return tempDict;
+        }
+        revenue_settlement_relationship['model_breakdown'] = sortOnKeys(revenue_settlement_relationship['model_breakdown']);
+        // For each table
+        $.each(revenue_settlement_relationship['model_breakdown'], function(pack_type, packs) {
+            // For each pack type
+            var temp = "";
+            $.each(packs, function(duration, base_val) {
+                temp += `
                     <tr>
-                        <th colspan="2">Package Type 1 (Prestigious)</th>
-                    </tr>
-                </thead>
-                <thead>
-                    <tr>
-                        <th>Days</th>
-                        <th>Base Price</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>30</td>
-                        <td>${revenue_settlement_relationship['model_breakdown']['prest']['30']}</td>
-                    </tr>
-                    <tr>
-                        <td>365</td>
-                        <td>${revenue_settlement_relationship['model_breakdown']['prest']['365']}</td>
-                    </tr>
-                </tbody>
-            </table>
-            <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                <thead class="thead-light">
-                    <tr>
-                        <th colspan="2">Package Type 2 (Non-Prestigious)</th>
-                    </tr>
-                </thead>
-                <thead>
-                    <tr>
-                        <th>Days</th>
-                        <th>Base Price</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>30</td>
-                        <td>${revenue_settlement_relationship['model_breakdown']['non_prest']['30']}</td>
-                    </tr>
-                    <tr>
-                        <td>365</td>
-                        <td>${revenue_settlement_relationship['model_breakdown']['non_prest']['365']}</td>
-                    </tr>
-                </tbody>
-            </table>`;
-        return html;
-    } else if (revenue_settlement_relationship['model_code'] == 2) {
-        var html = `
+                        <td>${duration}</td>
+                        <td>${base_val}</td>
+                    </tr>`;
+            });
+            html += `
+                <table class="table table-sm table-responsive-sm table-hover table-bordered text-center animated fadeIn">
+                    <thead class="thead-light">
+                        <tr>
+                        <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
+                        </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Days</th>
+                            <th>Base Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${temp}
+                    </tbody>
+                </table>
+                `;
+        });
+    } else if(revenue_settlement_relationship['model_code'] == 2) {
+        html = `
             <form class="form-horizontal">
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Revenue Share %</label>
                     <div class="col-md-9">
-                        <input class="form-control" type="text" disabled="" placeholder=${revenue_settlement['model_breakdown']}>
+                        <input class="form-control" type="text" disabled="" placeholder=${revenue_settlement_relationship['model_breakdown']}>
                     </div>
                 </div>
             </form>
         `;
-        return html;
     }
+    return html;
 }

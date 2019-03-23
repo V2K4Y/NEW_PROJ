@@ -14,7 +14,7 @@
 
 {% block body %}
 
-<div class="container-fluid" id="signup_background_img" ng-controller="signupCtrl" ng-init="load()">
+<div class="container-fluid" id="signup_background_img" ng-controller="signupCtrl" ng-init="load()" ng-cloak>
 	<div id="ajaxLoadingSignUp" class="update_loading">
 		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
@@ -30,42 +30,41 @@
 				</center>
 				<form name="sign_up_user" class="form_first" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
 					<div class="sign_up_group">
-						<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" autocomplete="full_name" ng-style="{'border-bottom':((sign_up_user.full_name.$touched && sign_up_user.full_name.$invalid) ? '1px solid red' : '')}"
+						<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" ng-style="{'border-bottom':((sign_up_user.full_name.$touched && sign_up_user.full_name.$invalid) ? '1px solid red' : '')}"
 							required>
 						<span class="sign_up_highlight"></span>
 						<span class="sign_up_bar"></span>
 						<label>Full Name *</label>
 					</div>
 					<div class="sign_up_group">
-						<input type="text" pattern="[0-9]{10}" name="phone_no" ng-model="phone_no" autocomplete="phone_no" ng-style="{'border-bottom':((sign_up_user.phone_no.$touched && sign_up_user.phone_no.$invalid) ? '1px solid red' : '')}"
+						<input type="text" pattern="[0-9]{10}" name="phone_no" ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no" ng-style="{'border-bottom':((sign_up_user.phone_no.$touched && sign_up_user.phone_no.$invalid) ? '1px solid red' : '')}"
 							required>
 						<span class="sign_up_highlight"></span>
 						<span class="sign_up_bar"></span>
 						<label>Phone no. *</label>
 					</div>
 					<div class="sign_up_group">
-						<input type="email" name="email" ng-model="email" autocomplete="email" ng-style="{'border-bottom':((sign_up_user.email.$touched && sign_up_user.email.$invalid) ? '1px solid red' : '')}"
-							required>
+						<input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email">
 						<span class="sign_up_highlight"></span>
 						<span class="sign_up_bar"></span>
-						<label>Email *</label>
+						<label>Email</label>
 					</div>
 					<div class="sign_up_group">
-						<input type="password" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':((sign_up_user.password.$touched && sign_up_user.password.$invalid) ? '1px solid red' : '')}"
+						<input type="password" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" ng-style="{'border-bottom':((sign_up_user.password.$touched && sign_up_user.password.$invalid) ? '1px solid red' : '')}"
 							required>
 						<span class="sign_up_highlight"></span>
 						<span class="sign_up_bar"></span>
 						<label>Password *</label>
 					</div>
 					<div class="sign_up_group">
-						<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" autocomplete="confirm_password"
+						<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password"
 							ng-style="{'border-bottom':((sign_up_user.confirm_password.$touched && (password !== confirm_password || sign_up_user.confirm_password.$invalid)) ? '1px solid red' : '')}"
 							required>
 						<span class="sign_up_highlight"></span>
 						<span class="sign_up_bar"></span>
 						<label>Confirm Password *</label>
 					</div>
-					<button type="submit" class="sign_in_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
+					<button type="submit" class="sign_in_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !confirm_password || (password !== confirm_password)) ? true : false)">NEXT<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-hide="signup_ == 1"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span>
 					</button>
 				</form>
 
@@ -116,11 +115,7 @@
 					<div class="select_box">
 						<select class="slct" ng-model="job_profile" required>
 							<option value="" disabled selected>Select Job Profile</option>
-							<option value="php">PHP</option>
-							<option value="python">Python</option>
-							<option value="android">Android</option>
-							<option value="frontend">Front End</option>
-							<option value="angularjs">Angular JS</option>
+							<option value="content-writer">Content Writer</option>
 						</select>
 						<span class="select-highlight"></span>
 						<span class="select-bar"></span>
@@ -240,6 +235,7 @@
 </div>
 <script src="{{ static_url('js/select2.min.js') }}"></script>
 <script type="text/javascript">
+	jQuery("#testSModal").show();
 	$(function () {
 
 		$('.slct').select2({

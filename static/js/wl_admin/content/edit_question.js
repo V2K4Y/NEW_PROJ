@@ -108,14 +108,15 @@ function update_slug(slug_arr, marks) {
 
 function update_lang_supp(lg_arr, lang_code) {
     var options = "";
-    for (var idx = 0; idx < lg_arr.length; ++idx) {
-        child = lg_arr[idx];
-        if (lang_code == child[0])
-            options += `<option value="${child[0]}" selected>${child[1]}</option>`;
-        else
-            options += `<option value="${child[0]}" >${child[1]}</option>`;
-    }
-    $('#lang_code').html(options);
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var idx = 0; idx<lg_arr.length; ++idx) {
+            if(lang_code == lg_arr[idx])
+                options += `<option value="${lg_arr[idx]}" selected>${json_data[lg_arr[idx]]['fullname']}</option>`;
+            else
+                options += `<option value="${lg_arr[idx]}">${json_data[lg_arr[idx]]['fullname']}</option>`;
+        }
+        $('#lang_code').html(options);
+    });
 }
 
 function edit_update_template_1(options, q_string, q_ans_arr) {
@@ -160,9 +161,10 @@ function edit_update_template_3(q_string, q_ans_arr) {
 function edit_update_template_4(q_string, q_ans_arr) {
     add_template_4();
     $('#editable-question').trumbowyg('html', q_string);
+    if( q_ans_arr[0][0] != q_ans_arr[0][1] ) {
+        $('#allow_range').click();
+    }
     $('#min_ans').val(q_ans_arr[0][0]);
-    $('.allow_range input').attr('checked', 'checked');
-    $('.max_ans').show();
     $('#max_ans').val(q_ans_arr[0][1]);
     $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }

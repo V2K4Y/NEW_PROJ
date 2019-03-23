@@ -94,13 +94,6 @@
             <br>
             <span>
                 <label class="check_box">
-                    Special Pass Applicable:
-                    <input type="checkbox" name="pass_applicable" value="1" id="pass_applicable">
-                </label>
-            </span>
-            <br>
-            <span>
-                <label class="check_box">
                     Test Visible:
                     <input type="checkbox" name="visible" value="1" id="visible">
                 </label>
@@ -263,7 +256,6 @@
         L5_obj = document.getElementById("L5");
         if (L5.selectedIndex == -1) {
             document.getElementById("test_free").checked = false;
-            document.getElementById("pass_applicable").checked = false;
             document.getElementById("visible").checked = false;
             document.getElementById("meta_tags").setAttribute("hidden", true);
             console.log("html hidden: 230");
@@ -275,20 +267,13 @@
                 if (this.readyState == 4 && this.status == 200) {
                     var data = JSON.parse(this.responseText);
                     // First check if keys are present
-                    if ('test_free' in data && 'pass_applicable' in data && 'visible' in data) {
+                    if ('test_free' in data && 'visible' in data) {
                         if (data['test_free']) {
                             console.log("test_free : checked");
                             document.getElementById("test_free").checked = true;
                         } else {
                             console.log("test_free : unchecked");
                             document.getElementById("test_free").checked = false;
-                        }
-                        if (data['pass_applicable']) {
-                            console.log("pass_applicable : checked");
-                            document.getElementById("pass_applicable").checked = true;
-                        } else {
-                            console.log("pass_applicable : unchecked");
-                            document.getElementById("pass_applicable").checked = false;
                         }
                         if (data['visible']) {
                             console.log("visible : checked");
@@ -299,7 +284,6 @@
                         }
                     } else {
                         document.getElementById("test_free").checked = false;
-                        document.getElementById("pass_applicable").checked = false;
                         document.getElementById("visible").checked = false;
                         document.getElementById("meta_tags").setAttribute("hidden", true);
                         console.log("html hidden: 259");

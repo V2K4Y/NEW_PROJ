@@ -1,14 +1,68 @@
 (function () {
 
-TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$rootScope', function($scope, $sce, $http, $window, $anchorScroll, $location, $rootScope){
+	TestSeries.config(['$locationProvider',function($locationProvider) {
+		$locationProvider.html5Mode(true);
+	}]);
+
+	TestSeries.service('anchorSmoothScroll', function(){
+			
+		this.scrollTo = function(eID) {
+			var startY = currentYPosition();
+			var stopY = elmYPosition(eID);
+			var distance = stopY > startY ? stopY - startY : startY - stopY;
+			if (distance < 100) {
+				scrollTo(0, stopY); return;
+			}
+			var speed = 20; //Math.round(distance / 100);
+			// if (speed >= 20) speed = 20;
+			var step = Math.round(distance / 25);
+			var leapY = stopY > startY ? startY + step : startY - step;
+			var timer = 0;
+			if (stopY > startY) {
+				for ( var i=startY; i<stopY; i+=step ) {
+					setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
+					leapY += step; if (leapY > stopY) leapY = stopY; timer++;
+				} return;
+			}
+			for ( var i=startY; i>stopY; i-=step ) {
+				setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
+				leapY -= step; if (leapY < stopY) leapY = stopY; timer++;
+			}
+			
+			function currentYPosition() {
+				if (self.pageYOffset) return self.pageYOffset;
+				if (document.documentElement && document.documentElement.scrollTop)
+					return document.documentElement.scrollTop;
+				if (document.body.scrollTop) return document.body.scrollTop;
+				return 0;
+			}
+			
+			function elmYPosition(eID) {
+				var elm = document.getElementById(eID);
+				var y = elm.offsetTop;
+				var node = elm;
+				while (node.offsetParent && node.offsetParent != document.body) {
+					node = node.offsetParent;
+					y += node.offsetTop;
+				} return y;
+			}
+
+		};
+		
+	});
+
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$timeout', '$rootScope', 'anchorSmoothScroll', function($scope, $sce, $http, $window, $anchorScroll, $location, $timeout, $rootScope, anchorSmoothScroll){
 
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
 	}
 
-	$scope.goToUnlock = function () {
-		$location.hash('unlockTest');
-		$anchorScroll();
+	$scope.goToUnlock = function (arg) {
+		var t = 100;
+		$timeout(function(){
+			$location.hash('unlockTest');
+			anchorSmoothScroll.scrollTo('unlockTest');
+		}, t);
 	}
 
 	$scope.min_converter = function(sec_) {
@@ -24,16 +78,30 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
 	$scope.topPKG = "";
-	$scope.subPKG = "";
+	$scope.subPKG = [];
+	$scope.normalPack = [];
+	$scope.normalPack2 = [];
+	$scope.normalPack3 = [];
+	$scope.megaPack = [];
+	$scope.normal_package_name = "";
+	$scope.normal_package_name2 = "";
+	$scope.normal_package_name3 = "";
+	$scope.mega_package_name = "";
+	$scope.normal_test_count = 0;
+	$scope.normal_test_count2 = 0;
+	$scope.normal_test_count3 = 0;
+	$scope.mega_test_count = 0;
+	var current_subdata_id = 0;
+	var allPKG = {};
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
 
 	$scope.load = function() {
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
-		if($location.hash() == 'unlockTest') {
-			$scope.show_pk();
-		}
+		// if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
+		// 	// $scope.show_pk();
+		// }
 	}
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
@@ -53,6 +121,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
+					if($location.search().id) {
+						var searchId = $location.search().id;
+						var L3IndexId = $scope.all_test.L3.findIndex(akey => akey.id == searchId);
+						if(L3IndexId > -1) {
+							$scope.load_another_data($scope.all_test.L3[L3IndexId].name, $scope.all_test.L3[L3IndexId].url);
+						}
+					}
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
@@ -60,14 +135,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.sub_data = $scope.all_test.L3[index_id];
 					$scope.toggle_div($scope.sub_data.name);
 				}
+				$scope.show_pk();
 				var temp = [];
 				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 					$scope.sub_data.L4[i].free = 0;
 					if ($scope.sub_data.L4[i].L5.length > 0) {
-						if ($scope.all_test.package_bought == false) {
+						if (!$scope.all_test.package_bought) {
 							for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
 								if ($scope.sub_data.L4[i].L5[j][5]) {
-									++ $scope.sub_data.L4[i].free; 
+									++ $scope.sub_data.L4[i].free;
 								}
 							}
 						}
@@ -107,6 +183,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.sub_data = $scope.all_test.L3[index_id];
 			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
+			$scope.show_pk();
 		}
 		else {
 			$scope.ajaxLoading = true;
@@ -115,7 +192,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.show_pk = function(){
 		$scope.pk = true;
-		if($scope.package_data.length == 0) {
+		current_subdata_id = $scope.sub_data.id;
+		if(true) {
+			$scope.normalPack = [];
+			$scope.normalPack2 = [];
+			$scope.normalPack3 = [];
+			$scope.megaPack = [];
 			$scope.load_packages();
 		}
 	}
@@ -123,31 +205,59 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
-		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + location.pathname.split('/')[2]}).then(function(response){
+		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
-				var c = $scope.package_data.desc.split('<li>');
-				console.log(c);
-				var b = [];
-				var d = [];
-				for(i=1; i<c.length; i++){
-					var temp = c[i].replace(new RegExp('<li>','g'),'').replace(new RegExp('</li>','g'),'').replace(new RegExp('<ul>','g'),'').replace(new RegExp('</ul>','g'),'');
-					if(i < 5 && i < c.length) {
-						b.push(temp);
-						d.push(temp);
+				allPKG[current_subdata_id] = $scope.package_data;
+				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
+				$.each($scope.package_data.data, function(index, data) {
+					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
+						$scope.normalPack.push(data);
 					}
-					else if (i < 9 && i < c.length) {
-						d.push(temp);
+					else if (data[5] == 'PT_3') {
+						$scope.megaPack.push(data);
 					}
+					else if (data[5] == 'PT_4') {
+						$scope.normalPack2.push(data);
+					}
+					else if (data[5] == 'PT_5') {
+						$scope.normalPack3.push(data);
+					}
+				});
+				if ('PT_1' in $scope.package_data.meta) {
+					$scope.normal_package_name = $scope.package_data.meta.PT_1.name;
+					$scope.normal_test_count = $scope.package_data.meta.PT_1.test_total;
+					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_1.desc, 'normal');
 				}
-				$scope.topPKG = '(' + b.join(', ') + ' & more)';
-				$scope.subPKG = $scope.package_data.test_total + '+ Tests ' + d.join(', ') + ' & more';
+				else if ('PT_2' in $scope.package_data.meta) {
+					 $scope.normal_package_name = $scope.package_data.meta.PT_2.name;
+					 $scope.normal_test_count = $scope.package_data.meta.PT_2.test_total;
+					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_2.desc, 'normal');
+				}
+				
+				if('PT_4' in $scope.package_data.meta) {
+					$scope.normal_package_name2 = $scope.package_data.meta.PT_4.name;
+					$scope.normal_test_count2 = $scope.package_data.meta.PT_4.test_total;
+					$scope.subPKG[2] = refreshData($scope.package_data.meta.PT_4.desc, 'normal');
+				}
+				if('PT_5' in $scope.package_data.meta) {
+					$scope.normal_package_name3 = $scope.package_data.meta.PT_5.name;
+					$scope.normal_test_count3 = $scope.package_data.meta.PT_5.test_total;
+					$scope.subPKG[3] = refreshData($scope.package_data.meta.PT_5.desc, 'normal');
+				}
+
+				if ('PT_3' in $scope.package_data.meta) {
+					$scope.mega_package_name= $scope.package_data.meta.PT_3.name;
+					$scope.mega_test_count = $scope.package_data.meta.PT_3.test_total;
+					$scope.subPKG[1] = refreshData($scope.package_data.meta.PT_3.desc, 'mega');
+				}
 				$scope.ajaxLoadingPk = false;
 			}
 			else {
 				$scope.noPackMsg = data.msg;
 			}
+			
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");
@@ -166,6 +276,76 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.parseYourJSON = function (arg) {
 		return JSON.parse(arg);
+	}
+	$scope.redirectPack = function (arg) {
+		if (arg ==1) {
+			var val1 = $("input:radio[name=radio-group-normal]:checked").val();
+			if(val1){
+				location.href = val1;
+			}
+		}
+		else if (arg == 2) {
+			var val2 = $("input:radio[name=radio-group-mega]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 3) {
+			var val2 = $("input:radio[name=radio-group-normal2]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 4) {
+			var val2 = $("input:radio[name=radio-group-normal3]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+	}
+	var refreshData = function(html, pack) {
+		var result_html = "";
+		var c = $.parseHTML(html);
+		var ul_child = c[4].children;
+		var column_count = 3;
+		if (ul_child.length < 3) {
+			column_count = ul_child.length;
+		}
+		if (pack == 'normal') {
+			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:${column_count};-webkit-column-count:${column_count};column-count:${column_count};">`;
+		}
+		else if (pack == 'mega') {
+			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package allBundle_examsTest">`;
+		}
+		for (var i=0; i<ul_child.length; i++) {
+			var temp = $.parseHTML(ul_child[i].innerHTML);
+			result_html += `<li class="tsUn_ExamHover"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
+			if (pack == 'normal') {
+				result_html += `<ul class="tsUn_ExamLevel_Second">`;
+				var L1_child = temp[1].children;
+				for (var j=0; j<L1_child.length; j++){
+					var temp2 = $.parseHTML(L1_child[j].innerHTML);
+					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				}
+				result_html += `</ul>`;
+			}
+			else if (pack == 'mega') {
+				result_html += `<div class="Exam_Hoverblock">
+				<ul class="Hover_allExam">
+				`;
+				var L1_child = temp[1].children;
+				for (var j=0; j<L1_child.length; j++){
+					var temp2 = $.parseHTML(L1_child[j].innerHTML);
+					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				}
+				result_html += `</ul>
+				</div>
+				`;
+			}
+			result_html += `</li>`;
+		}
+		result_html += `</ul>`;
+		return result_html;
 	}
 }]);
 })(angular);

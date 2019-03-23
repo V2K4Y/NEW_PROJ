@@ -1,1 +1,1 @@
-{"android": {"latest_version": "01.01.01", "build_number": 1, "features_updated": ["Fixed Bugs1", "Fixed Bugs2", "Fixed Bugs3", "Fixed Bugs4"]}}
+{"android": {"build_number": 23, "features_updated": ["Improved Test Engine Performance", "Fixed Bugs"], "latest_version": "01.01.14"}, "android_single": {"build_number": 3, "features_updated": ["Improved Test Engine Performance", "Fixed Bugs"], "latest_version": "01.01.03"}}

@@ -112,20 +112,35 @@
 		$scope.currentSecIndex = 0;
 		$scope.showReport = false;
 		$scope.questionTimer = "00:00";
+		$scope.allLang = [];
+		$scope.allSectionsID = [];
+		var json_data = [];
+		$scope.optionalCats = [];
+		$scope.checkedItems = [];
+		$scope.checkedCount = 0;
+		
+		angular.forEach($scope.items, function(item) {
+			if (item.checked === true) {
+				$scope.checkedCount++;
+				$scope.checkedItems.push(item.id);
+			}
+		});
 
+		var fetchLang = function () {
+			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
+				$scope.allLang = Object.values(response.data);
+			});
+		}
+
+		$scope.confAlang = function (arg) {
+			var index_id = $scope.totalLang.findIndex(a_key=>a_key[0] == arg);
+			return index_id > -1;
+		}
 		$scope.changeLang = function (arg) {
 			$scope.viewLang = arg;
-			if(arg=="ENG") {
-				$scope.viewLangInt = 1;
-			}
-			else if(arg=="HIN") {
-				$scope.viewLangInt = 2;
-			}
-			else if(arg=="BIL") {
-				$scope.viewLangInt = 3;
-			}
-			else {
-				$scope.viewLang = 1;
+			var index_id = $scope.allLang.findIndex(akey=>akey.lang_code == arg);
+			if (index_id > -1) {
+				$scope.viewLangInt = index_id + 1;
 			}
 		}
 
@@ -141,23 +156,16 @@
 			if ($location.search().render == 'test_mode') {
 				$scope.test_mode = true;
 			}
+			fetchLang();
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
 		}
 		
 		$scope.changeDefaultLang = function(arg) {
 			$scope.defaultLang = arg;
 			$scope.viewLang = arg;
-			if(arg=="ENG") {
-				$scope.defaultLangINT = 1;
-			}
-			else if(arg=="HIN") {
-				$scope.defaultLangINT = 2;
-			}
-			else if(arg=="BIL") {
-				$scope.defaultLangINT = 3;
-			}
-			else {
-				$scope.defaultLangINT = 1;
+			var index_id = $scope.allLang.findIndex(akey=>akey.lang_code == arg);
+			if (index_id > -1) {
+				$scope.defaultLangINT = index_id + 1;
 			}
 			$scope.viewLangInt = $scope.defaultLangINT;
 		}
@@ -204,13 +212,77 @@
 				$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
 			}, 1000);
 		}
+		
+		$scope.checkedFun = function(item) {
+			if (item.checked) {
+				$scope.checkedCount++;
+				item.checked = true;
+				$scope.checkedItems.push(item.id)
+			} else {
+				$scope.checkedCount--;
+				item.checked = false;
+				var findId = $scope.checkedItems.indexOf(item.id);
+				$scope.checkedItems.splice(findId, 1);
+			}
+		};
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.data.status) {
-					$scope.test_status = 1;
 					$scope.watchCheater();
-        			$scope.ajaxLoading = false;
+					$scope.ajaxLoading = false;
+					
+					// for compulsory and optional sections
+					// $scope.totalLang = [];
+					$scope.user_input_arr = [];
+					$scope.test_name = json_data[0]['test_name'];
+					$scope.test_data['test_id'] = json_data[0]['test_id'];
+					$scope.test_data['test_time'] = json_data[0]['test_time'];
+					if($scope.checkedItems.length > 0) {
+						for(var i=0; i<json_data[0]['sec_details'].length; i++) {
+							if (json_data[0]['sec_details'][i].non_comp) {
+								var p_sec_index = $scope.checkedItems.findIndex(a_key => a_key == json_data[0]['sec_details'][i].sec_id);
+								if(p_sec_index == -1) {
+									$scope.allSectionsID.push(json_data[0]['sec_details'][i].sec_id)
+								}
+							}
+						}
+						for(var i=0; i<$scope.allSectionsID.length; i++) {
+							var p_sec_index = json_data[0]['sec_details'].findIndex(a_key => a_key.sec_id == $scope.allSectionsID[i]);
+							json_data[0]['sec_details'].splice(p_sec_index, 1);
+						}
+					}
+					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
+					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
+					$scope.sections = $scope.test_data['sec_details'];
+					$scope.show_questions = $scope.sections[0];
+					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
+					// for(var i = 0; i < json_data[2].length; i++) {
+					// 	$scope.totalLang.push(enLangChange(json_data[2][i], true));
+					// }
+					// $scope.viewLangInt = json_data[2][0];
+					// $scope.viewLang = enLangChange($scope.viewLangInt, false);
+					// if($scope.viewLang != 'BIL') {
+					// 	$scope.viewLangINS = $scope.viewLang;
+					// }
+					// $scope.defaultLangINT = json_data[2][0];
+					// $scope.defaultLang = enLangChange($scope.defaultLangINT, false);
+					for (var i = 0; i < $scope.sections.length; i++) {
+						$scope.user_input_arr.push({
+							'sec_id': $scope.sections[i].sec_id,
+							'sec_data': []
+						});
+						$scope.sections[i].counterN = {
+							'counterNA':0,
+							'counterSL':0,
+							'counterAT':0,
+							'counterNV':$scope.sections[i].sec_questions.length
+						}
+						$scope.sections[i].sec_set = json_data[1][$scope.sections[i]['sec_id']];
+						$scope.sections[i].lastCounter = 1;
+					}
+					$scope.save_answers($scope.show_questions.sec_id, $scope.show_single_question.qid, 'ch_none', 4);
+
         			if ($scope.test_mode) {
 						$scope.section_timer_flag = true;
 					}
@@ -238,7 +310,8 @@
 						background_timer();
 					}
 					per_question_timer();
-		        }
+				}
+				$scope.test_status = 1;
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
 			    		placeholder: "Select your problem",
@@ -279,20 +352,8 @@
 		// });
 
 		var enLangChange = function (arg, arr) {
-			var a = "ENG",
-				b = "English";
-			if(arg == 1) {
-				a = "ENG";
-				b = "English";
-			}
-			else if(arg == 2) {
-				a = "HIN";
-				b = "हिन्दी";
-			}
-			else if(arg == 3) {
-				a = "BIL";
-				b = "Bi-Lingual";
-			}
+			var a = $scope.allLang[arg - 1].lang_code;
+			var	b = $scope.allLang[arg - 1].fullname;
 			return arr ? [a, b] : a;
 		}
 
@@ -309,12 +370,14 @@
 			}
 			$http(req).then(function(result){
 				if (result.data.status) {
-					var json_data = result.data.result.data;
+					json_data = result.data.result.data;
 					shuffle(json_data);
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
+					$scope.test_data['mn_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mn_non_comp']) ? json_data[0]['mn_non_comp'] : 0;
+					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
@@ -342,6 +405,9 @@
 						}
 						$scope.sections[i].sec_set = json_data[1][$scope.sections[i]['sec_id']];
 						$scope.sections[i].lastCounter = 1;
+						if(json_data[0]['optional_sec'] && $scope.sections[i].non_comp) {
+							$scope.optionalCats.push({'id':$scope.sections[i].sec_id, 'name':$scope.sections[i].sec_name, 'checked':false});
+						}
 					}
 					$scope.save_answers($scope.show_questions.sec_id, $scope.show_single_question.qid, 'ch_none', 4);
 					$scope.ajaxLoading = false;
@@ -499,7 +565,7 @@
 				typeAns = 'SL';
 			}
 			else {
-				if($scope.show_single_question.qtmpl == 2 || $scope.show_single_question.qtmpl == 4 || $scope.show_single_question.qtmpl == 5) {
+				if($scope.show_single_question.qtmpl == 2) {
 					$scope.temp_ans_arr = $scope.answer_key;
 				}
 				else {
@@ -565,8 +631,8 @@
 				if (index_id > -1) {
 					if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr')) {
 						var answer_keys = $scope.user_input_arr[sec_index_id].sec_data[index_id]['ans_arr'];
-						if (answer_keys) {
-							return answer_keys;
+						if (answer_keys[0]) {
+							return answer_keys[0];
 						}
 						else {
 							return "";
@@ -769,7 +835,9 @@
 					'test_id': $scope.test_data['test_id'],
 					'report_key': reportType,
 					'comment': commentBox,
-					'sec_id': $scope.show_questions.sec_id
+					'sec_id': $scope.show_questions.sec_id,
+					'sec_name': $scope.show_questions.sec_name[$scope.viewLangInt],
+					'q_no': $scope.q_no_count
 				},
 				headers: {
 					'Content-Type': 'application/json'

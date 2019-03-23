@@ -89,12 +89,16 @@
                  ##$$%%%_desktop_model
                  {% end %}
                  <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
-                    <li class="tS_Phone_modal">
+                    <li class="tS_Phone_modal" {% if r_data['homepage_masthead']['show_actv_key'] != '1' %} style="margin-right: 20px;" {% end %}>
+                    {% if r_data.get('contact_no') %}
                         <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
+                    {% end %}
                     </li>
+                    {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                     <li>
                         <a ng-click="open_redeem_promo()" class="redeem_egticket">Activation Key</a>
                     </li>
+                    {% end %}
                     {% if r_data.get('whitelabel_priviledge_client') %}
                     ##$$%%_desktop
                     {% end %}
@@ -178,7 +182,7 @@
                         <div class="TS_promoCode_part_3" ng-show="rmodel_sub==3">
                             <p class="attentionText">You will not be able to change the package after this!</p>
                             <p class="attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
-                            <form method="{{! (isLoggedIn() ? 'POST' : 'GET') }}" action="/payment">
+                            <form ng-if="!isLoggedIn()" method="GET" action="/payment">
                                 <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
                                 <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
                                 <div class="Ts_warningBtn">
@@ -190,6 +194,19 @@
                                     </div>
                                 </div>
                             </form>
+                            <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
+                                <input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
+                                <input type="hidden" id="pack_id_header" ng-value="packageId">
+                                <div class="Ts_warningBtn">
+                                    <div class="Ts_warningBtn_left">
+                                        <button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
+                                    </div>
+                                    <div class="Ts_warningBtn_right">
+                                        <button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <div id="activation_code_form_div"></div>
                         </div>
                     </div>
                 </div>

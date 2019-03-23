@@ -132,7 +132,7 @@ padding: 48px;
 }*/
 
 /* active state -------------------------------------------- */
-.sign_up_group input:focus ~ label, .sign_up_group input:valid ~ label    {
+.sign_up_group input:focus ~ label, .sign_up_group input:not([value=""]) ~ label /*.sign_up_group input:valid ~ label*/ {
   top:-15px;
   font-size:12px;
   color:#4285f4;
@@ -658,4 +658,7 @@ width: 19px;
   pointer-events: none;
   left: 25px;
   transition: 0.2s ease all;
+}
+#testSModal {
+  display: none;
 }

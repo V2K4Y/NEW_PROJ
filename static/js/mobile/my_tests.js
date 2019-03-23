@@ -58,6 +58,7 @@
         $scope.closeAnother = null;
         $scope.msg = "Your package has been expired!";
         $scope.intervalStatus = false;
+        $scope.offline_purchases_status = ["Pending", "Dispatched", "Confirmed", "Canceled"];
         
         $scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard", false);
@@ -121,7 +122,7 @@
         }
 
         $scope.get_the_tets = function (test_type) {
-            $scope.bought_test = (test_type == 'bought') ? 1 : 0;
+            $scope.bought_test = (test_type == 'bought') ? 1 : (test_type == 'offline_purchases') ? 2 : 0;
             $scope.show_test_data = $scope.test_details[test_type];
             $scope.moreValue = false;
             $scope.active_data = test_type;
@@ -466,5 +467,9 @@
                 }, 500);
             }
         };
+        $scope.nonDevReadableDateTime = function(date) {
+            var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+            return new Date(date).toLocaleDateString("en-US", options);
+        }
     }]);
 })(angular);

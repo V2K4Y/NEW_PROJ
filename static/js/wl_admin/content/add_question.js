@@ -1,9 +1,14 @@
 "use strict";
+var LANG_MAP = {}
 window.onload = init_onload();
 
 function init_onload() {
     updateL0('L5_Section');
     $('.card_001').fadeIn(500);
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var key in json_data)
+            LANG_MAP[key] = json_data[key]['fullname'];
+    });
 }
 
 // One by one the functionality of updateL5_SectionMarksCallback() is transferred in init_ontrigger()
@@ -28,15 +33,19 @@ function init_ontrigger(data) {
          4. Updating Add Explanation Button for new questions.
         */
         var options = "";
-        for (var idx = 0; idx < arr.length; ++idx) {
-            child = arr[idx];
-            if(id == 'lang_code') {
-                options += `<option value="${child[0]}">${child[1]}</option>`;
-            } else {
+        if(id == 'lang_code') {
+            for(var idx = 0; idx<arr.length; ++idx) {
+                options += `<option value="${arr[idx]}">${LANG_MAP[arr[idx]]}</option>`;
+            }
+            $(`#${id}`).html(options);
+        }
+        else {
+            for (var idx = 0; idx < arr.length; ++idx) {
+                child = arr[idx];
                 options += `<option value="${child}">${child}</option>`;
             }
+            $(`#${id}`).html(options);
         }
-        $(`#${id}`).html(options);
         var c_val = getCookies()["qs_" + id];
         if (c_val) {
             $(`#${id}`).val(c_val);
@@ -219,7 +228,7 @@ function getCookies() {
 function add_template_1() {
     function addAnswer() {
         return `
-        <button class="btn btn-sm btn-danger" type="button" disabled>
+        <div class="btn btn-sm btn-danger" type="button" disabled>
             <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
             <select name='answer' id='answer' required>
                 <option value="0">OPTION 1</option>
@@ -227,7 +236,7 @@ function add_template_1() {
                 <option value="2">OPTION 3</option>
                 <option value="3">OPTION 4</option>
             </select>
-        </button>
+        </div>
         `;
     }
     var html = `
@@ -306,36 +315,28 @@ function add_template_4() {
     var html = `
     <div class="allow_range">
         <label class="col-md-3">Allow Range
-            <input type="checkbox" id="allow_range">
+            <input type="checkbox" id="allow_range" onclick="allowRange()">
         </label>
     </div>
-    <div class="form-group row">
+    <div class="row justify-content-center">
         <label class="col-md-3 col-form-label" for="min_ans">
-            <button class="btn btn-sm btn-danger" type="button" disabled>MIN ANSWER :</button>
+            <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
         </label>
         <div class="">
-            <input class="form-control" id="min_ans" type="text" name="min_ans" placeholder="Enter the Minimum Value" required>
+            <input class="form-control" id="min_ans" type="text" name="min_ans" required>
         </div>
     </div>
-    <div class="max_ans form-group row" style="display: none">
+    <div class="max_ans row justify-content-center" style="display: none">
         <label class="col-md-3 col-form-label" for="max_ans">
             <button class="btn btn-sm btn-danger" type="button" disabled>MAX ANSWER :</button>
         </label>
         <div>
-            <input class="form-control" id="max_ans" type="text" name="max_ans" placeholder="Enter the Maximum Value" required>
+            <input class="form-control" id="max_ans" type="text" name="max_ans" required>
         </div>
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
-    $("#allow_range").change(function() {
-        if(this.checked) {
-            $('.max_ans').show();
-        }
-        else {
-            $('.max_ans').hide();
-        }
-    });
 
     $('#min_ans').change(function () {
         if(!$('#allow_range').is(":checked")) {
@@ -376,5 +377,20 @@ function set_template(template_type) {
         add_template_4();
     } else if (template_type == 5) {
         add_template_5();
+    }
+}
+
+
+function allowRange() {
+    var temp = $('#max_ans').val();
+    if($('#allow_range').is(":checked")) {
+        $('#min_ans').parent().parent().find('label button').html("MIN ANSWER");
+        $('.max_ans').fadeIn(500);
+        $('#max_ans').val(temp);
+    }
+    else {
+        $('#min_ans').parent().parent().find('label button').html("ANSWER");
+        $('.max_ans').fadeOut(500);
+        $('#max_ans').val($('#min_ans').val());
     }
 }

@@ -41,9 +41,16 @@ function ajax(url, id, callback) {
             }
             obj = document.getElementById(id);
             obj.innerHTML = options;
-            
-            var event = new Event('taxonomy_dropdown_updated');
-            obj.dispatchEvent(event);
+
+            /*
+            Dispatch custom event below
+            This is useful in following scenarios:
+                >> Because the dropdown is updated by JS, its easy to hook any action with the update of any level.
+                   Otherwise it would require MutationObserver to detect changes in DOM
+            */
+           var event = new Event('taxonomy_dropdown_updated');
+           obj.dispatchEvent(event);
+
             console.log(">> 68 :", id, "cookie value", getCookies()["qs_" + id])
             c_val = getCookies()["qs_" + id];
             if (c_val) {

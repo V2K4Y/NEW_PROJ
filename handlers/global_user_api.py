@@ -174,10 +174,9 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
                       This is so, because if settlement is of "Base Price Model", package type needs to be ensured.
                 '''
                 qp1 = ['''(
-                            SELECT %s AS client_id, PT.date_created, PT.amount, UIPM.package_id, EP.validity
+                            SELECT %s AS client_id, PT.date_created, PT.amount, EP.pack_type, EP.validity
                             FROM eg_%s_payment_transactions AS PT
-                            INNER JOIN eg_%s_user_id_package_map AS UIPM ON UIPM.transaction_id = PT.ID
-                            INNER JOIN eg_exam_packages AS EP ON EP.ID = UIPM.package_id
+                            INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                             WHERE PT.date_created >= (
                                 SELECT COALESCE(
                                     (
@@ -199,7 +198,7 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
                 q = " UNION ".join(qp2)
                 clients_meta = await connection.fetch(q)
         data = {
-            'clients_sales_after_last_settlement': [(row['client_id'], row['package_id'], int(row['validity']), float(row['amount']), str(row['date_created'])) for row in clients_sales_after_last_settlement],
+            'clients_sales_after_last_settlement': [(row['client_id'], row['pack_type'], int(row['validity']), float(row['amount']), str(row['date_created'])) for row in clients_sales_after_last_settlement],
             'clients_meta': [(row['client_id'],  row['meta_key'], row['meta_value']) for row in clients_meta]
             }
         return self.write_api_response(data)
@@ -233,3 +232,7 @@ class AddClient(GlobalUser_BaseHandler):
                     q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key=$2;"
                     settlement_relationship = await connection.fetchval(q, self.current_user, 'settlement_relationship')
             return self.write_api_response(settlement_relationship)
+
+    @userLevel9
+    async def post(self):
+        pass

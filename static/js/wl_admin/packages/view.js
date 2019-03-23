@@ -1,21 +1,28 @@
 "use strict";
 
 window.onload = init();
+var BUNDLE_ID_INFO = null;
 
 function init() {
-    getPackagesData();
+    var url = "/static/json/package_bundle_info.json"
+    $.getJSON(url, function(resp) {
+        BUNDLE_ID_INFO = resp;
+        getPackagesData();
+    })
 }
 
 function getPackagesData() {
     var url = "/api/v1/wl_admin/ajax_packages?view";
-    $.getJSON(url, function (json_data) {
-        var parsed_data = [];
+    $.getJSON(url, function (resp) {
+        var json_data = resp.result.data;
         if (json_data) {
             $.each(json_data, function (_, node) {
-                if ($(`#${getAsciiSum(node[1])}`).length == 0) {
+                // Create bundle id, if non-existent
+                if ($(`#${node[1]}`).length == 0) {
                     $(`.data_area`).append(getCardElement(node));
                 }
-                $(`#${getAsciiSum(node[1])} tbody`).append(getTableRow($(`#${getAsciiSum(node[1])} tbody tr`).length + 1, node));
+                // Append on bundle id
+                $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
             });
         }
     });
@@ -25,9 +32,9 @@ function getTableRow(idx, node) {
     return `
     <tr id="${node[0]}">
         <td>${idx}.</td>
-        <td>${node[2]}</td>
-        <td>₹ ${node[3]}</td>
+        <td>${node[3]}</td>
         <td>₹ ${node[4]}</td>
+        <td>₹ ${node[5]}</td>
         <td>
             <span class="badge badge-success">Active</span>
         </td>
@@ -39,13 +46,11 @@ function getCardElement(node) {
     <div class="col-12 animated fadeIn">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">
-                    <button class="btn btn-link">
-                        <b>${node[1]} all tests bundle</b>
-                    </button>
-                </h5>
+                <i class="fa fa-align-justify"></i>
+                <strong>${node[2]}</strong>
+                ${getBundleIDInfo(node[1])}
             </div>
-            <div id="${getAsciiSum(node[1])}">
+            <div id="${node[1]}">
                 <div class="card-body">
                 <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
                     <thead>
@@ -67,11 +72,23 @@ function getCardElement(node) {
     `;
 }
 
-function getAsciiSum(x) {
-    // This code is used to generate IDs in html tag from strings. Hence even string with invalid symbols can be used to generate safe IDS.
-    var code=0;
-    for(var i=0; i < x.length; ++i) {
-        code += x.charCodeAt(i);
+//################################ UTILITY FUNCTIONS ###############################################
+
+function getBundleIDInfo(bid) {
+    var html = "";
+    $.each(BUNDLE_ID_INFO[bid], function(_, location) {
+        if(BUNDLE_ID_INFO[bid].length == 1 && location.length == 1) {
+            // These are L0 packages mapped unlocking only 1 L0. So package name will exactly be same as description.
+            // Hence no need for extra information location, is un-necessary.
+            return false;
+        }
+        html += `<li class="small text-muted">${location.join(' > ')}</li>`;
+    });
+    if(html) {
+        // For not false cases;
+        html = `<ul style="margin-bottom: 0;">${html}</ul>`;
     }
-    return code;
+    return html;
 }
+
+//################################################################################################

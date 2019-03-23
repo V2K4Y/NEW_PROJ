@@ -4,6 +4,15 @@
 <link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/content/add_question.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<style>
+    html [type="button"] {
+    -webkit-appearance: none;
+    }
+
+    select {
+        border: none;
+    }
+</style>
 {% end %}
 
 {% block main %}
@@ -21,64 +30,64 @@
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body " type="button">
                                         <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 5</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Section</button>
-                                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                         <select id='L5_Section' name='L5_Section' onchange="Order(this.value, 'qs_L5_Section');" required>
                                         </select>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -113,18 +122,18 @@
                                                 2. Any update to current would lead to recomputation of the group numbers lying next
                                         -->
                                         <span>
-                                            <button class="btn btn-outline-secondary taxonomy_body" type="button">
-                                            <select name='qa_template' id='qa_template' onchange="set_template(this.value)" onfocus="this.selectedIndex = -1;" required>
-                                            </select>
-                                            </button>
+                                            <div class="btn btn-outline-secondary taxonomy_body" type="button">
+                                                <select name='qa_template' id='qa_template' onchange="set_template(this.value)" onfocus="this.selectedIndex = -1;" required>
+                                                </select>
+                                            </div>
                                         </span>
                                         <!-- For grouping questions -->
-                                        <button class="btn btn-outline-secondary taxonomy_body mt-1" style="display:none" type="button" data-toggle="tooltip" title="This makes the question have the same group as of previous. Questions in same group are shuffled within the group. Others are shuffled within the section.">
+                                        <div class="btn btn-outline-secondary taxonomy_body mt-1" style="display:none" type="button" data-toggle="tooltip" title="This makes the question have the same group as of previous. Questions in same group are shuffled within the group. Others are shuffled within the section.">
                                             &nbsp;&nbsp;&nbsp;
                                             <input class="form-check-input" id="follows_previous" name="follows_previous" type="checkbox" value="1">
                                             <label class="form-check-label" for="follows_previous" style="color: black; cursor: pointer;">Follows last question</label>
-                                        </button>
-                                        <button class="btn btn-outline-secondary taxonomy_body mt-1" type="button">
+                                        </div>
+                                        <div class="btn btn-outline-secondary taxonomy_body mt-1" type="button">
                                             <!-- For language -->
                                             <span>
                                                 <i class="fa fa-language fa-lg" style="color: black;"></i>
@@ -142,7 +151,7 @@
                                                 <input class="form-check-input" id="duplicate_into_other" name="duplicate_into_other" type="checkbox" value="1" checked>
                                                 <label class="form-check-label" for="duplicate_into_other" style="color: black; cursor: pointer;">Duplicate into other lang</label>
                                             </span>
-                                        </button>
+                                        </div>
                                         <!-- 
                                         Below should also appear for new question inserts because "updateAjaxL5_SectionMarks" defined in "qs_taxonomy_update.js",
                                         is called for only new questions, from which we get the current question number.
@@ -157,32 +166,32 @@
                                     <div class="mt-2 text-center pull-right-md">
                                         <span>
                                             <i class="fa fa-check-circle fa-lg" style="color: green"></i>
-                                            <button class="btn btn-outline-secondary taxonomy_body" type="button">
-                                            <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
-                                                onfocus="this.selectedIndex = -1;" required>
-                                                <!--
-                                                In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
-                                                will not be triggered.
-                                                So this renderd part will not be overwritten.
-                                                The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
-                                                -->
-                                            </select>
-                                            </button>
+                                            <div class="btn btn-outline-secondary taxonomy_body" type="button">
+                                                <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
+                                                    onfocus="this.selectedIndex = -1;" required>
+                                                    <!--
+                                                    In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                    will not be triggered.
+                                                    So this renderd part will not be overwritten.
+                                                    The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
+                                                    -->
+                                                </select>
+                                            </div>
                                         </span>
                                         &nbsp;&nbsp;
                                         <span>
                                             <i class="fa fa-times-circle fa-lg" style="color:darkred"></i>
-                                            <button class="btn btn-outline-secondary taxonomy_body" type="button">
-                                            <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
-                                                onfocus="this.selectedIndex = -1;" required>
-                                                <!--
-                                                In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
-                                                will not be triggered.
-                                                So below renderd part will not be overwritten.
-                                                The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
-                                                -->
-                                            </select>
-                                            </button>
+                                            <div class="btn btn-outline-secondary taxonomy_body" type="button">
+                                                <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
+                                                   onfocus="this.selectedIndex = -1;" required>
+                                                   <!--
+                                                   In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                    will not be triggered.
+                                                    So below renderd part will not be overwritten.
+                                                    The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
+                                                    -->
+                                                </select>
+                                            </div>
                                         </span>
                                     </div>
                                 </div>

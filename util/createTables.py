@@ -33,7 +33,9 @@ CREATE TABLE eg_sections (
     exam_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     level NUMERIC(1) NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
 );
@@ -54,30 +56,23 @@ CREATE TABLE eg_tests (
 '''
 
 '''
- For test / report management and related metrics
-    • lang_supported holds the ids of languages that the current test is available in
-    • test_free is kept exclusively in test_meta after certain thoughts:
-        1. User logged in
-            • Free tests
-            • Unavailable Tests / All available test (Either is possible, not both)
-            (Above is based on the discussion after pricing model)
-        2. User not logged in
-            • Free tests
-            • Unavailable Test
-        To simpify the query & improve performance free test is kept outside the package offered cases.
-        Otherwise it would have to referred from the package information & weather the user owns that package or not.
-    • Because some students were offered 50 tests for Re. 1, we are keeping an exclusive parameter,
-      pass_applicable.
-      For those students, that had the packages bought, for this this field can be used to show special packages.
-    • Column 'origin_source' keeps a track of original source where the test came from, to debug later.
-      Below are the codes, and their meaning:
-        code    |   meaning
-        ----------------------------
-        2       |   content team
-        19      |   tcy
-    • visible: If set to false the test won't be visible to general users
+To store meta data of tests
+    • lang_supported
+        Holds the ids of languages that the current test is available in
+    • test_free
+        Whether the test is free to give irrepective of the packages bought
+    • origin_source
+        Keeps a track of original source where the test was imported by Vaibhav's tool.
+        Hence its primarily meant for EduGorilla use only and doesn't decides the fate of visibility of test.
+        For normal tests created via WL Admin dashboard, it stores user id of person creating the test.
+    • origin_wl_id
+        The whitelabel client id who owns it. This decides the visibility of a test in a domain.
+        Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
+    • visible
+        If set to false the test won't be visible to general users.
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
+        Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -86,11 +81,13 @@ CREATE TABLE eg_test_meta (
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     visible BOOLEAN NOT NULL DEFAULT TRUE,
-    pass_applicable BOOLEAN NOT NULL DEFAULT FALSE,
-    origin_source NUMERIC(2) NOT NULL,
+    origin_source VARCHAR(5),
+    origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 ################################################################################################################
@@ -291,56 +288,37 @@ CREATE TABLE eg_%s_ranker (
 ############################
 
 '''
-Defined groups in eg_coupon_groups:
+• Some of the defined groups:
     1. Prestigious 1 month                      group_code: 1000
     2. Prestigious 12 months                    group_code: 1001
     3. Non-Prestigious 1 month                  group_code: 1002
     4. Non-Prestigious 12 months                group_code: 1003
 
-Group rules:
-    1. Prestigious 1 month                      group_code: 1000
-        • Package price     : 199 
-        • Packaga validity  : 30 days
+    Live Usage Coupon Groups code prefix: 1xxx
+    Testing Coupon Group code prefix    : 9xxx
 
-    2. Prestigious 12 months                    group_code: 1001
-        • Package price     : 699 
-        • Packaga validity  : 365 days
+• level_applicable
+    Currently we have introduced multi-level couponss. (L0 & L2)
+    So the groups in which they belong, carry the same idea.
+    This is useful while generating the JSON, because query differs based on the value of this parameter.
+    But the coupons are not supposed to inherit values from group, because a group can contain multiple level coupons.
 
-    3. Non-Prestigious 1 month                  group_code: 1002
-        • Package price     : 149
-        • Packaga validity  : 30 days
-
-    4. Non-Prestigious 12 months                group_code: 1003
-        • Package price     : 549
-        • Packaga validity  : 365 days
-
-Testing Coupon Group (9xxx)
-    5. Testing Prestigious 1 month              group_code: 9000
-        • Package price     : 199 
-        • Packaga validity  : 30 days
-
-    6. TestingPrestigious 12 months             group_code: 9001
-        • Package price     : 699 
-        • Packaga validity  : 365 days
-
-    7. Testing Non-Prestigious 1 month          group_code: 9002
-        • Package price     : 149
-        • Packaga validity  : 30 days
-
-    8. Testing Non-Prestigious 12 months        group_code: 9003
-        • Package price     : 549
-        • Packaga validity  : 365 days
-
+• activation_code_only
+    The JSON pop-up is generated for these coupon groups only.
+    So while generating coupons we have to be very sure about their groups.
+    And while generating coupon_groups we have to be very sure about their nature.
 '''
 eg_coupon_groups = '''
 CREATE TABLE eg_coupon_groups (
     ID SERIAL NOT NULL,
     group_name VARCHAR(255) NOT NULL,
     group_code VARCHAR(4) NOT NULL UNIQUE,
+    level_applicable NUMERIC(1),
+    activation_code_only BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     description TEXT NOT NULL,
     PRIMARY KEY(ID)
-)
+);
 '''
 
 '''
@@ -370,6 +348,7 @@ Coupon Types:
 
     ## Type 3 (NO-LOGIN)
         • This is an activation code meant for general audience
+        • Coupon pop-up JSON are shown for these codes only
         • It has "total_issueable" value 1, making it usable only ones in its lifetime.
         • Also it can be applied even before login, as "total_issueable" == "per_user_count",
           hence per user activation check can be bypassed.
@@ -444,6 +423,14 @@ For testpackages that will be offered
         • PT_1 : Unlocks 1 Prestigious L0
         • PT_2 : Unlocks 1 Non-Prestigious L0
         • PT_3 : Unlocks all Non-Prestigious L0
+        • PT_4 : Unlocks 1 L2
+        • PT_5 : Unlocks 1 L3
+
+"bundle_id"
+    • This column is meant to identify packages that belong to the same "group".
+      By "group", it implies that they unlock the same exams, but differ in terms of validity, as a consequence of which they can differ in price as well.
+    • Hence packages in same group will have matching bundle_id
+    • As of now they are supposed to be automatically updated by the utility "util/auto_update/autoAssignBundleIdToPackages.py"
 
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
@@ -460,6 +447,7 @@ CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
     pack_name VARCHAR(255) NOT NULL,
     pack_type VARCHAR(5) NOT NULL,
+    bundle_id INTEGER NOT NULL,
     description TEXT NOT NULL,
     price NUMERIC(7, 2) NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
@@ -472,69 +460,86 @@ CREATE TABLE eg_exam_packages (
 '''
 
 '''
-This table holds the L0 and its package id from eg_exam_packages.
+This table holds package id from eg_exam_packages and  the original theoritical exam_id or section_id for which it was created.
 Reasons for having this table:
-    • To allow many to many mapping of a package or exams at L0 level.
-    • Technically you can also figure this out from "eg_examid_package_map", but we don't do so for certain reasons as listed below:
-        • To allow future verification of entris in "eg_examid_package_map" when
-          Content team makes an L2 or L1 change its parent to a different L0.
-        • To allow auto add update whenever a new L1 or L2 is created, based on the relation defined in this table.
+    • To allow many to many mapping of a package or exams at the same level (right now L0, L2 is introduced)
+    • To ensure that the l3 ids stored in "eg_l3_id_package_map", are in "SYNC" & "UPDATED". Both these aspects are discussed below
+        • SYNC:
+            Content team makes an L2 or L1 change its parent to a different L0.
+            So the L3 ids in "eg_l3_id_package_map" gets outdated, as the L3 which is still associated to a package ID is now,
+            in a different hierarchy.
+        • UPDATED:
+            To allow auto add update entried in  "eg_l3_id_package_map" whenever a new L1 or L2 is created,
+            based on the relation defined in this table.
+
+Also we are having both the columns "exam_id", "section_id" because the offered package can be from any level L0, L1, L2, L3.
+So "section_id" becomes relevant if the offered package belongs to level 3.
 '''
-eg_exam_packages_L0_map = '''
-CREATE TABLE eg_exam_packages_L0_map (
+eg_examid_package_map_theoretical = '''
+CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
+    exam_id INTEGER,
+    section_id INTEGER,
     package_id INTEGER NOT NULL,
-    l0_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (l0_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
 );
 '''
 
 '''
 For storing the varibale exam package parameters to be sold by whitelabel clients.
-As per the design this is to store only L0 packages. Still the name l0 is prefixed,
-so that it is unavoidably obvious.
 Therse parameters are:
-    • l0_test_count : The count of tests subscribed by the candidate in that L0 (Gets dynamically updated on tests import / upload )
-    • l0_description: Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
-    • l0_orig_price      : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
-    • l0_curr_price      : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_descr        : Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
+    • pack_orig_price   : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_curr_price   : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • l5_test_count     : The count of tests subscribed by the candidate in that package (Gets dynamically updated on tests import / upload)
+Also only if a reference of the original exam id exists in this table, it will be shown for WL Client.
 '''
 eg_exam_package_wl_client = '''
 CREATE TABLE eg_%s_exam_package_wl_client (
     ID INTEGER UNIQUE NOT NULL,
-    l0_test_count INTEGER NOT NULL DEFAULT 0,
-    l0_description TEXT NOT NULL,
-    l0_orig_price NUMERIC(7, 2) NOT NULL,
-    l0_curr_price NUMERIC(7, 2) NOT NULL,
+    pack_descr TEXT NOT NULL,
+    pack_orig_price NUMERIC(7, 2) NOT NULL,
+    pack_curr_price NUMERIC(7, 2) NOT NULL,
+    l5_test_count INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
 );
 '''
 
-# For mapping ids in eg_exams & eg_exam_package.
-# This isn't stored as meta is because that wouldn't allow for a foreign key mapping
-# Also this isn't stored in eg_tests because a particular test can occur in multiple package offerings.
-eg_examid_package_map = '''
-CREATE TABLE eg_examid_package_map (
+'''
+Below table is meant to hold the the L3 children of the packages created at various levels (L0, L2, L3).
+This is to allow for quick lookup of the package when L3 id is passed to the server.
+
+This table thus encapsulates the idea that if it holds L3s, then packages can be cerated only till L3s.
+Earlier it used to be till L2s, but with new requirements, it evolved accordingly.
+'''
+eg_l3_id_package_map = '''
+CREATE TABLE eg_l3_id_package_map (
     ID SERIAL NOT NULL,
-    exam_id INTEGER NOT NULL,
+    l3_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (l3_id) REFERENCES eg_sections(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    UNIQUE(l3_id, package_id)
 );
 '''
 
-# Again a user can have multiple packs
-# As the primary key is unique, this can allow same package to be bought by the user multiple times
+'''
+This table is meant to hold only the active package currently owned by user.
+When their package expires, its entry from this table is automatically removed.
+Its just to make quick lookups during L2 single page load which decides whether to show tests in unlocked fashion to the current user.
+This prevents the hassle of date comparisons, as it would be needed if done through "eg_payment_transactions",
+because we have validity of package, instead of explicit expiry time of transaction.
+'''
 eg_user_id_package_map = '''
 CREATE TABLE eg_%s_user_id_package_map (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     transaction_id INTEGER NOT NULL,
-    date_started TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
@@ -570,16 +575,23 @@ Its generated after the user has clicked on "Proceed to Payment" in package deta
 This will be kept for a limited lifetime, and will be cleaned after the user has successfully purchased.
 
 Thus its prsence can serve to keep a track of unsuccessfull payment, so that user can continue if anything went wrong in between.
+
+The idea of the following fields are expressed below:
+    • txnid             : Local transaction id for edugorilla shared to users
+    • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
+    • gateway_type      : Name of payment gateway used
+Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
 CREATE TABLE eg_%s_payment_temp_session (
     ID SERIAL NOT NULL,
-    token VARCHAR(255) NOT NULL,
-    txnid VARCHAR(255) NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
@@ -587,20 +599,56 @@ CREATE TABLE eg_%s_payment_temp_session (
 );
 '''
 
-# If the transactions are successfull, they will have an entry in here
+'''
+If the transactions are successfull, they will have an entry in here
+The idea of the following fields are expressed below:
+    • package_id        : Package purchased in the transaction
+    • coupon_id         : Its optional as a coupon might not be used to purchase a particular package
+    • txnid             : Local transaction id for edugorilla shared to users
+    • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
+    • gateway_type      : Name of payment gateway used
+Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
+'''
 eg_payment_transactions = '''
 CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
     coupon_id INTEGER,
-    txnid VARCHAR(255) NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID)
 );
 '''
+
+'''
+This stores settlements transferred from affiliate to the client.
+Currently we support 2 types of settlements:
+    1. Base Price Model
+        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
+        • Based on that any sales made by client, amount above base price gets transferred to the client
+    2. % Revenue Sharing
+        • A base percentage is agrred upon for all the sales happening. And a cut from that
+          gets tranferred to the client
+'''
+eg_revenue_settlement = '''
+CREATE TABLE eg_%s_revenue_settlement (
+    ID SERIAL NOT NULL,
+    settlement_mode NUMERIC(1) NOT NULL,
+    settlement_relationship TEXT NOT NULL,
+    settlement_breakdown TEXT NOT NULL,
+    revenue NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
 ############################
 
 '''
@@ -623,7 +671,6 @@ CREATE TABLE eg_%s_report_question (
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
-
 
 ################################################################################################################
 # Whitelabel clients
@@ -691,6 +738,18 @@ CREATE TABLE eg_global_users (
 );
 '''
 
+eg_global_user_meta = '''
+CREATE TABLE eg_global_user_meta (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    meta_key VARCHAR(25) NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID),
+    UNIQUE(user_id, meta_key)
+);
+'''
+
 eg_global_login_session = '''
 CREATE TABLE eg_global_login_session (
     ID SERIAL NOT NULL,
@@ -700,6 +759,62 @@ CREATE TABLE eg_global_login_session (
     token VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
+);
+'''
+
+'''
+This stores settlements transferred from EduGorilla to the client.
+Currently we support 2 types of settlements:
+    1. Base Price Model
+        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
+        • Based on that any sales made by client, amount above base price gets transferred to the client
+    2. % Revenue Sharing
+        • A base percentage is agrred upon for all the sales happening. And a cut from that
+          gets tranferred to the client
+'''
+eg_global_revenue_settlement = '''
+CREATE TABLE eg_global_revenue_settlement (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    settlement_mode NUMERIC(1) NOT NULL,
+    settlement_relationship TEXT NOT NULL,
+    settlement_breakdown TEXT NOT NULL,
+    revenue NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
+);
+'''
+
+'''
+For capturing offline payments like COD, PayTM wallet
+  • txnid        : Local transaction id for edugorilla shared to users
+  • amount       : Final amount with or withou using coupon
+  • coupon_id    : Can be NULL if you don't use any coupon
+  • status       : Staus of the offline Payment
+                    0 - Pending
+                    1 - Dispatched
+                    2 - Confirmed
+                    3 - Canceled
+  • pay_type     : Type of offline payment like COD or PayTM wallet
+  • full_address : Address of the buyer
+'''
+eg_offline_payment_session = '''
+CREATE TABLE eg_%s_offline_payment_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupon_id INTEGER,
+    package_id INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    status NUMERIC(1) NOT NULL,
+    pay_type VARCHAR(5) NOT NULL,
+    full_address TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
 
@@ -743,7 +858,10 @@ def getHomepageMasthead():
     # For key "homepage_masthead" in table "eg_whitelabel_client_meta"
     data = {
         'tagline': 'SAVE YOUR STUDY TIME UPTO 40%',
-        'background': ["c92627", "f8693d"]
+        'background': ["c92627", "f8693d"],
+        'usm_so': '1',              # User Metric Show Original
+        'usm_cceg': 0,              # User Metric Current Count EduGorilla
+        'show_actv_key': '1'        # Show Activation Key
     }
     return json.dumps(data)
 
@@ -760,7 +878,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tests)
             await connection.execute(eg_test_meta)
             await connection.execute(eg_exam_packages)
-            await connection.execute(eg_examid_package_map)
+            await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
 
@@ -827,6 +945,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
+            await connection.execute(eg_offline_payment_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

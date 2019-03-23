@@ -59,7 +59,7 @@
 				</div> -->
 				<div class="col-xs-12 col-sm-8 col-md-8">
 					<ul class="nav nav-tabs profile_tabs">
-						<li ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought'" ng-bind="'('+value[1].length+')'"></span></a></li>
+						<li ng-hide="key == 'offline_purchases' && value[1].length == 0" ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted' || key == 'bought' || key == 'offline_purchases'" ng-bind="'('+value[1].length+')'"></span></a></li>
 					</ul>
 					<div class="test_series_score test_series_score_space" ng-if="!ajaxLoading">
 						<div class="tab-content">
@@ -124,6 +124,48 @@
 									</div>
 								</div>
 								<!-- package bought  end -->
+								<!-- pending package start-->
+								<div id="TS_bought" class="tab-pane" ng-if="bought_test == 2">
+									<div ng-if="!(show_test_data[1].length > 0)">
+										<center><h4>You have not purchased any package yet.</h4></center>
+									</div>
+									<div ng-if="show_test_data[1].length > 0">
+										<div class="profile_test_paper" ng-repeat="x in show_test_data[1]" ng-click="showPP=!showPP" ng-init="showPP=false">
+											<div class="tS_Package">
+												<div class="tS_PackageName">
+													<h3 ng-bind="x[2]"></h3>
+													<span class="label" ng-class="x[5]==0?'label-warning':(x[5]==1?'label-primary':(x[5]==2?'label-success':(x[5]==3?'label-danger':'')))" ng-bind="offline_purchases_status[x[5]]"></span>
+												</div>
+												<div class="tS_Package_arrow">
+													<p><span style="margin-top:20px;" ng-class="showPP?'fa-angle-up fa':'fa-angle-down fa'"></span></p>
+												</div>
+											</div>
+											<div class="tS_Package_content_open" ng-show="showPP">
+												<table class="table table-bordered">
+													<tr>
+														<td><b>Name:</b></td>
+														<td ng-bind="x[2]"></td>
+														<td><b>TXN ID:</b></td>
+														<td ng-bind="x[3]"></td>
+													</tr>
+													<tr>
+														<td><b>Payment Type:</b></td>
+														<td ng-bind="x[1]"></td>
+														<td><b>Amount:</b></td>
+														<td ng-bind="'₹ '+x[4]"></td>
+													</tr>
+													<tr>
+														<td><b>Status:</b></td>
+														<td><span class="label" ng-class="x[5]==0?'label-warning':(x[5]==1?'label-primary':(x[5]==2?'label-success':(x[5]==3?'label-danger':'')))" ng-bind="offline_purchases_status[x[5]]"></span></td>
+														<td><b>Date:</b></td>
+														<td ng-bind="nonDevReadableDateTime(x[6])"></td>
+													</tr>
+												</table>
+											</div>
+										</div>
+									</div>
+								</div>
+								<!-- pending package end -->
 								<div class="test_exam_load_more" ng-if="show_test_data[1].length > 10" ng-show="moreValue == false">
 									<a ng-if="bought_test == 0" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 10"></span> More Test<span ng-if="show_test_data[1].length > 11">s</span> +</a>
 

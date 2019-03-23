@@ -1,21 +1,28 @@
 "use strict";
 
 window.onload = init();
+var BUNDLE_ID_INFO = null;
 
 function init() {
-    getPackagesData();
+    var url = "/static/json/package_bundle_info.json"
+    $.getJSON(url, function(resp) {
+        BUNDLE_ID_INFO = resp;
+        getPackagesData();
+    })
 }
 
 function getPackagesData() {
     var url = "/api/v1/wl_admin/ajax_packages?view";
-    $.getJSON(url, function (json_data) {
-        var parsed_data = [];
+    $.getJSON(url, function (resp) {
+        var json_data = resp.result.data;
         if (json_data) {
             $.each(json_data, function (_, node) {
-                if ($(`#${getAsciiSum(node[1])}`).length == 0) {
+                // Create bundle id, if non-existent
+                if ($(`#${node[1]}`).length == 0) {
                     $(`.data_area`).append(getCardElement(node));
                 }
-                $(`#${getAsciiSum(node[1])} tbody`).append(getTableRow($(`#${getAsciiSum(node[1])} tbody tr`).length + 1, node));
+                // Append on bundle id
+                $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
             });
         }
     });
@@ -30,18 +37,18 @@ function getTableRow(idx, node) {
     return `
     <tr>
         <td>${idx}.</td>
-        <td>${node[2]}</td>
-        <td>&#8377; ${node[3]}</td>
+        <td>${node[3]}</td>
         <td>&#8377; ${node[4]}</td>
+        <td>&#8377; ${node[5]}</td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="l0_orig_price" min="${node[5]}" value="${node[3]}" step="0.01">
+                <input class="form-control" type="number" name="pack_orig_price" min="${node[6]}" value="${node[4]}" step="0.01">
                 <input type="submit" style="display: none">
             </form>
         </td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="l0_curr_price" min="${node[5]}" value="${node[4]}" step="0.01">
+                <input class="form-control" type="number" name="pack_curr_price" min="${node[6]}" value="${node[5]}" step="0.01">
                 <input type="submit" style="display: none">
             </form>
         </td>
@@ -67,8 +74,8 @@ function updatePrice(obj) {
     });
     var old_l0_orig_price = parseFloat(tr_handle.find("td:eq(2)").text().split(" ")[1]);
     var old_l0_curr_price = parseFloat(tr_handle.find("td:eq(3)").text().split(" ")[1]);
-    var new_l0_orig_price = parseFloat(tr_handle.find("input[name=l0_orig_price]").val());
-    var new_l0_curr_price = parseFloat(tr_handle.find("input[name=l0_curr_price]").val());
+    var new_l0_orig_price = parseFloat(tr_handle.find("input[name=pack_orig_price]").val());
+    var new_l0_curr_price = parseFloat(tr_handle.find("input[name=pack_curr_price]").val());
     if(new_l0_orig_price < new_l0_curr_price) {
         form_valid = false;
         generateAlert(false, "Original price cannot be less than current price");
@@ -81,8 +88,8 @@ function updatePrice(obj) {
 
     // Submit form data
     var formData = new FormData();
-    formData.append('l0_orig_price', new_l0_orig_price);
-    formData.append('l0_curr_price', new_l0_curr_price);
+    formData.append('pack_orig_price', new_l0_orig_price);
+    formData.append('pack_curr_price', new_l0_curr_price);
     formData.append('pack_id', tr_handle.find("input[name=pack_id]").val());
     var url = "/api/v1/wl_admin/ajax_packages?update_price";
     $.ajax({
@@ -107,10 +114,62 @@ function updatePrice(obj) {
     });
 }
 
-function resetFormData(tr_handle) {
-    tr_handle.find("input[name=l0_orig_price]").val(tr_handle.find("td:eq(2)").text().split(" ")[1]);
-    tr_handle.find("input[name=l0_curr_price]").val(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+function getCardElement(node) {
+    return `
+        <div class="col-12 animated fadeIn">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>
+                    <strong>${node[2]}</strong>
+                    ${getBundleIDInfo(node[1])}
+                </div>
+                <div id="${node[1]}">
+                    <div class="card-body">
+                        <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem; text-align: center;">
+                            <thead>
+                                <tr>
+                                    <th>Package No.</th>
+                                    <th>Validity (days)</th>
+                                    <th>Original Price</th>
+                                    <th>Current Price</th>
+                                    <th>New Original Price</th>
+                                    <th>New Current Price</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>`;
 }
+
+//################################ UTILITY FUNCTIONS ###############################################
+
+function resetFormData(tr_handle) {
+    tr_handle.find("input[name=pack_orig_price]").val(tr_handle.find("td:eq(2)").text().split(" ")[1]);
+    tr_handle.find("input[name=pack_curr_price]").val(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+}
+
+function getBundleIDInfo(bid) {
+    var html = "";
+    $.each(BUNDLE_ID_INFO[bid], function(_, location) {
+        if(BUNDLE_ID_INFO[bid].length == 1 && location.length == 1) {
+            // These are L0 packages mapped unlocking only 1 L0. So package name will exactly be same as description.
+            // Hence no need for extra information location, is un-necessary.
+            return false;
+        }
+        html += `<li class="small text-muted">${location.join(' > ')}</li>`;
+    });
+    if(html) {
+        // For not false cases;
+        html = `<ul style="margin-bottom: 0;">${html}</ul>`;
+    }
+    return html;
+}
+
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
@@ -125,47 +184,4 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
-function getCardElement(node) {
-    return `
-    <div class="col-12 animated fadeIn">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">
-                    <button class="btn btn-link">
-                        <b>${node[1]} all tests bundle</b>
-                    </button>
-                </h5>
-            </div>
-
-            <div id="${getAsciiSum(node[1])}">
-                <div class="card-body">
-                    <table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem; text-align: center;">
-                        <thead>
-                            <tr>
-                                <th>Package No.</th>
-                                <th>Validity (days)</th>
-                                <th>Original Price</th>
-                                <th>Current Price</th>
-                                <th>New Original Price</th>
-                                <th>New Current Price</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-    `;
-}
-
-function getAsciiSum(x) {
-    // This code is used to generate IDs in html tag from strings. Hence even string with invalid symbols can be used to generate safe IDS.
-    var code=0;
-    for(var i=0; i < x.length; ++i) {
-        code += x.charCodeAt(i);
-    }
-    return code;
-}
+//################################################################################################
