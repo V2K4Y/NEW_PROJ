@@ -6,6 +6,7 @@ function init() {
     resetCompanyDetails();
     resetUrlDetails();
     resetPaymentInfo();
+    resetSEOMetaInfo();
 }
 
 function sendCompanyDetails() {
@@ -133,4 +134,34 @@ function resetPaymentInfo() {
             }
         })
     });
+}
+
+function sendSEOMetaInfo() {
+    var formData = new FormData( $('#form_4')[0] );
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData:false,
+        contentType: false,
+        cache: false,
+        success: function() {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function() {
+            generateAlert(false, "Something went wrong");
+        }
+    });
+}
+
+function resetSEOMetaInfo() {
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
+    $.getJSON(url, function (json_data) {
+        $.each(json_data, function(key, value){
+            if(value.trim()) {
+                $(`#${key}`).val(value);
+            }
+        })
+    })
 }

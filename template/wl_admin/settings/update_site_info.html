@@ -21,7 +21,7 @@
     <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
         <div class="card">
             <div class="card-header">
-                <strong>Company Details</strong>
+                <i class="fa fa-align-justify"></i><b>Company Details</b>
             </div>
             <div class="card-body">
                 <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_1">
@@ -103,8 +103,8 @@
     <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
         <div class="card">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>URLs
-                <small>absolute path</small>
+                <i class="fa fa-align-justify"></i><b>URLs
+                <small>absolute path</small></b>
             </div>
             <div class="card-body">
                 <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_2">
@@ -303,7 +303,7 @@
     <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
         <div class="card">
             <div class="card-header">
-                <b>Bank Details</b>
+                <i class="fa fa-align-justify"></i><b>Bank Details</b>
             </div>
             <div class="card-body">
                 <form class="form-horizontal" action="" method="post" id="form_3">
@@ -341,6 +341,30 @@
                 <button class="btn btn-sm btn-primary" type="submit" onclick="sendPaymentInfo();">
                     <i class="fa fa-dot-circle-o"></i> Submit</button>
                 <button class="btn btn-sm btn-danger" type="reset" onclick="resetPaymentInfo();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><b>SEO & Meta Info</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" method="post" id="form_4">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Google Analytics ID</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="google_analytics_id" type="text" name="google_analytics_id" placeholder="Analytics ID">
+                            <span class="help-block">Your <a href="https://support.google.com/analytics/answer/7372977">Google Analytics ID</a>. Check here for <a href="https://support.google.com/analytics/answer/1008080?hl=en&ref_topic=1008079">support</a></span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" onclick="sendSEOMetaInfo();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetSEOMetaInfo();">
                     <i class="fa fa-ban"></i> Reset</button>
             </div>
         </div>
