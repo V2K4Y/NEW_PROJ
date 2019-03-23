@@ -131,12 +131,12 @@ CREATE TABLE eg_%s_user_groups (
 eg_group_user_map = '''
 CREATE TABLE eg_%s_group_user_map (
     ID SERIAL NOT NULL,
-    group_id INTEGER NOT NULL,
+    user_group_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     PRIMARY KEY(ID),
-    FOREIGN KEY (group_id) REFERENCES eg_%s_user_groups,
+    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups,
     FOREIGN KEY (user_id) REFERENCES eg_%s_users,
-    UNIQUE(user_id, group_id)
+    UNIQUE(user_group_id, user_id)
 );
 '''
 
@@ -148,8 +148,10 @@ CREATE TABLE eg_%s_test_schedules (
     description TEXT NOT NULL,
     sch_start TIMESTAMP WITH TIME ZONE NOT NULL,
     sch_end TIMESTAMP WITH TIME ZONE NOT NULL,
+    user_group_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups
 );
 '''
 
@@ -166,24 +168,15 @@ CREATE TABLE eg_%s_test_schedule_l5_map (
 );
 '''
 
-# Holds mapping between "test schedules" & "user groups"
-eg_test_schedule_user_group_map = '''
-CREATE TABLE eg_%s_test_schedule_user_group_map (
-    ID SERIAL NOT NULL,
-    sch_id INTEGER NOT NULL,
-    group_id INTEGER NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (sch_id) REFERENCES eg_%s_test_schedules,
-    FOREIGN KEY (group_id) REFERENCES eg_%s_user_groups,
-    UNIQUE(sch_id, group_id)
-);
-'''
-
 ############################
-# For user-management
-#   • Access level is for deciding the rights associated with user
-#   • Currently a normal user starts at 9
-#   • Main admin is at 0
+'''
+For user-management
+   • Access level is for deciding the rights associated with user
+       • Level 9: Normal user
+       • Level 7: Ops team normal user. Basic WL Admin access for Inserting, Editing Questions
+       • Level 6: Ops team head user. Basic + Advanced usage like L3, L4 creation
+       • Level 4: Admin with all access to WL Admin like Payments, etc.
+'''
 eg_users = '''
 CREATE TABLE eg_%s_users (
     ID SERIAL NOT NULL,
@@ -952,6 +945,10 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
             await connection.execute(eg_offline_payment_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_groups % eg_hosttable_prefix)
+            await connection.execute(eg_test_schedules % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_test_schedule_l5_map % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
