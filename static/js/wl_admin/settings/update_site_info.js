@@ -9,6 +9,20 @@ function init() {
     resetSEOMetaInfo();
 }
 
+$('#seo_google_analytics_id').on('change', function(){
+    var regexp = /(UA)-\d+-\d+/i;
+    var res = regexp.test($('#seo_google_analytics_id').val());
+    if(res) {
+        $('#seo_google_analytics_id').css('border-color', 'green');
+        $('#seo_google_analytics_id').val( ($('#seo_google_analytics_id').val()).toUpperCase() );
+        $('#SEOMetabutton').attr("type", "submit");
+    }
+    else {
+        $('#seo_google_analytics_id').css('border-color', 'red');
+        generateAlert(false, "Enter Valid ID");
+    }
+});
+
 function sendCompanyDetails() {
     var formData = new FormData($('#form_1')[0]);
     var url = "/api/v1/wl_admin/ajax_update_siteinfo";
