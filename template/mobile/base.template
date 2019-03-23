@@ -57,7 +57,7 @@
         <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
         <!-- End Facebook Pixel Code -->
         {% end %}
-        {% if not r_data.get('whitelabel_priviledge_client') and r_data['seo_google_analytics_id'] != '' %}
+        {% if not r_data.get('whitelabel_priviledge_client') and r_data.get('seo_google_analytics_id') != '' %}
         <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['seo_google_analytics_id'] }}"></script>
         <script>
