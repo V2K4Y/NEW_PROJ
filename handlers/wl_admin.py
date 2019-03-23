@@ -729,38 +729,33 @@ class ajaxClassroomGroups(BaseHandler):
         g_id = self.get_argument('group_id', None)
         if g_id is not None:
             g_id = int(g_id)
+            dt = {
+                'scheduled_tests': [], 
+                'alloted_students': []
+            }
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_%s_test_schedules WHERE user_group_id = $1" % self.eg_hosttable_prefix
-                    if await connection.fetchval(q, g_id):
-                        q = '''
-                            SELECT UG.id AS grp_id, UG.name, UG.description,
-                                   TS.id AS sch_id, TS.name as s_name, TS.description as s_desp, TS.sch_start, TS.sch_end,
-                                   U.id AS user_id, U.user_name, U.user_email, U.user_phone
-                            FROM eg_%s_user_groups AS UG
-                            INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.id
-                            INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
-                            INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = UG.id
-                            WHERE UG.id = $1;
-                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                        res = await connection.fetch(q, int(g_id) )
-                        self.settings['log'].info(" ## DB_CALL: Selecting Details for group_id: %s" % g_id)
-                        dt = [ [data['grp_id'], data['name'], data['description'], data['sch_id'], data['s_name'], data['s_desp'], str(data['sch_start']), str(data['sch_end']), data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ] for data in res ]
-                        self.write_api_response(dt)
-                    else:
-                        q = '''
-                            SELECT UG.id AS grp_id, UG.name, UG.description,
-                            U.id AS user_id, U.user_name, U.user_email, U.user_phone
-                            FROM eg_%s_user_groups AS UG
-                            INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = G.id
-                            INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
-                            WHERE UG.id = $1;
-                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                        res = await connection.fetch(q, int(g_id) )
-                        self.settings['log'].info(" ## DB_CALL: Selecting Details for group_id: %s" % g_id)
-                        dt = [ [data['grp_id'], data['name'], data['description'], data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ] for data in res ]
-                        self.write_api_response(dt)
-                dt = [ [data['grp_id'], data['name'], data['description'], data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ] for data in res ]
+                    q = '''
+                        SELECT TS.id AS sch_id, TS.name as s_name, TS.description as s_desp, TS.sch_start, TS.sch_end
+                        FROM eg_%s_user_groups AS UG
+                        INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = UG.id
+                        WHERE UG.id = $1;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res1 = await connection.fetch(q, g_id)
+                    q1 = '''
+                        SELECT UG.id AS grp_id, UG.name, UG.description as ug_desp,
+                        U.id AS user_id, U.user_name, U.user_email, U.user_phone
+                        FROM eg_%s_user_groups AS UG
+                        INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.id
+                        INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
+                        WHERE UG.id = $1;
+                        '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res2 = await connection.fetch(q1, g_id)
+            for data in res1:
+                dt['scheduled_tests'].append([ data['sch_id'], data['s_name'], data['s_desp'], str(data['sch_start']), str(data['sch_end']) ])
+            for data in res2:
+                dt['alloted_students'].append([ data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ])
+            self.write_api_response(dt)
 
         elif g_id is None:
             # Called at page load time
