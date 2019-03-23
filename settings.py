@@ -362,14 +362,17 @@ async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
                 await connection.execute(q, pack['id'], l3_id)
 
 
-async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, parent_id):
+async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, parent_id, include_priv_client=False):
     '''
     Auto-subscribe all WL client with newly created ID, only if its immediate parent was in their subscription list.
     If parent is missing, this implies that the client is not interested in that type of exams.
+
+    include_priv_client
+        • This varibale is to consider privileged client as well, when new id is created.
     '''
     # Get all WL client ids except the whitelabel_priviledge_client_id
     q = "SELECT ID, domain FROM eg_whitelabel_clients WHERE ID != $1;"
-    wl_clients = await connection.fetch(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
+    wl_clients = await connection.fetch(q, -1 if include_priv_client else int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
     # Update their subscription lists. Below query combines search and insert into the same.
     # Thus, looks bad, but the fact that it will have to be iterated over all the clients, makes it worthy
     if new_id_level in [1, 2]:

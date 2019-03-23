@@ -81,7 +81,7 @@
         if (formIsValid() && !confirm('Confirm Submisison ?')) {
             return;
         }
-        var url = "/admin/taxonomy_duplicate/L5";
+        var url = "/admin/taxonomy_duplicate?level=5";
         var data = {'source_l5_id': source_l5_id, 'destination_l4_id': $('#L4 option:selected').val()};
         $.ajax({
             type: 'POST',

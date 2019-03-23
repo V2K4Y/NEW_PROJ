@@ -474,7 +474,7 @@ class TaxonomyCreateL1(BaseHandler):
                 L1_id = await connection.fetchval(q, L1_name, L0_id)
                 # When privileged client creates an L1, update all WL clients that have the parent L0 subscribed.
                 # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
-                await privilegeClientL1L2L3L4Creation(connection, 1, L1_id, L0_id)
+                await privilegeClientL1L2L3L4Creation(connection, 1, L1_id, L0_id, include_priv_client=True)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -509,7 +509,7 @@ class TaxonomyCreateL2(BaseHandler):
                 L2_id = await connection.fetchval(q, L2_name, L1_id)
                 # When privileged client creates an L2, update all WL clients that have the parent L1 subscribed.
                 # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
-                await privilegeClientL1L2L3L4Creation(connection, 2, L2_id, L1_id)
+                await privilegeClientL1L2L3L4Creation(connection, 2, L2_id, L1_id, include_priv_client=True)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -805,46 +805,122 @@ class TaxonomyDeleteL5(BaseHandler):
         return self.redirect('/admin/taxonomy_delete/L5')
 
 
-class TaxonomyDuplicateL5(BaseHandler):
+class TaxonomyDuplicate(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     def get(self):
-        return self.render('admin/taxonomy/taxonomy_duplicate_L5.html')
+        level = self.get_argument('level')
+        if level == '3':
+            return self.render('admin/taxonomy/taxonomy_duplicate_L3.html')
+        elif level == '5':
+            return self.render('admin/taxonomy/taxonomy_duplicate_L5.html')
+        else:
+            self.write('<h1>Invalid Level</h1>')
 
     @privdomainauthenticated
     @userLevel6
     async def post(self):
-        data = escape.json_decode(self.request.body)
-        source_l5_id = int(data['source_l5_id'])
-        destination_l4_id = int(data['destination_l4_id'])
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Ensure that no test with same name exists in destination
-                q = '''
-                    SELECT COUNT(1)
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
-                    WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
-                    AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
-                    '''
-                if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
-                    return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
-                # Update eg_tests
-                q = '''
-                    INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
-                        SELECT test_name, qdata, answer, sect_data, duration, $2
-                        FROM eg_tests WHERE ID=$1
-                    RETURNING ID;
-                    '''
-                new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
-                # Update eg_test_meta
-                q = '''
-                    INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
-                        SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
-                        FROM eg_test_meta WHERE ID=$2;
-                    '''
-                await connection.execute(q, new_l5_id, source_l5_id)
-        return self.write_api_response(1)
+        level = self.get_argument('level')
+        if level == '3':
+            #############################################################
+            data = escape.json_decode(self.request.body)
+            source_l3_id = int(data['source_l3_id'])
+            destination_l2_id = int(data['destination_l2_id'])
+            #############################################################
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Ensure that no L3 with same name exists in destination
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_sections
+                        WHERE section_name IN (SELECT section_name FROM eg_sections WHERE ID=$1)
+                        AND exam_id=$2 AND origin_wl_id=$3 AND level=3;
+                        '''
+                    if await connection.fetchval(q, source_l3_id, destination_l2_id, self.eg_hosttable_prefix):
+                        return self.write_api_response("", False, "<h1>L3 already exists with the same name</h1>")
+
+                    # Duplicate L3
+                    q = '''
+                        INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id)
+                            SELECT section_name, $1, popularity, level, origin_wl_id
+                            FROM eg_sections WHERE ID=$2
+                        RETURNING ID;
+                        '''
+                    new_l3_id = await connection.fetchval(q, destination_l2_id, source_l3_id)
+                    # Auto-subscribe all WL Clients with new L3
+                    await privilegeClientL1L2L3L4Creation(connection, 3, new_l3_id, destination_l2_id, include_priv_client=True)
+                    # Duplicate all L4's owned by current WL_ID in that L3, into newly created L3.
+                    q = "SELECT ID FROM eg_sections WHERE parent_id=$1 AND origin_wl_id=$2 AND level=4;"
+                    for L4 in await connection.fetch(q, source_l3_id, self.eg_hosttable_prefix):
+                        q = '''
+                            INSERT INTO eg_sections(section_name, parent_id, exam_id, popularity, level, origin_wl_id)
+                                SELECT section_name, $1, $2, popularity, level, origin_wl_id
+                                FROM eg_sections WHERE ID=$3
+                            RETURNING ID;
+                            '''
+                        new_l4_id = await connection.fetchval(q, new_l3_id, destination_l2_id, L4['id'])
+                        # Auto-subscribe all WL Clients with new L4
+                        await privilegeClientL1L2L3L4Creation(connection, 4, new_l4_id, new_l3_id, include_priv_client=True)
+                        q = '''
+                            SELECT ET.ID FROM eg_tests AS ET
+                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                            WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
+                            '''
+                        for L5 in await connection.fetch(q, L4['id'], self.eg_hosttable_prefix):
+                            # Update eg_tests
+                            q = '''
+                                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                                    SELECT test_name, qdata, answer, sect_data, duration, $2
+                                    FROM eg_tests WHERE ID=$1
+                                RETURNING ID;
+                                '''
+                            new_l5_id = await connection.fetchval(q, L5['id'], new_l4_id)
+                            # Update eg_test_meta
+                            q = '''
+                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
+                                    SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                                    FROM eg_test_meta WHERE ID=$2;
+                                '''
+                            await connection.execute(q, new_l5_id, L5['id'])
+                    return self.write_api_response(1)
+
+        elif level == '5':
+            #############################################################
+            data = escape.json_decode(self.request.body)
+            source_l5_id = int(data['source_l5_id'])
+            destination_l4_id = int(data['destination_l4_id'])
+            #############################################################
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Ensure that no test with same name exists in destination
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
+                        WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
+                        AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
+                        '''
+                    if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
+                        return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
+                    # Update eg_tests
+                    q = '''
+                        INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                            SELECT test_name, qdata, answer, sect_data, duration, $2
+                            FROM eg_tests WHERE ID=$1
+                        RETURNING ID;
+                        '''
+                    new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
+                    # Update eg_test_meta
+                    q = '''
+                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
+                            SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                            FROM eg_test_meta WHERE ID=$2;
+                        '''
+                    await connection.execute(q, new_l5_id, source_l5_id)
+            return self.write_api_response(1)
+
+        else:
+            raise HTTPError(403, "Invalid level")
 
 
 #################################################
