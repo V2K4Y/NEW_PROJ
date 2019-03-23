@@ -942,13 +942,11 @@ class ajaxClassroomSchedules(BaseHandler):
             sch_id = int(self.get_argument('sch_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "DELETE FROM eg_%s_test_schedule_group_map WHERE sch_id = $1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, sch_id)
-                    q = "DELETE FROM eg_test_%s_schedule_user_group_map WHERE sch_id = $1;" % self.eg_hosttable_prefix
+                    q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE sch_id = $1;" % self.eg_hosttable_prefix
                     await connection.execute(q, sch_id)
                     q = "DELETE FROM eg_%s_test_schedules WHERE id = $1;" % self.eg_hosttable_prefix
                     await connection.execute(q, sch_id)
-                    self.settings['log'].info(" ## DB_CALL: SCHEDULE DELETED WITH SCHEDULE_ID : " + sch_id)
+                    self.settings['log'].info(" ## DB_CALL: SCHEDULE DELETED WITH SCHEDULE_ID : " + str(sch_id) )
             return self.write_api_response("1")
 
         else:
