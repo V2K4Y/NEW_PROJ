@@ -25,7 +25,7 @@ function updateCard1() {
             var html = `
                 <div class="text-center text-muted">
                     No user group exists. Atleast add 1 Group ( <a class="active" href="/wl_admin/classroom_assist/groups">
-                    <i class="nav-icon icon-people"></i> Groups</a> ) to create schedule
+                    <i class="nav-icon icon-people"></i> Groups</a> ) before you create schedule
                 </div>
                 `;
             $('#card_1 .card-body').html(html);

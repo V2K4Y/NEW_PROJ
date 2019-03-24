@@ -4,20 +4,7 @@ window.onload = init();
 
 function init() {
     updateCard1();
-    grpDropdown();
-}
-
-function grpDropdown() {
-    // Filling group dropdown
-    var url = "/api/v1/wl_admin/classroom_assist/groups"
-    $.getJSON(url, function(resp){
-        var html = "";
-        $.each(resp.result.data, function(idx, dt){
-            html += `<option value="${dt[0]}">${dt[1]}</option>`
-        });
-        $('#st_group').html(html);
-        $('#st_group').prop("selectedIndex", -1);
-    });
+    updateModalGroupDropdown();
 }
 
 function updateCard1(page_id = null, user = null) {
@@ -51,7 +38,7 @@ function updateCard1(page_id = null, user = null) {
                         <td class="align-middle">${data[2]}</td>
                         <td class="align-middle">${data[3]}</td>
                         <td class="align-middle">
-                            <button href="#myModal" onclick="editUserGroup(this)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">
+                            <button href="#myModal" onclick="modalUpdateForUserGroupEdit(this)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">
                                 <i class="icons font-lg cui-arrow-left" style="vertical-align: middle;"></i>
                                 <span style="vertical-align: middle;">&nbsp;Update Group</span>
                             </button>
@@ -101,22 +88,28 @@ function updateCard1(page_id = null, user = null) {
     });
 }
 
-//pagination system with dot
-function pagination(current, last) {
-    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
-    for (var i = 1; i <= last; i++) {
-        if (i == 1 || i == last || i >= left && i < right) {
-            if (prev_i && i - prev_i != 1) {
-                paginationData.push(' . . . . ');
-            }
-            paginationData.push(i);
-            prev_i = i;
+function updateModalGroupDropdown() {
+    // Filling group dropdown
+    var url = "/api/v1/wl_admin/classroom_assist/groups"
+    $.getJSON(url, function(resp){
+        var html = "";
+        if(resp.result.data.length) {
+            // Update if 
+            $.each(resp.result.data, function(idx, dt){
+                html += `<option value="${dt[0]}">${dt[1]}</option>`
+            });
+            $('#st_group').html(html);
+            $('#st_group').prop("selectedIndex", -1);
+        } else {
+            html = `No user group exists. Atleast add 1 Group ( <a class="active" href="/wl_admin/classroom_assist/groups">
+            <i class="nav-icon icon-people"></i> Groups</a> )`;
+            $('#tab_add_group').html(html);
+            $('#tab_remove_group').html(html);
         }
-    }
-    return paginationData;
+    });
 }
 
-function modalsubmit() {
+function addGroupToUser() {
     // Update the group for particular student
     var user_id = $('#modal_user_id').val();
     var group_id = $('#st_group').val();
@@ -153,7 +146,7 @@ function modalsubmit() {
     }
 }
 
-function editUserGroup(obj) {
+function modalUpdateForUserGroupEdit(obj) {
     // Fills the existing groups for that student in modal with action
     var user_id = obj.value;
     var user_name = $(obj).parent().parent().find('td:eq(1)').html();
@@ -187,10 +180,18 @@ function editUserGroup(obj) {
                 ${html}
                 </tbody>
             </table>`;
-            $("#rm_group").html(html);
         } else {
-            $("#rm_group").html('<center><h5 class="text-center text-danger">No group alloted for this student</h5><center>');
+            html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No group alloted for this student
+                    </div>
+                </div>`;
         }
+        $("#rm_group").html(html);
     });
 }
 
@@ -215,6 +216,21 @@ function deleteGroup(group_id){
             generateAlert(false, "Somethinhg went wrong");
         }
     });
+}
+
+//pagination system with dot
+function pagination(current, last) {
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }
 
 
