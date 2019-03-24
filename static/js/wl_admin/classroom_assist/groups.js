@@ -21,14 +21,18 @@ function existingGroupUpdate() {
             $.each(resp.result.data, function(idx, dt){
                     html +=`
                     <tr>
-                        <td>${idx+1}</td>
-                        <td>${dt[1]}</td>
-                        <td>${dt[2]}</td>
-                        <td>
+                        <td class="align-middle">${idx+1}</td>
+                        <td class="align-middle">${dt[1]}</td>
+                        <td class="align-middle">${dt[2]}</td>
+                        <td class="align-middle">
                             <div>${showFormattedDate(dt[3])}</div>
                             <div class="small text-muted">${getTimeDifference(dt[3])}</div>
                         </td>
-                        <td><button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${dt[0]}" onclick="modalInfo(this.value)">Details</button></td>
+                        <td class="align-middle">
+                            <button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${dt[0]}" onclick="modalInfo(this.value)">
+                                Details
+                            </button>
+                        </td>
                     </tr>
                     `;
             });
@@ -36,11 +40,11 @@ function existingGroupUpdate() {
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Group Name</th>
-                            <th scope="col">Group Description</th>
-                            <th scope="col">Date Created</th>
-                            <th scope="col">Details</th>
+                            <th class="align-middle">#</th>
+                            <th class="align-middle">Group Name</th>
+                            <th class="align-middle">Group Description</th>
+                            <th class="align-middle">Date Created</th>
+                            <th class="align-middle">Details</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -48,7 +52,15 @@ function existingGroupUpdate() {
                     </tbody>
                 </table>`;
         } else {
-            html = '<center><h5 class="text-center text-danger">No groups created</h5><center>';
+            html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No groups created
+                    </div>
+                </div>`;
         }
         $('#existing_groups').html(html);
     });
@@ -104,7 +116,16 @@ function modalInfo(obj) {
             </table>`;
             $('#alloted_student_table').html(html_stu);
         } else{
-            $('#alloted_student_table').html('<center><h5 class="text-center text-danger">No user allotted for this group</h5><center>');
+            var empty_html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No students alloted
+                    </div>
+                </div>`;
+            $('#alloted_student_table').html(empty_html);
         }
         if( resp.result.data['scheduled_tests'].length > 0 ) {
             html_sch = `
@@ -124,7 +145,16 @@ function modalInfo(obj) {
             </table>`;
             $('#schedule_table').html(html_sch);
         } else{
-            $('#schedule_table').html('<center><h5 class="text-center text-danger">No schedule created for this group</h5><center>');
+            var empty_html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No schedules alloted
+                    </div>
+                </div>`;
+            $('#schedule_table').html(empty_html);
         }
     });
 }

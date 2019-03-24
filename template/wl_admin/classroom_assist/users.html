@@ -25,7 +25,7 @@
 {% block main %}
 <div class="row">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card">
+        <div class="card" id="card_1" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-users"></i>
                 <strong>Users</strong>
@@ -33,7 +33,7 @@
             <div class="card-body">
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
                     <div class="col-sm-12 col-md-12 col-lg-4 col-xl-4 offset-lg-8 offset-xl-8">
-                        <form onsubmit="getUsersDetails(1, document.getElementById('search_text').value);return false;">
+                        <form onsubmit="updateCard1(1, document.getElementById('search_text').value);return false;">
                             <div class="input-group mb-3">
                                 <input type="search" class="form-control" placeholder="Name or Email or Phone No" name="search_text"
                                     id="search_text" required>
@@ -48,12 +48,12 @@
                     <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                         <thead class="thead-light">
                             <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Name</th>
-                                <th scope="col">Phone</th>
-                                <th scope="col">Email</th>
-                                <th scope="col">Group</th>
-                                <th scope="col">Actions</th>
+                                <th class="align-middle">#</th>
+                                <th class="align-middle">Name</th>
+                                <th class="align-middle">Phone</th>
+                                <th class="align-middle">Email</th>
+                                <th class="align-middle">Group</th>
+                                <th class="align-middle">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="users_table_body">
@@ -74,7 +74,7 @@
         <div class="modal-dialog modal-info" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Groups</h4>
+                    <h4 class="modal-title"></h4>
                     <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>

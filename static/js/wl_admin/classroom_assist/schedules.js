@@ -12,12 +12,25 @@ function updateCard1() {
     // Get existing group dropdown
     var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
-        var html = "";
-        $.each(resp.result.data, function(idx, dt){
-            html += `<option value="${dt[0]}">${dt[1]}</option>`;
-        });
-        $('#user_group').html(html);
-        $("#user_group").prop("selectedIndex", -1);
+        if(resp.result.data.length) {
+            // Update the card if at-least 1 group exists
+            var html = "";
+            $.each(resp.result.data, function(idx, dt){
+                html += `<option value="${dt[0]}">${dt[1]}</option>`;
+            });
+            $('#user_group').html(html);
+            $("#user_group").prop("selectedIndex", -1);
+        } else {
+            // If no group is created, there is no point of creating schedule. So notify the user for that.
+            var html = `
+                <div class="text-center text-muted">
+                    No user group exists. Atleast add 1 Group ( <a class="active" href="/wl_admin/classroom_assist/groups">
+                    <i class="nav-icon icon-people"></i> Groups</a> ) to create schedule
+                </div>
+                `;
+            $('#card_1 .card-body').html(html);
+            $('#card_1 .card-footer').hide();
+        }
         $('#card_1').fadeIn();
     });
 }
@@ -31,14 +44,14 @@ function updateCard2() {
             $.each(resp.result.data, function(idx, data){
                 html += `
                     <tr>
-                        <td>${idx+1}</td>
-                        <td>${data[4]}</td>
-                        <td>${data[5]}</td>
-                        <td>${showFormattedDate(data[6])}</td>
-                        <td>${showFormattedDate(data[7])}</td>
-                        <td>
-                            <button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit/Reschedule</button>
-                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${data[3]}" onclick="deleteSchedule(this.value)">Delete</button>
+                        <td class="align-middle">${idx+1}</td>
+                        <td class="align-middle">${data[4]}</td>
+                        <td class="align-middle">${data[5]}</td>
+                        <td class="align-middle">${showFormattedDate(data[6])}</td>
+                        <td class="align-middle">${showFormattedDate(data[7])}</td>
+                        <td class="align-middle">
+                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit</button>
+                            <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="${data[3]}" onclick="deleteSchedule(this.value)">Delete</button>
                         </td>
                     </tr>`;
             });
@@ -46,12 +59,12 @@ function updateCard2() {
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Description</th>
-                            <th scope="col">Start Date-Time</th>
-                            <th scope="col">End Date-Time</th>
-                            <th scope="col">Actions</th>
+                            <th class="align-middle">#</th>
+                            <th class="align-middle">Name</th>
+                            <th class="align-middle">Description</th>
+                            <th class="align-middle">Start Date-Time</th>
+                            <th class="align-middle">End Date-Time</th>
+                            <th class="align-middle">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -133,19 +146,29 @@ function editSchedule(sch_id) {
     });
     // Update other HTML elements
     $('#sch_add_edit_form button[type="submit"]').addClass('btn-warning');
-    $('#sch_add_edit_form button[type="submit"]').html(`<i class="fa fa-dot-circle-o"></i> Save`);
+    $('#sch_add_edit_form button[type="submit"]').html(`<i class="fa fa-dot-circle-o"></i> Update`);
     $('html, body').animate({scrollTop: '0px'}, 500);
 }
 
 function deleteSchedule(sch_id) {
-    var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_del&sch_id=${sch_id}`;
-    $.getJSON(url, function() {
-        generateAlert(true, "Schedule Deleted");
-        window.location = window.location.href;
-    });
+    if (confirm("This will delete the schedule ! Are you sure ?")) {
+        var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_del&sch_id=${sch_id}`;
+        $.getJSON(url, function() {
+            generateAlert(true, "Schedule Deleted");
+            window.location = window.location.href;
+        });
+    }
 }
 
-// ######################### DATE REMOVE MANUAL TYPING ########################
+function addScheduleSubmitCheck() {
+    // Ensure that atleast 1 L5 is added before the form is submitted
+    if (!$('#selected_exams_card .card-body button').length) {
+        alert("Please select at-least 1 test for the schedule")
+        return false;
+    } else { return true; }
+}
+
+// ########################## EVENT LISTENERS #################################
 
 // Because "required" & "readonly" cannot exist together. We undo any manual input given to the datetime input fields.
 $("test_start_time").on('keydown paste', function(e){
@@ -154,13 +177,6 @@ $("test_start_time").on('keydown paste', function(e){
 // Because "required" & "readonly" cannot exist together. We undo any manual input given to the datetime input fields.
 $("test_end_time").on('keydown paste', function(e){
     e.preventDefault();
-});
-
-// ########################## EVENT LISTENERS #################################
-
-$('#L3')[0].addEventListener('taxonomy_dropdown_updated', function() {
-    // Delete cookie to pevent autofill of L5
-    deleteCookie("qs_L4");
 });
 
 $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
@@ -172,7 +188,8 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
         var nm = $(this).text();
         html +=
             `<label class="btn btn-light" style="margin-bottom: 0; margin: 1px;">
-                <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5Tests(this)"> ${nm}
+                <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5Tests(this)" style="vertical-align: middle;">
+                <span style="vertical-align: middle;"> ${nm}</span>
             </label>`;
     });
     $('.bucket-body').html(html);

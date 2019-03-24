@@ -25,10 +25,10 @@
 <div class="row justify-content-center">
     <div class="col-sm-10 col-md-10 col-lg-10 col-xl-10">
         <!-- In case of editing, JS will modify the action to "sch_edit". The main idea is to re-use the existing built form handler. -->
-        <form id="sch_add_edit_form" action="/api/v1/wl_admin/classroom_assist/schedules?action=sch_add" method="POST" enctype="multipart/form-data">
+        <form id="sch_add_edit_form" action="/api/v1/wl_admin/classroom_assist/schedules?action=sch_add" method="POST" enctype="multipart/form-data" onsubmit="return addScheduleSubmitCheck();">
             <div class="card" id="card_1" style="display: none;">
                 <div class="card-header">
-                    <i class="fa fa-align-justify"></i>Schedule Details
+                    <i class="fa fa-align-justify"></i><strong>Add Schedule</strong>
                 </div>
                 <div class="card-body">
                     <div class="form-group row justify-content-center">
@@ -158,7 +158,7 @@
     <div class="col-sm-10 col-md-10 col-lg-10 col-xl-10">
         <div class="card" id="card_2" style="display: none;">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>My Schedules
+                <i class="fa fa-align-justify"></i><strong>Existing Schedules</strong>
             </div>
             <div class="card-body">
             </div>

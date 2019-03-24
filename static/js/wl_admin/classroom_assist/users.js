@@ -3,8 +3,8 @@
 window.onload = init();
 
 function init() {
+    updateCard1();
     grpDropdown();
-    getUsersDetails();
 }
 
 function grpDropdown() {
@@ -20,7 +20,7 @@ function grpDropdown() {
     });
 }
 
-function getUsersDetails(page_id = null, user = null) {
+function updateCard1(page_id = null, user = null) {
     // Fills the Users table with groups and action
     var html = "";
     var ext = "";
@@ -45,12 +45,17 @@ function getUsersDetails(page_id = null, user = null) {
             $.each(json_data.data, function (index, data) {
                 html += `
                     <tr>
-                        <td>${ (count) + 1 + (current_page - 1) * 50}</td>
-                        <td>${data[0]}</td>
-                        <td>${data[1]}</td>
-                        <td>${data[2]}</td>
-                        <td>${data[3]}</td>
-                        <td><button href="#myModal" onclick="edit_group(this.value)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">Change Group</button></td>
+                        <td class="align-middle">${ (count) + 1 + (current_page - 1) * 50}</td>
+                        <td class="align-middle">${data[0]}</td>
+                        <td class="align-middle">${data[1]}</td>
+                        <td class="align-middle">${data[2]}</td>
+                        <td class="align-middle">${data[3]}</td>
+                        <td class="align-middle">
+                            <button href="#myModal" onclick="editUserGroup(this)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">
+                                <i class="icons font-lg cui-arrow-left" style="vertical-align: middle;"></i>
+                                <span style="vertical-align: middle;">&nbsp;Update Group</span>
+                            </button>
+                        </td>
                     </tr>
                 `;
                 count++;
@@ -69,12 +74,12 @@ function getUsersDetails(page_id = null, user = null) {
                 else {
                     if (user) {
                         html += `
-                            <li onclick="getUsersDetails(${data}, '${user}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
+                            <li onclick="updateCard1(${data}, '${user}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
                         `;        
                     }
                     else {
                         html += `
-                            <li onclick="getUsersDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
+                            <li onclick="updateCard1(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
                         `; 
                     }
                 }
@@ -88,6 +93,7 @@ function getUsersDetails(page_id = null, user = null) {
             </nav>
             `;
             $(".card-footer").html(html);
+            $('#card_1').fadeIn();
         } else {
             $('#users_table_body').html('<center><h3 class="text-center text-danger">No activity</h3><center>');
             $(".card-footer").html('');
@@ -113,12 +119,12 @@ function pagination(current, last) {
 function modalsubmit() {
     // Update the group for particular student
     var user_id = $('#modal_user_id').val();
-    var group_data = $('#st_group').val();
-    if(group_data) {
+    var group_id = $('#st_group').val();
+    if(group_id) {
         var formData = new FormData();
         formData.append('user_id', user_id);
-        formData.append('group_data', group_data);
-        var url = "/api/v1/wl_admin/classroom_assist/users";
+        formData.append('group_id', group_id);
+        var url = "/api/v1/wl_admin/classroom_assist/users?action=grp_add";
         $.ajax({
             type: 'POST',
             url: url,
@@ -126,15 +132,18 @@ function modalsubmit() {
             processData: false,
             contentType: false,
             cache: false,
-            success: function () {
-                generateAlert(true, "Succesfully Updated");
+            success: function (resp) {
+                if(resp.status) {
+                    window.location = window.location.href;
+                } else {
+                    generateAlert(false, resp.msg);
+                }
             },
             error: function (xhr, status, err) {
-                generateAlert(false, "Somethinhg went wrong");
+                generateAlert(false, "Something went wrong");
             }
         });
         $('#myModal').modal("hide");
-        window.location = window.location.href;
     } else {
         if($('#st_group option').length) {
             generateAlert(false, "Select group first !");
@@ -144,20 +153,23 @@ function modalsubmit() {
     }
 }
 
-function edit_group(obj) {
+function editUserGroup(obj) {
     // Fills the existing groups for that student in modal with action
-    $('#modal_user_id').val(obj);
-    var url = "/api/v1/wl_admin/classroom_assist/users?user_id="+obj;
+    var user_id = obj.value;
+    var user_name = $(obj).parent().parent().find('td:eq(1)').html();
+    $('#modal_user_id').val(user_id);
+    $('.modal .modal-title').html(`Edit group for <u>${user_name}</u>`);
+    var url = "/api/v1/wl_admin/classroom_assist/users?user_id=" + user_id;
     var html = ""
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
-            $.each(resp.result.data, function(idx,vl){
+            $.each(resp.result.data, function(idx, vl){
                 html +=`
                     <tr>
                         <td>${idx+1}</td>
                         <td>${vl[1]}</td>
                         <td>${vl[2]}</td>
-                        <td><button onclick="delete_group(this.value)" value=${vl[0]} type="button" class="btn btn-sm btn-danger mt-1">Remove</button></td>
+                        <td><button onclick="deleteGroup(this.value)" value=${vl[0]} type="button" class="btn btn-sm btn-danger mt-1">Remove</button></td>
                     </tr>
                     `;
             });
@@ -182,24 +194,27 @@ function edit_group(obj) {
     });
 }
 
-function delete_group(vl){
+function deleteGroup(group_id){
     // for delete particular student from group
     var user_id = $('#modal_user_id').val();
-    var url = `/api/v1/wl_admin/classroom_assist/users?user_id=${user_id}&del_group_id=${vl}`;
+    var url = "/api/v1/wl_admin/classroom_assist/users?action=grp_del";
+    var formData = new FormData();
+    formData.append('user_id', user_id);
+    formData.append('group_id', group_id);
     $.ajax({
         type: 'POST',
         url: url,
+        data: formData,
         processData: false,
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            window.location = window.location.href;
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Somethinhg went wrong");
         }
     });
-    window.location = window.location.href;
 }
 
 
