@@ -4,13 +4,12 @@ window.onload = init()
 
 function init() {
     updateL0("L4");
-    $('.card_001').fadeIn(500);
-    grpDropdown();
-    my_schedules();
+    updateCard1();      // Card for Add / Edit Schedules
+    updateCard2();      // card to show Existing Schedules
 }
 
-function grpDropdown() {
-    // Filling group dropdown
+function updateCard1() {
+    // Get existing group dropdown
     var url = "/api/v1/wl_admin/classroom_assist/groups"
     $.getJSON(url, function(resp){
         var html = "";
@@ -19,43 +18,11 @@ function grpDropdown() {
         });
         $('#user_group').html(html);
         $("#user_group").prop("selectedIndex", -1);
+        $('#card_1').fadeIn();
     });
 }
 
-$('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
-    console.log('@@ L5 Updated');
-    $('.bucket-body').parent().show();
-    var html = "";
-    $("#L5 option").each(function()
-    {
-        var vl = $(this).val();
-        var nm = $(this).text();
-        html +=
-            `<label class="btn btn-default">
-                <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="add_exams(this)"> ${nm}
-            </label>`;
-    });
-    $('.bucket-body').html(html);
-})
-
-function add_exams(obj) {
-    // this add exams button in selected exams cart
-    var html = `
-        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
-            <span>${obj.name}</span>
-            <span onclick="removeExams(this)" class="mt-1">
-                <i class="mt-1 nav-icon cui-circle-x"></i>
-            </span>
-        </button>
-        <input name="btn_ids" type="text" id="btn_ids" value="${obj.value}" style="display:none;">
-        `;
-    $('.selected_exams_card').fadeIn(500);
-    $('.selected_exams_body').append(html);
-    $(obj).parent().fadeOut(500);
-    $(obj).prop('checked', false);
-}
-
-function my_schedules() {
+function updateCard2() {
     // Updating the existing or Past Schedules
     var url = "/api/v1/wl_admin/classroom_assist/schedules?action=sch_get"
     var html = "";
@@ -92,10 +59,34 @@ function my_schedules() {
                     </tbody>
                 </table>`;
         } else {
-            html = '<center><h4 class="text-center text-danger">No schedules created</h4><center>';
+            html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">
+                        No schedules created
+                    </div>
+                </div>`;
         }
-        $("#my_schedules").html(html);
+        $("#card_2 .card-body").html(html);
+        $('#card_2').fadeIn();
     });
+}
+
+function addL5Tests(obj) {
+    // this add exams button in selected exams cart
+    var html = `
+        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
+            <span style="vertical-align: middle;">${obj.name}</span>
+            <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5Tests(this)" style="vertical-align: middle;"></i>
+        </button>
+        <input name="btn_ids" type="text" id="btn_ids" value="${obj.value}" style="display:none;">
+        `;
+    $('#selected_exams_card').fadeIn(500);
+    $('#selected_exams_card .card-body').append(html);
+    $(obj).parent().fadeOut(500);
+    $(obj).prop('checked', false);
 }
 
 function editSchedule(sch_id) {
@@ -128,15 +119,15 @@ function editSchedule(sch_id) {
                 html += 
                 `<button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${ex}" ">
                     <span>${obj[7][idx]}</span>
-                    <span onclick="removeExams(this)"><i class="nav-icon cui-circle-x"></i>
+                    <span onclick="removeL5Tests(this)"><i class="nav-icon cui-circle-x"></i>
                     </span>
                 </button>
                 <input name="btn_ids" type="text" id="btn_ids" value="${ex}" style="display:none;">`;
                 $(`.bucket-body input[value="${ex}"]`).parent().fadeOut(500);
             }
         });
-        $('.selected_exams_card').fadeIn(500);
-        $('.selected_exams_body').html(html);
+        $('#selected_exams_card').fadeIn(500);
+        $('#selected_exams_card .card-body').html(html);
         $('#update_sch_id').val(sch_id);
         generateAlert(true,"Now you can Edit/Reschedule Tests")
     });
@@ -154,7 +145,7 @@ function deleteSchedule(sch_id) {
     });
 }
 
-// ##########################################################################
+// ######################### DATE REMOVE MANUAL TYPING ########################
 
 // Because "required" & "readonly" cannot exist together. We undo any manual input given to the datetime input fields.
 $("test_start_time").on('keydown paste', function(e){
@@ -165,8 +156,31 @@ $("test_end_time").on('keydown paste', function(e){
     e.preventDefault();
 });
 
-//######## UTILITY FUNCTIONS #################################################
-function removeExams(obj) {
+// ########################## EVENT LISTENERS #################################
+
+$('#L3')[0].addEventListener('taxonomy_dropdown_updated', function() {
+    // Delete cookie to pevent autofill of L5
+    deleteCookie("qs_L4");
+});
+
+$('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
+    $('.bucket-body').parent().show();
+    var html = "";
+    $("#L5 option").each(function()
+    {
+        var vl = $(this).val();
+        var nm = $(this).text();
+        html +=
+            `<label class="btn btn-light" style="margin-bottom: 0; margin: 1px;">
+                <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5Tests(this)"> ${nm}
+            </label>`;
+    });
+    $('.bucket-body').html(html);
+});
+
+// ####################### UTILITY FUNCTIONS ##################################
+
+function removeL5Tests(obj) {
     // Removes exams on clicking on cross button
     $(`input#btn_ids[value="${$(obj).parent().val()}"]`).remove();
     $(`.bucket-body input[value="${$(obj).parent().val()}"]`).parent().fadeIn(500);
@@ -216,4 +230,4 @@ function showFormattedDate(date) {
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
 
-//############################################################
+// #############################################################################

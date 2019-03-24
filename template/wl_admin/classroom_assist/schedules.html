@@ -26,7 +26,7 @@
     <div class="col-sm-10 col-md-10 col-lg-10 col-xl-10">
         <!-- In case of editing, JS will modify the action to "sch_edit". The main idea is to re-use the existing built form handler. -->
         <form id="sch_add_edit_form" action="/api/v1/wl_admin/classroom_assist/schedules?action=sch_add" method="POST" enctype="multipart/form-data">
-            <div class="card text-center">
+            <div class="card" id="card_1" style="display: none;">
                 <div class="card-header">
                     <i class="fa fa-align-justify"></i>Schedule Details
                 </div>
@@ -72,7 +72,11 @@
                             </select>
                         </div>
                     </div>
-                    <div class="card text-center card_001" style="display: none;">
+                    <div class="card text-center">
+                        <div class="card-header">
+                            <i class="icons cui-options font-lg" style="vertical-align: middle;"></i>
+                            <span style="vertical-align: middle;">Add Tests Using Dropdowns</span>
+                        </div>
                         <div class="card-body" style="overflow-x: auto;">
                             <div class="btn-group mb-1 animated_long fadeIn">
                                 <div class="btn-group-vertical">
@@ -121,19 +125,25 @@
                                     </button>
                                 </div>
                             </div>
-                            <br><br>
-                            <div class="mt-2 bucket_card" style="display:none;">
+                            <br>
+                            <!-- L5 display area -->
+                            <div class="mt-2" style="display:none;">
                                 <div class="bucket-body">
-                                </div>
-                            </div>
-                            <div class="mt-2 selected_exams_card" style="display:none;">
-                                <div class="selected_exams_body">
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <!-- Selected exams area -->
+                    <div class="card text-center" id="selected_exams_card" style="display: none;">
+                        <div class="card-header">
+                            <i class="icons cui-layers font-lg" style="vertical-align: middle;"></i>
+                            <span style="vertical-align: middle;">Currently Added Tests</span>
+                        </div>
+                        <div class="card-body" style="overflow-x: auto;">
+                        </div>
+                    </div>
                 </div>
-                <div class="card-footer">
+                <div class="card-footer text-center">
                     <input id="update_sch_id" name="update_sch_id" style="display: none;">
                     <button type="submit" class="btn btn-sm btn-primary">
                         <i class="fa fa-dot-circle-o"></i> Submit
@@ -146,11 +156,11 @@
 
 <div class="row justify-content-center">
     <div class="col-sm-10 col-md-10 col-lg-10 col-xl-10">
-        <div class="card">
+        <div class="card" id="card_2" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>My Schedules
             </div>
-            <div class="card-body" id="my_schedules">
+            <div class="card-body">
             </div>
         </div>
     </div>
