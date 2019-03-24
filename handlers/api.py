@@ -339,17 +339,17 @@ class ClassroomAssistance(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT TS.ID AS sch_id, TS.name AS sch_name, TS.description AS sch_desp, TS.sch_start, TS.sch_end, T.id, T.test_name
+                    SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start, ETS.sch_end, T.id as test_id, T.test_name
                     FROM eg_%s_group_user_map AS GUM
-                    INNER JOIN eg_%s_test_schedule_group_map AS TSGM ON TSGM.group_id = GUM.group_id
-                    INNER JOIN eg_%s_group_L5_alloted_map AS GLA ON GLA.sch_id = TSGM.sch_id
-                    INNER JOIN eg_%s_test_schedules AS TS ON TS.ID = TSGM.sch_id
-                    INNER JOIN eg_tests AS T ON T.id = GLA.l5_id
+                    INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
+                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                    INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
                     WHERE GUM.user_id=$1 AND sch_start>$2 AND sch_end<$3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                print( self.current_user, my_q_s, my_q_e )
                 schedules = await connection.fetch(q, self.current_user, my_q_s, my_q_e )
         if schedules:
-            dt = [ [data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['id'], data['test_name'] ] for data in schedules ]
+            dt = [ [data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['test_id'], data['test_name'] ] for data in schedules ]
         self.write_api_response(escape.json_encode(dt))
 
 

@@ -62,27 +62,32 @@ function modalInfo(obj) {
     var html_sch = ""
     var html_stu = ""
     $.getJSON(url, function(resp) {
-        var hash_stu = {};
-        var hash_sch = {};
         $.each(resp.result.data, function(idx, vl) {
-            if(vl.length == 12) {
-                hash_stu[vl[8]] = [ vl[8], vl[9], vl[10], vl[11] ];
-                hash_sch[vl[3]] = [ vl[4], vl[5], vl[6], vl[7] ];
-            } else if(vl.length == 7) {
-                hash_stu[vl[3]] = [ vl[3], vl[4], vl[5], vl[6] ];
+            if(idx=='scheduled_tests') {
+                $.each(vl, function(id, dt) {
+                    html_sch += `
+                    <tr>
+                        <td>${id+1}</td>
+                        <td>${dt[1]}</td>
+                        <td>${dt[2]}</td>
+                        <td>${new Date(dt[3]).toLocaleDateString()}&nbsp;${new Date(dt[3]).toLocaleTimeString()}</td>
+                        <td>${new Date(dt[4]).toLocaleDateString()}&nbsp;${new Date(dt[4]).toLocaleTimeString()}</td>
+                    </tr>`;
+                });
+            }
+            if(idx=='alloted_students') {
+                $.each(vl, function(id, dt) {
+                    html_stu += `
+                    <tr>
+                        <td>${id+1}</td>
+                        <td>${dt[1]}</td>
+                        <td>${dt[2]}</td>
+                        <td>${dt[3]}</td>
+                    </tr>`;
+                });
             }
         });
-        if( Object.keys(hash_stu).length > 0 ) {
-            var count = 1;
-            $.each(hash_stu, function(idx,vl){
-                html_stu += `
-                    <tr>
-                        <td>${count++}</td>
-                        <td>${vl[1]}</td>
-                        <td>${vl[2]}</td>
-                        <td>${vl[3]}</td>
-                    </tr>`;
-            });
+        if( resp.result.data['alloted_students'].length > 0 ) {
             html_stu = `
             <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                 <thead class="thead-light">
@@ -101,18 +106,7 @@ function modalInfo(obj) {
         } else{
             $('#alloted_student_table').html('<center><h5 class="text-center text-danger">No user allotted for this group</h5><center>');
         }
-        count = 1;
-        if( Object.keys(hash_sch).length > 0 ) {
-            $.each(hash_sch, function(idx,vl){
-                html_sch += `
-                    <tr>
-                        <td>${count++}</td>
-                        <td>${vl[0]}</td>
-                        <td>${vl[1]}</td>
-                        <td>${new Date(vl[2]).toLocaleDateString()}&nbsp;${new Date(vl[2]).toLocaleTimeString()}</td>
-                        <td>${new Date(vl[3]).toLocaleDateString()}&nbsp;${new Date(vl[3]).toLocaleTimeString()}</td>
-                    </tr>`;
-            });
+        if( resp.result.data['scheduled_tests'].length > 0 ) {
             html_sch = `
             <table class="table table-hover table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                 <thead class="thead-light">
