@@ -101,6 +101,9 @@ class CustomizeHomepage(BaseHandler):
         self.render("wl_admin/settings/customize_homepage.html")
 
 
+##############################################################################################
+# Classroom Assistance
+
 class ClassroomAssistUsers(BaseHandler):
     @userLevel5
     def get(self):
@@ -116,17 +119,8 @@ class ClassroomAssistGroups(BaseHandler):
     def get(self):
         self.render("wl_admin/classroom_assist/groups.html")
 
-    @userLevel5
-    async def post(self):
-        group_name = self.get_body_argument('group_name')
-        group_desp = self.get_body_argument('group_desp')
-        q = "INSERT INTO eg_%s_user_groups(name, description) VALUES($1, $2);" % self.eg_hosttable_prefix
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                await connection.fetchrow(q, group_name, group_desp)
-                self.settings['log'].info(" ## DB_CALL: GROUP INSERTED")
-        self.redirect("/wl_admin/classroom_assist/groups")
 
+##############################################################################################
 
 class Revenue(BaseHandler):
     @userLevel5
@@ -742,7 +736,7 @@ class ajaxClassroomGroups(BaseHandler):
                         WHERE UG.id = $1;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res1 = await connection.fetch(q, g_id)
-                    q1 = '''
+                    q = '''
                         SELECT UG.id AS grp_id, UG.name, UG.description as ug_desp,
                         U.id AS user_id, U.user_name, U.user_email, U.user_phone
                         FROM eg_%s_user_groups AS UG
@@ -750,7 +744,7 @@ class ajaxClassroomGroups(BaseHandler):
                         INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
                         WHERE UG.id = $1;
                         '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res2 = await connection.fetch(q1, g_id)
+                    res2 = await connection.fetch(q, g_id)
             for data in res1:
                 dt['scheduled_tests'].append([ data['sch_id'], data['s_name'], data['s_desp'], str(data['sch_start']), str(data['sch_end']) ])
             for data in res2:
@@ -766,6 +760,16 @@ class ajaxClassroomGroups(BaseHandler):
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
 
+    @userLevel5
+    async def post(self):
+        group_name = self.get_body_argument('group_name')
+        group_desp = self.get_body_argument('group_desp')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "INSERT INTO eg_%s_user_groups(name, description) VALUES($1, $2);" % self.eg_hosttable_prefix
+                await connection.fetchrow(q, group_name, group_desp)
+                self.settings['log'].info(" ## DB_CALL: GROUP INSERTED")
+        self.redirect("/wl_admin/classroom_assist/groups")
 
 class ajaxClassroomUsers(BaseHandler):
     @userLevel5
@@ -866,28 +870,37 @@ class ajaxClassroomUsers(BaseHandler):
 
     @userLevel5
     async def post(self):
-        user_id = self.get_argument('user_id',None)
-        del_group_id = self.get_argument('del_group_id',None)
-        if del_group_id:
+        action = self.get_argument('action')
+        ################################################################
+        # Aggregate basic form details common to Add / Delete
+        user_id = int(self.get_body_argument('user_id'))
+        group_id = int(self.get_body_argument('group_id'))
+        ################################################################
+        if action == 'grp_add':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q1 = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix
-                    await connection.execute(q1, int(user_id), int(del_group_id) )
-            print("ROW DELETED FOR user_id:",user_id,"& group_id: ",del_group_id)
-            self.redirect("/wl_admin/classroom_assist/users.html")
+                    # Insert if not already added
+                    q = '''
+                        INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                            SELECT $1, $2
+                            WHERE NOT EXISTS(
+                                SELECT ID FROM eg_%s_group_user_map WHERE user_id=$1 AND user_group_id=$2
+                            )
+                        RETURNING ID;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetchval(q, user_id, group_id)
+            if res:
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, "User already added to this group !")
+        elif action == 'grp_del':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix
+                    await connection.execute(q, user_id, group_id)
+            return self.write_api_response(1)
         else:
-            user_id = int(self.get_body_argument('user_id'))
-            group_id = int(self.get_body_argument('group_data'))
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_%s_group_user_map WHERE user_id=$1 AND user_group_id=$2"% self.eg_hosttable_prefix
-                    if await connection.fetchval(q, user_id, group_id):
-                        print('>> ERROR: User_id, Group_id Already in DB')
-                        return self.write_api_response("0")
-                    else:
-                        q = "INSERT INTO eg_%s_group_user_map (user_id, user_group_id) VALUES ($1,$2)"% self.eg_hosttable_prefix
-                        await connection.execute(q, user_id, group_id)
-            return self.write("1")
+            raise HTTPError(500)
 
 
 class ajaxClassroomSchedules(BaseHandler):
@@ -950,7 +963,7 @@ class ajaxClassroomSchedules(BaseHandler):
             return self.write_api_response("1")
 
         else:
-            raise Exception
+            raise HTTPError(500)
 
     @userLevel5
     async def post(self):
@@ -961,18 +974,24 @@ class ajaxClassroomSchedules(BaseHandler):
         test_descr = self.get_body_argument('test_descr')
         start_test_time = self.get_body_argument('test_start_time')
         end_test_time = self.get_body_argument('test_end_time')
-        utc_start = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p")
-        utc_end = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p")
-        user_group = int(self.get_body_argument('user_group'))
+        user_group = self.get_body_argument('user_group')
         btn_ids = self.get_body_arguments('btn_ids')
         ##############################################################
+        # Conversions
+        start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p")
+        end_test_time   = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p")
+        user_group = int(user_group)
+        ##############################################################
+
+        if not len(btn_ids):
+            raise HTTPError(500)
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if action == 'sch_add':
                     # Insert in test schedule
                     q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
-                    sch_id = await connection.fetchval(q, test_name, test_descr, utc_start, utc_end, user_group)
+                    sch_id = await connection.fetchval(q, test_name, test_descr, start_test_time, end_test_time, user_group)
                     # Insert in "test-schedule : L5 maps"
                     q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
@@ -981,7 +1000,7 @@ class ajaxClassroomSchedules(BaseHandler):
                     sch_id = int(self.get_body_argument('update_sch_id'))
                     # Update test schedule
                     q = "UPDATE eg_%s_test_schedules SET name=$1, description=$2, sch_start=$3, sch_end=$4, user_group_id=$5 WHERE ID=$6;" % self.eg_hosttable_prefix
-                    await connection.execute(q, test_name, test_descr, utc_start, utc_end, user_group, sch_id)
+                    await connection.execute(q, test_name, test_descr, start_test_time, end_test_time, user_group, sch_id)
                     # Delete old tests mapped to this schedule
                     q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE sch_id=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, sch_id)
@@ -990,9 +1009,9 @@ class ajaxClassroomSchedules(BaseHandler):
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
                     await connection.executemany(q, data)
                 else:
-                    raise Exception
+                    raise HTTPError(500)
 
-        self.redirect("/wl_admin/classroom_assist/schedules")   
+        self.redirect("/wl_admin/classroom_assist/schedules")
 
 
 class ajaxUpdateSiteInfo(BaseHandler):
@@ -1029,7 +1048,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def post(self):
         data = []
-        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']
+        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1'] + WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2'] + \
+                                WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']
         if self.eg_hosttable_meta['payu_exclusive']:
             allowed_non_file_keys += WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['payu_exclusive']
         for key in self.request.body_arguments.keys():
