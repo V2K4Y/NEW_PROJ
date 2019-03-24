@@ -15,6 +15,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
         'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
+        'card_4': ('seo_google_analytics_id',),
         'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
@@ -721,6 +722,12 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
                     res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+        elif self.get_argument('seo_meta_info', None) is not None:
+            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_4']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         if res is None:
             print('>> ERROR: Invalid argument')
             raise HTTPError(500)
@@ -731,7 +738,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def post(self):
         data = []
-        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']
+        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_4']
         if self.eg_hosttable_meta['payu_exclusive']:
             allowed_non_file_keys += WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['payu_exclusive']
         for key in self.request.body_arguments.keys():

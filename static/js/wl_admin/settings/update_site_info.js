@@ -6,7 +6,22 @@ function init() {
     resetCompanyDetails();
     resetUrlDetails();
     resetPaymentInfo();
+    resetSEOMetaInfo();
 }
+
+$('#seo_google_analytics_id').on('change', function(){
+    var regexp = /(UA)-\d+-\d+/i;
+    var res = regexp.test($('#seo_google_analytics_id').val());
+    if(res) {
+        $('#seo_google_analytics_id').css('border-color', 'green');
+        $('#seo_google_analytics_id').val( ($('#seo_google_analytics_id').val()).toUpperCase() );
+        $('#SEOMetabutton').attr("type", "submit");
+    }
+    else {
+        $('#seo_google_analytics_id').css('border-color', 'red');
+        generateAlert(false, "Enter Valid ID");
+    }
+});
 
 function sendCompanyDetails() {
     var formData = new FormData($('#form_1')[0]);
@@ -133,4 +148,34 @@ function resetPaymentInfo() {
             }
         })
     });
+}
+
+function sendSEOMetaInfo() {
+    var formData = new FormData( $('#form_4')[0] );
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData:false,
+        contentType: false,
+        cache: false,
+        success: function() {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function() {
+            generateAlert(false, "Something went wrong");
+        }
+    });
+}
+
+function resetSEOMetaInfo() {
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
+    $.getJSON(url, function (json_data) {
+        $.each(json_data, function(key, value){
+            if(value.trim()) {
+                $(`#${key}`).val(value);
+            }
+        })
+    })
 }
