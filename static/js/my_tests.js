@@ -98,7 +98,10 @@
             };
             $http(req).then(function (response) {
                 if (response.data.status) {
-                    $scope.test_details = response.data.result.data;
+                    var rawData = response.data.result.data;
+                    Object.keys(rawData).sort().forEach(function(key) {
+                        $scope.test_details[key] = rawData[key];
+                    });
                     if ($scope.test_details.attempted[1].length > 0) {
                         $scope.show_test_data = $scope.test_details.attempted;
                     }
