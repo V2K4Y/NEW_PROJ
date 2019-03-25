@@ -8,14 +8,22 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Add Offers</b>
             </div>
-            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add" method="POST" enctype="multipart/form-data" id="form_1">
+            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add" method="POST" enctype="multipart/form-data" onsubmit="return formSubmitCheck();">
                 <div class="card-body">
                     <div id="offers">
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label" for="offer_name">Offer Name</label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="text" id="offer_name" name="offer_name" required>
+                                <span class="small text-muted">This name will be helpful for your internal tracking</span>
+                            </div>
+                        </div>
                         <div class="form-group row justify-content-center">
                             <label class="col-md-3 col-form-label" for="offer_pack_type">Select Package Category</label>
                             <div class="col-md-6">
                                 <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="getPackBundlesUsingPackType(this.value)" required>
                                 </select>
+                                <span class="small text-muted">Select among the various package categories</span>
                             </div>
                         </div>
                         <div class="form-group row justify-content-center" style="display:none;">
@@ -23,6 +31,7 @@
                             <div class="col-md-6">
                                 <select class="form-control" id="offer_bundles" name="offer_bundles" onchange="getPacksUsingBundleId(this.value)" required>
                                 </select>
+                                <span class="small text-muted">Choose the package bundle belonging to the above category</span>
                             </div>
                         </div>
                         <div class="form-group row justify-content-center" style="display:none;">
@@ -34,7 +43,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="card-footer text-center" style="display: none;">
+                <div class="card-footer text-center">
                     <button class="btn btn-sm btn-primary" type="submit">
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
@@ -48,7 +57,7 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Existing Offers</b>
             </div>
-            <div class="card-body" id="my_offers">
+            <div class="card-body" id="my_offers" style="overflow-x: auto;">
             </div>
         </div>
     </div>

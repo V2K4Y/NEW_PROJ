@@ -7,11 +7,18 @@ var PACK_TYPE_DEFINITIONS = {
     'PT_4': 'At Level 2: Unlock 1 Package',
     'PT_5': 'At Level 3: Unlock 1 Package'
 }
+var BUNDLE_ID_INFO = null;
 
 window.onload = init();
 function init() {
+    // For Add Offers Card
     updateAddOffersCard();
-    updateExistingOffersCard();
+    // For Existing Offers card
+    var url = "/static/json/package_bundle_info.json"
+    $.getJSON(url, function(resp) {
+        BUNDLE_ID_INFO = resp;
+        updateExistingOffersCard();
+    })
 }
 
 function updateAddOffersCard() {
@@ -26,39 +33,62 @@ function updateAddOffersCard() {
 }
 
 function updateExistingOffersCard() {
+    // #################### CURRENT FUNCTION SPECIFIC UTILITY ######################################
+    function arrangeOfferImages(offer_img_info) {
+        var offer_img_info_html = "";
+        $.each(offer_img_info, function(pack_id, img_path) {
+            offer_img_info_html += `
+                <td class="align-middle">
+                    <img class="img-fluid" src="${location.origin}/${img_path}" style="max-height: 12em; max-width: 12em;">
+                </td>`
+        })
+        return offer_img_info_html;
+    }
+    function getBundleIDInfo(bid) {
+        var offer_bundle_html = "";
+        $.each(BUNDLE_ID_INFO[bid], function(_, location) {
+            offer_bundle_html += `<li>${location.join(' > ')}</li>`;
+        });
+        /*
+        Reasons for the various styles listed below:
+            margin-bottom: 0; padding-inline-start: 1em;
+                Removes extra spacing that makes the "ul" look ugly
+            display: inline-block;
+                This allows to left align the elements of "li" while keeping "ul" enter aligned
+        */
+        offer_bundle_html = `<ul style="margin-bottom: 0; padding-inline-start: 1em; display: inline-block; text-align: left;">${offer_bundle_html}</ul>`;
+        return offer_bundle_html;
+    }
+    // ###############################################################################################
+
     var url = "/api/v1/wl_admin/ajax_offers?action=get_existing_offers";
     var html = "";
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
-            var t = '';
-            $.each(resp.result.data, function(idx, dt){
-                t = JSON.parse(dt[1]);
+            var max_col_spans = -1;
+            $.each(resp.result.data, function(idx, offer){
+                var offer_img_info = JSON.parse(offer[2]);
                 html += `
                     <tr>
-                        <td>${idx+1}</td>
-                        <td id="${dt[0]}_pack_type">${t['pack_type']}</td>
-                        <td>${t['pack_name']}</td>
-                        <td id="${dt[0]}_action">
-                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${dt[0]}" onclick="deleteOffer(this.value)">Delete</button>
-                        </td>
-                        `;
-                $.each(t['packages'], function(id, pack_data){
-                    html += `
-                        <td id="${pack_data[0]}_img"><img id="exis_img" class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${location.origin}/${pack_data[1]}" /></td>
-                            `;
-                });
-                    html +=`
+                        <td class="align-middle">${idx+1}</td>
+                        <td class="align-middle">${offer[1]}</td>
+                        <td class="align-middle">${PACK_TYPE_DEFINITIONS[offer[5]]}</td>
+                        <td class="align-middle">${getBundleIDInfo(offer[4])}</td>
+                        ${arrangeOfferImages(offer_img_info)}
                     </tr>`;
+                // Calculate the max col-spans needed
+                var curr_image_count = Object.keys(offer_img_info).length
+                if(curr_image_count > max_col_spans) { max_col_spans = curr_image_count; }
             });
             html = `
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Package Type</th>
-                            <th scope="col">Package Name</th>
-                            <th scope="col">Action</th>
-                            <th scope="col" colspan="3">Images</th>
+                            <th class="align-middle">#</th>
+                            <th class="align-middle">Offer Name</th>
+                            <th class="align-middle">Offer Pack Category</th>
+                            <th class="align-middle">Target Exams</th>
+                            <th class="align-middle" colspan="${max_col_spans}">Images</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -126,7 +156,18 @@ function deleteOffer(obj) {
     window.location = window.location.href;
 }
 
-// ############### UTILITY FUNCTIONS ##########################
+function formSubmitCheck() {
+    // Ensure that at-least 1 package is choosen
+     // Keep submit button visible only if 1 item is selected.
+     if($('#offer_images .offer_box_item').length) {
+        return true;
+    } else {
+        alert("Choose at-least 1 package !");
+        return false;
+    }
+}
+
+// ############### UTILITY FUNCTIONS ###################################################################
 
 function showAddedImage(input) {
     var pack_id = $(input).attr("name").split('_')[2];
@@ -170,11 +211,6 @@ function updateImageBox(input_obj) {
             $(`#image_section_${pack_id}`).remove();
         });
     }
-
-    // Keep submit button visible only if 1 item is selected.
-    if($('#offer_images .offer_box_item').length) {
-        $('#card_1 .card-footer').fadeIn();
-    } else {
-        $('#card_1 .card-footer').fadeOut();
-    }
 }
+
+// ########################################################################################################

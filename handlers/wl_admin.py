@@ -657,22 +657,30 @@ class TaxonomyCreateL5(BaseHandler):
 ##################################################################################################
 # AJAX Handlers
 
-
 class ajaxOffers(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action')
 
         if action == 'get_existing_offers':
+            '''
+            Below design decision is made to obtain from columns "pack_type" & "bundle_id" from "eg_exam_packages", instead 
+            of saving them into "eg_offers", when the offer was getting created.
+            Its because both the columns value can keep changing, as they are hard-coded values without inheriting meaning through ID of any other table.
+            Therefore its kept in a way such that, chaning in only "eg_exam_packages" will update in all places.
+            '''
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT id, offer_info, date_created
-                        FROM eg_%s_offers
-                        ORDER BY id ASC;
-                        ''' % self.eg_hosttable_prefix
+                        SELECT DISTINCT ON (EO.ID)
+                            EO.id AS offer_id, EO.offer_name, EO.offer_img_info, EO.date_created, EP.bundle_id, EP.pack_type
+                        FROM eg_%s_offers AS EO
+                        INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.ID
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = EOPM.package_id
+                        ORDER BY EO.ID;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q)
-            data = [ [ _['id'], _['offer_info'], str(_['date_created']) ] for _ in res ]
+            data = [[offer['offer_id'], offer['offer_name'], offer['offer_img_info'], str(offer['date_created']), offer['bundle_id'], offer['pack_type']] for offer in res]
             self.write_api_response(data)
 
         elif action == 'get_bundles_in_pack_type':
@@ -721,24 +729,23 @@ class ajaxOffers(BaseHandler):
         action = self.get_argument('action')
 
         if action == 'offer_add':
-            # Ensure package ids are there
+            offer_name = self.get_body_argument('offer_name')
             package_ids = [int(_) for _ in self.get_body_arguments('package_ids')]
             if not package_ids:
                 raise HTTPError(500)
 
-            pack_img_info = dict()                    #[pack_id, img_path]
+            offer_img_info = dict()
             for pid in package_ids:
                 post_file_key = "offer_image_%s" % pid
                 filehandle = self.request.files[post_file_key][0]
                 saved_img_path = saveFileUsingFileHandle(filehandle)
-                pack_img_info[pid] = saved_img_path
+                offer_img_info[pid] = saved_img_path
 
-            print('pack_img_info', pack_img_info)
-            pack_img_info = escape.json_encode(pack_img_info)
+            offer_img_info = escape.json_encode(offer_img_info)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_%s_offers(pack_img_info) VALUES($1) RETURNING ID;" % self.eg_hosttable_prefix
-                    offer_id = await connection.fetchval(q, pack_img_info)
+                    q = "INSERT INTO eg_%s_offers(offer_name, offer_img_info) VALUES($1, $2) RETURNING ID;" % self.eg_hosttable_prefix
+                    offer_id = await connection.fetchval(q, offer_name, offer_img_info)
                     map_data = [(pid, offer_id) for pid in package_ids]
                     q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
                     await connection.executemany(q, map_data)
