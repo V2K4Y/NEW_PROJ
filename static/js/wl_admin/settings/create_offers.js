@@ -96,10 +96,10 @@ function getPacksUsingBundleId(bundle_id) {
     $.getJSON(url, function(resp) {
         $.each(resp.result.data, function(bundle_id, pack) {
             html += `
-                    <label class="btn btn-light">
-                        <input type="checkbox" name="offers_checkbox" id="${pack[0]}_offers" value="${pack[0]}" onclick="updateImageBox(this)" style="vertical-align: middle;">
-                        <span style="vertical-align: middle;">${pack[1]} days At &#8377 ${pack[2]}</span>
-                    </label>`;
+                <label class="btn btn-light">
+                    <input type="checkbox" name="package_ids" value="${pack[0]}" onclick="updateImageBox(this)" style="vertical-align: middle;">
+                    <span style="vertical-align: middle;">${pack[1]} days At &#8377 ${pack[2]}</span>
+                </label>`;
         });
         $('#fill_offers').html(html);
         $('#fill_offers').parent().show();
@@ -128,18 +128,15 @@ function deleteOffer(obj) {
 
 // ############### UTILITY FUNCTIONS ##########################
 
-
 function showAddedImage(input) {
-    var id = $(input).attr("id");
-    id = id.split("_");
-    id = id[0];
+    var pack_id = $(input).attr("name").split('_')[2];
     var file;
     if (file = input.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-            $(`#${id}_sample_image`).attr( 'src', e.target.result);
+            $(`#sample_image_container_${pack_id} img`).attr( 'src', e.target.result);
             $(input).fadeOut(200);
-            $('.sample_image_container').fadeIn(200);
+            $(`#sample_image_container_${pack_id}`).fadeIn(200);
         }
         reader.readAsDataURL(file);
     }
@@ -149,34 +146,32 @@ function updateImageBox(input_obj) {
     var html_img = "";
     var pack_id = input_obj.value;
     var pack_descr = $(input_obj).parent().find('span').html();
-    if( $(`#${pack_id}_offers`).prop('checked') ) {
+    if( $(`input[name='package_ids'][value='${pack_id}']`).prop('checked') ) {
+        // Add on selection
         html_img = `
-                <div class="offer_box_item" id="${pack_id}_offer_box">
+                <div class="offer_box_item" id="image_section_${pack_id}">
                     <div class="form-group row justify-content-center">
                         <div class="col-md-5 align-self-center">
                             Background Image for <span class="btn-light" style="padding: 0.3rem 0.4rem; border-radius: 0.25rem;">${pack_descr}</span></label>
                         </div>
                         <div class="col-md-3">
-                            <!-- Old file -->
-                            <input class="form-control" type="text" name="offer_img_1" id="offer_img_1" style="display: none">
-                            <!-- For new file -->
-                            <input type="file" name="offer_img" id="${pack_id}_offer_img" onchange="showAddedImage(this);" required>
+                            <input type="file" name="offer_image_${pack_id}" onchange="showAddedImage(this);" required>
                             <!-- Sample display of image -->
-                            <div class="sample_image_container" style="display: none;">
-                                <img id="${pack_id}_sample_image" src="" style="width: 100%; padding: 0.2em">
+                            <div id="sample_image_container_${pack_id}" style="display: none;">
+                                <img src="" style="width: 100%; padding: 0.2em">
                             </div>
                         </div>
                     </div>
                 </div>`;
         $('#offer_images').append(html_img);
     } else {
-        $(`.sample_image_container`).hide();
-        $(`#${pack_id}_offer_box`).hide();
-        $(`#${pack_id}_offer_box`).remove();
-        $(`#${pack_id}_sample_image`).parent().parent().remove();
+        // Fadeout & Delete if selection removed
+        $(`#image_section_${pack_id}`).fadeOut(function() {
+            $(`#image_section_${pack_id}`).remove();
+        });
     }
 
-    // Keep the submit button visible only if 1 item is added.
+    // Keep submit button visible only if 1 item is selected.
     if($('#offer_images .offer_box_item').length) {
         $('#card_1 .card-footer').fadeIn();
     } else {

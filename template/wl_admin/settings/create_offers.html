@@ -8,7 +8,7 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Add Offers</b>
             </div>
-            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers" method="post" enctype="multipart/form-data" id="form_1">
+            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add" method="POST" enctype="multipart/form-data" id="form_1">
                 <div class="card-body">
                     <div id="offers">
                         <div class="form-group row justify-content-center">
@@ -35,7 +35,7 @@
                     </div>
                 </div>
                 <div class="card-footer text-center" style="display: none;">
-                    <button class="btn btn-sm btn-primary" type="submit" id="submitBtn">
+                    <button class="btn btn-sm btn-primary" type="submit">
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
                 </div>

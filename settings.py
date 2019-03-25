@@ -1,14 +1,14 @@
 from dotenv import load_dotenv
-from os.path import dirname, join, exists
+from os.path import dirname, join, exists, splitext
 from os import getenv, mkdir, makedirs
-import sys, re, json
 import asyncpg
-import logging
+from tornado.web import escape
+import aiohttp
+import logging, sys, re, json
 from datetime import datetime
 from dateutil import tz
 from collections import OrderedDict
-import aiohttp
-from tornado.web import escape
+from uuid import uuid4
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -81,6 +81,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     08. externalServices()                : Route for external services
     09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
     10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
+    11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
 '''
 
 def seo_transform(x):
@@ -405,6 +406,17 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
                 );
                 ''' % (wlc['id'], wlc['id'])
             await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
+
+
+def saveFileUsingFileHandle(filehandle):
+    filename = filehandle['filename']
+    extension = splitext(filename)[1]
+    token = uuid4().hex
+    img_filename = token + extension
+    file_abspath = "%s/%s" % (getenv("WHITELABEL_IMAGE_PATH"), img_filename)
+    with open(file_abspath, 'wb') as f:
+        f.write(filehandle['body'])
+    return file_abspath
 
 
 ################################################################################################################################
