@@ -1,13 +1,32 @@
 "use strict";
 
-window.onload = init();
-function init() {
-    my_offers();
-    $('#offer_pack_type').prop('selectedIndex', -1);
+var PACK_TYPE_DEFINITIONS = {
+    'PT_1': 'At Level 0: Unlock 1 Tier-1 Packages',
+    'PT_2': 'At Level 0: Unlock 1 Tier-2 Packages',
+    'PT_3': 'At Level 0: Unlock all Tier-2 Packages',
+    'PT_4': 'At Level 2: Unlock 1 Package',
+    'PT_5': 'At Level 3: Unlock 1 Package'
 }
 
-function my_offers() {
-    var url = `/api/v1/wl_admin/ajax_offers?action=${"my_offers"}`;
+window.onload = init();
+function init() {
+    updateAddOffersCard();
+    updateExistingOffersCard();
+}
+
+function updateAddOffersCard() {
+    // Update pack_type dropdown
+    var html = "";
+    $.each(PACK_TYPE_DEFINITIONS, function(pack_type, pack_def) {
+        html += `<option value="${pack_type}">${pack_def}</option>`
+    });
+    $('#offer_pack_type').html(html);
+    $('#offer_pack_type').prop('selectedIndex', -1);
+    $('#card_1').fadeIn();
+}
+
+function updateExistingOffersCard() {
+    var url = "/api/v1/wl_admin/ajax_offers?action=get_existing_offers";
     var html = "";
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
@@ -20,7 +39,7 @@ function my_offers() {
                         <td id="${dt[0]}_pack_type">${t['pack_type']}</td>
                         <td>${t['pack_name']}</td>
                         <td id="${dt[0]}_action">
-                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${dt[0]}" onclick="delete_offer(this.value)">Delete</button>
+                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${dt[0]}" onclick="deleteOffer(this.value)">Delete</button>
                         </td>
                         `;
                 $.each(t['packages'], function(id, pack_data){
@@ -50,10 +69,46 @@ function my_offers() {
             html = '<center><h4 class="text-center text-danger">No Offers created</h4><center>';
         }
         $("#my_offers").html(html);
+        $('#card_2').fadeIn();
     });
 }
 
-function delete_offer(obj) {
+function getPackBundlesUsingPackType(pack_type) {
+    $('#fill_offers').parent().hide();
+    var url = `/api/v1/wl_admin/ajax_offers?action=get_bundles_in_pack_type&pack_type=${pack_type}`;
+    var html_select = "";
+    $.getJSON(url, function(resp) {
+        $.each(resp.result.data, function(idx, dt){
+            html_select += `<option value="${dt[1]}"> ${dt[0]}</option>`;
+        });
+        $('#offer_bundles').html(html_select);
+        $('#offer_bundles').prop('selectedIndex', -1);
+        $('#offer_bundles').parent().parent().fadeIn();
+    });
+    // Empty the HTML in case a previous selections exist
+    $('#offer_images').html('');
+}
+
+function getPacksUsingBundleId(bundle_id) {
+    var pack_type = $('#offer_pack_type').val();
+    var url = `/api/v1/wl_admin/ajax_offers?action=get_packs_in_bundle&pack_type=${pack_type}&bundle_id=${bundle_id}`;
+    var html = "";
+    $.getJSON(url, function(resp) {
+        $.each(resp.result.data, function(bundle_id, pack) {
+            html += `
+                    <label class="btn btn-light">
+                        <input type="checkbox" name="offers_checkbox" id="${pack[0]}_offers" value="${pack[0]}" onclick="updateImageBox(this)" style="vertical-align: middle;">
+                        <span style="vertical-align: middle;">${pack[1]} days At &#8377 ${pack[2]}</span>
+                    </label>`;
+        });
+        $('#fill_offers').html(html);
+        $('#fill_offers').parent().show();
+    });
+    // Empty the HTML in case a previous selections exist
+    $('#offer_images').html('');
+}
+
+function deleteOffer(obj) {
     var url = `/api/v1/wl_admin/ajax_offers?offer_id=${obj}`;
     $.ajax({
         type: 'POST',
@@ -73,18 +128,6 @@ function delete_offer(obj) {
 
 // ############### UTILITY FUNCTIONS ##########################
 
-function imageChangeHandlerButtonClick(btn_obj) {
-    // When the button to change image is clicked
-    $(btn_obj).fadeOut(200);
-    $(btn_obj).parent().find('input').fadeIn(1500);
-}
-
-function imageChangeHandlerImageFileChoosen(input_obj) {
-    // When image file has been choosen locally by client
-    $('.container').fadeIn(200);
-    $(input_obj).fadeOut(200);
-    $(input_obj).parent().find('button').fadeIn(1500);
-}
 
 function showAddedImage(input) {
     var id = $(input).attr("id");
@@ -94,70 +137,49 @@ function showAddedImage(input) {
     if (file = input.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-            $(`#${id}_sample_image`).attr( 'src', e.target.result );
-            imageChangeHandlerImageFileChoosen(input);
+            $(`#${id}_sample_image`).attr( 'src', e.target.result);
+            $(input).fadeOut(200);
+            $('.sample_image_container').fadeIn(200);
         }
         reader.readAsDataURL(file);
     }
 }
 
-function updateDropdown(vl) {
-    $('#fill_offers').parent().hide();
-    var url = `/api/v1/wl_admin/ajax_offers?action=${"select_pack_type"}&pack_type=`+vl;
-    var html_select = "";
-    $.getJSON(url, function(resp){
-        $.each(resp.result.data, function(idx, dt){
-            html_select += `<option value="${dt[1]}"> ${dt[0]}</option>`;
-        });
-        $('#offer_package').html(html_select);
-        $('#offer_package').prop('selectedIndex', -1);
-    });
-}
-
-function updateLastDropdown(idx) {
-    $('#fill_offers').parent().show();
-    var pack_type = $('#offer_pack_type').val();
-    var url = `/api/v1/wl_admin/ajax_offers?action=${"select_packages"}&pack_type=${pack_type}&bundle_id=${idx}`;
-    var html = "";
-    $.getJSON(url, function(resp){
-        $.each(resp.result.data, function(idx, dt){
-            html += `
-                    <label class="col-md-3 pull-left-md">
-                        <input type="checkbox" name="offers_checkbox" id="${dt[0]}_offers" value="${dt[0]}" onclick="updateImageBox(this.value)"> ${dt[1]} days At &#8377 ${dt[2]}
-                    </label>`;
-        });
-        $('#fill_offers').html(html);
-    });
-}
-
-function updateImageBox(vl) {
+function updateImageBox(input_obj) {
     var html_img = "";
-    if( $(`#${vl}_offers`).prop('checked') ) {
+    var pack_id = input_obj.value;
+    var pack_descr = $(input_obj).parent().find('span').html();
+    if( $(`#${pack_id}_offers`).prop('checked') ) {
         html_img = `
-                <div id="${vl}_offer_box"
-                    <div class="form-group row">
-                        <label class="col-md-2 col-form-label" for="text-input">Background Image</label>
-                        <div class="col-md-10">
-                            <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
+                <div class="offer_box_item" id="${pack_id}_offer_box">
+                    <div class="form-group row justify-content-center">
+                        <div class="col-md-5 align-self-center">
+                            Background Image for <span class="btn-light" style="padding: 0.3rem 0.4rem; border-radius: 0.25rem;">${pack_descr}</span></label>
+                        </div>
+                        <div class="col-md-3">
+                            <!-- Old file -->
+                            <input class="form-control" type="text" name="offer_img_1" id="offer_img_1" style="display: none">
                             <!-- For new file -->
-                            <input type="file" name="offer_img" id="${vl}_offer_img" style="display: none" onchange="showAddedImage(this);" required>
-                        </div>
-                        <!-- Old file -->
-                        <input class="form-control" type="text" name="offer_img_1" id="offer_img_1" style="display: none">
-                    </div>
-                    <div class="form-group row" >
-                    <div class="container" style="display:none;">
-                        <img id="${vl}_sample_image" src="" style="width:30%;">
-                        <div class="centered" id="sample_text"></div>
+                            <input type="file" name="offer_img" id="${pack_id}_offer_img" onchange="showAddedImage(this);" required>
+                            <!-- Sample display of image -->
+                            <div class="sample_image_container" style="display: none;">
+                                <img id="${pack_id}_sample_image" src="" style="width: 100%; padding: 0.2em">
+                            </div>
                         </div>
                     </div>
-                </div>
-                    `;
-        $('#images').append(html_img);
+                </div>`;
+        $('#offer_images').append(html_img);
     } else {
-        $(`.container`).hide();
-        $(`#${vl}_offer_box`).hide();
-        $(`#${vl}_offer_box`).remove();
-        $(`#${vl}_sample_image`).parent().parent().remove();
+        $(`.sample_image_container`).hide();
+        $(`#${pack_id}_offer_box`).hide();
+        $(`#${pack_id}_offer_box`).remove();
+        $(`#${pack_id}_sample_image`).parent().parent().remove();
+    }
+
+    // Keep the submit button visible only if 1 item is added.
+    if($('#offer_images .offer_box_item').length) {
+        $('#card_1 .card-footer').fadeIn();
+    } else {
+        $('#card_1 .card-footer').fadeOut();
     }
 }

@@ -1,70 +1,40 @@
 {% extends ../base.html %}
 
-{% block resources_header %}
-<style>
-.container {
-  position: relative;
-  text-align: center;
-  color: white;
-}
-.centered {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-.table td {
-    vertical-align: inherit;
-}
-@media (min-width: 768px) {
-    .pull-left-md {
-        float: left;
-        margin-top: 0.4em;
-    }
-}
-</style>
-{% end %}
-
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-md-10 col-sm-10">
-        <div class="card">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" style="display:none;" id="card_1">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <b>Offers</b>
+                <b>Add Offers</b>
             </div>
             <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers" method="post" enctype="multipart/form-data" id="form_1">
                 <div class="card-body">
                     <div id="offers">
-                        <div class="form-group row">
-                            <label class="col-md-2 col-form-label" for="offer_pack_type">Select Package Type</label>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label" for="offer_pack_type">Select Package Category</label>
                             <div class="col-md-6">
-                                <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="updateDropdown(this.value)" required>
-                                    <option value="PT_1"> PT_1 </option>
-                                    <option value="PT_2"> PT_2 </option>
-                                    <option value="PT_3"> PT_3 </option>
-                                    <option value="PT_4"> PT_4 </option>
-                                    <option value="PT_5"> PT_5 </option>
+                                <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="getPackBundlesUsingPackType(this.value)" required>
                                 </select>
                             </div>
                         </div>
-                        <div class="form-group row">
-                            <label class="col-md-2 col-form-label" for="offer_package">Select Package</label>
+                        <div class="form-group row justify-content-center" style="display:none;">
+                            <label class="col-md-3 col-form-label" for="offer_bundles">Select Package Bundle</label>
                             <div class="col-md-6">
-                                <select class="form-control" id="offer_package" name="offer_package" onchange="updateLastDropdown(this.value)" required>
+                                <select class="form-control" id="offer_bundles" name="offer_bundles" onchange="getPacksUsingBundleId(this.value)" required>
                                 </select>
                             </div>
                         </div>
-                        <div class="form-group row" style="display:none;">
-                            <label class="col-md-2 col-form-label" for="select_offers">Select Offers</label>
-                            <div class="col-md-9" id="fill_offers">
+                        <div class="form-group row justify-content-center" style="display:none;">
+                            <label class="col-md-3 col-form-label" for="select_offers">Select Package</label>
+                            <div class="col-md-6" id="fill_offers">
                             </div>
                         </div>
-                        <div id="images">
+                        <div id="offer_images">
                         </div>
                     </div>
                 </div>
-                <div class="card-footer">
+                <div class="card-footer text-center" style="display: none;">
                     <button class="btn btn-sm btn-primary" type="submit" id="submitBtn">
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
@@ -73,10 +43,10 @@
         </div>
     </div>
     <div class="col-md-10 col-sm-10">
-        <div class="card">
+        <div class="card" id="card_2" style="display:none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <b>My Offers</b>
+                <b>Existing Offers</b>
             </div>
             <div class="card-body" id="my_offers">
             </div>
