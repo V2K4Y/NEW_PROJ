@@ -25,6 +25,7 @@ $('#seo_google_analytics_id').on('change', function(){
 
 function sendCompanyDetails() {
     var formData = new FormData($('#form_1')[0]);
+    console.log(formData);
     var url = "/api/v1/wl_admin/ajax_update_siteinfo";
     $.ajax({
         type: 'POST',

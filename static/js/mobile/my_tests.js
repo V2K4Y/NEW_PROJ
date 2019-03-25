@@ -28,7 +28,16 @@
         }
     });
 
-    TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$rootScope', function ($scope, $sce, $http, $window, $location, $rootScope) {
+    TestSeries.filter('range', function() {
+        return function(input, total) {
+          total = parseInt(total);
+          for (var i=0; i<total; i++)
+            input.push(i);
+          return input;
+        };
+      });
+
+    TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$rootScope', '$interval', function ($scope, $sce, $http, $window, $location, $rootScope, $interval) {
 
         $scope.updated_image = "";
         $scope.u_name = "";
@@ -48,10 +57,12 @@
         $scope.subLoad = "";
         $scope.closeAnother = null;
         $scope.msg = "Your package has been expired!";
+        $scope.intervalStatus = false;
         $scope.offline_purchases_status = ["Pending", "Dispatched", "Confirmed", "Canceled"];
         
         $scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard", false);
+            $scope.calenderINIT();
         }
 
         $scope.get_user_details = function (req_method, req_url, reload_) {
@@ -303,6 +314,159 @@
                 }
             }
         }
+        
+        $scope.calenderINIT = function (dMonth=null, dYear=null) {
+            $(".cal_loader").fadeIn();
+            $scope.notificationData = [];
+            $scope.singleDayNotifications = [];
+            $scope.calMonths = [
+                ['January', 31],
+                ['February', 28],
+                ['March', 31],
+                ['April', 30],
+                ['May', 31],
+                ['June', 30],
+                ['July', 31],
+                ['August', 31],
+                ['September', 30],
+                ['October', 31],
+                ['November', 30],
+                ['December', 31]
+            ];
+            var date = new Date();
+            $scope.currentYear = dYear ? dYear : date.getFullYear();
+            $scope.currentMonth = dMonth ? dMonth : date.toLocaleString('en-us',{month:'long'});
+            $scope.currentMonthIndex = $scope.calMonths.findIndex(a_key => a_key[0] == $scope.currentMonth);
+            $scope.currentDay = "";
+            if($scope.checkLeapYear($scope.currentYear)) {
+                $scope.calMonths[1][1] = 29;
+            }
+            var req = {
+                method: 'POST',
+                url: '/api/v1/classroomAssistance',
+                data: {
+                    'period': add_zero_infront($scope.currentMonthIndex+1) + ':' + $scope.currentYear,
+                },
+                headers: {
+                    'Content-Type' : 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    if (response.data.result.data) {
+                        $scope.notificationData = refreshData(response.data.result.data);
+                    }
+                    $(".cal_loader").fadeOut();
+                }
+            },
+            function(error){
+                console.log('Something went wrong! Please try again later!');
+            });
+        }
+        $scope.getSingleDayData = function(date) {
+            if($scope.checkData(date)) {
+                $(".TsC_eventShow").slideDown('500');
+                $(".TsC_calndrShow").slideUp('500');
+                $scope.singleDayNotifications = [];
+                $scope.notificationData.forEach(function(data, index){
+                    if (new Date(data[3]).getDate() == date) {
+                        $scope.singleDayNotifications.push(data);
+                    }
+                });
+                $scope.currentDay = date;
+                if(!$scope.intervalStatus) {
+                    $scope.upcomingTimer();
+                }
+            }
+        }
+        $scope.checkLeapYear = function (year) {
+            return (year % 100 === 0) ? (year % 400 === 0) : (year % 4 === 0);
+        }
+        $scope.dataDiffrence = function (start, end) {
+            var todayDate = new Date();
+            var startDate = new Date(start);
+            var endDate = new Date(end);
+            if (endDate.getTime() - todayDate.getTime() < 0) {
+                return 'Expired';
+            }
+            else if (todayDate.getTime() - startDate.getTime() >= 0) {
+                return 'Ongoing';
+            }
+            else {
+                return 'Upcoming';
+            }
+        }
+        var add_zero_infront = function (arg) {
+            return arg < 10 ? '0'+arg: arg;
+        }
+        var timeTOclock = function (time) {
+            time = parseInt(time/1000);
+            var hour = parseInt(time/3600);
+            var sec_left = time - hour * 3600;
+            var min = parseInt(sec_left/60);
+            var sec = sec_left - min * 60;
+            return add_zero_infront(hour) + ':' + add_zero_infront(min) + ':' + add_zero_infront(sec);
+        }
+        $scope.upcomingTimer = function (index) {
+            $scope.timerTime = []
+            $scope.intervalStatus = true;
+            $interval(function(){
+                if($scope.singleDayNotifications.length > 0) {
+                    for (var i=0; i<$scope.singleDayNotifications.length; i++) {
+                        $scope.timerTime[i] = timeTOclock(new Date($scope.singleDayNotifications[i][3]).getTime() - new Date().getTime());
+                    }
+                }
+            },1000);
+        }
+        $scope.hideNotifications = function () {
+            $(".TsC_eventShow").slideUp('500');
+            $(".TsC_calndrShow").slideDown('500');
+        }
+        $scope.checkData = function (date) {
+            var index = $scope.notificationData.findIndex(a_key => new Date(a_key[3]).getDate() == date);
+            return index > -1;
+        }
+        var refreshData = function(data) {
+            parent = [];
+            Array.prototype.groupBy = function(prop) {
+                return this.reduce(function(groups, item) {
+                    const val = item[prop]
+                    groups[val] = groups[val] || []
+                    groups[val].push(item)
+                    return groups
+                }, {});
+            }
+            result = Object.values(data.groupBy(0));
+            result.forEach(function(d, index){
+                parent[index] = [d[0][0], d[0][1], d[0][2], d[0][3], d[0][4]];
+                parent[index][5] = [];
+                d.forEach(function (dd, index1) {
+                    parent[index][5].push([dd[5], dd[6]]);
+                });
+            });
+            return parent;
+        }
+        $scope.expandTab = function (event){
+            var thiss = event.currentTarget;
+            var this_parent = $(thiss).parent();
+            var this_children = $(thiss).children();
+            var current_height = this_parent[0].clientHeight;
+            var scroll_height = this_parent[0].scrollHeight;
+            if(current_height < scroll_height) {
+                this_parent.animate({'max-height':scroll_height});
+                setTimeout(function(){
+                    this_children.removeClass('fa-angle-down');
+                    this_children.addClass('fa-angle-up');
+                }, 500);
+            }
+            else {
+                this_parent.animate({'max-height':'120px'});
+                setTimeout(function(){
+                    this_children.addClass('fa-angle-down');
+                    this_children.removeClass('fa-angle-up');
+                }, 500);
+            }
+        };
         $scope.nonDevReadableDateTime = function(date) {
             var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
             return new Date(date).toLocaleDateString("en-US", options);
