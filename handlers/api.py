@@ -214,6 +214,7 @@ class EC_L0(BaseHandler):
                 'L1': [],
                 'id': x['id'],
             })
+
         if data['L0']:
             data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
         self.write_api_response(data)
@@ -315,6 +316,38 @@ class EC_L4(BaseHandler):
             return self.write_api_response("", False, "Invalid Value")
         L2_id, L3_id = int(L2_id), int(L3_id)
         data = await L4Details(self, L3_id)
+        self.write_api_response(data)
+
+###########################################################################################
+###########################################################################################
+# OFFERS API
+
+class Offers(BaseHandler):
+    async def get(self):
+        data = {
+            'offers': []
+        }
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT EO.id, EO.offer_info, EEPWC.id AS pack_id, EEP.pack_name, EEP.pack_type, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEP.description
+                    FROM eg_%s_offers AS EO
+                    INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
+                    '''
+                offer_data = await connection.fetch(q)
+
+        for _ in offer_data:
+            offer_info = escape.json_decode(_['offer_info'])
+            for __ in offer_info['packages']:
+                tmp = dict()
+                tmp['pack_type'] = offer_info['pack_type']
+                tmp['pack_name'] = offer_info['pack_name']
+                tmp['desc'] = _['description']
+                tmp['l5_count'] = _['l5_test_count']
+                tmp['packages'] = [ __[1], "/cart/exam_package/%s" % __[0], int(_['pack_curr_price']), int(_['pack_orig_price']), int(_['validity']) ]
+            data['offers'].append(tmp)
         self.write_api_response(data)
 
 
