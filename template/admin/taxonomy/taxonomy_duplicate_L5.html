@@ -55,11 +55,16 @@
     }
 
     function nextStep() {
-        if (formIsValid()) {
+        function fadeOutDelL5() {
             var orig_taxonomy_obj = $('#step_1 .taxonomy_band');
+            var th  = orig_taxonomy_obj.find('th:eq(5)');
+            var td = orig_taxonomy_obj.find('td:eq(5)');
+            th.fadeOut(function() {th.remove();});
+            td.fadeOut(function() {td.remove();});
+        }
+        if (formIsValid()) {
             source_l5_id = $('#L5 option:selected').val();          // Get original selected value
-            orig_taxonomy_obj.find('th:eq(5)').fadeOut();           // Fade Out L5
-            orig_taxonomy_obj.find('td:eq(5)').fadeOut();           // Fade Out L5
+            fadeOutDelL5();                                         // Fadeout & Delete L5
             $('#L4')[0].selectedIndex = -1;                         // Remove orignal L4 selection to prevent submitting in the same
             $('#message').html('STEP 2: DESTINATION LOCATION');     // Update banner message
             $('#btn_1').fadeOut(600, function() {                   // Fade Out the original button
@@ -78,7 +83,7 @@
     }
 
     function formSubmit() {
-        if (formIsValid() && !confirm('Confirm Submisison ?')) {
+        if (!formIsValid() || !confirm('Confirm Submisison ?')) {
             return;
         }
         var url = "/admin/taxonomy_duplicate?level=5";
