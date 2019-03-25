@@ -74,6 +74,10 @@ function updateExistingOffersCard() {
                         <td class="align-middle">${offer[1]}</td>
                         <td class="align-middle">${PACK_TYPE_DEFINITIONS[offer[5]]}</td>
                         <td class="align-middle">${getBundleIDInfo(offer[4])}</td>
+                        <td class="align-middle">
+                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editOffer(this.value)">Edit</button>
+                            <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="1" onclick="deleteOffer(${offer[0]})">Delete</button>
+                        </td>
                         ${arrangeOfferImages(offer_img_info)}
                     </tr>`;
                 // Calculate the max col-spans needed
@@ -88,6 +92,7 @@ function updateExistingOffersCard() {
                             <th class="align-middle">Offer Name</th>
                             <th class="align-middle">Offer Pack Category</th>
                             <th class="align-middle">Target Exams</th>
+                            <th class="align-middle">Actions</th>
                             <th class="align-middle" colspan="${max_col_spans}">Images</th>
                         </tr>
                     </thead>
@@ -138,8 +143,11 @@ function getPacksUsingBundleId(bundle_id) {
     $('#offer_images').html('');
 }
 
-function deleteOffer(obj) {
-    var url = `/api/v1/wl_admin/ajax_offers?offer_id=${obj}`;
+function deleteOffer(offer_id) {
+    if(!confirm("This will delete the offer ! Are you sure ?")) {
+        return;
+    }
+    var url = `/api/v1/wl_admin/ajax_offers?action=offer_delete&offer_id=${offer_id}`;
     $.ajax({
         type: 'POST',
         url: url,

@@ -749,12 +749,20 @@ class ajaxOffers(BaseHandler):
                     map_data = [(pid, offer_id) for pid in package_ids]
                     q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
                     await connection.executemany(q, map_data)
+            self.redirect('/wl_admin/offers/create')
 
         elif action == 'offer_edit':
             pass
 
         elif action == 'offer_delete':
-            pass
+            offer_id = int(self.get_argument('offer_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, offer_id)
+                    q = "DELETE FROM eg_%s_offers WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, offer_id)
+            self.redirect('/wl_admin/offers/create')
 
         else:
             raise HTTPError(500, "Invalid action")
