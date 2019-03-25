@@ -14,6 +14,7 @@ from settings import seo_transform, getCurrentTime
 from base64 import urlsafe_b64encode, urlsafe_b64decode, b64encode
 import urllib
 from Crypto.Cipher import AES
+import calendar
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
@@ -326,16 +327,17 @@ class EC_L4(BaseHandler):
 class ClassroomAssistance(BaseHandler):
     @authenticated
     async def post(self):
-        dt = []
-        last_day_of_month = [ '31', '28', '31', '30', '31', '30', '31', '31', '30', '31', '30', '31' ]
-        json = escape.json_decode(self.request.body)
-        arr = json['period'].split(':')
-        my_q_s = arr[1] + '-' + arr[0] + '-1 00:0:00'
-        my_q_s = datetime.strptime(my_q_s, "%Y-%m-%d %H:%M:%S")
-        if int(arr[1])%4 == 0:
-            last_day_of_month[1] = '29'
-        my_q_e = arr[1] + '-' + arr[0] + '-' + last_day_of_month[int(arr[0])-1] + ' 23:59:59'
-        my_q_e = datetime.strptime(my_q_e, "%Y-%m-%d %H:%M:%S") 
+        # Get period range
+        month_period = escape.json_decode(self.request.body)
+        month, year = month_period['period'].split(':')
+        # Create start timestamp
+        date_start = "%s-%s-1 00:0:00" % (year, month)
+        date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S")
+        # Get the end day for the month
+        end_day_of_month = calendar.monthrange(int(year), int(month))[1]
+        # Create end timestamp
+        date_end = "%s-%s-%s 23:59:59" % (year, month, end_day_of_month)
+        date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S")
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
@@ -344,13 +346,13 @@ class ClassroomAssistance(BaseHandler):
                     INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
                     INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
                     INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
-                    WHERE GUM.user_id=$1 AND sch_start>$2 AND sch_end<$3;
+                    WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                print( self.current_user, my_q_s, my_q_e )
-                schedules = await connection.fetch(q, self.current_user, my_q_s, my_q_e )
+                schedules = await connection.fetch(q, self.current_user, date_start, date_end)
+        DS = []
         if schedules:
-            dt = [ [data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['test_id'], data['test_name'] ] for data in schedules ]
-        self.write_api_response(escape.json_encode(dt))
+            DS = [ [data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['test_id'], data['test_name'] ] for data in schedules ]
+        self.write_api_response(DS)
 
 
 ###########################################################################################

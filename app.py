@@ -81,7 +81,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
             ##################
             # Classroom Assistance
-            (r"/api/v1/ClassroomAssistance", handlers.api.ClassroomAssistance),
+            (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),

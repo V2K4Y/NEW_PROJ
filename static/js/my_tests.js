@@ -339,7 +339,7 @@
             }
             var req = {
                 method: 'POST',
-                url: '/api/v1/ClassroomAssistance',
+                url: '/api/v1/classroomAssistance',
                 data: {
                     'period': add_zero_infront($scope.currentMonthIndex+1) + ':' + $scope.currentYear,
                 },
@@ -350,7 +350,7 @@
             $http(req).then(function(response){
                 if(response.data.status){
                     if (response.data.result.data) {
-                        $scope.notificationData = refreshData(JSON.parse(response.data.result.data));
+                        $scope.notificationData = refreshData(response.data.result.data);
                     }
                     $(".cal_loader").fadeOut();
                 }
