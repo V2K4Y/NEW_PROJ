@@ -1,5 +1,30 @@
 {% extends ../base.html %}
 
+{% block resources_header %}
+<style>
+    .image_hover_container:hover img {
+        opacity: 0.3;
+    }
+    .image_hover_container:hover > div {
+        opacity: 1;
+    }
+    .image_hover_container > div {
+        transition: .5s ease;
+        opacity: 0;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        -ms-transform: translate(-50%, -50%);
+        text-align: center;
+    }
+    .image_hover_container > div > button {
+        color: white;
+        font-size: 16px;
+    }
+</style>
+{% end %}
+
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-10">
@@ -8,7 +33,7 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Add Offers</b>
             </div>
-            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add" method="POST" enctype="multipart/form-data" onsubmit="return formSubmitCheck();">
+            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add_edit" method="POST" enctype="multipart/form-data" onsubmit="return formSubmitCheck();">
                 <div class="card-body">
                     <div id="offers">
                         <div class="form-group row justify-content-center">
@@ -44,8 +69,13 @@
                     </div>
                 </div>
                 <div class="card-footer text-center">
+                    <!-- Below input field will contain the offer id that will be used by the server, when offer gets edited. -->
+                    <input type="text" name="edit_offer_id" value="" style="display: none">
                     <button class="btn btn-sm btn-primary" type="submit">
-                        <i class="fa fa-dot-circle-o"></i> Submit
+                        <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="reset" onclick="resetAction()">
+                        <i class="fa fa-ban"></i> Reset
                     </button>
                 </div>
             </form>

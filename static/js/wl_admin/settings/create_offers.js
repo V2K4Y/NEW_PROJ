@@ -51,16 +51,15 @@ function updateExistingOffersCard() {
         });
         /*
         Reasons for the various styles listed below:
-            margin-bottom: 0; padding-inline-start: 1em;
+            margin-bottom: 0;
                 Removes extra spacing that makes the "ul" look ugly
             display: inline-block;
                 This allows to left align the elements of "li" while keeping "ul" enter aligned
         */
-        offer_bundle_html = `<ul style="margin-bottom: 0; padding-inline-start: 1em; display: inline-block; text-align: left;">${offer_bundle_html}</ul>`;
+        offer_bundle_html = `<ul style="margin-bottom: 0; display: inline-block; text-align: left;">${offer_bundle_html}</ul>`;
         return offer_bundle_html;
     }
     // ###############################################################################################
-
     var url = "/api/v1/wl_admin/ajax_offers?action=get_existing_offers";
     var html = "";
     $.getJSON(url, function(resp){
@@ -70,12 +69,16 @@ function updateExistingOffersCard() {
                 var offer_img_info = JSON.parse(offer[2]);
                 html += `
                     <tr>
+                        <td style="display: none;">
+                            <!-- Below hidden field will become useful while editing -->
+                            <span>${JSON.stringify(offer)}</span>
+                        </td>
                         <td class="align-middle">${idx+1}</td>
                         <td class="align-middle">${offer[1]}</td>
                         <td class="align-middle">${PACK_TYPE_DEFINITIONS[offer[5]]}</td>
                         <td class="align-middle">${getBundleIDInfo(offer[4])}</td>
                         <td class="align-middle">
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editOffer(this.value)">Edit</button>
+                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editOffer(this)">Edit</button>
                             <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="1" onclick="deleteOffer(${offer[0]})">Delete</button>
                         </td>
                         ${arrangeOfferImages(offer_img_info)}
@@ -124,7 +127,7 @@ function getPackBundlesUsingPackType(pack_type) {
     $('#offer_images').html('');
 }
 
-function getPacksUsingBundleId(bundle_id) {
+function getPacksUsingBundleId(bundle_id, edit_case_callback=null) {
     var pack_type = $('#offer_pack_type').val();
     var url = `/api/v1/wl_admin/ajax_offers?action=get_packs_in_bundle&pack_type=${pack_type}&bundle_id=${bundle_id}`;
     var html = "";
@@ -138,8 +141,11 @@ function getPacksUsingBundleId(bundle_id) {
         });
         $('#fill_offers').html(html);
         $('#fill_offers').parent().show();
+        if(edit_case_callback) {
+            edit_case_callback();
+        }
     });
-    // Empty the HTML in case a previous selections exist
+    // Empty the HTML as previous selections may exist
     $('#offer_images').html('');
 }
 
@@ -164,6 +170,43 @@ function deleteOffer(offer_id) {
     window.location = window.location.href;
 }
 
+function editOffer(obj) {
+    // Procure the offer data secretly dumped
+    var data_handle = $(obj).parent().parent().find('td:eq(0) span');
+    var offer_data = JSON.parse(data_handle.html());
+    // Update the hidden offer id in form
+    $(`#card_1 form input[name='edit_offer_id']`).val(offer_data[0]);
+    $(`#card_1 .card-footer button[type='submit'] span`).html('Update');     // Udate submit button text
+    $(`#card_1 .card-footer button[type='submit']`).addClass('btn-warning').removeClass('btn-primary');     // Update button color
+    // Update remaining form fields
+    $('#offer_name').val(offer_data[1]);
+    $('#offer_pack_type').val(offer_data[5]).prop('disabled', true);                            // Update and disable
+    $('#offer_bundles').parent().parent().fadeIn();
+    $('#offer_bundles').html(`<option>${offer_data[6]}</option>`).prop('disabled', true);       // Update and disable
+    // Below callback will be executed after the DOM has been updated with checkboxes
+    var edit_case_callback = function() {
+        $.each(JSON.parse(offer_data[2]), function(pack_id, img_path) {
+            $(`input[name='package_ids'][value=${pack_id}]`).click();               // Click on the checkboxes
+            $(`input[name='offer_image_${pack_id}'`).hide();                        // Hide previous input fields
+            $(`input[name='offer_image_${pack_id}'`).prop("disabled", true);        // Disable the file field as it will prevent submisison. It will get enabled if new file needs to be uploaded.
+            $(`input[name='old_image_${pack_id}'`).val(`${img_path}`);              // Update old image path. It will get re-used at server side if is image not changed
+            $(`#sample_image_container_${pack_id} img`).prop('src', `${location.origin}/${img_path}`);  // Update image src
+            $(`#sample_image_container_${pack_id}`).show();                         // Show the uploaded image area
+        });
+    }
+    getPacksUsingBundleId(offer_data[4], edit_case_callback);               // Send the above call-back to be called after the DOM has been updated with packages
+    $("html, body").animate({ scrollTop: 0 }, 1000);                        // Scroll area into view
+}
+
+function changeExistingImage(pack_id) {
+    $(`#sample_image_container_${pack_id} img`).prop('src', '');        // Clean the "src" for "img"
+    $(`#sample_image_container_${pack_id}`).hide();                     // Hide the sample image container
+    $(`input[name='offer_image_${pack_id}'`).val('');                   // Clear the existing value due to previous upload
+    $(`input[name='old_image_${pack_id}'`).val('');                     // Clear old image that might have a stored value, if offer was getting edited
+    $(`input[name='offer_image_${pack_id}'`).prop("disabled", false);   // Enable in-case it got disabled when editing offer was being done, and it got disabled by "edit_case_callback"
+    $(`input[name='offer_image_${pack_id}'`).fadeIn();                  // Show the file upload 
+}
+
 function formSubmitCheck() {
     // Ensure that at-least 1 package is choosen
      // Keep submit button visible only if 1 item is selected.
@@ -175,9 +218,15 @@ function formSubmitCheck() {
     }
 }
 
+function resetAction() {
+    $('#offer_pack_type').html('');     // If not emptied, the select automatically highlights the first option
+    location.reload();
+}
+
 // ############### UTILITY FUNCTIONS ###################################################################
 
 function showAddedImage(input) {
+    // On image upload shows a live display of it
     var pack_id = $(input).attr("name").split('_')[2];
     var file;
     if (file = input.files[0]) {
@@ -192,24 +241,30 @@ function showAddedImage(input) {
 }
 
 function updateImageBox(input_obj) {
+    // Add a image upload section when a package is selected from checkbox
     var html_img = "";
     var pack_id = input_obj.value;
     var pack_descr = $(input_obj).parent().find('span').html();
-    if( $(`input[name='package_ids'][value='${pack_id}']`).prop('checked') ) {
+    if($(`input[name='package_ids'][value='${pack_id}']`).prop('checked')) {
         // Add on selection
         html_img = `
                 <div class="offer_box_item" id="image_section_${pack_id}">
                     <div class="form-group row justify-content-center">
-                        <div class="col-md-5 align-self-center">
+                        <div class="col-md-4 align-self-center">
                             Background Image for <span class="btn-light" style="padding: 0.3rem 0.4rem; border-radius: 0.25rem;">${pack_descr}</span></label>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2 text-center">
                             <input type="file" name="offer_image_${pack_id}" onchange="showAddedImage(this);" required>
                             <!-- Sample display of image -->
-                            <div id="sample_image_container_${pack_id}" style="display: none;">
-                                <img src="" style="width: 100%; padding: 0.2em">
+                            <div class="image_hover_container" id="sample_image_container_${pack_id}" style="display: none;">
+                                <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
+                                <div>
+                                    <button class="btn btn-sm btn-warning" type="button" onclick="changeExistingImage(${pack_id})">Change</button>
+                                </div>
                             </div>
                         </div>
+                        <!-- Old file. Its value gets updated, when offer gets edited. -->
+                        <input type="text" name="old_image_${pack_id}" value="" style="display: none">
                     </div>
                 </div>`;
         $('#offer_images').append(html_img);
