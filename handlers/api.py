@@ -4,17 +4,15 @@ from tornado.ioloop import IOLoop
 from .base import BaseHandler
 import aiohttp
 from uuid import uuid4
+from Crypto.Cipher import AES
 from hashlib import sha512, sha256
 import hmac
+from base64 import urlsafe_b64encode, urlsafe_b64decode, b64encode
 from dateutil import tz
 from datetime import datetime, timedelta
-import random
-import os
 from settings import seo_transform, getCurrentTime
-from base64 import urlsafe_b64encode, urlsafe_b64decode, b64encode
-import urllib
-from Crypto.Cipher import AES
-
+import random, os, urllib
+from collections import OrderedDict
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
@@ -324,32 +322,32 @@ class EC_L4(BaseHandler):
 
 class Offers(BaseHandler):
     async def get(self):
-        data = {
-            'offers': []
-        }
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EO.id, EO.offer_info, EEPWC.id AS pack_id, EEP.pack_name, EEP.pack_type, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEP.description
+                    SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEPWC.pack_descr
                     FROM eg_%s_offers AS EO
                     INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
-                    '''
-                offer_data = await connection.fetch(q)
-
-        for _ in offer_data:
-            offer_info = escape.json_decode(_['offer_info'])
-            for __ in offer_info['packages']:
-                tmp = dict()
-                tmp['pack_type'] = offer_info['pack_type']
-                tmp['pack_name'] = offer_info['pack_name']
-                tmp['desc'] = _['description']
-                tmp['l5_count'] = _['l5_test_count']
-                tmp['packages'] = [ __[1], "/cart/exam_package/%s" % __[0], int(_['pack_curr_price']), int(_['pack_orig_price']), int(_['validity']) ]
-            data['offers'].append(tmp)
-        self.write_api_response(data)
-
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q)
+        DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
+        decoded_offer_img_info = dict()         # Useful to extract image using offer_id & package_id
+        for res in results:
+            offer_id = res['id']
+            if offer_id not in DS:
+                decoded_offer_img_info[offer_id] = escape.json_decode(res['offer_img_info'])
+                DS[offer_id] = {
+                    'pack_name': res['pack_name'],
+                    'desc': res['pack_descr'],
+                    'l5_test_count': res['l5_test_count'],
+                    'packages': []
+                }
+            # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
+            pack_info = info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])]]
+            DS[offer_id]['packages'].append(pack_info)
+        self.write_api_response(DS)
 
 ###########################################################################################
 ###########################################################################################
