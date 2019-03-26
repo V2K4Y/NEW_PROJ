@@ -39,7 +39,7 @@ function updateExistingOffersCard() {
         $.each(offer_img_info, function(pack_id, img_path) {
             offer_img_info_html += `
                 <td class="align-middle">
-                    <img class="img-fluid" src="${location.origin}/${img_path}" style="max-height: 12em; max-width: 12em;">
+                    <img class="img-fluid" src="${img_path}" style="max-height: 12em; max-width: 12em;">
                 </td>`
         })
         return offer_img_info_html;
@@ -104,7 +104,11 @@ function updateExistingOffersCard() {
                     </tbody>
                 </table>`;
         } else {
-            html = '<center><h4 class="text-center text-danger">No Offers created</h4><center>';
+            html = `
+            <div class="text-center">
+                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                <div class="text-muted">No offers created</div>
+            </div>`;
         }
         $("#my_offers").html(html);
         $('#card_2').fadeIn();
@@ -176,26 +180,26 @@ function editOffer(obj) {
     var offer_data = JSON.parse(data_handle.html());
     // Update the hidden offer id in form
     $(`#card_1 form input[name='edit_offer_id']`).val(offer_data[0]);
-    $(`#card_1 .card-footer button[type='submit'] span`).html('Update');     // Udate submit button text
+    $(`#card_1 .card-footer button[type='submit'] span`).html('Update');                                    // Udate submit button text
     $(`#card_1 .card-footer button[type='submit']`).addClass('btn-warning').removeClass('btn-primary');     // Update button color
     // Update remaining form fields
     $('#offer_name').val(offer_data[1]);
-    $('#offer_pack_type').val(offer_data[5]).prop('disabled', true);                            // Update and disable
+    $('#offer_pack_type').val(offer_data[5]).prop('disabled', true);                         // Update and disable
     $('#offer_bundles').parent().parent().fadeIn();
-    $('#offer_bundles').html(`<option>${offer_data[6]}</option>`).prop('disabled', true);       // Update and disable
+    $('#offer_bundles').html(`<option>${offer_data[6]}</option>`).prop('disabled', true);    // Update and disable
     // Below callback will be executed after the DOM has been updated with checkboxes
     var edit_case_callback = function() {
         $.each(JSON.parse(offer_data[2]), function(pack_id, img_path) {
-            $(`input[name='package_ids'][value=${pack_id}]`).click();               // Click on the checkboxes
-            $(`input[name='offer_image_${pack_id}'`).hide();                        // Hide previous input fields
-            $(`input[name='offer_image_${pack_id}'`).prop("disabled", true);        // Disable the file field as it will prevent submisison. It will get enabled if new file needs to be uploaded.
-            $(`input[name='old_image_${pack_id}'`).val(`${img_path}`);              // Update old image path. It will get re-used at server side if is image not changed
-            $(`#sample_image_container_${pack_id} img`).prop('src', `${location.origin}/${img_path}`);  // Update image src
-            $(`#sample_image_container_${pack_id}`).show();                         // Show the uploaded image area
+            $(`input[name='package_ids'][value=${pack_id}]`).click();           // Click on the checkboxes
+            $(`input[name='offer_image_${pack_id}'`).hide();                    // Hide previous input fields
+            $(`input[name='offer_image_${pack_id}'`).prop("disabled", true);    // Disable the file field as it will prevent submisison. It will get enabled if new file needs to be uploaded.
+            $(`input[name='old_image_${pack_id}'`).val(`${img_path}`);          // Update old image path. It will get re-used at server side if is image not changed
+            $(`#sample_image_container_${pack_id} img`).prop('src', img_path);  // Update image src
+            $(`#sample_image_container_${pack_id}`).show();                     // Show the uploaded image area
         });
     }
-    getPacksUsingBundleId(offer_data[4], edit_case_callback);               // Send the above call-back to be called after the DOM has been updated with packages
-    $("html, body").animate({ scrollTop: 0 }, 1000);                        // Scroll area into view
+    getPacksUsingBundleId(offer_data[4], edit_case_callback);                   // Send the above call-back to be called after the DOM has been updated with packages
+    $("html, body").animate({ scrollTop: 0 }, 1000);                            // Scroll area into view
 }
 
 function changeExistingImage(pack_id) {

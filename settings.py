@@ -409,6 +409,7 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
 
 
 def saveFileUsingFileHandle(filehandle):
+    # Notice the convention of appending "/" in URL for direct addressing by browser
     filename = filehandle['filename']
     extension = splitext(filename)[1]
     token = uuid4().hex
@@ -416,6 +417,8 @@ def saveFileUsingFileHandle(filehandle):
     file_abspath = "%s/%s" % (getenv("WHITELABEL_IMAGE_PATH"), img_filename)
     with open(file_abspath, 'wb') as f:
         f.write(filehandle['body'])
+    # Below convention will keep the filenames standardized for direct adressing by URL
+    file_abspath = "/" + file_abspath
     return file_abspath
 
 
