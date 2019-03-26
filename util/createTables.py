@@ -608,6 +608,29 @@ CREATE TABLE eg_%s_report_question (
 );
 '''
 
+############################################ OFFER TABLES #####################################################
+
+eg_offers = '''
+CREATE TABLE eg_%s_offers (
+    ID SERIAL,
+    offer_name VARCHAR(255) NOT NULL,
+    offer_img_info TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+eg_offer_package_map = '''
+CREATE TABLE eg_%s_offer_package_map (
+    ID SERIAL,
+    offer_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(offer_id) REFERENCES eg_%s_offers(ID),
+    FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID)
+);
+'''
+
 ################################################################################################################
 # Whitelabel clients
 
@@ -881,6 +904,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
             await connection.execute(eg_offline_payment_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_offers % eg_hosttable_prefix)
+            await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
