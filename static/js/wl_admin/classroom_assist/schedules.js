@@ -10,7 +10,7 @@ function init() {
 
 function updateCard1() {
     // Get existing group dropdown
-    var url = "/api/v1/wl_admin/classroom_assist/groups"
+    var url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
             // Update the card if at-least 1 group exists

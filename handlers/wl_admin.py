@@ -721,9 +721,9 @@ class TaxonomyCreateL5(BaseHandler):
 class ajaxClassroomGroups(BaseHandler):
     @userLevel5
     async def get(self):
-        g_id = self.get_argument('group_id', None)
-        if g_id is not None:
-            g_id = int(g_id)
+        action = self.get_argument('action')
+        if action == 'grp_info':
+            g_id = int(self.get_argument('group_id'))
             dt = {
                 'scheduled_tests': [], 
                 'alloted_students': []
@@ -752,7 +752,7 @@ class ajaxClassroomGroups(BaseHandler):
                 dt['alloted_students'].append([ data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ])
             self.write_api_response(dt)
 
-        elif g_id is None:
+        elif action == 'grp_get':
             # Called at page load time
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -760,6 +760,23 @@ class ajaxClassroomGroups(BaseHandler):
                     res = await connection.fetch(q)
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
+
+        elif action == 'grp_del':
+            g_id = int(self.get_argument('group_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        DELETE FROM eg_%s_test_schedule_l5_map
+                        WHERE sch_id in (SELECT id FROM eg_%s_test_schedules WHERE user_group_id=$1)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    await connection.execute(q, g_id)
+                    q = "DELETE FROM eg_%s_test_schedules WHERE user_group_id=$1" % self.eg_hosttable_prefix
+                    await connection.execute(q, g_id)
+                    q = "DELETE FROM eg_%s_group_user_map WHERE user_group_id=$1" % self.eg_hosttable_prefix
+                    await connection.execute(q, g_id)
+                    q = "DELETE FROM eg_%s_user_groups WHERE id=$1" % self.eg_hosttable_prefix
+                    await connection.execute(q, g_id)
+            return self.write_api_response("1")
 
     @userLevel5
     async def post(self):
