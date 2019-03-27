@@ -8,6 +8,9 @@ function init() {
 }
 
 function updateCard1(page_id = null, user = null) {
+    // Hiding Bulk Update Button and Multi_update_button during pagination call
+    $('#multi_update_button').fadeOut(500);
+    $('#bulk_update').fadeIn(500);
     // Fills the Users table with groups and action
     var html = "";
     var ext = "";
@@ -32,6 +35,11 @@ function updateCard1(page_id = null, user = null) {
             $.each(json_data.data, function (index, data) {
                 html += `
                     <tr>
+                        <td class="align-middle" style="display: none;">
+                            <label>
+                                <input type="checkbox" value=${index}>
+                            </label>
+                        </td>
                         <td class="align-middle">${ (count) + 1 + (current_page - 1) * 50}</td>
                         <td class="align-middle">${data[0]}</td>
                         <td class="align-middle">${data[1]}</td>
@@ -109,9 +117,18 @@ function updateModalGroupDropdown() {
     });
 }
 
-function addGroupToUser() {
+function addGroupToUser(obj) {
+    var user_id = [];
+    if (obj) {
+        // For bulk user update to group
+        $.each( $("#users_table td:first-child input:checked"), function(idx, temp) {
+            user_id.push(temp.value);
+        });
+    } else {
+        // For single user update to group
+        user_id.push($('#modal_user_id').val());
+    }
     // Update the group for particular student
-    var user_id = $('#modal_user_id').val();
     var group_id = $('#st_group').val();
     if(group_id) {
         var formData = new FormData();
@@ -146,10 +163,19 @@ function addGroupToUser() {
     }
 }
 
+function users_selected_check() {
+    // check if any checkbox is checked or not, before modal is called
+    if($("#users_table td:first-child input:checked").length < 1) {
+        generateAlert(false, "Select Some Users First");
+    } else {
+        $('#myModal').modal("show");
+    }
+}
+
 function modalUpdateForUserGroupEdit(obj) {
     // Fills the existing groups for that student in modal with action
     var user_id = obj.value;
-    var user_name = $(obj).parent().parent().find('td:eq(1)').html();
+    var user_name = $(obj).parent().parent().find('td:eq(2)').html();
     $('#modal_user_id').val(user_id);
     $('.modal .modal-title').html(`Edit group for <u>${user_name}</u>`);
     var url = "/api/v1/wl_admin/classroom_assist/users?user_id=" + user_id;
@@ -216,6 +242,25 @@ function deleteGroup(group_id){
             generateAlert(false, "Somethinhg went wrong");
         }
     });
+}
+
+function multiselectusers(obj) {
+    $(obj).fadeOut(500, function() {
+        $('#multi_update_button').fadeIn(500);
+    });
+    $('#nav_active_tests').parent().hide();
+    $('#submitBtn').attr("onClick", "addGroupToUser(this)");
+    $("#users_table th:first-child, #users_table td:first-child").fadeIn(500);
+    $("#users_table th:last-child, #users_table td:last-child").fadeOut(500)
+    $('.modal .modal-title').html(`Add group for <u>Multiple Users</u>`);
+}
+
+function selectall() {
+    if( $("#users_table th:first-child input").is(":checked") ) {
+        $("#users_table td:first-child input").prop('checked', true);
+    } else {
+        $("#users_table td:first-child input").prop('checked', false);
+    }
 }
 
 //pagination system with dot

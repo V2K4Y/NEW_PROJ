@@ -891,7 +891,8 @@ class ajaxClassroomUsers(BaseHandler):
         action = self.get_argument('action')
         ################################################################
         # Aggregate basic form details common to Add / Delete
-        user_id = int(self.get_body_argument('user_id'))
+        user_id = self.get_body_argument('user_id')
+        user_list = list(map(int, (user_id).split(",")))
         group_id = int(self.get_body_argument('group_id'))
         ################################################################
         if action == 'grp_add':
@@ -902,20 +903,20 @@ class ajaxClassroomUsers(BaseHandler):
                         INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
                             SELECT $1, $2
                             WHERE NOT EXISTS(
-                                SELECT ID FROM eg_%s_group_user_map WHERE user_id=$1 AND user_group_id=$2
+                                SELECT ID FROM eg_%s_group_user_map WHERE user_id = ANY($3::int[]) AND user_group_id=$2
                             )
                         RETURNING ID;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetchval(q, user_id, group_id)
-            if res:
-                return self.write_api_response(1)
-            else:
-                return self.write_api_response("", False, "User already added to this group !")
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix )
+                    for ids in user_list:
+                        res = await connection.fetchval(q, ids, group_id, user_list )
+                        if not res:
+                            return self.write_api_response("", False, "User already added to this group !")
+            return self.write_api_response(1)
         elif action == 'grp_del':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix
-                    await connection.execute(q, user_id, group_id)
+                    await connection.execute(q, int(user_id), group_id)
             return self.write_api_response(1)
         else:
             raise HTTPError(500)
