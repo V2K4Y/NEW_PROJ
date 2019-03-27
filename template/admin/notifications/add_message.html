@@ -1,0 +1,76 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .area_handle {
+        margin: 2em;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center;">
+    <div id="template_choose" style="display: none;">
+        <!-- Template Choice -->
+        <div class="area_handle" id="template_choose_j1">
+            Choose Template &nbsp;
+            <select onchange="templateChooseAtion()" style="min-width: 10em;">
+            </select>
+        </div>
+        <!-- Show template Supported Keywords -->
+        <div class="area_handle" id="template_choose_j2" style="display: none;">
+            <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
+            <textarea style="vertical-align: middle;" disabled>
+            </textarea>
+        </div>
+        <!-- Move to next step -->
+        <div class="area_handle" id="template_choose_j3" onclick="" style="display: none;">
+            <button type="button" onclick="templateChooseNext()">Next</button>
+        </div>
+    </div>
+    <div id="template_input" style="display: none;">
+        <!-- Show allowed keywords -->
+        <div class="area_handle" id="template_input_j1">
+            <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
+            <textarea style="vertical-align: middle;" disabled>
+            </textarea>
+        </div>
+        <!-- Template Input -->
+        <form>
+            <!-- Input main text to process -->
+            <div class="area_handle" id="template_input_j2">
+                <div >Message Subject</div>
+                <input name="message_subject" style="width: 40em;">
+            </div>
+            <div class="area_handle" id="template_input_j3">
+                <div>Message Content</div>
+                <textarea style="width: 40em; min-height: 40em;" name="message_content"></textarea>
+            </div>
+            <div class="area_handle" id="template_input_j4">
+                <button type="button" onclick="goBackchangeTemlate()">&larr; Back</button>
+                <button type="button" onclick="previewTemplate()">Preview</button>
+            </div>
+        </form>
+    </div>
+    <div id="preview_input" style="display: none; width: 50%; margin: 0 auto;">
+        <!-- 
+            • text-align: left; white-space: pre-wrap;
+                - Preserves the content of mail
+            • width: 50%; margin: 0 auto;
+                - Brings the outer div at center
+        -->
+        <div class="area_handle" id="preview_input_j1" style="text-align: left; white-space: pre-wrap; border: 1px solid black; min-height: 1.5em;">
+        </div>
+        <div class="area_handle" id="preview_input_j2" style="text-align: left; white-space: pre-wrap; border: 1px solid black; min-height: 40em;">
+        </div>
+        <div class="area_handle">
+            <button type="button" onclick="goBackEditTemplate()">&larr; Back</button>
+            <button type="button" onclick="submitMessage()">Save</button>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/notifications/add_message.js') }}"></script>
+{% end %}

@@ -399,6 +399,82 @@ class feedbackCallAssistance(BaseHandler):
                             insight.append([3, [res['l0'], res['l1'], res['l2'], res['l3']]])
             self.write_api_response(insight)
 
+##################################################################################################
+
+class NotificationHome(BaseHandler):
+    @privdomainauthenticated
+    @adminauthenticated
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'home':
+            self.render("admin/notifications/home.html")
+
+        elif action == 'msg_add':
+            self.render("admin/notifications/add_message.html")
+
+        elif action == 'msg_existing':
+            self.render("admin/notifications/existing_messages.html")
+
+        elif action == 'api_get_existing_messages':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT id, subject, date_created FROM eg_notification_messages;"
+                    resp = await connection.fetch(q)
+            data = [(_['id'], _['subject'], str(_['date_created'])) for _ in resp]
+            self.write_api_response(data)
+
+        elif action == 'api_get_existing_templates':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_notification_templates ORDER BY ID;"
+                    resp = await connection.fetch(q)
+            data = [(_['id'], _['terms'], _['description']) for _ in resp]
+            self.write_api_response(data)
+
+        elif action == 'api_get_msgid':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    msg_id = int(self.get_argument('msg_id'))
+                    q = "SELECT * FROM eg_notification_messages WHERE ID=$1;"
+                    resp = await connection.fetchrow(q, msg_id)
+            data = dict()
+            data['msg_id']  = resp['id']
+            data['subject'] = resp['subject']
+            data['message'] = resp['message']
+            data['template_id'] =  resp['template_id']
+            self.write_api_response(data)
+
+        else:
+            raise HTTPError(403, "Invalid Action")
+
+    @privdomainauthenticated
+    @adminauthenticated
+    async def post(self):
+        action = self.get_argument('action')
+        subject = self.get_body_argument('subject').strip()
+        message = self.get_body_argument('message').strip()
+        if not subject or not message:
+            raise HTTPError(403, "Invalid Input")
+
+        if action == 'msg_add':
+            template_id = int(self.get_body_argument('template_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_notification_messages(subject, message, template_id, origin_wl_id) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, subject, message, template_id, self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
+        elif action == 'msg_edit':
+            msg_id = int(self.get_body_argument('msg_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_notification_messages SET subject=$1, message=$2 WHERE ID=$3 AND origin_wl_id=$4;"
+                    await connection.execute(q, subject, message, msg_id, self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
+        else:
+            raise HTTPError(403, "Invalid Action")
 
 #################################################
 #################################################

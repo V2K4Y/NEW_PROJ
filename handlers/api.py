@@ -110,7 +110,7 @@ async def L4Details(self, L3_id):
                     AND EPM.l3_id = $2;
                     ''' % self.eg_hosttable_prefix
                 package_bought = (await connection.fetchval(q, self.current_user, L3_id)) > 0
-            
+
             if res:
                 # reusing the same connection opened by this function
                 L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought)
