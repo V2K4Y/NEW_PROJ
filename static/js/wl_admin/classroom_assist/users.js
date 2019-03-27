@@ -90,7 +90,7 @@ function updateCard1(page_id = null, user = null) {
 
 function updateModalGroupDropdown() {
     // Filling group dropdown
-    var url = "/api/v1/wl_admin/classroom_assist/groups"
+    var url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
     $.getJSON(url, function(resp){
         var html = "";
         if(resp.result.data.length) {

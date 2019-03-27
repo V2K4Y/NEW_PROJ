@@ -14,7 +14,7 @@ function init() {
 
 function existingGroupUpdate() {
     // Fills the existing groups table with details
-    var url = "/api/v1/wl_admin/classroom_assist/groups"
+    var url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
     var html = "";
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
@@ -31,6 +31,9 @@ function existingGroupUpdate() {
                         <td class="align-middle">
                             <button class="btn btn-sm btn-primary animated fadeIn" type="button" value="${dt[0]}" onclick="modalInfo(this.value)">
                                 Details
+                            </button>
+                            <button class="btn btn-sm btn-danger animated fadeIn" type="button" value="${dt[0]}" onclick="deleteGroup(this.value)">
+                                Delete
                             </button>
                         </td>
                     </tr>
@@ -66,11 +69,21 @@ function existingGroupUpdate() {
     });
 }
 
+function deleteGroup(grp_id) {
+    if (confirm("This will delete the Group as well as all the Users and Test schedules linked with this Group will be deleted ! Are you sure ?")) {
+        var url = `/api/v1/wl_admin/classroom_assist/groups?action=grp_del&group_id=${grp_id}`;
+        $.getJSON(url, function() {
+            generateAlert(true, "Group Deleted");
+            window.location = window.location.href;
+        });
+    }
+}
+
 function modalInfo(obj) {
     // This will be called for specific group details, for scheduled tests and alloted student
     $('#myModal').modal("show");
     var g_id = obj
-    var url = `/api/v1/wl_admin/classroom_assist/groups?group_id=${g_id}`;
+    var url = `/api/v1/wl_admin/classroom_assist/groups?action=grp_info&group_id=${g_id}`;
     var html_sch = ""
     var html_stu = ""
     $.getJSON(url, function(resp) {
@@ -186,6 +199,19 @@ function getTimeDifference(date) {
         unit_val = Math.round(difference_ms / CONST_MONTH);
         return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
     }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(700).delay(6000).fadeOut();
 }
 
 //############################################################
