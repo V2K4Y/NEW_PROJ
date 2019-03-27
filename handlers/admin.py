@@ -419,9 +419,13 @@ class NotificationHome(BaseHandler):
         elif action == 'api_get_existing_messages':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, subject, date_created FROM eg_notification_messages;"
+                    q = '''
+                        SELECT NM.id AS msg_id, NT.template_name, NM.subject, NM.date_created
+                        FROM eg_notification_messages AS NM
+                        INNER JOIN eg_notification_templates AS NT ON NT.ID = NM.template_id;
+                        '''
                     resp = await connection.fetch(q)
-            data = [(_['id'], _['subject'], str(_['date_created'])) for _ in resp]
+            data = [(_['msg_id'], _['template_name'], _['subject'], str(_['date_created'])) for _ in resp]
             self.write_api_response(data)
 
         elif action == 'api_get_existing_templates':
@@ -429,7 +433,7 @@ class NotificationHome(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT * FROM eg_notification_templates ORDER BY ID;"
                     resp = await connection.fetch(q)
-            data = [(_['id'], _['terms'], _['description']) for _ in resp]
+            data = [(_['id'], _['allowed_shortcodes'], _['template_name']) for _ in resp]
             self.write_api_response(data)
 
         elif action == 'api_get_msgid':

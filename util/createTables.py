@@ -678,16 +678,17 @@ CREATE TABLE eg_%s_report_question (
 Template table defines a broad category for the messages. It also holds the shortcodes allowed in that message.
 Shortcodes serve as the escape sequences, which will later get replaced by actual value.
 
-• terms
+• allowed_shortcodes
     The allowed escapable shortcodes in the template
-• description
-    Description of the template
+
 '''
 eg_notification_templates = '''
 CREATE TABLE eg_notification_templates(
     ID SERIAL,
-    terms TEXT NOT NULL,
+    template_name VARCHAR(255),
+    allowed_shortcodes TEXT NOT NULL,
     description TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY(ID)
 );
 '''

@@ -1,12 +1,12 @@
 /*
 {
     '1': {
-        'terms': ['name', 'date'],
-        'desc': "Tempalte 1 (General Message)"
+        'template_name': "Tempalte 1 (General Message)",
+        'allowed_shortcodes': ['name', 'date']
     },
     '2': {
-        'terms': ['name', 'date', 'package_name', 'purchase_date', 'orginal_amount', 'final_amount', 'package_validity'],
-        'desc': "Template 2 (Purchase Notification)"
+        'template_name': "Template 2 (Purchase Notification)",
+        'allowed_shortcodes': ['name', 'date', 'package_name', 'purchase_date', 'orginal_amount', 'final_amount', 'package_validity']
     }
 }
 */
@@ -44,8 +44,8 @@ function updateTemplateDropdown(data) {
         html += `<option value=${temp[0]}>${temp[2]}</option>`;
         // Prepare global dictionary for later use
         TEMPLATES[temp[0]] = {
-            'terms': JSON.parse(temp[1]),
-            'desc': temp[2]
+            'allowed_shortcodes': JSON.parse(temp[1]),
+            'template_name': temp[2]
         }
     });
     $('#template_choose select').html(html);
@@ -69,15 +69,15 @@ function previewTemplate() {
     function parseContent(message_content) {
         /*
             Below algo replaces the regex with the shortcodes.
-            Only the keywords defined in template id's "terms" will get replaced.
+            Only the keywords defined in template id's "allowed_shortcodes" will get replaced.
 
-            While parsing the string, and if a match occurs with any of the template id's terms, it breaks the string in 2 parts arond that point.
+            While parsing the string, and if a match occurs with any of the template id's allowed_shortcodes, it breaks the string in 2 parts arond that point.
             After processing this, the next match starts from the remaining part of the string.
-            This prevents any infinite loop when the shortcode might be left with its pattern in-tact (as didn't match with the allowed terms), and not getting fed back again in the loop.
+            This prevents any infinite loop when the shortcode might be left with its pattern in-tact (as didn't match with the allowed allowed_shortcodes), and not getting fed back again in the loop.
         */
         function replaceRegex(match, original_string) {
             var replace_short_code = `<button>var &rArr; ${match[2]}</button>`;
-            if(!TEMPLATES[template_id]['terms'].includes(match[2])) {
+            if(!TEMPLATES[template_id]['allowed_shortcodes'].includes(match[2])) {
                 // If the key doesn't match the allowed ones, don't replace with our short_code
                 replace_short_code = match[0];
             }
@@ -155,7 +155,7 @@ function goBackEditTemplate() {
 function updateTextAreaWithTerms(location) {
     var template_id = getChoosenTemplateId();
     var html = "";
-    $.each(TEMPLATES[template_id]['terms'], function(_, term) {
+    $.each(TEMPLATES[template_id]['allowed_shortcodes'], function(_, term) {
         html += `${term}\n`;
     });
     $(location).html(html);
