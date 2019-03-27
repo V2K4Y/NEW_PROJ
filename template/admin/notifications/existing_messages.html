@@ -5,7 +5,7 @@
 
 {% block body %}
 <div style="text-align: center;">
-    <div id="existing_templates" style="display: none;">
+    <div id="existing_events" style="display: none;">
     </div>
 </div>
 {% end %}
@@ -15,7 +15,6 @@
     window.onload = init();
     function init() {
         var url = '/admin/notification?action=api_get_existing_messages';
-        console.log('> start');
         $.getJSON(url, function(resp) {
             console.log(resp);
             var html = "";
@@ -36,7 +35,7 @@
             <table border="1" width="1000" align="center">
                 <tr>
                     <th style="text-align: center;">#</th>
-                    <th style="text-align: center;">Template</th>
+                    <th style="text-align: center;">Event</th>
                     <th style="text-align: center;">Subject</th>
                     <th style="text-align: center;">Date Created</th>
                     <th style="text-align: center;">Action</th>
@@ -44,9 +43,9 @@
                 ${html}
             </table>
                 `;
-            $('#existing_templates').html(html);
+            $('#existing_events').html(html);
         });
-        $('#existing_templates').fadeIn();
+        $('#existing_events').fadeIn();
     }
 
     function showFormattedDate(date) {

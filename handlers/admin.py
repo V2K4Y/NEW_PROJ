@@ -420,20 +420,20 @@ class NotificationHome(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT NM.id AS msg_id, NT.template_name, NM.subject, NM.date_created
+                        SELECT NM.id AS msg_id, NE.event_name, NM.subject, NM.date_created
                         FROM eg_notification_messages AS NM
-                        INNER JOIN eg_notification_templates AS NT ON NT.ID = NM.template_id;
+                        INNER JOIN eg_notification_events AS NE ON NE.ID = NM.event_id;
                         '''
                     resp = await connection.fetch(q)
-            data = [(_['msg_id'], _['template_name'], _['subject'], str(_['date_created'])) for _ in resp]
+            data = [(_['msg_id'], _['event_name'], _['subject'], str(_['date_created'])) for _ in resp]
             self.write_api_response(data)
 
-        elif action == 'api_get_existing_templates':
+        elif action == 'api_get_events':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT * FROM eg_notification_templates ORDER BY ID;"
+                    q = "SELECT * FROM eg_notification_events ORDER BY ID;"
                     resp = await connection.fetch(q)
-            data = [(_['id'], _['allowed_shortcodes'], _['template_name']) for _ in resp]
+            data = [(_['id'], _['event_name'], _['allowed_shortcodes'], _['description']) for _ in resp]
             self.write_api_response(data)
 
         elif action == 'api_get_msgid':
@@ -446,7 +446,7 @@ class NotificationHome(BaseHandler):
             data['msg_id']  = resp['id']
             data['subject'] = resp['subject']
             data['message'] = resp['message']
-            data['template_id'] =  resp['template_id']
+            data['event_id'] =  resp['event_id']
             self.write_api_response(data)
 
         else:
@@ -462,11 +462,11 @@ class NotificationHome(BaseHandler):
             raise HTTPError(403, "Invalid Input")
 
         if action == 'msg_add':
-            template_id = int(self.get_body_argument('template_id'))
+            event_id = int(self.get_body_argument('event_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_notification_messages(subject, message, template_id, origin_wl_id) VALUES($1, $2, $3, $4);"
-                    await connection.execute(q, subject, message, template_id, self.eg_hosttable_prefix)
+                    q = "INSERT INTO eg_notification_messages(subject, message, event_id, origin_wl_id) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, subject, message, event_id, self.eg_hosttable_prefix)
             self.write_api_response(1)
 
         elif action == 'msg_edit':

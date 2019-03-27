@@ -675,17 +675,25 @@ CREATE TABLE eg_%s_report_question (
 ################################################################################################################
 
 '''
-Template table defines a broad category for the messages. It also holds the shortcodes allowed in that message.
-Shortcodes serve as the escape sequences, which will later get replaced by actual value.
+Notification Event table defines the various events occuring that require notification to be sent to user/clients.
+It also serves a purpose to define broad category for the messages.
+Also by defining shortcodes (which are escape sequences, to later get replaced by actual value) it also put a constraint on message that can be put into it.
+
+• event_name
+    General name for the event useful for end user
+
+• event_code
+    Event code that will be referenced from inside the code.
+    It will be hard-coded, to get corresponding active message when event occurs. As more events are added, their code will be documented below.
 
 • allowed_shortcodes
-    The allowed escapable shortcodes in the template
-
+    The shortcodes available to the messages associated with this event template
 '''
-eg_notification_templates = '''
-CREATE TABLE eg_notification_templates(
+eg_notification_events = '''
+CREATE TABLE eg_notification_events(
     ID SERIAL,
-    template_name VARCHAR(255),
+    event_name VARCHAR(255),
+    event_code VARCHAR(4),
     allowed_shortcodes TEXT NOT NULL,
     description TEXT NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
@@ -694,18 +702,25 @@ CREATE TABLE eg_notification_templates(
 '''
 
 '''
-Actual messages that will sent with events.
+Actual message templates associated with events.
+There can be multiple messages associated with an event. But only 1 should be active at any point.
+And whenever the associated even is triggered, this active message is sent to the user.
+This design of 1 message being active per event will also be enforced from server.
+
+• enabled
+    Whether the current message is active for the current event
 '''
 eg_notification_messages = '''
 CREATE TABLE eg_notification_messages (
     ID SERIAL,
+    event_id INTEGER NOT NULL,
     subject VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
-    template_id INTEGER NOT NULL,
     origin_wl_id INTEGER NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT FALSE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (template_id) REFERENCES eg_notification_templates(ID),
+    FOREIGN KEY (event_id) REFERENCES eg_notification_events(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
