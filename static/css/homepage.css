@@ -945,3 +945,740 @@ h3.tst_banner_text {
 #tstDemoCarousel .carousel-inner {
   height: 600px;
 }
+
+.offerBack_image {
+  background: url(../images/slice_d.png) repeat;
+  margin: 0 -15px 0 -15px;
+  padding: 20px 15px;
+  font-family: Roboto Slab;
+}
+.Text_all {
+  color: #0d5854;
+  margin: 0 0 0 0;
+  font-family: 'RobotoSlab-Bold';
+}
+.Text_all .allOff_a {
+  color: #00322f;
+}
+.sectionLeft_middle {
+  position: relative;
+  display: table;
+  padding: 0 0 0 65px;
+  width: 100%;
+}
+.allOff_unlock, .allOff_percent {
+  margin: 0 25px 0 25px;
+  display: table-cell;
+  vertical-align: middle;
+}
+.allOff_unlckText {
+  position: relative;
+  width: 240px;
+  background: #fec828;
+  border-radius: 6px;
+  padding: 15px 15px 15px 30px;
+}
+.allOff_unlckText img {
+  position: absolute;
+  top: 28px;
+  left: -39px;
+  height: 62px;
+  width: 54px;
+}
+.allOff_percent {
+  width: 149px;
+  height: 149px;
+  background: #fec828;
+  border-radius: 50%;
+  display: table;
+  border: 6px solid #fdecce;
+}
+.allOff_per_Center {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+  position: relative;
+  transform: translateY(-7px);
+}
+.percent_Text {
+  font-size: 25px;
+  color: #3f4247;
+  font-family: 'RobotoSlab-Bold';
+}
+.percent_Text .allOff_font {
+  font-weight: 700;
+  font-size: 49px;
+  color: #d41c12;
+}
+.allOff_per_Center img {
+  position: absolute;
+  bottom: -29px;
+}
+.allOffer_card {
+  width: 100%;
+  display: block;
+  position: relative;
+}
+.offer_sectionDetails {
+  width: auto;
+  margin: 0px auto;
+  display: table;
+}
+.offer_sectionDetails_model {
+  width: 100%;
+}
+.TSoffer_list_Slider .MS-content .item .col-md-5 {
+  width: auto;
+}
+.TSoffer_list_Slider .MS-content .item .col-md-7 {
+  width: auto;
+}
+.allOffer_card .allOff_div {
+  width: 240px;
+  display: inline-block;
+  padding: 15px 15px;
+  -webkit-box-shadow: -4px -7px 25px -1px rgb(222, 219, 219);
+  -moz-box-shadow: -4px -7px 25px -1px rgb(222, 219, 219);
+  box-shadow: -4px -7px 25px -1px rgb(222, 219, 219);
+  max-height: 187px;
+  min-height: 176px;
+  float: left;
+  margin: 0px 9px 0 9px;
+  overflow: auto;
+  border-radius: 11px;
+  text-align: center;
+}
+.allOff_div.Offer_card-One {
+  border: 2px solid #74ca5b;
+  background: url(../images/slices_a.jpg) no-repeat;
+   background-size: cover;
+}
+.allOff_div.Offer_card-two {
+    border: 2px solid #68abe2;
+    background: url(../images/slice_b.png) no-repeat; 
+    background-size: cover; 
+}
+.allOff_div.Offer_card-three {
+    border: 2px solid #e85e5b;
+    background: url(../images/slice_c.png) no-repeat;
+    background-size: cover;  
+}
+.allOff_div .allOff_Buy {
+  color: #fff;
+  font-family: Raleway-Medium;
+  border-radius: 10px;
+  background: #6cbf50;;
+  transition: 0.5s all;
+}
+.Offer_card-two .allOff_Buy {
+  background: #6bade7;
+}
+.Offer_card-three .allOff_Buy {
+  background: #ef645f;
+}
+.allOff_ribbon {
+  position: relative;
+  background: #fec828;
+  color: #0d5854;
+  text-align: center;
+  width: 61px;
+  font-size: 10px;
+  padding: 3px 3px 2px 3px;
+  margin: -6px 0 0 -15px;
+}
+.allOff_ribbon::after {
+  content: "";
+  position: absolute;
+  display: block;
+  bottom: 0px;
+  border: 17px solid #fec828;
+  z-index: 0;
+}
+.allOff_ribbon::after {
+  right: -19px;
+  border-left-width: 1.5em;
+  border-right-color: transparent;
+}
+.allOff_prize {
+  color: #fff;
+  font-size: 27px;
+  margin: 12px 0 12px 0;
+}
+.allOff_prize .allOff_for {
+  font-size: 17px;
+}
+.allOff_prize .allOff_days {
+  font-size: 22px;
+}
+.allOff_prize .allOff_font{
+  font-weight: 700;
+}
+.Offer_card-One .allOff_prize sup {
+  color: #5ba33f;
+}
+.Offer_card-two sup {
+  color: #68b0ef;
+}
+.Offer_card-three sup {
+  color: #ef645f;
+}
+.offerHidden{
+display: none;
+}
+.TsoffHover_open {
+  position: relative;
+  background: rgba(151, 21, 0, 0.05);
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  padding: 7px 5px 7px 5px;\
+}
+.TsoffHover_open::after {
+  bottom: 100%;
+  left: 5%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+  border-color: transparent;
+  border-bottom-color: #faeaea;
+  border-width: 17px;
+  margin-left: -14px;
+}
+.Tsoff_examName {
+  list-style: none;
+  position: relative;
+  overflow: hidden;
+}
+.Tsoff_examName li {
+  width: 30%;
+  float: left;
+  color: #db3839;
+  font-size: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 4px 6px 4px 6px;
+}
+.Tsoff_examName > li::before {
+    display: inline-block;
+    content: '';
+    -webkit-border-radius: .375rem;
+    border-radius: .375rem;
+    height: .6rem;
+    width: .6rem;
+    margin-right: .5rem;
+    background-color: #db3839;
+    vertical-align: middle;
+
+}
+/*
+.offer_listShow {
+  display: none;
+}*/
+
+/*modal css start*/
+.offM_modal {
+  display: none; 
+  position: fixed; 
+  z-index: 999; 
+  padding-top: 100px;
+  left: 0;
+  top: 0;
+  width: 100%; 
+  height: 100%;
+  overflow: auto; 
+  background-color: rgb(0,0,0);
+  background-color: rgba(0,0,0,0.4); 
+}
+.offM_modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 1100px;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s;
+  padding: 20px 15px;
+}
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+.offM_close {
+  color: #fff;
+  font-size: 28px;
+  position: absolute;
+  cursor: pointer;
+  right: -23px;
+  top: -30px;
+  background: #e88b2f;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  line-height: 30px;
+}
+.offM_modal-header {
+  position: relative;
+}
+.offM_close:hover, .offM_close:focus {
+  text-decoration: none;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+}
+/*.offM_modal-header {
+  padding: 2px 16px;
+}*/
+.offM_CenterAlign {
+  display: table-cell;
+  vertical-align: middle;
+  float: unset;
+}
+.offM_leftPart {
+  text-align: center;
+  font-family: 'Raleway-Regular';
+}
+.offMdl_unHeading {
+  color: #b5241f;
+  margin: 15px 0 35px 0;
+}
+.offM_leftPart img {
+  margin: 30px auto 40px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 23px;
+  padding: 6px 25px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 20px;
+  padding: 5px 21px;
+  margin: 23px auto 23px;
+}
+.offM_feature {
+  width: 43%;
+  float: left;
+  max-height: 272px;
+  min-height: 273px;
+  padding: 12px 12px;
+  font-family: roboto;
+  overflow: auto;
+  margin: 0 15px 0 15px;
+}
+.offM_feature .offM_featIcon {
+  background: url(../images/slice_10.png) no-repeat;
+  display: block;
+  margin: 0px auto 0px;
+  height: 69px;
+  width: 68px;
+}
+.offM_feature .offM_TickIcon {
+  background: url(../images/slice_h.png) no-repeat;
+  margin: 0px auto 0px;
+  display: inline-block;
+  height: 24px;
+  width: 25px;
+  background-size: contain;
+  transform: translateY(4px);
+}
+.offM_feature .offM_featIcon.offM_MockIcon {
+  background-position: 0px 0px;
+}
+.offM_feature .offM_featIcon.offM_PractiseIcon {
+  background-position: -70px 0px;
+}
+.offM_feature .offM_featIcon.offM_counselingIcon {
+  background-position: 0px -77px; 
+}
+.offM_feature .offM_featIcon.offM_examIcon {
+  background-position: -68px -82px; 
+}
+.offM_feature .offMdl_unHeading {
+  margin: 14px 0 11px 0;
+  font-size: 25px;
+}
+.offMdl_info {
+  color: #979797;
+  font-size: 19px;
+}
+/*slider css start*/
+.TSoffer_list_Slider {
+  position: relative;
+}
+.TSoffer_list_Slider .MS-content {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.TSoffer_list_Slider .MS-content .item {
+  display: inline-block;
+  width: 100%;
+  position: relative;
+  vertical-align: top;
+  overflow: hidden;
+  height: 100%;
+  white-space: normal;
+}
+.TSoffer_list_Slider .MS-content .item img {
+  margin: 0px auto;
+}
+.TSoffer_list_Slider .MS-controls button {
+  position: absolute;
+  border: 0;
+  background: 0 0;
+  font-size: 30px;
+  outline: 0;
+  color: #000;
+  padding: 0 0px;
+  top: 63px;
+}
+.TSoffer_list_Slider .MS-controls button:hover {
+  cursor: pointer;
+}
+.TSoffer_list_Slider .MS-controls .MS-left {
+  left: 10px;
+}
+.TSoffer_list_Slider .MS-controls .MS-right {
+  right: 10px;
+}
+.offerSlide_mobile {
+    display: none;
+  }
+@media (min-width: 280px) and (max-width: 790px) {
+  .offerSlide_desktop {
+    display: none;
+  }
+  .offerSlide_mobile {
+    display: block;
+  }
+  .allOffer_card {
+    white-space: nowrap;
+    overflow: auto;
+    padding: 15px 15px;
+  }
+  .allOffer_card .allOff_div {
+    width: 270px;
+    float: unset;
+    position: relative;
+    padding: 10px 10px;
+    overflow: unset;
+  }
+  .mobOffer_head,.offM_leftPart {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .mobOffer_left, .mobOffer_right,.offM_leftPart_A,.offM_leftPart_B {
+    width: 49%;
+    float: left;
+  }
+  .offM_leftPart_B {
+    margin-left: 24px;
+  }
+  .offM_leftPart_A {
+    width: 35%;
+  }
+  .mobOffer_right {
+    float: right;
+  }
+  .mobOffer_left .Text_all {
+    background: #f1ca2f;
+    font-size: 12px;
+    width: max-content;
+    padding: 5px 6px;
+    border-radius: 5px;
+  }
+  .mobOffer_left .Text_all .Text_limit {
+    display: inline-block;
+    max-width: 94px;
+    min-width: 99px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .mobOffer_right .percent_Text {
+    color: #fff;
+    font-size: 10px;
+    margin: 5px -25px 0 0;
+  }
+  .mobOffer_right .percent_Text .allOff_font {
+    color: #fde65a;
+    font-size: 14px;
+  }
+  .mobOff_Tap {
+    position: absolute;
+    color: #2e2e2e;
+    background: #fff;
+    font-size: 10px;
+    padding: 3px 12px;
+    border-radius: 50px;
+    font-family: Raleway-Regular;
+    bottom: 16px;
+    margin-right: 0px;
+    left: 11px;
+    cursor: pointer;
+  }
+  .allOff_div .allOff_Buy {
+    margin: 14px 0 0 30px;
+  }
+  .Tsoff_examName {
+    padding: 0;
+  }
+  .Tsoff_examName li {
+    width: 100%;
+    font-size: 14px;
+    text-align: left;
+  }
+  .offerBack_image {
+    padding: 0px 0px;
+  }
+  .offM_modal-content {
+    width: 90%;
+    padding: 5px 15px;
+    border-radius: 10px;
+  }
+  .offM_CenterAlign {
+    float: left;
+    padding: 0;
+  }
+  .offM_leftPart img {
+    height: 100px;
+    margin: 14px auto 13px;
+  }
+  .offMdl_unHeading {
+    margin: 15px 0 16px 0;
+    white-space: normal;
+    font-size: 20px;
+  }
+  .offM_leftBuy {
+    font-size: 14px;
+    padding: 5px 21px;
+    margin: 7px auto 14px;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 15px;
+    margin: 10px 0 0px 0;
+  }
+  .offM_feature .offM_TickIcon {
+    height: 17px;
+    width: 17px;
+  }
+  .offMdl_info {
+    font-size: 13px;
+    white-space: normal;
+    margin: 0px;
+  }
+  .offM_feature {
+    width: 98%;
+    padding: 9px 8px;
+    margin: 0 0px 0 7px;
+    text-align: center;
+    margin: ;
+    max-height: unset;
+    min-height: unset;
+  }
+  .offM_feature .offM_featIcon {
+    background: url(../images/sliceMob.png) no-repeat;
+    display: block;
+    margin: 0px auto 0px;
+    height: 40px;
+    width: 36px;
+  }
+  .TsoffHover_open::after {
+    left: 10%;
+  }
+  .offM_close {
+    font-size: 21px;
+    right: -21px;
+    top: -16px;
+    width: 24px;
+    height: 26px;
+    line-height: 26px;
+  }
+  .offM_feature .offM_featIcon.offM_MockIcon {
+    background-position: 3px -49px;
+    width: 43px;
+  }
+  .offM_feature .offM_featIcon.offM_PractiseIcon {
+    background-position: -41px -49px;
+    width: 40px;
+  }
+  .offM_feature .offM_featIcon.offM_counselingIcon {
+    background-position: 5px 0px;
+  }
+  .offM_feature .offM_featIcon.offM_examIcon {
+    background-position: -41px 0px;
+    width: 40px;
+  }
+  .tsOff_paddles {
+    position: relative;
+  }
+  .btn_tsOff_paddle_box {
+    position: absolute;
+    bottom: 87px;
+    background: transparent;
+    display: block;
+  }
+  .tsOff_paddle {
+    min-height: unset;
+    background: #f7f7f7;
+    position: relative;
+    border-radius: 50%;
+    border: 1px solid #e3dede;
+    padding: 0 12px;
+    font-size: 20px;
+    text-align: center;
+    color: #515151;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,.15),0 6px 20px 0 rgba(0,0,0,.14);
+    height: 32px;
+  }
+  .left-tsOff_paddle {
+    left: 0;
+  }
+  .right-tsOff_paddle {
+    right: 0;
+  }
+}
+
+@media (min-width: 792px) and (max-width: 1024px) {
+  .sectionLeft_middle {
+    padding: 0 0px 36px 65px;
+    width: auto;
+    margin: 0px auto;
+  }
+  .offer_sectionDetails {
+  width: auto;
+}
+  .offM_modal-content { 
+    width: 83%;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 21px;
+  }
+  .offMdl_info {
+    font-size: 16px;
+  }
+  .offM_feature {
+    width: 41%;
+  }
+  .Tsoff_examName li {
+    width: 47%;
+    font-size: 16px;
+  }
+  .allOffer_card .allOff_div {
+    width: 112px !important;
+  }
+  .allOffer_card .allOff_div {
+    width: 112px !important;
+    max-height: 168px;
+    min-height: 162px;
+  }
+  .allOff_unlckText {
+    width: 146px !important;
+    padding: 12px 8px 12px 19px;
+  }
+  .Text_all,.percent_Text {
+    font-size: 17px !important;
+  }
+  .allOff_unlckText img {
+    left: -26px;
+    height: 46px;
+    width: 36px;
+  }
+  .allOff_percent {
+    width: 100px !important;
+    height: 100px !important;
+  }
+  .percent_Text .allOff_font { 
+    font-size: 32px !important;
+  }
+  .allOff_prize {
+    font-size: 17px !important;
+  }
+  .allOff_prize .allOff_for {
+    font-size: 13px !important;
+  }
+  .allOff_prize .allOff_days {
+    font-size: 19px  !important;
+  }
+  .allOff_div .allOff_Buy {
+    padding: 1px 9px !important;
+    font-size: 13px !important;
+  }
+  .allOff_ribbon {
+    
+    width: 46px;
+    font-size: 8px;
+  }
+  .allOff_ribbon::after {
+    content: "";
+    position: absolute;
+    display: block;
+    bottom: 0px;
+    border: 14px solid #fec828;
+    z-index: 0;
+  }
+  .allOff_ribbon::after {
+      right: -19px;
+      border-left-width: 1.5em;
+      border-right-color: transparent;
+  }
+  .sectionLeft_middle {
+    transform: translateY(20px);
+  }
+}
+@media (min-width: 800px) and (max-width: 1360px) {
+  .allOffer_card .allOff_div {
+    width: 175px;
+    padding: 15px 8px;
+    max-height: 179px;
+    min-height: 166px;
+  }
+  .allOff_prize .allOff_days ,.percent_Text,.Text_all{
+    font-size: 18px;
+  }
+  .allOff_prize .allOff_for {
+    font-size: 16px;
+  }
+  .sectionLeft_middle {
+    padding: 0px 0 0 26px;
+  }
+  .Text_all,.allOff_prize {
+    font-size: 22px;
+  }
+  .allOff_unlckText img {
+    top: 16px;
+    left: -34px;
+    height: 56px;
+    width: 47px;
+  }
+  .allOff_unlock, .allOff_percent {
+    margin: 0 15px 0 15px;
+  }
+  .allOff_unlckText {
+    width: 190px;
+  }
+  .allOff_percent {
+    width: 120px;
+    height: 120px;
+  }
+  .percent_Text .allOff_font {
+    font-size: 34px;
+  }
+  .allOff_div .allOff_Buy {
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+}

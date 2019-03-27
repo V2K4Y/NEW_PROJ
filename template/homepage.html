@@ -213,6 +213,112 @@
 			</div>
 		</div>
 		{% end %}
+		<div class="allExam_Head" ng-show="offerData.length>0">
+			<div class="container-fluid">
+				<div class="offerSlide_desktop">
+					<div class="offerBack_image">
+						<div class="TSoffer_list_Slider">
+							<div class="MS-content">
+								<div class="item" ng-repeat="offer in offerData" ng-init="sliderIndex=$index">
+									<div class="row offer_sectionDetails">
+										<div class="col-xs-12 col-sm-12 col-md-5">
+											<!-- <div class="sectionLeft_middle" id="menu_{{!$index}}" onmouseover="showHoverData(event, true, {{!$index}})" onmouseout="showHoverData(event, false, {{!$index}})"> -->
+											<div class="sectionLeft_middle" id="menu_{{!$index}}">
+												<div class="allOff_unlock">
+													<div class="allOff_unlckText">
+														<h2 class="Text_all">Unlock <br> <span class="allOff_a" ng-bind="findExamCount(offer.desc) + '+ Exams'"></span></h2>
+														<h2 class="Text_all"> <span class="allOff_a" ng-bind="offer.l5_test_count+' Tests'"></span></h2>
+														<img src="{{ static_url('images/slice_e(1).png') }}" class="img-responsive" alt="lockImage">
+													</div>
+												</div>
+												<div class="allOff_percent">
+													<div class="allOff_per_Center">
+														<h2 class="percent_Text">Upto <br> <span class="allOff_font" ng-bind="findDiscount(offer.packages)+'%'"></span></h2>
+														<img src="{{ static_url('images/slice_g(1).png') }}" class="img-responsive" alt="DisImage">
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="col-xs-12 col-sm-12 col-md-7">
+											<div class="allOffer_card">
+												<div class="allOff_div" ng-style="{'background':'url('+pack[4]+')'}" ng-class="$index==0?'Offer_card-One':($index==1?'Offer_card-two':($index==2?'Offer_card-three':'Offer_card-One'))" ng-repeat="pack in offer.packages">
+													<div class="allOff_ribbon">
+														<span class="allOff_ribbon-content" ng-bind="offer.pack_name"></span>
+													</div>
+													<p class="allOff_prize"><sup>₹</sup> <span class="allOff_font" ng-bind="pack[0]"></span><span class="allOff_for"> for</span>
+														<span class="allOff_days"> <span class="allOff_font" ng-bind="pack[2]"></span> Days</span> </p>
+													<button type="button" class="btn allOff_Buy myBtn_{{!sliderIndex}}" data-url="{{!pack[3]}}" onclick="allowModel(event)">Buy Now</button>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="MS-controls" ng-show="offerData.length>1">
+								<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+								<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+							</div>
+						</div>
+					</div>
+					<!-- The Modal Start-->
+					<div id="offM_Modal_{{!$index}}" class="offM_modal" ng-repeat="offer in offerData">
+						<!-- Modal content -->
+						<div class="offM_modal-content">
+							<div class="offM_modal-header">
+								<span class="offM_close" onclick="$(this).parent().parent().parent().css('display','none');$('.TSoffer_list_Slider').multislider('unPause');">&times;</span>
+							</div>
+							<div class="offM_modal-body">
+								<div class="row">
+									<div class="col-xs-12 col-sm-4 col-md-3 offM_CenterAlign">
+										<div class="offM_leftPart">
+											<h2 class="offMdl_unHeading">Unlock {{!offer.pack_name}}</h2>
+											<img src="{{ static_url('images/slice_i.png') }}" class="img-responsive" alt="lockImage">
+											<a target="_self" id="yourlinkId_{{!$index}}"><button type="button" class="btn offM_leftBuy">Buy Now</button></a>
+										</div>
+									</div>
+									<div class="col-xs-12 col-sm-8 col-md-9 offM_CenterAlign">
+										<div class="offM_RightPart">
+											<div class="offM_feature">
+												<span class="offM_featIcon offM_MockIcon"></span>
+												<p class="offMdl_unHeading"><span class="offM_TickIcon"> </span> <span ng-bind="offer.l5_test_count+' mock tests'"></span></p>
+												<p class="offMdl_info">An extensive collection of mock tests to provide an insight into the actual
+													exam papers.</p>
+											</div>
+											<div class="offM_feature">
+												<span class="offM_featIcon offM_PractiseIcon"></span>
+												<p class="offMdl_unHeading"><span class="offM_TickIcon"> </span> Unlimited practice</p>
+												<p class="offMdl_info">You might have practiced much, but we have still more to offer.</p>
+											</div>
+											<div class="offM_feature">
+												<span class="offM_featIcon offM_counselingIcon"></span>
+												<p class="offMdl_unHeading"><span class="offM_TickIcon"> </span> Free counseling</p>
+												<p class="offMdl_info">Our experts are available round the clock to counsel and guide you at any
+													step.</p>
+											</div>
+											<div class="offM_feature">
+												<span class="offM_featIcon offM_examIcon"></span>
+												<p class="offMdl_unHeading"><span class="offM_TickIcon"> </span> <span ng-bind="findExamCount(offer.desc) + '+ Exams'"></span></p>
+												<p class="offMdl_info">We cover a diverse range of exams so that nobody lags the chance to practice
+													and excel.</p>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- The Modal end-->
+					<div class="row offer_sectionDetails offer_listShow offerHidden offer_sectionDetails_model" id="offer_listShow_{{!$index}}" ng-repeat="offer in offerData">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<div class="TsoffHover_open">
+								<ul class="Tsoff_examName" ng-bind-html="toTrustedHTML(getLIfromData(offer.desc, offer.pack_name))">
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="testSeies_head">
 		{% else %}
@@ -250,32 +356,11 @@
 								</div>
 								<div class="input-group-btn">
 									<button class="btn btn-default" type="button" ng-click="examAjaxSearch(examSearchText)"><img src="{{ static_url('images/Search.png') }}" class="img-responsive " alt="SearchImage"></button>
-									<!-- <div class="modal fade TS_Search_Modal">
-										<div class="modal-dialog">
-											  <div class="modal-content">
-												<div class="modal-header">
-													  <button type="button" class="close">&times;</button>
-													  <h4 class="modal-title">Search Results</h4>
-												</div>
-												<div class="modal-body">
-													  <ul class="srch_ResultSubList">
-														  <li><a target="_self" href="/ecatalog/190/bihar-staff-selection-commission">Bihar Staff Selection Commission</a></li>
-														  <li><a target="_self" href="/ecatalog/73/chsl-combined-higher-secondary-level">CHSL (Combined Higher Secondary Level)</a></li>
-														  <li><a target="_self" href="/ecatalog/82/ssc-cgl-tier-1-2">SSC (CGL - TIER 1 &amp; 2)</a></li>
-														  <li><a target="_self" href="/ecatalog/80/ssc-constable-gd">SSC Constable (GD)</a></li><li><a target="_self" href="/ecatalog/88/ssc-mts">SSC MTS</a></li>
-														  <li><a target="_self" href="/ecatalog/134/ssc-sub-inspector-cpo">SSC Sub Inspector (CPO)</a></li>
-														  <li><a target="_self" href="/ecatalog/142/stenographer-grades-c-and-d">Stenographer (Grades C and D)</a></li>
-													  </ul>
-												</div>
-											  </div>
-										</div>
-									</div> -->
-								  </div>
+								</div>
 							</div>
-						  </form>
+						</form>
 					</div>
-				</div>
-				
+				</div>	
 			</div>
 		</div>
 		<div class="testSeies_ExamName">
@@ -680,6 +765,60 @@ $(".ts_header_seriesName > .selector-page > .selector > ul").scroll(function(){
 	}
 });
 
+	</script>
+	<script type="text/javascript">
+	$(document).ready(function () {
+		//desktop
+		// $("#menu").hover(function () {
+		// 	$('.offer_listShow').removeClass('offerHidden');
+		// }, function () {
+		// 	$('.offer_listShow').addClass('offerHidden');
+		// });
+		//popup open
+		// var modal = document.getElementById('offM_Modal');
+		// var btn = document.getElementById("myBtn");
+		// var span = document.getElementsByClassName("offM_close")[0];
+		// btn.onclick = function () {
+		// 	modal.style.display = "block";
+		// }
+		// span.onclick = function () {
+		// 	modal.style.display = "none";
+		// }
+		// window.onclick = function (event) {
+		// 	if (event.target == modal) {
+		// 		modal.style.display = "none";
+		// 	}
+		// }
+		//top slide
+		setTimeout(function(){
+			$('.TSoffer_list_Slider').multislider({
+				slideAll: true,
+				autoSlide: true,
+				interval: 6000,
+				duration: 3000,
+				hoverPause: true
+			});
+		}, 1000);
+	});
+	function allowModel(e) {
+		var index = e.target.classList[2].replace('myBtn_','');
+		var id = 'offM_Modal_' + index;
+		document.getElementById(id).style.display = 'block';
+		var btnid = 'yourlinkId_' + index;
+		document.getElementById(btnid).href = e.target.dataset.url;
+		$('.TSoffer_list_Slider').multislider('pause');
+	}
+	function showHoverData(e, t, r) {
+		var index = e.target.id.replace("menu_", "");
+		console.log(r);
+		var id = '#offer_listShow_'+index;
+		if(t){
+			$(id).show();
+		}
+		else {
+			$(id).hide();
+		}
+	}
 	</script>
 
 {% end %}
