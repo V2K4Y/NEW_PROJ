@@ -56,25 +56,29 @@
                     </div>
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="users_table">
-                    <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                        <thead class="thead-light">
-                            <tr>
-                                <th class="align-middle" style="display: none;">
-                                    <label>
-                                        <input type="checkbox" onclick="selectall()">
-                                    </label>
-                                </th>
-                                <th class="align-middle">#</th>
-                                <th class="align-middle">Name</th>
-                                <th class="align-middle">Phone</th>
-                                <th class="align-middle">Email</th>
-                                <th class="align-middle">Group</th>
-                                <th class="align-middle">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="users_table_body">
-                        </tbody>
-                    </table>
+                    <form action="/api/v1/wl_admin/classroom_assist/users?action=grp_add" method="POST" enctype="multipart/form-data" id="form_1">
+                        <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="align-middle" style="display: none;">
+                                        <label>
+                                            <input type="checkbox" onclick="selectall()">
+                                        </label>
+                                    </th>
+                                    <th class="align-middle">#</th>
+                                    <th class="align-middle">Name</th>
+                                    <th class="align-middle">Phone</th>
+                                    <th class="align-middle">Email</th>
+                                    <th class="align-middle">Group</th>
+                                    <th class="align-middle">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users_table_body">
+                            </tbody>
+                        </table>
+                        <input id="user_id" name="user_id" style="display:none;">
+                        <input id="group_id" name="group_id" style="display:none;">
+                    </form>
                 </div>
             </div>
             <div class="card-footer">
@@ -121,12 +125,12 @@
                                             </select>
                                         </div>
                                     </div>
-                                </form>
                                 <div>
                                     <button type="button" class="btn btn-primary btn-sm" id="submitBtn" onclick="addGroupToUser()">
                                         <i class="fa fa-dot-circle-o"></i> Submit
                                     </button>
                                 </div>
+                                </form>
                             </div>
                             <div role="tabpanel" class="tab-pane text-center" id="tab_remove_group" aria-labelledby="nav_remove_group">
                                 <form class="form-horizontal">

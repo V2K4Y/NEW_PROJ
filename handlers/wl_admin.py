@@ -824,6 +824,7 @@ class ajaxClassroomUsers(BaseHandler):
                     (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                    ORDER BY user_name
                     LIMIT $1 OFFSET $2
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             if self.get_argument('page', None) is not None:
@@ -846,6 +847,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_phone ILIKE $1
+                            ORDER BY user_name
                             LIMIT $2 OFFSET $3
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     else:
@@ -861,6 +863,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                            ORDER BY user_name
                             LIMIT $3 OFFSET $4
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
@@ -891,8 +894,11 @@ class ajaxClassroomUsers(BaseHandler):
         action = self.get_argument('action')
         ################################################################
         # Aggregate basic form details common to Add / Delete
-        user_id = self.get_body_argument('user_id')
-        user_list = list(map(int, (user_id).split(",")))
+        user_id = self.get_body_arguments('u_id', None)
+        user_list = list(map(int, user_id))
+        if len(user_id)<1:
+            user_id = self.get_body_argument('user_id')
+            user_list = [int(user_id)]
         group_id = int(self.get_body_argument('group_id'))
         ################################################################
         if action == 'grp_add':

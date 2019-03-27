@@ -37,7 +37,7 @@ function updateCard1(page_id = null, user = null) {
                     <tr>
                         <td class="align-middle" style="display: none;">
                             <label>
-                                <input type="checkbox" value=${index}>
+                                <input type="checkbox" value=${index} name="u_id">
                             </label>
                         </td>
                         <td class="align-middle">${ (count) + 1 + (current_page - 1) * 50}</td>
@@ -118,22 +118,11 @@ function updateModalGroupDropdown() {
 }
 
 function addGroupToUser(obj) {
-    var user_id = [];
-    if (obj) {
-        // For bulk user update to group
-        $.each( $("#users_table td:first-child input:checked"), function(idx, temp) {
-            user_id.push(temp.value);
-        });
-    } else {
-        // For single user update to group
-        user_id.push($('#modal_user_id').val());
-    }
     // Update the group for particular student
-    var group_id = $('#st_group').val();
-    if(group_id) {
-        var formData = new FormData();
-        formData.append('user_id', user_id);
-        formData.append('group_id', group_id);
+    $('#group_id').val($('#st_group').val());
+    $('#user_id').val($('#modal_user_id').val());
+    if($('#st_group').val()) {
+        var formData = new FormData($('#form_1')[0] );
         var url = "/api/v1/wl_admin/classroom_assist/users?action=grp_add";
         $.ajax({
             type: 'POST',
@@ -245,13 +234,17 @@ function deleteGroup(group_id){
 }
 
 function multiselectusers(obj) {
+    // Hiding The bulk upload button and showing update group button for multiple user update
     $(obj).fadeOut(500, function() {
         $('#multi_update_button').fadeIn(500);
     });
+    // Hiding existing groups tab from modal for bulk upload
     $('#nav_active_tests').parent().hide();
-    $('#submitBtn').attr("onClick", "addGroupToUser(this)");
+    // Showing the checkbox for multi-tick
     $("#users_table th:first-child, #users_table td:first-child").fadeIn(500);
+    // Hiding the update group button in the last column of table
     $("#users_table th:last-child, #users_table td:last-child").fadeOut(500)
+    // Changing the title of modal for bulk upload
     $('.modal .modal-title').html(`Add group for <u>Multiple Users</u>`);
 }
 
