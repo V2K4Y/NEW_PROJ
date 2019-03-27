@@ -424,6 +424,7 @@ For testpackages that will be offered
         • PT_3 : Unlocks all Non-Prestigious L0
         • PT_4 : Unlocks 1 L2
         • PT_5 : Unlocks 1 L3
+        • PT_6 : Unlock All L0
 
 "bundle_id"
     • This column is meant to identify packages that belong to the same "group".
@@ -672,6 +673,43 @@ CREATE TABLE eg_%s_report_question (
 '''
 
 ################################################################################################################
+
+'''
+Template table defines a broad category for the messages. It also holds the shortcodes allowed in that message.
+Shortcodes serve as the escape sequences, which will later get replaced by actual value.
+
+• terms
+    The allowed escapable shortcodes in the template
+• description
+    Description of the template
+'''
+eg_notification_templates = '''
+CREATE TABLE eg_notification_templates(
+    ID SERIAL,
+    terms TEXT NOT NULL,
+    description TEXT NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+Actual messages that will sent with events.
+'''
+eg_notification_messages = '''
+CREATE TABLE eg_notification_messages (
+    ID SERIAL,
+    subject VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    template_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (template_id) REFERENCES eg_notification_templates(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+################################################################################################################
 # Whitelabel clients
 
 
@@ -880,6 +918,8 @@ async def addMainTables(pool):
             await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
+            await connection.execute(eg_notification_templates)
+            await connection.execute(eg_notification_messages)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=False):
     if not brand_name:
