@@ -76,7 +76,7 @@ function previewEvent() {
             return [updated_string, remaining_string];
         }
         // ######################################################
-        var regex = /({{(\w+)}})/i;
+        var regex = /({{(\w+)}})/;
         var event_id = getChoosenEventId();
         var parsed_content = "";
         // ######################################################
