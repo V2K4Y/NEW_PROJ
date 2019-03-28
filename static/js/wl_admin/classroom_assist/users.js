@@ -118,37 +118,61 @@ function updateModalGroupDropdown() {
 }
 
 function addGroupToUser(obj) {
-    // Update the group for particular student
-    $('#group_id').val($('#st_group').val());
-    $('#user_id').val($('#modal_user_id').val());
-    if($('#st_group').val()) {
-        var formData = new FormData($('#form_1')[0] );
-        var url = "/api/v1/wl_admin/classroom_assist/users?action=grp_add";
-        $.ajax({
-            type: 'POST',
-            url: url,
-            data: formData,
-            processData: false,
-            contentType: false,
-            cache: false,
-            success: function (resp) {
-                if(resp.status) {
-                    window.location = window.location.href;
-                } else {
-                    generateAlert(false, resp.msg);
-                }
-            },
-            error: function (xhr, status, err) {
-                generateAlert(false, "Something went wrong");
-            }
-        });
-        $('#myModal').modal("hide");
-    } else {
+    if(!$('#st_group').val()) {
         if($('#st_group option').length) {
             generateAlert(false, "Select group first !");
         } else {
             generateAlert(false, "Create atleast 1 group from 'Groups' option !");
         }
+    } else {
+        $('#group_id').val($('#st_group').val());
+        if(obj) {
+            // obj is used to differentiate single And multiple update of group to users
+            var formData = new FormData($('#form_1')[0] );
+            var url = "/api/v1/wl_admin/classroom_assist/users?action=bulk_grp";
+            $.ajax({
+                type: 'POST',
+                url: url,
+                data: formData,
+                processData: false,
+                contentType: false,
+                cache: false,
+                success: function (resp) {
+                    if(resp.status) {
+                        window.location = window.location.href;
+                    } else {
+                        generateAlert(false, resp.msg);
+                    }
+                },
+                error: function (xhr, status, err) {
+                    generateAlert(false, "Something went wrong");
+                }
+            });
+        } else {
+            // Update the group for particular student
+            $('#user_id').val($('#modal_user_id').val());
+            var formData = new FormData($('#form_1')[0] );
+            var url = "/api/v1/wl_admin/classroom_assist/users?action=grp_add";
+            $.ajax({
+                type: 'POST',
+                url: url,
+                data: formData,
+                processData: false,
+                contentType: false,
+                cache: false,
+                success: function (resp) {
+                    if(resp.status) {
+                        window.location = window.location.href;
+                    } else {
+                        generateAlert(false, resp.msg);
+                    }
+                },
+                error: function (xhr, status, err) {
+                    generateAlert(false, "Something went wrong");
+                }
+            });
+        }
+        $('#myModal').modal("hide");
     }
 }
 
@@ -246,6 +270,8 @@ function multiselectusers(obj) {
     $("#users_table th:last-child, #users_table td:last-child").fadeOut(500)
     // Changing the title of modal for bulk upload
     $('.modal .modal-title').html(`Add group for <u>Multiple Users</u>`);
+    // adding 'this' attribute to submitBtn to differentiate between bulk_update and single_update
+    $('#submitBtn').attr("onclick", "addGroupToUser(this)");
 }
 
 function selectall() {
