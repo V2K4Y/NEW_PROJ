@@ -2199,49 +2199,41 @@ class RazorPayPostPayment(BaseHandler):
         data = escape.json_decode(self.request.body)
         payment_id = data['data']['payment_id']
         order_id = data['data']['order_id']
+        signature = data['data']['signature']
         # Initial Checks
         if not payment_id:
             return self.write_api_response("", False, "payment id required")
         if not order_id:
             return self.write_api_response("", False, "order id is required")
+        if not signature:
+            return self.write_api_response("", False, "signature is required")
 
-        '''
-        Signature check
-        This shouldn't be done for requests coming from header based device like Andoid app.
-        REASON: <!-- DAYAMOY COMMENT UPDATE NEEDED. Put some official docs URLS from RazorPay Developers page  -->
-        '''
-        if self.x_device_auth_mech != 'header_based':
-            signature = data['data']['signature']
-            if not signature:
-                return self.write_api_response("", False, "signature is required")
-            raw_string = order_id + "|" + payment_id
-            razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
-            sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
-            generated_signature = sha.hexdigest()
-            if generated_signature != signature:
-                return self.write_api_response("", False, "signature mismatch")
-
-        payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
-        async with aiohttp.ClientSession() as session:
-            res = await session.get(payment_fetch_url)
-        if res:
-            decode_res = await res.json()
-            if 'error' in decode_res:
-                if self.x_device_auth_mech == 'header_based':
-                    return self.write_api_response("", False, "Invalid Transaction")
-                else:
-                    return self.redirect('/payment/failure')
-            elif decode_res['status'] == 'captured':
-                gateway_txnid = decode_res['order_id']
-                amount = int(decode_res['amount'])/100
-                if order_id == gateway_txnid:
+        raw_string = order_id + "|" + payment_id
+        razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
+        sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
+        generated_signature = sha.hexdigest()
+        # Signature Checks
+        if generated_signature == signature:
+            payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+            async with aiohttp.ClientSession() as session:
+                res = await session.get(payment_fetch_url)
+            if res:
+                decode_res = await res.json()
+                if 'error' in decode_res:
+                    if self.x_device_auth_mech == 'header_based':
+                        return self.write_api_response("", False, "Invalid Transaction")
+                    else:
+                        return self.redirect('/payment/failure')
+                elif decode_res['status'] == 'captured':
+                    gateway_txnid = decode_res['order_id']
+                    amount = int(decode_res['amount'])/100
                     return await awaitPaymentSuccess(self, gateway_txnid, amount)
                 else:
-                    return self.write_api_response("", False, "Invalid order id")
+                    return self.write_api_response("", False, "Invalid response")
             else:
-                return self.write_api_response("", False, "Invalid response")
+                return self.write_api_response("", False, "Invalid Input")
         else:
-            return self.write_api_response("", False, "Invalid Input")
+            return self.write_api_response("", False, "signature mismatch")
 
 
 class PayTMPostPayment(BaseHandler):
