@@ -78,7 +78,12 @@ function notificationChooseNext() {
     });
 }
 
-function previewEvent() {
+function previewNotification() {
+    if(!$('#notification_input form')[0].checkValidity()) {
+        // Proceed only if form is filled completely
+        $('#notification_input form').find(':submit').click();
+        return false;
+    }
     function parseContent(message_content) {
         /*
             Below algo replaces the regex with the shortcodes.

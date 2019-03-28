@@ -51,7 +51,7 @@
     }
 
     function showFormattedDate(date) {
-        var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        var options = {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour12: true, hour: 'numeric', minute: 'numeric'};
         return new Date(date + " UTC").toLocaleDateString("en-US", options);
     }
 </script>

@@ -56,16 +56,17 @@
             <!-- Input main text to process -->
             <div class="area_handle" id="notification_input_j2">
                 <div >Message Subject</div>
-                <input name="message_subject" style="width: 50em;">
+                <input name="message_subject" style="width: 50em;" required>
             </div>
             <div class="area_handle" id="notification_input_j3">
                 <div>Message Content</div>
-                <textarea style="width: 50em; min-height: 50em;" name="message_content"></textarea>
+                <textarea style="width: 50em; min-height: 50em;" name="message_content" required></textarea>
             </div>
             <div class="area_handle" id="notification_input_j4">
                 <button type="button" onclick="goBackchangeTemlate()">&larr; Back</button>
-                <button type="button" onclick="previewEvent()">Preview</button>
+                <button type="button" onclick="previewNotification()">Preview</button>
             </div>
+            <input type="submit" style="display: none;">
         </form>
     </div>
     <div id="preview_input" style="display: none; width: 50%; margin: 0 auto;">

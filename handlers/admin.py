@@ -426,7 +426,7 @@ class NotificationHome(BaseHandler):
                     q = '''
                         SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created
                         FROM eg_notification_messages AS ENM
-                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id;
+                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id ORDER BY ENM.ID;
                         '''
                     resp = await connection.fetch(q)
             data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created'])) for _ in resp]
