@@ -3,7 +3,7 @@ from datetime import datetime
 from dateutil import tz
 import smtplib
 
-EVENTS = dict()                 # All the notification classes defined below will have reference here, so that class can be invoked using a variable
+NOTIFICATIONS = dict()                 # All the notification classes defined below will have reference here, so that class can be invoked using a variable
 
 #########################################################################################################
 
@@ -31,7 +31,7 @@ class Mail_Notification:
 
     async def updateMailData(self):
         class_name = 'NOTIFICATION_%s_%s' % (self.event_name, self.audience_name)
-        notification = EVENTS.get(class_name)
+        notification = NOTIFICATIONS.get(class_name)
         if notification:
             self.mail_data = await notification(self.connection, self.eg_hosttable_prefix, self.notification_id, self.data_id).getMailData()
         else:
@@ -114,7 +114,7 @@ class NOTIFICATION_USER_SIGNUP_USER:
 
 ####################################################################################################################
 # Register all the notifications here
-EVENTS['NOTIFICATION_USER_SIGNUP_USER'] = NOTIFICATION_USER_SIGNUP_USER
+NOTIFICATIONS['NOTIFICATION_USER_SIGNUP_USER'] = NOTIFICATION_USER_SIGNUP_USER
 ####################################################################################################################
 
 

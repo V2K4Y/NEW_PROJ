@@ -40,8 +40,9 @@ function updateEventDropdown(data) {
             'event_name': temp[1],
             'audience_name': temp[2],
             'allowed_shortcodes': JSON.parse(temp[3]),
-            'description': temp[4]
-        }
+            'description': temp[4],
+            'enabled': temp[5]
+        };
     });
     $('#notification_choose select').html(html);
     $('#notification_choose select')[0].selectedIndex = -1;
@@ -53,7 +54,8 @@ function eventChooseAtion() {
     var added_audience = new Set();
     $.each(NOTIFICATIONS, function(notification_id, temp) {
         if(!added_audience.has(temp['audience_name']) && temp['event_name'] == choosen_event) {
-            html += `<option value=${notification_id}>${temp['audience_name']}</option>`;
+            // For notification which are not enabled, make them unselectable
+            html += `<option value=${notification_id} ${!temp['enabled'] ? 'disabled':''}>${temp['audience_name']}</option>`;
             added_audience.add(temp[2]);
         }
     });
