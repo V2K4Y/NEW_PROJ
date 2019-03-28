@@ -153,7 +153,6 @@ class DeliverMail:
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC')).astimezone(tz=tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
 
-
 def preProcessor(key_dict, message_content):
     '''
     This function is responsible for separating short_codes in message with the dynamic content.

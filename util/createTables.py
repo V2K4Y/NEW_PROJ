@@ -685,6 +685,10 @@ Also by defining shortcodes (which are escape sequences, to later get replaced b
 • event_code
     Event code that will be referenced from inside the code.
     It will be hard-coded, to get corresponding active message when event occurs. As more events are added, their code will be documented below.
+    Following events are supported:
+        1. 1001
+            • event_name          : User signup
+            • allowed_shortcodes  : ['user_name', 'curr_date']
 
 • allowed_shortcodes
     The shortcodes available to the messages associated with this event template
@@ -692,8 +696,8 @@ Also by defining shortcodes (which are escape sequences, to later get replaced b
 eg_notification_events = '''
 CREATE TABLE eg_notification_events(
     ID SERIAL,
-    event_name VARCHAR(255),
-    event_code VARCHAR(4),
+    event_name VARCHAR(255) UNIQUE NOT NULL,
+    event_code VARCHAR(4) UNIQUE NOT NULL,
     allowed_shortcodes TEXT NOT NULL,
     description TEXT NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
