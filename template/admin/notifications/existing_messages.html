@@ -23,19 +23,21 @@
                             <td>${idx+1}</td>
                             <td>${node[1]}</td>
                             <td>${node[2]}</td>
-                            <td>${showFormattedDate(node[3])}</td>
+                            <td>${node[3]}</td>
+                            <td>${showFormattedDate(node[4])}</td>
                             <td><a href="/admin/notification?action=msg_add&msg_id=${node[0]}">edit</a></td>
                          </tr>
                         `;
             });
             if(!html) {
-                html = `<tr><td colspan="5">No message created</td></tr>`;
+                html = `<tr><td colspan="6">No message created</td></tr>`;
             }
             html = `
             <table border="1" width="1000" align="center">
                 <tr>
                     <th style="text-align: center;">#</th>
                     <th style="text-align: center;">Event</th>
+                    <th style="text-align: center;">Audience</th>
                     <th style="text-align: center;">Subject</th>
                     <th style="text-align: center;">Date Created</th>
                     <th style="text-align: center;">Action</th>

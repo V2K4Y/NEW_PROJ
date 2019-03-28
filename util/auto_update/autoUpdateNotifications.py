@@ -20,12 +20,12 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 AUDIENCE_SHORT_CODES = OrderedDict()
 AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name']
-AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] = AUDIENCE_SHORT_CODES['USER'] + ['company_admin_name']
+AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] = AUDIENCE_SHORT_CODES['USER']
 AUDIENCE_SHORT_CODES['AFFILIATE'] = AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] + ['affiliate_name']
 AUDIENCE_SHORT_CODES['EDUGORILLA'] = AUDIENCE_SHORT_CODES['AFFILIATE'] + ['affiliate_phone', 'affiliate_email']
 
 EVENT_SHORT_CODES = OrderedDict()
-EVENT_SHORT_CODES['SIGNUP'] = ['signup_datetime']
+EVENT_SHORT_CODES['USER_SIGNUP'] = ['signup_datetime']
 EVENT_SHORT_CODES['PACK_PURCHASE'] = ['pack_name', 'pack_validity', 'pack_description', 'pack_curr_price', 'pack_orig_price', 'l5_test_count', 'purchase_datetime', 'payment_gateway_type', 'local_transaction_id', 'payment_gateway_transaction_id']
 
 def ensureCodeUniqueness():
@@ -58,15 +58,15 @@ async def main():
                 for audience_name in AUDIENCE_SHORT_CODES.keys():
                     allowed_shortcodes = json.dumps(AUDIENCE_SHORT_CODES[audience_name] + EVENT_SHORT_CODES[event_name])
                     description = "Mail to be sent to %s at event: %s" % (audience_name, event_name)
-                    q = "SELECT ID FROM eg_notification_events WHERE event_name=$1 AND audience_name=$2;"
+                    q = "SELECT ID FROM eg_notifications WHERE event_name=$1 AND audience_name=$2;"
                     ne_id =  await connection.fetchval(q, event_name, audience_name)
                     if ne_id:
                         # Already exists, UPDATE
-                        q = "UPDATE eg_notification_events SET allowed_shortcodes=$1, description=$2 WHERE ID=$3;"
+                        q = "UPDATE eg_notifications SET allowed_shortcodes=$1, description=$2 WHERE ID=$3;"
                         await connection.execute(q, allowed_shortcodes, description, ne_id)
                     else:
                         # Insert
-                        q = "INSERT INTO eg_notification_events(event_name, audience_name, allowed_shortcodes, description) VALUES($1, $2, $3, $4);"
+                        q = "INSERT INTO eg_notifications(event_name, audience_name, allowed_shortcodes, description) VALUES($1, $2, $3, $4);"
                         await connection.execute(q, event_name, audience_name, allowed_shortcodes, description)
 
 if __name__ == '__main__':

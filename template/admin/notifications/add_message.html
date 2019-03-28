@@ -5,50 +5,64 @@
     .area_handle {
         margin: 2em;
     }
+    .description {
+        color: rgb(84, 84, 84);
+        background-color:  rgb(235, 235, 228);
+        border-color: rgb(169, 169, 169);
+        border-width: 1px;
+        border-style: solid;
+        font-family: monospace;
+        padding: 2px;
+    }
 </style>
 {% end %}
 
 {% block body %}
-<div style="text-align: center;">
-    <div id="event_choose" style="display: none;">
+<div style="text-align: center; font-family: monospace;">
+    <div id="notification_choose" style="display: none;">
         <!-- Event Choice -->
-        <div class="area_handle" id="event_choose_j1">
-            Choose Event &nbsp;
-            <select onchange="eventChooseAtion()" style="min-width: 10em;">
+        <div class="area_handle" id="notification_choose_j1">
+            <span style="min-width: 10em; display: inline-block;">Choose Event</span>
+            <select onchange="eventChooseAtion()" style="min-width: 15em;">
             </select>
         </div>
-        <!-- Show event Supported Keywords -->
-        <div class="area_handle" id="event_choose_j2" style="display: none;">
+        <div class="area_handle" id="notification_choose_j2" style="display: none;">
+            <span style="min-width: 10em; display: inline-block;">Choose Audience</span>
+            <select onchange="audienceChooseAction()" style="min-width: 15em;">
+            </select>
+        </div>
+        <!-- Show notification description & supported keywords -->
+        <div class="area_handle" id="notification_choose_j3" style="display: none;">
             <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
             <textarea style="vertical-align: middle;" disabled>
             </textarea>&nbsp;&nbsp;
-            Event Info: <input type="text" val="" disabled>
+            Description: <span class="description"></span>
         </div>
         <!-- Move to next step -->
-        <div class="area_handle" id="event_choose_j3" onclick="" style="display: none;">
-            <button type="button" onclick="eventChooseNext()">Next</button>
+        <div class="area_handle" id="notification_choose_j4" onclick="" style="display: none;">
+            <button type="button" onclick="notificationChooseNext()">Next</button>
         </div>
     </div>
-    <div id="event_input" style="display: none;">
+    <div id="notification_input" style="display: none;">
         <!-- Show allowed keywords -->
-        <div class="area_handle" id="event_input_j1">
+        <div class="area_handle" id="notification_input_j1">
             <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
             <textarea style="vertical-align: middle;" disabled>
             </textarea>&nbsp;&nbsp;
-            Event Info: <input type="text" val="" disabled>
+            Description: <span class="description"></span>
         </div>
         <!-- Event Input -->
         <form>
             <!-- Input main text to process -->
-            <div class="area_handle" id="event_input_j2">
+            <div class="area_handle" id="notification_input_j2">
                 <div >Message Subject</div>
-                <input name="message_subject" style="width: 40em;">
+                <input name="message_subject" style="width: 50em;">
             </div>
-            <div class="area_handle" id="event_input_j3">
+            <div class="area_handle" id="notification_input_j3">
                 <div>Message Content</div>
-                <textarea style="width: 40em; min-height: 40em;" name="message_content"></textarea>
+                <textarea style="width: 50em; min-height: 50em;" name="message_content"></textarea>
             </div>
-            <div class="area_handle" id="event_input_j4">
+            <div class="area_handle" id="notification_input_j4">
                 <button type="button" onclick="goBackchangeTemlate()">&larr; Back</button>
                 <button type="button" onclick="previewEvent()">Preview</button>
             </div>
@@ -74,5 +88,6 @@
 {% end %}
 
 {% block footer %}
+<script src="{{ static_url('js/admin/notifications/jquery.ns-autogrow.min.js') }}"></script>
 <script src="{{ static_url('js/admin/notifications/add_message.js') }}"></script>
 {% end %}
