@@ -117,7 +117,7 @@ function updateModalGroupDropdown() {
     });
 }
 
-function addGroupToUser(obj) {
+function addGroupToUser(bulk_update) {
     if(!$('#st_group').val()) {
         if($('#st_group option').length) {
             generateAlert(false, "Select group first !");
@@ -126,10 +126,10 @@ function addGroupToUser(obj) {
         }
     } else {
         $('#group_id').val($('#st_group').val());
-        if(obj) {
-            // obj is used to differentiate single And multiple update of group to users
+        if(bulk_update) {
+            // bulk_update is used to differentiate single And multiple update of group to users
             var formData = new FormData($('#form_1')[0] );
-            var url = "/api/v1/wl_admin/classroom_assist/users?action=bulk_grp";
+            var url = "/api/v1/wl_admin/classroom_assist/users?action=bulk_update";
             $.ajax({
                 type: 'POST',
                 url: url,
@@ -176,7 +176,7 @@ function addGroupToUser(obj) {
     }
 }
 
-function users_selected_check() {
+function usersSelectedCheck() {
     // check if any checkbox is checked or not, before modal is called
     if($("#users_table td:first-child input:checked").length < 1) {
         generateAlert(false, "Select Some Users First");

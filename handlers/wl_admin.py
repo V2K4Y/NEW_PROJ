@@ -893,15 +893,10 @@ class ajaxClassroomUsers(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
         ################################################################
-        # Aggregate basic form details common to Add / Delete
-        user_id = self.get_body_arguments('u_id', None)
-        user_list = list(map(int, user_id))
-        if len(user_id)<1:
-            user_id = self.get_body_argument('user_id')
-            user_list = [int(user_id)]
         group_id = int(self.get_body_argument('group_id'))
         ################################################################
         if action == 'grp_add':
+            user_id = int(self.get_body_argument('user_id'))
             # Single Group Addition to user
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -914,30 +909,32 @@ class ajaxClassroomUsers(BaseHandler):
                             )
                         RETURNING ID;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix )
-                    res = await connection.fetchval(q, int(user_id), group_id)
+                    res = await connection.fetchval(q, user_id, group_id)
             if res:
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, "User already added to this group !")
-        elif action == 'bulk_grp':
+        elif action == 'bulk_update':
+            user_id = self.get_body_arguments('u_id', None)
+            user_list = list(map(int, user_id))
+            data = [ (u_id, group_id) for u_id in user_list ]
             # Multiple Group Addition to user
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # Check if user already added
-                    q = "SELECT ID FROM eg_%s_group_user_map WHERE user_id = ANY($1::int[]) AND user_group_id=$2;" % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, user_list, group_id)
-                    if res:
-                        return self.write_api_response("", False, "User already added to this group !")
-                    else:
-                        q = "INSERT INTO eg_%s_group_user_map (user_id, user_group_id) VALUES ( $1,$2 );" % self.eg_hosttable_prefix
-                        data = [ (u_id, group_id) for u_id in user_list ]
-                        await connection.executemany(q, data)
-                        return self.write_api_response(1)
+                    # MAP USER TO GROUP IF NOT EXISTS IN TABLE
+                    q = '''
+                        INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                        SELECT $1, $2 WHERE NOT EXISTS
+                        ( SELECT ID FROM eg_%s_group_user_map WHERE user_id = $1 AND user_group_id=$2 );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    await connection.executemany(q, data)
+            return self.write_api_response(1)
         elif action == 'grp_del':
+            user_id = int(self.get_body_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix
-                    await connection.execute(q, int(user_id), group_id)
+                    await connection.execute(q, user_id, group_id)
             return self.write_api_response(1)
         else:
             raise HTTPError(500)
