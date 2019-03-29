@@ -1053,7 +1053,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
     # Update to upstream broadcaster, to get all appservers in sync with the new client
     # Also the above DB session should be closed, before the changes are broadcasted so that they are visible when DB call happens within the app server
     payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
-    agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
+    agent_url = 'http://localhost:%s/broadcast_update' % getenv('BROADCAST_AGENT_PORT')
     print('>> Updating upstream broadcaster')
     async with aiohttp.ClientSession() as session:
         resp = await session.post(agent_url, data=payload)

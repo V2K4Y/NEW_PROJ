@@ -32,7 +32,11 @@ logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} 
                     )
 logger = logging.getLogger()
 
-class Update(RequestHandler):
+
+class BroadcaseUpdateToAppServers(RequestHandler):
+    '''
+    Requests all app servers registered here to refresh their memory data for a WL Client
+    '''
     async def post(self):
         eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
         async with aiohttp.ClientSession() as session:
@@ -67,7 +71,7 @@ class PluggableImportProcess(RequestHandler):
 class Application(tornado.web.Application):
     def __init__(self, port):
         routes = [
-            (r"/", Update),
+            (r"/broadcast_update", BroadcaseUpdateToAppServers),
             (r"/process_queues/pluggable_import", PluggableImportProcess)
         ]
         tornado.web.Application.__init__(self, handlers=routes)

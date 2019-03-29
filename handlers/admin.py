@@ -264,7 +264,7 @@ class PluggableImportFromJSON(BaseHandler):
             'eg_hosttable_prefix': self.eg_hosttable_prefix,
             'user_cookie' : self.get_cookie( "eg_user" )
             }
-        agent_url = 'http://localhost:%s/%s' % (os.getenv('BROADCAST_AGENT_PORT'), 'process_queues/pluggable_import')
+        agent_url = 'http://localhost:%s/process_queues/pluggable_import' % os.getenv('BROADCAST_AGENT_PORT')
         await externalServices(self.settings['log'], agent_url, data)
 
 
