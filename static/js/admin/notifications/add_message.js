@@ -59,9 +59,11 @@ function eventChooseAtion() {
             added_audience.add(temp[2]);
         }
     });
-    $('#notification_choose_j2 select').html(html);
-    $('#notification_choose_j2 select')[0].selectedIndex = -1;
-    $('#notification_choose_j2').fadeIn();
+    $('#notification_choose_j2 select').html(html);                 // Update choose audience dropdown
+    $('#notification_choose_j2 select')[0].selectedIndex = -1;      // Make selection blank
+    $('#notification_choose_j2').fadeIn();                          // Show choose audience area
+    $('#notification_choose_j3').fadeOut();                         // Hide allowed keywords & description
+    $('#notification_choose_j4').fadeOut();                         // Hide "next" button
 }
 
 function audienceChooseAction() {
