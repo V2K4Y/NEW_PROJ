@@ -73,7 +73,7 @@ class Mail_Notification:
         if notification:
             self.mail_data = await notification(self.connection, self.eg_hosttable_prefix, self.notification_id, self.data_id).getMailData()
         else:
-            print('@@ INVALID EVENT CLASS NAME:', class_name)
+            print('@@ INVALID NOTIFICATION CLASS NAME:', class_name)
             raise Exception
 
     async def updateDeliveryAgentData(self):
@@ -91,8 +91,8 @@ class Mail_Notification:
 
         # If the "send to email" & "delivery_agent_info" are not defined, fallback to EduGorilla sending details
         if not (self.mail_data['from']['email'] and self.delivery_agent_info):
-            self.mail_data['from']['email'] = getenv('NOTIFICATION_EMAIL')
-            self.delivery_agent_info = getenv('NOTIFICATION_DELIVERY_AGENT')
+            self.mail_data['from']['email'] = getenv('DEFAULT_NOTIFICATION_EMAIL')
+            self.delivery_agent_info = getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT')
 
         # Finally decode the JSON data
         self.delivery_agent_info = json.loads(self.delivery_agent_info)
@@ -302,7 +302,52 @@ async def delivery_GMAIL(mail_data, delivery_agent_info):
     await IOLoop.current().run_in_executor(None, blockingCall)
 
 
+async def delivery_sendPulse(mail_data, delivery_agent_info):
+    '''
+    Docs: https://sendpulse.com/integrations/api/smtp
+    '''
+    async def getAccessToken():
+        auth_token_url = 'https://api.sendpulse.com/oauth/access_token'
+        data = {
+            "grant_type": "client_credentials",
+            "client_id": delivery_agent_info['agent_data']['client_id'],
+            "client_secret": delivery_agent_info['agent_data']['client_secret']
+        }
+        async with aiohttp.ClientSession() as session:
+            resp = await session.post(auth_token_url, data=data)
+            data = await resp.json()
+            return data['access_token']
+
+    async def send(auth_token, data):
+        mail_template = "<table></table>"
+        data['html'] = mail_template
+        send_url = 'https://api.sendpulse.com/smtp/emails'
+        headers = {'Authorization': 'Bearer %s' % auth_token}
+        mail_data = {'email': json.dumps(data)}
+        async with aiohttp.ClientSession() as session:
+            await session.post(send_url, data=mail_data, headers=headers)
+
+    # Form data
+    data = {
+        "text": mail_data['message'],
+        "subject": mail_data['subject'],
+        "from": {
+            "name": mail_data['from']['name'],
+            "email": mail_data['from']['email']
+        },
+        "to": [
+            {
+                "name": mail_data['to']['name'],
+                "email": mail_data['to']['email']
+            }
+        ]
+    }
+    auth_token = await getAccessToken()     # Get auth token
+    await send(auth_token, data)            # Send mail
+
+
 ####################################################################################################################
 # Register all the delivery agents here
 DELIVERY_AGENTS[0] = delivery_GMAIL
+DELIVERY_AGENTS[1] = delivery_sendPulse
 ####################################################################################################################
