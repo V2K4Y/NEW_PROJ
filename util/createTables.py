@@ -716,6 +716,7 @@ CREATE TABLE eg_whitelabel_clients (
     domain VARCHAR(255) UNIQUE NOT NULL,
     fqdn VARCHAR(255) UNIQUE NOT NULL,
     payu_exclusive BOOLEAN NOT NULL DEFAULT FALSE,
+    show_poweredby BOOLEAN NOT NULL DEFAULT TRUE,
     affiliate_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),

@@ -423,7 +423,7 @@
                             {% end %}
                         </ul>
                     </div>
-                    {% if not r_data.get('whitelabel_priviledge_client') %}
+                    {% if r_data['show_poweredby'] %}
                     <div class="col-xs-12 col-sm-12 col-md-12">
                         <a href="#" style="float:right"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
                     </div>

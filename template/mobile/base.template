@@ -430,7 +430,7 @@
                 <hr>
                 <div class="eg_copyright_text">
                     <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
-                    {% if not r_data.get('whitelabel_priviledge_client') %}
+                    {% if r_data['show_poweredby'] %}
                     <div class="text-center">
                         <a href="#"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
                     </div>
