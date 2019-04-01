@@ -1,6 +1,6 @@
 from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
-from settings import replaceImage, replaceSupSub
+from settings import replaceImage, replaceSupSub, saveFileUsingFileHandle
 from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
 from settings import broadcastUpdate, updateNewL3packageMap, privilegeClientL1L2L3L4Creation
 from .api import awaitPaymentSuccess
@@ -8,6 +8,7 @@ import os
 from uuid import uuid4
 from hashlib import sha256
 from datetime import datetime
+from collections import OrderedDict
 
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
@@ -52,6 +53,11 @@ class PackagesView(BaseHandler):
     @userLevel6
     def get(self):
         return self.render("wl_admin/packages/view.html")
+
+class CreateOffers(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_admin/settings/create_offers.html")
 
 
 class CouponsStatus(BaseHandler):
@@ -1013,6 +1019,143 @@ class ajaxClassroomSchedules(BaseHandler):
                     raise HTTPError(500)
 
         self.redirect("/wl_admin/classroom_assist/schedules")
+
+
+class ajaxOffers(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'get_existing_offers':
+            '''
+            Below design decision is made to obtain from columns "pack_type" & "bundle_id" from "eg_exam_packages", instead 
+            of saving them into "eg_offers", when the offer was getting created.
+            Its because both the columns value can keep changing, as they are hard-coded values without inheriting meaning through ID of any other table.
+            Therefore its kept in a way such that, chaning in only "eg_exam_packages" will update in all places.
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT DISTINCT ON (EO.ID)
+                            EO.id AS offer_id, EO.offer_name, EO.offer_img_info, EO.date_created, EP.bundle_id, EP.pack_type, EP.pack_name
+                        FROM eg_%s_offers AS EO
+                        INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.ID
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = EOPM.package_id
+                        ORDER BY EO.ID;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetch(q)
+            data = [[offer['offer_id'], offer['offer_name'], offer['offer_img_info'], str(offer['date_created']), offer['bundle_id'], offer['pack_type'], offer['pack_name']] for offer in res]
+            self.write_api_response(data)
+
+        elif action == 'get_bundles_in_pack_type':
+            pack_type = self.get_argument('pack_type')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT DISTINCT ON (EEP.bundle_id)
+                            EEP.pack_name, EEP.bundle_id
+                        FROM eg_exam_packages AS EEP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                        WHERE pack_type=$1
+                        ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, pack_type)
+            data = [ [ _['pack_name'], _['bundle_id'] ] for _ in res]
+            self.write_api_response(data)
+
+        elif action == 'get_packs_in_bundle':
+            bundle_id = self.get_argument('bundle_id')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
+                    la = await connection.fetch(q, int(bundle_id))
+                    if la[0]['level_applicable'] == 3:
+                        q = '''
+                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            FROM eg_exam_packages AS EEP
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            WHERE bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            ''' % self.eg_hosttable_prefix
+                    else:
+                        q = '''
+                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            FROM eg_exam_packages AS EEP
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            WHERE bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, int(bundle_id) )
+            data = [ [_['id'], int(_['validity']), int(_['pack_curr_price'])] for _ in res ]
+            self.write_api_response(data)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'offer_add_edit':
+            ####################################################################
+            # Below key check will allow to distinguish whether offer add / edit case
+            old_offer_id = self.get_body_argument('edit_offer_id')
+            if old_offer_id.isdigit():
+                old_offer_id = int(old_offer_id)
+            else:
+                old_offer_id = False
+            ####################################################################
+
+            offer_name = self.get_body_argument('offer_name')
+            package_ids = [int(_) for _ in self.get_body_arguments('package_ids')]
+            if not package_ids:
+                raise HTTPError(500)
+
+            offer_img_info = OrderedDict()
+            for pid in package_ids:
+                new_img_file_key = "offer_image_%s" % pid
+                if self.request.files.get(new_img_file_key):
+                    # If new image file is present then associate it with pid
+                    filehandle = self.request.files[new_img_file_key][0]
+                    saved_img_path = saveFileUsingFileHandle(filehandle)
+                    offer_img_info[pid] = saved_img_path
+                else:
+                    # Else update the old image file path
+                    old_img_file_key = "old_image_%s" % pid
+                    old_file_path = self.get_body_argument(old_img_file_key)
+                    if not old_file_path.strip():
+                        # Ensure that old file path is not empty
+                        raise HTTPError(500, "Old file path empty")
+                    else:
+                        offer_img_info[pid] = old_file_path
+
+            offer_img_info = escape.json_encode(offer_img_info)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if old_offer_id:
+                        # Delete old mapping if offer was getting edited
+                        q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
+                        await connection.execute(q, old_offer_id)
+                        q = "UPDATE eg_%s_offers SET offer_name=$1, offer_img_info=$2 WHERE ID=$3 RETURNING ID;" % self.eg_hosttable_prefix
+                        offer_id = await connection.fetchval(q, offer_name, offer_img_info, old_offer_id)
+                    else:
+                        # Inert new offer if it wasn't getting edited
+                        q = "INSERT INTO eg_%s_offers(offer_name, offer_img_info) VALUES($1, $2) RETURNING ID;" % self.eg_hosttable_prefix
+                        offer_id = await connection.fetchval(q, offer_name, offer_img_info)
+                    # Update mapping common to both
+                    map_data = [(pid, offer_id) for pid in package_ids]
+                    q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
+                    await connection.executemany(q, map_data)
+            self.redirect('/wl_admin/offers/create')
+
+        elif action == 'offer_delete':
+            offer_id = int(self.get_argument('offer_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, offer_id)
+                    q = "DELETE FROM eg_%s_offers WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, offer_id)
+            self.redirect('/wl_admin/offers/create')
+
+        else:
+            raise HTTPError(500, "Invalid action")
 
 
 class ajaxUpdateSiteInfo(BaseHandler):

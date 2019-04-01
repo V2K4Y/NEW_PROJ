@@ -1,0 +1,109 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    .image_hover_container:hover img {
+        opacity: 0.3;
+    }
+    .image_hover_container:hover > div {
+        opacity: 1;
+    }
+    .image_hover_container > div {
+        transition: .5s ease;
+        opacity: 0;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        -ms-transform: translate(-50%, -50%);
+        text-align: center;
+    }
+    .image_hover_container > div > button {
+        color: white;
+        font-size: 16px;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" style="display:none;" id="card_1">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Add Offer</b>
+            </div>
+            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add_edit" method="POST" enctype="multipart/form-data" onsubmit="return formSubmitCheck();">
+                <div class="card-body">
+                    <div id="offers">
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label" for="offer_name">Offer Name</label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="text" id="offer_name" name="offer_name" required>
+                                <span class="small text-muted">This name will be helpful for your internal tracking</span>
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label" for="offer_pack_type">Select Package Category</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="getPackBundlesUsingPackType(this.value)" required>
+                                </select>
+                                <span class="small text-muted">Select among the various package categories</span>
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center" style="display:none;">
+                            <label class="col-md-3 col-form-label" for="offer_bundles">Select Package Bundle</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="offer_bundles" name="offer_bundles" onchange="getPacksUsingBundleId(this.value)" required>
+                                </select>
+                                <span class="small text-muted">Choose the package bundle belonging to the above category</span>
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center" style="display:none;">
+                            <label class="col-md-3 col-form-label" for="select_offers">Select Package</label>
+                            <div class="col-md-6" id="fill_offers">
+                            </div>
+                        </div>
+                        <div id="offer_images">
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <!-- Below input field will contain the offer id that will be used by the server, when offer gets edited. -->
+                    <input type="text" name="edit_offer_id" value="" style="display: none">
+                    <button class="btn btn-sm btn-primary" type="submit">
+                        <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="reset" onclick="resetAction()">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-10 col-sm-10">
+        <div class="card" id="card_2" style="display:none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Existing Offers</b>
+            </div>
+            <div class="card-body" id="my_offers" style="overflow-x: auto;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/settings/create_offers.js') }}"></script>
+{% end %}

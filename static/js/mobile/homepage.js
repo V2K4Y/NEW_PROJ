@@ -86,7 +86,9 @@
         var ajaxSerchOngoing = false;
         var canceller = $q.defer();
         $scope.examSearchLoading = false;
+        $scope.allPacks = [];
         $scope.load = function () {
+            $scope.getOfferData();
             $scope.getData("GET", "/api/v1/ecatalog/L0", "all", 0, 0);
         }
         $scope.getData = function (method, url, type, L0_indexId, L1_indexId) {
@@ -180,6 +182,94 @@
         }
         $scope.re_si = function () {
             window.location.href = '/signup';
+        }
+
+        $scope.findExamCount = function(html) {
+            var c = $.parseHTML(html);
+            var ul_child = c[4].children;
+            var exam_count = 0;
+            for (var i=0; i<ul_child.length; i++) {
+                var temp = $.parseHTML(ul_child[i].innerHTML);
+                var L1_child = temp[1].children;
+                for(var j=0; j<L1_child.length; j++) {
+                    var temp1 = $.parseHTML(L1_child[j].innerHTML);
+                    if(temp1.length > 1) {
+                        var L2_child = temp1[1].children;
+                        exam_count += L2_child.length;
+                    }
+                    else {
+                        exam_count += 1;
+                    }
+                }
+            }
+            return exam_count;
+        }
+        $scope.getOfferData = function() {
+            var req = {
+                method: 'GET',
+                url: '/api/v1/offers'
+            };
+            $http(req).then(function(response) {
+                var json_data = response.data.result.data;
+                $scope.offerData = Object.keys(json_data).map(function(key) {
+                    return json_data[key];
+                });
+                for(var i=0; i<$scope.offerData.length; i++) {
+                    for(var j=0; j<$scope.offerData[i].packages.length; j++) {
+                        $scope.offerData[i].packages[j].push([$scope.offerData[i].pack_name, $scope.offerData[i].l5_test_count]);
+                    }
+                    $scope.allPacks.push(...$scope.offerData[i].packages);
+                }
+            }, 
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        $scope.findDiscount = function(data1, data2) {
+            return parseInt(((data2-data1)*100)/data2);
+        }
+        
+        $scope.getLIfromData = function(html, name) {
+            var c = $.parseHTML(html);
+            var ul_child = c[4].children;
+            var rHTML = '';
+            for (var i=0; i<ul_child.length; i++) {
+                var temp = $.parseHTML(ul_child[i].innerHTML);
+                if(name == 'Mega Package') {
+                    rHTML += `<li title="${temp[0].textContent}">${temp[0].textContent}</li>`;
+                }
+                else {
+                    var L1_child = temp[1].children;
+                    for(var j=0; j<L1_child.length; j++) {
+                        var temp1 = $.parseHTML(L1_child[j].innerHTML);
+                        rHTML += `<li title="${temp1[0].textContent}">${temp1[0].textContent}</li>`;
+                    }
+                }
+            }
+            return rHTML;
+        }
+        $scope.getSliderClass = function(index) {
+            if(index % 2 == 1) {
+                return 'Offer_card-two';
+            }
+            else if(index % 3 == 2) {
+                return 'Offer_card-three';
+            }
+            else {
+                return 'Offer_card-One';
+            }
+        }
+        $scope.checkIndexNo = function(url) {
+            var index = $scope.offerData.findIndex(function(akey){
+                for (var i=0; i<akey.packages.length; i++) {
+                    if(akey.packages[i][3] == url) {
+                        return true;
+                    }
+                }
+            });
+            if(index > -1) {
+                return index;
+            }
         }
     }]);
 })(angular);
