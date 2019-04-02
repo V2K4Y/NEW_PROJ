@@ -43,6 +43,8 @@ if not exists("static/json/coupon_menu"):
     mkdir("static/json/coupon_menu")
 if not exists(getenv("PLUGGABLE_IMPORT_QUEUE_PATH")):
     makedirs(getenv("PLUGGABLE_IMPORT_QUEUE_PATH"))
+if not exists(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH")):
+    mkdir(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"))
 ################################################################################################################################
 
 

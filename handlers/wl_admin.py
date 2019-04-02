@@ -54,6 +54,12 @@ class PackagesView(BaseHandler):
         return self.render("wl_admin/packages/view.html")
 
 
+class L2SinglePageDescription(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_admin/content/L2_single_page_description.html")
+
+
 class CouponsStatus(BaseHandler):
     @userLevel6
     def get(self):
@@ -1013,6 +1019,27 @@ class ajaxClassroomSchedules(BaseHandler):
                     raise HTTPError(500)
 
         self.redirect("/wl_admin/classroom_assist/schedules")
+
+
+class ajaxL2SinglePageDescription(BaseHandler):
+    @userLevel6
+    async def post(self):
+        field_count = int(self.get_body_argument('field_count'))
+        l2_id = int(self.get_body_argument('L2_id'))
+        DS = []
+        for idx in range(1, field_count+1):
+            temp = dict()
+            temp['sidebar_title'] = self.get_body_argument('exam_sidebar_title_%s' % idx)
+            temp['card_title'] = self.get_body_argument('exam_title_%s' % idx)
+            temp['card_desc'] = self.get_body_argument('exam_desc_%s' % idx)
+            DS.append(temp)
+        if len(DS)>0:
+            file_abspath = "%s/L2Single_%s_%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
+            with open(file_abspath, 'w', encoding='utf-8') as f:
+                f.write(escape.json_encode(DS))
+            return self.write_api_response(1)
+        else:
+            return self.write_api_response(False, "Add 1 or More Fields !")
 
 
 class ajaxUpdateSiteInfo(BaseHandler):
