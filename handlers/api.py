@@ -241,14 +241,12 @@ class EC_L3(BaseHandler):
             return self.write_api_response("", False, "Invalid Value")
         L2_id = int(L2_id)
 
-        file_abspath = "/%s/%s_%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, L2_id)
         data = {
             'name': '',
             'tests_taken': 0,
             'tests_available': 0,
             'students': 1200,
-            'L3': [],
-            'L2Single_desc_path': file_abspath
+            'L3': []
         }
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
