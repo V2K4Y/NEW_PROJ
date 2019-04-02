@@ -241,6 +241,15 @@
                 $scope.offerData = Object.keys(json_data).map(function(key) {
                     return json_data[key];
                 });
+                $timeout(function() {
+                    $('.slick_slider1').slick({
+                        accessibility: true,
+                        arrows: false,
+                        dots: $scope.offerData.length > 1 ? true: false,
+                        autoplay: true,
+                        autoplaySpeed: 3000,
+                    });
+                });
                 setInterval(function(){
                     angular.forEach($scope.offerData, function(_, index) {
                         var eid = '#menu_'+index;

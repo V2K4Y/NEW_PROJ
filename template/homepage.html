@@ -45,10 +45,13 @@
 	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta name="twitter:image:src" content=""/>
 	{% end %}
-
+	<link href="https://fonts.googleapis.com/css?family=Roboto+Slab:700" rel="stylesheet">
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<link rel="stylesheet" href="{{ static_url('css/homepage.css') }}" />
 	<script src="{{ static_url('js/homepage.js') }}"></script>
+	<link rel="stylesheet" type="text/css" href="{{ static_url('slick/slick.css') }}"/>
+	<link rel="stylesheet" type="text/css" href="{{ static_url('slick/slick-theme.css') }}"/>
+	<script type="text/javascript" src="{{ static_url('slick/slick.min.js') }}"></script>
 
 {% end %}
 
@@ -207,11 +210,10 @@
 				<div class="offerSlide_desktop">
 					<div class="offerBack_image">
 						<div class="TSoffer_list_Slider">
-							<div class="MS-content">
-								<div class="item" ng-repeat="offer in offerData" ng-init="sliderIndex=$index">
+							<div class="MS-content slick_slider1">
+								<div class="item active" ng-repeat="offer in offerData" ng-init="sliderIndex=$index">
 									<div class="row offer_sectionDetails">
 										<div class="col-xs-12 col-sm-12 col-md-5">
-											<!-- <div class="sectionLeft_middle" id="menu_{{!$index}}" onmouseover="showHoverData(event, true, {{!$index}})" onmouseout="showHoverData(event, false, {{!$index}})"> -->
 											<div class="sectionLeft_middle" id="menu_{{!$index}}">
 												<div class="allOff_unlock">
 													<div class="allOff_unlckText">
@@ -230,13 +232,15 @@
 										</div>
 										<div class="col-xs-12 col-sm-12 col-md-7">
 											<div class="allOffer_card">
-												<div class="allOff_div" ng-style="{'background':'url('+pack[4]+')'}" ng-class="$index==0?'Offer_card-One':($index==1?'Offer_card-two':($index==2?'Offer_card-three':'Offer_card-One'))" ng-repeat="pack in offer.packages">
-													<div class="allOff_ribbon">
-														<span class="allOff_ribbon-content" ng-bind="offer.pack_name"></span>
-													</div>
-													<p class="allOff_prize"><sup>₹</sup> <span class="allOff_font" ng-bind="pack[0]"></span><span class="allOff_for"> for</span>
+												<div class="allOff_div" ng-style="{'background':'url('+pack[4]+')','background-repeat': 'no-repeat','background-size': '100% 100%'}" ng-class="$index==0?'Offer_card-One':($index==1?'Offer_card-two':($index==2?'Offer_card-three':'Offer_card-One'))" ng-repeat="pack in offer.packages">
+													<div class="allOff_overlay">
+														<div class="allOff_ribbon">
+															<span class="allOff_ribbon-content" title="{{!offer.pack_name}}" ng-bind="offer.pack_name"></span>
+														</div>
+														<p class="allOff_prize"><sup>₹</sup> <span class="allOff_font" ng-bind="pack[0]"></span><span class="allOff_for"> for</span>
 														<span class="allOff_days"> <span class="allOff_font" ng-bind="pack[2]"></span> Days</span> </p>
-													<button type="button" class="btn allOff_Buy myBtn_{{!sliderIndex}}" data-url="{{!pack[3]}}" onclick="allowModel(event)">Buy Now</button>
+														<button type="button" class="btn allOff_Buy myBtn_{{!sliderIndex}}" data-url="{{!pack[3]}}" onclick="allowModel(event)">Buy Now</button>
+													</div>
 												</div>
 											</div>
 										</div>
@@ -244,8 +248,8 @@
 								</div>
 							</div>
 							<div class="MS-controls" ng-show="offerData.length>1">
-								<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-								<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+								<button class="MS-left slick_left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+								<button class="MS-right slick_right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
 							</div>
 						</div>
 					</div>
@@ -254,7 +258,7 @@
 						<!-- Modal content -->
 						<div class="offM_modal-content">
 							<div class="offM_modal-header">
-								<span class="offM_close" onclick="$(this).parent().parent().parent().css('display','none');$('.TSoffer_list_Slider').multislider('unPause');">&times;</span>
+								<span class="offM_close" onclick="$(this).parent().parent().parent().css('display','none');$('.slick_slider1').slick('slickPlay');">&times;</span>
 							</div>
 							<div class="offM_modal-body">
 								<div class="row">
@@ -779,15 +783,21 @@ $(".ts_header_seriesName > .selector-page > .selector > ul").scroll(function(){
 		// 	}
 		// }
 		//top slide
-		setTimeout(function(){
-			$('.TSoffer_list_Slider').multislider({
-				slideAll: true,
-				autoSlide: true,
-				interval: 6000,
-				duration: 3000,
-				hoverPause: true
-			});
-		}, 1000);
+		// setTimeout(function(){
+		// 	$('.TSoffer_list_Slider').multislider({
+		// 		slideAll: true,
+		// 		autoSlide: true,
+		// 		interval: 6000,
+		// 		duration: 2000,
+		// 		hoverPause: true
+		// 	});
+		// }, 1000);
+		$('.slick_left').on('click', function(){
+			$('.slick_slider1').slick("slickPrev");
+		});
+		$('.slick_right').on('click', function(){
+			$('.slick_slider1').slick("slickNext");
+		});
 	});
 	function allowModel(e) {
 		var index = e.target.classList[2].replace('myBtn_','');
@@ -795,7 +805,7 @@ $(".ts_header_seriesName > .selector-page > .selector > ul").scroll(function(){
 		document.getElementById(id).style.display = 'block';
 		var btnid = 'yourlinkId_' + index;
 		document.getElementById(btnid).href = e.target.dataset.url;
-		$('.TSoffer_list_Slider').multislider('pause');
+		$('.slick_slider1').slick("slickPause");
 	}
 	function showHoverData(e, t, r) {
 		var index = e.target.id.replace("menu_", "");

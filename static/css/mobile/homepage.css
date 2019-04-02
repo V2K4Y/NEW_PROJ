@@ -888,18 +888,21 @@ h3.mbH_tst_banner_text {
 }
 .allOff_div.Offer_card-One {
   border: 2px solid #74ca5b;
-  background: url(../../images/slices_a.jpg) no-repeat;
-   background-size: cover;
+  background: url(../../images/slices_a.jpg);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 .allOff_div.Offer_card-two {
     border: 2px solid #68abe2;
-    background: url(../../images/slice_b.png) no-repeat; 
-    background-size: cover; 
+    background: url(../../images/slice_b.png);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
 }
 .allOff_div.Offer_card-three {
     border: 2px solid #e85e5b;
-    background: url(../../images/slice_c.png) no-repeat;
-    background-size: cover;  
+    background: url(../../images/slice_c.png);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
 }
 .allOff_div .allOff_Buy {
   color: #fff;
@@ -965,10 +968,10 @@ display: none;
 }
 .TsoffHover_open {
   position: relative;
-  background: rgba(151, 21, 0, 0.05);
+  background: rgb(250, 232, 232);
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
-  padding: 7px 5px 7px 5px;\
+  padding: 7px 5px 7px 5px;
 }
 .TsoffHover_open::after {
   bottom: 100%;
@@ -980,7 +983,7 @@ display: none;
   position: absolute;
   pointer-events: none;
   border-color: transparent;
-  border-bottom-color: #faeaea;
+  border-bottom-color: rgb(250, 232, 232);
   border-width: 17px;
   margin-left: -14px;
 }
@@ -1415,4 +1418,25 @@ display: none;
     width: 47%;
     font-size: 18px;
   }
+}
+.allOff_overlay {
+  position: relative;
+  z-index: 2;
+}
+.allOff_div::after {
+position: absolute;
+content: " ";
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+display: block;
+z-index: 0;
+background-color: rgba(5, 4, 4, 0.67);
+border-radius: 9px;
+}
+.mobTs_Offmenu {
+  position: absolute;
+  z-index: 99;
+  width: 92%;
 }
