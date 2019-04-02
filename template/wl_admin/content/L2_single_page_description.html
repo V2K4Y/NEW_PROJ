@@ -37,7 +37,7 @@
     <div class="col-sm-12 col-md-11">
         <div class="card card_001" style="display: none;">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i> Select Category (Level)
+                <i class="fa fa-align-justify"></i> <strong>Add L2 Single Page Description</strong>
             </div>
             <div class="card-body" class="text-center">
                 <div id="step_1" style="display: none;" class="text-center">
@@ -100,6 +100,7 @@
                         <div id="fields_card">
                         </div>
                         <input id="field_count" name="field_count" type="submit" style="display:none;">
+                        <input id="L2_id" name="L2_id" style="display:none;">
                         <div class="form-group-row text-center">
                             <button class="btn btn-sm btn-success" type="button" id="add_field" onclick="addField()">
                                 <i class="nav-icon icon-plus"></i> Add Field
@@ -117,9 +118,50 @@
                 </div>
             </div>
         </div>
+        <div id="card_3">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i> <strong>Existing L2 Single Page Description</strong>
+                </div>
+                <div class="card-body">
+                    <div id="existing_l2_single_desc">
+                    </div>
+                </div>
+                <div class="card-footer">
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
+<!--modal -->
+<div class="modal fade order-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">L2 Single Description Page</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="tspattern_desktop_view">
+                    <div class="col-xs-12 col-sm-3 col-md-3 mb-2">
+                        <div style="color: #ef3f3f;">
+                            <h3>SideBar Tabs</h3>
+                        </div>
+                            <div id="sidebar_tab">
+                            </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-9 col-md-9">
+                        <div id="body_tab">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Submit Modal -->
 <div class="row">
     <div class="modal fade" id="submitModal" tabindex="-1" role="dialog" aria-labelledby="submitModal" style="display: none;"
