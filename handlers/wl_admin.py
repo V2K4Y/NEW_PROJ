@@ -1034,7 +1034,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
             temp['card_desc'] = self.get_body_argument('exam_desc_%s' % idx)
             DS.append(temp)
         if len(DS)>0:
-            file_abspath = "%s/L2Single_%s_%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
+            file_abspath = "%s/%s_%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(DS))
             return self.write_api_response(1)

@@ -11,26 +11,6 @@ function init() {
     $('#step_1').fadeIn(500);
 }
 
-function buttonBackClick() {
-    $('#step_2').hide();
-    $('.card_001').fadeIn(1000);
-}
-
-function hideAndSeek() {
-    $('.card_001').hide();
-    $('#step_2').fadeIn(1000);
-    addField();
-}
-
-function submit() {
-    if (!$('#form_1')[0].checkValidity()) {
-        $('#form_1').find(':submit').click();
-        return;
-    } else if(FIELD_COUNT!=0) {
-        $('#submitModal').modal('show');
-    }
-}
-
 function formSubmit() {
     $('#form_1').find('input').prop("disabled", false);
     $('#form_1').find('textarea').prop("disabled", false);
@@ -139,4 +119,24 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function buttonBackClick() {
+    $('#step_2').hide();
+    $('.card_001').fadeIn(1000);
+}
+
+function hideAndSeek() {
+    $('.card_001').hide();
+    $('#step_2').fadeIn(1000);
+    addField();
+}
+
+function submit() {
+    if (!$('#form_1')[0].checkValidity()) {
+        $('#form_1').find(':submit').click();
+        return;
+    } else if(FIELD_COUNT!=0) {
+        $('#submitModal').modal('show');
+    }
 }
