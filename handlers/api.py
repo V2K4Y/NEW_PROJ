@@ -2407,10 +2407,8 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         }
         from_r = await self.sanitize_input(self.get_body_argument('from'))
         name_r = await self.sanitize_input(self.get_body_argument('name'))
-        # imgURL_r = await self.sanitize_input(self.get_body_argument('imgURL'))
         email_r = await self.sanitize_input(self.get_body_argument('email'))
         idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
-        url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -2432,7 +2430,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         if result:
             if from_r == 'fb':
                 result_cnf_data = await result.json()
-            if((result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID'))):
+            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID')):
                 if not res_data:
                     password = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
                     hpassword = self.hash_password(password)
