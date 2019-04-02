@@ -1022,7 +1022,7 @@ class ajaxClassroomSchedules(BaseHandler):
 
 
 class ajaxL2SinglePageDescription(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def post(self):
         field_count = int(self.get_body_argument('field_count'))
         l2_id = int(self.get_body_argument('L2_id'))

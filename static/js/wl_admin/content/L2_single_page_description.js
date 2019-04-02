@@ -1,5 +1,6 @@
 "user strict";
 //###################
+// This counter is used to count the number of current fields in the L2_Single_page_description
 FIELD_COUNT = 0
 //###################
 window.onload = init();
@@ -15,7 +16,7 @@ function buttonBackClick() {
     $('.card_001').fadeIn(1000);
 }
 
-function HidenSeek() {
+function hideAndSeek() {
     $('.card_001').hide();
     $('#step_2').fadeIn(1000);
     addField();
@@ -59,18 +60,12 @@ function formSubmit() {
 
 function addField() {
     // This function is used to add fields as required by the user
-    if(FIELD_COUNT>0) {
+    if(FIELD_COUNT<10) {
         // General existing form checks
         if (!$('#form_1')[0].checkValidity()) {
             $('#form_1').find(':submit').click();
             return;
         }
-        // Disabling the previous fields in order to maintain the data is not changed in the previous fields while editing current fields
-        $('#form_1').find('input').prop("disabled", true);
-        $(`#exam_desc_${FIELD_COUNT}`).trumbowyg("disable");
-        $('#form_1').find('textarea').prop("disabled", true);
-    }
-    if(FIELD_COUNT<10) {
         var html = 
             `
             <div class="callout callout-info b-t-1 b-r-1 b-b-1">
@@ -103,7 +98,7 @@ function addField() {
         $('#fields_card').append(html);
         init_trumbowyg([`#exam_desc_${FIELD_COUNT+1}`]);
         FIELD_COUNT = FIELD_COUNT + 1;
-    } else {
+    } else if(FIELD_COUNT >= 10) {
         // Only Maximum of 10 fields are allowed
         generateAlert(false, "Maximum 10 Fields allowed.");
     }
@@ -117,15 +112,15 @@ function deleteField(obj) {
         $(obj).parent().parent().remove();
         // Update field number for remaining element in DOM and there id's and name of elements
         $('#fields_card .callout').each(function(idx, node) {
-            $(node).find('small').html(`Field ${idx+1}`);
-            $(node).find('.delete_field').html(`Delete Field ${idx+1}`);
-            $(node).find('.exam_sidebar_title').attr("id", `exam_sidebar_title_${idx+1}`);
-            $(node).find('.exam_sidebar_title').attr("name", `exam_sidebar_title_${idx+1}`);
-            $(node).find('.exam_title').attr("id", `exam_title_${idx+1}`);
-            $(node).find('.exam_title').attr("name", `exam_title_${idx+1}`);
-            $(node).find('.exam_desc').attr("id", `exam_desc_${idx+1}`);
-            $(node).find('.exam_desc').attr("name", `exam_desc_${idx+1}`);
-            init_trumbowyg([`#exam_desc_${idx+1}`]);
+            $(node).find('small').html(`Field ${idx+1}`);                                               // Changing number in feild card
+            $(node).find('.delete_field').html(`Delete Field ${idx+1}`);                                // Changing the number in the delete button
+            $(node).find('.exam_sidebar_title').attr("id", `exam_sidebar_title_${idx+1}`);              // Changing the id with appropriate number
+            $(node).find('.exam_sidebar_title').attr("name", `exam_sidebar_title_${idx+1}`);            // Changing the name with appropriate number
+            $(node).find('.exam_title').attr("id", `exam_title_${idx+1}`);                              // Changing the id with appropriate number
+            $(node).find('.exam_title').attr("name", `exam_title_${idx+1}`);                            // Changing the name with appropriate number
+            $(node).find('.exam_desc').attr("id", `exam_desc_${idx+1}`);                                // Changing the id with appropriate number
+            $(node).find('.exam_desc').attr("name", `exam_desc_${idx+1}`);                              // Changing the name with appropriate number
+            init_trumbowyg([`#exam_desc_${idx+1}`]);                                                    // Calling trumbowyg for exam_desc with changed id
         });
         FIELD_COUNT--;
     } else {
