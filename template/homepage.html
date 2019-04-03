@@ -235,7 +235,11 @@
 												<div class="allOff_div" ng-style="{'background':'url('+pack[4]+')','background-repeat': 'no-repeat','background-size': '100% 100%'}" ng-class="$index==0?'Offer_card-One':($index==1?'Offer_card-two':($index==2?'Offer_card-three':'Offer_card-One'))" ng-repeat="pack in offer.packages">
 													<div class="allOff_overlay">
 														<div class="allOff_ribbon">
-															<span class="allOff_ribbon-content" title="{{!offer.pack_name}}" ng-bind="offer.pack_name"></span>
+															<span class="allOff_ribbon-content">
+																<span class="alloff_middle">
+																	<span class="Off_textOverflow" title="{{!offer.pack_name}}" ng-bind="offer.pack_name"></span>
+																</span>
+															</span>
 														</div>
 														<p class="allOff_prize"><sup>₹</sup> <span class="allOff_font" ng-bind="pack[0]"></span><span class="allOff_for"> for</span>
 														<span class="allOff_days"> <span class="allOff_font" ng-bind="pack[2]"></span> Days</span> </p>

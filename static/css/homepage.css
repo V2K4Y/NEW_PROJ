@@ -1770,3 +1770,25 @@ display: none;
   overflow: hidden;
   padding: 17px 0px 0px 0px;
 }
+
+.allOff_ribbon-content {
+  display: table;
+  height: 28px;
+}
+.alloff_middle {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 0 3px;
+}
+.Off_textOverflow {
+  white-space: nowrap;
+  display: block;
+  width: 61px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+/* .allOff_ribbon::after {
+  right: -31px;
+  border-left-width: 1.5em;
+  border-right-color: transparent;
+} */
