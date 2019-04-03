@@ -27,7 +27,7 @@
 window.onload = getWCtable();
 
 function getWCtable() {
-    var url = "/admin/ajaxtogglefeature";
+    var url = "/admin/ajaxtogglefeature?get_data";
     $.getJSON(url, function(resp) {
         var html =
         `
