@@ -49,9 +49,9 @@
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<link rel="stylesheet" href="{{ static_url('css/homepage.css') }}" />
 	<script src="{{ static_url('js/homepage.js') }}"></script>
-	<link rel="stylesheet" type="text/css" href="{{ static_url('slick/slick.css') }}"/>
-	<link rel="stylesheet" type="text/css" href="{{ static_url('slick/slick-theme.css') }}"/>
-	<script type="text/javascript" src="{{ static_url('slick/slick.min.js') }}"></script>
+	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
+	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
+	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 
 {% end %}
 
@@ -207,7 +207,7 @@
 		{% end %}
 		<div class="allExam_Head" ng-show="offerData.length>0">
 			<div class="container-fluid">
-				<div class="offerSlide_desktop">
+				<div class="offerSlide_desktop" ng-style="{'padding-bottom': offerData.length==1?'17px':'0px'}">
 					<div class="offerBack_image">
 						<div class="TSoffer_list_Slider">
 							<div class="MS-content slick_slider1">
