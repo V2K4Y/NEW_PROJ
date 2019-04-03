@@ -140,6 +140,7 @@ class Application(tornado.web.Application):
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
             (r"/admin/pluggable_import_from_json", handlers.admin.PluggableImportFromJSON),
+            (r"/admin/toggle_features", handlers.admin.ToggleFeatures),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
@@ -172,6 +173,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder),
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
+            (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
             ##########################################################################################
             # Global users
             (r"/global_user/login", handlers.global_user_common.Login),

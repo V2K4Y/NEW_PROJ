@@ -274,6 +274,11 @@ class TaxonomyCreateHome(BaseHandler):
     def get(self):
         self.render("admin/taxonomy_home.html")
 
+class ToggleFeatures(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    def get(self):
+        self.render("admin/features_toggle.html")
 
 class RenderTest(BaseHandler):
     '''
@@ -1323,6 +1328,28 @@ class updateAjaxUserInfo(BaseHandler):
         <br>
         ''' % (res['user_name'], res['user_email'], res['user_phone'])
         self.write(data)
+
+
+class ajaxToggleFeature(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT id, domain, payu_exclusive, show_poweredby FROM eg_whitelabel_clients ORDER BY id;"
+                results = await connection.fetch(q)
+        data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'] ] for res in results ]
+        self.write_api_response(data)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        wc_id = self.get_argument("wc_id")
+        feature_name = self.get_argument("feature")
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % ( feature_name, feature_name)
+                await connection.execute(q, int(wc_id) )
 
 
 class getSortingGroupSignature(BaseHandler):
