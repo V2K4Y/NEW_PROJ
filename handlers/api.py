@@ -2410,11 +2410,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         email_r = await self.sanitize_input(self.get_body_argument('email'))
         idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
-                res_data = await connection.fetchrow(q, email_r.lower())
-
+        # Ensure token authenticity with back-end server
         params = dict()
         if from_r == 'google':
             url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
@@ -2423,38 +2419,43 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
             params['input_token'] = idToken_r
             params['access_token'] = '%s|%s' % (os.getenv('FB_APP_ID'), os.getenv('FB_APP_SECRET'))
-
         async with aiohttp.ClientSession() as session:
             result = await session.get(url, params=params)
 
+        # Signup / Auto-Login user as per the case
         if result:
             if from_r == 'fb':
                 result_cnf_data = await result.json()
             if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID')):
-                if not res_data:
-                    password = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
-                    hpassword = self.hash_password(password)
-                    token = self.hash_password(password + str(random.randint(0,10000)))[:10]
-                    otp = 0
-                    phone_no = ''
-
-                    async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
+                # Check if user already exists
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
+                        user_data = await connection.fetchrow(q, email_r.lower())
+                        if not user_data:
+                            # If user doesn't exist, then we need their phone number. This would require a partial signup flow
+                            hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
+                            token = hpassword[:10]
+                            otp, phone_no = 0, ''           # Default values. These will get updated in "ST2"
                             q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                             res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no)
-                    if res:
-                        DS['status'] = True
-                        DS['token'] = token
-                        DS['type'] = 'signup'
-                else:
-                    await self.set_current_user(res_data['id'], res_data['user_name'], res_data['access_level'])
-                    DS['status'] = True
-                    DS['type'] = 'login'
+                            if res:
+                                DS['status'] = True
+                                DS['token'] = token
+                                DS['type'] = 'signup'
+                            else:
+                                DS['msg'] = "Something went wrong at DB insert! Please try again!"
+                        else:
+                            # If the user already exists, then we can login directly
+                            await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                            DS['status'] = True
+                            DS['type'] = 'login'
             else:
                 DS['msg'] = "Corrupted data!"
         else:
             DS['msg'] = "Something went wrong! Please try again!"
 
+        # Send response
         if DS['status']:
             resp = {'token': DS['token'], 'type': DS['type']}
             self.write_api_response(resp)
