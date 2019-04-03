@@ -1,4 +1,4 @@
-from .base import BaseHandler, adminauthenticated, privdomainauthenticated, userLevel7, userLevel6
+from .base import BaseHandler, adminauthenticated, privdomainauthenticated, userLevel7, userLevel6, userLevel5
 from tornado.web import escape
 from tornado.ioloop import IOLoop
 import random, os, re
@@ -1323,6 +1323,31 @@ class updateAjaxUserInfo(BaseHandler):
         <br>
         ''' % (res['user_name'], res['user_email'], res['user_phone'])
         self.write(data)
+
+
+class ajaxToggleFeature(BaseHandler):
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        if self.get_argument('render', None) is not None:
+            self.render("admin/features_toggle.html")
+        if self.get_argument('get_data', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT id, domain, payu_exclusive, show_poweredby FROM eg_whitelabel_clients ORDER BY id;"
+                    results = await connection.fetch(q)
+            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'] ] for res in results ]
+            self.write_api_response(data)
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        wc_id = self.get_argument("wc_id")
+        feature_name = self.get_argument("feature")
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % ( feature_name, feature_name)
+                await connection.execute(q, int(wc_id) )
 
 
 class getSortingGroupSignature(BaseHandler):
