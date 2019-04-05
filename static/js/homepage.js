@@ -249,7 +249,8 @@
                         autoplay: true,
                         autoplaySpeed: 3000,
                     });
-                });
+                    $(".offerSlide_desktop").fadeIn();
+                }, 500);
                 setInterval(function(){
                     angular.forEach($scope.offerData, function(_, index) {
                         var eid = '#menu_'+index;
@@ -266,35 +267,39 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
-        $scope.findDiscount = function(packages) {
-            var maxDiscount = 0;
-            angular.forEach(packages, function(data, index) {
-                var discount = parseInt(((data[1] - data[0])*100)/data[1]);
-                if(maxDiscount < discount) {
-                    maxDiscount = discount;
-                }
-            });
-            return maxDiscount;
+        $scope.findDiscount = function(pack1, pack2) {
+            return parseInt(((pack2 - pack1)*100)/pack2);
         }
         
-        $scope.getLIfromData = function(html, name) {
+        $scope.getLIfromData = function(html, name, t_type) {
             var c = $.parseHTML(html);
             var ul_child = c[4].children;
             var rHTML = '';
+            var sHTML = '';
             for (var i=0; i<ul_child.length; i++) {
                 var temp = $.parseHTML(ul_child[i].innerHTML);
                 if(name == 'Mega Package') {
-                    rHTML += `<li title="${temp[0].textContent}">${temp[0].textContent}</li>`;
+                    rHTML += `<li title="${temp[0].textContent}">${temp[0].textContent}(${temp[1].children.length})</li>`;
+                    var s_temp = sHTML + ', ' + temp[0].textContent;
+                    if(s_temp.length < 36) {
+                        sHTML += ', ' + temp[0].textContent;
+                    }
                 }
                 else {
                     var L1_child = temp[1].children;
                     for(var j=0; j<L1_child.length; j++) {
                         var temp1 = $.parseHTML(L1_child[j].innerHTML);
-                        rHTML += `<li title="${temp1[0].textContent}">${temp1[0].textContent}</li>`;
+                        var temp2 = temp1[1] ? $.parseHTML(temp1[1].innerHTML) : temp1;
+                        rHTML += `<li title="${temp1[0].textContent}">${temp1[0].textContent}(${temp2.length})</li>`;
+                        
+                        var s_temp = sHTML + ', ' + temp1[0].textContent;
+                        if(s_temp.length < 36) {
+                            sHTML += ', ' + temp1[0].textContent;
+                        }
                     }
                 }
             }
-            return rHTML;
+            return t_type ? sHTML.replace(', ', '') : rHTML;
         }
     }]);
 })(angular);

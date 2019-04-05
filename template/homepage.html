@@ -207,55 +207,49 @@
 		{% end %}
 		<div class="allExam_Head" ng-show="offerData.length>0">
 			<div class="container-fluid">
-				<div class="offerSlide_desktop" ng-style="{'padding-bottom': offerData.length==1?'17px':'0px'}">
-					<div class="offerBack_image">
-						<div class="TSoffer_list_Slider">
-							<div class="MS-content slick_slider1">
-								<div class="item active" ng-repeat="offer in offerData" ng-init="sliderIndex=$index">
-									<div class="row offer_sectionDetails">
-										<div class="col-xs-12 col-sm-12 col-md-5">
-											<div class="sectionLeft_middle" id="menu_{{!$index}}">
-												<div class="allOff_unlock">
-													<div class="allOff_unlckText">
-														<h2 class="Text_all">Unlock <br> <span class="allOff_a" ng-bind="findExamCount(offer.desc) + '+ Exams'"></span></h2>
-														<h2 class="Text_all"> <span class="allOff_a" ng-bind="offer.l5_test_count+' Tests'"></span></h2>
-														<img src="{{ static_url('images/slice_e(1).png') }}" class="img-responsive" alt="lockImage">
-													</div>
-												</div>
-												<div class="allOff_percent">
-													<div class="allOff_per_Center">
-														<h2 class="percent_Text">Upto <br> <span class="allOff_font" ng-bind="findDiscount(offer.packages)+'%'"></span></h2>
-														<img src="{{ static_url('images/slice_g(1).png') }}" class="img-responsive" alt="DisImage">
-													</div>
-												</div>
+				<div class="offerSlide_desktop">
+					<div class="Ts_offAll_slide">	
+						<div class="MS-content slick_slider1">
+							<div class="container-fluid" ng-repeat="offer in offerData" ng-init="sliderIndex=$index">
+								<div class="row ts_centerDiv">
+									<div class="col-xs-12 col-sm-4 col-md-3 Ts_autoWidth_left">
+										<div class="Ts_offLock_text">
+											<div class="offLock_text_center">
+												<img src="{{ static_url('images/lock.png') }}" class="img-responsive" alt="lockImage">
+												<p>Unlock <span ng-bind="offer.pack_name"></span> ({{!getLIfromData(offer.desc, offer.pack_name, true)}} & <span ng-bind="offer.l5_test_count + '+'"></span> more tests)</p>
+												<a id="menu_{{!$index}}">View all Exams <i class="fa fa-angle-down" aria-hidden="true"></i></a>
 											</div>
 										</div>
-										<div class="col-xs-12 col-sm-12 col-md-7">
-											<div class="allOffer_card">
-												<div class="allOff_div" ng-style="{'background':'url('+pack[4]+')','background-repeat': 'no-repeat','background-size': '100% 100%'}" ng-class="$index==0?'Offer_card-One':($index==1?'Offer_card-two':($index==2?'Offer_card-three':'Offer_card-One'))" ng-repeat="pack in offer.packages">
-													<div class="allOff_overlay">
-														<div class="allOff_ribbon">
-															<span class="allOff_ribbon-content">
-																<span class="alloff_middle">
-																	<span class="Off_textOverflow" title="{{!offer.pack_name}}" ng-bind="offer.pack_name"></span>
-																</span>
-															</span>
+									</div>
+									<div class="col-xs-12 col-sm-8 col-md-9 Ts_autoWidth_right">
+										<div class="Ts_small_dev">
+											<div class="Ts_offdays">
+												<div class="Ts_days_card card_One" ng-class="$index==0?'card_One':($index==1?'card_two':($index==2?'card_three':($index==3?'card_four':'card_One')))" ng-repeat="pack in offer.packages">
+													<div class="days_Detail">
+														<div class="Testdays_left">
+															<p class="Testdays_price"><span class="Ts_off_font" ng-bind="pack[2]"></span> Days <br> <span class="Ts_off_font" ng-bind="'₹' + pack[0]"></span> </p>
 														</div>
-														<p class="allOff_prize"><sup>₹</sup> <span class="allOff_font" ng-bind="pack[0]"></span><span class="allOff_for"> for</span>
-														<span class="allOff_days"> <span class="allOff_font" ng-bind="pack[2]"></span> Days</span> </p>
-														<button type="button" class="btn allOff_Buy myBtn_{{!sliderIndex}}" data-url="{{!pack[3]}}" onclick="allowModel(event)">Buy Now</button>
+														<div class="Testdays_right">
+															<div class="Ts_off_percent">
+																<div class="Ts_off_per_Center">
+																	<p class="Ts_percent_Text">Upto <br> <span class="Ts_off_font" ng-bind="findDiscount(pack[0], pack[1]) + '% '"></span></p>
+																	<img src="{{ static_url('images/slice_g(1).png') }}" class="img-responsive" alt="DisImage">
+																</div>
+															</div>
+														</div>
 													</div>
+													<button type="button" class="btn Ts_getBtn myBtn_{{!sliderIndex}}" data-url="{{!pack[3]}}" onclick="allowModel(event)">Get This!</button>
 												</div>
 											</div>
 										</div>
 									</div>
 								</div>
 							</div>
-							<div class="MS-controls" ng-show="offerData.length>1">
-								<button class="MS-left slick_left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
-								<button class="MS-right slick_right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
-							</div>
 						</div>
+					</div>
+					<div class="MS-controls" ng-show="offerData.length>1">
+						<button class="MS-left slick_left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+						<button class="MS-right slick_right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
 					</div>
 					<!-- The Modal Start-->
 					<div id="offM_Modal_{{!$index}}" class="offM_modal" ng-repeat="offer in offerData">
@@ -308,7 +302,7 @@
 					<div class="row offer_sectionDetails offer_listShow offerHidden offer_sectionDetails_model" id="offer_listShow_{{!$index}}" ng-repeat="offer in offerData">
 						<div class="col-xs-12 col-sm-12 col-md-12">
 							<div class="TsoffHover_open">
-								<ul class="Tsoff_examName" ng-bind-html="toTrustedHTML(getLIfromData(offer.desc, offer.pack_name))">
+								<ul class="Tsoff_examName" ng-bind-html="toTrustedHTML(getLIfromData(offer.desc, offer.pack_name, false))">
 								</ul>
 							</div>
 						</div>
