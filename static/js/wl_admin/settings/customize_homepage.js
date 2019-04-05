@@ -8,6 +8,7 @@ function init() {
     resetMastheadDetails();
     resetBannerDetails();
     resetSliderDetails();
+    showExamStrip();
 }
 
 function resetMastheadDetails () {
@@ -310,6 +311,150 @@ function getClosestPercentFromCurrentCount(current_count, total) {
 function preview_masthead_color () {
     var current_colors = $("#masthead_background").val().split('-');
     $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
+}
+
+function addNewExam(obj) {
+    $('#step_1').fadeOut(500, function() {
+        $('#step_2').fadeIn(500);
+        $('#submitBtn').fadeIn(500);
+        $('#buttonBack').fadeIn(500);
+    });
+    $('#step_3').fadeOut(500);
+    fillExams(obj);
+}
+
+function buttonBackClick() {
+    $('#step_2').fadeOut(500, function() {
+        $('#step_1').fadeIn(500);
+        $('#submitBtn').fadeOut(500);
+        $('#step_3').fadeIn(500);
+        $('#buttonBack').fadeOut(500);
+    });
+}
+
+function fillExams(obj) {
+    var url = "/api/v1/wl_admin/customize_website/homepage?add_exam_black_strip&level="+obj;
+    $.getJSON(url, function(resp) {
+        var html = "";
+        $.each(resp.result.data, function(idx, dt) {
+            html += `<option value="${dt[0]}">${dt[1]}</option>`
+        });
+        $('#select_exam').html(html);
+        $('#select_exam').prop('selectedIndex', -1);
+    });
+    $('#current_level').val(obj);
+}
+
+function sendNewExam() {
+    var data = {}
+    data['select_exam'] = $('#select_exam').val();
+    data['level'] = $('#current_level').val();
+    data = JSON.stringify(data);
+    $.post( "/api/v1/wl_admin/customize_website/homepage?add_exam_black_strip", data).done(function(resp) {
+        if(resp.status) {
+            generateAlert( true, "Succesfully Updated");
+            //window.location.href = window.location;
+            showExamStrip();
+        } else {
+            generateAlert(false, resp.msg);
+        }
+        $('#step_2').fadeOut(500, function() {
+            $('#step_1').fadeIn(500);
+        });
+        $('#step_3').fadeIn(500);
+    }).fail(function(resp) {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function showExamStrip() {
+   $('.card_01').parent().fadeIn(500);
+    var url = "/api/v1/wl_admin/customize_website/homepage?get_wc_id";
+    $.getJSON(url, function(resp) {
+        var exists = resp.result.data[0];
+        var wc_id = parseInt(resp.result.data[1]);
+        if (exists) {
+            url = `/static/json/homepage_black_strip/${wc_id}_black_strip.json`;
+            $.ajax({
+                type: 'GET',
+                url: url,
+                processData: false,
+                contentType: false,
+                cache: false,
+                success: function (json_data) {
+                    showEBS(json_data, url);
+                },
+                error: function (xhr, status, err) {
+                    generateAlert(false, "Something went wrong");
+                }
+            });
+        }
+    });
+}
+
+function showEBS(json_data, url) {
+    var html = "";
+    if(json_data.length==0) {
+        var html = `
+        <div class="text-center">
+            <div>
+                <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+            </div>
+            <div class="text-muted">
+                No Exams Added in Homepage Black Strip
+            </div>
+        </div>`;
+        $('.slick_addition').html(html);
+    } else {
+        if(json_data.length==1) {
+            $('.slick_addition').html('');
+        }
+        if ( !$('.slick_addition').hasClass('slick-initialized') ) {
+            $('.slick_addition').slick({
+                slidesToShow: 8,
+                slidesToScroll: 8
+            });
+        }
+        $('.slick-track').html('');
+        $.each(json_data, function(idx, dt) {
+            html = `
+                    <div>
+                        <span class="cross pull-right" id="${dt['url']}" style="" onclick="deleteExamCard(this)">
+                            <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
+                        </span>
+                        <a href="${dt['url']}">
+                            <h3>
+                                ${dt['name']}
+                                <hr style="border-top: 1px solid #f18104; width:40%; margin: -4px 49px;">
+                                <div style="font-size: 10px;">${dt['tests_count']} Tests</div>
+                            </h3>
+                        </a>
+                    </div>`;
+            $('.slick_addition').slick('slickAdd', html);
+        });
+    }
+}
+
+function deleteExamCard(obj) {
+    var delete_url = $(obj).attr('id');
+    var url = "/api/v1/wl_admin/customize_website/homepage?delete_exam_card";
+    var formData = new FormData($('#form_4')[0]);
+    formData.append('delete_url', delete_url );
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (msg) {
+            generateAlert(true, "Successfully Updated");
+            $(obj).parent().fadeOut(500);
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Something Went Wrong!");
+        }
+    });
 }
 
 function generateAlert(status, msg) {
