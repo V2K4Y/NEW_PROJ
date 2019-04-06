@@ -156,8 +156,6 @@ async def autoSubscribeClients(connection):
 
     for wlc in wl_clients:
         eg_hosttable_prefix = wlc['id']
-        if eg_hosttable_prefix != 40:
-            continue
         # Create a map of exam, section ids (L0, L2, L3) and the various packages they are covered in (one to many)
         examid_package_map_theoretical_reformed, sectionid_package_map_theoretical_reformed = dict(), dict()
         for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
@@ -220,9 +218,9 @@ async def genPackByFlavours(connection, flavours, level_applicable, L3_ids, PACK
         # SUBTASK A: Update "eg_exam_packages"
         q = '''
             INSERT INTO
-                eg_exam_packages (pack_name, pack_type, description, price, orig_price, validity, visibility, level_applicable)
+                eg_exam_packages (pack_name, pack_type, description, price, orig_price, validity, visibility, level_applicable, bundle_id)
             VALUES
-                ($1, $2, $3, $4, $5, $6, $7, $8)
+                ($1, $2, $3, $4, $5, $6, $7, $8, 0)
             RETURNING
                 ID;
             '''
@@ -318,41 +316,40 @@ async def createPackL3(connection, PACKAGE_NAME, L3_IDS, PACKAGE_TYPE, flavours)
     return packages_created
 
 
-EXISTING_PACKAGE_TYPE = ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5']
+EXISTING_PACKAGE_TYPE = ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6']
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
     ################################################################################
-    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[3]
-    visibility = 9                                      # Package visibility
+    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[5]
+    visibility = 0                                                  # Package visibility
     COUPON_GRP_CODES_TO_UPDATE = []
-    flavours = [(visibility, 180, 598, 299)]               # [visibility, validity, original_price, current_price]
+    flavours = [(visibility, 365, 20000, 10000)]                    # [visibility, validity, original_price, current_price]
     ################################################################################
-    PACKAGE_NAME = None         # When left None, the 1st exam_id name will be taken
-    exam_ids = [393]
+    PACKAGE_NAME = "Specimen Copy, Unlock All L0s 12 month"         # When left None, the 1st exam_id name will be taken
+    exam_ids = []
     ################################################################################
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID FROM eg_exams WHERE parent_id = 125 AND level=2;"
-            L2_IDS = [_['id'] for _ in await connection.fetch(q)]
-            for l2_id in L2_IDS:
-                exam_ids = [l2_id]
-                # TASK 1: Generate Package
-                packages_created = await createPackL2(connection, PACKAGE_NAME, exam_ids, PACKAGE_TYPE, flavours)
+            q = "SELECT ID FROM eg_exams WHERE level=0;"
+            exam_ids = [int(_['id']) for _ in await connection.fetch(q)]
 
-                # TASK 2: Update eg_coupongroup_package_map, with the ID of these packages on the coupon groups choosen
-                q = "SELECT ID, group_name FROM eg_coupon_groups WHERE group_code = ANY($1::text[]);"
-                coupon_group_ids =  await connection.fetch(q, COUPON_GRP_CODES_TO_UPDATE)
-                for cgi in coupon_group_ids:
-                    ins_sequence = [[cgi['id'], pack_id] for pack_id in packages_created]
-                    q = "INSERT INTO eg_coupongroup_package_map (coupongroup_id, package_id) VALUES ($1, $2);"
-                    await connection.executemany(q, ins_sequence)
-                    print('Updated coupon package map for coupon group:', cgi['group_name'])
+            # TASK 1: Generate Package
+            packages_created = await createPackL0(connection, PACKAGE_NAME, exam_ids, PACKAGE_TYPE, flavours)
 
-                # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
-                await autoSubscribeClients(connection)
+            # TASK 2: Update eg_coupongroup_package_map, with the ID of these packages on the coupon groups choosen
+            q = "SELECT ID, group_name FROM eg_coupon_groups WHERE group_code = ANY($1::text[]);"
+            coupon_group_ids =  await connection.fetch(q, COUPON_GRP_CODES_TO_UPDATE)
+            for cgi in coupon_group_ids:
+                ins_sequence = [[cgi['id'], pack_id] for pack_id in packages_created]
+                q = "INSERT INTO eg_coupongroup_package_map (coupongroup_id, package_id) VALUES ($1, $2);"
+                await connection.executemany(q, ins_sequence)
+                print('Updated coupon package map for coupon group:', cgi['group_name'])
+
+            # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
+            await autoSubscribeClients(connection)
 
 
 async def deletepackage():
