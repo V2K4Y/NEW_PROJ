@@ -1,5 +1,5 @@
 "use strict";
-
+var EXAM_CARD_COUNT = 0
 const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 80, 100];
 
 window.onload = init();
@@ -8,7 +8,7 @@ function init() {
     resetMastheadDetails();
     resetBannerDetails();
     resetSliderDetails();
-    showExamStrip();
+    resetExamStrip();
 }
 
 function resetMastheadDetails () {
@@ -268,6 +268,130 @@ function addSlide() {
     }
 }
 
+function addNewExam(obj) {
+    $('#step_1').fadeOut(500, function() {
+        $('#step_2').fadeIn(500);
+        $('#submitBtn').fadeIn(500);
+        $('#buttonBack').fadeIn(500);
+        $('#step_2').html(getTaxonomyLevels(obj));
+        updateL0("L0");
+    });
+    if (obj) {
+        fillExams(2);
+    } else {
+        fillExams(1);
+    }
+}
+
+function fillExams(obj) {
+    var url = "/api/v1/wl_admin/customize_website/homepage?fill_exams&level="+obj;
+    $.getJSON(url, function(resp) {
+        var html = "";
+        $.each(resp.result.data, function(idx, dt) {
+            html += `<option value="${dt[0]}">${dt[1]}</option>`
+        });
+        $('#select_exam').html(html);
+        $('#select_exam').prop('selectedIndex', -1);
+    });
+    $('#current_level').val(obj);
+}
+
+function addExamCard() {
+    var form_valid = true;
+    $.each($('#step_2').find('form'), function(_, form) {
+        if(!form.checkValidity()) {
+            $(form).find(':submit').click();
+            form_valid = false;
+            generateAlert(false, "Required fields missing");
+            return false;
+        }
+    });
+    if (form_valid) {
+        var level = $('#current_level').val();
+        var exam_id = $(`#L${$('#current_level').val()}`).val();
+        var url = `/api/v1/wl_admin/customize_website/homepage?add_exam_card&level=${level}&exam_id=${exam_id}`;
+        $.getJSON( url, function(resp) {
+            if(resp.status) {
+                generateAlert(true, "Exam Added")
+                if(checkExistence(resp.result.data['url'])) {
+                    addSingleExamCard(resp.result.data);
+                    $('#saveBtn').fadeIn(500);
+                    $('#resetBtn').fadeIn(500);
+                } else {
+                    generateAlert(false, 'Test Already added in the Black Strip');
+                }
+            } else {
+                generateAlert(false, resp.msg);
+            }
+            $('#step_2').fadeOut(500, function() {
+                $('#step_1').fadeIn(500);
+            });
+            $('#submitBtn').fadeOut(500);
+            $('#buttonBack').fadeOut(500);
+        });
+    }
+}
+
+function saveFinalExams() {
+    if ( $('.slick-slide').length >= 7 ) {
+        var formData = new FormData($('#form_4')[0]);
+        var url = "/api/v1/wl_admin/customize_website/homepage?save_final_json";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function () {
+                generateAlert(true, "Succesfully Updated");
+                $('#saveBtn').fadeOut(500);
+                $('#resetBtn').fadeOut(500);
+            },
+            error: function (xhr, status, err) {
+                generateAlert(false, "Somethinhg went wrong");
+            }
+        });
+    } else {
+        generateAlert(false, "Select Minimum 7 Slides to make it visible in Homepage");
+    }
+}
+
+function deleteExamCard(obj) {
+    $(obj).parent().fadeOut(500);
+    $(obj).parent().remove();
+    EXAM_CARD_COUNT = $('#exam_card_count').val() - 1;
+    $('#exam_card_count').val(EXAM_CARD_COUNT);
+    $.each( $('.slick-slide'), function(idx, node) {
+        $(node).find('.url').attr("id", `${idx}_url`);
+        $(node).find('.url').attr("name", `${idx}_url`);
+        $(node).find('.name').attr("id", `${idx}_name`);
+        $(node).find('.name').attr("name", `${idx}_name`);
+        $(node).find('.tests_count').attr("id", `${idx}_tests_count`);
+        $(node).find('.tests_count').attr("name", `${idx}_tests_count`);
+    });
+    $('#saveBtn').fadeIn(500);
+    $('#resetBtn').fadeIn(500);
+}
+
+function resetExamStrip() {
+    $('.card_01').parent().fadeIn(500);
+    $('.slick_addition').removeClass('slick-initialized');
+    $('.slick_addition').removeClass('slick-slider');
+    $('.slick_addition').html('');
+    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_black_strip"
+    $.getJSON(url, function(resp) {
+        if(resp.result.data.length==0) {
+            EmptyExamStripBody();
+        } else {
+            $.each(resp.result.data, function(idx, dt) {
+                addSingleExamCard(dt);
+            });
+        }
+        $('#saveBtn').fadeOut(500);
+        $('#resetBtn').fadeOut(500);
+    });
+}
 
 // ####################### UTILITY FUNCTIONS ###########################################
 
@@ -313,148 +437,12 @@ function preview_masthead_color () {
     $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
 }
 
-function addNewExam(obj) {
-    $('#step_1').fadeOut(500, function() {
-        $('#step_2').fadeIn(500);
-        $('#submitBtn').fadeIn(500);
-        $('#buttonBack').fadeIn(500);
-    });
-    $('#step_3').fadeOut(500);
-    fillExams(obj);
-}
-
 function buttonBackClick() {
     $('#step_2').fadeOut(500, function() {
         $('#step_1').fadeIn(500);
-        $('#submitBtn').fadeOut(500);
-        $('#step_3').fadeIn(500);
-        $('#buttonBack').fadeOut(500);
     });
-}
-
-function fillExams(obj) {
-    var url = "/api/v1/wl_admin/customize_website/homepage?add_exam_black_strip&level="+obj;
-    $.getJSON(url, function(resp) {
-        var html = "";
-        $.each(resp.result.data, function(idx, dt) {
-            html += `<option value="${dt[0]}">${dt[1]}</option>`
-        });
-        $('#select_exam').html(html);
-        $('#select_exam').prop('selectedIndex', -1);
-    });
-    $('#current_level').val(obj);
-}
-
-function sendNewExam() {
-    var data = {}
-    data['select_exam'] = $('#select_exam').val();
-    data['level'] = $('#current_level').val();
-    data = JSON.stringify(data);
-    $.post( "/api/v1/wl_admin/customize_website/homepage?add_exam_black_strip", data).done(function(resp) {
-        if(resp.status) {
-            generateAlert( true, "Succesfully Updated");
-            //window.location.href = window.location;
-            showExamStrip();
-        } else {
-            generateAlert(false, resp.msg);
-        }
-        $('#step_2').fadeOut(500, function() {
-            $('#step_1').fadeIn(500);
-        });
-        $('#step_3').fadeIn(500);
-    }).fail(function(resp) {
-        generateAlert(false, "Something went wrong");
-    });
-}
-
-function showExamStrip() {
-   $('.card_01').parent().fadeIn(500);
-    var url = "/api/v1/wl_admin/customize_website/homepage?get_wc_id";
-    $.getJSON(url, function(resp) {
-        var exists = resp.result.data[0];
-        var wc_id = parseInt(resp.result.data[1]);
-        if (exists) {
-            url = `/static/json/homepage_black_strip/${wc_id}_black_strip.json`;
-            $.ajax({
-                type: 'GET',
-                url: url,
-                processData: false,
-                contentType: false,
-                cache: false,
-                success: function (json_data) {
-                    showEBS(json_data, url);
-                },
-                error: function (xhr, status, err) {
-                    generateAlert(false, "Something went wrong");
-                }
-            });
-        }
-    });
-}
-
-function showEBS(json_data, url) {
-    var html = "";
-    if(json_data.length==0) {
-        var html = `
-        <div class="text-center">
-            <div>
-                <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-            </div>
-            <div class="text-muted">
-                No Exams Added in Homepage Black Strip
-            </div>
-        </div>`;
-        $('.slick_addition').html(html);
-    } else {
-        if(json_data.length==1) {
-            $('.slick_addition').html('');
-        }
-        if ( !$('.slick_addition').hasClass('slick-initialized') ) {
-            $('.slick_addition').slick({
-                slidesToShow: 8,
-                slidesToScroll: 8
-            });
-        }
-        $('.slick-track').html('');
-        $.each(json_data, function(idx, dt) {
-            html = `
-                    <div>
-                        <span class="cross pull-right" id="${dt['url']}" style="" onclick="deleteExamCard(this)">
-                            <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
-                        </span>
-                        <a href="${dt['url']}">
-                            <h3>
-                                ${dt['name']}
-                                <hr style="border-top: 1px solid #f18104; width:40%; margin: -4px 49px;">
-                                <div style="font-size: 10px;">${dt['tests_count']} Tests</div>
-                            </h3>
-                        </a>
-                    </div>`;
-            $('.slick_addition').slick('slickAdd', html);
-        });
-    }
-}
-
-function deleteExamCard(obj) {
-    var delete_url = $(obj).attr('id');
-    var url = "/api/v1/wl_admin/customize_website/homepage?delete_exam_card";
-    var formData = new FormData($('#form_4')[0]);
-    formData.append('delete_url', delete_url );
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function (msg) {
-            generateAlert(true, "Successfully Updated");
-            $(obj).parent().fadeOut(500);
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Something Went Wrong!");
-        }
-    });
+    $('#submitBtn').fadeOut(500);
+    $('#buttonBack').fadeOut(500);
 }
 
 function generateAlert(status, msg) {
@@ -468,4 +456,123 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function getTaxonomyLevels(level2=false) {
+    var html = `
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                <div class="btn btn-sm btn-light taxonomy_body " type="button">
+                    <form>
+                        <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
+                        </select>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <form>
+                        <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
+                        </select>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+            </div>
+        </div>
+        `;
+    if (level2) {
+        html += `
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <form>
+                        <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
+                        </select>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+            </div>
+        </div>
+            `;
+    }
+    html = `
+        <!-- Taxonomy -->
+        <div class="row justify-content-center">
+            <div class="text-center">
+                ${html}
+            </div>
+        </div>
+        `;
+    return html;
+}
+
+function EmptyExamStripBody() {
+    $('.heading_ES').fadeOut(500);
+    $('.slick_addition').removeClass('slick-initialized');
+    $('.slick_addition').removeClass('slick-slider');
+    var html = `
+        <div class="text-center" style="margin-top: 55px;">
+            <div>
+                <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+            </div>
+            <div class="text-muted">
+                No Exams Added in Homepage Black Strip
+            </div>
+        </div>`;
+    $('.slick_addition').html(html);
+}
+
+function addSingleExamCard(data) {
+        $('.heading_ES').fadeIn(500);
+        if(EXAM_CARD_COUNT==0) {
+            $('.slick_addition').html('');
+        }
+        if ( !$('.slick_addition').hasClass('slick-initialized') ) {
+            $('.slick_addition').slick({
+                slidesToShow: 8,
+                slidesToScroll: 8,
+                infinite: false
+            });
+        }
+        var html = `
+            <div>
+                <span class="cross pull-right" id="${data['url']}" style="" onclick="deleteExamCard(this)">
+                    <i class="nav-icon cui-circle-x" style="font-size: 1.2em;"></i>
+                </span>
+                <input class="url" style="display:none;" name="${EXAM_CARD_COUNT}_url" id="${EXAM_CARD_COUNT}_url">
+                <input class="name" style="display:none;" name="${EXAM_CARD_COUNT}_name" id="${EXAM_CARD_COUNT}_name">
+                <input class="tests_count" style="display:none;" name="${EXAM_CARD_COUNT}_tests_count" id="${EXAM_CARD_COUNT}_tests_count">
+                <a href="${data['url']}">
+                    <h3>
+                        ${data['name']}
+                        <hr style="border-top: 1px solid #f18104; width:40%; margin: -4px 49px;">
+                        <div style="font-size: 10px;">${data['tests_count']} Tests</div>
+                    </h3>
+                </a>
+            </div>`;
+        $('#exam_card_count').val(EXAM_CARD_COUNT);
+        $('.slick_addition').slick('slickAdd', html);
+        $(`#${EXAM_CARD_COUNT}_url`).val(data['url']);
+        $(`#${EXAM_CARD_COUNT}_name`).val(data['name']);
+        $(`#${EXAM_CARD_COUNT}_tests_count`).val(data['tests_count']);
+        EXAM_CARD_COUNT = EXAM_CARD_COUNT + 1;
+}
+
+function checkExistence(obj) {
+    var flag = 0;
+    $.each($('.slick_addition').find('a'), function(idx, vl) {
+        if( $(vl).attr('href') == obj ) {
+            flag = 1;
+        }
+    });
+    if(flag == 0)
+        return true;
+    else if(flag==1)
+        return false;
 }

@@ -1255,7 +1255,7 @@ class ajaxCW_Homepage(BaseHandler):
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
                     res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
-        if self.get_argument('add_exam_black_strip', None) is not None:
+        if self.get_argument('fill_exams', None) is not None:
             level = int(self.get_argument('level'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1263,11 +1263,59 @@ class ajaxCW_Homepage(BaseHandler):
                     res = await connection.fetch(q, level)
             data = [ [ re['id'], re['exam_name'] ] for re in res ]
             return self.write_api_response(data)
-        if self.get_argument('get_wc_id', None) is not None:
-            data = [False, self.eg_hosttable_prefix]
-            if '%s_black_strip.json' % self.eg_hosttable_prefix in os.listdir('static/json/homepage_black_strip'):
-                data[0] = True
+        if self.get_argument('homepage_black_strip', None) is not None:
+            file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH")
+            file_abspath = file_abspath + "/%s_black_strip.json" % self.eg_hosttable_prefix
+            with open(file_abspath, 'r') as f:
+                data = f.read()
+                f.close()
+            data = escape.json_decode(data)
             return self.write_api_response( data )
+        if self.get_argument('add_exam_card', None) is not None:
+            exam_id = int(self.get_argument('exam_id'))
+            level = int(self.get_argument('level'))
+            async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT exam_name FROM eg_exams WHERE id=$1"
+                        name = await connection.fetchval(q, exam_id)
+            if level == 2:
+                url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                        SELECT x1.tests_available FROM
+                            (
+                                SELECT SUM(L5.total) AS tests_available
+                                FROM eg_sections AS L4
+                                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                                INNER JOIN(
+                                    SELECT ET.section_id, COUNT(*) AS total
+                                    FROM eg_tests AS ET
+                                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                                    WHERE ETM.visible = true
+                                    GROUP BY ET.section_id
+                                ) AS L5 ON L4.ID = L5.section_id
+                                WHERE L4.exam_id = $1
+                                GROUP BY L4.exam_id
+                            ) AS x1
+                        ''' % self.eg_hosttable_prefix
+                        tests_count = await connection.fetchval(q, exam_id)
+            elif level == 1:
+                url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
+                data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
+                tests_count = 0
+                for res in data:
+                    tests_count += res[2]
+            if not tests_count:
+                return self.write_api_response( "", False, "No Tests inside this Level")
+
+            dt = {
+                    "name": name,
+                    "url": url,
+                    "tests_count": int(tests_count)
+                }
+            return self.write_api_response(dt)
+
 
     @userLevel5
     async def post(self):
@@ -1285,7 +1333,7 @@ class ajaxCW_Homepage(BaseHandler):
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(fl))
 
-        banner_handle, slider_handle, masthead_handle, exam_strip, delete_exam = 'banner', 'slider', 'masthead', 'add_exam_black_strip', 'delete_exam_card'
+        banner_handle, slider_handle, masthead_handle, delete_exam, save_final_json = 'banner', 'slider', 'masthead', 'delete_exam_card', 'save_final_json'
 
         if self.get_argument(banner_handle, None) is not None:
             file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
@@ -1351,70 +1399,9 @@ class ajaxCW_Homepage(BaseHandler):
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_masthead';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
 
-        elif self.get_argument(exam_strip, None) is not None:
-            data = escape.json_decode(self.request.body)
-            exam_id = int(data['select_exam'])
-            level = int(data['level'])
-            dt = dict()
-            async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "SELECT exam_name FROM eg_exams WHERE id=$1"
-                        name = await connection.fetchval(q, exam_id)
-            dt = {
-                    "name": name
-                }
-            if level == 2:
-                dt["url"] = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = '''
-                        SELECT x1.tests_available FROM
-                            (
-                                SELECT SUM(L5.total) AS tests_available
-                                FROM eg_sections AS L4
-                                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                                INNER JOIN(
-                                    SELECT ET.section_id, COUNT(*) AS total
-                                    FROM eg_tests AS ET
-                                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                                    WHERE ETM.visible = true
-                                    GROUP BY ET.section_id
-                                ) AS L5 ON L4.ID = L5.section_id
-                                WHERE L4.exam_id = $1
-                                GROUP BY L4.exam_id
-                            ) AS x1
-                        ''' % self.eg_hosttable_prefix
-                        tests_count = await connection.fetchval(q, exam_id)
-            elif level == 1:
-                dt["url"] = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
-                data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
-                tests_count = 0
-                for res in data:
-                    tests_count += res[2]
-
-            if tests_count:
-                dt["tests_count"] = int(tests_count)
-            else:
-                return self.write_api_response( "", False, "No Tests inside this Level")
-            file_abspath = "static/json/homepage_black_strip"
-            file_name = "%s_black_strip.json" % self.eg_hosttable_prefix
-            fl = file_abspath+"/"+file_name
-            if file_name in os.listdir(file_abspath):
-                with open(fl, 'r') as f:
-                    res = f.read()
-                    res = escape.json_decode(res)
-                    f.close()
-                    for idx in res:
-                        if idx['url'] == dt['url']:
-                            return self.write_api_response("", False, "Test Already added in the Black Strip")
-                    res.append(dt)
-                    writeFile(fl, res)
-            elif file_name not in os.listdir(file_abspath):
-                writeFile(fl, [dt])
-            return self.write_api_response(1)
         elif self.get_argument(delete_exam, None) is not None:
             delete_url = self.get_body_argument('delete_url')
-            file_abspath = "static/json/homepage_black_strip/%s_black_strip.json" % self.eg_hosttable_prefix
+            file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s_black_strip.json" % self.eg_hosttable_prefix
             with open(file_abspath, 'r') as f:
                 res = f.read()
                 res = escape.json_decode(res)
@@ -1424,6 +1411,24 @@ class ajaxCW_Homepage(BaseHandler):
                     res.remove(idx)
                     break
             writeFile(file_abspath, res)
+
+        elif self.get_argument(save_final_json, None) is not None:
+            exam_card_count = int(self.get_argument('exam_card_count'))
+            data = []
+            for idx in range(exam_card_count+1):
+                url = self.get_body_argument("%s_url" % idx)
+                name = self.get_body_argument("%s_name" % idx)
+                tests_count = self.get_body_argument("%s_tests_count" % idx)
+                dt = {
+                    "name": name,
+                    "url": url,
+                    "tests_count": tests_count
+                }
+                data.append(dt)
+            json_name = "%s_black_strip.json" % self.eg_hosttable_prefix
+            file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s" % json_name
+            writeFile(file_abspath, data)
+            return self.write_api_response(1)
 
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
