@@ -358,20 +358,27 @@ function saveFinalExams() {
 }
 
 function deleteExamCard(obj) {
-    $(obj).parent().fadeOut(500);
-    $(obj).parent().remove();
-    EXAM_CARD_COUNT = $('#exam_card_count').val() - 1;
-    $('#exam_card_count').val(EXAM_CARD_COUNT);
-    $.each( $('.slick-slide'), function(idx, node) {
-        $(node).find('.url').attr("id", `${idx}_url`);
-        $(node).find('.url').attr("name", `${idx}_url`);
-        $(node).find('.name').attr("id", `${idx}_name`);
-        $(node).find('.name').attr("name", `${idx}_name`);
-        $(node).find('.tests_count').attr("id", `${idx}_tests_count`);
-        $(node).find('.tests_count').attr("name", `${idx}_tests_count`);
-    });
-    $('#saveBtn').fadeIn(500);
-    $('#resetBtn').fadeIn(500);
+    if($('.slick-slide').length>1) {
+        $(obj).parent().fadeOut(500);
+        $(obj).parent().remove();
+        EXAM_CARD_COUNT = $('#exam_card_count').val() - 1;
+        $('#exam_card_count').val(EXAM_CARD_COUNT);
+        $.each( $('.slick-slide'), function(idx, node) {
+            $(node).find('.url').attr("id", `${idx}_url`);
+            $(node).find('.url').attr("name", `${idx}_url`);
+            $(node).find('.name').attr("id", `${idx}_name`);
+            $(node).find('.name').attr("name", `${idx}_name`);
+            $(node).find('.tests_count').attr("id", `${idx}_tests_count`);
+            $(node).find('.tests_count').attr("name", `${idx}_tests_count`);
+        });
+        $('#saveBtn').fadeIn(500);
+        $('#resetBtn').fadeIn(500);
+    } else {
+        $('.slick_addition').removeClass('slick-initialized');
+        $('.slick_addition').removeClass('slick-slider');
+        $('.slick_addition').html('');
+        EmptyExamStripBody();
+    }
 }
 
 function resetExamStrip() {
@@ -517,7 +524,7 @@ function EmptyExamStripBody() {
     $('.slick_addition').removeClass('slick-initialized');
     $('.slick_addition').removeClass('slick-slider');
     var html = `
-        <div class="text-center" style="margin-top: 55px;">
+        <div class="text-center" style="margin-top: 67px;">
             <div>
                 <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
             </div>
@@ -548,7 +555,7 @@ function addSingleExamCard(data) {
                 <input class="url" style="display:none;" name="${EXAM_CARD_COUNT}_url" id="${EXAM_CARD_COUNT}_url">
                 <input class="name" style="display:none;" name="${EXAM_CARD_COUNT}_name" id="${EXAM_CARD_COUNT}_name">
                 <input class="tests_count" style="display:none;" name="${EXAM_CARD_COUNT}_tests_count" id="${EXAM_CARD_COUNT}_tests_count">
-                <a href="${data['url']}">
+                <a href="${data['url']}" target="_blank">
                     <h3>
                         ${data['name']}
                         <hr style="border-top: 1px solid #f18104; width:40%; margin: -4px 49px;">
