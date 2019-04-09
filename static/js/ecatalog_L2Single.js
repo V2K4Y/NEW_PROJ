@@ -60,8 +60,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.goToUnlock = function (arg) {
 		var t = 100;
 		$timeout(function(){
-			$location.hash('unlockTest');
-			anchorSmoothScroll.scrollTo('unlockTest');
+			$location.hash(arg);
+			anchorSmoothScroll.scrollTo(arg);
 		}, t);
 	}
 
@@ -93,11 +93,20 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.mega_test_count = 0;
 	var current_subdata_id = 0;
 	var allPKG = {};
+	$scope.leftSideBar = [];
+	$scope.FirstElement = [];
+	$scope.main_min_height = "";
+	$scope.top = "";
+	$scope.footTop = "";
+	$scope.maxY = "";
+	$scope.maxDiscount = 0;
+
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
 
 	$scope.load = function() {
+		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
 		// if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
 		// 	// $scope.show_pk();
@@ -121,19 +130,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
-					if($location.search().id) {
-						var searchId = $location.search().id;
-						var L3IndexId = $scope.all_test.L3.findIndex(akey => akey.id == searchId);
-						if(L3IndexId > -1) {
-							$scope.load_another_data($scope.all_test.L3[L3IndexId].name, $scope.all_test.L3[L3IndexId].url);
-						}
-					}
+					$timeout(function() {
+						$scope.main_min_height = ($(".snaks_sidebar_fixed").height() + 30) + 'px';
+					}, 500);
+					$scope.setSideBarPosition();
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
 					$scope.all_test.L3[index_id].L4 = data;
 					$scope.sub_data = $scope.all_test.L3[index_id];
 					$scope.toggle_div($scope.sub_data.name);
+					$scope.updateCord(1);
 				}
 				$scope.show_pk();
 				var temp = [];
@@ -143,7 +150,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						if (!$scope.all_test.package_bought) {
 							for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
 								if ($scope.sub_data.L4[i].L5[j][5]) {
-									++ $scope.sub_data.L4[i].free;
+									++ $scope.sub_data.L4[i].free; 
 								}
 							}
 						}
@@ -152,7 +159,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 				$scope.check_l5_zero();
 				$scope.ajaxLoading = false;
-				$scope.sub_data.L4 = temp;
+				$scope.sub_data.L4 = temp;	
 			}
 		},
         function(error) {
@@ -184,11 +191,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.toggle_div($scope.sub_data.name);
 			$scope.check_l5_zero();
 			$scope.show_pk();
+			$scope.updateCord(1);
 		}
 		else {
 			$scope.ajaxLoading = true;
-			$scope.get_test_details("GET", next_url, sub_name);
+			$timeout(function() {
+				$scope.get_test_details("GET", next_url, sub_name);
+			}, 1000);
 		}
+		$scope.goToUnlock('TS_exam_testSeries');
 	}
 	$scope.show_pk = function(){
 		$scope.pk = true;
@@ -212,6 +223,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				allPKG[current_subdata_id] = $scope.package_data;
 				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
 				$.each($scope.package_data.data, function(index, data) {
+					var tempDis = $scope.pack_discount(data[0], data[1]);
+					$scope.maxDiscount = $scope.maxDiscount < tempDis ? tempDis : $scope.maxDiscount;
 					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
 						$scope.normalPack.push(data);
 					}
@@ -346,6 +359,77 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		result_html += `</ul>`;
 		return result_html;
+	}
+	$scope.loadDesc = function() {
+		req = {
+			method: 'GET',
+			url: $("#descPath").text()
+		};
+		$http(req).then(function(response) {
+			data = response.data;
+			$scope.FirstElement = [data[0].sidebar_title, data[0].card_title, data[0].card_desc];
+			angular.forEach(data, function(value, index) {
+				if(index > 0) {
+					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
+				}
+			});
+			// $scope.setSideBarPosition();
+		},
+		function(error) {
+            console.log("Something went wrong! Please try again later!");
+        });
+	}
+	$scope.setSideBarPosition = function (aa=null) {
+		$timeout(function() {
+			$scope.top = $('#sidebar').offset().top - parseFloat($('#sidebar').css('marginTop').replace(/auto/, 0));
+			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
+			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
+			$(window).scroll(function(evt) {
+				var y = $(this).scrollTop();
+				if (y > $scope.top) {
+					if (y < $scope.maxY) {
+						$('#sidebar').addClass('fixed').removeAttr('style');
+					} else {
+						
+						$('#sidebar').removeClass('fixed').css({
+							position: 'absolute',
+							top: ($scope.maxY - $scope.top) + 'px'
+						});
+					}
+				} else {
+					$('#sidebar').removeClass('fixed');
+				}
+			});
+		}, 500);
+	}
+	$scope.transformSpace = function(data) {
+		return data ? data.replace(/ /g, '_') : data;
+	}
+	$scope.parseYourJSON = function (arg) {
+		return arg ? JSON.parse(arg) : arg;
+	}
+	$scope.updateCord = function () {
+		$timeout(function(arg = null) {
+			// $scope.top = $('#sidebar').offset().top - parseFloat($('#sidebar').css('marginTop').replace(/auto/, 0));
+			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
+			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
+			if(arg != null) {
+				var y = $(this).scrollTop();
+				if (y > $scope.top) {
+					if (y < $scope.maxY) {
+						$('#sidebar').addClass('fixed').removeAttr('style');
+					} else {
+						
+						$('#sidebar').removeClass('fixed').css({
+							position: 'absolute',
+							top: ($scope.maxY - $scope.top) + 'px'
+						});
+					}
+				} else {
+					$('#sidebar').removeClass('fixed');
+				}
+			}
+		}, 500);
 	}
 }]);
 })(angular);
