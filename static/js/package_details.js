@@ -25,6 +25,9 @@
 		$scope.verifyMSG = "";
 		$scope.signupERROR = "";
 		$scope.payment_data = {};
+		$scope.allSTATES = [];
+		$scope.offlineTXNID = "";
+		$scope.user_data = {};
 		$scope.load = function () {
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
@@ -36,6 +39,7 @@
 					$scope.loggedin = true;
 				}
 			},1000);
+			getAllStates();
 		}
 		var get_product_details = function () {
 			$http({method:'GET', url:'/api/v1' + location.pathname, headers:{'Content-Type':'application/json'}}).then(function(response){
@@ -332,8 +336,6 @@
 		$scope.unlock_full_coupon = function () {
 			var coupon_code = $("#coupon_code").val();
 			var product_id = $("#pack_id").val();
-			console.log(coupon_code);
-			console.log(product_id);
 			var req = {
                 method: 'POST',
                 url: '/payment',
@@ -364,6 +366,69 @@
             function(){
                 console.log("Something went wrong! Please try again later!");
             });
+		}
+		var getAllStates = function() {
+			$http({method:"GET",url:'/static/json/states.json'}).then(function(response){
+				$scope.allSTATES = response.data;
+			},
+			function(){
+				console.log("Something went wrong! Please try again later!!");
+			});
+		}
+		$scope.init_COD = function(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone) {
+			$("#signupLoadingPayment").show();
+			var pack_id = $("#pack_id").val();
+			var coupon_code = $("#coupon_code").val();
+			var codDetails = {
+				'name': user_name,
+				'email': user_email,
+				'address': user_address,
+				'city': user_city,
+				'pincode': user_pincode,
+				'state': user_state.name,
+				'phone': user_phone
+			};
+			var req = {
+				method: 'POST',
+				url: '/payment/gateways/offline_mode',
+				data: {
+					'pack_id': pack_id,
+					'coupon_code': coupon_code,
+					'cod_data': codDetails,
+					'pay_type': 'COD'
+				}
+			};
+			$http(req).then(function(response) {
+				setTimeout(function() {
+				if(response.data.status) {
+					$scope.offlineTXNID = response.data.result.data.txnid;
+					$(".offline_payment").slideUp();
+					$(".offline_conf").show();
+				}
+				$("#signupLoadingPayment").hide();
+			}, 1000);
+			},
+			function(){
+				console.log("Something went wrong! Please try again later!");
+			})
+		}
+		$scope.get_user_data = function() {
+			$("#signupLoadingPayment").fadeIn();
+			$http({
+				method: 'GET',
+				url: '/api/v1/mytests/profilecard'
+			}).then(function(response) {
+				$scope.user_data = response.data.result.data;
+				$scope.user_name = $scope.user_data.name;
+				$scope.user_email = $scope.user_data.email;
+				$scope.user_phone = parseInt($scope.user_data.phone_no);
+				$timeout(function(){
+					$("#signupLoadingPayment").fadeOut();
+				},500);
+			},
+			function(error) {
+				console.log("Something went wrong! Please try again later!");
+			});
 		}
 	}]);
 })(angular);

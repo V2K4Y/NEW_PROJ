@@ -1754,3 +1754,250 @@ ul.report_breadcrumb li a:hover {
   text-align: center;
   margin: 0 0 8px 0;
 }
+
+.TsC_calender {
+	border: 1px solid #e1e1e1;
+	background: #fff;
+	padding: 10px 9px;
+	width: 300px;
+	font-family: Raleway-Medium;
+	margin: 25px 0 25px 0;
+}
+.TsC_weekdays {
+	margin: 0;
+	padding: 10px 5px;
+}
+.TsC_weekdays li {
+	display: inline-block;
+	width: 34px;
+	color: #666;
+	text-align: center;
+	text-transform: uppercase;
+}
+.TsC_days {
+	padding: 10px 5px;
+	margin: 0;
+}
+.TsC_days li {
+	list-style-type: none;
+	display: inline-block;
+	width: 14% !important;
+	text-align: center;
+	margin-bottom: 5px;
+	font-size: 15px;
+	color: #777;
+	font-family: Roboto;
+	cursor: pointer;
+}
+.TsC_days li .active {
+	padding: 4px 6px;
+	background: #f99d16;
+	color: white !important;
+	border-radius: 50%;
+}
+.TsC_calndrMonth {
+	position: relative;
+}
+.TsC_calndrMonth .btn {
+	background: None !important;
+	color: #505050;
+	font-family: Raleway-Medium;
+	font-size: 18px;
+	border: none;
+	outline: none !important;
+}
+.TsC_calndrMonth .btn:focus, .TsC_calndrMonth .btn:hover {
+	background: None !important;
+	color: #505050 !important;
+	border: none;
+}
+.TsC_calndrMonth>.dropdown-toggle.btn-primary{
+	color: #505050 !important;
+}
+.TsC_calndrYear>.dropdown-menu {
+    font-family: Roboto;
+}
+.TsC_calndrYear .btn {
+	font-size: 14px;
+	font-family: Roboto;
+}
+.TsC_Icon {
+	margin: 0px auto 0px;
+	display: block;
+	text-align: center;
+}
+.TsC_Icon img {
+	display: inline-block;
+	transform: translateY(-4px);
+}
+.TsC_Heading {
+	font-family: Raleway-semibold;
+	display: inline-block;
+	font-size: 22px;
+	color: #202020;
+	margin: 3px 0 6px 0;
+}
+.TsC_upComingLink {
+	display: block;
+	text-align: right;
+	font-size: 12px;
+	color: #969696;
+}
+.TsC_upComingLink::before {
+	display: inline-block;
+	content: '';
+	-webkit-border-radius: .375rem;
+	border-radius: .375rem;
+	height: .6rem;
+	width: .6rem;
+	margin-right: .5rem;
+	background-color: #f99d18;
+	vertical-align: middle;
+	transform: translateY(-1px);
+}
+.eventBlock {
+	margin: 10px 0 10px 0;
+	text-align: center;
+	position: relative;
+}
+.eventBlock .TsC_ArrowBack {
+	margin: 5px 0 0 5px;
+	position: absolute;
+	left: 0;
+}
+.eventBlock .eventArrow {
+	color: #898989;
+	font-size: 18px;
+}
+.TsC_fontChange {
+	font-family: Roboto;
+}
+.eventBlock .TsC_monthName {
+	color: #202020;
+	font-size: 21px;
+	margin: 0 9px 0 9px;
+}
+.TsC_eventScroll {
+	max-height: 376px;
+	min-height: 380px;
+	overflow-y: auto;
+}
+.eventDetails {
+	position: relative;
+	overflow: hidden;
+	background: #e5f3fe;
+	padding: 10px 5px;
+	margin: 14px 0 10px 0;
+	border-radius: 4px;
+}
+.event_OrangeBg {
+	background: #ffeed4;
+}
+.event_GreenBg {
+	background: #deffe2;
+}
+.event_purpleBg {
+	background: #e6dffe;
+}
+.TsC_Evnt_left,.TsC_Evnt_right{
+	float: left;
+	padding: 4px 4px;
+}
+.TsC_Evnt_left {
+	width: 70%;
+}
+.TsC_Evnt_right{
+	width: 29%;
+}
+.calender_DetailsName {
+	color: #161922;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	max-width: 99%;
+	white-space: nowrap;
+}
+.exam_DetailTime {
+	font-family: Roboto;
+	color: #151922;
+	font-weight: 700;
+	text-overflow: ellipsis;
+	font-size: 15px;
+}
+#ScrollStyle::-webkit-scrollbar{
+width:5px;
+background-color:#ececec;
+}
+#ScrollStyle::-webkit-scrollbar-thumb{
+background-color:#b3b3b3;
+border-radius:0px;
+}
+#ScrollStyle::-webkit-scrollbar-thumb:hover{
+background-color:#b3b3b3;
+}
+#ScrollStyle::-webkit-scrollbar-thumb:active{
+background-color:#A6393D;
+border:1px solid #333333;
+} 
+.TsC_eventShow {
+	display: none;
+}
+.More_monthView_Details,.monthView_Details {
+	position: relative;
+}
+.monthView_Details {
+	max-height: 90px;
+	min-height: 83px;
+}
+.event_blue{
+	background: #e5f3fe;
+}
+.eventDetails {
+	padding: 10px 5px;
+	margin: 14px 0 10px 0;
+	border-radius: 4px;
+	max-height: 120px;
+	min-height: 120px;
+	background: #e5f3fe;
+	overflow: hidden;
+	position: relative;
+}
+.View_moreEvnt_a {
+	color: #161922;
+	font-size: 20px;
+	text-align: center;
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+}
+@media (min-width:280px) and (max-width:767px){
+  .TsC_calender {
+      width: 95%;
+      margin: 26px auto 25px;
+  }
+  .TsC_weekdays li,.TsC_days li {
+      width: 13%;
+  }
+  
+  }
+  .start_test_btn {
+    text-align: center;
+    border: 1px solid #a7f0b8;
+    padding: 1px 5px;
+    border-radius: 11px;
+    background: #f0faf2;
+    color: #3d3d3f;
+  }
+  .cal_loader {
+    display: none;
+    background: #686060c2;
+    position: absolute;
+    width: 92%;
+    height: 88%;
+    top: 22px;
+    left: 14px;
+    border-radius: 5px;
+  }
+  .cal_loader img {
+    width: 12%;
+    margin-top: 49%;
+  }

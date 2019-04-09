@@ -63,7 +63,7 @@
                             <div class="help-block text-muted">Background color used on homepage</div>
                         </div>
                     </div>
-                    <div class="row">
+                    <div class="form-group row">
                         <label class="col-md-3">
                             <div>Displayed User's Count</div>
                         </label>
@@ -79,7 +79,20 @@
                                     </select>&nbsp;&nbsp;% EduGorilla's Count
                                 </label>
                             </div>
-                            <div class="help-block text-muted">Changes the count of total numbers users displayed on site</div>
+                            <div class="help-block text-muted">Changes total count of users displayed on homepage</div>
+                        </div>
+                    </div>
+                    <!-- Last "row" in this card shouldn't have class "form-group" to prevent extra padding between "row" and "card-footer" -->
+                    <div class="row">
+                        <label class="col-md-3">
+                            <div>Display Activation Key</div>
+                        </label>
+                        <div class="col-md-9">
+                            <label class="switch-sm switch-label switch-pill switch-primary">
+                                <input class="switch-input" type="checkbox" id="masthead_show_actv_key" name="masthead_show_actv_key" value="1">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                            <div class="help-block text-muted">Show / Hide <u>Activation Key</u> displayed on site header</div>
                         </div>
                     </div>
                 </div>

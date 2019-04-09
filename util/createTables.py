@@ -114,13 +114,69 @@ CREATE TABLE eg_%s_section_subscription (
 '''
 
 ################################################################################################################
+# Tables for classroom assistance program
 
+# User group table
+eg_user_groups = '''
+CREATE TABLE eg_%s_user_groups (
+    ID SERIAL NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+# Holds mapping between "user groups" & "user"
+eg_group_user_map = '''
+CREATE TABLE eg_%s_group_user_map (
+    ID SERIAL NOT NULL,
+    user_group_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups,
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users,
+    UNIQUE(user_group_id, user_id)
+);
+'''
+
+# Test schedules table
+eg_test_schedules = '''
+CREATE TABLE eg_%s_test_schedules (
+    ID SERIAL NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    sch_start TIMESTAMP WITH TIME ZONE NOT NULL,
+    sch_end TIMESTAMP WITH TIME ZONE NOT NULL,
+    user_group_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups
+);
+'''
+
+# Holds mapping between "Test Schedules" & "L5"
+eg_test_schedule_l5_map = '''
+CREATE TABLE eg_%s_test_schedule_l5_map (
+    ID SERIAL NOT NULL,
+    sch_id INTEGER NOT NULL,
+    l5_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (sch_id) REFERENCES eg_%s_test_schedules,
+    FOREIGN KEY (l5_id) REFERENCES eg_tests,
+    UNIQUE(sch_id, l5_id)
+);
+'''
 
 ############################
-# For user-management
-#   • Access level is for deciding the rights associated with user
-#   • Currently a normal user starts at 9
-#   • Main admin is at 0
+'''
+For user-management
+   • Access level is for deciding the rights associated with user
+       • Level 9: Normal user
+       • Level 7: Ops team normal user. Basic WL Admin access for Inserting, Editing Questions
+       • Level 6: Ops team head user. Basic + Advanced usage like L3, L4 creation
+       • Level 4: Admin with all access to WL Admin like Payments, etc.
+'''
 eg_users = '''
 CREATE TABLE eg_%s_users (
     ID SERIAL NOT NULL,
@@ -368,6 +424,13 @@ For testpackages that will be offered
         • PT_3 : Unlocks all Non-Prestigious L0
         • PT_4 : Unlocks 1 L2
         • PT_5 : Unlocks 1 L3
+        • PT_6 : Unlocks all L0
+
+"bundle_id"
+    • This column is meant to identify packages that belong to the same "group".
+      By "group", it implies that they unlock the same exams, but differ in terms of validity, as a consequence of which they can differ in price as well.
+    • Hence packages in same group will have matching bundle_id
+    • As of now they are supposed to be automatically updated by the utility "util/auto_update/autoAssignBundleIdToPackages.py"
 
 "level_applicable" implies the level on which the package is applicable
     • 0: Applicable on level 0
@@ -384,6 +447,7 @@ CREATE TABLE eg_exam_packages (
     ID SERIAL NOT NULL,
     pack_name VARCHAR(255) NOT NULL,
     pack_type VARCHAR(5) NOT NULL,
+    bundle_id INTEGER NOT NULL,
     description TEXT NOT NULL,
     price NUMERIC(7, 2) NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
@@ -527,7 +591,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
@@ -555,7 +619,7 @@ CREATE TABLE eg_%s_payment_transactions (
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
@@ -608,6 +672,29 @@ CREATE TABLE eg_%s_report_question (
 );
 '''
 
+############################################ OFFER TABLES #####################################################
+
+eg_offers = '''
+CREATE TABLE eg_%s_offers (
+    ID SERIAL,
+    offer_name VARCHAR(255) NOT NULL,
+    offer_img_info TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+eg_offer_package_map = '''
+CREATE TABLE eg_%s_offer_package_map (
+    ID SERIAL,
+    offer_id INTEGER NOT NULL,
+    package_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(offer_id) REFERENCES eg_%s_offers(ID),
+    FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID)
+);
+'''
+
 ################################################################################################################
 # Whitelabel clients
 
@@ -630,6 +717,10 @@ CREATE TABLE eg_whitelabel_clients (
     domain VARCHAR(255) UNIQUE NOT NULL,
     fqdn VARCHAR(255) UNIQUE NOT NULL,
     payu_exclusive BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_clap BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_offers BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_offline_pay BOOLEAN NOT NULL DEFAULT FALSE,
+    show_poweredby BOOLEAN NOT NULL DEFAULT TRUE,
     affiliate_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
@@ -722,6 +813,38 @@ CREATE TABLE eg_global_revenue_settlement (
 );
 '''
 
+'''
+For capturing offline payments like COD, PayTM wallet
+  • txnid        : Local transaction id for edugorilla shared to users
+  • amount       : Final amount with or withou using coupon
+  • coupon_id    : Can be NULL if you don't use any coupon
+  • status       : Staus of the offline Payment
+                    0 - Pending
+                    1 - Dispatched
+                    2 - Confirmed
+                    3 - Canceled
+  • pay_type     : Type of offline payment like COD or PayTM wallet
+  • full_address : Address of the buyer
+'''
+eg_offline_payment_session = '''
+CREATE TABLE eg_%s_offline_payment_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupon_id INTEGER,
+    package_id INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    status NUMERIC(1) NOT NULL,
+    pay_type VARCHAR(5) NOT NULL,
+    full_address TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -763,8 +886,9 @@ def getHomepageMasthead():
     data = {
         'tagline': 'SAVE YOUR STUDY TIME UPTO 40%',
         'background': ["c92627", "f8693d"],
-        'usm_so': '1',
-        'usm_cceg': 0
+        'usm_so': '1',              # User Metric Show Original
+        'usm_cceg': 0,              # User Metric Current Count EduGorilla
+        'show_actv_key': '1'        # Show Activation Key
     }
     return json.dumps(data)
 
@@ -818,7 +942,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['bank_name', ''],
             ['homepage_slider', getHomepageSlider()],
             ['homepage_banner', getHomepageBanner(brand_name)],
-            ['homepage_masthead', getHomepageMasthead()]
+            ['homepage_masthead', getHomepageMasthead()],
+            ['seo_google_analytics_id', '']
     ]
 
     async with pool.acquire() as connection:
@@ -848,6 +973,13 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_signup_temp_session % eg_hosttable_prefix)
+            await connection.execute(eg_offline_payment_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_groups % eg_hosttable_prefix)
+            await connection.execute(eg_test_schedules % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_test_schedule_l5_map % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_offers % eg_hosttable_prefix)
+            await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

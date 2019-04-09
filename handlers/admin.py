@@ -1,10 +1,10 @@
-from .base import BaseHandler, adminauthenticated, privdomainauthenticated, userLevel7, userLevel6
+from .base import BaseHandler, adminauthenticated, privdomainauthenticated, userLevel7, userLevel6, userLevel5
 from tornado.web import escape
 from tornado.ioloop import IOLoop
 import random, os, re
 from uuid import uuid4
 from hashlib import sha256
-from settings import replaceImage, replaceSupSub, externalServices, privilegeClientL1L2L3L4Creation
+from settings import replaceImage, replaceSupSub, externalServices, privilegeClientL1L2L3L4Creation, broadcastUpdate
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 from datetime import datetime
 from tornado.web import escape, HTTPError
@@ -57,41 +57,6 @@ class UserCreate(BaseHandler):
                                                                                     ($1, 'coi', '[]'), \
                                                                                     ($1, 'profile_pic', '');"
                 await connection.execute(q, uid, city, state, qualification)
-        self.redirect("/admin")
-
-
-class PackageAllot(BaseHandler):
-    @privdomainauthenticated
-    @userLevel6
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT * FROM eg_%s_users ORDER BY user_name;" % self.eg_hosttable_prefix
-                users = await connection.fetch(q)
-        self.render("admin/package_allot.html", users=users)
-
-    @privdomainauthenticated
-    @userLevel6
-    async def post(self):
-        pack_id = int(self.get_body_argument('pack'))
-        user_id = int(self.get_body_argument('us'))
-        token = await IOLoop.current().run_in_executor(None, uuid4)
-        token = token.hex
-        txnid = 'EG_%s_%s' % (token, str(random.randint(0,10000)))
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Getting package information
-                q = "SELECT price FROM eg_exam_packages WHERE ID=%s" % pack_id
-                price = await connection.fetchval(q)
-                self.settings['log'].info(" ## DB_CALL: Getting package details for pack %s." % pack_id)
-                # Updaing eg_payment_transactions
-                q = "INSERT INTO eg_%s_payment_transactions (user_id, txnid, amount) VALUES ($1, $2, $3) RETURNING ID;" % self.eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, user_id, txnid, price)
-                self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for txnid %s." % txnid)
-                # Updating eg_user_id_package_map
-                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
-                await connection.execute(q, user_id, pack_id, transaction_id)
-                self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (user_id, pack_id))
         self.redirect("/admin")
 
 
@@ -474,7 +439,7 @@ class TaxonomyCreateL1(BaseHandler):
                 L1_id = await connection.fetchval(q, L1_name, L0_id)
                 # When privileged client creates an L1, update all WL clients that have the parent L0 subscribed.
                 # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
-                await privilegeClientL1L2L3L4Creation(connection, 1, L1_id, L0_id)
+                await privilegeClientL1L2L3L4Creation(connection, 1, L1_id, L0_id, include_priv_client=True)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -509,7 +474,7 @@ class TaxonomyCreateL2(BaseHandler):
                 L2_id = await connection.fetchval(q, L2_name, L1_id)
                 # When privileged client creates an L2, update all WL clients that have the parent L1 subscribed.
                 # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
-                await privilegeClientL1L2L3L4Creation(connection, 2, L2_id, L1_id)
+                await privilegeClientL1L2L3L4Creation(connection, 2, L2_id, L1_id, include_priv_client=True)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -765,7 +730,7 @@ class TaxonomyReorder(BaseHandler):
 
 #################################################
 #################################################
-# Delete Taxonomy
+# Delete / Duplicate Taxonomy
 
 class TaxonomyDeleteL5(BaseHandler):
     @privdomainauthenticated
@@ -803,6 +768,125 @@ class TaxonomyDeleteL5(BaseHandler):
                 q = "DELETE FROM eg_tests WHERE ID = $1;"
                 await connection.execute(q, L5_id)
         return self.redirect('/admin/taxonomy_delete/L5')
+
+
+class TaxonomyDuplicate(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    def get(self):
+        level = self.get_argument('level')
+        if level == '3':
+            return self.render('admin/taxonomy/taxonomy_duplicate_L3.html')
+        elif level == '5':
+            return self.render('admin/taxonomy/taxonomy_duplicate_L5.html')
+        else:
+            self.write('<h1>Invalid Level</h1>')
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        level = self.get_argument('level')
+        if level == '3':
+            #############################################################
+            data = escape.json_decode(self.request.body)
+            source_l3_id = int(data['source_l3_id'])
+            destination_l2_id = int(data['destination_l2_id'])
+            #############################################################
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Ensure that no L3 with same name exists in destination
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_sections
+                        WHERE section_name IN (SELECT section_name FROM eg_sections WHERE ID=$1)
+                        AND exam_id=$2 AND origin_wl_id=$3 AND level=3;
+                        '''
+                    if await connection.fetchval(q, source_l3_id, destination_l2_id, self.eg_hosttable_prefix):
+                        return self.write_api_response("", False, "<h1>L3 already exists with the same name</h1>")
+
+                    # Duplicate L3
+                    q = '''
+                        INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id)
+                            SELECT section_name, $1, popularity, level, origin_wl_id
+                            FROM eg_sections WHERE ID=$2
+                        RETURNING ID;
+                        '''
+                    new_l3_id = await connection.fetchval(q, destination_l2_id, source_l3_id)
+                    # Auto-subscribe all WL Clients with new L3
+                    await privilegeClientL1L2L3L4Creation(connection, 3, new_l3_id, destination_l2_id, include_priv_client=True)
+                    # Duplicate all L4's owned by current WL_ID in that L3, into newly created L3.
+                    q = "SELECT ID FROM eg_sections WHERE parent_id=$1 AND origin_wl_id=$2 AND level=4;"
+                    for L4 in await connection.fetch(q, source_l3_id, self.eg_hosttable_prefix):
+                        q = '''
+                            INSERT INTO eg_sections(section_name, parent_id, exam_id, popularity, level, origin_wl_id)
+                                SELECT section_name, $1, $2, popularity, level, origin_wl_id
+                                FROM eg_sections WHERE ID=$3
+                            RETURNING ID;
+                            '''
+                        new_l4_id = await connection.fetchval(q, new_l3_id, destination_l2_id, L4['id'])
+                        # Auto-subscribe all WL Clients with new L4
+                        await privilegeClientL1L2L3L4Creation(connection, 4, new_l4_id, new_l3_id, include_priv_client=True)
+                        q = '''
+                            SELECT ET.ID FROM eg_tests AS ET
+                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                            WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
+                            '''
+                        for L5 in await connection.fetch(q, L4['id'], self.eg_hosttable_prefix):
+                            # Update eg_tests
+                            q = '''
+                                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                                    SELECT test_name, qdata, answer, sect_data, duration, $2
+                                    FROM eg_tests WHERE ID=$1
+                                RETURNING ID;
+                                '''
+                            new_l5_id = await connection.fetchval(q, L5['id'], new_l4_id)
+                            # Update eg_test_meta
+                            q = '''
+                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
+                                    SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                                    FROM eg_test_meta WHERE ID=$2;
+                                '''
+                            await connection.execute(q, new_l5_id, L5['id'])
+                    return self.write_api_response(1)
+
+        elif level == '5':
+            #############################################################
+            data = escape.json_decode(self.request.body)
+            source_l5_id = int(data['source_l5_id'])
+            destination_l4_id = int(data['destination_l4_id'])
+            #############################################################
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Ensure that no test with same name exists in destination
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
+                        WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
+                        AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
+                        '''
+                    if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
+                        return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
+                    # Update eg_tests
+                    q = '''
+                        INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                            SELECT test_name, qdata, answer, sect_data, duration, $2
+                            FROM eg_tests WHERE ID=$1
+                        RETURNING ID;
+                        '''
+                    new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
+                    # Update eg_test_meta
+                    q = '''
+                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
+                            SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                            FROM eg_test_meta WHERE ID=$2;
+                        '''
+                    await connection.execute(q, new_l5_id, source_l5_id)
+            return self.write_api_response(1)
+
+        else:
+            raise HTTPError(403, "Invalid level")
+
 
 #################################################
 #################################################
@@ -1240,6 +1324,31 @@ class updateAjaxUserInfo(BaseHandler):
         ''' % (res['user_name'], res['user_email'], res['user_phone'])
         self.write(data)
 
+
+class ajaxToggleFeature(BaseHandler):
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        if self.get_argument('render', None) is not None:
+            self.render("admin/features_toggle.html")
+        if self.get_argument('get_data', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT id, domain, payu_exclusive, show_poweredby, ft_allow_clap, ft_allow_offers, ft_allow_offline_pay FROM eg_whitelabel_clients ORDER BY id;"
+                    results = await connection.fetch(q)
+            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'] ] for res in results ]
+            self.write_api_response(data)
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        wc_id = self.get_argument("wc_id")
+        feature_name = self.get_argument("feature")
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % ( feature_name, feature_name)
+                await connection.execute(q, int(wc_id) )
+        await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
 class getSortingGroupSignature(BaseHandler):
     @privdomainauthenticated

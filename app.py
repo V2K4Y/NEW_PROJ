@@ -33,6 +33,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
             (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
+            # API : Offers
+            (r"/api/v1/offers", handlers.api.Offers),
             # API: Testapp
             (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
@@ -66,6 +68,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment
             (r"/payment", handlers.api.PaymentHandler),
+            (r"/payment/gateways/offline_mode", handlers.api.OfflineModePrePayment),
             (r"/payment_transition_nologin", handlers.api.PaymentTransitionNologin),
             (r"/payment/gateways/zero_amount_bypass", handlers.api.ZeroAmountPostPayment),
             (r"/payment/gateways/payu", handlers.api.PayUMoneyPostPayment),
@@ -79,6 +82,9 @@ class Application(tornado.web.Application):
             # API: Feedback
             (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
             ##################
+            # Classroom Assistance
+            (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
+            ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
@@ -89,12 +95,17 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/publish_pending", handlers.wl_admin.PublishPending),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
+            (r"/wl_admin/offers/create", handlers.wl_admin.CreateOffers),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/customize_homepage", handlers.wl_admin.CustomizeHomepage),
             (r"/wl_admin/activity/payment", handlers.wl_admin.PaymentActivity),
+            (r"/wl_admin/activity/payment_offline", handlers.wl_admin.PaymentOfflineActivity),
             (r"/wl_admin/activity/student", handlers.wl_admin.StudentActivity),
             (r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
+            (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
+            (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
+            (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
             (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
@@ -102,12 +113,17 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_content_publish_pending", handlers.wl_admin.ajaxPublishPending),
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
             (r"/api/v1/wl_admin/ajax_payment_activity", handlers.wl_admin.ajaxPaymentActivity),
+            (r"/api/v1/wl_admin/ajax_payment_offline_activity", handlers.wl_admin.ajaxPaymentOfflineActivity),
             (r"/api/v1/wl_admin/ajax_student_activity", handlers.wl_admin.ajaxStudentActivity),
             (r"/api/v1/wl_admin/ajax_student_activity_test_details", handlers.wl_admin.ajaxStudentActivityTestDetails),
             (r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
             (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
+            (r"/api/v1/wl_admin/classroom_assist/schedules", handlers.wl_admin.ajaxClassroomSchedules),
+            (r"/api/v1/wl_admin/classroom_assist/users", handlers.wl_admin.ajaxClassroomUsers),
+            (r"/api/v1/wl_admin/classroom_assist/groups", handlers.wl_admin.ajaxClassroomGroups),
+            (r"/api/v1/wl_admin/ajax_offers", handlers.wl_admin.ajaxOffers),
             ##################
             # Broadcast Handlers
             (r"/wl_admin/memrefresh/wlclient", handlers.broadcast.WLClientRefresh),
@@ -115,7 +131,6 @@ class Application(tornado.web.Application):
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/user_create", handlers.admin.UserCreate),
-            (r"/admin/package_allot", handlers.admin.PackageAllot),
             (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
@@ -141,6 +156,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_rename/L5", handlers.admin.TaxonomyRenameL5),
             (r"/admin/taxonomy_reorder", handlers.admin.TaxonomyReorder),
             (r"/admin/taxonomy_delete/L5", handlers.admin.TaxonomyDeleteL5),
+            (r"/admin/taxonomy_duplicate", handlers.admin.TaxonomyDuplicate),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
@@ -156,6 +172,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder),
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
+            (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
             ##########################################################################################
             # Global users
             (r"/global_user/login", handlers.global_user_common.Login),
@@ -189,6 +206,7 @@ async def init():
     config = await settings.get_config()                                # Get config
     await settings.generate_menu(config['pool'])                        # Generate base.html with staic menu
     await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
+    await settings.generatePackageBundleLocationJSON(config['pool'])    # Generate JSON for package bundles location
     await settings.initializeWhiteLabelClientConfig(config)
     return config
 

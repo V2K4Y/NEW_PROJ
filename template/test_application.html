@@ -453,6 +453,7 @@
 										<th>Negative Marks</th>
 										<th>Positive Marks</th>
 										<th ng-if="test_data.sec_timing">Sectional Timing</th>
+										<th ng-if="optionalCats.length > 0">Type</th>
 									</tr>
 								</thead>
 								<thead ng-if="viewLangINS=='HIN'">
@@ -464,6 +465,7 @@
 										<th>नकारात्मक अंक</th>
 										<th>सकारात्मक अंक</th>
 										<th ng-if="test_data.sec_timing">अनुभागीय समय</th>
+										<th ng-if="optionalCats.length > 0">प्रकार</th>
 									</tr>
 								</thead>
 								<thead ng-if="viewLangINS=='TEL'">
@@ -475,6 +477,7 @@
 										<th>ప్రతికూల మార్కులు</th>
 										<th>అనుకూల మార్కులు</th>
 										<th ng-if="test_data.sec_timing">సెక్షనల్ టైమింగ్</th>
+										<th ng-if="optionalCats.length > 0">రకం</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -496,9 +499,24 @@
 											</li>
 										</td>
 										<td ng-if="sec.sec_time" ng-bind="min_converter(sec.sec_time)"></td>
+										<td class="text-center" ng-if="optionalCats.length > 0"><span class="label" ng-class="sec.non_comp?'label-warning':'label-success'" ng-bind="sec.non_comp?'Optional':'Compulsory'"></span></td>
 									</tr>
 								</tbody>
 							</table>
+							<div ng-if="optionalCats.length > 0">
+								<table>
+									<tr>
+										<td><b class="text-danger">Choose maximum {{!test_data['mx_non_comp']}} Optional Section{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b></td>
+										<td>
+											<div class="checkbox" ng-repeat="item in optionalCats">
+												<label>
+													<input type="checkbox" name="mycheckbox" ng-model= "item.checked" ng-click="checkedFun(item)" ng-disabled="checkedCount >= test_data['mx_non_comp'] && !item.checked" ng-value='item.id' ng-checked='item.checked'/> {{!item.name[defaultLangINT]}}
+												</label>
+											</div>
+										</td>
+									</tr>
+								</table>
+							</div>
 							<ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
 								<li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
 								<li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
@@ -559,7 +577,7 @@
 						</div>
 						<div class="stickyDiv_right">
 							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')">Next</button>
-							<button ng-if="ins_step == 1" ng-click="start_test();toggleFullScreen();" ng-disabled="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="(ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 1" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
 						</div>
 					</div>
 				</div>

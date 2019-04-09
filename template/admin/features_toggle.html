@@ -1,0 +1,95 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Toggle Features</title>
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 25px;
+        font-family: monospace;
+    }
+    td {
+        padding: 4.5px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1>Toggle Features</h1>
+</div>
+<div id="WCTable">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+window.onload = getWCtable();
+
+function getWCtable() {
+    var url = "/admin/ajaxtogglefeature?get_data";
+    $.getJSON(url, function(resp) {
+        var html =
+        `
+        <tr>
+            <th>ID</th>
+            <th>Domain Name</th>
+            <th>Payu Exclusive</th>
+            <th>Show PoweredBy</th>
+            <th>Classroom Assistance</th>
+            <th>Offers</th>
+            <th>Offline Pay</th>
+        </tr>
+        `;
+        $.each(resp.result.data, function(idx, dt) {
+            html +=
+            `
+            <tr>
+                <td style="text-align: center;">${dt[0]}</td>
+                <td style="text-align: center;">${dt[1]}</td>
+                <td style="text-align: center;"><input type="checkbox" name="payu_exclusive" value="${dt[0]}" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="show_poweredby" value="${dt[0]}" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="ft_allow_clap" value="${dt[0]}" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="ft_allow_offers" value="${dt[0]}" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="ft_allow_offline_pay" value="${dt[0]}" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
+            </tr>
+            `;
+        });
+        html = 
+        `
+        <table border="1" width="1000" align="center">
+            ${html}
+        </table>
+        `;
+        $('#WCTable').html(html);
+    }); 
+}
+
+function submitForm(obj) {
+    if(confirm("Do you want to change this feature! ")) {
+        wc_id = $(obj).val();
+        feature = $(obj).attr('name');
+        jQuery.ajax({
+            url : `/admin/ajaxtogglefeature?wc_id=${wc_id}&feature=${feature}`,
+            type: "POST",
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function( response ) {
+                alert("Successfully Updated ");
+            },
+            error: function(  response ) {
+                alert("Something went wrong! ");
+            }
+        });
+    } else {
+        if( $(obj).is(":checked") ) {
+            $(obj).prop("checked", false);
+        } else {
+            $(obj).prop("checked", true);
+        }
+    }
+}
+
+</script>
+{% end %}

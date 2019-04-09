@@ -40,12 +40,12 @@
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_desktop">
-								<span class="TS_desc_Tag">Description</span>
+								<span class="TS_desc_Tag">Details</span>
 								<p class="TS_pkgDesText desc-more" ng-bind-html="toTrustedHTML(product[1])"></p>
 							</div>
 							<div class="TS_payPkg_Info payPkg_Info_mobile">
 								<span class="tsPay_profSetClose">
-									<span class="TS_desc_Tag">Description <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
+									<span class="TS_desc_Tag">Details <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
 									<p class="TS_pkgDesText tsPay_profSetOpen" style="display: block;" ng-bind-html="toTrustedHTML(product[1])"></p>
 								</span>
 							</div>
@@ -237,12 +237,14 @@
 													Pay via PayTM
 												</a>
 											</li>
-											<li class="Pay_CoD" ng-if="false">
+											{% if r_data.get('whitelabel_priviledge_client') %}
+											<li class="Pay_CoD" ng-if="totalPrice >= 99" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
 													<span class="payMethodTabs"></span>
 														Cash on Delivery
 												</a>
 											</li>
+											{% end %}
 											<li class="Pay_ePay" ng-if="false">
 												<a data-toggle="tab" href="#epay" aria-expanded="false">
 													<span class="payMethodTabs"></span>
@@ -250,13 +252,13 @@
 												</a>
 											</li>
 										</ul>
-										<div class="Ts_payTabs_Open" ng-if="false">
+										<div class="Ts_payTabs_Open">
 											<div class="tab-content">
 												<div id="onlinePay" class="tab-pane fade active in">
 
 												</div>
 												<div id="paytm" class="tab-pane fade">
-													<h3 class="paymentHeading">Paytm Us</h3>
+													<!-- <h3 class="paymentHeading">Paytm Us</h3>
 													<div class="Ts_payform paytm_num_qr">
 														<div class="Ts_payhalfPart">
 															<div class="Ts_paytmTxt">
@@ -288,69 +290,61 @@
 															</div>
 														</div>
 														<button class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Proceed to pay</button>
-													</form>
+													</form> -->
 												</div>
-												<div id="COD" class="tab-pane fade">
+												{% if r_data.get('whitelabel_priviledge_client') %}
+												<div id="COD" class="tab-pane fade" ng-show="totalPrice >= 99">
 													<h3 class="paymentHeading">Cash on delivery (CoD)</h3>
-													<form class="Ts_paylogin_Form">
+													<form class="Ts_paylogin_Form offline_payment" ng-submit="init_COD(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone)">
 														<div class="row">
 															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
 																<label>Name</label>
-																<input type="text" class="form-control">
+																<input type="text" class="form-control" ng-model="user_name" required="required">
 															</div>
 															<div class="col-xs-12 col-sm-6 col-md-5 form-group">
 																<label>E-mail</label>
-																<input type="text" class="form-control" placeholder="xyz@example.com">
+																<input type="text" class="form-control" placeholder="xyz@example.com" ng-model="user_email" required="required">
 															</div>
 															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
 																<label>Address</label>
-																<!-- <input type="text" class="form-control"> -->
-																<textarea class="form-control" rows="2"></textarea>
+																<textarea class="form-control" rows="2" ng-model="user_address" required="required"></textarea>
 															</div>
 															<div class="col-xs-12 col-sm-6 col-md-5 form-group Ts_paymentCity">
 																<label>City</label>
-																<select class="Coach_select">
-																	<option>Select City</option>
-																	<option>2</option>
-																	<option>3</option>
-																	<option>4</option>
-																</select>
+																<input type="text" class="form-control" ng-model="user_city" required="required">
 															</div>
 															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
 																<label>Postal code</label>
-																<input type="text" class="form-control">
+																<input type="number" class="form-control" ng-model="user_pincode" required="required">
 															</div>
 															<div class="col-xs-12 col-sm-6 col-md-5 form-group Ts_paymentCity">
 																<label>Region/State</label>
-																<select class="Coach_select">
-																	<option>Select Region/State</option>
-																	<option>2</option>
-																	<option>3</option>
-																	<option>4</option>
+																<select class="Coach_select" ng-model="user_state" required="required" ng-options="state.name for state in allSTATES">
 																</select>
 															</div>
-															<!-- <div class="col-xs-12 col-sm-6 col-md-7 form-group Ts_paymentCity">
-																<label>Country</label>
-																<select class="Coach_select">
-																	<option>Select Country</option>
-																	<option>2</option>
-																	<option>3</option>
-																	<option>4</option>
-																</select>
-															</div> -->
 															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
 																<label>Contact Number</label>
 																<div class="input-group">
 																	<div class="input-group-addon">
 																		<span>91</span> 
 																	</div>
-																	<input class="form-control" id="COD_phone_no" name="COD_phone_no" type="number"/>
+																	<input class="form-control" id="COD_phone_no" name="COD_phone_no" type="number" ng-model="user_phone" required="required"/>
 																</div>
 															</div>
 														</div>
-														<button class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Place Order</button>
+														<button type="submit" class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Place Order</button>
 													</form>
+													<div class="offline_conf" style="display:none;">
+														<center>
+															<img src="{{ static_url('images/checked-symbol.svg') }}" width="10%" />
+															<h4 class="text-primary" style="line-height:1.3em;">Transaction id is <mark class="text-dark txn_id" data-toggle="tooltip" data-placement="right" title="Click to copy!" ng-bind="offlineTXNID" style="font-family:auto;"></mark></h4>
+															<h4 class="text-success">Your order has been placed successfully. We will call you shortly for confirmation.</h4>
+															<h4 class="text-success"><a href="/my_tests?type=offline_purchases">Goto order status</a></h4>
+															<br /><br />
+														</center>
+													</div>
 												</div>
+												{% end %}
 												<div id="epay" class="tab-pane fade">
 													
 												</div>
@@ -359,7 +353,7 @@
 									</div>
 								</div>
 								<div class="signupLoadingPay" id="signupLoadingPayment">
-									<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+									<center><img src="{{ static_url('images/gif/loading.gif') }}" width="15%" /></center>
 								</div>
 							</li>
 						</ul>
@@ -385,14 +379,14 @@
 				$(this).find('.DBArrow').toggleClass('fa fa-angle-down fa fa-angle-up');
 			});
 			$('[data-toggle="tooltip"]').tooltip();
-			$('#our_paytm_no').click(function(){
+			$('.txn_id').click(function(){
 				var $temp = $("<input>");
 				$("body").append($temp);
-				$temp.val($('#our_paytm_no').data('paytm-value')).select();
+				$temp.val($('.txn_id').text()).select();
 				document.execCommand("copy");
 				$temp.remove();
 
-				$('#our_paytm_no').attr('data-original-title', 'Copied!');
+				$('.txn_id').attr('data-original-title', 'Copied!');
 				$('[data-toggle="tooltip"]').tooltip('show');
 			});
 			$("#show_more_less").click(function(){
