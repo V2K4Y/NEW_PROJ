@@ -477,11 +477,11 @@ def get_level_id_under( level, parent_id, level_name ):
 def create_l4_for_name_under( l0_id, l1_id, l2_id, l3_id, l4_name ):
 	api_link=base_api_url+"wl_admin/content/add_categories"
 	cookies={ "zarget_visitor_info":'%7B%7D', "eg_user":user_cookie }
-	data='{"level_val":4,"level_name":"'+l4_name+'","l2_id":'+l2_id+',"l3_id":'+l3_id+'}'
+	data={"level_val":4,"level_name":l4_name,"l2_id":int(l2_id),"l3_id":int(l3_id)}
 	# print( "creating l4 for name " )
 	# print( data )
 	# print( api_link )
-	r=requests.post( api_link, cookies=cookies, data=data )
+	r=requests.post( api_link, cookies=cookies, data=json.dumps(data, ensure_ascii=False).encode('utf-8') )
 	# print( r.text )
 	# if "<html" not in r.text:
 	# 	raise Exception( 'Exception occured = '+ r.text )
