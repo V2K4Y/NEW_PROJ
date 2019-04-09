@@ -1109,7 +1109,9 @@ class ajaxOffers(BaseHandler):
 
             offer_img_info = OrderedDict()
             for pid in package_ids:
-                new_img_file_key = "offer_image_%s" % pid
+                offer_img_info[pid] = None
+                # Removed due to current design requirement
+                '''new_img_file_key = "offer_image_%s" % pid
                 if self.request.files.get(new_img_file_key):
                     # If new image file is present then associate it with pid
                     filehandle = self.request.files[new_img_file_key][0]
@@ -1123,7 +1125,7 @@ class ajaxOffers(BaseHandler):
                         # Ensure that old file path is not empty
                         raise HTTPError(500, "Old file path empty")
                     else:
-                        offer_img_info[pid] = old_file_path
+                        offer_img_info[pid] = old_file_path'''
 
             offer_img_info = escape.json_encode(offer_img_info)
             async with self.settings['pool'].acquire() as connection:
