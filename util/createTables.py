@@ -424,6 +424,7 @@ For testpackages that will be offered
         • PT_3 : Unlocks all Non-Prestigious L0
         • PT_4 : Unlocks 1 L2
         • PT_5 : Unlocks 1 L3
+        • PT_6 : Unlocks all L0
 
 "bundle_id"
     • This column is meant to identify packages that belong to the same "group".
@@ -716,6 +717,9 @@ CREATE TABLE eg_whitelabel_clients (
     domain VARCHAR(255) UNIQUE NOT NULL,
     fqdn VARCHAR(255) UNIQUE NOT NULL,
     payu_exclusive BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_clap BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_offers BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_offline_pay BOOLEAN NOT NULL DEFAULT FALSE,
     show_poweredby BOOLEAN NOT NULL DEFAULT TRUE,
     affiliate_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
