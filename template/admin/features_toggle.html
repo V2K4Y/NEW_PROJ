@@ -36,6 +36,9 @@ function getWCtable() {
             <th>Domain Name</th>
             <th>Payu Exclusive</th>
             <th>Show PoweredBy</th>
+            <th>Classroom Assistance</th>
+            <th>Offers</th>
+            <th>Offline Pay</th>
         </tr>
         `;
         $.each(resp.result.data, function(idx, dt) {
@@ -46,6 +49,9 @@ function getWCtable() {
                 <td style="text-align: center;">${dt[1]}</td>
                 <td style="text-align: center;"><input type="checkbox" name="payu_exclusive" value="${dt[0]}" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
                 <td style="text-align: center;"><input type="checkbox" name="show_poweredby" value="${dt[0]}" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="ft_allow_clap" value="${dt[0]}" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="ft_allow_offers" value="${dt[0]}" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="ft_allow_offline_pay" value="${dt[0]}" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
             </tr>
             `;
         });
@@ -70,10 +76,10 @@ function submitForm(obj) {
             contentType: false,
             cache: false,
             success: function( response ) {
-                console.log("Successfully Updated ");
+                alert("Successfully Updated ");
             },
             error: function(  response ) {
-                console.log("Something went wrong! ");
+                alert("Something went wrong! ");
             }
         });
     } else {
