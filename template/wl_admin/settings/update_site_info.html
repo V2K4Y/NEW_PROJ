@@ -55,6 +55,7 @@
                             <span class="help-block">Official mail displayed on site</span>
                         </div>
                     </div>
+                    {% if rdata.get('payu_exclusive') %}
                     <div class="form-group row" style="display: none;">
                         <label class="col-md-3 col-form-label" for="text-input">PayU Merchant Key</label>
                         <div class="col-md-9">
@@ -71,6 +72,7 @@
                             <span class="help-block">Salt as displayed in PayU dashoard</span>
                         </div>
                     </div>
+                    {% end %}
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="file-input">Header Logo</label>
                         <div class="col-md-9">
