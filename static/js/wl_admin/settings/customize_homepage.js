@@ -269,6 +269,7 @@ function addSlide() {
 }
 
 function addNewExam(obj) {
+    // Necessary show n hide with calling the fillExams function according to requirement with level
     $('#step_1').fadeOut(500, function() {
         $('#step_2').fadeIn(500);
         $('#submitBtn').fadeIn(500);
@@ -284,7 +285,8 @@ function addNewExam(obj) {
 }
 
 function fillExams(obj) {
-    var url = "/api/v1/wl_admin/customize_website/homepage?fill_exams&level="+obj;
+    // function used to get and fill exams in the select dropdown
+    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_black_strip&fill_exams&level="+obj;
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
@@ -297,6 +299,7 @@ function fillExams(obj) {
 }
 
 function addExamCard() {
+    // Basic form validity check
     var form_valid = true;
     $.each($('#step_2').find('form'), function(_, form) {
         if(!form.checkValidity()) {
@@ -307,9 +310,10 @@ function addExamCard() {
         }
     });
     if (form_valid) {
+        // add exam card with necessary details similar to the testseries homepage black details
         var level = $('#current_level').val();
         var exam_id = $(`#L${$('#current_level').val()}`).val();
-        var url = `/api/v1/wl_admin/customize_website/homepage?add_exam_card&level=${level}&exam_id=${exam_id}`;
+        var url = `/api/v1/wl_admin/customize_website/homepage?homepage_black_strip&add_exam_card&level=${level}&exam_id=${exam_id}`;
         $.getJSON( url, function(resp) {
             if(resp.status) {
                 generateAlert(true, "Exam Added")
@@ -333,9 +337,10 @@ function addExamCard() {
 }
 
 function saveFinalExams() {
+    // Final save the added exams in the black strip to json
     if ( $('.slick-slide').length >= 7 ) {
         var formData = new FormData($('#form_4')[0]);
-        var url = "/api/v1/wl_admin/customize_website/homepage?save_final_json";
+        var url = "/api/v1/wl_admin/customize_website/homepage?homepage_black_strip&save_final_json";
         $.ajax({
             type: 'POST',
             url: url,
@@ -353,17 +358,20 @@ function saveFinalExams() {
             }
         });
     } else {
-        generateAlert(false, "Select Minimum 7 Slides to make it visible in Homepage");
+        // Minimum 7 Exams required to save
+        generateAlert(false, "Select Minimum 7 Exams to make it visible in Homepage");
     }
 }
 
 function deleteExamCard(obj) {
     if($('.slick-slide').length>1) {
+        // delete exam card from DOM body and then make save button appear to save the made changes
         $(obj).parent().fadeOut(500);
         $(obj).parent().remove();
         EXAM_CARD_COUNT = $('#exam_card_count').val() - 1;
         $('#exam_card_count').val(EXAM_CARD_COUNT);
         $.each( $('.slick-slide'), function(idx, node) {
+            // Updating the necessary id and name after deletion
             $(node).find('.url').attr("id", `${idx}_url`);
             $(node).find('.url').attr("name", `${idx}_url`);
             $(node).find('.name').attr("id", `${idx}_name`);
@@ -374,6 +382,7 @@ function deleteExamCard(obj) {
         $('#saveBtn').fadeIn(500);
         $('#resetBtn').fadeIn(500);
     } else {
+        // If all the cards are deleted
         $('.slick_addition').removeClass('slick-initialized');
         $('.slick_addition').removeClass('slick-slider');
         $('.slick_addition').html('');
@@ -382,11 +391,12 @@ function deleteExamCard(obj) {
 }
 
 function resetExamStrip() {
+    // Load the cards from the json
     $('.card_01').parent().fadeIn(500);
     $('.slick_addition').removeClass('slick-initialized');
     $('.slick_addition').removeClass('slick-slider');
     $('.slick_addition').html('');
-    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_black_strip"
+    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_black_strip&get_data"
     $.getJSON(url, function(resp) {
         if(resp.result.data.length==0) {
             EmptyExamStripBody();
@@ -520,6 +530,7 @@ function getTaxonomyLevels(level2=false) {
 }
 
 function EmptyExamStripBody() {
+    // Function used when the json is empty
     $('.heading_ES').fadeOut(500);
     $('.slick_addition').removeClass('slick-initialized');
     $('.slick_addition').removeClass('slick-slider');
@@ -536,6 +547,7 @@ function EmptyExamStripBody() {
 }
 
 function addSingleExamCard(data) {
+    // used for the purpose of element addition to the slick slider
         $('.heading_ES').fadeIn(500);
         if(EXAM_CARD_COUNT==0) {
             $('.slick_addition').html('');
@@ -572,6 +584,7 @@ function addSingleExamCard(data) {
 }
 
 function checkExistence(obj) {
+    // check for if the same exam exists while addition through select dropdown
     var flag = 0;
     $.each($('.slick_addition').find('a'), function(idx, vl) {
         if( $(vl).attr('href') == obj ) {
