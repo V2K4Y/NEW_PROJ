@@ -915,8 +915,7 @@ class ajaxClassroomUsers(BaseHandler):
             else:
                 return self.write_api_response("", False, "User already added to this group !")
         elif action == 'bulk_update':
-            user_id = self.get_body_arguments('u_id', None)
-            user_list = list(map(int, user_id))
+            user_list = list(map(int, self.get_body_arguments('u_id', None)))
             data = [ (u_id, group_id) for u_id in user_list ]
             # Multiple Group Addition to user
             async with self.settings['pool'].acquire() as connection:
