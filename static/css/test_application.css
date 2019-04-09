@@ -330,7 +330,8 @@ ul.quest_ans_click li{
 .NwQs_QuesFormatFirst,.NwQs_QuesFormatTwo{
   display:block;
   overflow:hidden;
-  position:relative
+  position:relative;
+  padding:15px 0 0 0;
 }
 .NwQs_FormatLeftPart,.NwQs_FormatLeftRight{
   width:48%;

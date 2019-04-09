@@ -1,14 +1,14 @@
 from dotenv import load_dotenv
-from os.path import dirname, join, exists
+from os.path import dirname, join, exists, splitext
 from os import getenv, mkdir, makedirs
-import sys, re, json
 import asyncpg
-import logging
+from tornado.web import escape
+import aiohttp
+import logging, sys, re, json
 from datetime import datetime
 from dateutil import tz
 from collections import OrderedDict
-import aiohttp
-from tornado.web import escape
+from uuid import uuid4
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -81,6 +81,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     08. externalServices()                : Route for external services
     09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
     10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
+    11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
 '''
 
 def seo_transform(x):
@@ -362,14 +363,17 @@ async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
                 await connection.execute(q, pack['id'], l3_id)
 
 
-async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, parent_id):
+async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, parent_id, include_priv_client=False):
     '''
     Auto-subscribe all WL client with newly created ID, only if its immediate parent was in their subscription list.
     If parent is missing, this implies that the client is not interested in that type of exams.
+
+    include_priv_client
+        • This varibale is to consider privileged client as well, when new id is created.
     '''
     # Get all WL client ids except the whitelabel_priviledge_client_id
     q = "SELECT ID, domain FROM eg_whitelabel_clients WHERE ID != $1;"
-    wl_clients = await connection.fetch(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
+    wl_clients = await connection.fetch(q, -1 if include_priv_client else int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
     # Update their subscription lists. Below query combines search and insert into the same.
     # Thus, looks bad, but the fact that it will have to be iterated over all the clients, makes it worthy
     if new_id_level in [1, 2]:
@@ -407,6 +411,20 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
             await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
 
 
+def saveFileUsingFileHandle(filehandle):
+    # Notice the convention of appending "/" in URL for direct addressing by browser
+    filename = filehandle['filename']
+    extension = splitext(filename)[1]
+    token = uuid4().hex
+    img_filename = token + extension
+    file_abspath = "%s/%s" % (getenv("WHITELABEL_IMAGE_PATH"), img_filename)
+    with open(file_abspath, 'wb') as f:
+        f.write(filehandle['body'])
+    # Below convention will keep the filenames standardized for direct adressing by URL
+    file_abspath = "/" + file_abspath
+    return file_abspath
+
+
 ################################################################################################################################
 
 
@@ -418,6 +436,7 @@ They are listed below:
     2. generate_external_common_menu_json() :  Generates the JSON for testseries menu shown in the edugorilla.com
     3. initializeWhiteLabelClientConfig()   :  Initializes whilelabel client list critical for in-memory quick access throughout the application
     4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
+    5. generatePackageBundleLocationJSON()  :  JS file that holds the location of the exam on which the current bundle applies
 '''
 
 #################################################################
@@ -588,13 +607,18 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
         async with connection.transaction():
             if eg_hosttable_prefix is None:
                 # During initialization
-                q = "SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WCM.client_id, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;"
+                q = '''
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value
+                    FROM eg_whitelabel_clients AS WC
+                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;
+                    '''
                 res = await connection.fetch(q)
                 data = dict()
                 for client in res:
                     dom = client['domain']
                     if dom not in data:
-                        data[dom] = {'id': client['client_id'], 'fqdn': client['fqdn'], 'payu_exclusive': client['payu_exclusive']}     # Inital parameters taken from main table
+                        # Inital parameters taken from main table
+                        data[dom] = {'id': client['client_id'], 'fqdn': client['fqdn'], 'payu_exclusive': client['payu_exclusive'], 'show_poweredby': client['show_poweredby']}
                     if client['meta_key'] in json_encoded_keys:
                         data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
                     else:
@@ -606,10 +630,16 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 config['whitelabel_clientlist'] = data
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
-                q = "SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WCM.meta_key, WCM.meta_value FROM eg_whitelabel_clients AS WC INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id AND WC.ID=$1;"
+                q = '''
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value
+                    FROM eg_whitelabel_clients AS WC
+                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id
+                    AND WC.ID=$1;
+                    '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
-                data = {'id': eg_hosttable_prefix, 'fqdn': res[0]['fqdn'], 'payu_exclusive': res[0]['payu_exclusive']}      # Inital parameters taken from main table
+                # Inital parameters taken from main table
+                data = {'id': eg_hosttable_prefix, 'fqdn': res[0]['fqdn'], 'payu_exclusive': res[0]['payu_exclusive'], 'show_poweredby': res[0]['show_poweredby']}
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True
                 for client in res:
@@ -630,3 +660,86 @@ def getSupportedLanguages():
     return lang_data
 
 ################################################################################################################################
+
+# For each bundle (multiple package of same exam), generate the location of various exams covered by these bundles.
+# Currently this is used to display information of bundles in wl_admin (View Packages, Edit Price)
+async def generatePackageBundleLocationJSON(pool):
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Get details per bundle
+            q = '''
+                SELECT EP.bundle_id, EP.level_applicable, EPMT.exam_id, EPMT.section_id
+                FROM eg_examid_package_map_theoretical AS EPMT
+                INNER JOIN (
+                    SELECT DISTINCT ON (bundle_id) ID AS package_id, bundle_id, level_applicable
+                    FROM eg_exam_packages
+                ) AS EP ON EP.package_id = EPMT.package_id;
+                '''
+            bundle_results = await connection.fetch(q)
+
+            # Put all the IDS at same level in same bucket so that they can be queried at ones
+            level_bucket = {
+                0: dict(),
+                2: dict(),
+                3: dict()
+            }
+            for res in bundle_results:
+                level = res['level_applicable']
+                if level == 0:
+                    level_bucket[level][res['exam_id']] = []
+                elif level == 2:
+                    level_bucket[level][res['exam_id']] = []
+                elif level == 3:
+                    level_bucket[level][res['section_id']] = []
+                else:
+                    raise Exception
+
+            # Extract the location of each of these ID in the same bucket
+            for level, level_dict in level_bucket.items():
+                if level == 0:
+                    q = "SELECT ID, exam_name FROM eg_exams WHERE ID = ANY($1::int[]);"
+                    level_res = await connection.fetch(q, level_dict.keys())
+                    for lr in level_res:
+                        level_dict[lr['id']] = [lr['exam_name']]
+                elif level == 2:
+                    q = '''
+                        SELECT L2.ID, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        WHERE L2.ID = ANY($1::int[]);
+                        '''
+                    level_res = await connection.fetch(q, level_dict.keys())
+                    for lr in level_res:
+                        level_dict[lr['id']] = [lr['l0_name'], lr['l1_name'], lr['l2_name']]
+                elif level == 3:
+                    q = '''
+                        SELECT L3.ID, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                        WHERE L3.ID = ANY($1::int[]);
+                        '''
+                    level_res = await connection.fetch(q, level_dict.keys())
+                    for lr in level_res:
+                        level_dict[lr['id']] = [lr['l0_name'], lr['l1_name'], lr['l2_name'], lr['l3_name']]
+                else:
+                    raise Exception
+
+    # Get info about the various ids in the bundle
+    DS = dict()
+    for res in bundle_results:
+        bundle_id, level = res['bundle_id'], res['level_applicable']
+        if bundle_id not in DS:
+            DS[bundle_id] = []
+        if level in [0, 2]:
+            DS[bundle_id].append(level_bucket[level][res['exam_id']])
+        elif level == 3:
+            DS[bundle_id].append(level_bucket[level][res['section_id']])
+        else:
+            raise Exception
+
+    # Dump as JSON
+    with open('static/json/package_bundle_info.json', 'w', encoding='utf-8') as f:
+        f.write(escape.json_encode(DS))

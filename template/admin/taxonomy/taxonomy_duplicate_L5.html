@@ -1,0 +1,110 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 40px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center;">
+    <form>
+        <h3 id="message">STEP 1: CHOOSE SOURCE TEST</h3>
+        <div id="step_1">
+            <div class="taxonomy_band band">
+                <table border="1" width="1000" align="center">
+                    <tr>
+                        <th style="text-align: center;">Level 0</th>
+                        <th style="text-align: center;">Level 1</th>
+                        <th style="text-align: center;">Level 2</th>
+                        <th style="text-align: center;">Level 3</th>
+                        <th style="text-align: center;">Level 4</th>
+                        <th style="text-align: center;">Level 5</th>
+                    </tr>
+                    <tr>
+                        <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                        <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                        <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                        <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+                        <td><select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;" required></select></td>
+                        <td><select id='L5' name='L5' required></select></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div>
+            <button id="btn_1" type="button" onclick="nextStep()">Next Step</button>
+            <button id="btn_2" type="button" onclick="formSubmit()" style="display: none">Duplicate to Destination</button>
+            <input type="submit" style="display: none">
+        </div>
+    </form>
+</div>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script>
+    var source_l5_id = null;
+    window.onload = init();
+
+    function init() {
+        updateL0();
+    }
+
+    function nextStep() {
+        function fadeOutDelL5() {
+            var orig_taxonomy_obj = $('#step_1 .taxonomy_band');
+            var th  = orig_taxonomy_obj.find('th:eq(5)');
+            var td = orig_taxonomy_obj.find('td:eq(5)');
+            th.fadeOut(function() {th.remove();});
+            td.fadeOut(function() {td.remove();});
+        }
+        if (formIsValid()) {
+            source_l5_id = $('#L5 option:selected').val();          // Get original selected value
+            fadeOutDelL5();                                         // Fadeout & Delete L5
+            $('#L4')[0].selectedIndex = -1;                         // Remove orignal L4 selection to prevent submitting in the same
+            $('#message').html('STEP 2: DESTINATION LOCATION');     // Update banner message
+            $('#btn_1').fadeOut(600, function() {                   // Fade Out the original button
+                $('#btn_2').fadeIn();                               // Fade In the next button
+            });
+        }
+    }
+
+    function formIsValid() {
+        if(!$('form')[0].checkValidity()) {
+            $('input[type="submit"').click();
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    function formSubmit() {
+        if (!formIsValid() || !confirm('Confirm Submisison ?')) {
+            return;
+        }
+        var url = "/admin/taxonomy_duplicate?level=5";
+        var data = {'source_l5_id': source_l5_id, 'destination_l4_id': $('#L4 option:selected').val()};
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: JSON.stringify(data),
+            success: function(result) {
+                if(result.status) {
+                    window.location = '/admin/taxonomy_home';
+                } else {
+                    $('html').html(result.msg);
+                }
+            },
+            error: function() {
+                $('html').html("<h3>Something went wrong</h3>");
+            },
+            contentType: "application/json",
+            dataType: 'json'
+        });
+    }
+</script>
+{% end %}

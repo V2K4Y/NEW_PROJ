@@ -1,12 +1,14 @@
 from .base import BaseHandler, userLevel7, userLevel6, userLevel5
 from tornado.web import escape, HTTPError
-from settings import replaceImage, replaceSupSub
+from settings import replaceImage, replaceSupSub, saveFileUsingFileHandle
 from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
 from settings import broadcastUpdate, updateNewL3packageMap, privilegeClientL1L2L3L4Creation
+from .api import awaitPaymentSuccess
 import os
 from uuid import uuid4
 from hashlib import sha256
 from datetime import datetime
+from collections import OrderedDict
 
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
@@ -14,13 +16,15 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
         'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
+        'card_4': ('seo_google_analytics_id',),
         'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
     'homepage': {
-        # usm_so   : User Metric Show Original,
-        # usm_cceg : User Metric Current Count EduGorilla
-        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg'),
+        # usm_so        : User Metric Show Original,
+        # usm_cceg      : User Metric Current Count EduGorilla
+        # show_actv_key : Show Activation Key
+        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
@@ -50,6 +54,11 @@ class PackagesView(BaseHandler):
     def get(self):
         return self.render("wl_admin/packages/view.html")
 
+class CreateOffers(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_admin/settings/create_offers.html")
+
 
 class CouponsStatus(BaseHandler):
     @userLevel6
@@ -67,6 +76,12 @@ class PaymentActivity(BaseHandler):
     @userLevel5
     def get(self):
         self.render("wl_admin/activity/payment.html")
+
+
+class PaymentOfflineActivity(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/activity/payment_offline.html")
 
 
 class StudentActivity(BaseHandler):
@@ -92,6 +107,27 @@ class CustomizeHomepage(BaseHandler):
     def get(self):
         self.render("wl_admin/settings/customize_homepage.html")
 
+
+##############################################################################################
+# Classroom Assistance
+
+class ClassroomAssistUsers(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/classroom_assist/users.html")
+
+class ClassroomAssistSchedules(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/classroom_assist/schedules.html")
+
+class ClassroomAssistGroups(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/classroom_assist/groups.html")
+
+
+##############################################################################################
 
 class Revenue(BaseHandler):
     @userLevel5
@@ -475,6 +511,22 @@ class TaxonomyCreateL5(BaseHandler):
             • origin_wl_id
                 The whitelabel client id who owns it. This decides the visibility of a test in a domain.
                 Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
+        
+        Unbalanced keys in qdata
+            • Unbalanced keys implies that they are not guaranteed to be present in all tests.
+              So all the client applications have to check for the unbalanced keys, and decide the behaviour of test.
+            
+            • The reason for this design is that these keys basically decide the properties of tests.
+              And not all properties are major. Hence to prevent adding keys un-necesarily, we go for unbalanced.
+
+            • Following are the currently defined un-balanced keys:
+                • optional_sec
+                    Implies that the test has optional sections.
+                    If this key is present in qdata, then it will have 2 more keys
+                        mn_non_comp    :   minimum non compulsory sections to be attempted
+                        mx_non_comp    :   maximum non compulsory sections to be attempted
+
+        TODO: Move all the un-balanced keys to columns. This will help to sort tests into based from Database level
         '''
         L4_id = self.get_body_argument('L4')
         test_name = self.get_body_argument('test_name')
@@ -482,6 +534,9 @@ class TaxonomyCreateL5(BaseHandler):
         origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
         enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+        enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
+        mn_non_comp = self.get_body_argument('mn_non_comp', None)
+        mx_non_comp = self.get_body_argument('mx_non_comp', None)
 
         # Bevioural change based on "origin_source"
         if origin_source is None:
@@ -507,13 +562,22 @@ class TaxonomyCreateL5(BaseHandler):
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
             test_visible = True
 
-        # CHECK 2: L4 id should be numeric
+        # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
+        if enable_optional_sec:
+            if mn_non_comp is None or not mn_non_comp.isdigit():
+                return self.write("<h1>Invalid minimum non-compulsory section</h1>")
+            if mx_non_comp is None or not mx_non_comp.isdigit():
+                return self.write("<h1>Invalid minimum non-compulsory section</h1>")
+            mn_non_comp = int(mn_non_comp)
+            mx_non_comp = int(mx_non_comp)
+
+        # CHECK 3: L4 id should be numeric
         if not L4_id.isdigit():
             return self.write("<h1>Invalid L4_id</h1>")
-        # CHECK 3: Verify all the keys in languages supported, with existing allowed
+        # CHECK 4: Verify all the keys in languages supported, with existing allowed
         if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
             return self.write("<h1>Invalid language choosen</h1>")
-        # CHECK 4: Test name should be unique in that L4
+        # CHECK 5: Test name should be unique in that L4
         L4_id = int(L4_id)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -545,6 +609,12 @@ class TaxonomyCreateL5(BaseHandler):
             'section_id': int(L4_id)
         }
 
+        if enable_optional_sec:
+            # If this key was passed, then its corrsponding keys should also be present
+            L5_DATA['qdata']['optional_sec'] = enable_optional_sec
+            L5_DATA['qdata']['mn_non_comp'] = mn_non_comp
+            L5_DATA['qdata']['mx_non_comp'] = mx_non_comp
+
         # Section count is variable. So keep iterating until the next in pattern is not found.
         sec_details, sec_count = [], 0
         while True:
@@ -553,6 +623,7 @@ class TaxonomyCreateL5(BaseHandler):
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
             shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
             sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
+            non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
 
             # Conversions 2.
             #   > First convert to float. (This will preserve any default decimals)
@@ -587,7 +658,10 @@ class TaxonomyCreateL5(BaseHandler):
                     else:
                         mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             # Append
-            sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
+            if enable_optional_sec:
+                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time, non_comp])
+            else:
+                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
             sec_count += 1
 
             # Keep a check on max section
@@ -607,6 +681,10 @@ class TaxonomyCreateL5(BaseHandler):
                 'sec_questions': [],
                 'shuffling': sd[3]
             }
+
+            if enable_optional_sec:
+                per_sect_qdata['non_comp'] = sd[5]
+
             if enable_sec_timing:
                 per_sect_qdata['sec_time'] = sd[4]
             # Update qdata
@@ -622,6 +700,7 @@ class TaxonomyCreateL5(BaseHandler):
             }
             # Update answer
             L5_DATA['answer'][sec_id] = dict()
+
 
         # Update in database
         L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])
@@ -644,6 +723,441 @@ class TaxonomyCreateL5(BaseHandler):
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
+
+class ajaxClassroomGroups(BaseHandler):
+    @userLevel5
+    async def get(self):
+        g_id = self.get_argument('group_id', None)
+        if g_id is not None:
+            g_id = int(g_id)
+            dt = {
+                'scheduled_tests': [], 
+                'alloted_students': []
+            }
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT TS.id AS sch_id, TS.name as s_name, TS.description as s_desp, TS.sch_start, TS.sch_end
+                        FROM eg_%s_user_groups AS UG
+                        INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = UG.id
+                        WHERE UG.id = $1;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res1 = await connection.fetch(q, g_id)
+                    q = '''
+                        SELECT UG.id AS grp_id, UG.name, UG.description as ug_desp,
+                        U.id AS user_id, U.user_name, U.user_email, U.user_phone
+                        FROM eg_%s_user_groups AS UG
+                        INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.id
+                        INNER JOIN eg_%s_users AS U ON U.id = GUM.user_id
+                        WHERE UG.id = $1;
+                        '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res2 = await connection.fetch(q, g_id)
+            for data in res1:
+                dt['scheduled_tests'].append([ data['sch_id'], data['s_name'], data['s_desp'], str(data['sch_start']), str(data['sch_end']) ])
+            for data in res2:
+                dt['alloted_students'].append([ data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ])
+            self.write_api_response(dt)
+
+        elif g_id is None:
+            # Called at page load time
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups;" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+                dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
+            self.write_api_response(dt)
+
+    @userLevel5
+    async def post(self):
+        group_name = self.get_body_argument('group_name')
+        group_desp = self.get_body_argument('group_desp')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "INSERT INTO eg_%s_user_groups(name, description) VALUES($1, $2);" % self.eg_hosttable_prefix
+                await connection.fetchrow(q, group_name, group_desp)
+                self.settings['log'].info(" ## DB_CALL: GROUP INSERTED")
+        self.redirect("/wl_admin/classroom_assist/groups")
+
+class ajaxClassroomUsers(BaseHandler):
+    @userLevel5
+    async def get(self):
+        user_id = self.get_argument('user_id', None)
+        if user_id:
+            # Get info for 1 user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT G.id, G.name, G.description
+                        FROM eg_%s_user_groups AS G
+                        INNER JOIN eg_%s_group_user_map AS GUP ON GUP.user_group_id = G.id
+                        WHERE GUP.user_id = $1
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetch(q, int(user_id))
+            dt = [ [data['id'], data['name'], data['description'] ] for data in res ]
+            self.write_api_response(dt)
+
+        else:
+            # Get general info at page load
+            DS = {
+                'user_count': None,
+                'data': {},
+                'temp': {}
+            }
+            offset = 0
+            user = ""
+            count_q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
+            data_q = '''
+                    SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                    FROM eg_%s_users AS U
+                    LEFT JOIN 
+                    (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
+                    LEFT JOIN
+                    (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                    LIMIT $1 OFFSET $2
+                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            if self.get_argument('page', None) is not None:
+                page_no = int(self.get_argument('page'))
+                offset = (page_no - 1) * 50
+            if self.get_argument('user', None) is not None:
+                user = self.get_argument('user')
+                keyword = '%'+user+'%'
+                if user:
+                    if user.isdigit():
+                        count_q = '''
+                            SELECT COUNT(1) FROM eg_%s_users
+                            WHERE user_phone ILIKE $1
+                            '''% self.eg_hosttable_prefix
+                        data_q = '''
+                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                            FROM eg_%s_users AS U
+                            LEFT JOIN 
+                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
+                            LEFT JOIN
+                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                            WHERE user_phone ILIKE $1
+                            LIMIT $2 OFFSET $3
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    else:
+                        count_q = '''
+                            SELECT COUNT(1) FROM eg_%s_users
+                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                            '''% self.eg_hosttable_prefix
+                        data_q = '''
+                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
+                            FROM eg_%s_users AS U
+                            LEFT JOIN 
+                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
+                            LEFT JOIN
+                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                            LIMIT $3 OFFSET $4
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if user:
+                        if user.isdigit():
+                            DS['user_count'] = await connection.fetchval(count_q, keyword)
+                            res = await connection.fetch(data_q, keyword, 50, offset)
+                        else:
+                            DS['user_count'] = await connection.fetchval(count_q, keyword, keyword)
+                            res = await connection.fetch(data_q, keyword, keyword, 50, offset)
+                    else:
+                        DS['user_count'] = await connection.fetchval(count_q)
+                        res = await connection.fetch(data_q, 50, offset)
+                    self.settings['log'].info(" ## DB_CALL: Gathering student count")
+                    self.settings['log'].info(" ## DB_CALL: Gathering student data")
+            for data in res:
+                if data['u_id'] in DS['data']:
+                    DS['data'][data['u_id']][3].append(data['g_name'])
+                    DS['data'][data['u_id']][4].append(data['g_id'])
+                else:
+                    DS['data'][data['u_id']] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
+            self.write_api_response(DS)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+        ################################################################
+        # Aggregate basic form details common to Add / Delete
+        user_id = int(self.get_body_argument('user_id'))
+        group_id = int(self.get_body_argument('group_id'))
+        ################################################################
+        if action == 'grp_add':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Insert if not already added
+                    q = '''
+                        INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                            SELECT $1, $2
+                            WHERE NOT EXISTS(
+                                SELECT ID FROM eg_%s_group_user_map WHERE user_id=$1 AND user_group_id=$2
+                            )
+                        RETURNING ID;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetchval(q, user_id, group_id)
+            if res:
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, "User already added to this group !")
+        elif action == 'grp_del':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix
+                    await connection.execute(q, user_id, group_id)
+            return self.write_api_response(1)
+        else:
+            raise HTTPError(500)
+
+
+class ajaxClassroomSchedules(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action')
+        if action == 'sch_get':
+            sch_id = self.get_argument('sch_id', None)
+            if sch_id is None:
+                # Useful to get a general list of all test schedules on page load
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            SELECT TS.id AS sch_id, TS.name as sch_name, TS.description AS sch_descr, TS.sch_start, TS.sch_end,
+                                   UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
+                            FROM eg_%s_test_schedules AS TS
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id;
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        res = await connection.fetch(q)
+                DS = [[data['grp_id'], data['grp_name'], data['grp_descr'], data['sch_id'], data['sch_name'], data['sch_descr'], str(data['sch_start']), str(data['sch_end'])] for data in res]
+                self.write_api_response(DS)
+            else:
+                # Get specific schedule details to be edited
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            SELECT TS.name as sch_name, TS.description, TS.sch_start, TS.sch_end,
+                                   TS.user_group_id, UG.name AS group_name, TSL5M.l5_id, L5.test_name
+                            FROM eg_%s_test_schedules AS TS
+                            INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
+                            INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
+                            WHERE TS.id = $1;
+                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        res = await connection.fetch(q, int(sch_id))
+                DS = [
+                    res[0]['sch_name'],
+                    res[0]['description'],
+                    str(res[0]['sch_start']),
+                    str(res[0]['sch_end']),
+                    res[0]['user_group_id'],
+                    res[0]['group_name'],
+                    [],                         # L5_ids
+                    []                          # L5 names
+                ]
+                for data in res:
+                    DS[6].append(data['l5_id'])
+                    DS[7].append(data['test_name'])
+                self.write_api_response(DS)
+
+        elif action == 'sch_del':
+            sch_id = int(self.get_argument('sch_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE sch_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id)
+                    q = "DELETE FROM eg_%s_test_schedules WHERE id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id)
+                    self.settings['log'].info(" ## DB_CALL: SCHEDULE DELETED WITH SCHEDULE_ID : " + str(sch_id) )
+            return self.write_api_response("1")
+
+        else:
+            raise HTTPError(500)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+        ##############################################################
+        # Aggregate basic form details common to Add / Edit
+        test_name = self.get_body_argument('test_name')
+        test_descr = self.get_body_argument('test_descr')
+        start_test_time = self.get_body_argument('test_start_time')
+        end_test_time = self.get_body_argument('test_end_time')
+        user_group = self.get_body_argument('user_group')
+        btn_ids = self.get_body_arguments('btn_ids')
+        ##############################################################
+        # Conversions
+        start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p")
+        end_test_time   = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p")
+        user_group = int(user_group)
+        ##############################################################
+
+        if not len(btn_ids):
+            raise HTTPError(500)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if action == 'sch_add':
+                    # Insert in test schedule
+                    q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
+                    sch_id = await connection.fetchval(q, test_name, test_descr, start_test_time, end_test_time, user_group)
+                    # Insert in "test-schedule : L5 maps"
+                    q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
+                    data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
+                    await connection.executemany(q, data)
+                elif action == 'sch_edit':
+                    sch_id = int(self.get_body_argument('update_sch_id'))
+                    # Update test schedule
+                    q = "UPDATE eg_%s_test_schedules SET name=$1, description=$2, sch_start=$3, sch_end=$4, user_group_id=$5 WHERE ID=$6;" % self.eg_hosttable_prefix
+                    await connection.execute(q, test_name, test_descr, start_test_time, end_test_time, user_group, sch_id)
+                    # Delete old tests mapped to this schedule
+                    q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE sch_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, sch_id)
+                    # Update in "test-schedule : L5 maps"
+                    q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
+                    data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
+                    await connection.executemany(q, data)
+                else:
+                    raise HTTPError(500)
+
+        self.redirect("/wl_admin/classroom_assist/schedules")
+
+
+class ajaxOffers(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'get_existing_offers':
+            '''
+            Below design decision is made to obtain from columns "pack_type" & "bundle_id" from "eg_exam_packages", instead 
+            of saving them into "eg_offers", when the offer was getting created.
+            Its because both the columns value can keep changing, as they are hard-coded values without inheriting meaning through ID of any other table.
+            Therefore its kept in a way such that, chaning in only "eg_exam_packages" will update in all places.
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT DISTINCT ON (EO.ID)
+                            EO.id AS offer_id, EO.offer_name, EO.offer_img_info, EO.date_created, EP.bundle_id, EP.pack_type, EP.pack_name
+                        FROM eg_%s_offers AS EO
+                        INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.ID
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = EOPM.package_id
+                        ORDER BY EO.ID;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetch(q)
+            data = [[offer['offer_id'], offer['offer_name'], offer['offer_img_info'], str(offer['date_created']), offer['bundle_id'], offer['pack_type'], offer['pack_name']] for offer in res]
+            self.write_api_response(data)
+
+        elif action == 'get_bundles_in_pack_type':
+            pack_type = self.get_argument('pack_type')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT DISTINCT ON (EEP.bundle_id)
+                            EEP.pack_name, EEP.bundle_id
+                        FROM eg_exam_packages AS EEP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                        WHERE pack_type=$1
+                        ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, pack_type)
+            data = [ [ _['pack_name'], _['bundle_id'] ] for _ in res]
+            self.write_api_response(data)
+
+        elif action == 'get_packs_in_bundle':
+            bundle_id = self.get_argument('bundle_id')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
+                    la = await connection.fetch(q, int(bundle_id))
+                    if la[0]['level_applicable'] == 3:
+                        q = '''
+                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            FROM eg_exam_packages AS EEP
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            WHERE bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            ''' % self.eg_hosttable_prefix
+                    else:
+                        q = '''
+                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            FROM eg_exam_packages AS EEP
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                            WHERE bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, int(bundle_id) )
+            data = [ [_['id'], int(_['validity']), int(_['pack_curr_price'])] for _ in res ]
+            self.write_api_response(data)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'offer_add_edit':
+            ####################################################################
+            # Below key check will allow to distinguish whether offer add / edit case
+            old_offer_id = self.get_body_argument('edit_offer_id')
+            if old_offer_id.isdigit():
+                old_offer_id = int(old_offer_id)
+            else:
+                old_offer_id = False
+            ####################################################################
+
+            offer_name = self.get_body_argument('offer_name')
+            package_ids = [int(_) for _ in self.get_body_arguments('package_ids')]
+            if not package_ids:
+                raise HTTPError(500)
+
+            offer_img_info = OrderedDict()
+            for pid in package_ids:
+                offer_img_info[pid] = None
+                # Removed due to current design requirement
+                '''new_img_file_key = "offer_image_%s" % pid
+                if self.request.files.get(new_img_file_key):
+                    # If new image file is present then associate it with pid
+                    filehandle = self.request.files[new_img_file_key][0]
+                    saved_img_path = saveFileUsingFileHandle(filehandle)
+                    offer_img_info[pid] = saved_img_path
+                else:
+                    # Else update the old image file path
+                    old_img_file_key = "old_image_%s" % pid
+                    old_file_path = self.get_body_argument(old_img_file_key)
+                    if not old_file_path.strip():
+                        # Ensure that old file path is not empty
+                        raise HTTPError(500, "Old file path empty")
+                    else:
+                        offer_img_info[pid] = old_file_path'''
+
+            offer_img_info = escape.json_encode(offer_img_info)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if old_offer_id:
+                        # Delete old mapping if offer was getting edited
+                        q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
+                        await connection.execute(q, old_offer_id)
+                        q = "UPDATE eg_%s_offers SET offer_name=$1, offer_img_info=$2 WHERE ID=$3 RETURNING ID;" % self.eg_hosttable_prefix
+                        offer_id = await connection.fetchval(q, offer_name, offer_img_info, old_offer_id)
+                    else:
+                        # Inert new offer if it wasn't getting edited
+                        q = "INSERT INTO eg_%s_offers(offer_name, offer_img_info) VALUES($1, $2) RETURNING ID;" % self.eg_hosttable_prefix
+                        offer_id = await connection.fetchval(q, offer_name, offer_img_info)
+                    # Update mapping common to both
+                    map_data = [(pid, offer_id) for pid in package_ids]
+                    q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
+                    await connection.executemany(q, map_data)
+            self.redirect('/wl_admin/offers/create')
+
+        elif action == 'offer_delete':
+            offer_id = int(self.get_argument('offer_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, offer_id)
+                    q = "DELETE FROM eg_%s_offers WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, offer_id)
+            self.redirect('/wl_admin/offers/create')
+
+        else:
+            raise HTTPError(500, "Invalid action")
 
 
 class ajaxUpdateSiteInfo(BaseHandler):
@@ -670,6 +1184,12 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
                     res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+        elif self.get_argument('seo_meta_info', None) is not None:
+            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_4']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         if res is None:
             print('>> ERROR: Invalid argument')
             raise HTTPError(500)
@@ -680,7 +1200,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def post(self):
         data = []
-        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2']+WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']
+        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1'] + WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2'] + \
+                                WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3'] + WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_4']
         if self.eg_hosttable_meta['payu_exclusive']:
             allowed_non_file_keys += WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['payu_exclusive']
         for key in self.request.body_arguments.keys():
@@ -877,7 +1398,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 await connection.execute(q)
                 q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription) AND origin_wl_id = ANY($1::int[]);" % (eg_hosttable_prefix, eg_hosttable_prefix)
                 await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
-                # Copy all the packages existing at L0, L2, L3
+                # Copy all the packages existing at L0, L2, L3 that are visible
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client (ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
                         SELECT ID, '__', orig_price, price, 0
@@ -886,7 +1407,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
                         )
-                        AND level_applicable = ANY(array[0, 2, 3])
+                        AND level_applicable = ANY(array[0, 2, 3]) AND visibility=9
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q)
             else:
@@ -1077,7 +1598,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         AND ID NOT IN (
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
-                        ) AND ID = ANY($1::int[])
+                        ) AND ID = ANY($1::int[]) AND visibility=9
                     RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 res = await connection.fetch(q, packages_required_joint)
                 if res:
@@ -1354,16 +1875,15 @@ class ajaxPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity
+                        SELECT EEP.ID AS pack_id, EEP.bundle_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
-                        ORDER BY EEP.pack_name;
+                        ORDER BY EEP.pack_type, EEP.pack_name;
                         ''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
-                        data.append([pack['pack_id'], pack['pack_name'], int(pack['validity']), float(pack['pack_orig_price']), float(pack['pack_curr_price']), float(pack['min_curr_price'])])
-            self.set_header("Content-Type", "application/json; charset=UTF-8")
-            self.write(escape.json_encode(data))
+                        data.append([pack['pack_id'], pack['bundle_id'], pack['pack_name'], int(pack['validity']), float(pack['pack_orig_price']), float(pack['pack_curr_price']), float(pack['min_curr_price'])])
+            self.write_api_response(data)
         else:
             raise HTTPError(404)
 
@@ -1423,9 +1943,10 @@ class ajaxPublishPending(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
                     WHERE ETM.origin_wl_id=$1 AND ETM.visible=false
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
         self.set_header("Content-Type", "application/json; charset=UTF-8")
@@ -1489,6 +2010,63 @@ class ajaxPaymentActivity(BaseHandler):
         self.write_api_response(data)
 
 
+class ajaxPaymentOfflineActivity(BaseHandler):
+    @userLevel6
+    async def get(self):
+        payment_id = self.get_argument('id', None)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if payment_id:
+                    # Fetch details using payment_id
+                    q = '''
+                        SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone,
+                        EEP.pack_name, EEP.price AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
+                        FROM eg_%s_offline_payment_session AS EOPS
+                        INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
+                        INNER JOIN eg_exam_packages AS EEP ON EOPS.package_id = EEP.id
+                        LEFT JOIN eg_%s_coupons AS EC ON EOPS.coupon_id = EC.id
+                        WHERE EOPS.id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetchrow(q, int(payment_id))
+                else:
+                    # Fetch all data to be displayed on offline payment homepage
+                    q = "SELECT id, txnid, amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering all offline payment data")
+        if payment_id:
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], float(res['pack_price']), int(res['pack_validity']), res['full_address'], res['coupon_code']]
+        else:
+            data = [[_['id'], _['txnid'], float(_['amount']), int(_['status']), str(_['date_created'])] for _ in res]
+        self.write_api_response(data)
+
+    @userLevel6
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        payment_id = data['id']
+        status = data['status']
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Update status and get transaction session
+                q = "UPDATE eg_%s_offline_payment_session SET status = $1 WHERE id = $2 RETURNING *;" % self.eg_hosttable_prefix
+                trans_sess = await connection.fetchrow(q, int(status), int(payment_id))
+                if status == 2:
+                    # "2" implies that payment received has been acknowledged
+                    # Create a temp session in eg_payment transaction for a transparent use of existing payment functionality
+                    q = '''
+                        INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id)
+                        VALUES ($1, $2, $3, $4, $5, $6);
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, trans_sess['txnid'], trans_sess['txnid'], trans_sess['pay_type'],
+                                             trans_sess['user_id'], trans_sess['coupon_id'], trans_sess['package_id'])
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session." % trans_sess['txnid'])
+
+        if status == 2:
+            # Previous connection should be released as "awaitPaymentSuccess" will start a new connection. Otherwise above changes won't be visible to new connection.
+            await awaitPaymentSuccess(self, trans_sess['txnid'], trans_sess['amount'])
+
+        self.write_api_response(1)
+
+
 class ajaxStudentActivity(BaseHandler):
     @userLevel6
     async def get(self):
@@ -1548,7 +2126,6 @@ class ajaxStudentActivity(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                
                 if user:
                     if user.isdigit():
                         DS['user_count'] = await connection.fetchval(count_q, keyword)

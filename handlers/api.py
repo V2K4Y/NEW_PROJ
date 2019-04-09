@@ -4,17 +4,16 @@ from tornado.ioloop import IOLoop
 from .base import BaseHandler
 import aiohttp
 from uuid import uuid4
+from Crypto.Cipher import AES
 from hashlib import sha512, sha256
 import hmac
+from base64 import urlsafe_b64encode, urlsafe_b64decode, b64encode
 from dateutil import tz
 from datetime import datetime, timedelta
-import random
-import os
 from settings import seo_transform, getCurrentTime
-from base64 import urlsafe_b64encode, urlsafe_b64decode, b64encode
-import urllib
-from Crypto.Cipher import AES
-
+import random, os, urllib
+from collections import OrderedDict
+import calendar
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
@@ -214,6 +213,7 @@ class EC_L0(BaseHandler):
                 'L1': [],
                 'id': x['id'],
             })
+
         if data['L0']:
             data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
         self.write_api_response(data)
@@ -316,6 +316,74 @@ class EC_L4(BaseHandler):
         L2_id, L3_id = int(L2_id), int(L3_id)
         data = await L4Details(self, L3_id)
         self.write_api_response(data)
+
+###########################################################################################
+###########################################################################################
+# OFFERS API
+
+class Offers(BaseHandler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEPWC.pack_descr
+                    FROM eg_%s_offers AS EO
+                    INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q)
+        DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
+        decoded_offer_img_info = dict()         # Useful to extract image using offer_id & package_id
+        for res in results:
+            offer_id = res['id']
+            if offer_id not in DS:
+                decoded_offer_img_info[offer_id] = escape.json_decode(res['offer_img_info'])
+                DS[offer_id] = {
+                    'pack_name': res['pack_name'],
+                    'desc': res['pack_descr'],
+                    'l5_test_count': res['l5_test_count'],
+                    'packages': []
+                }
+            # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
+            pack_info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])]]
+            DS[offer_id]['packages'].append(pack_info)
+        self.write_api_response(DS)
+
+##########################################################################################
+##########################################################################################
+# CLASSROOM ASSISTANCE PROGRAM API
+
+
+class ClassroomAssistance(BaseHandler):
+    @authenticated
+    async def post(self):
+        # Get period range
+        month_period = escape.json_decode(self.request.body)
+        month, year = month_period['period'].split(':')
+        # Create start timestamp
+        date_start = "%s-%s-1 00:0:00" % (year, month)
+        date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S")
+        # Get the end day for the month
+        end_day_of_month = calendar.monthrange(int(year), int(month))[1]
+        # Create end timestamp
+        date_end = "%s-%s-%s 23:59:59" % (year, month, end_day_of_month)
+        date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S")
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start, ETS.sch_end, T.id as test_id, T.test_name
+                    FROM eg_%s_group_user_map AS GUM
+                    INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
+                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                    INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
+                    WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                schedules = await connection.fetch(q, self.current_user, date_start, date_end)
+        DS = []
+        if schedules:
+            DS = [ [data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['test_id'], data['test_name'] ] for data in schedules ]
+        self.write_api_response(DS)
 
 
 ###########################################################################################
@@ -450,6 +518,8 @@ class TestEvaluation(BaseHandler):
         # 3. test evaluation: started
         insight, marks_scored_total = dict(), 0
         for sec_id in org_answers.keys():
+            if sec_id not in submitted_data_reformed:
+                continue
             # Sectional Loop
             insight[sec_id] = {
                 'sec_name': qdata_reformed[sec_id]['sec_name'],
@@ -471,16 +541,17 @@ class TestEvaluation(BaseHandler):
                 else:
                     if 'ans_arr' in user_input:
                         '''
-                        This design is flexible with the multiple choice input as well.
-                        To obtain correct score, all the option for that question need to be correct.
-                        Also the answer array that is stored in eg_user_report is modified in accordance with the test report generation requirements.
+                        Some design choices to be aware of regarding 'ans_arr':
+                            1. For consistency, always array is expected from: user_input['ans_arr']
+                               This is saved as in the same form in report insight.
+                               So across all API calls (test evaluation, receiving submitted data later, ...) same idea has to be carried.
                         '''
                         lang_code = str(user_input['lang_code'])
                         qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
                         '''
-                        1,2,3 : 4 options, multi-tick, true/false
-                        4 : Subjective numeric
-                        5 : subjective non numeric
+                        1, 2, 3 : 4 options, multi-tick, true/false
+                        4       : Subjective numeric
+                        5       : subjective non numeric
                         '''
                         all_correct = True
                         orig_ans_arr_mod = []
@@ -493,7 +564,7 @@ class TestEvaluation(BaseHandler):
                                     if int(idx) not in orig_ans_arr_mod:
                                         all_correct = False
                                         break
-                        if qtmpl in [2]:
+                        if qtmpl == 2:
                             orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
                             correct_count = 0
                             for idx in user_input['ans_arr']:
@@ -507,15 +578,21 @@ class TestEvaluation(BaseHandler):
                                 # In short: Partially correct with no combination of wrong
                                 max_mark = qdata_reformed[sec_id]['sec_questions'][qid][0]
                                 qdata_reformed[sec_id]['sec_questions'][qid][0] = (correct_count * max_mark)/len(orig_ans_arr_mod)
-                        elif qtmpl in [4]:
+                        elif qtmpl == 4:
                             orig_ans_arr_mod = orig_ans_arr[lang_code][0]
-                            user_input_ans = float(user_input['ans_arr'])
-                            if not( float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1]) ):
+                            # Temporary check to ensure compliance
+                            if not isinstance(user_input['ans_arr'], list):
+                                return self.write_api_response('', False, "qtmpl 4 should be array")
+                            user_input_ans = float(user_input['ans_arr'][0])
+                            if not(float(orig_ans_arr_mod[0]) <= user_input_ans <= float(orig_ans_arr_mod[1])):
                                 all_correct = False
-                        elif qtmpl in [5]:
-                            orig_ans_arr_mod = orig_ans_arr[lang_code][0][0]
-                            user_input_ans = str(user_input['ans_arr'])
-                            if user_input_ans != orig_ans_arr_mod:
+                        elif qtmpl == 5:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                            # Temporary check to ensure compliance
+                            if not isinstance(user_input['ans_arr'], list):
+                                return self.write_api_response('', False, "qtmpl 5 should be array")
+                            user_input_ans = str(user_input['ans_arr'][0])
+                            if user_input_ans != orig_ans_arr_mod[0]:
                                 all_correct = False
                         if all_correct:
                             insight[sec_id]['correct'] += 1
@@ -726,11 +803,11 @@ class TestReportSubmissionData(BaseHandler):
                 # Keep the default language for questions that were not choosen by user
                 lang_code = res['default_language']
                 '''
-                > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
-                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
-                > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
-                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
-                > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                • While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                  because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                • Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                  the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
                   Hence get is extensively used with proper return types
                 '''
                 if rep.get(que['qid']):
@@ -738,13 +815,6 @@ class TestReportSubmissionData(BaseHandler):
                     qtmpl = que['qtmpl']
                     orig_ans_arr = rep[que['qid']][1]
                     orig_user_input = rep[que['qid']][2]
-                    # for template 4, user_input for attempted was an string hence converting it to array
-                    if qtmpl in [4]:
-                        orig_user_input = [ orig_user_input ]
-                    # for template 5, correct_answer and user_input for attempted was an string hence converting it to array
-                    if qtmpl in [5]:
-                        orig_ans_arr = [ orig_ans_arr ]
-                        orig_user_input = [ orig_user_input ]
                     correct_answer = orig_ans_arr
                     user_input     = orig_user_input
                     lang_code      = rep[que['qid']][3]
@@ -900,7 +970,7 @@ class QuestionErrorReport(BaseHandler):
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
                 ticket = {
-                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section Name:- " + str(data['sec_name']) + ", Question No:- " + str(data['q_no']) + ")",
+                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section Name:- " + str(data['sec_name']) + ", Question No:- " + str(data['q_no']) + ", Site:- " + str(self.eg_hosttable_meta['fqdn']) + ")",
                     'description': comment,
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],
@@ -954,9 +1024,8 @@ class PackageInfoByTransaction(BaseHandler):
 
         # Transaction / Package details
         validity = int(res[0]['validity'])
-        date_bought = res[0]['date_created']
+        date_bought_utc_aware = res[0]['date_created']
         txnid = res[0]['txnid']
-        date_bought_utc_aware = date_bought.replace(tzinfo=tz.gettz('UTC'))
         date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
         date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
         rem_timedelta = date_expires_utc_aware - datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
@@ -1007,6 +1076,7 @@ class MyTestsAttempted(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 attempted = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
+
                 # Get data of packages bought
                 q = '''
                     SELECT EP.pack_name, PT.id AS transaction_id
@@ -1018,9 +1088,19 @@ class MyTestsAttempted(BaseHandler):
                 bought = await connection.fetch(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
 
+                # Get any pending purchases made by user
+                q = '''
+                    SELECT OPS.id AS order_id, OPS.pay_type, EP.pack_name, OPS.txnid, OPS.amount, OPS.status, OPS.date_created
+                    FROM eg_%s_offline_payment_session AS OPS
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = OPS.package_id
+                    WHERE user_id=$1 AND status = ANY(array[0, 1]);
+                    ''' % self.eg_hosttable_prefix
+                pending_purchases = await connection.fetch(q, self.current_user)
+
         DS = {
             'attempted': ['Attempted', []],
-            'bought': ['Packages Bought', []]
+            'bought': ['Packages Bought', []],
+            'offline_purchases': ['Offline Purchases', []]
         }
 
         # For tests attempted
@@ -1036,6 +1116,10 @@ class MyTestsAttempted(BaseHandler):
         for x in bought:
             # DS['bought'][1] = ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
             DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
+
+        # For pending purchases done through offline mode
+        for x in pending_purchases:
+            DS['offline_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
 
         # Return final DS
         self.write_api_response(DS)
@@ -1546,19 +1630,6 @@ class EC_UnlockAjax(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                if self.x_device_auth_mech == 'header_based':
-                    '''
-                    Temporary fix for android device, until Abhinay makes changes live.
-                    Android app still keeps calling with L2 id. So for the time being we convert it into L3.
-                    '''
-                    q = '''
-                        SELECT L3.ID
-                        FROM eg_sections AS L3
-                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
-                        WHERE L3.level=3 AND L3.exam_id = $1;
-                        ''' % self.eg_hosttable_prefix
-                    L3_id = await connection.fetchval(q, L3_id)
-
                 '''
                 Below order by ensures that the if package exists for both L1 & L2,
                 then all L1 will exist together with sorting based on days, instead of getting mixed with
@@ -1793,12 +1864,12 @@ class CouponApplyAjax(BaseHandler):
             return self.write_api_response("", False, DS['error'])
 
 
-'''
-This page is called after redirection from login page, which was itself redircted at,
-when user entered the coupon code, and selected package when not logged-in.
-In such cases 'coupon_code' and 'pack_id' are encoded in the url.
-'''
 class PaymentTransitionNologin(BaseHandler):
+    '''
+    This page is called after redirection from login page, which was itself redircted at,
+    when user entered the coupon code, and selected package when not logged-in.
+    In such cases 'coupon_code' and 'pack_id' are encoded in the url.
+    '''
     @authenticated
     async def get(self):
         argument_data = await self.sanitize_input(self.get_argument("adat"))
@@ -1816,23 +1887,86 @@ class PaymentTransitionNologin(BaseHandler):
         self.render("payment_transition_nologin.html", url='/payment', data=data)
 
 
-'''
-> Payment Intermediate Handler. Initiated when the user has clicked on "Procced to Payment" on package description page.
-    : POST
-> When coupon is applied, and the amount gets 0, payment gateway is bypassed, and package is unlocked directly
-    : POST
-> When coupon is applied, and amount in non-zero, payment gateway is called with remaining amount
-    : POST
-> When user is not logged, still PaymentHandler can be invoked, but only with GET which will encode the submitted data in URL,
-  and redirect to login, which will later get redircetd to PaymentTransitionNologin
-    : GET
-'''
+class OfflineModePrePayment(BaseHandler):
+    @authenticated
+    async def post(self):
+        # Aggregate data
+        payment_req = escape.json_decode(self.request.body)
+        pack_id = payment_req['pack_id']
+        coupon_code = payment_req['coupon_code']
+        cod_data = payment_req['cod_data']
+        pay_type = payment_req['pay_type']
+
+        # Verify pay_type (Current plan is to allow for COD & PayTM Wallet)
+        if pay_type not in ['COD']:
+            return self.write_api_response("", False, "Invalid payment type")
+
+        # Verify PIN & Number
+        if str(cod_data['pincode']).isdigit() and str(cod_data['phone']).isdigit():
+            pincode = cod_data['pincode']
+            phone = cod_data['phone']
+        else:
+            return self.write_api_response("", False, "Invalid input details")
+
+        # Validate coupon & discout if applicable
+        pack_id = int(pack_id)
+        coupon_id, coupon_discount = None, 0
+        if coupon_code:
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, pack_id, coupon_code, self.current_user)
+            if DS['status']:
+                coupon_id = DS['id']
+                coupon_discount = DS['discount']
+
+        # Get package details
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT EP.ID, EP.pack_name, EPWL.pack_curr_price
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    WHERE EP.ID=$1;
+                    ''' % self.eg_hosttable_prefix
+                package = await connection.fetchrow(q, pack_id)
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+
+        # Initiate transaction
+        if package:
+            final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)          # Calculate final amount if discount was applied
+            txnid = 'COD_%s_%s' % ((uuid4().hex)[:7].upper(), str(random.randint(0,10000)))     # Local reference order id generated from random token
+            if final_amount >= 99:
+                full_address = {
+                    'name' : await self.sanitize_input(cod_data['name']),
+                    'email' : await self.sanitize_input(cod_data['email']),
+                    'address': await self.sanitize_input(cod_data['address']),
+                    'city' : await self.sanitize_input(cod_data['city']),
+                    'pincode' : pincode,
+                    'state' : await self.sanitize_input(cod_data['state']),
+                    'phone' : phone
+                }
+                '''
+                Status Type
+                    0 - Pending
+                    1 - Dispatched
+                    2 - Confirmed
+                    3 - Canceled
+                '''
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "INSERT INTO eg_%s_offline_payment_session (user_id, coupon_id, package_id, txnid, amount, status, pay_type, full_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, coupon_id, package['id'], txnid, final_amount, 0, pay_type, escape.json_encode(full_address))
+                self.write_api_response({'txnid': txnid})
+            else:
+                self.write_api_response("", False, "Minimum amount should be 99")
+        else:
+            self.write_api_response("", False, "Invalid package choosen")
+
+
 class PaymentHandler(BaseHandler):
-    '''
-    When user is not-logged in, and successfully verifies the coupon for package purchase.
-    The submitted data gets encoded in url, and set for redirection on login page.
-    '''
     async def get(self):
+        '''
+        When user is not-logged in, and successfully verifies the coupon for package purchase.
+        The submitted data gets encoded in url, and set for redirection on login page, which will later get redircetd to PaymentTransitionNologin
+        '''
         if self.current_user is None:
             coupon_code = await self.sanitize_input(self.get_argument("coupon_code"))
             pack_id = await self.sanitize_input(self.get_argument("pack_id"))
@@ -1868,7 +2002,9 @@ class PaymentHandler(BaseHandler):
         coupon_code = payment_req['coupon_code']
         gateway_type = payment_req['gateway_type']
 
-        # Verify gateway_type
+        # Verify gateway_type: ['payu', 'razor', 'paytm']
+        # There is one more possible value of this 'COD'
+        # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
         if gateway_type not in ['payu', 'razor', 'paytm']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
@@ -2049,7 +2185,17 @@ async def payTmPrePayment(self, txnid, package, final_amount, user):
     data['INDUSTRY_TYPE_ID'] = os.getenv('PAYTM_INDUSTRY_TYPE_ID')
     data['MOBILE_NO'] = user['user_phone']
     data['EMAIL'] = user['user_email']
-    data['CALLBACK_URL'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/paytm'
+    if self.x_device_auth_mech == 'header_based':
+        '''
+        For Header based Android devices
+        The PayTM SDK used in Android operates by opening a WebView.
+        Its flow requires that, a different callback be called which would make the PayTM SDK close the WebView after success and transfer control back to app.
+        Docs: https://developer.paytm.com/docs/v1/android-sdk/
+        '''
+        data['CALLBACK_URL'] = "%s/?ORDER_ID=%s" % (os.getenv('PAYTM_ANDROID_CALLBACK_URL'), data['ORDER_ID'])
+    else:
+        # For Normal Browser based flow
+        data['CALLBACK_URL'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/paytm'
     checksum_hash =  await IOLoop.current().run_in_executor(None, generateChecksumHash, data, os.getenv('PAYTM_MERCHANT_KEY'))
     data['CHECKSUMHASH'] = checksum_hash
     data['paytm_gateway_url'] = os.getenv('PAYTM_GATEWAY_URL')
@@ -2085,6 +2231,7 @@ class RazorPayPostPayment(BaseHandler):
         payment_id = data['data']['payment_id']
         order_id = data['data']['order_id']
         signature = data['data']['signature']
+        # Initial Checks
         if not payment_id:
             return self.write_api_response("", False, "payment id required")
         if not order_id:
@@ -2096,6 +2243,7 @@ class RazorPayPostPayment(BaseHandler):
         razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
         sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
         generated_signature = sha.hexdigest()
+        # Signature Checks
         if generated_signature == signature:
             payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
             async with aiohttp.ClientSession() as session:
@@ -2103,11 +2251,18 @@ class RazorPayPostPayment(BaseHandler):
             if res:
                 decode_res = await res.json()
                 if 'error' in decode_res:
-                    return self.redirect('/payment/failure')
+                    if self.x_device_auth_mech == 'header_based':
+                        return self.write_api_response("", False, "Invalid Transaction")
+                    else:
+                        return self.redirect('/payment/failure')
                 elif decode_res['status'] == 'captured':
                     gateway_txnid = decode_res['order_id']
                     amount = int(decode_res['amount'])/100
                     return await awaitPaymentSuccess(self, gateway_txnid, amount)
+                else:
+                    return self.write_api_response("", False, "Invalid response")
+            else:
+                return self.write_api_response("", False, "Invalid Input")
         else:
             return self.write_api_response("", False, "signature mismatch")
 
@@ -2163,13 +2318,16 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
 
     if gateway_type is not None:
-        if gateway_type == 'payu' or gateway_type == 'paytm':
+        if gateway_type in ['payu', 'paytm']:
             if self.x_device_auth_mech == 'header_based':
                 self.write_api_response(1)
             else:
                 self.redirect("/payment/success")
         elif gateway_type == 'razor':
             self.write_api_response(1)
+        elif gateway_type == 'COD':
+            # Control comes here from wl_admin.py by explicitly calling this function. As of now it doesn't needs any explicitlt response
+            pass
         elif gateway_type == '-':
             if self.x_device_auth_mech == 'header_based':
                 self.write_api_response(1)
@@ -2249,16 +2407,10 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         }
         from_r = await self.sanitize_input(self.get_body_argument('from'))
         name_r = await self.sanitize_input(self.get_body_argument('name'))
-        # imgURL_r = await self.sanitize_input(self.get_body_argument('imgURL'))
         email_r = await self.sanitize_input(self.get_body_argument('email'))
         idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
-        url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
-                res_data = await connection.fetchrow(q, email_r.lower())
-
+        # Ensure token authenticity with back-end server
         params = dict()
         if from_r == 'google':
             url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
@@ -2267,38 +2419,43 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
             params['input_token'] = idToken_r
             params['access_token'] = '%s|%s' % (os.getenv('FB_APP_ID'), os.getenv('FB_APP_SECRET'))
-
         async with aiohttp.ClientSession() as session:
             result = await session.get(url, params=params)
 
+        # Signup / Auto-Login user as per the case
         if result:
             if from_r == 'fb':
                 result_cnf_data = await result.json()
-            if((result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID'))):
-                if not res_data:
-                    password = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
-                    hpassword = self.hash_password(password)
-                    token = self.hash_password(password + str(random.randint(0,10000)))[:10]
-                    otp = 0
-                    phone_no = ''
-
-                    async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
+            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID')):
+                # Check if user already exists
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
+                        user_data = await connection.fetchrow(q, email_r.lower())
+                        if not user_data:
+                            # If user doesn't exist, then we need their phone number. This would require a partial signup flow
+                            hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
+                            token = hpassword[:10]
+                            otp, phone_no = 0, ''           # Default values. These will get updated in "ST2"
                             q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                             res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no)
-                    if res:
-                        DS['status'] = True
-                        DS['token'] = token
-                        DS['type'] = 'signup'
-                else:
-                    await self.set_current_user(res_data['id'], res_data['user_name'], res_data['access_level'])
-                    DS['status'] = True
-                    DS['type'] = 'login'
+                            if res:
+                                DS['status'] = True
+                                DS['token'] = token
+                                DS['type'] = 'signup'
+                            else:
+                                DS['msg'] = "Something went wrong at DB insert! Please try again!"
+                        else:
+                            # If the user already exists, then we can login directly
+                            await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                            DS['status'] = True
+                            DS['type'] = 'login'
             else:
                 DS['msg'] = "Corrupted data!"
         else:
             DS['msg'] = "Something went wrong! Please try again!"
 
+        # Send response
         if DS['status']:
             resp = {'token': DS['token'], 'type': DS['type']}
             self.write_api_response(resp)

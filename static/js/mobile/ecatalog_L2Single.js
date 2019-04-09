@@ -121,6 +121,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
+					if($location.search().id) {
+						var searchId = $location.search().id;
+						var L3IndexId = $scope.all_test.L3.findIndex(akey => akey.id == searchId);
+						if(L3IndexId > -1) {
+							$scope.load_another_data($scope.all_test.L3[L3IndexId].name, $scope.all_test.L3[L3IndexId].url);
+						}
+					}
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
@@ -133,10 +140,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
 					$scope.sub_data.L4[i].free = 0;
 					if ($scope.sub_data.L4[i].L5.length > 0) {
-						if ($scope.all_test.package_bought == false) {
+						if (!$scope.all_test.package_bought) {
 							for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
 								if ($scope.sub_data.L4[i].L5[j][5]) {
-									++ $scope.sub_data.L4[i].free; 
+									++ $scope.sub_data.L4[i].free;
 								}
 							}
 						}

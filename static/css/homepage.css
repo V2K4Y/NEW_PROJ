@@ -945,3 +945,1507 @@ h3.tst_banner_text {
 #tstDemoCarousel .carousel-inner {
   height: 600px;
 }
+
+/* .offerBack_image {
+  background: url(../images/slice_d.png) repeat;
+  margin: 0 -15px 0 -15px;
+  padding: 20px 15px;
+  font-family: Roboto Slab;
+}
+.Text_all {
+  color: #0d5854;
+  margin: 0 0 0 0;
+  font-family: 'Roboto Slab';
+  font-weight: bold;
+}
+.Text_all .allOff_a {
+  color: #00322f;
+}
+.sectionLeft_middle {
+  position: relative;
+  display: table;
+  padding: 0 0 0 65px;
+  width: 100%;
+}
+.allOff_unlock, .allOff_percent {
+  margin: 0 25px 0 25px;
+  display: table-cell;
+  vertical-align: middle;
+}
+.allOff_unlckText {
+  position: relative;
+  width: 240px;
+  background: #fec828;
+  border-radius: 6px;
+  padding: 15px 15px 15px 30px;
+}
+.allOff_unlckText img {
+  position: absolute;
+  top: 28px;
+  left: -39px;
+  height: 62px;
+  width: 54px;
+}
+.allOff_percent {
+  width: 149px;
+  height: 149px;
+  background: #fec828;
+  border-radius: 50%;
+  display: table;
+  border: 6px solid #fdecce;
+}
+.allOff_per_Center {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+  position: relative;
+  transform: translateY(-7px);
+}
+.percent_Text {
+  font-size: 25px;
+  color: #3f4247;
+  font-family: 'Roboto Slab';
+  font-weight: bold;
+}
+.percent_Text .allOff_font {
+  font-weight: 700;
+  font-size: 49px;
+  color: #d41c12;
+}
+.allOff_per_Center img {
+  position: absolute;
+  bottom: -29px;
+}
+.allOffer_card {
+  width: 100%;
+  display: block;
+  position: relative;
+}
+.offer_sectionDetails {
+  width: auto;
+  margin: 0px auto;
+  display: table;
+}
+.offer_sectionDetails_model {
+  width: 100%;
+}
+.TSoffer_list_Slider .MS-content .item .col-md-5 {
+  width: auto;
+}
+.TSoffer_list_Slider .MS-content .item .col-md-7 {
+  width: auto;
+}
+.allOffer_card .allOff_div {
+  width: 240px;
+  display: inline-block;
+  padding: 15px 15px;
+  -webkit-box-shadow: -4px -7px 25px -1px rgb(222, 219, 219);
+  -moz-box-shadow: -4px -7px 25px -1px rgb(222, 219, 219);
+  box-shadow: -4px -7px 25px -1px rgb(222, 219, 219);
+  max-height: 187px;
+  min-height: 176px;
+  float: left;
+  margin: 0px 9px 0 9px;
+  overflow: auto;
+  border-radius: 11px;
+  text-align: center;
+}
+.allOff_div.Offer_card-One {
+  border: 2px solid #74ca5b;
+  background: url(../images/slices_a.jpg);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.allOff_div.Offer_card-two {
+    border: 2px solid #68abe2;
+    background: url(../images/slice_b.png); 
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+.allOff_div.Offer_card-three {
+    border: 2px solid #e85e5b;
+    background: url(../images/slice_c.png);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;  
+}
+.allOff_div .allOff_Buy {
+  color: #fff;
+  font-family: Raleway-Medium;
+  border-radius: 10px;
+  background: #6cbf50;;
+  transition: 0.5s all;
+}
+.Offer_card-two .allOff_Buy {
+  background: #6bade7;
+}
+.Offer_card-three .allOff_Buy {
+  background: #ef645f;
+}
+.allOff_ribbon {
+  position: relative;
+  background: #fec828;
+  color: #0d5854;
+  text-align: center;
+  width: 35%;
+  min-height: 33px;
+  font-size: 10px;
+  padding: 3px 3px 2px 3px;
+  margin: -6px 0 0 -15px;
+}
+.allOff_ribbon::after {
+  content: "";
+  position: absolute;
+  display: block;
+  bottom: 0px;
+  border: 16.7px solid #fec828;
+  z-index: 0;
+}
+.allOff_ribbon::after {
+  right: -25px;
+  border-left-width: 1.5em;
+  border-right-color: transparent;
+}
+.allOff_prize {
+  color: #fff;
+  font-size: 27px;
+  margin: 12px 0 12px 0;
+}
+.allOff_prize .allOff_for {
+  font-size: 17px;
+}
+.allOff_prize .allOff_days {
+  font-size: 22px;
+}
+.allOff_prize .allOff_font{
+  font-weight: 700;
+}
+.Offer_card-One .allOff_prize sup {
+  color: #5ba33f;
+}
+.Offer_card-two sup {
+  color: #68b0ef;
+}
+.Offer_card-three sup {
+  color: #ef645f;
+}
+.offerHidden{
+display: none;
+}
+.TsoffHover_open {
+  position: relative;
+  background: rgba(151, 21, 0, 0.05);
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  padding: 7px 5px 7px 5px;\
+}
+.TsoffHover_open::after {
+  bottom: 100%;
+  left: 5%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+  border-color: transparent;
+  border-bottom-color: #faeaea;
+  border-width: 17px;
+  margin-left: -14px;
+}
+.Tsoff_examName {
+  list-style: none;
+  position: relative;
+  overflow: hidden;
+}
+.Tsoff_examName li {
+  width: 30%;
+  float: left;
+  color: #db3839;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 4px 6px 4px 6px;
+}
+.Tsoff_examName > li::before {
+    display: inline-block;
+    content: '';
+    -webkit-border-radius: .375rem;
+    border-radius: .375rem;
+    height: .6rem;
+    width: .6rem;
+    margin-right: .5rem;
+    background-color: #db3839;
+    vertical-align: middle;
+
+}
+/*
+.offer_listShow {
+  display: none;
+}*/
+
+/*modal css start*/
+.offM_modal {
+  display: none; 
+  position: fixed; 
+  z-index: 999; 
+  padding-top: 100px;
+  left: 0;
+  top: 0;
+  width: 100%; 
+  height: 100%;
+  overflow: auto; 
+  background-color: rgb(0,0,0);
+  background-color: rgba(0,0,0,0.4); 
+}
+.offM_modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 1100px;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s;
+  padding: 20px 15px;
+}
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+.offM_close {
+  color: #fff;
+  font-size: 28px;
+  position: absolute;
+  cursor: pointer;
+  right: -23px;
+  top: -30px;
+  background: #e88b2f;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  line-height: 30px;
+}
+.offM_modal-header {
+  position: relative;
+}
+.offM_close:hover, .offM_close:focus {
+  text-decoration: none;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+}
+/*.offM_modal-header {
+  padding: 2px 16px;
+}*/
+.offM_CenterAlign {
+  display: table-cell;
+  vertical-align: middle;
+  float: unset;
+}
+.offM_leftPart {
+  text-align: center;
+  font-family: 'Raleway-Regular';
+}
+.offMdl_unHeading {
+  color: #b5241f;
+  margin: 15px 0 35px 0;
+}
+.offM_leftPart img {
+  margin: 30px auto 40px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 23px;
+  padding: 6px 25px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 20px;
+  padding: 5px 21px;
+  margin: 23px auto 23px;
+}
+.offM_feature {
+  width: 43%;
+  float: left;
+  max-height: 272px;
+  min-height: 273px;
+  padding: 12px 12px;
+  font-family: roboto;
+  overflow: auto;
+  margin: 0 15px 0 15px;
+}
+.offM_feature .offM_featIcon {
+  background: url(../images/slice_10.png) no-repeat;
+  display: block;
+  margin: 0px auto 0px;
+  height: 69px;
+  width: 68px;
+}
+.offM_feature .offM_TickIcon {
+  background: url(../images/slice_h.png) no-repeat;
+  margin: 0px auto 0px;
+  display: inline-block;
+  height: 24px;
+  width: 25px;
+  background-size: contain;
+  transform: translateY(4px);
+}
+.offM_feature .offM_featIcon.offM_MockIcon {
+  background-position: 0px 0px;
+}
+.offM_feature .offM_featIcon.offM_PractiseIcon {
+  background-position: -70px 0px;
+}
+.offM_feature .offM_featIcon.offM_counselingIcon {
+  background-position: 0px -77px; 
+}
+.offM_feature .offM_featIcon.offM_examIcon {
+  background-position: -68px -82px; 
+}
+.offM_feature .offMdl_unHeading {
+  margin: 14px 0 11px 0;
+  font-size: 25px;
+}
+.offMdl_info {
+  color: #979797;
+  font-size: 19px;
+}
+/*slider css start*/
+.TSoffer_list_Slider {
+  position: relative;
+}
+.TSoffer_list_Slider .MS-content {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.TSoffer_list_Slider .MS-content .item {
+  display: inline-block;
+  width: 100%;
+  position: relative;
+  vertical-align: top;
+  overflow: hidden;
+  height: 100%;
+  white-space: normal;
+}
+.TSoffer_list_Slider .MS-content .item img {
+  margin: 0px auto;
+}
+.TSoffer_list_Slider .MS-controls button {
+  position: absolute;
+  border: 0;
+  background: 0 0;
+  font-size: 30px;
+  outline: 0;
+  color: #000;
+  padding: 0 0px;
+  top: 63px;
+}
+.TSoffer_list_Slider .MS-controls button:hover {
+  cursor: pointer;
+}
+.TSoffer_list_Slider .MS-controls .MS-left {
+  left: 10px;
+}
+.TSoffer_list_Slider .MS-controls .MS-right {
+  right: 10px;
+}
+.offerSlide_mobile {
+    display: none;
+  }
+@media (min-width: 280px) and (max-width: 790px) {
+  .offerSlide_desktop {
+    display: none;
+  }
+  .offerSlide_mobile {
+    display: block;
+  }
+  .allOffer_card {
+    white-space: nowrap;
+    overflow: auto;
+    padding: 15px 15px;
+  }
+  .allOffer_card .allOff_div {
+    width: 270px;
+    float: unset;
+    position: relative;
+    padding: 10px 10px;
+    overflow: unset;
+  }
+  .mobOffer_head,.offM_leftPart {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  .mobOffer_left, .mobOffer_right,.offM_leftPart_A,.offM_leftPart_B {
+    width: 49%;
+    float: left;
+  }
+  .offM_leftPart_B {
+    margin-left: 24px;
+  }
+  .offM_leftPart_A {
+    width: 35%;
+  }
+  .mobOffer_right {
+    float: right;
+  }
+  .mobOffer_left .Text_all {
+    background: #f1ca2f;
+    font-size: 12px;
+    width: max-content;
+    padding: 5px 6px;
+    border-radius: 5px;
+  }
+  .mobOffer_left .Text_all .Text_limit {
+    display: inline-block;
+    max-width: 94px;
+    min-width: 99px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .mobOffer_right .percent_Text {
+    color: #fff;
+    font-size: 10px;
+    margin: 5px -25px 0 0;
+  }
+  .mobOffer_right .percent_Text .allOff_font {
+    color: #fde65a;
+    font-size: 14px;
+  }
+  .mobOff_Tap {
+    position: absolute;
+    color: #2e2e2e;
+    background: #fff;
+    font-size: 10px;
+    padding: 3px 12px;
+    border-radius: 50px;
+    font-family: Raleway-Regular;
+    bottom: 16px;
+    margin-right: 0px;
+    left: 11px;
+    cursor: pointer;
+  }
+  .allOff_div .allOff_Buy {
+    margin: 14px 0 0 30px;
+  }
+  .Tsoff_examName {
+    padding: 0;
+  }
+  .Tsoff_examName li {
+    width: 100%;
+    font-size: 14px;
+    text-align: left;
+  }
+  .offerBack_image {
+    padding: 0px 0px;
+  }
+  .offM_modal-content {
+    width: 90%;
+    padding: 5px 15px;
+    border-radius: 10px;
+  }
+  .offM_CenterAlign {
+    float: left;
+    padding: 0;
+  }
+  .offM_leftPart img {
+    height: 100px;
+    margin: 14px auto 13px;
+  }
+  .offMdl_unHeading {
+    margin: 15px 0 16px 0;
+    white-space: normal;
+    font-size: 20px;
+  }
+  .offM_leftBuy {
+    font-size: 14px;
+    padding: 5px 21px;
+    margin: 7px auto 14px;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 15px;
+    margin: 10px 0 0px 0;
+  }
+  .offM_feature .offM_TickIcon {
+    height: 17px;
+    width: 17px;
+  }
+  .offMdl_info {
+    font-size: 13px;
+    white-space: normal;
+    margin: 0px;
+  }
+  .offM_feature {
+    width: 98%;
+    padding: 9px 8px;
+    margin: 0 0px 0 7px;
+    text-align: center;
+    margin: ;
+    max-height: unset;
+    min-height: unset;
+  }
+  .offM_feature .offM_featIcon {
+    background: url(../images/sliceMob.png) no-repeat;
+    display: block;
+    margin: 0px auto 0px;
+    height: 40px;
+    width: 36px;
+  }
+  .TsoffHover_open::after {
+    left: 10%;
+  }
+  .offM_close {
+    font-size: 21px;
+    right: -21px;
+    top: -16px;
+    width: 24px;
+    height: 26px;
+    line-height: 26px;
+  }
+  .offM_feature .offM_featIcon.offM_MockIcon {
+    background-position: 3px -49px;
+    width: 43px;
+  }
+  .offM_feature .offM_featIcon.offM_PractiseIcon {
+    background-position: -41px -49px;
+    width: 40px;
+  }
+  .offM_feature .offM_featIcon.offM_counselingIcon {
+    background-position: 5px 0px;
+  }
+  .offM_feature .offM_featIcon.offM_examIcon {
+    background-position: -41px 0px;
+    width: 40px;
+  }
+  .tsOff_paddles {
+    position: relative;
+  }
+  .btn_tsOff_paddle_box {
+    position: absolute;
+    bottom: 87px;
+    background: transparent;
+    display: block;
+  }
+  .tsOff_paddle {
+    min-height: unset;
+    background: #f7f7f7;
+    position: relative;
+    border-radius: 50%;
+    border: 1px solid #e3dede;
+    padding: 0 12px;
+    font-size: 20px;
+    text-align: center;
+    color: #515151;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,.15),0 6px 20px 0 rgba(0,0,0,.14);
+    height: 32px;
+  }
+  .left-tsOff_paddle {
+    left: 0;
+  }
+  .right-tsOff_paddle {
+    right: 0;
+  }
+}
+
+@media (min-width: 792px) and (max-width: 1024px) {
+  .sectionLeft_middle {
+    padding: 0 0px 36px 65px;
+    width: auto;
+    margin: 0px auto;
+  }
+  .offer_sectionDetails {
+  width: auto;
+}
+  .offM_modal-content { 
+    width: 83%;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 21px;
+  }
+  .offMdl_info {
+    font-size: 16px;
+  }
+  .offM_feature {
+    width: 41%;
+  }
+  .Tsoff_examName li {
+    width: 47%;
+    font-size: 16px;
+  }
+  .allOffer_card .allOff_div {
+    width: 112px !important;
+  }
+  .allOffer_card .allOff_div {
+    width: 112px !important;
+    max-height: 168px;
+    min-height: 162px;
+  }
+  .allOff_unlckText {
+    width: 146px !important;
+    padding: 12px 8px 12px 19px;
+  }
+  .Text_all,.percent_Text {
+    font-size: 17px !important;
+  }
+  .allOff_unlckText img {
+    left: -26px;
+    height: 46px;
+    width: 36px;
+  }
+  .allOff_percent {
+    width: 100px !important;
+    height: 100px !important;
+  }
+  .percent_Text .allOff_font { 
+    font-size: 32px !important;
+  }
+  .allOff_prize {
+    font-size: 17px !important;
+  }
+  .allOff_prize .allOff_for {
+    font-size: 13px !important;
+  }
+  .allOff_prize .allOff_days {
+    font-size: 19px  !important;
+  }
+  .allOff_div .allOff_Buy {
+    padding: 1px 9px !important;
+    font-size: 13px !important;
+  }
+  .allOff_ribbon {
+    
+    width: 46px;
+    font-size: 8px;
+  }
+  .allOff_ribbon::after {
+    content: "";
+    position: absolute;
+    display: block;
+    bottom: 0px;
+    border: 14px solid #fec828;
+    z-index: 0;
+  }
+  .allOff_ribbon::after {
+      right: -19px;
+      border-left-width: 1.5em;
+      border-right-color: transparent;
+  }
+  .sectionLeft_middle {
+    transform: translateY(20px);
+  }
+}
+@media (min-width: 800px) and (max-width: 1360px) {
+  .allOffer_card .allOff_div {
+    width: 175px;
+    padding: 15px 8px;
+    max-height: 179px;
+    min-height: 166px;
+  }
+  .allOff_prize .allOff_days ,.percent_Text,.Text_all{
+    font-size: 18px;
+  }
+  .allOff_prize .allOff_for {
+    font-size: 16px;
+  }
+  .sectionLeft_middle {
+    padding: 0px 0 0 26px;
+  }
+  .Text_all,.allOff_prize {
+    font-size: 22px;
+  }
+  .allOff_unlckText img {
+    top: 16px;
+    left: -34px;
+    height: 56px;
+    width: 47px;
+  }
+  .allOff_unlock, .allOff_percent {
+    margin: 0 15px 0 15px;
+  }
+  .allOff_unlckText {
+    width: 190px;
+  }
+  .allOff_percent {
+    width: 120px;
+    height: 120px;
+  }
+  .percent_Text .allOff_font {
+    font-size: 34px;
+  }
+  .allOff_div .allOff_Buy {
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+}
+
+.offerBack_image {
+  background: url(../images/slice_d.png) repeat;
+  margin: 0 -15px 0 -15px;
+  padding: 5px 15px;
+  font-family: Roboto Slab;
+ }
+ .allOff_div {
+  position: relative;
+ }
+ .allOff_overlay {
+    position: relative;
+    z-index: 2;
+ }
+ .allOff_div::after {
+  position: absolute;
+  content: " ";
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  background-color: rgba(5, 4, 4, 0.67);
+ }
+ .allOff_prize {
+  color: #fff;
+  font-size: 27px;
+  margin: 12px 0 12px 0;
+  font-family: 'Roboto Slab';
+  font-weight: bold;
+ }
+ .offer_listShow {
+    position: absolute;
+    z-index: 99;
+    width: 98%;
+ }
+ .TsoffHover_open {
+  position: relative;
+  background: rgba(255, 244, 242, 0.96);
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  padding: 7px 5px 7px 5px;
+ }
+ .Tsoff_examName li {
+     font-family: 'Raleway-Medium';
+ }
+ .TSoffer_list_Slider .carousel {
+  padding: 25px 0;
+ }
+ .TSoffer_list_Slider .carousel-indicators {
+  bottom: -12px;
+ }
+ .TSoffer_list_Slider .carousel-indicators .active {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  background-color: #000;
+ }
+ .TSoffer_list_Slider .carousel-indicators li {
+  border: 1px solid #000;
+ }
+ @media (min-width: 280px) and (max-width: 790px) {
+ .mobTs_Offmenu {
+    position: absolute;
+    z-index: 99;
+  }
+ }
+.slick-dots {
+  /* bottom: 0px !important; */
+  position: static !important;
+}
+.slick-dotted.slick-slider {
+  margin-bottom: 0px !important;
+}
+.slick-dots li button:before {
+  font-size: 16px !important;
+}
+.offerSlide_desktop {
+  display: none;
+  overflow: hidden;
+  padding: 0px 0px 0px 0px;
+}
+
+.allOff_ribbon-content {
+  display: table;
+  height: 28px;
+}
+.alloff_middle {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 0 3px;
+}
+.Off_textOverflow {
+  white-space: nowrap;
+  display: block;
+  width: 61px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+/* .allOff_ribbon::after {
+  right: -31px;
+  border-left-width: 1.5em;
+  border-right-color: transparent;
+} */
+
+.Ts_offAll_slide {
+  background: url(../images/slide_Bg.jpg) repeat;
+  margin: 0 -15px 0 -15px;
+  padding: 20px 15px;
+}
+.Ts_offLock_text {
+  display: table;
+  position: relative;
+  width: 240px;
+  background: #fec828;
+  border-radius: 6px;
+  padding: 15px 15px 15px 30px;
+  font-family: Roboto Slab;
+  /* box-shadow: 0 4px 8px 0 rgba(47, 47, 47, 0.18),0 6px 20px 0 rgba(141, 141, 141, 0.54); */
+}
+.offLock_text_center {
+  margin: 0 25px 0 25px;
+  display: table-cell;
+  vertical-align: middle;
+}
+.Ts_offLock_text p {
+  color: #0d5854;
+  font-size: 18px;
+}
+.Ts_offLock_text p span {
+  color: #00322f;
+  font-weight: bold;
+}
+.offLock_text_center a {
+  display: block;
+  text-align: right;
+  font-family: 'Raleway-Medium';
+  font-size: 12px;
+  margin: -8px 0 0 0;
+}
+.Ts_offLock_text img {
+  position: absolute;
+  top: 58px;
+  left: -16px;
+  height: 37px;
+  width: 32px;
+}
+.Ts_offdays {
+  width: 100%;
+  display: block;
+}
+.Ts_days_card {
+  width: 236px;
+  display: inline-block;
+  border-radius: 6px;
+  padding: 20px 15px;
+  margin: 0 15px 0 15px;
+  /* box-shadow: 0 4px 8px 0 rgba(69, 69, 69, 0.19),0 6px 20px 0 rgba(72, 72, 72, 0.42); */
+}
+.Ts_days_card.card_One {
+  background: url(../images/blue.png) no-repeat;
+}
+.Ts_days_card.card_two {
+  background: url(../images/orange.png) no-repeat;
+}
+.Ts_days_card.card_three {
+  background: url(../images/Purple.png) no-repeat;
+}
+.Ts_days_card.card_four {
+  background: url(../images/orange2.png) no-repeat;
+}
+.days_Detail {
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+.Testdays_left {
+  width: 57%;
+  display: inline-block;
+  float: left;
+}
+.Testdays_right {
+  width: 41%;
+  display: inline-block;
+  float: left;
+}
+.Ts_off_percent {
+  width: 54px;
+  height: 54px;
+  background: #fec828;
+  border-radius: 50%;
+  display: block;
+  border: 4px solid #fdecce;
+  float: right;
+}
+.Ts_off_per_Center {
+  text-align: center;
+  position: relative;
+}
+.Ts_percent_Text {
+  font-size: 11px;
+  color: #3f4247;
+  font-family: 'RobotoSlab-Bold';
+  line-height: 16px;
+  margin: 4px 0 4px 0;
+}
+.Ts_percent_Text .Ts_off_font {
+  font-size: 17px;
+  color: #d41c12;
+}
+.Ts_off_per_Center img {
+  position: absolute;
+  bottom: -20px;
+}
+.Testdays_price {
+  color: #fff;
+  font-family: 'Raleway-semibold';
+  font-size: 25px;
+  line-height: 24px;
+}
+.Ts_off_font {
+  font-family: 'Roboto';
+  font-weight: bold;
+}
+.Ts_getBtn {
+  background: #56d969;
+  color: #fff;
+  font-family: 'Raleway-Medium';
+  padding: 2px 17px;
+}
+.Ts_getBtn:hover{
+  color: #fff;
+  background: #52ce64;
+}
+.ts_centerDiv {
+  width: auto;
+  margin: 0px auto;
+  display: table;
+}
+.Ts_autoWidth_left, .Ts_autoWidth_right {
+  width: auto;
+  display: table-cell;
+  vertical-align: middle;
+  float: unset;
+}
+/*modal css start*/
+.offM_modal {
+  display: none; 
+  position: fixed; 
+  z-index: 999; 
+  padding-top: 100px;
+  left: 0;
+  top: 0;
+  width: 100%; 
+  height: 100%;
+  overflow: auto; 
+  background-color: rgb(0,0,0);
+  background-color: rgba(0,0,0,0.4); 
+}
+.offM_modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 1100px;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s;
+  padding: 20px 15px;
+}
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+.offM_close {
+  color: #fff;
+  font-size: 28px;
+  position: absolute;
+  cursor: pointer;
+  right: -23px;
+  top: -30px;
+  background: #e88b2f;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  line-height: 30px;
+}
+.offM_modal-header {
+  position: relative;
+}
+.offM_close:hover, .offM_close:focus {
+  text-decoration: none;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+}
+/*.offM_modal-header {
+  padding: 2px 16px;
+}*/
+.offM_CenterAlign {
+  display: table-cell;
+  vertical-align: middle;
+  float: unset;
+}
+.offM_leftPart {
+  text-align: center;
+  font-family: 'Raleway-Regular';
+}
+.offMdl_unHeading {
+  color: #b5241f;
+  margin: 15px 0 35px 0;
+}
+.offM_leftPart img {
+  margin: 30px auto 40px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 23px;
+  padding: 6px 25px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 20px;
+  padding: 5px 21px;
+  margin: 23px auto 23px;
+}
+.offM_feature {
+  width: 43%;
+  float: left;
+  max-height: 272px;
+  min-height: 273px;
+  padding: 12px 12px;
+  font-family: roboto;
+  overflow: auto;
+  margin: 0 15px 0 15px;
+}
+.offM_feature .offM_featIcon {
+  background: url(../images/slice_10.png) no-repeat;
+  display: block;
+  margin: 0px auto 0px;
+  height: 69px;
+  width: 68px;
+}
+.offM_feature .offM_TickIcon {
+  background: url(../images/slice_h.png) no-repeat;
+  margin: 0px auto 0px;
+  display: inline-block;
+  height: 24px;
+  width: 25px;
+  background-size: contain;
+  transform: translateY(4px);
+}
+.offM_feature .offM_featIcon.offM_MockIcon {
+  background-position: 0px 0px;
+}
+.offM_feature .offM_featIcon.offM_PractiseIcon {
+  background-position: -70px 0px;
+}
+.offM_feature .offM_featIcon.offM_counselingIcon {
+  background-position: 0px -77px; 
+}
+.offM_feature .offM_featIcon.offM_examIcon {
+  background-position: -68px -82px; 
+}
+.offM_feature .offMdl_unHeading {
+  margin: 14px 0 11px 0;
+  font-size: 25px;
+}
+.offMdl_info {
+  color: #979797;
+  font-size: 19px;
+}
+/*modal css end*/
+
+.offerHidden {
+  display: none;
+}
+.offer_listShow {
+  position: absolute;
+  z-index: 99;
+  width: 98%;
+}
+.TsoffHover_open {
+  position: relative;
+  background: rgba(255, 244, 242, 0.96);
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  padding: 7px 5px 7px 5px;
+}
+.Tsoff_examName {
+  list-style: none;
+  position: relative;
+  overflow: hidden;
+}
+.Tsoff_examName li {
+  width: 30%;
+  float: left;
+  color: #db3839;
+  font-size: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 2px 6px 2px 6px;
+  font-family: 'Raleway-Medium';
+}
+.Tsoff_examName > li::before {
+  display: inline-block;
+  content: '';
+  -webkit-border-radius: .375rem;
+  border-radius: .375rem;
+  height: .6rem;
+  width: .6rem;
+  margin-right: .5rem;
+  background-color: #db3839;
+  vertical-align: middle;
+}
+.TsoffHover_open::after {
+  bottom: 100%;
+  left: 5%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+  border-color: transparent;
+  border-bottom-color: #faeaea;
+  border-width: 17px;
+  margin-left: -14px;
+}
+.offerSlide_mobile {
+    display: none;
+}
+
+@media (min-width: 280px) and (max-width: 800px) {
+  .Ts_offAll_slide {
+    margin: 0 -15px 0 -15px;
+    padding: 17px 6px;
+  }
+  .offerSlide_desktop {
+    display: none;
+  }
+  .offerSlide_mobile {
+    display: block;
+  }
+  .Tsoff_examName {
+    padding: 0;
+  }
+  .Tsoff_examName li {
+    width: 100%;
+    font-size: 14px;
+    text-align: left;
+  }
+  .offM_modal-content {
+    width: 90%;
+    padding: 5px 15px;
+    border-radius: 10px;
+  }
+  .offM_CenterAlign {
+    float: left;
+    padding: 0;
+  }
+  .offM_leftPart img {
+    height: 100px;
+    margin: 14px auto 13px;
+  }
+  .offMdl_unHeading {
+    margin: 15px 0 16px 0;
+    white-space: normal;
+    font-size: 20px;
+  }
+  .offM_leftBuy {
+    font-size: 14px;
+    padding: 5px 21px;
+    margin: 7px auto 14px;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 15px;
+    margin: 10px 0 0px 0;
+  }
+  .offM_feature .offM_TickIcon {
+    height: 17px;
+    width: 17px;
+  }
+  .offMdl_info {
+    font-size: 13px;
+    white-space: normal;
+    margin: 0px;
+  }
+  .offM_feature {
+    width: 98%;
+    padding: 9px 8px;
+    margin: 0 0px 0 7px;
+    text-align: center;
+    margin: ;
+    max-height: unset;
+    min-height: unset;
+  }
+  .offM_feature .offM_featIcon {
+    background: url(../images/sliceMob.png) no-repeat;
+    display: block;
+    margin: 0px auto 0px;
+    height: 40px;
+    width: 36px;
+  }
+  .TsoffHover_open::after {
+    left: 10%;
+  }
+  .offM_close {
+    font-size: 21px;
+    right: -21px;
+    top: -16px;
+    width: 24px;
+    height: 26px;
+    line-height: 26px;
+  }
+  .offM_feature .offM_featIcon.offM_MockIcon {
+    background-position: 3px -49px;
+    width: 43px;
+  }
+  .offM_feature .offM_featIcon.offM_PractiseIcon {
+    background-position: -41px -49px;
+    width: 40px;
+  }
+  .offM_feature .offM_featIcon.offM_counselingIcon {
+    background-position: 5px 0px;
+  }
+  .offM_feature .offM_featIcon.offM_examIcon {
+    background-position: -41px 0px;
+    width: 40px;
+  }
+  .tsOff_paddles {
+    position: relative;
+  }
+  .btn_tsOff_paddle_box {
+    position: absolute;
+    bottom: 76px;
+    background: transparent;
+    display: block;
+  }
+  .tsOff_paddle {
+    min-height: unset;
+    background: #f7f7f7;
+    position: relative;
+    border-radius: 50%;
+    border: 1px solid #e3dede;
+    padding: 0 12px;
+    font-size: 20px;
+    text-align: center;
+    color: #515151;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,.15),0 6px 20px 0 rgba(0,0,0,.14);
+    height: 32px;
+  }
+  .left-tsOff_paddle {
+    left: 0;
+  }
+  .right-tsOff_paddle {
+    right: 0;
+  }
+  .mobTs_Offmenu {
+    position: absolute;
+    z-index: 99;
+  }
+  .Ts_offdays {
+    overflow-x: scroll;
+    overflow-y: hidden;
+    white-space: nowrap;
+  }
+  .MobTs_days_left, .MobTs_days_right {
+    width: 49%;
+    display: inline-block;
+    float: left;
+  }
+  .Ts_offLock_text {
+    position: relative;
+    border-radius: 0px;
+    padding: 7px 7px 7px 7px;
+    display: block;
+    width: unset;
+    max-height: 106px;
+    min-height: 105px;
+    overflow: auto;
+  }
+  .Ts_offLock_text p {
+    font-size: 11px;
+    white-space: normal;
+    margin: 0;
+  }
+  .mobOff_Tap {
+    display: block;
+    background: #fff;
+    font-size: 11px;
+    border-radius: 50px;
+    color: #565656;
+    padding: 3px 4px;
+    margin: 11px 0 0 0;
+    font-family: 'Raleway-Medium';
+    text-align: center;
+  }
+  .Ts_days_card.card_One,.Ts_days_card.card_two,
+  .Ts_days_card.card_three,.Ts_days_card.card_four {
+    background-size: cover;
+  }
+  .Ts_days_card {
+    padding: 20px 11px;
+    margin: 0 9px 0 9px;
+    box-shadow: unset;
+  }
+  .days_Detail {
+    margin: 8px 7px 0px 12px;
+  }
+  .Ts_off_percent {
+    float: left;
+    width: 40px;
+    height: 40px;
+  }
+  .Ts_percent_Text {
+    font-size: 8px;
+    line-height: 12px;
+    margin: 3px 0 4px 0;
+  }
+  .Ts_percent_Text .Ts_off_font {
+    font-size: 12px;
+  }
+  .Ts_off_per_Center img {
+    bottom: -11px;
+  }
+  .Testdays_price {
+    font-size: 22px;
+    line-height: 20px;
+    float: left;
+    margin: 9px 0 9px 0px;
+  }
+  .Ts_getBtn {
+    margin: 5px 7px 0 9px;
+    border-radius: 0px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .Ts_offLock_text {
+    width: 180px;
+    padding: 9px 15px 9px 23px;
+  }
+  .Ts_offLock_text p {
+    font-size: 15px;
+  }
+  .Testdays_price {
+    font-size: 18px;
+    line-height: 21px;
+  }
+  .Ts_offdays {
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  .ts_centerDiv {
+    width: auto;
+    display: block;
+}
+  .Ts_autoWidth_left, .Ts_autoWidth_right {
+    display: unset;
+    vertical-align: unset;
+    float: left;
+  }
+  .Ts_autoWidth_left{
+  width: 24.33%;
+  }
+  .Ts_autoWidth_right {
+    width: 73.66%;
+    margin-left: 11px;
+  }
+  .offM_modal-content {
+    width: 740px;
+  }
+  .offMdl_info {
+    font-size: 14px;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 18px;
+  }
+  .offMdl_unHeading {
+    font-size: 20px;
+  }
+  .offM_leftPart img {
+    height: 115px;
+  }
+  .offM_leftBuy {
+    font-size: 17px;
+    padding: 4px 17px;
+  }
+  .Ts_days_card {
+    width: 209px;
+    margin: 0 8px 0 10px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1260px) {
+  .Ts_offLock_text {
+    width: 185px;
+    padding: 10px 10px 11px 24px;
+  }
+  .Ts_offLock_text p {
+    font-size: 16px;
+  }
+  .Ts_days_card {
+    width: 181px;
+    padding: 20px 10px;
+    margin: 0 8px 0 8px;
+  }
+  .Testdays_price {
+    font-size: 21px;
+    line-height: 24px;
+  }
+  .offM_modal-content {
+    width: 1038px;
+  }
+}
+@media (min-width: 1261px) and (max-width: 1430px) {
+  .offM_modal-content {
+    width: 936px;
+  }
+  .offMdl_info {
+    font-size: 17px;
+  }
+  .offM_feature .offMdl_unHeading {
+    margin: 14px 0 5px 0;
+    font-size: 22px;
+  }
+  .Ts_days_card {
+    width: 212px;
+    padding: 20px 10px;
+    margin: 0 7px 0 8px;
+  }
+}
+.MS-controls button {
+  position: absolute;
+  border: 0;
+  background: 0 0;
+  font-size: 30px;
+  outline: 0;
+  color: #000;
+  padding: 0 0px;
+  top: 314px;
+}
+.MS-controls button:hover {
+  cursor: pointer;
+}
+.MS-controls .slick_left {
+  left: 10px;
+}
+.MS-controls .slick_right {
+  right: 10px;
+}

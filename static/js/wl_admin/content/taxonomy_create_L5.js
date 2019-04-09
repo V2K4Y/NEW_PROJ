@@ -31,10 +31,12 @@ function addSection() {
     }
     // First section click actions
     if (SEC_COUNT == 0) {
-        $('#infoModal').modal("show");                  // Show instructions in modal
-        $('#lang_supported').attr("disabled", true);    // Disable further language selection
-        $('#enable_sec_timing').attr("disabled", true);        // Disable sectional timing toggle
-        $('.card_003').show();                          // Unhide section card
+        $('#infoModal').modal("show");                          // Show instructions in modal
+        $('#lang_supported').attr("disabled", true);            // Disable further language selection
+        $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
+        $('#enable_optional_sec').attr("disabled", true);       // Disable optional section toggle
+        $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
+        $('.card_003').show();                                  // Unhide section card
     }
     // Geneal section add
     if (SEC_COUNT < 10) {
@@ -89,6 +91,12 @@ function addSection() {
         input_name = `disable_shuffling_${SEC_COUNT}`;
         text_visible = `Disable Shuffling`;
         html += getInputBox(input_name, text_visible, '', 'checkbox');
+        if ($('#enable_optional_sec').prop("checked")) {
+            // Mark as non-compulsory
+            input_name = `non_compulsory_${SEC_COUNT}`;
+            text_visible = `Mark as Non-Compulsory`;
+            html += getInputBox(input_name, text_visible, '', 'checkbox');
+        }
         // append html
         html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
         $('.test_detail').append(html);
@@ -125,6 +133,13 @@ function toggleTestDuration() {
     });
 }
 
+function toggleOptionalSection() {
+    $('#mn_non_comp').parent().parent().toggle(duration = 600, complete = function () {
+    });
+    $('#mx_non_comp').parent().parent().toggle(duration = 600, complete = function () {
+    });
+}
+
 jQuery(function ($) {
     /*
     Tasks to complete before form submit:
@@ -149,4 +164,17 @@ jQuery(function ($) {
 
 function formSubmit() {
     $('#myForm').submit();
+}
+
+function submitCheck() {
+    if ($('#enable_optional_sec').prop("checked")) {
+        $('#mn_non_comp').prop('required', true);
+        $('#mx_non_comp').prop('required', true);
+    }
+    if ( !$('form')[0].checkValidity() ) {
+        $("form input[type='submit']").click();
+        $('html, body').animate({scrollTop: '0px'}, 500);
+    } else {
+        $('#submitModal').modal("show");
+    }
 }

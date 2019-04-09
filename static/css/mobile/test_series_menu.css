@@ -791,7 +791,7 @@ a.MobTs_Promo_code {
 .mob_ts_main_menu .mob_ts_Phone_modal {
   border: 0;
   position: absolute;
-  top: 50%;
+  top: 47%;
   transform: translateY(-50%);
   right: 180px;
 }
@@ -807,7 +807,7 @@ a.MobTs_Promo_code {
   border: 1px solid #e1e1e1;
   margin: 6px auto 0;
   box-shadow: 0 4px 8px 0 rgba(194, 185, 185, 0.08),0 6px 20px 0 rgba(24, 24, 24, 0.1);
-  right: -108px;
+  right: -11px;
   text-align: center;
 }
 .mob_ts_Phone_modal .mob_ts_mob_nob_modal p {
@@ -826,7 +826,7 @@ a.MobTs_Promo_code {
   width: 0;
   position: absolute;
   pointer-events: none;
-  left: 26%;
+  left: 85%;
 }
 .mob_ts_Phone_modal .mob_ts_mob_nob_modal:after {
     border-color: rgba(255, 255, 255, 0);

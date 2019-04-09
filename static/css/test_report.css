@@ -565,7 +565,7 @@ label.star:before {
   margin-top: 9px;
 }
 .user_TestS_moreLink img {
-    width: 100%;
+    /* width: 100%; */
     height: 100%;
 }
 .Explore_modal .user_TestSpopup a {

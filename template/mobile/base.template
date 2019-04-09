@@ -57,14 +57,14 @@
         <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
         <!-- End Facebook Pixel Code -->
         {% end %}
-        {% if not r_data.get('whitelabel_priviledge_client') %}
+        {% if not r_data.get('whitelabel_priviledge_client') and r_data.get('seo_google_analytics_id') != '' %}
         <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-6"></script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['seo_google_analytics_id'] }}"></script>
         <script>
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'UA-77283231-6');
+            gtag('config', '{{ r_data['seo_google_analytics_id'] }}');
         </script>
         {% end %}
     </head>
@@ -77,7 +77,7 @@
             <div class="mob_ts_main_menu">
                 <a target="_self" itemprop="url" href="/"> <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="lazyloading"></a>
                 <!-- mobile nob css start -->
-                <div class="mob_ts_Phone_modal">
+                <div class="mob_ts_Phone_modal" {% if r_data['homepage_masthead']['show_actv_key'] != '1' %} style="right: 60px;" {% end %}>
                 {% if r_data.get('contact_no') %}
                     <a href="" id="mob_ts_mobNob">
                         <i class="fa fa-phone" aria-hidden="true"></i>
@@ -88,7 +88,9 @@
                 {% end %}
                 </div>
                 <!-- mobile nob css start -->
+                {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                 <a ng-click="open_redeem_promo()" class="MobTs_Promo_code">Activation Key</a>
+                {% end %}
                 <span class="mobQS_mobbars">&#9776;</span>
                 <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">
                     <a href="javascript:void(0)" class="mobQS_closebtn"></a>
@@ -113,7 +115,8 @@
                         {% if r_data.get('whitelabel_priviledge_client') %}
                         <li class="ts_mob_examlist_one" id="ex_exams"><a>Exams</a></li>
                         {% end %}
-                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_tests">Profile</a></li>
+                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_tests">My Tests</a></li>
+                        <li class="ts_mob_examlist_one"><a target="_self" href="/edit_profile">Edit Profile</a></li>
                         <li id="admin_li" class="ts_mob_examlist_one" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin">Admin Panel</a></li>
                     </ul>
                 </div>
@@ -427,7 +430,7 @@
                 <hr>
                 <div class="eg_copyright_text">
                     <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
-                    {% if not r_data.get('whitelabel_priviledge_client') %}
+                    {% if r_data['show_poweredby'] %}
                     <div class="text-center">
                         <a href="#"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
                     </div>
