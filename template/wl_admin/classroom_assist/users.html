@@ -19,6 +19,7 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    label { display: inline-block; width: 100%; }
 </style>
 {% end %}
 
@@ -32,33 +33,52 @@
             </div>
             <div class="card-body">
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                    <div class="col-sm-12 col-md-12 col-lg-4 col-xl-4 offset-lg-8 offset-xl-8">
-                        <form onsubmit="updateCard1(1, document.getElementById('search_text').value);return false;">
-                            <div class="input-group mb-3">
-                                <input type="search" class="form-control" placeholder="Name or Email or Phone No" name="search_text"
-                                    id="search_text" required>
-                                <div class="input-group-append">
-                                    <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
-                                </div>
+                    <div class="row">
+                        <div class="col-sm-4 col-md-4 col-lg-4 col-xl-4" style="margin-top: 0.5em;">
+                            <button class="mb-1 btn btn-sm btn-primary" type="button" onclick="multiselectusers(this)" id="bulk_update">Bulk Update</button>
+                            <div id="multi_update_button" style="display:none;">
+                                <button onclick="usersSelectedCheck()" value="" type="button" class="mb-1 btn btn-sm btn-warning">
+                                    Update Group
+                                </button>
                             </div>
-                        </form>
+                        </div>
+                        <div class="col-sm-4 col-md-4 col-lg-4 col-xl-4" style="margin-left: auto;">
+                            <form onsubmit="updateCard1(1, document.getElementById('search_text').value);return false;">
+                                <div class="input-group mb-3">
+                                    <input type="search" class="form-control" placeholder="Name or Email or Phone No" name="search_text"
+                                        id="search_text" required>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="users_table">
-                    <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                        <thead class="thead-light">
-                            <tr>
-                                <th class="align-middle">#</th>
-                                <th class="align-middle">Name</th>
-                                <th class="align-middle">Phone</th>
-                                <th class="align-middle">Email</th>
-                                <th class="align-middle">Group</th>
-                                <th class="align-middle">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="users_table_body">
-                        </tbody>
-                    </table>
+                    <form action="/api/v1/wl_admin/classroom_assist/users?action=grp_add" method="POST" enctype="multipart/form-data" id="form_1">
+                        <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="align-middle" style="display: none;">
+                                        <label>
+                                            <input type="checkbox" onclick="selectall()">
+                                        </label>
+                                    </th>
+                                    <th class="align-middle">#</th>
+                                    <th class="align-middle">Name</th>
+                                    <th class="align-middle">Phone</th>
+                                    <th class="align-middle">Email</th>
+                                    <th class="align-middle">Group</th>
+                                    <th class="align-middle">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users_table_body">
+                            </tbody>
+                        </table>
+                        <input id="user_id" name="user_id" style="display:none;">
+                        <input id="group_id" name="group_id" style="display:none;">
+                    </form>
                 </div>
             </div>
             <div class="card-footer">
@@ -105,12 +125,12 @@
                                             </select>
                                         </div>
                                     </div>
-                                </form>
                                 <div>
                                     <button type="button" class="btn btn-primary btn-sm" id="submitBtn" onclick="addGroupToUser()">
                                         <i class="fa fa-dot-circle-o"></i> Submit
                                     </button>
                                 </div>
+                                </form>
                             </div>
                             <div role="tabpanel" class="tab-pane text-center" id="tab_remove_group" aria-labelledby="nav_remove_group">
                                 <form class="form-horizontal">

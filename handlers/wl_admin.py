@@ -824,6 +824,7 @@ class ajaxClassroomUsers(BaseHandler):
                     (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                    ORDER BY user_name
                     LIMIT $1 OFFSET $2
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             if self.get_argument('page', None) is not None:
@@ -846,6 +847,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_phone ILIKE $1
+                            ORDER BY user_name
                             LIMIT $2 OFFSET $3
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     else:
@@ -861,6 +863,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                            ORDER BY user_name
                             LIMIT $3 OFFSET $4
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
@@ -890,11 +893,11 @@ class ajaxClassroomUsers(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
         ################################################################
-        # Aggregate basic form details common to Add / Delete
-        user_id = int(self.get_body_argument('user_id'))
         group_id = int(self.get_body_argument('group_id'))
         ################################################################
         if action == 'grp_add':
+            user_id = int(self.get_body_argument('user_id'))
+            # Single Group Addition to user
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Insert if not already added
@@ -905,13 +908,28 @@ class ajaxClassroomUsers(BaseHandler):
                                 SELECT ID FROM eg_%s_group_user_map WHERE user_id=$1 AND user_group_id=$2
                             )
                         RETURNING ID;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix )
                     res = await connection.fetchval(q, user_id, group_id)
             if res:
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, "User already added to this group !")
+        elif action == 'bulk_update':
+            user_list = list(map(int, self.get_body_arguments('u_id', None)))
+            data = [ (u_id, group_id) for u_id in user_list ]
+            # Multiple Group Addition to user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # MAP USER TO GROUP IF NOT EXISTS IN TABLE
+                    q = '''
+                        INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                        SELECT $1, $2 WHERE NOT EXISTS
+                        ( SELECT ID FROM eg_%s_group_user_map WHERE user_id = $1 AND user_group_id=$2 );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    await connection.executemany(q, data)
+            return self.write_api_response(1)
         elif action == 'grp_del':
+            user_id = int(self.get_body_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix
