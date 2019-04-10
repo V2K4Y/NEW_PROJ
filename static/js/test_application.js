@@ -117,6 +117,8 @@
 		$scope.optionalCats = [];
 		$scope.checkedItems = [];
 		$scope.checkedCount = 0;
+		$scope.insideInstruction = false;
+		$scope.instructionPage = 1;
 		
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -232,7 +234,6 @@
 					$scope.ajaxLoading = false;
 
 					// for compulsory and optional sections
-					// $scope.totalLang = [];
 					$scope.user_input_arr = [];
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
@@ -257,16 +258,6 @@
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
-					// for(var i = 0; i < json_data[2].length; i++) {
-					// 	$scope.totalLang.push(enLangChange(json_data[2][i], true));
-					// }
-					// $scope.viewLangInt = json_data[2][0];
-					// $scope.viewLang = enLangChange($scope.viewLangInt, false);
-					// if($scope.viewLang != 'BIL') {
-					// 	$scope.viewLangINS = $scope.viewLang;
-					// }
-					// $scope.defaultLangINT = json_data[2][0];
-					// $scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
 							'sec_id': $scope.sections[i].sec_id,
@@ -461,6 +452,7 @@
 				}
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
 				$scope.fix_ng_repeat(sec_id, qid);
+				$scope.showHideInstruction(true);
 			}
 		}
 	
@@ -610,13 +602,8 @@
 							}
 						}
 					}
-					else {
-						return false;
-					}
 				}
-				else {
-					return false;
-				}
+				return false;
 			}
 			else if ($scope.show_single_question.qtmpl == 4 || $scope.show_single_question.qtmpl == 5) {
 				if (index_id > -1) {
@@ -625,17 +612,9 @@
 						if (answer_keys[0]) {
 							return answer_keys[0];
 						}
-						else {
-							return "";
-						}
-					}
-					else {
-						return "";
 					}
 				}
-				else {
-					return "";
-				}
+				return "";
 			}
 		}
 	
@@ -646,14 +625,14 @@
 			var state = "none";
 			if (index_id > -1) {
 				if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr')) {
-					state = '#50d071';
+					state = '#57bd72';
 				}
 				else {
 					if ($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
-						state = '#f3443f';
+						state = '#da5450';
 					}
 					else {
-						state = '#fdd303';
+						state = '#eeca38';
 					}
 				}
 			}
@@ -662,7 +641,7 @@
 			}
 	
 			var return_style = {};
-			if (state == '#50d071' || state == '#f3443f') {
+			if (state == '#57bd72' || state == '#da5450') {
 				return_style = {
 					"background" : state,
 					"color" : "white"
@@ -1032,6 +1011,15 @@
 			var min = Math.floor(min_left/60);
 			var sec = Math.floor(min_left - (min*60));
 			$scope.questionTimer = $scope.add_zero_front(min) + ':' + $scope.add_zero_front(sec);
+		}
+		$scope.changeInstructionPage = function (arg) {
+			$scope.instructionPage = arg;
+		}
+		$scope.showHideInstruction = function (arg = null) {
+			$scope.insideInstruction = arg != null ? false : !$scope.insideInstruction;
+			$timeout(function(){
+				$scope.instructionPage = 1;
+			}, 500);
 		}
 	}]);
 })(angular);
