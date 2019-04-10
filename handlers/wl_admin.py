@@ -5,7 +5,6 @@ from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCou
 from settings import broadcastUpdate, updateNewL3packageMap, privilegeClientL1L2L3L4Creation
 from .api import awaitPaymentSuccess, L2Details
 import os
-import glob
 from uuid import uuid4
 from hashlib import sha256
 from datetime import datetime
@@ -1258,19 +1257,10 @@ class ajaxCW_Homepage(BaseHandler):
             return self.write(res)
         if self.get_argument('homepage_black_strip', None) is not None:
             # Single Handle for Homapage black strip
-            if self.get_argument('fill_exams', None) is not None:
-                # Used for filling the select dropdown according to requirement i.e. level 1 or level 2
-                level = int(self.get_argument('level'))
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "SELECT id, exam_name FROM eg_exams WHERE level=$1 ORDER BY popularity;"
-                        res = await connection.fetch(q, level)
-                data = [ [ re['id'], re['exam_name'] ] for re in res ]
-                return self.write_api_response(data)
             if self.get_argument('get_data', None) is not None:
-                # # Used to get the json file_name if exists
+                # Used to get the json file_name if exists
                 file_path ="%s.json" % self.eg_hosttable_prefix
-                if glob.glob("%s/%s" % (os.getenv("HOMEPAGE_BLACK_STRIP_PATH"), file_path) ):
+                if os.path.exists("%s/%s" % (os.getenv("HOMEPAGE_BLACK_STRIP_PATH"), file_path) ):
                     return self.write_api_response( file_path )
                 else:
                     return self.write_api_response(False, "No Json Exists")
@@ -1282,7 +1272,12 @@ class ajaxCW_Homepage(BaseHandler):
                         async with connection.transaction():
                             q = "SELECT exam_name FROM eg_exams WHERE id=$1"
                             name = await connection.fetchval(q, exam_id)
-                if level == 2:
+                if level == 1:
+                    url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
+                    data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
+                    tests_count = 0
+                    tests_count = sum([res[2] for res in data])
+                elif level == 2:
                     url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
@@ -1304,35 +1299,19 @@ class ajaxCW_Homepage(BaseHandler):
                                 ) AS x1
                             ''' % self.eg_hosttable_prefix
                             tests_count = await connection.fetchval(q, exam_id)
-                elif level == 1:
-                    url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
-                    data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
-                    tests_count = 0
-                    for res in data:
-                        tests_count += res[2]
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
                 dt = {
                         "name": name,
                         "url": url,
-                        "tests_count": int(tests_count)
+                        "tests_count": tests_count
                     }
                 return self.write_api_response(dt)
 
 
     @userLevel5
     async def post(self):
-        def saveFile(filehandle):
-            filename = filehandle['filename']
-            extension = os.path.splitext(filename)[1]
-            token = uuid4().hex
-            img_filename = token + extension
-            file_abspath = "%s/%s" % (os.getenv("WHITELABEL_IMAGE_PATH"), img_filename)
-            with open(file_abspath, 'wb') as f:
-                f.write(filehandle['body'])
-                self.settings['log'].info(" >> File successfully written to disk.")
-            return file_abspath
-        def writeFile(file_abspath, fl):
+        def saveJSONFile(file_abspath, fl):
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(fl))
 
@@ -1348,7 +1327,7 @@ class ajaxCW_Homepage(BaseHandler):
             form_file = self.request.files.get('%s_%s' % (banner_handle, file_key))
             if form_file:
                 # If file is uploaded then old url has to be overwritten
-                data[file_key] = saveFile(form_file[0])
+                data[file_key] = saveFileUsingFileHandle(form_file[0])
             else:
                 # If no file is uploaded, use the old data that came back
                 data[file_key] = self.get_body_argument('%s_%s' % (banner_handle, file_key))
@@ -1374,7 +1353,7 @@ class ajaxCW_Homepage(BaseHandler):
                 form_file = self.request.files.get('%s_%s_%s' % (slider_handle, idx_slider, file_key))
                 if form_file:
                     # If file is uploaded then old url has to be overwritten
-                    temp[file_key] = saveFile(form_file[0])
+                    temp[file_key] = saveFileUsingFileHandle(form_file[0])
                 else:
                     # If no file is uploaded, use the old data that came back
                     temp[file_key] = self.get_body_argument('%s_%s_%s' % (slider_handle, idx_slider, file_key))
@@ -1419,7 +1398,7 @@ class ajaxCW_Homepage(BaseHandler):
                     data.append(dt)
                 json_name = "%s.json" % self.eg_hosttable_prefix
                 file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s" % json_name
-                writeFile(file_abspath, data)
+                saveJSONFile(file_abspath, data)
                 return self.write_api_response(1)
 
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)

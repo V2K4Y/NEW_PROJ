@@ -174,7 +174,7 @@ function getBlockElement(id, title, descr, img) {
         <label class="col-md-2 col-form-label" for="text-input">Image</label>
         <div class="col-md-10">
             <!-- To show old existing file, or locally selected file yet to be uploaded -->
-            <img class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${location.origin}/${img}" />
+            <img class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${ img }" />
             &nbsp;&nbsp;
             <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
             <!-- For new file -->
@@ -316,7 +316,7 @@ function addExamCard() {
         var url = `/api/v1/wl_admin/customize_website/homepage?homepage_black_strip&add_exam_card&level=${level}&exam_id=${exam_id}`;
         $.getJSON( url, function(resp) {
             if(resp.status) {
-                generateAlert(true, "Exam Added")
+                generateAlert(true, "Exam Added");
                 if(checkExistence(resp.result.data['url'])) {
                     addSingleExamCard(resp.result.data);
                     $('#saveBtn').fadeIn(500);
