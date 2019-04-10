@@ -55,8 +55,8 @@
                             <span class="help-block">Official mail displayed on site</span>
                         </div>
                     </div>
-                    {% if rdata.get('payu_exclusive') %}
-                    <div class="form-group row" style="display: none;">
+                    {% if rdata['payu_exclusive'] %}
+                    <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">PayU Merchant Key</label>
                         <div class="col-md-9">
                             <input class="form-control" id="payu_merchant_key" type="text" name="payu_merchant_key"
@@ -64,7 +64,7 @@
                             <span class="help-block">Merchant key as displayed in PayU dashoard</span>
                         </div>
                     </div>
-                    <div class="form-group row" style="display: none;">
+                    <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">PayU Salt</label>
                         <div class="col-md-9">
                             <input class="form-control" id="payu_salt" type="text" name="payu_salt"
