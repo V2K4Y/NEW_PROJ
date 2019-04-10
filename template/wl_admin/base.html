@@ -54,11 +54,13 @@
                             <i class="nav-icon cui-dollar"></i>Payment Activity
                         </a>
                     </li>
+                    {% if rdata['ft_allow_offline_pay'] %}
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/activity/payment_offline">
                             <i class="nav-icon fa fa-money"></i></i>Offline Payment
                         </a>
                     </li>
+                    {% end %}
                     <li class="nav-title">Content</li>
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/content/import_from_edugorilla">
@@ -97,6 +99,7 @@
                             <i class="nav-icon cui-circle-x"></i>Delete Exams
                         </a>
                     </li>
+                    {% if rdata['ft_allow_clap'] %}
                     <li class="nav-title">Classroom Assistance</li>
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/classroom_assist/users">
@@ -113,6 +116,7 @@
                             <i class="nav-icon icon-people"></i>Groups
                         </a>
                     </li>
+                    {% end %}
                     <li class="nav-title">Packages</li>
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/packages/view">
@@ -141,11 +145,13 @@
                             <i class="nav-icon cui-cog"></i>Update Site Info
                         </a>
                     </li>
+                    {% if rdata['ft_allow_offers'] %}
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/offers/create">
                             <i class="nav-icon fa fa-gift"></i>Homepage Offer Ads
                         </a>
                     </li>
+                    {% end %}
                 </ul>
             </nav>
             <button class="sidebar-minimizer brand-minimizer" type="button"></button>
