@@ -338,7 +338,10 @@ function addExamCard() {
 
 function saveFinalExams() {
     // Final save the added exams in the black strip to json
-    if ( $('.slick-slide').length >= 7 ) {
+    if ( $('.slick-slide').length ==0 ) {
+        $('#exam_card_count').val(-1);
+    }
+    if ( $('.slick-slide').length >= 7 || $('.slick-slide').length == 0  ) {
         var formData = new FormData($('#form_4')[0]);
         var url = "/api/v1/wl_admin/customize_website/homepage?homepage_black_strip&save_final_json";
         $.ajax({
@@ -386,7 +389,7 @@ function deleteExamCard(obj) {
         $('.slick_addition').removeClass('slick-initialized');
         $('.slick_addition').removeClass('slick-slider');
         $('.slick_addition').html('');
-        EmptyExamStripBody();
+        emptyExamStripBody();
     }
 }
 
@@ -398,15 +401,36 @@ function resetExamStrip() {
     $('.slick_addition').html('');
     var url = "/api/v1/wl_admin/customize_website/homepage?homepage_black_strip&get_data"
     $.getJSON(url, function(resp) {
-        if(resp.result.data.length==0) {
-            EmptyExamStripBody();
+        if(resp.status) {
+            var url = "/static/json/homepage_black_strip/" + resp.result.data
+            get_file_data(url);
+            $('#saveBtn').fadeOut(500);
+            $('#resetBtn').fadeOut(500);
         } else {
-            $.each(resp.result.data, function(idx, dt) {
-                addSingleExamCard(dt);
-            });
+            emptyExamStripBody();
         }
-        $('#saveBtn').fadeOut(500);
-        $('#resetBtn').fadeOut(500);
+    });
+}
+
+function get_file_data(obj) {
+    $.ajax({
+            type: 'GET',
+            url: obj,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function (json_data) {
+                if( json_data.length > 0 ) {
+                    $.each(json_data, function(idx, dt) {
+                        addSingleExamCard(dt);
+                    });
+                } else {
+                    emptyExamStripBody();
+                }
+            },
+            error: function (xhr, status, err) {
+                generateAlert(false, "Somethinhg went wrong");
+            }
     });
 }
 
@@ -529,9 +553,8 @@ function getTaxonomyLevels(level2=false) {
     return html;
 }
 
-function EmptyExamStripBody() {
+function emptyExamStripBody() {
     // Function used when the json is empty
-    $('.heading_ES').fadeOut(500);
     $('.slick_addition').removeClass('slick-initialized');
     $('.slick_addition').removeClass('slick-slider');
     var html = `
@@ -543,6 +566,9 @@ function EmptyExamStripBody() {
                 No Exams Added in Homepage Black Strip
             </div>
         </div>`;
+    $('.heading_ES').fadeOut(500, function() {
+        $('#step_1').fadeIn(500);
+    });
     $('.slick_addition').html(html);
 }
 

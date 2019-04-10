@@ -5,6 +5,7 @@ from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCou
 from settings import broadcastUpdate, updateNewL3packageMap, privilegeClientL1L2L3L4Creation
 from .api import awaitPaymentSuccess, L2Details
 import os
+import glob
 from uuid import uuid4
 from hashlib import sha256
 from datetime import datetime
@@ -1256,7 +1257,9 @@ class ajaxCW_Homepage(BaseHandler):
                     res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
         if self.get_argument('homepage_black_strip', None) is not None:
+            # Single Handle for Homapage black strip
             if self.get_argument('fill_exams', None) is not None:
+                # Used for filling the select dropdown according to requirement i.e. level 1 or level 2
                 level = int(self.get_argument('level'))
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
@@ -1265,14 +1268,14 @@ class ajaxCW_Homepage(BaseHandler):
                 data = [ [ re['id'], re['exam_name'] ] for re in res ]
                 return self.write_api_response(data)
             if self.get_argument('get_data', None) is not None:
-                file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH")
-                file_abspath = file_abspath + "/%s_black_strip.json" % self.eg_hosttable_prefix
-                with open(file_abspath, 'r') as f:
-                    data = f.read()
-                    f.close()
-                data = escape.json_decode(data)
-                return self.write_api_response( data )
+                # # Used to get the json file_name if exists
+                file_path ="%s.json" % self.eg_hosttable_prefix
+                if glob.glob("%s/%s" % (os.getenv("HOMEPAGE_BLACK_STRIP_PATH"), file_path) ):
+                    return self.write_api_response( file_path )
+                else:
+                    return self.write_api_response(False, "No Json Exists")
             if self.get_argument('add_exam_card', None) is not None:
+                # Used to give info about name, url and tests_count for each exam
                 exam_id = int(self.get_argument('exam_id'))
                 level = int(self.get_argument('level'))
                 async with self.settings['pool'].acquire() as connection:
@@ -1333,7 +1336,7 @@ class ajaxCW_Homepage(BaseHandler):
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(fl))
 
-        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle, save_final_json = 'banner', 'slider', 'masthead', 'homepage_black_strip', 'save_final_json'
+        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle = 'banner', 'slider', 'masthead', 'homepage_black_strip'
 
         if self.get_argument(banner_handle, None) is not None:
             file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
@@ -1400,7 +1403,7 @@ class ajaxCW_Homepage(BaseHandler):
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
 
         elif self.get_argument(homepage_black_strip_handle, None) is not None:
-            if self.get_argument(save_final_json, None) is not None:
+            if self.get_argument('save_final_json', None) is not None:
                 # save the final json for homepage black strip
                 exam_card_count = int(self.get_argument('exam_card_count'))
                 data = []
@@ -1414,7 +1417,7 @@ class ajaxCW_Homepage(BaseHandler):
                         "tests_count": tests_count
                     }
                     data.append(dt)
-                json_name = "%s_black_strip.json" % self.eg_hosttable_prefix
+                json_name = "%s.json" % self.eg_hosttable_prefix
                 file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s" % json_name
                 writeFile(file_abspath, data)
                 return self.write_api_response(1)
