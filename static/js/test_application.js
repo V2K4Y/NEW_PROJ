@@ -519,7 +519,6 @@
 				$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg+2;
 			}
-			console.log($scope.user_input_arr);
 		}
 	
 		$scope.q_prev = function(arg) {
