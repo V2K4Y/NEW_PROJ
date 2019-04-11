@@ -596,6 +596,11 @@
 				if(save_data.ans_arr) {
 					$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr = save_data.ans_arr;
 				}
+				else {
+					if('ans_arr' in $scope.user_input_arr[sec_index_id].sec_data[index_id]) {
+						delete $scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr;
+					}
+				}
 				if(!$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer) {
 					$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer = 1;
 				}

@@ -519,6 +519,7 @@
 				$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg+2;
 			}
+			console.log($scope.user_input_arr);
 		}
 	
 		$scope.q_prev = function(arg) {
@@ -578,6 +579,11 @@
 				$scope.user_input_arr[sec_index_id].sec_data[index_id].lang_code = save_data.lang_code;
 				if(save_data.ans_arr) {
 					$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr = save_data.ans_arr;
+				}
+				else {
+					if('ans_arr' in $scope.user_input_arr[sec_index_id].sec_data[index_id]) {
+						delete $scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr;
+					}
 				}
 				if(!$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer) {
 					$scope.user_input_arr[sec_index_id].sec_data[index_id].ques_timer = 1;
