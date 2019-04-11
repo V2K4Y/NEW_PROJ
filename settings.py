@@ -41,6 +41,8 @@ if not exists("static/media/qdump"):
     mkdir("static/media/qdump")
 if not exists("static/json/coupon_menu"):
     mkdir("static/json/coupon_menu")
+if not exists("static/sitemaps"):
+    mkdir("static/sitemaps")
 if not exists(getenv("PLUGGABLE_IMPORT_QUEUE_PATH")):
     makedirs(getenv("PLUGGABLE_IMPORT_QUEUE_PATH"))
 ################################################################################################################################
