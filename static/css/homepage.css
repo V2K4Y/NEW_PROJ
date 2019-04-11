@@ -1794,11 +1794,11 @@ display: none;
   border-right-color: transparent;
 } */
 
-/* .Ts_offAll_slide {
-  background: url(../images/slide_bg.png) repeat;
+.Ts_offAll_slide {
+  background: url(../images/slice_d.png) repeat;
   margin: 0 -15px 0 -15px;
   padding: 20px 15px;
-} */
+}
 .Ts_offLock_text {
   display: table;
   position: relative;
