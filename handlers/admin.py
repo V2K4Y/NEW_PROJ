@@ -1342,13 +1342,13 @@ class ajaxToggleFeature(BaseHandler):
     @privdomainauthenticated
     @userLevel5
     async def post(self):
-        wc_id = self.get_argument("wc_id")
+        wc_id = int(self.get_argument("wc_id"))
         feature_name = self.get_argument("feature")
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % ( feature_name, feature_name)
-                await connection.execute(q, int(wc_id) )
-        await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+                await connection.execute(q, wc_id )
+        await broadcastUpdate(self.settings['log'], wc_id)
 
 class getSortingGroupSignature(BaseHandler):
     @privdomainauthenticated
