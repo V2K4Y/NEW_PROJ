@@ -37,7 +37,7 @@ def create_main_sitemap(data, file_path):
     root = ET.Element('sitemapindex')
     root.attrib['xmlns']="http://www.sitemaps.org/schemas/sitemap/0.9"
 
-    dt = str(datetime.datetime.now())
+    dt = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S+00:00")
     for idx in data:
         doc = ET.SubElement(root, "sitemap")
         ET.SubElement(doc, "loc").text = idx
@@ -55,7 +55,7 @@ def create_sitemap(data, file_path):
     root.attrib['xmlns']="http://www.sitemaps.org/schemas/sitemap/0.9"
     root.attrib['xmlns:xhtml']="http://www.w3.org/1999/xhtml"
 
-    dt = str(datetime.datetime.now())
+    dt = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S+00:00")
     for idx in data:
         doc = ET.SubElement(root, "url")
         ET.SubElement(doc, "loc").text = idx
@@ -102,7 +102,7 @@ async def main():
 
     create_sitemap(L1_data, "../../static/sitemaps/sitemap_level1.xml")
     create_sitemap(L2_data, "../../static/sitemaps/sitemap_level_2.xml")
-    data = [ "%s/sitemap_level1.xml" % stat_dom, "%s/sitemap_level2.xml" % stat_dom ]
+    data = [ "%s/static/sitemaps/sitemap_level1.xml" % stat_dom, "%s/static/sitemaps/sitemap_level2.xml" % stat_dom ]
     create_main_sitemap(data, "../../sitemap.xml")
 
 
