@@ -36,7 +36,7 @@ function pdf_init() {
         // Start rendering remaining part
         generateQuestionsHTML();
     } else {
-        var report_id = getIdFromUrl(3);
+        var report_id = getReportIdFromUrl();
         var url_report_page = "/api/v1/testapp/testreport/" + report_id
         var url_questions_page = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
         $.getJSON(url_report_page, function (json_data) {
@@ -51,7 +51,6 @@ function pdf_init() {
     }
 }
 
-
 function questionpdf_init() {
     // This function is executed from the admin panel to print Questions PDF Only for specific clients
     centerProgressArea();
@@ -59,9 +58,10 @@ function questionpdf_init() {
         // Start rendering remaining part
         generateQuestionsHTML();
     } else {
-        var test_id = getIdFromUrl(3);
-        var lang_id = getIdFromUrl(4);
-        var url_questions_page = `/admin/generateQuestionPdf?test_id=${test_id}&lang_id=${lang_id}`;
+        var urlArguments = getUrlArgument();
+        var test_id = urlArguments['test_id'];
+        var lang_id = urlArguments['lang_id'];
+        var url_questions_page = `/admin/get_questions_pdf?action=get_download_question_pdf_data&test_id=${test_id}&lang_id=${lang_id}`;
         $.getJSON(url_questions_page, function (json_data) {
             // Reform data before starting the process
             REFORMED_DATA = splitDataByQueCount(json_data.result.data[1]);
@@ -94,7 +94,7 @@ function sessionStorageDataCheckAndRestore() {
     if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
         var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
         var time_gap = (new Date().getTime() - sess_json.DUMP_TIME)/1000;
-        if (sess_json.REPORT_ID == getIdFromUrl(3) && time_gap < SESSION_STORE_AGE) {
+        if (sess_json.REPORT_ID == getReportIdFromUrl() && time_gap < SESSION_STORE_AGE) {
             REFORMED_DATA = sess_json.REFORMED_DATA;
             CURR_PDF_FILE_INDEX = sess_json.CURR_PDF_FILE_INDEX;
             console.log(`>> Session data restored after partial progress (${CURR_PDF_FILE_INDEX}/${REFORMED_DATA.length}) :: Time gap - ${time_gap}`);
@@ -139,8 +139,16 @@ function splitDataByQueCount(json_data) {
     console.log(reformed_data);
     return reformed_data;
 }
-function getIdFromUrl(obj) {
-    return location.pathname.split('/')[obj];
+function getReportIdFromUrl() {
+    return location.pathname.split('/')[3];
+}
+
+function getUrlArgument() {
+    var vars = {};
+    var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+    });
+    return vars;
 }
 /**************************************************//**************************************************/
 

@@ -80,7 +80,7 @@
     });
     $('#lang_code').change( function() {
         if($('#L5').val()) {
-            $('#downloadBtn').attr('onclick', `window.open('/admin/questions_pdf/${$('#L5').val()}/${$('#lang_code').val()}')`);
+            $('#downloadBtn').attr('onclick', `window.open('/admin/get_questions_pdf?action=render_download_question_pdf&test_id=${$('#L5').val()}&lang_id=${$('#lang_code').val()}')`);
         }
     });
 </script>

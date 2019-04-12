@@ -1320,34 +1320,31 @@ class getSortingGroupSignature(BaseHandler):
         order_signatures = await IOLoop.current().run_in_executor(None, services.test_qdata_fixes_add_sorting_group_signature.main, qdata, lang_code)
         return self.write_api_response(order_signatures)
 
-class DownloadQuestionPDF(BaseHandler):
-    @privdomainauthenticated
-    @userLevel5
-    def get(self):
-        self.render("admin/download_questionPDF.html")
-
-class QuestionPDF(BaseHandler):
-    @privdomainauthenticated
-    @userLevel5
-    def get(self, test_id, lang_id):
-        self.render("admin/questionPDF.html", rdata = self.eg_hosttable_meta)
-
-class generateQuestionPDF(BaseHandler):
+class GetQuestionPDF(BaseHandler):
     @privdomainauthenticated
     @userLevel5
     async def get(self):
-        test_id = int(self.get_argument("test_id"))
-        lang_id = self.get_argument("lang_id")
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT qdata FROM eg_tests WHERE id=$1"
-                res = await connection.fetchrow(q, test_id)
-        qdata = escape.json_decode(res['qdata'])
-        data = [ qdata['test_name'], [] ]
-        for sec in qdata['sec_details']:
-            temp = [ sec['sec_name'][lang_id], [] ]
-            for idx, sec_ques in enumerate(sec['sec_questions']):
-                # Second index in the appended array is not used any where but kept as dummy so that we can re-use the existing test_report_pdf.js
-                temp[1].append( [ idx+1, "", sec_ques['que'][lang_id]['q_string'], sec_ques['que'][lang_id]['q_option'] ] )
-            data[1].append( temp )
-        self.write_api_response(data)
+        action = self.get_argument('action')
+        if action == 'render_get_question_pdf':
+            # Used for rendering the Get Questions PDF html page from admin
+            self.render("admin/download_questionPDF.html")
+        if action == 'render_download_question_pdf':
+            # Used for rendering the Download Questions PDF html page from admin
+            self.render("admin/questionPDF.html", rdata = self.eg_hosttable_meta)
+        if action == 'get_download_question_pdf_data':
+            # Used to get the data of test with arguments tests_id and lang_id
+            test_id = int(self.get_argument("test_id"))
+            lang_id = self.get_argument("lang_id")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT qdata FROM eg_tests WHERE id=$1"
+                    res = await connection.fetchrow(q, test_id)
+            qdata = escape.json_decode(res['qdata'])
+            data = [ qdata['test_name'], [] ]
+            for sec in qdata['sec_details']:
+                temp = [ sec['sec_name'][lang_id], [] ]
+                for idx, sec_ques in enumerate(sec['sec_questions']):
+                    # Second index in the appended array is not used any where but kept as dummy so that we can re-use the existing test_report_pdf.js
+                    temp[1].append( [ idx+1, "", sec_ques['que'][lang_id]['q_string'], sec_ques['que'][lang_id]['q_option'] ] )
+                data[1].append( temp )
+            self.write_api_response(data)
