@@ -1,0 +1,87 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+    #qid {
+        width: 80px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<div class="taxonomy_band band">
+    <table border="1" width="1000" align="center" style="text-align: center;">
+        <tr>
+            <th style="text-align: center;">Level 0</th>
+            <th style="text-align: center;">Level 1</th>
+            <th style="text-align: center;">Level 2</th>
+            <th style="text-align: center;">Level 3</th>
+            <th style="text-align: center;">Level 4</th>
+            <th style="text-align: center;">Level 5</th>
+        </tr>
+        <tr>
+            <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td><select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td><select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td style="display:none;"><select id='L5_Section' name='L5_Section' required></select></td>
+        </tr>
+    </table>
+</div>
+<div class="band">
+    <div style="display: inline-block;">
+        <div>
+            Language
+        </div>
+        <div>
+            <select id="lang_code" name="lang_code" style="min-width: 6em;" required>
+            </select>
+        </div>
+    </div>
+</div>
+<div class="band">
+    <input type="button" id="downloadBtn" value="Download">
+</div>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    var LANG_MAP;
+    window.onload = init();
+
+    function init() {
+        updateL0();
+        $('.card_001').fadeIn(500);
+        $.getJSON("/static/json/languages_map.json", function(json_data) {
+            LANG_MAP = json_data;
+        })
+    }
+
+    $('#L5_Section')[0].addEventListener('taxonomy_dropdown_updated', function() {
+        var L5_id = $("#L5").val();
+        var sec_id = $('#L5_Section').find("option")[0].value;
+        var url = `/admin/updateAjaxL5_SectionMarks?L5_id=${L5_id}&L5_Section=${sec_id}`;
+        $.getJSON(url, function(data) {
+            var options = "";
+            $.each(data['lang_supported'], function(_, node) {
+                options += `<option value="${node[0]}">${LANG_MAP[node[0]]["fullname"]}</option>`;
+            });
+            $('#lang_code').html(options);
+            $('#lang_code')[0].selectedIndex = -1;
+        });
+    });
+    $('#lang_code').change( function() {
+        if($('#L5').val()) {
+            $('#downloadBtn').attr('onclick', `window.open('/admin/questions_pdf/${$('#L5').val()}/${$('#lang_code').val()}')`);
+        }
+    });
+</script>
+{% end %}

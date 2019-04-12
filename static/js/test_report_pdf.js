@@ -7,7 +7,14 @@ It makes me believe that there is a higher good, that we can all touch with our 
 */
 
 
+/* 
+    THIS JS IS USED FOR TWO PURPOSES,
+        1.  Printing User Report PDF from My Report Section in My Profile.
+        2. Printing Only Questions PDF from admin panel for Clients.
+*/
+
 //#################################################
+var USER_REPORT_PDF = 0             // This key is kept global so that we can differentiate for which purpose the JS is called, Purposes are defined above.
 var MAX_PDF_PAGE_HTML_ELEMENT_HEIGHT = 1750;
 var MAX_QUE_PER_PDF = 18;
 var FILE_NAME_PREFIX = 'report';
@@ -22,12 +29,14 @@ var SECTION_CONTINUATION_SKIP_CODE = '%^&%';
 
 
 function pdf_init() {
+    // This function is executed when the Print PDF button is clicked in My report page for users
+    USER_REPORT_PDF = 1;
     centerProgressArea();
     if(sessionStorageDataCheckAndRestore()) {
         // Start rendering remaining part
         generateQuestionsHTML();
     } else {
-        var report_id = getReportIdFromUrl();
+        var report_id = getIdFromUrl(3);
         var url_report_page = "/api/v1/testapp/testreport/" + report_id
         var url_questions_page = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
         $.getJSON(url_report_page, function (json_data) {
@@ -42,6 +51,24 @@ function pdf_init() {
     }
 }
 
+
+function questionpdf_init() {
+    // This function is executed from the admin panel to print Questions PDF Only for specific clients
+    centerProgressArea();
+    if(sessionStorageDataCheckAndRestore()) {
+        // Start rendering remaining part
+        generateQuestionsHTML();
+    } else {
+        var test_id = getIdFromUrl(3);
+        var lang_id = getIdFromUrl(4);
+        var url_questions_page = `/admin/generateQuestionPdf?test_id=${test_id}&lang_id=${lang_id}`;
+        $.getJSON(url_questions_page, function (json_data) {
+            // Reform data before starting the process
+            REFORMED_DATA = splitDataByQueCount(json_data.result.data[1]);
+            generateQuestionsHTML();
+        });
+    }
+}
 
 function centerProgressArea() {
     var obj = $('#progress_area');
@@ -67,7 +94,7 @@ function sessionStorageDataCheckAndRestore() {
     if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
         var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
         var time_gap = (new Date().getTime() - sess_json.DUMP_TIME)/1000;
-        if (sess_json.REPORT_ID == getReportIdFromUrl() && time_gap < SESSION_STORE_AGE) {
+        if (sess_json.REPORT_ID == getIdFromUrl(3) && time_gap < SESSION_STORE_AGE) {
             REFORMED_DATA = sess_json.REFORMED_DATA;
             CURR_PDF_FILE_INDEX = sess_json.CURR_PDF_FILE_INDEX;
             console.log(`>> Session data restored after partial progress (${CURR_PDF_FILE_INDEX}/${REFORMED_DATA.length}) :: Time gap - ${time_gap}`);
@@ -112,8 +139,8 @@ function splitDataByQueCount(json_data) {
     console.log(reformed_data);
     return reformed_data;
 }
-function getReportIdFromUrl() {
-    return location.pathname.split('/')[3];
+function getIdFromUrl(obj) {
+    return location.pathname.split('/')[obj];
 }
 /**************************************************//**************************************************/
 
@@ -283,8 +310,12 @@ function generateQuestionsHTML() {
             It is done so that, each option can have an individual "jj_id", in order to get automatically broken while generating pdf.
         */
         for (var idx_opt = 0; idx_opt < que[3].length; ++idx_opt) {
-            var opt_class = (que[4].indexOf(idx_opt) > -1) ? 'ts_right_ans' : ((que[1] == 0) && (que[5].indexOf(String(idx_opt)) > -1) ? 'ts_wrong_ans' : '');
-            var option_tag = (opt_class == '') ? '' : (opt_class == 'ts_right_ans' ? `<span class="solution_right_ans">Correct Answer</span>` : `<span class="solution_wrong_ans">Wrong Answer</span>`);
+            var opt_class = "";
+            var option_tag = "";
+            if (USER_REPORT_PDF) {
+                opt_class = (que[4].indexOf(idx_opt) > -1) ? 'ts_right_ans' : ((que[1] == 0) && (que[5].indexOf(String(idx_opt)) > -1) ? 'ts_wrong_ans' : '');
+                option_tag = (opt_class == '') ? '' : (opt_class == 'ts_right_ans' ? `<span class="solution_right_ans">Correct Answer</span>` : `<span class="solution_wrong_ans">Wrong Answer</span>`);
+            }
             var html = `
                 <ul class="Ts_solution_list" style="margin: auto;">
                     <li class="${opt_class}" style="margin-bottom: auto;">
@@ -320,9 +351,11 @@ function generateQuestionsHTML() {
             appendToCurrent(bypassCROSSORIGIN(html));
             // options with user input highlight
             appendOptionToCurrent(que);
-            // explanation
-            html = getExplanationHTML(que);
-            appendToCurrent(bypassCROSSORIGIN(html));
+            if (USER_REPORT_PDF) {
+                // explanation
+                html = getExplanationHTML(que);
+                appendToCurrent(bypassCROSSORIGIN(html));
+            }
         });
     });
     document.getElementById("progress_bar").style.width = "10%";
@@ -371,7 +404,7 @@ function generatePDFElement(total_data_elements) {
         $(`#pdf_element_${pdf_element_id} .ts_ques_detail`).append(obj.html());
     }
     // Generate report page only if its first file
-    if(CURR_PDF_FILE_INDEX == 0) {
+    if(CURR_PDF_FILE_INDEX == 0 && USER_REPORT_PDF) {
         genNewPdfPage();
         appendToCurrentPage($('#report_page'));
     }
