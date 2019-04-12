@@ -34,78 +34,78 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
 class HomePage(BaseHandler):
     @userLevel7
     def get(self):
-        self.render("wl_admin/homepage.html")
+        self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
 
 
 class ImportFromEduGorilla(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("wl_admin/content/import_from_edugorilla.html")
+        self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
 
 
 class ContentDelete(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("wl_admin/content/content_delete.html")
+        self.render("wl_admin/content/content_delete.html", rdata=self.eg_hosttable_meta)
 
 
 class PackagesView(BaseHandler):
     @userLevel6
     def get(self):
-        return self.render("wl_admin/packages/view.html")
+        return self.render("wl_admin/packages/view.html", rdata=self.eg_hosttable_meta)
 
 class CreateOffers(BaseHandler):
     @userLevel6
     def get(self):
-        return self.render("wl_admin/settings/create_offers.html")
+        return self.render("wl_admin/settings/create_offers.html", rdata=self.eg_hosttable_meta)
 
 
 class CouponsStatus(BaseHandler):
     @userLevel6
     def get(self):
-        return self.render("wl_admin/coupons/status.html")
+        return self.render("wl_admin/coupons/status.html", rdata=self.eg_hosttable_meta)
 
 
 class UpdateSiteInfo(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/settings/update_site_info.html")
+        self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
 class PaymentActivity(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/payment.html")
+        self.render("wl_admin/activity/payment.html", rdata=self.eg_hosttable_meta)
 
 
 class PaymentOfflineActivity(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/payment_offline.html")
+        self.render("wl_admin/activity/payment_offline.html", rdata=self.eg_hosttable_meta)
 
 
 class StudentActivity(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/student.html")
+        self.render("wl_admin/activity/student.html", rdata=self.eg_hosttable_meta)
 
 
 class PackagesEditPrice(BaseHandler):
     @userLevel5
     def get(self):
-        return self.render("wl_admin/packages/edit_price.html")
+        return self.render("wl_admin/packages/edit_price.html", rdata=self.eg_hosttable_meta)
 
 
 class PublishPending(BaseHandler):
     @userLevel7
     def get(self):
-        self.render("wl_admin/content/publish_pending.html")
+        self.render("wl_admin/content/publish_pending.html", rdata=self.eg_hosttable_meta)
 
 
 class CustomizeHomepage(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/settings/customize_homepage.html")
+        self.render("wl_admin/settings/customize_homepage.html", rdata=self.eg_hosttable_meta)
 
 
 ##############################################################################################
@@ -114,17 +114,17 @@ class CustomizeHomepage(BaseHandler):
 class ClassroomAssistUsers(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/classroom_assist/users.html")
+        self.render("wl_admin/classroom_assist/users.html", rdata=self.eg_hosttable_meta)
 
 class ClassroomAssistSchedules(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/classroom_assist/schedules.html")
+        self.render("wl_admin/classroom_assist/schedules.html", rdata=self.eg_hosttable_meta)
 
 class ClassroomAssistGroups(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/classroom_assist/groups.html")
+        self.render("wl_admin/classroom_assist/groups.html", rdata=self.eg_hosttable_meta)
 
 
 ##############################################################################################
@@ -132,13 +132,13 @@ class ClassroomAssistGroups(BaseHandler):
 class Revenue(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/revenue.html")
+        self.render("wl_admin/activity/revenue.html", rdata=self.eg_hosttable_meta)
 
 
 class TaxonomyCreateL3L4(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("wl_admin/content/taxonomy_create_L3_L4.html")
+        self.render("wl_admin/content/taxonomy_create_L3_L4.html", rdata=self.eg_hosttable_meta)
 
     @userLevel6
     async def post(self):
@@ -217,7 +217,7 @@ class AddQuestion(BaseHandler):
             # operations team tally the question number with index that is shown in rendered interface
             # that index starts at 1. So accounting for that here
             q_no = int(q_no) - 1
-        return self.render("wl_admin/content/add_question.html", q_no=q_no)
+        return self.render("wl_admin/content/add_question.html", q_no=q_no, rdata=self.eg_hosttable_meta)
 
     @userLevel7
     async def post(self):
@@ -498,7 +498,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 class TaxonomyCreateL5(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("wl_admin/content/taxonomy_create_L5.html")
+        self.render("wl_admin/content/taxonomy_create_L5.html", rdata=self.eg_hosttable_meta)
 
     @userLevel6
     async def post(self):
@@ -727,9 +727,9 @@ class TaxonomyCreateL5(BaseHandler):
 class ajaxClassroomGroups(BaseHandler):
     @userLevel5
     async def get(self):
-        g_id = self.get_argument('group_id', None)
-        if g_id is not None:
-            g_id = int(g_id)
+        action = self.get_argument('action')
+        if action == 'grp_info':
+            g_id = int(self.get_argument('group_id'))
             dt = {
                 'scheduled_tests': [], 
                 'alloted_students': []
@@ -758,7 +758,7 @@ class ajaxClassroomGroups(BaseHandler):
                 dt['alloted_students'].append([ data['user_id'], data['user_name'], data['user_email'], data['user_phone'] ])
             self.write_api_response(dt)
 
-        elif g_id is None:
+        elif action == 'grp_get':
             # Called at page load time
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -766,6 +766,23 @@ class ajaxClassroomGroups(BaseHandler):
                     res = await connection.fetch(q)
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
+
+        elif action == 'grp_del':
+            g_id = int(self.get_argument('group_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        DELETE FROM eg_%s_test_schedule_l5_map
+                        WHERE sch_id in (SELECT id FROM eg_%s_test_schedules WHERE user_group_id=$1)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    await connection.execute(q, g_id)
+                    q = "DELETE FROM eg_%s_test_schedules WHERE user_group_id=$1" % self.eg_hosttable_prefix
+                    await connection.execute(q, g_id)
+                    q = "DELETE FROM eg_%s_group_user_map WHERE user_group_id=$1" % self.eg_hosttable_prefix
+                    await connection.execute(q, g_id)
+                    q = "DELETE FROM eg_%s_user_groups WHERE id=$1" % self.eg_hosttable_prefix
+                    await connection.execute(q, g_id)
+            return self.write_api_response("1")
 
     @userLevel5
     async def post(self):
@@ -813,6 +830,7 @@ class ajaxClassroomUsers(BaseHandler):
                     (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
+                    ORDER BY user_name
                     LIMIT $1 OFFSET $2
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             if self.get_argument('page', None) is not None:
@@ -835,6 +853,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_phone ILIKE $1
+                            ORDER BY user_name
                             LIMIT $2 OFFSET $3
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     else:
@@ -850,6 +869,7 @@ class ajaxClassroomUsers(BaseHandler):
                             LEFT JOIN
                             (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
                             WHERE user_name ILIKE $1 OR user_email ILIKE $2
+                            ORDER BY user_name
                             LIMIT $3 OFFSET $4
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
@@ -879,11 +899,11 @@ class ajaxClassroomUsers(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
         ################################################################
-        # Aggregate basic form details common to Add / Delete
-        user_id = int(self.get_body_argument('user_id'))
         group_id = int(self.get_body_argument('group_id'))
         ################################################################
         if action == 'grp_add':
+            user_id = int(self.get_body_argument('user_id'))
+            # Single Group Addition to user
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Insert if not already added
@@ -894,13 +914,28 @@ class ajaxClassroomUsers(BaseHandler):
                                 SELECT ID FROM eg_%s_group_user_map WHERE user_id=$1 AND user_group_id=$2
                             )
                         RETURNING ID;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix )
                     res = await connection.fetchval(q, user_id, group_id)
             if res:
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, "User already added to this group !")
+        elif action == 'bulk_update':
+            user_list = list(map(int, self.get_body_arguments('u_id', None)))
+            data = [ (u_id, group_id) for u_id in user_list ]
+            # Multiple Group Addition to user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # MAP USER TO GROUP IF NOT EXISTS IN TABLE
+                    q = '''
+                        INSERT INTO eg_%s_group_user_map (user_id, user_group_id)
+                        SELECT $1, $2 WHERE NOT EXISTS
+                        ( SELECT ID FROM eg_%s_group_user_map WHERE user_id = $1 AND user_group_id=$2 );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    await connection.executemany(q, data)
+            return self.write_api_response(1)
         elif action == 'grp_del':
+            user_id = int(self.get_body_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "DELETE FROM eg_%s_group_user_map WHERE user_id =$1 and user_group_id = $2"% self.eg_hosttable_prefix

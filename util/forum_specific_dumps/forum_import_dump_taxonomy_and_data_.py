@@ -41,10 +41,16 @@ async def main(BANNED_L5_section_ids):
         x = "L%s_%s" % (level, IID)
         return x
 
+    origin_wl_id = 1                                # Only take sections & tests owned by this whitelabel client
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID FROM eg_tests WHERE section_id != ALL($1::int[]);"
-            L5_ids = [i['id'] for i in await connection.fetch(q, BANNED_L5_section_ids)]
+            q = '''
+                SELECT ET.ID
+                FROM eg_tests AS ET
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE ET.section_id != ALL($1::int[]) AND ETM.origin_wl_id=$2;
+                '''
+            L5_ids = [i['id'] for i in await connection.fetch(q, BANNED_L5_section_ids, origin_wl_id)]
 
             N, last_update = len(L5_ids), time.time()
             for idx_l5, L5_id in enumerate(L5_ids):
@@ -118,11 +124,10 @@ async def main(BANNED_L5_section_ids):
                 "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0;",
                 "SELECT ID, exam_name AS name FROM eg_exams WHERE level=1;",
                 "SELECT ID, exam_name AS name FROM eg_exams WHERE level=2;",
-                "SELECT ID, section_name AS name FROM eg_sections WHERE level=3;",
-                "SELECT ID, section_name AS name FROM eg_sections WHERE level=4;",
-                "SELECT ID, test_name AS name FROM eg_tests;"
+                "SELECT ID, section_name AS name FROM eg_sections WHERE level=3 AND origin_wl_id=%s;" % origin_wl_id,
+                "SELECT ID, section_name AS name FROM eg_sections WHERE level=4 AND origin_wl_id=%s;" % origin_wl_id,
+                "SELECT ET.ID, ET.test_name AS name FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ETM.origin_wl_id=%s;" % origin_wl_id
             ]
-
             for level, q in enumerate(queries):
                 res = await connection.fetch(q)
                 t_key = "L%s" % level
@@ -192,12 +197,16 @@ async def main(BANNED_L5_section_ids):
 
     ################################################################################################
     # Dump Taxonomy
-    path4 = "%s/%s.csv" % (DMP, 'taxonomy_dat')
-    with open(path4, 'a', encoding='utf8') as f:
-        writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(['ID', 'Name'])
-        for __, data in sorted(TAXONOMY_DATA.items(), key=lambda x:x[0][1]):
-            writer.writerows(data)
+    path4 = "%s/%s.sql" % (DMP, 'taxonomy_dat')
+    all_rows = []
+    escapeString = lambda x: x.replace("'", "\\'")      # Escape the single quotes in the string for safe SQL inserts
+    for __, data1 in sorted(TAXONOMY_DATA.items(), key=lambda x:x[0][1]):
+        for data2 in data1:
+            all_rows.append("('%s', '%s')" % (escapeString(data2[0]), escapeString(data2[1])))
+    all_rows = ',\n   '.join(all_rows)
+    dump_str = "INSERT INTO wp_12_tst_series_lvl_info(lvl_id, name) VALUES \n   %s;" % all_rows
+    with open(path4, 'w', encoding='utf8') as f:
+        f.write(dump_str)
 
     print("Progress: 100", " "*10)
     print('count_calculated_by_write:', count_calculated_by_write)
