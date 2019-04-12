@@ -898,7 +898,6 @@ class CouponsHome(BaseHandler):
     def get(self):
         self.render("admin/coupons_home.html")
 
-
 class CouponsGroupCheck(BaseHandler):
     @privdomainauthenticated
     @userLevel6
@@ -918,49 +917,6 @@ class CouponsGroupCheck(BaseHandler):
                 'description' : group['description']
             })
         self.render("admin/coupons/group_check.html", groups=_groups)
-
-
-class CouponsActiveCount(BaseHandler):
-    @privdomainauthenticated
-    @userLevel6
-    async def get(self):
-        insight = []
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT
-                        CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
-                    FROM
-                        eg_coupon_groups AS CG
-                    INNER JOIN (
-                        SELECT
-                            coupongroup_id , COUNT(coupongroup_id) AS total_count
-                        FROM
-                            eg_coupons
-                        GROUP BY
-                            coupongroup_id
-                    ) AS TC
-                    ON
-                        TC.coupongroup_id = CG.ID
-                    INNER JOIN (
-                        SELECT
-                            coupongroup_id , COUNT(coupongroup_id) AS active_count
-                        FROM
-                            eg_coupons
-                        WHERE
-                            activation_count < total_issueable
-                        AND
-                            expiry_date > now() AT TIME ZONE 'UTC'
-                        GROUP BY
-                            coupongroup_id
-                    ) AS AC
-                    ON
-                        AC.coupongroup_id = CG.ID;
-                    '''
-                insight = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-        self.render("admin/coupons/active_count.html", insight=insight)
-
 
 class CouponCheckBySerialRange(BaseHandler):
     @privdomainauthenticated
@@ -982,7 +938,7 @@ class CouponCheckBySerialRange(BaseHandler):
             return self.write("<h1>Start ID cannot be more than End ID</h1>")
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT * FROM eg_coupons WHERE local_id >= $1 AND local_id <= $2 ORDER BY local_id;"
+                q = "SELECT * FROM eg_1_coupons WHERE local_id >= $1 AND local_id <= $2 ORDER BY local_id;"
                 res = await connection.fetch(q, serial_start, serial_end)
         data = []
         for r in res:
