@@ -140,8 +140,7 @@ class Application(tornado.web.Application):
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
             (r"/admin/pluggable_import_from_json", handlers.admin.PluggableImportFromJSON),
-            (r"/admin/download_questions_pdf", handlers.admin.DownloadQuestionPDF),
-            (r"/admin/questions_pdf/(\d+)/(\d+)", handlers.admin.QuestionPDF),
+            (r"/admin/get_questions_pdf", handlers.admin.GetQuestionPDF),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
@@ -174,7 +173,6 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
             (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
-            (r"/admin/generateQuestionPdf", handlers.admin.generateQuestionPDF),
             ##########################################################################################
             # Global users
             (r"/global_user/login", handlers.global_user_common.Login),
