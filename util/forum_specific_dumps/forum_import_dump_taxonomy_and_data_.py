@@ -197,12 +197,16 @@ async def main(BANNED_L5_section_ids):
 
     ################################################################################################
     # Dump Taxonomy
-    path4 = "%s/%s.csv" % (DMP, 'taxonomy_dat')
-    with open(path4, 'a', encoding='utf8') as f:
-        writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(['ID', 'Name'])
-        for __, data in sorted(TAXONOMY_DATA.items(), key=lambda x:x[0][1]):
-            writer.writerows(data)
+    path4 = "%s/%s.sql" % (DMP, 'taxonomy_dat')
+    all_rows = []
+    escapeString = lambda x: x.replace("'", "\\'")      # Escape the single quotes in the string for safe SQL inserts
+    for __, data1 in sorted(TAXONOMY_DATA.items(), key=lambda x:x[0][1]):
+        for data2 in data1:
+            all_rows.append("('%s', '%s')" % (escapeString(data2[0]), escapeString(data2[1])))
+    all_rows = ',\n   '.join(all_rows)
+    dump_str = "INSERT INTO wp_12_tst_series_lvl_info(lvl_id, name) VALUES \n   %s;" % all_rows
+    with open(path4, 'w', encoding='utf8') as f:
+        f.write(dump_str)
 
     print("Progress: 100", " "*10)
     print('count_calculated_by_write:', count_calculated_by_write)
