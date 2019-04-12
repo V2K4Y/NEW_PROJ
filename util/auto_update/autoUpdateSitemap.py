@@ -100,9 +100,11 @@ async def main():
             L1_data.append("%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name))
         L2_data.append("%s/tests/%s/%s" % (stat_dom, dt['l2_id'], L2_name))
 
-    create_sitemap(L1_data, "../../static/sitemaps/sitemap_level1.xml")
-    create_sitemap(L2_data, "../../static/sitemaps/sitemap_level_2.xml")
-    data = [ "%s/static/sitemaps/sitemap_level1.xml" % stat_dom, "%s/static/sitemaps/sitemap_level2.xml" % stat_dom ]
+    level1_filename = "sitemap_level1.xml"
+    level2_filename = "sitemap_level2.xml"
+    create_sitemap(L1_data, "../../static/sitemaps/%s" % level1_filename)
+    create_sitemap(L2_data, "../../static/sitemaps/%s" % level2_filename)
+    data = [ "%s/static/sitemaps/%s" % (stat_dom, level1_filename), "%s/static/sitemaps/%s" % (stat_dom, level2_filename) ]
     create_main_sitemap(data, "../../sitemap.xml")
 
 
