@@ -14,21 +14,15 @@ function read_files_and_render_details() {
 				var test_json = JSON.parse( e.target.result );
 				var test_name = test_json[ "test_name" ];
 				var language_available = test_json[ "lang_supported" ];
-				var language_available_text = "";
+				var language_available_text = [];
 				var first_lang_id = language_available[ 0 ];
-				for( var lang_index=0; lang_index <language_available.length; lang_index++ ) {
+				for ( var lang_index=0; lang_index <language_available.length; lang_index++ ) {
 					var lang_id = language_available[ lang_index ];
 					if ( lang_id == 1 ) {
-						if ( language_available_text.length > 0 ) {
-							language_available_text += ",";
-						}
-						language_available_text += "English";
+						language_available_text[lang_id] = "English";
 					}
 					else if ( lang_id == 2 ) {
-						if ( language_available_text.length > 0 ) {
-							language_available_text += ",";
-						}
-						language_available_text += "Hindi";
+						language_available_text[lang_id] = "Hindi";
 					}
 				}
 				var section_data = test_json[ "sections" ];
@@ -82,6 +76,21 @@ function read_files_and_render_details() {
 							input.setAttribute( "style", "width:100%;" );
 							input.setAttribute( "value", tr_data[ td_key ] );
 							td.appendChild( input );
+						}
+						else if ( td_key == "Languages" ) {
+							for ( this_lang in tr_data[ td_key ] ) {
+								var input = document.createElement( "input" );
+								input.setAttribute( "type", "checkbox" );
+								input.setAttribute( "name", td_key );
+								input.setAttribute( "id", td_key+cb_ind+"_"+this_lang );
+								input.setAttribute( "value", this_lang );
+								input.setAttribute( "checked", true );
+								var label = document.createElement( "label" );
+								label.innerHTML = tr_data[ td_key ][ this_lang ];
+								label.setAttribute( "for",td_key+cb_ind+"_"+this_lang );
+								td.appendChild( input );
+								td.appendChild( label );
+							}
 						}
 						else if ( td_key == "Merge-Five-Option" || td_key == "Shuffle-ON" ) {
 							var input = document.createElement( "input" );
@@ -139,6 +148,7 @@ function submit_data_to_url() {
 	var L2 = jQuery( "*[name='L2']" ).val();
 	var L3 = jQuery( "*[name='L3']" ).val();
 	var L5_name_arr = [];
+	var Test_Languages = [];
 	var L4_name_arr = [];
 	var json_val_arr = [];
 	var merge_five_opt_arr = [];
@@ -149,11 +159,17 @@ function submit_data_to_url() {
 		var json_val = data_tables.eq(i).find( "input[name=Json-Val]" ).val();
 		var merge_five_opt = data_tables.eq(i).find( "input[name=Merge-Five-Option]" ).prop( "checked" )?'1':'0';
 		var shuffle_on = data_tables.eq(i).find( "input[name=Shuffle-ON]" ).prop( "checked" )?'1':'0';
+		var this_langs = data_tables.eq(i).find( "input[name=Languages]:checked" );
+		var lang_vals = [];
+		for ( var ind=0; ind<this_langs.length; ind++ ) {
+			lang_vals.push( this_langs.eq(ind).val() );
+		}
 		L5_name_arr.push( L5_name );
 		L4_name_arr.push( L4_name );
 		json_val_arr.push( json_val );
 		merge_five_opt_arr.push( merge_five_opt );
 		turn_on_shuffling_arr.push( shuffle_on );
+		Test_Languages.push( lang_vals );
 	}
 	var submit_data_map = {
 		"L0"			: L0,
@@ -166,7 +182,8 @@ function submit_data_to_url() {
 		"L4_name"		: L4_name_arr,
 		"merge_five_opt": merge_five_opt_arr,
 		"shuffle_on"	: turn_on_shuffling_arr,
-		"json_val"		: json_val_arr
+		"json_val"		: json_val_arr,
+		"Test_Langs"	: Test_Languages
 	};
 	
 	jQuery.ajax({
