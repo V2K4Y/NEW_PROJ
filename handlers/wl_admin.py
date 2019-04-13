@@ -1281,7 +1281,7 @@ class ajaxCW_Homepage(BaseHandler):
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
                             q = '''
-                            SELECT x1.tests_available FROM
+                            SELECT COALESCE(
                                 (
                                     SELECT SUM(L5.total) AS tests_available
                                     FROM eg_sections AS L4
@@ -1295,10 +1295,10 @@ class ajaxCW_Homepage(BaseHandler):
                                     ) AS L5 ON L4.ID = L5.section_id
                                     WHERE L4.exam_id = $1
                                     GROUP BY L4.exam_id
-                                ) AS x1
+                                ),
+                                0 )
                             ''' % self.eg_hosttable_prefix
-                            tests_count = await connection.fetchval(q, exam_id)
-                            tests_count = int(tests_count)
+                            tests_count = int(await connection.fetchval(q, exam_id))
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
                 dt = {
@@ -1386,7 +1386,7 @@ class ajaxCW_Homepage(BaseHandler):
                 # save the final json for homepage black strip
                 exam_card_count = int(self.get_argument('exam_card_count'))
                 data = []
-                for idx in range(exam_card_count+1):
+                for idx in range(exam_card_count):
                     url = self.get_body_argument("%s_url" % idx)
                     name = self.get_body_argument("%s_name" % idx)
                     tests_count = self.get_body_argument("%s_tests_count" % idx)
