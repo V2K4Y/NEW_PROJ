@@ -1299,6 +1299,7 @@ class ajaxCW_Homepage(BaseHandler):
                                 ) AS x1
                             ''' % self.eg_hosttable_prefix
                             tests_count = await connection.fetchval(q, exam_id)
+                            tests_count = int(tests_count)
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
                 dt = {
@@ -1396,8 +1397,7 @@ class ajaxCW_Homepage(BaseHandler):
                         "tests_count": tests_count
                     }
                     data.append(dt)
-                json_name = "%s.json" % self.eg_hosttable_prefix
-                file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s" % json_name
+                file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
                 saveJSONFile(file_abspath, data)
                 return self.write_api_response(1)
 
