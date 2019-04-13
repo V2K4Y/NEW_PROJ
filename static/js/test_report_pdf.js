@@ -281,7 +281,7 @@ function generateQuestionsHTML() {
     function getNewSectionHeading(sec_name) {
         return `
             <div class="ts_repo_heading" style="background: #ed413f;">
-                <h2 style="color: black;">${sec_name}</h2>
+                <h2 style="color: black;font-size: 30px">${sec_name}</h2>
             </div>`;
     }
     function getIFrameHTML(que, callback) {
@@ -326,7 +326,7 @@ function generateQuestionsHTML() {
             }
             var html = `
                 <ul class="Ts_solution_list" style="margin: auto;">
-                    <li class="${opt_class}" style="margin-bottom: auto;">
+                    <li class="${opt_class}" style="margin-bottom: auto;font-size: 24px;text-align: justify;">
                         <span class="solution_nob">(${idx_opt + 1})</span><span class="TsSolution_Ans">${que[3][idx_opt]}</span>
                         ${option_tag}
                     </li>
@@ -349,13 +349,15 @@ function generateQuestionsHTML() {
         $.each(sec_data[1], function (idx_que, que) {
             var html_que = "";
             // Question Number
-            html = `<h3 class="ques_heading_nob">Question ${que[0]}:</h3>`;
+            html = `<h3 class="ques_heading_nob" style="font-size: 32px;">Question ${que[0]}:</h3>`;
             appendToCurrent(html);
             // Iframe
             html = getIFrameHTML(que);
             appendToCurrent(html);
             // qstring
-            html = `<p>${que[2]}</p>`;
+            html = `<div style="font-size: 25px;text-align: justify;">
+                        <p>${que[2]}</p>
+                    </div>`;
             appendToCurrent(bypassCROSSORIGIN(html));
             // options with user input highlight
             appendOptionToCurrent(que);
