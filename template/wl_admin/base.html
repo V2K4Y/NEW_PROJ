@@ -102,6 +102,16 @@
                             <i class="nav-icon cui-circle-x"></i>Delete Exams
                         </a>
                     </li>
+
+                    {% if rdata.get('whitelabel_priviledge_client') %}
+                    <!-- This is intentionally kept "get" as its meant for our use only. And "/admin" would be too boring for Ops people to use it in. -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wl_admin/L2_single_page_description">
+                            <i class="nav-icon icon-notebook"></i> L2 Single Page
+                        </a>
+                    </li>
+                    {% end %}
+
                     {% if rdata['ft_allow_clap'] %}
                     <li class="nav-title">Classroom Assistance</li>
                     <li class="nav-item">

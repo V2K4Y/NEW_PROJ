@@ -1,0 +1,205 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
+<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/plugins/table/ui/trumbowyg.table.min.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<style>
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 1;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .help-block {
+        font-style: italic;
+        font-size: 0.8em;
+    }
+    html [type="button"] {
+    -webkit-appearance: none;
+    }
+
+    select {
+        border: none;
+    }
+    .trumbowyg-box,
+    .trumbowyg-editor {
+        min-height: 200px;
+    }
+    #body_tab {
+        width: 730px;
+        text-align: justify;
+    }
+
+
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
+        <div class="card card_001" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> <strong>Add L2 Single Page Description</strong>
+            </div>
+            <div class="card-body" class="text-center">
+                <div id="step_1" style="display: none;" class="text-center">
+                    <!-- Taxonomy -->
+                    <div class="row justify-content-center">
+                        <div class="text-center">
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body " type="button">
+                                        <form>
+                                            <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
+                                            </select>
+                                            <input type="submit" style="display: none;">
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <form>
+                                            <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
+                                            </select>
+                                            <input type="submit" style="display: none;">
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <form>
+                                            <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
+                                            </select>
+                                            <input type="submit" style="display: none;">
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="hideAndSeek()">
+                    <i class="fa fa-dot-circle-o"></i> Select
+                </button>
+            </div>
+        </div>
+        <div id="step_2" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-edit"></i> Enter Details
+                </div>
+                <div class="card-body">
+                    <form action="" method="POST" id="form_1">
+                        <div id="fields_card">
+                        </div>
+                        <input id="field_count" name="field_count" type="submit" style="display:none;">
+                        <input id="L2_id" name="L2_id" style="display:none;">
+                        <div class="form-group-row text-center">
+                            <button class="btn btn-sm btn-success" type="button" id="add_field" onclick="addField()">
+                                <i class="nav-icon icon-plus"></i> Add Field
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="submit()">
+                        <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="card_3">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i> <strong>Existing L2 Single Page Description</strong>
+                </div>
+                <div class="card-body">
+                    <div id="existing_l2_single_desc">
+                    </div>
+                </div>
+                <div class="card-footer">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--modal -->
+<div class="modal fade order-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">L2 Single Description Page</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="tspattern_desktop_view">
+                    <div class="col-xs-12 col-sm-3 col-md-3 mb-2">
+                        <div style="color: #ef3f3f;">
+                            <h3>SideBar Tabs</h3>
+                        </div>
+                            <div id="sidebar_tab">
+                            </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-9 col-md-9">
+                        <div id="body_tab">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Submit Modal -->
+<div class="row">
+    <div class="modal fade" id="submitModal" tabindex="-1" role="dialog" aria-labelledby="submitModal" style="display: none;"
+        aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Do you really want to submit the created L2Single Description Info?</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" type="submit" id="btnSubmit" onclick="formSubmit()">Submit</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('node_modules/trumbowyg/dist/trumbowyg.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/L2_single_page_description.js') }}"></script>
+{% end %}

@@ -31,80 +31,205 @@
 		        </div>
 		    </div>
 		</div>
-		<div class="mobExm_selected_name">
+		<div class="TS_head_bg">
+			<div class="container">
+					<div class="row exam_course_details">
+							<h2 class="exam_course_heading" ng-bind="all_test.name"></h2>
+							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
+								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')">Start free test</button>
+							</div>
+							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
+									<h2 ng-bind="all_test.tests_available"></h2>
+									<p>Test Available</p>
+							</div>
+							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
+									<h2 ng-bind="all_test.tests_taken"></h2>
+									<p>Tests Taken</p>
+							</div>
+							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
+									<h2 ng-bind="all_test.students+'+'"></h2>
+									<p>Students</p>
+							</div>
+					</div>
+					<!-- <div class="row">
+							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
+									<button class="btn btn-primary center-block test_series_signup_btn">Start free test</button>
+							</div>
+					</div> -->
+			</div>
+	</div>
+		<!-- <div class="mobExm_selected_name">
 			<div class="mobExm_selected_ExamName">
 				<h1 class="mobExm_selected_heading" ng-bind="all_test.name"></h1>
 			</div>
 			<div class="mobExm_selected_examNob">
 				<h3 class="mobExm_selected_heading" ng-bind="all_test.tests_available+' Tests'"></h3>
 			</div>
-		</div>
-		<div class="mobExm_tab">
+		</div> -->
+		<div class="mobExm_tab" ng-if="false">
 			<button class="mobExm_tablink" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)" ng-class="((sub_data.name == x.name) ? 'active' : '')"></button>
 		</div>
-		<div class="mobExm_open_div">
+		<div class="exam_course_pattern">
 			<div class="container">
-				<div class="row">
-					<div class="col-xs-12">
-						<div id="chapter1" class="mobExm_tabcontent" ng-if="!ajaxLoading">
-							<div ng-if="zero_L5" class="tst_exam_topic_papers">
-								<center><h3>Coming Soon</h3></center>
-							</div>
-							<div class="mobEx_tst_exam_topic_papers" ng-repeat="sub in sub_data.L4" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
-								<div class="mobEx_tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue">
-									<div class="TS_free_ribbon" ng-if="sub.free>0">
-            							<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Test<span ng-if="sub.free>1">s</span></span>
-          							</div>
-									<div class="mobEx_tst_exam_topic_name_lft" ng-style="{'margin-top':(sub.free>0)?'20px':''}">
-										<h3 ng-style="{color:((showValue == true) ? '#46c55e' : '')}"><b ng-bind="sub.name"></b></h3>
-										<p><span ng-bind="sub.L5.length"></span> Test Paper<span ng-if="sub.L5.length>1">s</span></p>
-									</div>
-									<div class="mobEx_tst_exam_topic_name_right">
-										<p class="mobEx_hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
-									</div>
-								</div>
-								<div class="mobEx_quest_paper_nobtabcontent mobEx_hidden-content" ng-show="showValue">
-								  	<div class="mobEx_exam_paper" ng-repeat="paper in sub.L5">
-										<div class="mobEx_exam_paper_name">
-											<h3 ng-bind="paper[0]"></h3>
-											<p><span ng-bind="paper[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
-										</div>
-										<div class="mobEx_exam_paper_start">
-											<p class="lang_style">
-												<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
-											</p>
-											<div ng-if="paper[4] == 1">
-												<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}">Re attempt</a>
-												<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}">Start Test</a>
-											</div>
-											<div ng-if="paper[4] != 1" ng-click="show_pk()" class="mobEx_test_paper_unlock">
-												<a ng-click="goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i>Unlock</a>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-							<div ng-show="moreValue || (sub_data.L4.length < 11 && sub_data.L4.length > 0)">
-								<center class="font-weight-bold"><h4><b>More Tests are coming soon</b></h4></center>
-							</div>
-							<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data()" ng-show="moreValue == false">
-								<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - 10"></span> More Chapter<span ng-if="sub_data.L4.length > 11">s</span> +</a>
-							</div>
-							<div id="unlockTest">&nbsp;</div>
+				<!-- <div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="getTs_off">
+							<h2 class="getTs_Heading" title=">Get Flat {{!maxDiscount}}% OFF on {{!all_test.name}}" ng-bind-html="toTrustedHTML('Get Flat <span>' + maxDiscount + '% OFF</span> on ' + all_test.name)"></h2>
+							<img src="images/ad1080X564-02.jpg" class="img-responsive mobile_ContentTab" alt="sidebar_image">
 						</div>
 					</div>
-					<!-- <div class="col-xs-12 mobExm_unlock_paper" ng-if="pk">
-						<h4 class="mobExm_unlock_heading">Unlock <span ng-bind="package_data.name"></span> Bundle <span ng-bind="topPKG"></span> at <span ng-if="package_data.data[0][1]>package_data.data[0][0]">on <span ng-bind="pack_discount(package_data.data[0][0], package_data.data[0][1])+'%'"></span> Discount</span></h4>
-						<p class="mobExm_unlock_text">Do yourself a favor, start practising more with India's Best Online Test Series</p>
-						<div ng-if="ajaxLoadingPk && !noPackMsg">
-							<center><h2 class="test-primary">Loading....</h2></center>
+				</div> -->
+				<div class="row exam_course_pattern_start">
+					<div class="tspattern_desktop_view">
+						<!-- mobile navigation start -->
+						<div class="mobile_ContentTab">
+							<div class="getTs_mobile_section" id="ts_contentNav">
+								<div class="getTsLink_bg">
+									<div class="quest_paper_tab">
+										<a ng-class="scrollClickName==FirstElement[1]?'active':''" class="quest_topictablinks" ng-show="FirstElement.length>0" ng-click="goToUnlock(transformSpace(FirstElement[0]));scrollClick(FirstElement[1])" ng-bind="FirstElement[0]"></a>
+										<a ng-click="scrollClick('Test Series')" class="quest_topictablinks" id="showNewMenu">Test Series <i class="fa fa-caret-down"></i> </a>
+										<a ng-class="scrollClickName==leftS[1]?'active':''" class="quest_topictablinks" ng-click="goToUnlock(transformSpace(leftS[0]));scrollClick(leftS[1])" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
+									</div>
+								</div>
+								<div class="getTs_paddles" ng-show="quest_paper_tab_button">
+									<div class="btn_getTs_paddle_box left-getTs_paddle" ng-click="left_scroll_ques()" ng-show="quest_paper_tab_l_button"> 
+										<button class="getTs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
+									</div>
+									<div class="btn_getTs_paddle_box right-getTs_paddle" ng-click="right_scroll_ques()" ng-show="quest_paper_tab_r_button"> 
+										<button class="getTs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
+									</div>
+								</div>
+								<ul class="TStopic_sub_links" style="display: none;">
+									<li ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-click="load_another_data(x.name, x.url);goToUnlock('TS_exam_testSeries');" title="{{! x.name }}"><a ng-bind="x.name"></a></li>
+								</ul>
+							</div>
 						</div>
-						<div ng-if="noPackMsg">
-							<center><h2 ng-bind="noPackMsg"></h2></center>
+						<!-- mobile navigation end-->
+						<div class="col-xs-12 col-sm-8 col-md-9 ">
+							<div class="exam_course_test_section" ng-if="FirstElement.length > 0">
+								<div class="getTs_About_div" id="{{!transformSpace(FirstElement[0])}}">
+									<h3 class="getTs_AbtHeading" ng-bind="FirstElement[1]"></h3>
+									<p id="firstAbout" class="getTs_AbtText mobile_ContentTab" ng-bind-html="toTrustedHTML(FirstElement[2])"></p>
+								</div>
+							</div>
+							<div class="exam_course_test_section">
+								<div class="getTs_About_div" id="TS_exam_testSeries">
+									<div class="tests_div" ng-show="ajaxLoading"></div>
+									<div id="physics" class="quest_topictabcontent">
+										<div ng-if="zero_L5" class="tst_exam_topic_papers">
+											<center><h3>Coming Soon</h3></center>
+										</div>
+										<div class="tst_exam_topic_papers">
+											<div class="tst_exam_MainExam" ng-repeat="sub in sub_data.L4" ng-style="{'border':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
+												<div class="exam_course_test_paper tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue;">
+													<div class="TS_free_ribbon" ng-if="sub.free>0">
+														<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Test<span ng-if="sub.free>1">s</span></span>
+													</div>
+													<div class="tst_exam_topic_name_lft">
+														<h3 title="{{!sub.name}}" ng-bind="sub.name"></h3>
+														<p><span ng-bind="sub.L5.length"></span> Test Paper<span ng-if="sub.L5.length>1">s</span></p>
+													</div>
+													<div class="tst_exam_topic_name_right">
+														<p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
+													</div>
+												</div>
+												<div class="tst_SubExam_list" ng-show="showValue" ng-style="{'border-top':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}">
+													<div class="quest_paper_nobtabcontent hidden-content {{!paper[4] == 1?'quest_paper_startBg':'quest_paper_UnlockBg'}}" ng-repeat="paper in sub.L5">
+														<div class="exam_course_test_paper">
+															<div class="exam_course_test_paper_name">
+																<h3 title="{{!paper[0]}}" ng-bind="paper[0]"></h3>
+																<p><span ng-bind="paper[1]"></span> Question&nbsp;|&nbsp; <span ng-bind="paper[2] | ceil"></span> Marks&nbsp;|&nbsp;<span ng-bind="min_converter(paper[3])"></span></p>
+															</div>
+															<div class="exam_course_test_paper_start" ng-if="paper[4] == 1">
+																<p class="lang_style">
+																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
+																</p>
+																<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}">Re attempt</a>
+																<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}">Start Test</a>
+															</div>
+															<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">
+																<p class="lang_style">
+																		<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
+																</p>
+																<a ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> Unlock</a>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+										<div ng-show="moreValue || (sub_data.L4.length < 11 && sub_data.L4.length > 0)">
+											<center class="font-weight-bold"><h4><b>More Tests are coming soon</b></h4></center>
+										</div>
+									</div>
+									<div class="getTs_moreChapter" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
+										<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - 10"></span> More Chapter<span ng-if="sub_data.L4.length > 11">s</span> +</a>
+									</div>
+									<!-- <a href="" class="getTs_moreChapter">View 32 More Chapters</a> -->
+								</div>
+							</div>
+							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
+								<div class="getTs_About_div">
+									<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
+										<h3 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h3>
+										<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
+									</div>
+									<!-- <div class="getTs_ShortInfo" id="TS_negativeMarking">
+										<h3 class="getTs_AbtHeading getTs_headingTwo">Negative Markings</h3>
+										<p class="getTs_AbtText">Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</p>
+									</div>
+									<div class="getTs_ShortInfo" id="TS_important_dates">
+										<h3 class="getTs_AbtHeading getTs_headingTwo">Important Dates</h3>
+										<table class="table table-bordered getTs_ExamTable">
+											  <tr>
+												<th>Exam Name</th>
+												<th>Exam Date</th>
+												<th>Dates for filling the application form</th>
+											  </tr>
+											  <tr>
+												<td>JEE Main</td>
+												<td>06.04.2019 to 20.04.2019</td>
+												<td>06.02.2019 to 20.03.2019</td>
+											  </tr>
+											  <tr>
+												<td>JEE Main</td>
+												<td>06.04.2019 to 20.04.2019</td>
+												<td>06.02.2019 to 20.03.2019</td>
+											  </tr>
+										</table>
+									</div>
+									<div class="getTs_ShortInfo" id="TS_qualifying_examinations">
+										<h3 class="getTs_AbtHeading getTs_headingThree">Qualifying examinations</h3>
+										<ul class="getTs_infoPoint">
+											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
+										</ul>
+									</div>
+									<div class="getTs_ShortInfo" id="TS_subject_qualified">
+										<h3 class="getTs_AbtHeading getTs_headingThree">Subjects to be Qualified in Qualifying</h3>
+										<ul class="getTs_infoPoint">
+											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
+										</ul>
+									</div>
+									<div class="getTs_ShortInfo" id="TS_age_criteria">
+										<h3 class="getTs_AbtHeading getTs_headingThree">Age Criteria</h3>
+										<ul class="getTs_infoPoint">
+											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
+										</ul>
+									</div>
+									<div class="getTs_ShortInfo" id="TS_main_exam">
+										<h3 class="getTs_AbtHeading getTs_headingThree">JEE Main Paper-II</h3>
+										<ul class="getTs_infoPoint">
+											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
+										</ul>
+									</div> -->
+								</div>
+							</div>
 						</div>
-					</div> -->
+					</div>
 				</div>
+				<div id="footer"></div>
 			</div>
+			<div id="unlockTest">&nbsp;</div>
 		</div>
 		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk">
 				<div class="container">
@@ -387,9 +512,26 @@
 		<p id="L1_name">{{ data['L1_name'] }}</p>
 		<p id="L1_url">{{ data['L1_url'] }}</p>
 		<p id="L2_name">{{ data['L2_name'] }}</p>
+		<p id="descPath">{{ data['L2Single_desc_path'] }}</p>
 	</div>
 	<script>
-		jQuery(document).ready(function($){$('.mobEx_partner_logo_Slider').multislider({duration: 1500,interval: 5000,slideAll: false});});
+		jQuery(document).ready(function($){
+			$(window).click(function(event) {
+				if(event.target.id != 'showNewMenu') {
+					$(".TStopic_sub_links").slideUp();
+				}
+			});
+			$("#showNewMenu").click(function(){
+				$(".TStopic_sub_links").slideToggle();
+			});$('.mobEx_partner_logo_Slider').multislider({duration: 1500,interval: 5000,slideAll: false});});
 		setTimeout(function(){$(".tsUn_ExamScroll").scroll(function(){var a=$(this);a[0].scrollTop+a[0].clientHeight>=a[0].scrollHeight?a[0].nextElementSibling.style.display="none":0<a[0].scrollTop?(a[0].previousElementSibling.style.display="block",a[0].nextElementSibling.style.display="block"):0==a[0].scrollTop&&(a[0].previousElementSibling.style.display="none")}),$(".un_pkg_up").click(function(){$(this).next().animate({scrollTop:"-=80px"})}),$(".un_pkg_down").click(function(){$(this).prev().animate({scrollTop:"+=80px"})})},1000);
+		window.onscroll = function() {
+			var header = document.getElementById("ts_contentNav");
+			if (window.pageYOffset > header.offsetTop) {
+				header.classList.add("ContentNav_sticky");
+			} else {
+				header.classList.remove("ContentNav_sticky");
+			}
+		};
 	</script>
 {% end %}
