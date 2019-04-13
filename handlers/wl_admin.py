@@ -1298,7 +1298,6 @@ class ajaxCW_Homepage(BaseHandler):
                                 ) AS x1
                             ''' % self.eg_hosttable_prefix
                             tests_count = await connection.fetchval(q, exam_id)
-                            tests_count = tests_count
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
                 dt = {
