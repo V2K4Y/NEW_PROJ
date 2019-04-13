@@ -57,7 +57,7 @@ class PackagesView(BaseHandler):
 class L2SinglePageDescription(BaseHandler):
     @userLevel6
     def get(self):
-        return self.render("wl_admin/content/L2_single_page_description.html")
+        return self.render("wl_admin/content/L2_single_page_description.html", rdata = self.eg_hosttable_meta)
 
 
 class CouponsStatus(BaseHandler):
@@ -1022,6 +1022,28 @@ class ajaxClassroomSchedules(BaseHandler):
 
 
 class ajaxL2SinglePageDescription(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument("action")
+        if action == "get_l2_single_desc":
+            # For filling existing L2 Single Description
+            # Get all the json files in the folder
+            folder = os.listdir(os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"))
+            id_arr = []
+            # Extract all the L2_ids from the json file names to get the names of the L2's.
+            for idx in folder:
+                idx = idx.split(".")[0].split("_")
+                if int(idx[0]) == self.eg_hosttable_prefix:
+                    id_arr.append(int(idx[1]))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
+                    res = await connection.fetch(q, id_arr)
+            DS = []
+            for idx in res:
+                DS.append([ "/%s/%s_%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, idx['id']), idx['exam_name'] ])
+            return self.write_api_response(DS)
+
     @userLevel6
     async def post(self):
         field_count = int(self.get_body_argument('field_count'))
