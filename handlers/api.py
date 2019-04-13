@@ -864,6 +864,8 @@ class TestReportDataForPdf(BaseHandler):
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
+        # Keep the default language for questions that were not choosen by user
+        lang_code = res['default_language']
         '''
         [
             [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl, ques_timer]
@@ -871,7 +873,7 @@ class TestReportDataForPdf(BaseHandler):
         '''
         DS = []
         for sec in qdata['sec_details']:
-            DS.append([sec['sec_name'], []])
+            DS.append([sec['sec_name'][lang_code], []])
             sec_id = sec['sec_id']
             rep = report_insight[sec_id]['user_input']
             for idx, que in enumerate(sec['sec_questions']):
@@ -879,8 +881,6 @@ class TestReportDataForPdf(BaseHandler):
                 if sec['sec_id'] != sec_id:
                     continue
                 fid = que.get('fid', None)
-                # Keep the default language for questions that were not choosen by user
-                lang_code = res['default_language']
                 '''
                 > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
                     because when later in case original answer is rectified, then it would make the current report analysis wrong.
