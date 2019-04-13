@@ -1263,7 +1263,7 @@ class ajaxCW_Homepage(BaseHandler):
                 if os.path.exists("%s/%s" % (os.getenv("HOMEPAGE_BLACK_STRIP_PATH"), file_path) ):
                     return self.write_api_response( file_path )
                 else:
-                    return self.write_api_response(False, "No Json Exists")
+                    return self.write_api_response( "", False, "No Json Exists")
             if self.get_argument('add_exam_card', None) is not None:
                 # Used to give info about name, url and tests_count for each exam
                 exam_id = int(self.get_argument('exam_id'))
@@ -1275,7 +1275,6 @@ class ajaxCW_Homepage(BaseHandler):
                 if level == 1:
                     url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
                     data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
-                    tests_count = 0
                     tests_count = sum([res[2] for res in data])
                 elif level == 2:
                     url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
