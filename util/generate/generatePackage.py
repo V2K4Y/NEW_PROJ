@@ -146,10 +146,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
 
 
 
-async def autoSubscribeClients(connection, client_id):
-    '''
-    This is derived from "wl_admin.py" from function "chain_subscribe()"
-    '''
+async def autoSubscribeClients(connection, client_id, packages_created):
     print('\nAUTO SUBSCRIBING CLIENTS')
     # Below code is picked from the code of wl_admin.py, to maintain consistency in the process
     if client_id is None:
@@ -159,42 +156,6 @@ async def autoSubscribeClients(connection, client_id):
 
     for wlc in wl_clients:
         eg_hosttable_prefix = wlc['id']
-        # Create a map of exam, section ids (L0, L2, L3) and the various packages they are covered in (one to many)
-        examid_package_map_theoretical_reformed, sectionid_package_map_theoretical_reformed = dict(), dict()
-        for row in await connection.fetch("SELECT * FROM eg_examid_package_map_theoretical;"):
-            if row['exam_id']:
-                if row['exam_id'] not in examid_package_map_theoretical_reformed:
-                    examid_package_map_theoretical_reformed[row['exam_id']] = []
-                examid_package_map_theoretical_reformed[row['exam_id']].append(row['package_id'])
-            elif row['section_id']:
-                if row['section_id'] not in sectionid_package_map_theoretical_reformed:
-                    sectionid_package_map_theoretical_reformed[row['section_id']] = []
-                sectionid_package_map_theoretical_reformed[row['section_id']].append(row['package_id'])
-            else:
-                print('@@ ERROR: IMPOSSIBLE EVENT HAS OCCURED. WORLD WILL GET DESTROYED NOW @@')
-
-        # Get all the exam, section ids subscribed by the WL client
-        q = "SELECT ID FROM eg_%s_exam_subscription;" % eg_hosttable_prefix
-        sub_exams = [_['id'] for _ in await connection.fetch(q)]
-        q = "SELECT ID FROM eg_%s_section_subscription;" % eg_hosttable_prefix
-        sub_sections = [_['id'] for _ in await connection.fetch(q)]
-
-        # Accumulate packages which cover these exam, section IDs
-        packages_required_for_sub_exams, packages_required_for_sub_sections = [], []
-        for examid in sub_exams:
-            # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
-            pack_id = examid_package_map_theoretical_reformed.get(examid)
-            if pack_id:
-                packages_required_for_sub_exams.extend(pack_id)
-        for sectionid in sub_sections:
-            # Using a check below, because there can be situations when an exam exists, and its corresponding package doesn't exist now (this can be intentional in some cases)
-            pack_id = sectionid_package_map_theoretical_reformed.get(sectionid)
-            if pack_id:
-                packages_required_for_sub_sections.extend(pack_id)
-
-        # Using set conversion to prevent duplicates, as 1 pack can cover multiple exams
-        packages_required_joint = set(packages_required_for_sub_exams + packages_required_for_sub_sections)
-
         # Insert references into WL clients table from above chosen packages if, they don't exist already
         q = '''
             INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
@@ -206,7 +167,7 @@ async def autoSubscribeClients(connection, client_id):
                     FROM eg_%s_exam_package_wl_client
                 ) AND ID = ANY($1::int[])
             RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-        res = await connection.fetch(q, packages_required_joint)
+        res = await connection.fetch(q, packages_created)
         if res:
             print('>> Package added for client:', wlc['domain'])
             await updatePackInfo(connection, eg_hosttable_prefix)
@@ -335,12 +296,10 @@ async def main():
     ################################################################################
     client_id = None                                                # Client id for which the package will be auto-updated. When left None, its updated for all
 
-    total_packs_created = []
     async with pool.acquire() as connection:
         async with connection.transaction():
             # TASK 1: Generate Package
             packages_created = await createPackL0(connection, PACKAGE_NAME, exam_ids, PACKAGE_TYPE, flavours)
-            total_packs_created.extend(packages_created)
 
             # TASK 2: Update eg_coupongroup_package_map, with the ID of these packages on the coupon groups choosen
             q = "SELECT ID, group_name FROM eg_coupon_groups WHERE group_code = ANY($1::text[]);"
@@ -352,9 +311,9 @@ async def main():
                 print('Updated coupon package map for coupon group:', cgi['group_name'])
 
             # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
-            await autoSubscribeClients(connection, client_id)
+            await autoSubscribeClients(connection, client_id, packages_created)
 
-    print('Packages created:', total_packs_created)
+    print('Packages created:', packages_created)
 
 
 async def deletepackage():
