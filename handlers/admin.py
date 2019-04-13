@@ -1327,10 +1327,10 @@ class GetQuestionPDF(BaseHandler):
         action = self.get_argument('action')
         if action == 'render_get_question_pdf':
             # Used for rendering the Get Questions PDF html page from admin
-            self.render("admin/download_questionPDF.html")
+            self.render("admin/get_question_pdf/download_questionPDF.html")
         if action == 'render_download_question_pdf':
             # Used for rendering the Download Questions PDF html page from admin
-            self.render("admin/questionPDF.html", rdata = self.eg_hosttable_meta)
+            self.render("admin/get_question_pdf/questionPDF.html", rdata = self.eg_hosttable_meta)
         if action == 'get_download_question_pdf_data':
             # Used to get the data of test with arguments tests_id and lang_id
             test_id = int(self.get_argument("test_id"))
