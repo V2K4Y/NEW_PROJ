@@ -420,6 +420,7 @@ function get_file_data(obj) {
             contentType: false,
             cache: false,
             success: function (json_data) {
+                EXAM_CARD_COUNT = 0;
                 if( json_data.length > 0 ) {
                     $.each(json_data, function(idx, dt) {
                         addSingleExamCard(dt);
@@ -601,12 +602,12 @@ function addSingleExamCard(data) {
                     </h3>
                 </a>
             </div>`;
-        $('#exam_card_count').val(EXAM_CARD_COUNT);
         $('.slick_addition').slick('slickAdd', html);
         $(`#${EXAM_CARD_COUNT}_url`).val(data['url']);
         $(`#${EXAM_CARD_COUNT}_name`).val(data['name']);
         $(`#${EXAM_CARD_COUNT}_tests_count`).val(data['tests_count']);
         EXAM_CARD_COUNT = EXAM_CARD_COUNT + 1;
+        $('#exam_card_count').val(EXAM_CARD_COUNT);
 }
 
 function checkExistence(obj) {

@@ -1298,13 +1298,13 @@ class ajaxCW_Homepage(BaseHandler):
                                 ) AS x1
                             ''' % self.eg_hosttable_prefix
                             tests_count = await connection.fetchval(q, exam_id)
-                            tests_count = int(tests_count)
+                            tests_count = tests_count
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
                 dt = {
                         "name": name,
                         "url": url,
-                        "tests_count": tests_count
+                        "tests_count": int(tests_count)
                     }
                 return self.write_api_response(dt)
 
@@ -1386,7 +1386,7 @@ class ajaxCW_Homepage(BaseHandler):
                 # save the final json for homepage black strip
                 exam_card_count = int(self.get_argument('exam_card_count'))
                 data = []
-                for idx in range(exam_card_count+1):
+                for idx in range(exam_card_count):
                     url = self.get_body_argument("%s_url" % idx)
                     name = self.get_body_argument("%s_name" % idx)
                     tests_count = self.get_body_argument("%s_tests_count" % idx)
