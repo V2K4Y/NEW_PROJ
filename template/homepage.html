@@ -61,12 +61,21 @@
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 		</div>
 		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="ts_header_seriesName" ng-init="examPanelStatus=true" ng-show="examPanelStatus">
+		<div class="ts_header_seriesName" ng-init="examPanelStatus=true" ng-show="examPanelStatus && homeStripData.length > 0">
 			<span class="header_seriesClose" ng-click="examPanelStatus=!examPanelStatus">&times;</span>
 			<div class="selector-page">
 				<div class="selector">
 					<ul>
-						<li class="TS_examCard_item">
+						<li class="TS_examCard_item" ng-repeat="homeS in homeStripData">
+							<a target="_self" ng-href="{{!homeS.url}}">
+								<span class="header_seriesNameCard">
+								<h4 title="{{!homeS.name}}" ng-bind="homeS.name"></h4>
+								<hr>
+								<p ng-bind="homeS.tests_count + ' Tests'"></p>
+								</span>
+							</a>
+						</li>
+						<!-- <li class="TS_examCard_item">
 							<a target="_self" href="/tests/290/jee-main---advanced">
 								<span class="header_seriesNameCard">
 								<h4 title="IIT-JEE">IIT-JEE</h4>
@@ -191,7 +200,7 @@
 								<p>403 Tests</p>
 								</span>
 							</a>
-						</li>
+						</li> -->
 					</ul>
 				</div>
 			</div>
@@ -199,7 +208,7 @@
 				<div class="btn_ts_paddle_box left-ts_paddle" style="display:none;"> 
 					<button class="ts_paddle" id="head_pkg_prev"> <i class="glyphicon glyphicon-chevron-left" aria-hidden="true"></i> </button>
 				</div>
-				<div class="btn_ts_paddle_box right-ts_paddle"> 
+				<div class="btn_ts_paddle_box right-ts_paddle" style="display:none;"> 
 					<button class="ts_paddle" id="head_pkg_next"> <i class="glyphicon glyphicon-chevron-right" aria-hidden="true"></i> </button>
 				</div>
 			</div>
@@ -637,6 +646,9 @@
 			  </div>
 		</div>
 		{% end %}
+		<div hidden>
+			<span id="homePageStripUrl">{{data['homepage_black_strip_path']}}</span>
+		</div>
 	</div>
 	<script src="{{ static_url('js/multislider.js') }}"></script> 
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
@@ -737,65 +749,34 @@ function check_if_in_view() {
 $window.on('scroll resize', check_if_in_view);
 $window.trigger('scroll');
 
-$("#head_pkg_prev").click(function(){
-	$(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "-="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
-});
-$("#head_pkg_next").click(function(){
-	$(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "+="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
-});
-$(".ts_header_seriesName > .selector-page > .selector > ul").scroll(function(){
-	var element = $(".ts_header_seriesName > .selector-page > .selector > ul");
-	if(element.scrollLeft() > 0) {
-		$(".ts_header_seriesName ul").css('margin-left', '35px');
-		$(".left-ts_paddle").show();
-	}
-	else {
-		$(".ts_header_seriesName ul").css('margin-left', '0px');
-		$(".left-ts_paddle").hide();
-	}
+// $("#head_pkg_prev").click(function(){
+// 	$(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "-="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
+// });
+// $("#head_pkg_next").click(function(){
+// 	$(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "+="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
+// });
+// $(".ts_header_seriesName > .selector-page > .selector > ul").scroll(function(){
+// 	var element = $(".ts_header_seriesName > .selector-page > .selector > ul");
+// 	if(element.scrollLeft() > 0) {
+// 		$(".ts_header_seriesName ul").css('margin-left', '35px');
+// 		$(".left-ts_paddle").show();
+// 	}
+// 	else {
+// 		$(".ts_header_seriesName ul").css('margin-left', '0px');
+// 		$(".left-ts_paddle").hide();
+// 	}
 
-	if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
-		$(".right-ts_paddle").show();
-	}
-	else {
-		$(".right-ts_paddle").hide();
-	}
-});
+// 	if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+// 		$(".right-ts_paddle").show();
+// 	}
+// 	else {
+// 		$(".right-ts_paddle").hide();
+// 	}
+// });
 
 	</script>
 	<script type="text/javascript">
 	$(document).ready(function () {
-		//desktop
-		// $("#menu").hover(function () {
-		// 	$('.offer_listShow').removeClass('offerHidden');
-		// }, function () {
-		// 	$('.offer_listShow').addClass('offerHidden');
-		// });
-		//popup open
-		// var modal = document.getElementById('offM_Modal');
-		// var btn = document.getElementById("myBtn");
-		// var span = document.getElementsByClassName("offM_close")[0];
-		// btn.onclick = function () {
-		// 	modal.style.display = "block";
-		// }
-		// span.onclick = function () {
-		// 	modal.style.display = "none";
-		// }
-		// window.onclick = function (event) {
-		// 	if (event.target == modal) {
-		// 		modal.style.display = "none";
-		// 	}
-		// }
-		//top slide
-		// setTimeout(function(){
-		// 	$('.TSoffer_list_Slider').multislider({
-		// 		slideAll: true,
-		// 		autoSlide: true,
-		// 		interval: 6000,
-		// 		duration: 2000,
-		// 		hoverPause: true
-		// 	});
-		// }, 1000);
 		$('.slick_left').on('click', function(){
 			$('.slick_slider1').slick("slickPrev");
 		});

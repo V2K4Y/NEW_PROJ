@@ -90,6 +90,7 @@
         var l1Clicked = true;
         $scope.offerData = [];
         $scope.urlFWD = "";
+        $scope.homeStripData = [];
 
         $scope.goToScroll = function () {
             var t = 100;
@@ -99,6 +100,7 @@
             }, t);
         }
         $scope.load = function () {
+            getFrontStripData(document.getElementById('homePageStripUrl').innerText);
             $scope.getOfferData();
             $scope.getData("GET", "/api/v1/ecatalog/L0", "all", 0);
         }
@@ -266,6 +268,49 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
+        var getFrontStripData = function (url) {
+            $http.get(url).then(function(response) {
+                $scope.homeStripData = response.data;
+                $timeout(function() {
+                    var element = $(".ts_header_seriesName > .selector-page > .selector > ul");
+                    if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+                        $(".right-ts_paddle").show();
+                    }
+                    else {
+                        $(".right-ts_paddle").hide();
+                    }
+
+                    $("#head_pkg_prev").click(function(){
+                        $(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "-="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
+                    });
+                    $("#head_pkg_next").click(function(){
+                        $(".ts_header_seriesName > .selector-page > .selector > ul").animate({scrollLeft: "+="+$(".ts_header_seriesName > .selector-page > .selector > ul > li")[0].offsetWidth});
+                    });
+                    $(".ts_header_seriesName > .selector-page > .selector > ul").scroll(function(){
+                        if(element.scrollLeft() > 0) {
+                            $(".ts_header_seriesName ul").css('margin-left', '35px');
+                            $(".left-ts_paddle").show();
+                        }
+                        else {
+                            $(".ts_header_seriesName ul").css('margin-left', '0px');
+                            $(".left-ts_paddle").hide();
+                        }
+                    
+                        if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+                            $(".right-ts_paddle").show();
+                        }
+                        else {
+                            $(".right-ts_paddle").hide();
+                        }
+                    });
+                }, 500);
+            },
+            function(error) {
+                console.log("File not found!");
+            });
+        }
+
         $scope.findDiscount = function(packages) {
             var maxDiscount = 0;
             angular.forEach(packages, function(data, index) {

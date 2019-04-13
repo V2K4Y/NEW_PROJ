@@ -522,6 +522,7 @@ h3.tst_banner_text {
   white-space: nowrap;
   padding: 0 0 0 32px;
   overflow-x: scroll;
+  text-align: center;
 }
 .ts_header_seriesName ul::-webkit-scrollbar {
   display: none;
