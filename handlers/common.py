@@ -1,5 +1,6 @@
 from .base import BaseHandler
 import tornado.ioloop
+import os
 from tornado.web import authenticated
 from settings import seo_transform
 from datetime import datetime
@@ -65,7 +66,8 @@ class ECatalog_L0Single(BaseHandler):
         if res:
             if seo_transform(res) == L0_name.lower():
                 data = {
-                    'L0_name': res
+                    'L0_name': res,
+                    'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
                 }
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
