@@ -297,7 +297,7 @@ function generateQuestionsHTML() {
     function getExplanationHTML(que) {
         if (que[6]) {
             return `
-                <div class="Ts_ques_explanation">
+                <div class="Ts_ques_explanation" style="font-size: 22px">
                     <h3>Explanation:</h3>
                     <p>${que[6]}</p>
                 </div>`;
@@ -326,7 +326,7 @@ function generateQuestionsHTML() {
             }
             var html = `
                 <ul class="Ts_solution_list" style="margin: auto;">
-                    <li class="${opt_class}" style="margin-bottom: auto;font-size: 24px;text-align: justify;">
+                    <li class="${opt_class}" style="margin-bottom: auto;font-size: 22px;text-align: justify;">
                         <span class="solution_nob">(${idx_opt + 1})</span><span class="TsSolution_Ans">${que[3][idx_opt]}</span>
                         ${option_tag}
                     </li>
@@ -355,7 +355,7 @@ function generateQuestionsHTML() {
             html = getIFrameHTML(que);
             appendToCurrent(html);
             // qstring
-            html = `<div style="font-size: 25px;text-align: justify;">
+            html = `<div style="font-size: 23px;text-align: justify;">
                         <p>${que[2]}</p>
                     </div>`;
             appendToCurrent(bypassCROSSORIGIN(html));
