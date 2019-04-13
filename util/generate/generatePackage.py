@@ -146,13 +146,16 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
 
 
 
-async def autoSubscribeClients(connection):
+async def autoSubscribeClients(connection, client_id):
     '''
     This is derived from "wl_admin.py" from function "chain_subscribe()"
     '''
     print('\nAUTO SUBSCRIBING CLIENTS')
     # Below code is picked from the code of wl_admin.py, to maintain consistency in the process
-    wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+    if client_id is None:
+        wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+    else:
+        wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients WHERE ID=$1 ORDER BY ID;", client_id)
 
     for wlc in wl_clients:
         eg_hosttable_prefix = wlc['id']
@@ -225,7 +228,7 @@ async def genPackByFlavours(connection, flavours, level_applicable, L3_ids, PACK
                 ID;
             '''
         pid = await connection.fetchval(q, PACKAGE_NAME, PACKAGE_TYPE, description, fl[3], fl[2], fl[1], fl[0], level_applicable)
-        print('>> Added package in eg_exam_packages: %s (%s days)' % (PACKAGE_NAME, fl[1]))
+        print('>> Added package in eg_exam_packages: %s (%s days) | PID: %s' % (PACKAGE_NAME, fl[1], pid))
         packages_created.append(pid)
         # SUBTASK B: Update "eg_l3_id_package_map"
         for L3 in L3_ids:
@@ -322,22 +325,22 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
     ################################################################################
-    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[5]
-    visibility = 0                                                  # Package visibility
-    COUPON_GRP_CODES_TO_UPDATE = []
-    flavours = [(visibility, 365, 20000, 10000)]                    # [visibility, validity, original_price, current_price]
+    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[0]
+    visibility = 9                                                  # Package visibility
+    COUPON_GRP_CODES_TO_UPDATE = ['1008']                           # "1008" is by default added as it covers all the packages
+    flavours = [(visibility, 90, 798, 399)]                         # [visibility, validity, original_price, current_price]
     ################################################################################
-    PACKAGE_NAME = "Specimen Copy, Unlock All L0s 12 month"         # When left None, the 1st exam_id name will be taken
+    PACKAGE_NAME = None                                             # When left None, the 1st exam_id name will be taken
     exam_ids = []
     ################################################################################
+    client_id = None                                                # Client id for which the package will be auto-updated. When left None, its updated for all
 
+    total_packs_created = []
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID FROM eg_exams WHERE level=0;"
-            exam_ids = [int(_['id']) for _ in await connection.fetch(q)]
-
             # TASK 1: Generate Package
             packages_created = await createPackL0(connection, PACKAGE_NAME, exam_ids, PACKAGE_TYPE, flavours)
+            total_packs_created.extend(packages_created)
 
             # TASK 2: Update eg_coupongroup_package_map, with the ID of these packages on the coupon groups choosen
             q = "SELECT ID, group_name FROM eg_coupon_groups WHERE group_code = ANY($1::text[]);"
@@ -349,11 +352,13 @@ async def main():
                 print('Updated coupon package map for coupon group:', cgi['group_name'])
 
             # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
-            await autoSubscribeClients(connection)
+            await autoSubscribeClients(connection, client_id)
+
+    print('Packages created:', total_packs_created)
 
 
 async def deletepackage():
-    pack_id = [_ for _ in range(1130, 1146+1)]
+    pack_id = [1168, 1167, 1166, 1165]
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
