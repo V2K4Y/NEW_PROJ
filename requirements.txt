@@ -6,3 +6,5 @@ aiohttp
 python-dateutil==2.7.3
 beautifulsoup4==4.6.3
 pycryptodome==3.7.3
+numpy==1.16.2
+opencv-python==4.1.0.25

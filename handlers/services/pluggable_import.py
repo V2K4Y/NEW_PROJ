@@ -4,6 +4,8 @@ import json
 import codecs
 import io
 import sys
+import cv2
+import numpy as np
 import re
 from time import sleep
 import bs4
@@ -34,6 +36,7 @@ access_code = "57f84228617"
 total_questions_without_option = 0
 enable_sectional_timing = False
 disable_shuffling = False
+Eg_Lang_Supported = []
 
 base_api_url = ""
 user_cookie = ""
@@ -150,21 +153,23 @@ def remove_internal_style_tag( text ):
 def read_json_file_and_submit( start, limit ):
 	global total_questions_without_option
 	global paper_index, create_new_exam
-	global files_content
+	global files_content, Eg_Lang_Supported
 	# global image_timeout_log
 	index = start
 	while index < start+limit and index < len( files_content ):
 		test_name = ""
 		section_name = ""
-		check_var = is_grd_check_L1_name_L2_name_correct( json.loads( files_content[ index ] ) )
+		curr_exam_json = json.loads( json.loads( files_content[ index ] ) )
+		check_var = is_grd_check_L1_name_L2_name_correct( curr_exam_json )
 		if check_var == False :
 			print( "Skipping file "+ str( json.loads( files_content[ index ] ) ) )
 			index+=1
 			continue
+		curr_exam_json[ "lang_supported" ] = Eg_Lang_Supported
 		if ( create_new_exam ) :
-			section_name, test_name = create_exams_and_sections_for_exams( json.loads( files_content[ index ] ) )
+			section_name, test_name = create_exams_and_sections_for_exams( curr_exam_json )
 		print( "paper created with name = " + test_name )
-		glob_read_question( json.loads( files_content[ index ] ), section_name, test_name )
+		glob_read_question( curr_exam_json, section_name, test_name )
 		index+=1
 		paper_index +=1
 	print( image_timeout_log )
@@ -181,8 +186,9 @@ def print_log_file( file_name, file_content ):
 def is_grd_check_L1_name_L2_name_correct( file_content ):
 	# with io.open( current_file, "r", encoding="utf-8" ) as file:
 	# 	file_content=file.read()
-	current_json=json.loads( file_content )
+	# current_json=json.loads( file_content )
 	# current_json=current_json["json_val"]
+	current_json = file_content
 	L2_name=current_json[ "l2" ]
 	L3_name=current_json[ "l3" ]
 	exam_name=current_json[ "test_name" ]
@@ -210,7 +216,8 @@ def natural_keys( text ):
 def create_exams_and_sections_for_exams( file_content ):
 	# with io.open( current_file, "r", encoding="utf-8" ) as file:
 	# file_content=file.read()
-	current_json=json.loads( file_content )
+	# current_json=json.loads( file_content )
+	current_json = file_content
 	l3=current_json[ "l3" ]
 	if ( l3 == "" ):
 		l3="Exams"
@@ -308,7 +315,8 @@ def glob_read_question( file_content, new_L4_name, new_test_name ) :
 	global total_questions_without_option
 	# with io.open( current_file, "r", encoding="utf-8" ) as file:
 	# file_content = file.read()
-	current_json = json.loads( file_content )
+	# current_json = json.loads( file_content )
+	current_json = file_content
 	l3 = current_json[ "l3" ]
 	if ( l3 == "" ):
 		l3 = "Exams"
@@ -406,8 +414,15 @@ def extract_images_from_text_( text ):
 		headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36' }
 		try:
 			print( "fetching image 1st timeout : "+ image_link )
+			if "//" not in image_link :
+				image_link = "//"+image_link
+			if "http:" not in image_link and "https:" not in image_link :
+				image_link = "http:"+image_link
 			response = requests.get( image_link, headers=headers, timeout=10 )
-			img = BytesIO( response.content )
+			if ( is_test_book_image( image_link ) ) :
+				img = remove_testbook_watermark( response.content )
+			else :
+				img = BytesIO( response.content )
 			image_splt = image_link.split( "/" )
 			image_name = image_splt[ len( image_splt ) - 1 ]
 			image_name = image_name.split( "?" )[0]
@@ -549,7 +564,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 			return section_data[0]
 
 def import_json_with( data_map ) :
-	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling
+	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling, Eg_Lang_Supported
 	paper_index=1
 	grd_L2_name = "*"
 	grd_L3_name = "*"
@@ -565,6 +580,7 @@ def import_json_with( data_map ) :
 	user_cookie = data_map[ "user_cookie" ]
 	merge_five_opt = data_map[ "merge_five_opt" ]
 	shuffling_arr = data_map[ "shuffle_on" ]
+	lang_import_arr = data_map[ "Test_Langs" ]
 	# base_api_url = "http://localhost:8001/"
 	# user_cookie = "2|1:0|10:1550470167|7:eg_user|48:MzIyO2Q2NGNjYzRkMmVjYzQ4Mjk4MjlkYTE3NjhlOWVlZDRl|796a95d7a8b08d341abfd678ad3f8615075547d88f8870aa50f032425ba23656"
 	url=base_api_url+"wl_admin/content/add_question"
@@ -572,6 +588,7 @@ def import_json_with( data_map ) :
 		print( index )
 		files_content = [json.dumps(json_val[index])]
 		files_content_for_org = json.loads( json_val[index] )
+		Eg_Lang_Supported = lang_import_arr[ index ]
 		if str( shuffling_arr[index] ) == "1" :
 			disable_shuffling = False
 		else :
@@ -603,6 +620,26 @@ def pluggable_import_exit(session_id):
 		return
 	shutil.rmtree("%s/%s" % (os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH"), session_id))
 
+def is_test_book_image( image_link ) :
+	global origin_source
+	return origin_source == "tstb" and "storage.googleapis.com" in image_link
+
+def remove_testbook_watermark( image ):
+	print( "▄▄removing watermark" )
+	im = BytesIO( image )
+	im.seek(0)
+	file_bytes = np.asarray(bytearray(im.read()), dtype=np.uint8)
+	im = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+	grayscale = rgb_to_gray(im) # converting image to grayscale
+	for i in range( 0, im.shape[0] )  :
+		for j in range( 0,  im.shape[1] ) :
+			if grayscale[i][j] > 220 : # As Watermark of testbook was very light checking and removing light pixels
+				im[i][j] = [255, 255, 255] # Replacing the checked pixel with white pixels
+	print( "▄▄watermark removed" )
+	return BytesIO( cv2.imencode( ".png", im )[1] )
+
+def rgb_to_gray(im):
+	return cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
 
 if __name__ == "__main__":
 	session_id = sys.argv[1]

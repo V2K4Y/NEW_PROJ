@@ -45,6 +45,8 @@ if not exists("static/sitemaps"):
     mkdir("static/sitemaps")
 if not exists(getenv("PLUGGABLE_IMPORT_QUEUE_PATH")):
     makedirs(getenv("PLUGGABLE_IMPORT_QUEUE_PATH"))
+if not exists(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH")):
+    mkdir(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"))
 ################################################################################################################################
 
 

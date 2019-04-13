@@ -9,12 +9,12 @@ TestSeries.service('anchorSmoothScroll', function(){
 	this.scrollTo = function(eID) {
 		var startY = currentYPosition();
 		var stopY = elmYPosition(eID);
+		stopY = stopY - 200;
 		var distance = stopY > startY ? stopY - startY : startY - stopY;
 		if (distance < 100) {
 			scrollTo(0, stopY); return;
 		}
-		var speed = 20; //Math.round(distance / 100);
-		// if (speed >= 20) speed = 20;
+		var speed = 20;
 		var step = Math.round(distance / 25);
 		var leapY = stopY > startY ? startY + step : startY - step;
 		var timer = 0;
@@ -58,10 +58,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 
 	$scope.goToUnlock = function (arg) {
+		$(".exam_course_pattern").css("padding", "10px 0 0 0");
 		var t = 100;
 		$timeout(function(){
-			$location.hash('unlockTest');
-			anchorSmoothScroll.scrollTo('unlockTest');
+			$location.hash(arg);
+			anchorSmoothScroll.scrollTo(arg);
 		}, t);
 	}
 
@@ -93,11 +94,26 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.mega_test_count = 0;
 	var current_subdata_id = 0;
 	var allPKG = {};
+	$scope.leftSideBar = [];
+	$scope.FirstElement = [];
+	$scope.main_min_height = "";
+	$scope.top = "";
+	$scope.footTop = "";
+	$scope.maxY = "";
+	$scope.maxDiscount = 0;
+	$scope.quest_paper_tab_scrollWidth = "";
+	$scope.quest_paper_tab_clientWidth = "";
+	$scope.quest_paper_tab_button = false;
+	$scope.quest_paper_tab_l_button = false;
+	$scope.quest_paper_tab_r_button = true;
+	$scope.scrollClickName = "";
+
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
-
+	
 	$scope.load = function() {
+		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
 		// if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
 		// 	$scope.show_pk();
@@ -212,6 +228,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				allPKG[current_subdata_id] = $scope.package_data;
 				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
 				$.each($scope.package_data.data, function(index, data) {
+					var tempDis = $scope.pack_discount(data[0], data[1]);
+					$scope.maxDiscount = $scope.maxDiscount < tempDis ? tempDis : $scope.maxDiscount;
 					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
 						$scope.normalPack.push(data);
 					}
@@ -367,6 +385,65 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				down_keys[1].style.display = 'block';
 			}
 		}, 1000);
+	}
+	$scope.loadDesc = function() {
+		req = {
+			method: 'GET',
+			url: $("#descPath").text()
+		};
+		$http(req).then(function(response) {
+			data = response.data;
+			$scope.FirstElement = [data[0].sidebar_title, data[0].card_title, data[0].card_desc];
+			angular.forEach(data, function(value, index) {
+				if(index > 0) {
+					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
+				}
+			});
+			$timeout(function() {
+				var elmnt = document.getElementsByClassName("quest_paper_tab");
+				$scope.quest_paper_tab_scrollWidth = elmnt[0].scrollWidth;
+				$scope.quest_paper_tab_clientWidth = elmnt[0].clientWidth;
+				if($scope.quest_paper_tab_clientWidth < $scope.quest_paper_tab_scrollWidth) {
+					$scope.quest_paper_tab_button = true;
+				}
+			});
+		},
+		function(error) {
+            console.log("Something went wrong! Please try again later!");
+        });
+	}
+	$scope.transformSpace = function(data) {
+		return data ? data.replace(/ /g, '_') : data;
+	}
+	$scope.parseYourJSON = function (arg) {
+		return arg ? JSON.parse(arg) : arg;
+	}
+	angular.element('.quest_paper_tab').bind("scroll", function(e) {
+		$timeout(function() {
+			var elmnt = document.getElementsByClassName("quest_paper_tab");
+			if(elmnt[0].scrollLeft > 0) {
+				$scope.quest_paper_tab_l_button = true;
+			}
+			else {
+				$scope.quest_paper_tab_l_button = false;
+			}
+	
+			if(elmnt[0].clientWidth + elmnt[0].scrollLeft < elmnt[0].scrollWidth) {
+				$scope.quest_paper_tab_r_button = true;
+			}
+			else {
+				$scope.quest_paper_tab_r_button = false;
+			}
+		}, 600);
+	});
+	$scope.left_scroll_ques = function() {
+		$(".quest_paper_tab").animate( { scrollLeft: '-=150' }, 500);
+	}
+	$scope.right_scroll_ques = function() {
+		$(".quest_paper_tab").animate( { scrollLeft: '+=150' }, 500);
+	}
+	$scope.scrollClick = function(name) {
+		$scope.scrollClickName = name;
 	}
 }]);
 })(angular);
