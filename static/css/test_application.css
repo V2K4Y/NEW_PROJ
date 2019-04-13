@@ -286,7 +286,7 @@ ul.ques_paper_breadcrumb li+li::before{
   font-size:16px
 }
 .ques_heading_text span{
-  white-space:pre-wrap
+  /* white-space:pre-wrap */
 }
 .NwQsExplore_modal,.NwQs_ResponseBtn{
 }
@@ -313,7 +313,7 @@ ul.quest_ans_click li:hover{
   font-weight:400;
   margin-bottom:0;
   display:inline-block;
-  white-space:pre-wrap;
+  /* white-space:pre-wrap; */
   vertical-align: top;
   width: 94%;
   cursor: pointer;
