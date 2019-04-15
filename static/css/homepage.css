@@ -1808,7 +1808,7 @@ display: none;
   border-radius: 6px;
   padding: 15px 15px 15px 30px;
   font-family: Roboto Slab;
-  /* box-shadow: 0 4px 8px 0 rgba(47, 47, 47, 0.18),0 6px 20px 0 rgba(141, 141, 141, 0.54); */
+  height: 150px;
 }
 .offLock_text_center {
   margin: 0 25px 0 25px;
@@ -1823,13 +1823,7 @@ display: none;
   color: #00322f;
   font-weight: bold;
 }
-.offLock_text_center a {
-  display: block;
-  text-align: right;
-  font-family: 'Raleway-Medium';
-  font-size: 12px;
-  margin: -8px 0 0 0;
-}
+
 .Ts_offLock_text img {
   position: absolute;
   top: 58px;
@@ -2455,3 +2449,13 @@ display: none;
   padding-right: unset;
   padding-left: unset;
 }
+
+.offLock_text_center a {
+  display: block;
+  font-family: 'Raleway-Medium';
+  font-size: 12px;
+  margin: -8px 0 0 0;
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+ }
