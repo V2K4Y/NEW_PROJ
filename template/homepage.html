@@ -60,7 +60,6 @@
 		<div ng-if="homeAjaxLoading" class="ajax_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 		</div>
-		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="ts_header_seriesName" ng-init="examPanelStatus=true" ng-show="examPanelStatus && homeStripData.length > 0">
 			<span class="header_seriesClose" ng-click="examPanelStatus=!examPanelStatus">&times;</span>
 			<div class="selector-page">
@@ -75,133 +74,7 @@
 								</span>
 							</a>
 						</li>
-						<!-- <li class="TS_examCard_item">
-							<a target="_self" href="/tests/290/jee-main---advanced">
-								<span class="header_seriesNameCard">
-								<h4 title="IIT-JEE">IIT-JEE</h4>
-								<hr>
-								<p>378 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/tests/300/neet">
-								<span class="header_seriesNameCard">
-								<h4 title="NEET">NEET</h4>
-								<hr>
-								<p>140 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/ecatalog/75/civil-services-prelims">
-								<span class="header_seriesNameCard">
-								<h4 title="UPSC">UPSC</h4>
-								<hr>
-								<p>246 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/tests/175/uttar-pradesh-public-service-commission-uppsc">
-								<span class="header_seriesNameCard">
-								<h4 title="UPPSC">UPPSC</h4>
-								<hr>
-								<p>14 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/ecatalog/59/bank-po-clerical">
-								<span class="header_seriesNameCard">
-								<h4 title="Bank PO / Clerk">Bank PO / Clerk</h4>
-								<hr>
-								<p>476 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/tests/83/ssc-cgl">
-								<span class="header_seriesNameCard">
-								<h4 title="SSC CGL">SSC CGL</h4>
-								<hr>
-								<p>119 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/tests/74/ssc-chsl-combined-higher-secondary-level">
-								<span class="header_seriesNameCard">
-								<h4 title="SSC CHSL">SSC CHSL</h4>
-								<hr>
-								<p>48 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/tests/2/cat">
-								<span class="header_seriesNameCard">
-								<h4 title="CAT">CAT</h4>
-								<hr>
-								<p>72 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li class="TS_examCard_item">
-							<a target="_self" href="/exams/railway/527">
-								<span class="header_seriesNameCard">
-								<h4 title="Railway">Railway</h4>
-								<hr>
-								<p>69 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li>
-							<a target="_self" href="/ecatalog/92/up-police">
-								<span class="header_seriesNameCard">
-								<h4 title="UP Police">UP Police</h4>
-								<hr>
-								<p>34 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li>
-							<a target="_self" href="/tests/91/teachers-eligibility-test-ctet-tet">
-								<span class="header_seriesNameCard">
-								<h4 title="UPTET / CTET">UPTET / CTET</h4>
-								<hr>
-								<p>86 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li>
-							<a target="_self" href="/ecatalog/125/cbse-ugc-net">
-								<span class="header_seriesNameCard">
-								<h4 title="UGC NET">UGC NET</h4>
-								<hr>
-								<p>91 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li>
-							<a target="_self" href="/exams/defence-police/517">
-								<span class="header_seriesNameCard">
-								<h4 title="Defence">Defence</h4>
-								<hr>
-								<p>175 Tests</p>
-								</span>
-							</a>
-						</li>
-						<li>
-							<a target="_self" href="/ecatalog/303/gate">
-								<span class="header_seriesNameCard">
-								<h4 title="GATE">GATE</h4>
-								<hr>
-								<p>403 Tests</p>
-								</span>
-							</a>
-						</li> -->
-					</ul>
+					 </ul>
 				</div>
 			</div>
 			<div class="ts_paddles">
@@ -213,7 +86,6 @@
 				</div>
 			</div>
 		</div>
-		{% end %}
 		<div class="allExam_Head" ng-show="offerData.length>0">
 			<div class="container-fluid">
 				<div class="offerSlide_desktop" ng-style="{'padding-bottom': offerData.length==1?'17px':'0px'}">
