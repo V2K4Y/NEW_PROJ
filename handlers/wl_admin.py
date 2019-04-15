@@ -13,7 +13,7 @@ from collections import OrderedDict
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
     'site_info': {
-        'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer'),
+        'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon'),
         'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_googleplus', 'url_linkedin'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
         'card_4': ('seo_google_analytics_id',),
@@ -1301,15 +1301,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         # Pick file keys if present
         for fmt in WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['file_meta_keys']:
             if self.request.files.get(fmt):
-                filehandle = self.request.files[fmt][0]
-                filename = filehandle['filename']
-                extension = os.path.splitext(filename)[1]
-                token = uuid4().hex
-                img_filename = token + extension
-                file_abspath = "%s/%s" % (os.getenv("WHITELABEL_IMAGE_PATH"), img_filename)
-                with open(file_abspath, 'wb') as f:
-                    f.write(filehandle['body'])
-                    self.settings['log'].info(" >> File successfully written to disk.")
+                file_abspath = saveFileUsingFileHandle(self.request.files[fmt][0])
                 data.append([file_abspath, fmt, self.eg_hosttable_prefix])
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
