@@ -87,7 +87,9 @@
         var canceller = $q.defer();
         $scope.examSearchLoading = false;
         $scope.allPacks = [];
+        $scope.homeStripData = [];
         $scope.load = function () {
+            getFrontStripData(document.getElementById('homePageStripUrl').innerText);
             $scope.getOfferData();
             $scope.getData("GET", "/api/v1/ecatalog/L0", "all", 0, 0);
         }
@@ -237,6 +239,47 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
+        var getFrontStripData = function (url) {
+            $http.get(url).then(function(response) {
+                $scope.homeStripData = response.data;
+                $timeout(function() {
+                    var element = $(".mbH_scrollmenu");
+                    if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+                        $(".right-ts_paddle").show();
+                    }
+                    else {
+                        $(".right-ts_paddle").hide();
+                    }
+
+                    $("#head_pkg_prev").click(function(){
+                        $(".mbH_scrollmenu").animate({scrollLeft: "-="+$(".mbH_scrollmenu a")[0].offsetWidth});
+                    });
+                    $("#head_pkg_next").click(function(){
+                        $(".mbH_scrollmenu").animate({scrollLeft: "+="+$(".mbH_scrollmenu a")[0].offsetWidth});
+                    });
+                    $(".mbH_scrollmenu").scroll(function(){
+                        if(element.scrollLeft() > 0) {
+                            $(".left-ts_paddle").show();
+                        }
+                        else {
+                            $(".left-ts_paddle").hide();
+                        }
+                    
+                        if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+                            $(".right-ts_paddle").show();
+                        }
+                        else {
+                            $(".right-ts_paddle").hide();
+                        }
+                    });
+                }, 500);
+            },
+            function(error) {
+                console.log("File not found!");
+            });
+        }
+
         $scope.findDiscount = function(data1, data2) {
             return parseInt(((data2-data1)*100)/data2);
         }

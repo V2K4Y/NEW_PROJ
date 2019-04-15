@@ -50,10 +50,13 @@ class Logout(BaseHandler):
 
 class HomePage(BaseHandler):
     def get(self):
+        data = {
+                'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
+            }
         if self.isMobile():
-            return self.render('mobile/homepage.html', r_data=self.eg_hosttable_meta)
+            return self.render('mobile/homepage.html', data= data, r_data=self.eg_hosttable_meta)
         else:
-            return self.render('homepage.html', r_data=self.eg_hosttable_meta)
+            return self.render('homepage.html', data= data, r_data=self.eg_hosttable_meta)
 
 
 class ECatalog_L0Single(BaseHandler):

@@ -503,11 +503,11 @@ h3.tst_banner_text {
 .ts_header_seriesName {
   background: #000000;
   padding: 0 44px 0 0px;
-  transition: all linear 1s;
+  transition: all linear 500ms;
 }
 .ts_header_seriesName.ng-hide{
-  /*opacity: 0;*/
-  transform: scale(0);
+  opacity: 0;
+  /* transform: scale(0); */
 }
 .selector {
  max-width: 100%;
@@ -522,6 +522,7 @@ h3.tst_banner_text {
   white-space: nowrap;
   padding: 0 0 0 32px;
   overflow-x: scroll;
+  text-align: center;
 }
 .ts_header_seriesName ul::-webkit-scrollbar {
   display: none;
