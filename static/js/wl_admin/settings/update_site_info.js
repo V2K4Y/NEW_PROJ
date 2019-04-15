@@ -47,6 +47,8 @@ function resetCompanyDetails() {
         $.each(json_data, function(key, value) {
             if(value.trim() && $(`#${key}`)[0].type != 'file') {
                 $(`#${key}`).val(value);
+            } else if ( $(`#${key}`)[0].type == 'file' ) {
+                $(`.img-responsive.${key}`).attr('src', value);
             }
         });
     });
@@ -82,20 +84,24 @@ function resetUrlDetails() {
     });
 }
 
-function faviconCheck() {
-    var obj = $('#logo_favicon');
+function faviconCheck(input) {
     var file;
     var URL = window.URL || window.webkitURL;
-    if (file = obj[0].files[0]) {
+    if (file = input.files[0]) {
         var img = new Image();
         img.onload = function () {
-            if (img.width != img.height) {
-                generateAlert(false, "Favicon width and height should be equal");
-                obj.val('');
-            }
             if (img.width > 48 || img.height > 48) {
                 generateAlert(false, "Favicon dimension shouldn't be more than 48x48");
-                obj.val('');
+                $(input).val('');
+                imageChangeHandlerImageFileChoosen(input);
+            }
+            else if (img.width != img.height) {
+                generateAlert(false, "Favicon width and height should be equal");
+                $(input).val('');
+                imageChangeHandlerImageFileChoosen(input);
+            }
+            else {
+                showAddedImage(input);
             }
         };
         img.src = URL.createObjectURL(file);
@@ -173,4 +179,32 @@ function resetSEOMetaInfo() {
             }
         })
     })
+}
+
+function imageChangeHandlerButtonClick(btn_obj) {
+    // When the button to change image is clicked
+    $(btn_obj).fadeOut(200);
+    $(btn_obj).parent().find('img').fadeOut(200);
+    $(btn_obj).parent().find('input').fadeIn(1500);
+}
+
+function imageChangeHandlerImageFileChoosen(input_obj) {
+    // When image file has been choosen locally by client
+    $(input_obj).fadeOut(200);
+    $(input_obj).parent().find('img').fadeIn(200);
+    $(input_obj).parent().find('button').fadeIn(1500);
+}
+
+function showAddedImage(input) {
+    var file;
+    if (file = input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var img_handle = $(input).parent().parent().find('img');
+            console.log($(input).parent().parent());
+            img_handle.attr('src', e.target.result);
+            imageChangeHandlerImageFileChoosen(input);
+        }
+        reader.readAsDataURL(file);
+    }
 }
