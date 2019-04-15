@@ -1721,11 +1721,11 @@ display: none;
   font-family: 'Roboto Slab';
   font-weight: bold;
  }
- .offer_listShow {
+ /* .offer_listShow {
     position: absolute;
     z-index: 99;
     width: 98%;
- }
+ } */
  .TsoffHover_open {
   position: relative;
   background: rgba(255, 244, 242, 0.96);
@@ -1798,7 +1798,7 @@ display: none;
 .Ts_offAll_slide {
   background: url(../images/slice_d.png) repeat;
   margin: 0 -15px 0 -15px;
-  padding: 20px 15px;
+  padding: 20px 15px 6px 15px;
 }
 .Ts_offLock_text {
   display: table;
@@ -2079,7 +2079,8 @@ display: none;
 .offer_listShow {
   position: absolute;
   z-index: 99;
-  width: 98%;
+  width: 100%;
+  margin: 0 auto;
 }
 .TsoffHover_open {
   position: relative;
@@ -2449,4 +2450,8 @@ display: none;
 }
 .MS-controls .slick_right {
   right: 10px;
+}
+.remove_cf_padding {
+  padding-right: unset;
+  padding-left: unset;
 }

@@ -87,9 +87,9 @@
 			</div>
 		</div>
 		<div class="allExam_Head" ng-show="offerData.length>0">
-			<div class="container-fluid">
+			<div class="container-fluid remove_cf_padding">
 				<div class="offerSlide_desktop">
-					<div class="Ts_offAll_slide">	
+					<div class="Ts_offAll_slide" ng-style="{'padding': offerData.length==1?'20px 15px 20px 15px':''}">
 						<div class="MS-content slick_slider1">
 							<div class="container-fluid" ng-repeat="offer in offerData" ng-init="sliderIndex=$index">
 								<div class="row ts_centerDiv">
@@ -128,10 +128,10 @@
 							</div>
 						</div>
 					</div>
-					<div class="MS-controls" ng-show="offerData.length>1">
+					<!-- <div class="MS-controls" ng-show="offerData.length>1">
 						<button class="MS-left slick_left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
 						<button class="MS-right slick_right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
-					</div>
+					</div> -->
 					<!-- The Modal Start-->
 					<div id="offM_Modal_{{!$index}}" class="offM_modal" ng-repeat="offer in offerData">
 						<!-- Modal content -->
