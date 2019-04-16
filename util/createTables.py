@@ -857,17 +857,17 @@ def getHomepageSlider():
         {
             'title': 'Get Free Tests!',
             'descr': 'Take a leap in your career by unlocking an extensive collection of test series covering the top exams of India. All this for free!',
-            'img': 'static/images/Image1_wl.png'
+            'img': '/static/images/Image1_wl.png'
         },
         {
             'title': 'Solutions Offered!',
             'descr': 'Not just correct answers get a detailed explanation of all the questions. You can re-attempt the tests and work upon your weak areas. In addition, our interactive forum will provide you the platform to discuss all the typical questions.',
-            'img': 'static/images/Image2_wl.png'
+            'img': '/static/images/Image2_wl.png'
         },
         {
             'title': 'No compromise with Quality!',
             'descr': 'We believe that it’s not just enough to aim you must hit your target. That’s why we bring the best quality tests thoroughly designed and tested by IIT-IIM alumni.',
-            'img': 'static/images/Image3.png'
+            'img': '/static/images/Image3.png'
         }
     ]
     return json.dumps(data)
@@ -877,7 +877,7 @@ def getHomepageBanner(brand_name):
     data = {
         'title': 'PERSONALIZED PERFORMANCE ANALYSIS',
         'descr': 'Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.\nGet this innovative learning experience only on %s Test Series!!' % brand_name,
-        'img': 'static/images/Image4_wl.png'
+        'img': '/static/images/Image4_wl.png'
     }
     return json.dumps(data)
 
