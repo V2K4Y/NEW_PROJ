@@ -597,7 +597,7 @@ function addSingleExamCard(data) {
                 <a href="${data['url']}" target="_blank">
                     <h3>
                         ${data['name']}
-                        <hr style="border-top: 1px solid #f18104; width:40%; margin: -4px 49px;">
+                        <hr style="border-top: 1px solid #f18104; width:40%;margin-top: 2px;margin-bottom: -1px;">
                         <div style="font-size: 10px;">${data['tests_count']} Tests</div>
                     </h3>
                 </a>
