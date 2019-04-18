@@ -718,7 +718,7 @@ CREATE TABLE eg_whitelabel_clients (
     fqdn VARCHAR(255) UNIQUE NOT NULL,
     payu_exclusive BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_clap BOOLEAN NOT NULL DEFAULT FALSE,
-    ft_allow_offers BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_offers BOOLEAN NOT NULL DEFAULT TRUE,
     ft_allow_offline_pay BOOLEAN NOT NULL DEFAULT FALSE,
     show_poweredby BOOLEAN NOT NULL DEFAULT TRUE,
     affiliate_id INTEGER NOT NULL,
