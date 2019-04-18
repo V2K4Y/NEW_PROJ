@@ -65,7 +65,15 @@
 {% block footer %}
 <script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
 <script>
-    window.onload = updateL0();
+    var LANG_MAP;
+    window.onload = init();
+
+    function init() {
+        updateL0();
+        $.getJSON("/static/json/languages_map.json", function(json_data) {
+            LANG_MAP = json_data;
+        });
+    }
     document.getElementById("L5_Section").addEventListener('taxonomy_dropdown_updated', getLangDetails);
     // ############################################################
     function getLangDetails() {
@@ -75,7 +83,7 @@
         $.getJSON(url, function(data) {
             var options = "";
             $.each(data['lang_supported'], function(_, node) {
-                options += `<option value="${node[0]}">${node[1]}</option>`;
+                options += `<option value="${node[0]}">${LANG_MAP[node[0]]["fullname"]}</option>`;
             });
             $('#lang_code').html(options);
             $('#lang_code')[0].selectedIndex = -1;
