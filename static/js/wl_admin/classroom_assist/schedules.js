@@ -256,6 +256,7 @@ function showFormattedDate(date) {
 function fetch_tests(obj) {
     // Fetch Tests for specific schedule
     $('#schedule_report_page').html('');
+    $('#sch_tests_table').html('');
     var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_tests_get&sch_id=${obj}`;
     $.getJSON(url, function(resp) {
         var html = ``;
@@ -304,8 +305,7 @@ function generate_report(sch_id, test_id) {
                     total_marks +=insight['total_marks'];
                     if(count==1)
                         html_sec_th +=`<th class="align-middle">${insight['sec_name']}</th>`;
-                    
-                    html_sec_td +=`<td class="align-middle">${insight['marks_scored']}/${insight['total_marks']}</td>`;
+                    html_sec_td +=`<td class="align-middle">${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']}</td>`;
                 });
                 html += `
                     <tr>
@@ -313,7 +313,7 @@ function generate_report(sch_id, test_id) {
                         <td class="align-middle">${dt[0]}</td>
                         ${html_sec_td}
                         <td class="align-middle">${total_time_taken}</td>
-                        <td class="align-middle">${dt[1]}/${total_marks}</td>
+                        <td class="align-middle">${dt[1]} / ${total_marks}</td>
                     </tr>`;
             });
             html = `
