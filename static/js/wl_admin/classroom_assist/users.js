@@ -48,7 +48,7 @@ function updateCard1(page_id = null, user = null) {
                         <td class="align-middle">
                             <button href="#myModal" onclick="modalUpdateForUserGroupEdit(this)" value=${index} type="button" class="btn btn-sm btn-primary" data-toggle="modal">
                                 <i class="icons font-lg cui-arrow-left" style="vertical-align: middle;"></i>
-                                <span style="vertical-align: middle;">&nbsp;Update Group</span>
+                                <span style="vertical-align: middle;">&nbsp;Update Batch</span>
                             </button>
                         </td>
                     </tr>
@@ -109,8 +109,8 @@ function updateModalGroupDropdown() {
             $('#st_group').html(html);
             $('#st_group').prop("selectedIndex", -1);
         } else {
-            html = `No user group exists. Atleast add 1 Group ( <a class="active" href="/wl_admin/classroom_assist/groups">
-            <i class="nav-icon icon-people"></i> Groups</a> )`;
+            html = `No user group exists. Atleast add 1 Batch ( <a class="active" href="/wl_admin/classroom_assist/groups">
+            <i class="nav-icon icon-people"></i> Batch</a> )`;
             $('#tab_add_group').html(html);
             $('#tab_remove_group').html(html);
         }
@@ -120,7 +120,7 @@ function updateModalGroupDropdown() {
 function addGroupToUser(bulk_update) {
     if(!$('#st_group').val()) {
         if($('#st_group option').length) {
-            generateAlert(false, "Select group first !");
+            generateAlert(false, "Select Batch first !");
         } else {
             generateAlert(false, "Create atleast 1 group from 'Groups' option !");
         }
@@ -171,7 +171,7 @@ function modalUpdateForUserGroupEdit(obj) {
     var user_id = obj.value;
     var user_name = $(obj).parent().parent().find('td:eq(2)').html();
     $('#modal_user_id').val(user_id);
-    $('.modal .modal-title').html(`Edit group for <u>${user_name}</u>`);
+    $('.modal .modal-title').html(`Edit Batch for <u>${user_name}</u>`);
     var url = "/api/v1/wl_admin/classroom_assist/users?user_id=" + user_id;
     var html = ""
     $.getJSON(url, function(resp){
@@ -191,7 +191,7 @@ function modalUpdateForUserGroupEdit(obj) {
                 <thead class="thead-light">
                     <tr>
                         <th scope="col">#</th>
-                        <th scope="col">Group Name</th>
+                        <th scope="col">Batch Name</th>
                         <th scope="col">Description</th>
                         <th scope="col">Action</th>
                     </tr>
@@ -207,7 +207,7 @@ function modalUpdateForUserGroupEdit(obj) {
                         <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
                     </div>
                     <div class="text-muted">
-                        No group alloted for this student
+                        No batch alloted for this student
                     </div>
                 </div>`;
         }
@@ -250,7 +250,7 @@ function multiselectusers(obj) {
     // Hiding the update group button in the last column of table
     $("#users_table th:last-child, #users_table td:last-child").fadeOut(500)
     // Changing the title of modal for bulk upload
-    $('.modal .modal-title').html(`Add group for <u>Multiple Users</u>`);
+    $('.modal .modal-title').html(`Add batch for <u>Multiple Users</u>`);
     // adding 'this' attribute to submitBtn to differentiate between bulk_update and single_update
     $('#submitBtn').attr("onclick", "addGroupToUser(this)");
 }
