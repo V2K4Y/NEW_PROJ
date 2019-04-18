@@ -194,9 +194,8 @@
             $http(req).then(function (response) {
                 if (response.data.status) {
                     var data = response.data.result.data;
-                    shuffle(data.sec_questions);
+                    shuffle(data);
                     $scope.p_analytics_data[index_id].data = data.sec_questions;
-                    shuffle($scope.p_analytics_data[index_id].data);
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
                     $scope.show_single_data = $scope.show_data[0];
                 }
