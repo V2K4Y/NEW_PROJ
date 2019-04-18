@@ -24,8 +24,8 @@ function updateCard1() {
             // If no group is created, there is no point of creating schedule. So notify the user for that.
             var html = `
                 <div class="text-center text-muted">
-                    No user group exists. Atleast add 1 Group ( <a class="active" href="/wl_admin/classroom_assist/groups">
-                    <i class="nav-icon icon-people"></i> Groups</a> ) before you create schedule
+                    No user batch exists. Atleast add 1 Batch ( <a class="active" href="/wl_admin/classroom_assist/groups">
+                    <i class="nav-icon icon-people"></i> Batch</a> ) before you create schedule
                 </div>
                 `;
             $('#card_1 .card-body').html(html);
