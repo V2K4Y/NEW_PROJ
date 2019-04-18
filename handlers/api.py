@@ -703,12 +703,14 @@ class TestReport(BaseHandler):
                 total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
 
                 # Calculating leaderboard data
-                q = '''SELECT ID, user_name, sc.marks_scored, sc.report_id
-                    FROM eg_%s_users
-                    INNER JOIN (
-                    SELECT user_id, marks_scored, report_id FROM eg_%s_ranker WHERE test_id = $1 LIMIT $2
-                    ) AS sc ON
-                    ID = sc.user_id ORDER BY sc.marks_scored DESC;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                q = '''
+                    SELECT EU.ID, EU.user_name, ER.marks_scored, ER.report_id
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
+                    WHERE ER.test_id = $1
+                    ORDER BY ER.marks_scored DESC
+                    LIMIT $2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
 
                 # Get topperdata from eg_user_report
