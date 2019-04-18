@@ -999,6 +999,41 @@ class ajaxClassroomSchedules(BaseHandler):
                     DS[7].append(data['test_name'])
                 self.write_api_response(DS)
 
+        elif action == 'sch_tests_get':
+            # Useful to get a general list of all tests linked to specific schedule
+            sch_id = int(self.get_argument('sch_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT ET.id, ET.test_name
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = ET.id
+                        WHERE ETSLM.sch_id = $1;
+                        '''% self.eg_hosttable_prefix
+                    res = await connection.fetch(q, sch_id)
+            data = [ [dt['id'], dt['test_name']] for dt in res ]
+            self.write_api_response(data)
+        elif action == 'sch_report_data':
+            # Useful to get report data of test for specific schedule
+            sch_id = int(self.get_argument('sch_id'))
+            test_id = int(self.get_argument('test_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT DISTINCT on (user_id) ETS.id AS sch_id, ETS.sch_start, ETS.sch_end, EU.user_name, ETS.user_group_id, EGUM.user_id, EUR.marks_scored, EUR.time_taken, EUR.test_id, EUR.date_submitted, EUR.report_insight
+                        FROM eg_%s_test_schedules AS ETS
+                        INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
+                        INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
+                        INNER JOIN eg_%s_users AS EU ON EU.id = EGUM.user_id
+                        WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end
+                        ORDER BY EGUM.user_id, EUR.date_submitted DESC
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetch(q, sch_id, test_id)
+            data = dict()
+            for dt in res:
+                data[dt['user_id']] = [ dt['user_name'], str(dt['marks_scored']), str(dt['time_taken']), str(dt['date_submitted']), dt['report_insight'] ]
+            self.write_api_response(data)
+
         elif action == 'sch_del':
             sch_id = int(self.get_argument('sch_id'))
             async with self.settings['pool'].acquire() as connection:
