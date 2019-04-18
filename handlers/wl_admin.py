@@ -1019,8 +1019,9 @@ class ajaxClassroomSchedules(BaseHandler):
             test_id = int(self.get_argument('test_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # Pick Only the latest test given by student in the schedule interval
                     q = '''
-                        SELECT DISTINCT on (user_id) ETS.id AS sch_id, ETS.sch_start, ETS.sch_end, EU.user_name, ETS.user_group_id, EGUM.user_id, EUR.marks_scored, EUR.time_taken, EUR.test_id, EUR.date_submitted, EUR.report_insight
+                        SELECT DISTINCT on (EGUM.user_id) ETS.id AS sch_id, ETS.sch_start, ETS.sch_end, EU.user_name, ETS.user_group_id, EGUM.user_id, EUR.marks_scored, EUR.time_taken, EUR.test_id, EUR.date_submitted, EUR.report_insight
                         FROM eg_%s_test_schedules AS ETS
                         INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
                         INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
