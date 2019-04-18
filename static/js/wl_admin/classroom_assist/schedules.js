@@ -47,10 +47,12 @@ function updateCard2() {
                         <td class="align-middle">${idx+1}</td>
                         <td class="align-middle">${data[4]}</td>
                         <td class="align-middle">${data[5]}</td>
+                        <td class="align-middle">${data[1]}</td>
                         <td class="align-middle">${showFormattedDate(data[6])}</td>
                         <td class="align-middle">${showFormattedDate(data[7])}</td>
                         <td class="align-middle">
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit</button>
+                            <button class="btn btn-sm btn-success animated fadeIn mt-1" type="button" value="${data[3]}" onclick="fetch_tests(this.value)" href="#myModal" data-toggle="modal">Report</button>
+                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit/Create New</button>
                             <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="${data[3]}" onclick="deleteSchedule(this.value)">Delete</button>
                         </td>
                     </tr>`;
@@ -62,6 +64,7 @@ function updateCard2() {
                             <th class="align-middle">#</th>
                             <th class="align-middle">Name</th>
                             <th class="align-middle">Description</th>
+                            <th class="align-middle">Batch Name</th>
                             <th class="align-middle">Start Date-Time</th>
                             <th class="align-middle">End Date-Time</th>
                             <th class="align-middle">Actions</th>
@@ -112,10 +115,11 @@ function editSchedule(sch_id) {
             4. Show notification
     */
     // Get existing POST action URL
-    var post_action_url = $('#sch_add_edit_form').prop('action')
+    // Commented because update schedule has been put aside we've only given to create new test, if client wants to remove last schedule he has to remove it by deleting the schedule
+    /*var post_action_url = $('#sch_add_edit_form').prop('action')
     post_action_url = post_action_url.replace('?action=sch_add', '?action=sch_edit')
     // Update with new URL
-    $('#sch_add_edit_form').prop('action', post_action_url);
+    $('#sch_add_edit_form').prop('action', post_action_url);*/
     var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_get&sch_id=${sch_id}`;
     // Get schedule id details
     $.getJSON(url, function(resp) {
@@ -145,8 +149,8 @@ function editSchedule(sch_id) {
         generateAlert(true,"Now you can Edit/Reschedule Tests")
     });
     // Update other HTML elements
-    $('#sch_add_edit_form button[type="submit"]').addClass('btn-warning');
-    $('#sch_add_edit_form button[type="submit"]').html(`<i class="fa fa-dot-circle-o"></i> Update`);
+    //$('#sch_add_edit_form button[type="submit"]').addClass('btn-warning');
+    //$('#sch_add_edit_form button[type="submit"]').html(`<i class="fa fa-dot-circle-o"></i> Update`);
     $('html, body').animate({scrollTop: '0px'}, 500);
 }
 
@@ -248,3 +252,141 @@ function showFormattedDate(date) {
 }
 
 // #############################################################################
+
+function fetch_tests(obj) {
+    // Fetch Tests for specific schedule
+    $('#schedule_report_page').html('');
+    var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_tests_get&sch_id=${obj}`;
+    $.getJSON(url, function(resp) {
+        var html = ``;
+        $.each(resp.result.data, function(idx, dt) {
+            html += `
+                    <tr>
+                        <td class="align-middle">${idx+1}</td>
+                        <td class="align-middle">${dt[1]}</td>
+                        <td class="align-middle">
+                            <button class="btn btn-sm btn-success animated fadeIn mt-1" type="button" value="${dt[0]}" onclick="generate_report(${obj}, this.value)">Download</button>
+                        </td>
+                    </tr>`;
+        });
+        html = `
+                <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="align-middle">#</th>
+                            <th class="align-middle">Test Name</th>
+                            <th class="align-middle">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${html}
+                    </tbody>
+                </table>`;
+        $('#sch_tests_table').html(html);
+    });
+}
+
+function generate_report(sch_id, test_id) {
+    // Generate PDF for schedule showing report of different students according to ranks
+    var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_report_data&sch_id=${sch_id}&test_id=${test_id}`;
+    $.getJSON(url, function(resp) {
+        if(Object.keys(resp.result.data).length) {
+            var data = sortAccMarkScored(resp.result.data);
+            var html = "";
+            var html_sec_th = "";
+            var count = 1;
+            $.each(data, function(key, dt) {
+                var total_time_taken = convertSec2time(dt[2]);
+                var html_sec_td = "";
+                var total_marks = 0;
+                // This loop is used to fill number of sections with names and sectional marks specifically
+                $.each(JSON.parse(dt[4]), function(idx, insight) {
+                    total_marks +=insight['total_marks'];
+                    if(count==1)
+                        html_sec_th +=`<th class="align-middle">${insight['sec_name']}</th>`;
+                    
+                    html_sec_td +=`<td class="align-middle">${insight['marks_scored']}/${insight['total_marks']}</td>`;
+                });
+                html += `
+                    <tr>
+                        <td class="align-middle">${count++}</td>
+                        <td class="align-middle">${dt[0]}</td>
+                        ${html_sec_td}
+                        <td class="align-middle">${total_time_taken}</td>
+                        <td class="align-middle">${dt[1]}/${total_marks}</td>
+                    </tr>`;
+            });
+            html = `
+                    <div style="text-align: center;"><h3>Schedule Report</h3></div>
+                    <br>
+                    <table id="schedule_report_table" class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Rank</th>
+                                <th class="align-middle">Student Name</th>
+                                ${html_sec_th}
+                                <th class="align-middle">Total Time Taken</th>
+                                <th class="align-middle">Total Marks Scored</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${html}
+                        </tbody>
+                    </table>`;
+            $('#schedule_report_page').html(html);
+            // Convert the table into pdf
+            var pdf = new jsPDF();
+            pdf.autoTable({
+                html: '#schedule_report_table',
+                theme: 'grid',
+                styles: {valign: 'middle', halign: 'center'},
+                columnStyles: {
+                    0: {columnWidth: 12}
+                }
+            });
+            pdf.save('Schedule Report.pdf');
+        } else{
+            // If no one has given test till now
+            $('#schedule_report_page').html(`<div style="text-align: center;"><h3><b>No Student has given the test.</b></h3></div>`);
+        }
+    });
+}
+
+function sortAccMarkScored(obj) {
+    // Used to sort array according to marks_scored to specify ranks of students
+    var arr = [];
+    $.each(obj, function(key, data) {
+        arr.push(data);
+    });
+    var dt = arr.sort(Comparator);
+    return dt;
+}
+
+function Comparator(a, b) {
+    if (a[1] > b[1]) return -1;
+    if (a[1] < b[1]) return 1;
+    return 0;
+}
+
+function convertSec2time(obj) {
+    // Used to convert Seconds into Digital Readable Time
+    var time_taken = parseInt(obj);
+    var tt_sec = time_taken%60;
+    var tt_min = parseInt(time_taken/60);
+    var tt_hr = 0;
+    if(tt_min>60) {
+        tt_hr = parseInt(tt_min/60);
+        tt_min = tt_min - tt_hr*60;
+    }
+    var total_time_taken = "";
+    if(tt_hr<10)
+        total_time_taken +=`0`;
+    total_time_taken +=`${tt_hr} : `;
+    if(tt_min<10)
+        total_time_taken +=`0`;
+    total_time_taken +=`${tt_min} : `;
+    if(tt_sec<10)
+        total_time_taken +=`0`;
+    total_time_taken +=`${tt_sec}`;
+    return total_time_taken;
+}
