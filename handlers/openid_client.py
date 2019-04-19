@@ -12,7 +12,7 @@ _state_tpl = '_authlib_state_{}'
 
 class OPENID_PROVIDER:
     ACCESS_TOKEN_ENDPOINT = "https://oauth.edugorilla.com/oauth/token"
-    AUTHORIZATION_ENDPOINT = "https://oauth.edugorilla.com/authorize"
+    AUTHORIZATION_ENDPOINT = "https://oauth.edugorilla.com/oauth/authorize"
     USER_INFO_ENDPOINT = "https://oauth.edugorilla.com/api/userinfo"
 
 
@@ -34,15 +34,15 @@ async def getOAuthClient(pool, eg_hosttable_prefix):
     return OAuthClient(**authlib_data_kwargs)
 
 
-def getAuthCallbackURL(request):
-    callback_url = "%s://%s/sso_client/auth_callback" % (request.protocol, request.host)
+def getAuthCallbackURL(fqdn, request):
+    callback_url = "%s/sso_client/auth_callback" % fqdn
     return callback_url
 
 
 class SSO_Login_Initiate(BaseHandler):
     async def get(self):
         auth_client = await getOAuthClient(self.settings['pool'], self.eg_hosttable_prefix)
-        callback_url = getAuthCallbackURL(self.request)
+        callback_url = getAuthCallbackURL(self.eg_hosttable_meta['fqdn'], self.request)
         uri, state = auth_client.generate_authorize_redirect(callback_url)
         ####################################
         # Generic adding `eg_hosttable_prefix` so that Provider knows the domain the request belongs to
@@ -69,7 +69,7 @@ class SSO_Auth_Callback(BaseHandler):
 
         auth_client = await getOAuthClient(self.settings['pool'], self.eg_hosttable_prefix)
         # Request 1 (Exchange code for token)
-        callback_url = getAuthCallbackURL(self.request)
+        callback_url = getAuthCallbackURL(self.eg_hosttable_meta['fqdn'], self.request)
         token = auth_client.fetch_access_token(callback_url, **params)
         #############################
         # TODO: Validate the token
