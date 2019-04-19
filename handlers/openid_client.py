@@ -90,7 +90,6 @@ async def autoLoginSignupSSO(self, json_data):
     """
     AUTO-LOGIN / AUTO-SIGNUP
     """
-    print('json_data', json_data)
     ######################################################
     # Check if user already exists
     user_data = None
