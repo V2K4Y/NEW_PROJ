@@ -105,14 +105,17 @@ body{
   color: #000003;
   font-family: roboto;
 }
-.ques_ans_details li .green{
+.ques_ans_details li .green, .question_nob_list li .green{
   background:#57bd72;
   color:#fff
 }
-.ques_ans_details li .yellow{
+.ques_ans_details li .yellow, .question_nob_list li .yellow{
   background: #eeca38
 }
-.ques_ans_details li .red{
+.ques_ans_details li .yellow-ans, .question_nob_list li .yellow-ans{
+  background: #eeca38
+}
+.ques_ans_details li .red, .question_nob_list li .red{
   background:#da5450;
   color:#fff
 }
@@ -1116,4 +1119,32 @@ img.ins_image {
   .NwQs_exam_hedaer .NwQs_langS {
       width: 38%;
   }
+}
+
+.yellow-ans::after, .sla::after {
+  content: '';
+  position: absolute;
+  border-color: #27ae60;
+  border-style: solid;
+  border-width: 0 .3em .3em 0;
+  height: 1.5em;
+  transform: rotate(45deg);
+  width: .7em;
+  margin-top: -10px;
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+.yellow-iid::after {
+  content: '';
+  position: absolute;
+  border-color: #27ae60;
+  border-style: solid;
+  border-width: 0 .3em .3em 0;
+  height: 1.7em;
+  transform: rotate(45deg);
+  width: .7em;
+  margin-top: -6px;
+  margin-left: 25px;
+  font-size: 12px;
 }

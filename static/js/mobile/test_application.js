@@ -1,6 +1,6 @@
 (function() {
 
-	var QuestionPaper = angular.module('QuestionPaperApp', []);
+	var QuestionPaper = angular.module('QuestionPaperApp', ['ngAnimate']);
 	
 	QuestionPaper.config(['$locationProvider',function($locationProvider) {
 		$locationProvider.html5Mode(true);
@@ -70,7 +70,8 @@
 						body.appendChild(scriptObj);
 				});
 		    }
-		}}]);
+		}
+	}]);
 	
 	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', '$location', function($scope, $interval, $http, $timeout, $window, $location){
 	
@@ -84,7 +85,7 @@
 		$scope.test_submit_error = "";
 		var typeAns = "";
 		$scope.testSubmitted = false;
-		$scope.total_counter = {'total':0,'attempted':0,'not_attempted':0,'not_visited':0,'solve_later':0};
+		$scope.total_counter = {'total':0,'attempted':0,'not_attempted':0,'not_visited':0,'solve_later':0, 'solve_later_answered':0};
 		$scope.reportOn = false;
 		$scope.reportStatus = false;
 		$scope.errorMSG = "";
@@ -118,6 +119,9 @@
 		$scope.optionalCats = [];
 		$scope.checkedItems = [];
 		$scope.checkedCount = 0;
+		$scope.insideInstruction = false;
+		$scope.instructionPage = 1;
+		$scope.allImagesData = [];
 		
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -275,6 +279,7 @@
 						$scope.sections[i].counterN = {
 							'counterNA':0,
 							'counterSL':0,
+							'counterSLA':0,
 							'counterAT':0,
 							'counterNV':$scope.sections[i].sec_questions.length
 						}
@@ -310,6 +315,13 @@
 						background_timer();
 					}
 					per_question_timer();
+
+					//download rest images
+					for(var i=0; i<$scope.allImagesData.length; i++) {
+						for(var j=0; j<$scope.allImagesData[i].length; j++) {
+							$http.get($scope.allImagesData[i][j]);
+						}
+					}
 				}
 				$scope.test_status = 1;
 		        jQuery(document).ready(function($) {
@@ -341,21 +353,13 @@
 			if ($scope.s == 0 && $scope.test_status == 1) {
 				return "Don't reload this page!!";
 			}
-		}
-
-		// var myEvent = window.attachEvent || window.addEventListener;
-		// var chkevent = window.attachEvent ? 'onbeforeunload' : 'beforeunload';
-		// myEvent(chkevent, function(e) {
-		// 	var confirmationMessage = 'Are you sure to leave the page?';
-		// 	(e || window.event).returnValue = confirmationMessage;
-		// 	return confirmationMessage;
-		// });
+		};
 
 		var enLangChange = function (arg, arr) {
 			var a = $scope.allLang[arg - 1].lang_code;
 			var	b = $scope.allLang[arg - 1].fullname;
 			return arr ? [a, b] : a;
-		}
+		};
 
 		$scope.get_test = function () {
 			$scope.ajaxLoading = true;
@@ -367,7 +371,7 @@
 				headers: {
 					'Content-Type': 'application/json'
 				}
-			}
+			};
 			$http(req).then(function(result){
 				if (result.data.status) {
 					json_data = result.data.result.data;
@@ -393,6 +397,16 @@
 					$scope.defaultLangINT = json_data[2][0];
 					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
+						$scope.allImagesData[i] = [];
+						for(var j=0; j<$scope.sections[i].sec_questions.length; j++) {
+							var que_obj = Object.values($scope.sections[i].sec_questions[j].que);
+							for(var k=0; k<que_obj.length; k++) {
+								for(var l=0; l<que_obj[k].q_option.length; l++) {
+									findIMGfromHTML(que_obj[k].q_option[l], i);
+								}
+								findIMGfromHTML(que_obj[k].q_string, i);
+							}
+						}
 						$scope.user_input_arr.push({
 							'sec_id': $scope.sections[i].sec_id,
 							'sec_data': []
@@ -400,6 +414,7 @@
 						$scope.sections[i].counterN = {
 							'counterNA':0,
 							'counterSL':0,
+							'counterSLA':0,
 							'counterAT':0,
 							'counterNV':$scope.sections[i].sec_questions.length
 						}
@@ -411,12 +426,28 @@
 					}
 					$scope.save_answers($scope.show_questions.sec_id, $scope.show_single_question.qid, 'ch_none', 4);
 					$scope.ajaxLoading = false;
+					for(var i=0; i<$scope.allImagesData.length; i++) {
+						for(var j=0; j<$scope.allImagesData[i].length; j++) {
+							$http.get($scope.allImagesData[i][j]);
+							if(j == 5) {
+								break;
+							}
+						}
+						$scope.allImagesData[i] = $scope.allImagesData[i].slice(6, $scope.allImagesData[i].length);
+					}
 				}
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");
 	        });
-	    }
+		}
+		
+		var findIMGfromHTML = function(html, index) {
+			var m, rex = /src="?([^"\s]+)"?\s/g;
+			while ( m = rex.exec( html ) ) {
+				$scope.allImagesData[index].push( m[1] );
+			}
+		}
 	
 		$scope.change_counter = function(args) {
 			if (args == "inc") {
@@ -468,8 +499,9 @@
 					$scope.save_answers(sec_id, qid, "ch_none", 4);
 				}
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
-				$scope.openSlidePopUp();
+				closeNav(true);
 				$scope.fix_ng_repeat(sec_id, qid);
+				$scope.showHideInstruction(true);
 			}
 		}
 	
@@ -479,10 +511,10 @@
 				if (save_on == 1) {
 					$scope.answer_key = "ch_none_sl";
 				}
-				if (document.querySelector('input[name = rdoAnswers]:checked') && save_on == 0) {
+				if (document.querySelector('input[name = rdoAnswers]:checked')) {
 					$scope.answer_key = document.querySelector('input[name = rdoAnswers]:checked').value;
 				}
-				else if(document.getElementsByName('checkAnswers[]').length > 0 && save_on == 0) {
+				else if(document.getElementsByName('checkAnswers[]').length > 0) {
 					var checkboxes = document.getElementsByName('checkAnswers[]');
 					var ans = "";
 					for(var i=0; i<checkboxes.length; i++) {
@@ -496,13 +528,18 @@
 						$scope.answer_key = ans;
 					}
 				}
-				else if(document.getElementsByName('numAnswers').length > 0 && document.getElementsByName('numAnswers')[0].value && save_on == 0) {
+				else if(document.getElementsByName('numAnswers').length > 0 && document.getElementsByName('numAnswers')[0].value) {
 					$scope.answer_key = document.getElementsByName('numAnswers')[0].value;
 				}
-				else if(document.getElementsByName('nonNumAnswers').length > 0 && document.getElementsByName('nonNumAnswers')[0].value && save_on == 0) {
+				else if(document.getElementsByName('nonNumAnswers').length > 0 && document.getElementsByName('nonNumAnswers')[0].value) {
 					$scope.answer_key = document.getElementsByName('nonNumAnswers')[0].value;
 				}
-				$scope.save_answers(sec_id, question_id, $scope.answer_key, ans_count);
+				if (save_on == 1) {
+					$scope.save_answers(sec_id, question_id, $scope.answer_key, 'MRA');
+				}
+				else {
+					$scope.save_answers(sec_id, question_id, $scope.answer_key, ans_count);
+				}
 		
 				if ($scope.show_questions['sec_questions'].length <= arg+1) {
 					var secIndex = $scope.sections.findIndex(a_key => a_key.sec_id==sec_id);
@@ -544,7 +581,7 @@
 			$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg;
 		}
 	
-		$scope.save_answers = function(sec_id, question_id, answer_key, ans_count) {
+		$scope.save_answers = function(sec_id, question_id, answer_key, ans_type) {
 			$scope.reportOn = false;
 			if ($scope.show_single_question.qtmpl == 1 || $scope.show_single_question.qtmpl == 3) {
 				$scope.answer_key = answer_key.replace('ch_', '');
@@ -571,14 +608,23 @@
 				else {
 					$scope.temp_ans_arr.push($scope.answer_key);
 				}
-				var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
-				typeAns = 'AT';
+				if (ans_type == 'MRA') {
+					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+					typeAns = 'SLA';
+				}
+				else {
+					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+					typeAns = 'AT';
+				}
 			}
 	
 			var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
 			var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(a_key => a_key.qid === question_id);
 			if ( index_id > -1 ) {
-				if ($scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr) {
+				if ($scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr && $scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 1) {
+					$scope.show_questions.counterN.counterSLA -= 1;
+				}
+				else if ($scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr) {
 					$scope.show_questions.counterN.counterAT -= 1;
 				}
 				else {
@@ -659,14 +705,19 @@
 			var state = "none";
 			if (index_id > -1) {
 				if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr')) {
-					state = '#50d071';
+					if($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
+						state = '#57bd72';
+					}
+					else {
+						state = '#eeca38';
+					}
 				}
 				else {
 					if ($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
-						state = '#f3443f';
+						state = '#da5450';
 					}
 					else {
-						state = '#fdd303';
+						state = '#eeca38';
 					}
 				}
 			}
@@ -675,7 +726,7 @@
 			}
 	
 			var return_style = {};
-			if (state == '#50d071' || state == '#f3443f') {
+			if (state == '#57bd72' || state == '#da5450') {
 				return_style = {
 					"background" : state,
 					"color" : "white"
@@ -687,6 +738,17 @@
 				};
 			}
 			return return_style;
+		}
+
+		$scope.get_SLA_question = function (sec_id, qid) {
+			var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
+			var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(q_key => q_key.qid === qid);
+			if (index_id > -1) {
+				if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr') && $scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 1) {
+					return 'sla';
+				}
+			}
+			return '';
 		}
 	
 		$scope.solve_q_later = function(sec_id, arg, question_id, ans_count) {
@@ -758,7 +820,7 @@
 					headers: {
 						'Content-Type': 'application/json'
 					}
-				}
+				};
 				$http(req).then(function(response) {
 					$scope.onGoingTestSubmit = false;
 					var data = response.data;
@@ -800,13 +862,12 @@
 		$scope.fix_ng_repeat = function (sec_id, question_id) {
 			var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
 			var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(a_key => a_key.qid === question_id);
-			if(index_id == -1 || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 0 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr) || $scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 1) {
+			if(index_id == -1 || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 0 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr) || ($scope.user_input_arr[sec_index_id].sec_data[index_id].q_state == 1 && !$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr)) {
 				$scope.clear_response($scope.show_single_question.qtmpl);
 			}
 		}
 		$scope.close_error = function () {
 			$scope.test_submit_error = "";
-			
 		}
 		$scope.q_counter = function (ptype) {
 			if (ptype=='NA') {
@@ -815,6 +876,9 @@
 			else if (ptype=='SL') {
 				$scope.show_questions.counterN.counterSL += 1;
 			}
+			else if (ptype=='SLA') {
+				$scope.show_questions.counterN.counterSLA += 1;
+			}
 			else if (ptype=='AT') {
 				$scope.show_questions.counterN.counterAT += 1;
 			}
@@ -822,11 +886,12 @@
 		}
 		$scope.reviewSecData = function () {
 			for (var i = 0; i < $scope.sections.length; i++) {
-				$scope.total_counter['total'] += ($scope.sections[i].counterN.counterAT + $scope.sections[i].counterN.counterNA + $scope.sections[i].counterN.counterNV + $scope.sections[i].counterN.counterSL);
+				$scope.total_counter['total'] += ($scope.sections[i].counterN.counterAT + $scope.sections[i].counterN.counterNA + $scope.sections[i].counterN.counterNV + $scope.sections[i].counterN.counterSL + $scope.sections[i].counterN.counterSLA);
 				$scope.total_counter['attempted'] += $scope.sections[i].counterN.counterAT;
 				$scope.total_counter['not_attempted'] += $scope.sections[i].counterN.counterNA;
 				$scope.total_counter['not_visited'] += $scope.sections[i].counterN.counterNV;
 				$scope.total_counter['solve_later'] += $scope.sections[i].counterN.counterSL;
+				$scope.total_counter['solve_later_answered'] += $scope.sections[i].counterN.counterSLA;
 			}
 		}
 		$scope.reportQuestion = function (reportType, commentBox) {
@@ -865,7 +930,7 @@
 	        });
 		}
 		$scope.nbspToSpace = function(html) {
-			return html.replace(/&nbsp;/g, '&nbsp; ');
+			return html ? html.replace(/&nbsp;/g, '&nbsp; ') : html;
 		}
 		$scope.openSlidePopUp = function () {
 			$scope.openSide = !$scope.openSide;
@@ -999,13 +1064,13 @@
 		}
 		var set_ins_table_arrow_position = function () {
 			$timeout(function () {
-				var tableClientHeight = $(".ts_inst_marks_table")[0].clientHeight;
-				const top_from = 120;
-				if(tableClientHeight > 0) {
-					$(".table-arrow").css('top', top_from + (tableClientHeight/2))
-				}
-				if($(".ts_inst_marks_table")[0].clientWidth < $(".ts_inst_marks_table")[0].scrollWidth) {
-					$(".table-right-arrow").css('display', 'block');
+				// var tableClientHeight = $(".MobQsIns_marks_table")[0].clientHeight;
+				// const top_from = 120;
+				// if(tableClientHeight > 0) {
+				// 	$(".table-arrow").css('top', top_from + (tableClientHeight/2))
+				// }
+				if($(".MobQsIns_marks_table")[0].clientWidth < $(".MobQsIns_marks_table")[0].scrollWidth) {
+					$(".right-MobQs_paddle").css('display', 'block');
 				}
 			}, 500);
 		}
@@ -1050,6 +1115,16 @@
 			var min = Math.floor(min_left/60);
 			var sec = Math.floor(min_left - (min*60));
 			$scope.questionTimer = $scope.add_zero_front(min) + ':' + $scope.add_zero_front(sec);
+		}
+		$scope.changeInstructionPage = function (arg) {
+			$scope.instructionPage = arg;
+		}
+		$scope.showHideInstruction = function (arg = null) {
+			$scope.insideInstruction = arg != null ? false : !$scope.insideInstruction;
+			$timeout(function(){
+				$scope.instructionPage = 1;
+			}, 100);
+			closeNav(true);
 		}
 	}]);
 })(angular);

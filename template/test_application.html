@@ -62,8 +62,9 @@
 					<ul class="ques_ans_details">
 						<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
 						<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Marked</li>
-						<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Attempted</li>
+						<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Visited</li>
 						<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
+						<li style="width:100%;"><span class="yellow-ans" ng-bind="show_questions.counterN.counterSLA"></span>Marked & Answered</li>
 					</ul>
 				</div>
 				<div class="section_name_class">
@@ -71,7 +72,7 @@
 				</div>
 				<div class="quest_nobs_details">
 					<ul class="question_nob_list">
-						<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
+						<li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-class="get_SLA_question(show_questions.sec_id, q_i_count['qid'])" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
 					</ul>
 					<!-- <div class="NwQs_report_submit">
 						<button type="button" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1" ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></button>
@@ -258,6 +259,7 @@
 										<li><span style="background-color: #57bd72;" class="iid"></span><span>You have answered the question.</span></li>
 										<li><span style="background-color: #da5450;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
 										<li><span style="background-color: #eeca38;" class="iid"></span><span>You have not answered the question but have marked for review.</span></li>
+										<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>You have answered the question but have marked for review.</span></li>
 										<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
 									</ul>
 								</div>
@@ -271,6 +273,7 @@
 										<li><span style="background-color: #57bd72;" class="iid"></span><span>आपने सवाल का जवाब दिया है।</span></li>
 										<li><span style="background-color: #da5450;" class="iid"></span><span>आपने अभी तक सवाल का जवाब नहीं दिया है।</span></li>
 										<li><span style="background-color: #eeca38;" class="iid"></span><span>आपने प्रश्न का उत्तर नहीं दिया है लेकिन समीक्षा के लिए चिह्नित किया है।</span></li>
+										<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>आपने प्रश्न का उत्तर दिया है लेकिन समीक्षा के लिए चिह्नित किया है।</span></li>
 										<li><span style="background-color: white;" class="iid"></span><span>आपने अभी तक सवाल नहीं देखा है।</span></li>
 									</ul>
 								</div>
@@ -284,6 +287,7 @@
 										<li><span style="background-color: #57bd72;" class="iid"></span><span>మీరు ప్రశ్నకు సమాధానమిచ్చారు.</span></li>
 										<li><span style="background-color: #da5450;" class="iid"></span><span>మీరు ఇంకా సందర్శించారు కానీ ఇంకా ప్రశ్నకు సమాధానం ఇవ్వలేదు.</span></li>
 										<li><span style="background-color: #eeca38;" class="iid"></span><span>మీరు ప్రశ్నకు సమాధానం ఇవ్వలేదు కానీ సమీక్ష కోసం గుర్తు పెట్టారు.</span></li>
+										<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>మీరు ప్రశ్నకు సమాధానమిచ్చారు కానీ సమీక్ష కోసం గుర్తు పెట్టారు.</span></li>
 										<li><span style="background-color: white;" class="iid"></span><span>మీరు ఇంకా ప్రశ్నని సందర్శించలేదు.</span></li>
 									</ul>
 								</div>
@@ -513,6 +517,10 @@
 									<td><span ng-bind="total_counter.solve_later"></span></td>
 								</tr>
 								<tr>
+									<th>Marked & Answered</th>
+									<td><span ng-bind="total_counter.solve_later_answered"></span></td>
+								</tr>
+								<tr>
 									<th>Not visited</th>
 									<td><span ng-bind="total_counter.not_visited"></span></td>
 								</tr>
@@ -580,6 +588,7 @@
 								<li><span style="background-color: #57bd72;" class="iid"></span><span>You have answered the question.</span></li>
 								<li><span style="background-color: #da5450;" class="iid"></span><span>You have visited but not answered the question yet.</span></li>
 								<li><span style="background-color: #eeca38;" class="iid"></span><span>You have not answered the question but have marked for review.</span></li>
+								<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>You have answered the question but have marked for review.</span></li>
 								<li><span style="background-color: white;" class="iid"></span><span>You have not visited the question yet.</span></li>
 							</ul>
 						</div>
@@ -593,6 +602,7 @@
 								<li><span style="background-color: #57bd72;" class="iid"></span><span>आपने सवाल का जवाब दिया है।</span></li>
 								<li><span style="background-color: #da5450;" class="iid"></span><span>आपने अभी तक सवाल का जवाब नहीं दिया है।</span></li>
 								<li><span style="background-color: #eeca38;" class="iid"></span><span>आपने प्रश्न का उत्तर नहीं दिया है लेकिन समीक्षा के लिए चिह्नित किया है।</span></li>
+								<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>आपने प्रश्न का उत्तर दिया है लेकिन समीक्षा के लिए चिह्नित किया है।</span></li>
 								<li><span style="background-color: white;" class="iid"></span><span>आपने अभी तक सवाल नहीं देखा है।</span></li>
 							</ul>
 						</div>
@@ -606,6 +616,7 @@
 								<li><span style="background-color: #57bd72;" class="iid"></span><span>మీరు ప్రశ్నకు సమాధానమిచ్చారు.</span></li>
 								<li><span style="background-color: #da5450;" class="iid"></span><span>మీరు ఇంకా సందర్శించారు కానీ ఇంకా ప్రశ్నకు సమాధానం ఇవ్వలేదు.</span></li>
 								<li><span style="background-color: #eeca38;" class="iid"></span><span>మీరు ప్రశ్నకు సమాధానం ఇవ్వలేదు కానీ సమీక్ష కోసం గుర్తు పెట్టారు.</span></li>
+								<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>మీరు ప్రశ్నకు సమాధానమిచ్చారు కానీ సమీక్ష కోసం గుర్తు పెట్టారు.</span></li>
 								<li><span style="background-color: white;" class="iid"></span><span>మీరు ఇంకా ప్రశ్నని సందర్శించలేదు.</span></li>
 							</ul>
 						</div>
