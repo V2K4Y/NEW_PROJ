@@ -248,7 +248,7 @@
 			maximumSelectionLength: 5
 		});
 	});
-	{% if r_data.get('whitelabel_priviledge_client') %}
+
 	function getUrlArgument(arg) {
 		var vars = {};
 		var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
@@ -259,7 +259,8 @@
 		}
 		return "";
 	}
-		
+
+	{% if r_data.get('whitelabel_priviledge_client') %}
 	function onSignIn (googleUser) {
 		document.getElementById("ajaxLoadingSignUpBase").style.display = 'block';
 		var profile = googleUser.getBasicProfile();
@@ -300,7 +301,7 @@
 	function onFailure () {
 		console.log("Failed!!");
 	}
-	{% end %}
+
 	function fbLogin() {
 		document.getElementById("ajaxLoadingSignUpBase").style.display = 'block';
 		FB.getLoginStatus(function(response) {
@@ -349,7 +350,7 @@
 			xhttp.send(data);	
 		});
 	}
-
+	{% end %}
 	//SSO Login
 	var SSO_NAMESPACE = {
 		'CHILD_WINDOW': null,

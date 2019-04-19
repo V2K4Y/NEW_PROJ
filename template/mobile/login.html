@@ -100,7 +100,6 @@
 		</div>
 	</div>
 </div>
-{% if r_data.get('whitelabel_priviledge_client') %}
 <script>
 	function getUrlArgument(arg) {
 		var vars = {};
@@ -112,7 +111,8 @@
 		}
 		return "";
 	}
-		
+
+	{% if r_data.get('whitelabel_priviledge_client') %}
 	function onSignIn (googleUser) {
 		document.getElementById("ajaxLoadingSignUp").style.display = 'block';
 		var profile = googleUser.getBasicProfile();
@@ -202,7 +202,7 @@
 			xhttp.send(data);	
 		});
 	}
-
+	{% end %}
 	// SSO Login
 	var SSO_NAMESPACE = {
 		'CHILD_WINDOW': null,
@@ -222,5 +222,4 @@
 		window.location = SSO_NAMESPACE.PARENT_NEXT_ARG;
 	}
 </script>
-{% end %}
 {% end %}
