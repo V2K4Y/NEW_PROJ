@@ -614,7 +614,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
             if eg_hosttable_prefix is None:
                 # During initialization
                 q = '''
-                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;
                     '''
@@ -625,14 +625,15 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     if dom not in data:
                         # Inital parameters taken from main table
                         data[dom] = {
-                                    'id': client['client_id'],
-                                    'fqdn': client['fqdn'],
-                                    'payu_exclusive': client['payu_exclusive'],
-                                    'show_poweredby': client['show_poweredby'],
-                                    'ft_allow_clap': client['ft_allow_clap'],
-                                    'ft_allow_offers': client['ft_allow_offers'],
-                                    'ft_allow_offline_pay': client['ft_allow_offline_pay']
-                                    }
+                            'id': client['client_id'],
+                            'fqdn': client['fqdn'],
+                            'payu_exclusive': client['payu_exclusive'],
+                            'show_poweredby': client['show_poweredby'],
+                            'ft_allow_clap': client['ft_allow_clap'],
+                            'ft_allow_offers': client['ft_allow_offers'],
+                            'ft_allow_offline_pay': client['ft_allow_offline_pay'],
+                            'ft_allow_sso': client['ft_allow_sso']
+                        }
                     if client['meta_key'] in json_encoded_keys:
                         data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
                     else:
@@ -645,7 +646,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
                 q = '''
-                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id
                     AND WC.ID=$1;
@@ -654,14 +655,15 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 dom = res[0]['domain']
                 # Inital parameters taken from main table
                 data = {
-                        'id': eg_hosttable_prefix,
-                        'fqdn': res[0]['fqdn'],
-                        'payu_exclusive': res[0]['payu_exclusive'],
-                        'show_poweredby': res[0]['show_poweredby'],
-                        'ft_allow_clap': res[0]['ft_allow_clap'],
-                        'ft_allow_offers': res[0]['ft_allow_offers'],
-                        'ft_allow_offline_pay': res[0]['ft_allow_offline_pay']
-                        }
+                    'id': eg_hosttable_prefix,
+                    'fqdn': res[0]['fqdn'],
+                    'payu_exclusive': res[0]['payu_exclusive'],
+                    'show_poweredby': res[0]['show_poweredby'],
+                    'ft_allow_clap': res[0]['ft_allow_clap'],
+                    'ft_allow_offers': res[0]['ft_allow_offers'],
+                    'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
+                    'ft_allow_sso': res[0]['ft_allow_sso']
+                }
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True
                 for client in res:
