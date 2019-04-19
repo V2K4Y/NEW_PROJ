@@ -47,20 +47,22 @@
 							<button type="button" class="sign_up_btn">SIGN UP</button>
 						</a>
 					</div>
-					{% if r_data.get('whitelabel_priviledge_client') %}
 					<div class="social_signin">
+						{% if r_data.get('ft_allow_sso') %}
 						<center>
 							<!-- SSO LOGIN -->
 							<button class="btn btn-default" style="width: 240px; height: 40px; vertical-align: middle;
 							display: table-cell;" onclick="SSOPopup()">{{ r_data['name_brand'] }} Login
 							</button>
 						</center>
+						{% end %}
+						{% if r_data.get('whitelabel_priviledge_client') %}
 						<p><!---<button type="submit" class="btn btn-primary google_btn"><i class="fa fa-google-plus" aria-hidden="true"></i> &nbsp Sign in with Google+</button>--></p>
 						<center><div class="g-signin2" data-width="240" data-height="50" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div></center>
 						<p></p>
 						<center><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center>
+						{% end %}
 					</div>
-					{% end %}
 				</div>
 				<div id="testSModal" class="test_series_modal" ng-show="fp==1">
 					<div class="test_series_modal-content">
