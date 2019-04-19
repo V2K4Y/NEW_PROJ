@@ -188,6 +188,12 @@
 				</div>
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<div class="social_signin">
+					<center>
+						<!-- SSO LOGIN -->
+						<button class="btn btn-default" style="width: 240px; height: 40px; vertical-align: middle;
+						display: table-cell;" onclick="SSOPopup()">{{ r_data['name_brand'] }} Signup
+						</button>
+					</center>
 					<p><!---<button type="submit" class="btn btn-primary google_btn"><i class="fa fa-google-plus" aria-hidden="true"></i> &nbsp Sign in with Google+</button>--></p>
 					<center><div class="g-signin2" data-width="240" data-height="50" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div></center>
 					<p></p>
@@ -340,6 +346,25 @@
 			xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
 			xhttp.send(data);	
 		});
+	}
+
+	//SSO Login
+	var SSO_NAMESPACE = {
+		'CHILD_WINDOW': null,
+		'PARENT_NEXT_ARG': null
+	};
+	function SSOPopup() {
+		// Will initialte the SSO through OIDC client
+		url = "/sso_client/login_initiate";
+		name = '_blank';
+		dimension = 'width=500, height=500';
+		SSO_NAMESPACE.PARENT_NEXT_ARG = `${location.origin}${getUrlArgument("next")}`;
+		SSO_NAMESPACE.CHILD_WINDOW = window.open(url, name, dimension);
+	}
+	function SSOWindowSuccess() {
+		// Called from OIDC Client defined in handlers/openid_client.py after success of intermediate steps
+		SSO_NAMESPACE.CHILD_WINDOW.close();
+		window.location = SSO_NAMESPACE.PARENT_NEXT_ARG;
 	}
 </script>
 {% end %}
