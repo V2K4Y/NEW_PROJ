@@ -39,6 +39,7 @@ function getWCtable() {
             <th>Classroom Assistance</th>
             <th>Offers</th>
             <th>Offline Pay</th>
+            <th>SSO</th>
         </tr>
         `;
         $.each(resp.result.data, function(idx, dt) {
@@ -52,6 +53,7 @@ function getWCtable() {
                 <td style="text-align: center;"><input type="checkbox" name="ft_allow_clap" value="${dt[0]}" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
                 <td style="text-align: center;"><input type="checkbox" name="ft_allow_offers" value="${dt[0]}" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
                 <td style="text-align: center;"><input type="checkbox" name="ft_allow_offline_pay" value="${dt[0]}" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
+                <td style="text-align: center;"><input type="checkbox" name="ft_allow_sso" value="${dt[0]}" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
             </tr>
             `;
         });

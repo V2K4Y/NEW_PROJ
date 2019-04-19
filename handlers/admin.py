@@ -1290,7 +1290,7 @@ class ajaxToggleFeature(BaseHandler):
         if self.get_argument('get_data', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, domain, payu_exclusive, show_poweredby, ft_allow_clap, ft_allow_offers, ft_allow_offline_pay FROM eg_whitelabel_clients ORDER BY id;"
+                    q = "SELECT id, domain, payu_exclusive, show_poweredby, ft_allow_clap, ft_allow_offers, ft_allow_offline_pay, ft_allow_sso FROM eg_whitelabel_clients ORDER BY id;"
                     results = await connection.fetch(q)
             data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'] ] for res in results ]
             self.write_api_response(data)
