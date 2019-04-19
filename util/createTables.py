@@ -720,11 +720,12 @@ CREATE TABLE eg_whitelabel_clients (
     ft_allow_clap BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_offers BOOLEAN NOT NULL DEFAULT TRUE,
     ft_allow_offline_pay BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_sso BOOLEAN NOT NULL DEFAULT FALSE,
     show_poweredby BOOLEAN NOT NULL DEFAULT TRUE,
     affiliate_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (affiliate_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (affiliate_id) REFERENCES eg_global_users(ID)
 );
 '''
 
