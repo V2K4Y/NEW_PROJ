@@ -35,7 +35,25 @@ async def getOAuthClient(pool, eg_hosttable_prefix):
 
 
 def getAuthCallbackURL(fqdn, request):
-    callback_url = "%s/sso_client/auth_callback" % fqdn
+    def updateFQDNwithCorrectHTTP():
+        """
+        When fqdn is 'https' some customer can use it on 'http' if an explicit redirect is not set by the DNS of the client.
+        And we cannot do the redirect job ourrselves, because we have the same server for both http / https clients.
+        Hence we take 2 steps to prevent any conflict:
+            1. With OIDC Client we figure out the right 'HTTP' protocol and fix the FQDN to extract correct redirect URI
+            2. WIth OIDC Provider we register both the redirect URI's (http/https), so that it works with client on both cases
+
+        Also if correct protocol wasn't figured out using headers, return original FQDN
+        """
+        # Normally 'X-Forwarded-Proto' is added if the request was proxied to the application server
+        x_forwarded_proto = request.headers.get('X-Forwarded-Proto')
+        if x_forwarded_proto == 'https':
+            return fqdn.replace('http://', 'https://')
+        elif x_forwarded_proto == 'http':
+            return fqdn.replace('https://', 'http://')
+        else:
+            return fqdn
+    callback_url = "%s/sso_client/auth_callback" % updateFQDNwithCorrectHTTP()
     return callback_url
 
 
