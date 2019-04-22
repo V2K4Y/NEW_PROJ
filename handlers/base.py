@@ -3,8 +3,10 @@ from tornado.ioloop import IOLoop
 import functools
 from uuid import uuid4
 from datetime import datetime, timedelta
-import bleach
+import bleach, aiohttp
 from hashlib import sha256
+
+from .sso_utils import SSOUsingCrossDomainCookie
 
 #############################################################
 '''
@@ -98,6 +100,11 @@ class BaseHandler(RequestHandler):
                 self.auth_data_delete(mode=1)
         else:
             self.settings['log'].info(" >> No auth data. User not signed in.")
+
+        # STEP 4: If identity wasn't verified in previous step, check using cross-domain cookie from SSO active client
+        if not self.current_user and self.eg_hosttable_meta['ft_allow_sso']:
+            await SSOUsingCrossDomainCookie(self)
+
 
     async def set_current_user(self, user_id, user_name, access_level):
         '''

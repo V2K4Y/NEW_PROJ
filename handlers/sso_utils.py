@@ -1,17 +1,19 @@
 """
-The functions defined below are duplicated from OIDC Provider project.
-This is defined to create a cookie authentication flow, which implies that if a user is signed in from "abc.com",
-then the same cookie can be used at "def.abc.com" to auto-login.
+Utils defined below help to create a cross-domain cookie authentication flow.
+This flow enables a user logged in at "abc.com", to auto-login at "def.abc.com".
 
-This will require getting user details from application server of "abc.com", and then invoking the function "autoLoginSignupSSO()",
-which is also invoked when a SSO process is started using the popup.
+This will require exchanging cookie for user details from between app servers of "abc.com" and "def.abc.com".
+Ones user details are obtained we can invoke the function "autoLoginSignupSSO()".
+
+Note: "autoLoginSignupSSO()" also gets called from another SSO flow, where user login is reuqired through popup.
 """
 
-import random
+import aiohttp
+import random, re
+from tornado.web import HTTPError
 
 
 async def autoLoginSignupSSO(self, json_data):
-    print('>> autoLoginSignupSSO', json_data)
     """
     AUTO-LOGIN / AUTO-SIGNUP
     """
@@ -56,3 +58,85 @@ async def autoLoginSignupSSO(self, json_data):
                                                                             ($1, 'profile_pic', '%s');" % (self.eg_hosttable_prefix, json_data['picture'] if json_data['picture'] else "")
                 await connection.execute(q, uid)
         await self.set_current_user(uid, json_data['user_name'], 9)
+
+
+def validateSSLoginEndpointResponse(json_data):
+    """
+    Below fuction has a copy in shaman project.
+    Do update it there in case of any logic change.
+    """
+    # Check primary level keys
+    if not all(map(lambda x: x in json_data, ['status', 'msg', 'user_info'])):
+        msg = "SSO ERROR: Keys missing from ['status', 'msg', 'user_info']"
+        print('@@', msg); return False
+    # Check type of boolean value
+    if not isinstance(json_data['status'], bool):
+        msg = "SSO ERROR: Invalid status type"
+        print('@@', msg); return False
+    # Check inner level keys if status is True
+    if json_data['status']:
+        if not all(map(lambda x: x in json_data['user_info'], ['name', 'email', 'phone', 'picture'])):
+            msg = "SSO ERROR: Keys missing from ['name', 'email', 'phone', 'picture']"
+            print('@@', msg); return False
+        # Ensure that either of phone or email is present
+        phone, email = json_data['user_info']['phone'].strip(), json_data['user_info']['email'].strip()
+        if not phone and not email:
+            msg = "SSO ERROR: Either 'phone' or 'email' required"
+            print('@@', msg); return False
+        # Ensure 'phone' or 'email' have correct formatting
+        if phone:
+            if not phone.isdigit() or len(phone) != 10:
+                msg = "SSO ERROR: Invalid phone number"
+                print('@@', msg); return False
+        if email:
+            # https://stackoverflow.com/questions/742451/what-is-the-simplest-regular-expression-to-validate-emails-to-not-accept-them-bl#answer-742588
+            if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
+                msg = "SSO ERROR: Invalid email"
+                print('@@', msg); return False
+        return True
+
+
+async def SSOUsingCrossDomainCookie(self):
+    """
+    Check for `wordpress_logged_in_.....` cookie.
+    If found, send request to cookie authentication endpoint of Whitelabel Client resource servers and get user details.
+    Before `autoLoginSignupSSO()` can be called, 2 steps have to succeed:
+        1. A valid enpoint should exists for cookie exchange
+        2. The user data response from SSO endpoint should be valid
+    """
+    # Current target is for wordpress. Until a better design is realized, we go with the hard-coded solution.
+    # Get wordpress logged in cookie
+    wp_loggedin_cookie = None
+    for cookie_name in self.request.cookies.keys():
+        if 'wordpress_logged_in_' in cookie_name:
+            cookie_value = self.get_cookie(cookie_name)
+            wp_loggedin_cookie = {cookie_name: cookie_value}
+            break
+    # If exists, start sso cookie authentication flow
+    if wp_loggedin_cookie is not None:
+        # Get SSO endpoint URL for cookie authentocation
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT client_cookie_authentication_endpoint FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
+                cookie_authentication_endpoint = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+        # Check 1: Ensure enpoint should exists for cookie exchange
+        if not cookie_authentication_endpoint:
+            return
+
+        # Query the endpoint for user data
+        async with aiohttp.ClientSession(cookies=wp_loggedin_cookie) as session:
+            resp = await session.post(cookie_authentication_endpoint)
+            json_data = await resp.json()
+
+        # Check 2: Ensure response is in proper format
+        if validateSSLoginEndpointResponse(json_data):
+            user_data = json_data['user_info']
+            user_info = {
+                # All the json keys obtained in response are openid compliant except `phone`
+                'user_name': user_data['name'],
+                'user_email': user_data['email'],
+                'user_phone': user_data['phone'],
+                'picture': user_data['picture']
+            }
+            await autoLoginSignupSSO(self, user_info)
