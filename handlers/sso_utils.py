@@ -98,22 +98,21 @@ def validateSSLoginEndpointResponse(json_data):
 
 async def SSOUsingCrossDomainCookie(self):
     """
-    Check for `wordpress_logged_in_.....` cookie.
-    If found, send request to cookie authentication endpoint of Whitelabel Client resource servers and get user details.
-    Before `autoLoginSignupSSO()` can be called, 2 steps have to succeed:
-        1. A valid enpoint should exists for cookie exchange
+    Auto-Login user using the cross domain login cookie.
+    If cross domain cookie found, then authenticate it with the Whitelabel Client endpoint and get user details.
+    Then call `autoLoginSignupSSO()` which logs-in the user with current domain's cookie.
+
+    For all of these steps to succeed, 2 checks are critical, as they are external server dependency:
+        1. A valid remote server SSO endpoint should exists for cookie exchange
         2. The user data response from SSO endpoint should be valid
+    
+    Note:  Currently the functions are explicit for WordPress cookie authentication flow.
     """
-    # Current target is for wordpress. Until a better design is realized, we go with the hard-coded solution.
     # Get wordpress logged in cookie
-    wp_loggedin_cookie = None
-    for cookie_name in self.request.cookies.keys():
-        if 'wordpress_logged_in_' in cookie_name:
-            cookie_value = self.get_cookie(cookie_name)
-            wp_loggedin_cookie = {cookie_name: cookie_value}
-            break
+    wp_logged_in_cookie = crossDomainCookie_GET(self)
+
     # If exists, start sso cookie authentication flow
-    if wp_loggedin_cookie is not None:
+    if wp_logged_in_cookie:
         # Get SSO endpoint URL for cookie authentocation
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -125,7 +124,7 @@ async def SSOUsingCrossDomainCookie(self):
             return
 
         # Query the endpoint for user data
-        async with aiohttp.ClientSession(cookies=wp_loggedin_cookie) as session:
+        async with aiohttp.ClientSession(cookies=wp_logged_in_cookie) as session:
             resp = await session.post(cookie_authentication_endpoint)
             json_data = await resp.json()
 
@@ -140,3 +139,36 @@ async def SSOUsingCrossDomainCookie(self):
                 'picture': user_data['picture']
             }
             await autoLoginSignupSSO(self, user_info)
+
+
+#################################### CROSS DOMAIN COOKIE GET / DELETE #########################################
+
+
+def crossDomainCookie_GET(self):
+    """
+    Get the cross domain login cookie if present
+    """
+    for cookie_name in self.request.cookies.keys():
+        if 'wordpress_logged_in_' in cookie_name:
+            cookie_value = self.get_cookie(cookie_name)
+            wp_logged_in_cookie = {cookie_name: cookie_value}
+            return wp_logged_in_cookie
+
+
+def crossDomainCookie_DELETE(self):
+    """
+    Delete the cross doamin login and admin cookie, created on primary domain.
+    Otherwise it will keep using the primary domain's cookie to auto-login user even when current domain's cookie is expired.
+    """
+    fqdn = self.eg_hosttable_meta['fqdn']
+    primary_domain = fqdn[fqdn.find('.'):]
+    wp_logged_in_cookie = crossDomainCookie_GET(self)
+    if wp_logged_in_cookie:
+        # Delete login cookie (wordpress_logged_in_<id>)
+        logged_in_cookie_name = wp_logged_in_cookie.popitem()[0]
+        self.clear_cookie(name=logged_in_cookie_name, domain=primary_domain, path="/")
+        # Delete admin cookie (wordpress_<id>) : This cookie is set only fro admin users
+        admin_cookie_name = logged_in_cookie_name.replace('logged_in_', '')
+        self.clear_cookie(name=admin_cookie_name, domain=primary_domain, path="/wp-admin")
+
+###############################################################################################################

@@ -6,6 +6,8 @@ from settings import seo_transform
 from datetime import datetime
 from urllib.parse import urlencode
 
+from .sso_utils import crossDomainCookie_DELETE
+
 ##############################################
 # Login / Signup / Logout
 
@@ -37,7 +39,13 @@ class Signup(BaseHandler):
 class Logout(BaseHandler):
     @authenticated
     async def get(self):
+        ############################################################
         await self.logout_current_user()
+        # If sso was enabled delete the cross domain cookie as well. Otherwise even though "test-series" cookie is expired,
+        # cross domain cookie will automatically login the user again
+        if self.eg_hosttable_meta['ft_allow_sso']:
+            crossDomainCookie_DELETE(self)
+        ############################################################
         if self.x_device_auth_mech == 'header_based':
             self.write_api_response(1)
         else:
