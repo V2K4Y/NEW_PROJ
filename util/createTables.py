@@ -702,11 +702,13 @@ CREATE TABLE eg_%s_offer_package_map (
 '''
 Column Details
     • api_key           : For request authentication
-    • domain            : Will be used for host authentication (don't use 'www' in the name)
+    • domain            : Allowed originating domain for request. This is directly used for host authentication (don't use 'www' in the name)
     • fqdn              : Fully qualified domain name, that will be sent to external webhooks for redirection
                           So it should have http / https properly set.
                           Most of the time, https will be changed to http at the level of CDN or Web server.
                           Hence for safety, it should be explicitly set while signing up the client.
+    • cookie_domain     : Domain on which the cookie will be set.
+                          Exclusively setting this becomes useful in cases like SSO, when cookie needs to be accessed / deleted from primary domain
     • payu_exclusive    : Signifies that the client can use his own payu credentials to get the payment.
                           This option is very limited and exclusive.
 '''
@@ -716,6 +718,7 @@ CREATE TABLE eg_whitelabel_clients (
     api_key VARCHAR(255) UNIQUE NOT NULL,
     domain VARCHAR(255) UNIQUE NOT NULL,
     fqdn VARCHAR(255) UNIQUE NOT NULL,
+    cookie_domain VARCHAR(255),
     payu_exclusive BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_clap BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_offers BOOLEAN NOT NULL DEFAULT TRUE,
