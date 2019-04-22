@@ -190,7 +190,7 @@ class BaseHandler(RequestHandler):
         if self.x_device_auth_mech == 'header_based':
             self.set_header(auth_mech_value, auth_data_raw)
         else:
-            self.set_secure_cookie(auth_mech_value, auth_data_raw, expires_days=MULTIUSE_AUTH_MODES[mode]['lifetime'])
+            self.set_secure_cookie(auth_mech_value, auth_data_raw, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=MULTIUSE_AUTH_MODES[mode]['lifetime'])
 
     def auth_data_delete(self, mode):
         '''
@@ -198,7 +198,7 @@ class BaseHandler(RequestHandler):
         '''
         if self.x_device_auth_mech == 'cookie_based':
             auth_mech_value = MULTIUSE_AUTH_MODES[mode][self.x_device_auth_mech]
-            self.clear_cookie(auth_mech_value)
+            self.clear_cookie(auth_mech_value, domain=self.eg_hosttable_meta['cookie_domain'])
 
     async def sanitize_input(self, x):
         if x is None:

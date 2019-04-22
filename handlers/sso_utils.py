@@ -160,15 +160,13 @@ def crossDomainCookie_DELETE(self):
     Delete the cross doamin login and admin cookie, created on primary domain.
     Otherwise it will keep using the primary domain's cookie to auto-login user even when current domain's cookie is expired.
     """
-    fqdn = self.eg_hosttable_meta['fqdn']
-    primary_domain = fqdn[fqdn.find('.'):]
     wp_logged_in_cookie = crossDomainCookie_GET(self)
     if wp_logged_in_cookie:
         # Delete login cookie (wordpress_logged_in_<id>)
         logged_in_cookie_name = wp_logged_in_cookie.popitem()[0]
-        self.clear_cookie(name=logged_in_cookie_name, domain=primary_domain, path="/")
+        self.clear_cookie(name=logged_in_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
         # Delete admin cookie (wordpress_<id>) : This cookie is set only fro admin users
         admin_cookie_name = logged_in_cookie_name.replace('logged_in_', '')
-        self.clear_cookie(name=admin_cookie_name, domain=primary_domain, path="/wp-admin")
+        self.clear_cookie(name=admin_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/wp-admin")
 
 ###############################################################################################################

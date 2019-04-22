@@ -70,7 +70,7 @@ class SSO_Login_Initiate(BaseHandler):
         ####################################
         if state:
             state_key = _state_tpl.format(self.eg_hosttable_prefix)
-            self.set_secure_cookie(state_key, state, expires_days=state_cookie_expire_time)
+            self.set_secure_cookie(state_key, state, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=state_cookie_expire_time)
         return self.redirect(uri)
 
 
@@ -85,7 +85,7 @@ class SSO_Auth_Callback(BaseHandler):
                 raise MismatchingStateError()
             else:
                 params['state'] = request_state
-                self.clear_cookie(state_key)
+                self.clear_cookie(state_key, domain=self.eg_hosttable_meta['cookie_domain'])
 
         auth_client = await getOAuthClient(self.settings['pool'], self.eg_hosttable_prefix)
         # Request 1 (Exchange code for token)
