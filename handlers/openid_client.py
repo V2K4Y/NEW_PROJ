@@ -1,12 +1,11 @@
 from authlib.client.client import OAuthClient, OAUTH_CLIENT_PARAMS
 from authlib.client.errors import MismatchingStateError
 
-from .sso_utils import autoLoginSignupSSO
-
-from .base import BaseHandler
-from tornado.web import escape
+from tornado.web import escape, authenticated
 from tornado.ioloop import IOLoop
 
+from .sso_utils import autoLoginSignupSSO
+from .base import BaseHandler
 
 state_cookie_expire_time = 0.000694             # 1 min
 _state_tpl = '_authlib_state_{}'
@@ -105,3 +104,23 @@ class SSO_Auth_Callback(BaseHandler):
         html = "<script>window.opener.SSOWindowSuccess();</script>"
         return self.write(html)
 
+
+class SSO_User_Details_From_Cookie(BaseHandler):
+    async def post(self):
+        resp = {'status': False, 'msg': '', 'user_info': None}
+        if self.current_user:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                    user_email = await connection.fetchval(q, self.current_user)
+            if user_email:
+                resp['status'] = True
+                resp['msg'] = "Cookie is valid"
+                # Only send email. This will be checked on other server to auto-login user
+                # Logging in from non-verified parameters can be a security concern for the other server
+                resp['user_info'] = {'email': user_email}
+            else:
+                resp['msg'] = "No email exists for the user"
+        else:
+            resp['msg'] = "Invalid cookie"
+        return self.write(resp)

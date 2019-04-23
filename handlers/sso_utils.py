@@ -46,7 +46,7 @@ async def autoLoginSignupSSO(self, json_data):
         """
         if not json_data['user_email']: json_data['user_email'] = "%s@random.com" % json_data['user_phone']
         if not json_data['user_phone']: json_data['user_phone'] = "000%s" % self.hash_password(json_data['user_email'])[:7]
-        hpassword = self.hash_password(json_data['user_email'] + str(random.randint(0,100000)))[:10]
+        hpassword = self.hash_password(json_data['user_email'] + str(random.randint(0,100000)))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
