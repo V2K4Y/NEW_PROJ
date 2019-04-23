@@ -168,12 +168,20 @@ def crossDomainCookie_DELETE(self):
     """
     wp_logged_in_cookie = crossDomainCookie_GET(self)
     if wp_logged_in_cookie:
-        # Delete login cookie (wordpress_logged_in_<id>)
+        # Delete session cookies (wordpress_logged_in_<id>, wordpress_sec_<id>)
         logged_in_cookie_name = wp_logged_in_cookie.popitem()[0]
         self.clear_cookie(name=logged_in_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
-        # Delete admin cookie (wordpress_<id>) : This cookie is set only fro admin users
-        admin_cookie_name = logged_in_cookie_name.replace('logged_in_', '')
-        self.clear_cookie(name=admin_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/wp-admin")
+        session_cookie_name = logged_in_cookie_name.replace('logged_in_', 'sec_')
+        self.clear_cookie(name=session_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
+        # Delete admin cookie set on admin path
+        # We are using a separate function because Tornado's "clear_cookie" can't delete multiple cookie with same name.
+        # We have a business case for this, as cookie name is same, with "domain" and/or "path" being different
+        expireCookie(self.add_header, logged_in_cookie_name, self.eg_hosttable_meta['cookie_domain'], "/wp-admin")
 
 
 ###############################################################################################################
+
+
+def expireCookie(add_header, cookie_name, domain, path):
+    cs = '%s=""; Domain=%s; expires=Mon, 25 Nov 1994 00:00:00 GMT; Path=%s' % (cookie_name, domain, path)
+    add_header("Set-Cookie", cs)

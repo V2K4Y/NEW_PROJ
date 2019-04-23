@@ -6,7 +6,10 @@ from datetime import datetime, timedelta
 import bleach, aiohttp
 from hashlib import sha256
 
-from .sso_utils import SSOUsingCrossDomainCookie
+from .sso_utils import (
+    SSOUsingCrossDomainCookie,
+    expireCookie
+)
 
 #############################################################
 '''
@@ -200,6 +203,14 @@ class BaseHandler(RequestHandler):
         if self.x_device_auth_mech == 'cookie_based':
             auth_mech_value = MULTIUSE_AUTH_MODES[mode][self.x_device_auth_mech]
             self.clear_cookie(auth_mech_value, domain=self.eg_hosttable_meta['cookie_domain'])
+            '''
+            >> Clearing cookie from current domain (this can be different than the cookie domain). It is helpful, in situations when a WL client who didn't had an SSO feature from beginning.
+               Now with SSO switch, cookie domain gets changed making all the cookie operations defined in "base.py" happening on new domain.
+               This leaves the cookie on old domain un-cleared, which confuses the Javascript logic which relies on "eg_user" cookie being present.
+            >> Also we are using a separate function defined in "sso_utils.py" because Tornado's "clear_cookie" can't delete multiple cookie with same name.
+               We have a business case for this, as cookie name is same, with "domain" and/or "path" being different
+            '''
+            expireCookie(self.add_header, auth_mech_value, "", "/")
 
     async def sanitize_input(self, x):
         if x is None:
