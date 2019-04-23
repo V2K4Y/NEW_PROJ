@@ -218,8 +218,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             ''' % (eg_hosttable_prefix, 'exam_id' if pack['level_applicable'] in [0, 2] else 'parent_id')
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
-        description = "Buy the best online tests available for %s in the lowest price.%s"
-        breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
+        DS = dict()
         JA_groups = OrderedDict()
         for cand in candidates:
             JA, JB, JC = cand['ja'], cand['jb'], cand['jc']
@@ -227,25 +226,26 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 JA_groups[JA] = OrderedDict()
             if JB not in JA_groups[JA]:
                 JA_groups[JA][JB] = []
-            JA_groups[JA][JB].append('<li>%s</li>' % JC)
+            JA_groups[JA][JB].append( JC )
         #######################################################################################
         # Generate HTML
-        breakdown_candidates = ""
+        breakdown_candidates = dict()
         for JA_name, JB_groups in JA_groups.items():
-            temp = ""
+            temp = dict()
             for JB_name, JCs in JB_groups.items():
                 if len(JCs) == 1:
                     # With 1 child, mostlt L2 and L1 name is same. So need to create extra list
-                    temp += "<li>%s</li>" % JB_name
+                    temp[JB_name] = []
                 else:
-                    temp += "<li>%s<ul>%s</ul></li>" % (JB_name, ''.join(JCs))
-            breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (JA_name, temp)
-        breakdown = breakdown % breakdown_candidates
-        description = description % (pack_name, breakdown)
+                    temp[ JB_name ] = JCs
+            breakdown_candidates[JA_name] = temp
+        DS['descendents'] = breakdown_candidates
+        DS['description'] = "Buy the best online tests available for %s in the lowest price. This will cover all the exams listed below:" % pack_name
+        DS = escape.json_encode(DS)
         #######################################################################################
         # Update database
         q = "UPDATE eg_%s_exam_package_wl_client SET pack_descr=$1, l5_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
-        await connection.execute(q, description, test_count, pack['pack_id'])
+        await connection.execute(q, DS, test_count, pack['pack_id'])
 
 async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
     async with connection.transaction():
