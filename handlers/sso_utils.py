@@ -121,6 +121,8 @@ async def SSOUsingCrossDomainCookie(self):
 
         # Check 1: Ensure enpoint should exists for cookie exchange
         if not cookie_authentication_endpoint:
+            # Don't even think of deleting the cross-domain cookie here.
+            # Just because the user didn't configure the cookie authentication endpoint, doesn't mean we will logout him/her from the primary domain
             return
 
         # Query the endpoint for user data
@@ -139,6 +141,10 @@ async def SSOUsingCrossDomainCookie(self):
                 'picture': user_data['picture']
             }
             await autoLoginSignupSSO(self, user_info)
+        else:
+            # If the cookie was invalid, then clear it. Otherwise it will slow down every page load on testseries as this function is called with "prepare"
+            # This can happen, when primary domain didn't clear the cookie on client side, but expired its session on server side
+            crossDomainCookie_DELETE(self)
 
 
 #################################### CROSS DOMAIN COOKIE GET / DELETE #########################################
@@ -168,5 +174,6 @@ def crossDomainCookie_DELETE(self):
         # Delete admin cookie (wordpress_<id>) : This cookie is set only fro admin users
         admin_cookie_name = logged_in_cookie_name.replace('logged_in_', '')
         self.clear_cookie(name=admin_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/wp-admin")
+
 
 ###############################################################################################################

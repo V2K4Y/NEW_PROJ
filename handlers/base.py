@@ -58,6 +58,7 @@ class BaseHandler(RequestHandler):
             1. Host Authentication: For whitelabelling
             2. Set x_device_auth_mech for device specific authentication behaviour
             3. Async User Authentication: Against the default behaviour, our prepare is async
+            4. Auto-login using cross-domain cookie for SSO active client
 
         Following paramers are set here:
             > eg_hosttable_prefix   :   INT     : Holds the index for WL client table based on requester domain
