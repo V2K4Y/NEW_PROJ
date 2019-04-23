@@ -331,44 +331,38 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 	var refreshData = function(html, pack) {
-		var result_html = "";
-		var c = $.parseHTML(html);
-		var ul_child = c[4].children;
-		var column_count = 3;
-		if (ul_child.length < 3) {
-			var column_count = ul_child.length;
-		}
+		if (!html) return;
+		var result_html = "",
+			data = JSON.parse(html),
+			rawData = data.descendents;
 		if (pack == 'normal') {
-			result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package" style="-moz-column-count:1;-webkit-column-count:1;column-count:1;">`;
+			rawData = data.descendents[Object.keys(rawData)[0]];
 		}
-		else if (pack == 'mega') {
-			result_html += `<ul class="tsUn_ExamLevel_first ts_Bundle ts_MobileBundle" style="-moz-column-count:1;-webkit-column-count:1;column-count:1;">`;
+		if (Object.entries(rawData).length < 3) {
+			column_count = Object.entries(rawData).length;
 		}
-		for (var i=0; i<ul_child.length; i++) {
-			var temp = $.parseHTML(ul_child[i].innerHTML);
+		result_html += `<ul class="tsUn_ExamLevel_first ts_Bundle ts_MobileBundle" style="-moz-column-count:1;-webkit-column-count:1;column-count:1;">`;
+		for (var [key, value] of Object.entries(rawData)) {
+		result_html += `<li class="tsUn_ExamHover mob_bundleListClose"><span title="${key}"><i class="fa fa-check-circle"></i>${key} ${pack=='normal' && value.length>0?'<i class="fa fa-plus ts_Mob_plus" aria-hidden="true"></i>':(pack=='mega'?'<i class="fa fa-plus ts_Mob_plus" aria-hidden="true"></i>':'')}</span>`;
 			if (pack == 'normal') {
-				result_html += `<li class="tsUn_ExamHover"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent}</span>`;
-				result_html += `<ul class="tsUn_ExamLevel_Second">`;
-				var L1_child = temp[1].children;
-				for (var j=0; j<L1_child.length; j++){
-					var temp2 = $.parseHTML(L1_child[j].innerHTML);
-					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+				if (value.length > 0) {
+					result_html += `<div class="Mob_Bundle_Hoverblock Bundle_hideBoxOpen">
+					<ul class="Hover_allExam">`;
+					value.forEach(function (value2) {
+						result_html += `<li title="${value2}">${value2}</li>`;
+					});
+					result_html += `</ul>
+					</div>`;
 				}
-				result_html += `</ul>`;
 			}
 			else if (pack == 'mega') {
-				result_html += `<li class="tsUn_ExamHover mob_bundleListClose"><span title="${temp[0].textContent}"><i class="fa fa-check-circle"></i>${temp[0].textContent} <i class="fa fa-plus ts_Mob_plus" aria-hidden="true"></i></span>`;
 				result_html += `<div class="Mob_Bundle_Hoverblock Bundle_hideBoxOpen">
-				<ul class="Hover_allExam">
-				`;
-				var L1_child = temp[1].children;
-				for (var j=0; j<L1_child.length; j++){
-					var temp2 = $.parseHTML(L1_child[j].innerHTML);
-					result_html += `<li title="${temp2[0].textContent}">${temp2[0].textContent}</li>`;
+					<ul class="Hover_allExam">`;
+				for (var [key1, value1] of Object.entries(value)) {
+					result_html += `<li title="${key1}">${key1}</li>`;
 				}
 				result_html += `</ul>
-				</div>
-				`;
+				</div>`;
 			}
 			result_html += `</li>`;
 		}

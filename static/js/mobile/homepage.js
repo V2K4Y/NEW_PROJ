@@ -187,24 +187,23 @@
         }
 
         $scope.findExamCount = function(html) {
-            var c = $.parseHTML(html);
-            var ul_child = c[4].children;
-            var exam_count = 0;
-            for (var i=0; i<ul_child.length; i++) {
-                var temp = $.parseHTML(ul_child[i].innerHTML);
-                var L1_child = temp[1].children;
-                for(var j=0; j<L1_child.length; j++) {
-                    var temp1 = $.parseHTML(L1_child[j].innerHTML);
-                    if(temp1.length > 1) {
-                        var L2_child = temp1[1].children;
-                        exam_count += L2_child.length;
+            if (!html) return 0;
+            var data = JSON.parse(html),
+                rawData = data.descendents,
+                i = 0;
+            for (var [key, value] of Object.entries(rawData)) {
+                for (var [key1, value1] of Object.entries(value)) {
+                    if (value1.length == 0) {
+                        ++i;
                     }
                     else {
-                        exam_count += 1;
+                        value1.forEach(function(_, index) {
+                            ++i;
+                        });
                     }
                 }
             }
-            return exam_count;
+            return i;
         }
         $scope.getOfferData = function() {
             var req = {
@@ -285,30 +284,43 @@
         }
 
         $scope.getLIfromData = function(html, name, t_type) {
-            var c = $.parseHTML(html);
-            var ul_child = c[4].children;
-            var rHTML = '';
-            var sHTML = '';
-            for (var i=0; i<ul_child.length; i++) {
-                var temp = $.parseHTML(ul_child[i].innerHTML);
-                if(name == 'Mega Package') {
-                    rHTML += `<li title="${temp[0].textContent}">${temp[0].textContent}(${temp[1].children.length})</li>`;
-                    var s_temp = sHTML + ', ' + temp[0].textContent;
+            if (!html) return;
+            var rHTML = '',
+                sHTML = '',
+                data = JSON.parse(html),
+                rawData = data.descendents;
+            if (name != 'Mega Package') {
+                rawData = data.descendents[Object.keys(rawData)[0]];
+                for (var [key, value] of Object.entries(rawData)) {
+                    var i = 1;
+                    value.forEach(function(_, index) {
+                        i = index + 1;
+                    });
+                    rHTML += `<li title="${key}">${key}(${i})</li>`;
+                    var s_temp = sHTML + ', ' + key;
                     if(s_temp.length < 36) {
-                        sHTML += ', ' + temp[0].textContent;
+                        sHTML += ', ' + key;
                     }
+                    
                 }
-                else {
-                    var L1_child = temp[1].children;
-                    for(var j=0; j<L1_child.length; j++) {
-                        var temp1 = $.parseHTML(L1_child[j].innerHTML);
-                        var temp2 = temp1[1] ? $.parseHTML(temp1[1].innerHTML) : temp1;
-                        rHTML += `<li title="${temp1[0].textContent}">${temp1[0].textContent}(${temp2.length})</li>`;
-                        
-                        var s_temp = sHTML + ', ' + temp1[0].textContent;
-                        if(s_temp.length < 36) {
-                            sHTML += ', ' + temp1[0].textContent;
+            }
+            else {
+                for (var [key, value] of Object.entries(rawData)) {
+                    var i = 1;
+                    for (var [key1, value1] of Object.entries(value)) {
+                        if (value1.length == 0) {
+                            i++;
                         }
+                        else {
+                            value1.forEach(function(_, index) {
+                                i++;
+                            });
+                        }
+                    }
+                    rHTML += `<li title="${key}">${key}(${i})</li>`;
+                    var s_temp = sHTML + ', ' + key;
+                    if(s_temp.length < 36) {
+                        sHTML += ', ' + key;
                     }
                 }
             }

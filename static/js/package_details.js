@@ -1,13 +1,5 @@
-(function(){
-	
-	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$window', '$rootScope', '$interval', '$timeout', function($scope, $sce, $http, $window, $rootScope, $interval, $timeout){
-		$scope.toTrustedHTML = function(html) {
-			return $sce.trustAsHtml(html);
-		}
-		function getCookie(key) {
-            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-            return keyValue ? keyValue[2] : null;
-        }
+(function(){	
+	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', function($scope, $sce, $http, $rootScope, $interval, $timeout){
 		$scope.product = [];
 		$scope.totalPrice = 0;
 		$scope.couponApplied = false;
@@ -28,6 +20,15 @@
 		$scope.allSTATES = [];
 		$scope.offlineTXNID = "";
 		$scope.user_data = {};
+		$scope.productDescription = "";
+
+		$scope.toTrustedHTML = function(html) {
+			return $sce.trustAsHtml(html);
+		};
+		function getCookie(key) {
+            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2] : null;
+        }
 		$scope.load = function () {
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
@@ -40,22 +41,23 @@
 				}
 			},1000);
 			getAllStates();
-		}
+		};
 		var get_product_details = function () {
 			$http({method:'GET', url:'/api/v1' + location.pathname, headers:{'Content-Type':'application/json'}}).then(function(response){
 				if (response.data.status) {
 					$scope.product = response.data.result.data;
 					$rootScope.root_user_data = response.data.result.user;
 					$scope.totalPrice = $scope.product[2];
+					$scope.refreshDESC($scope.product[0], $scope.product[1]);
 				}
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");
 	        });
-		}
+		};
 		$scope.pack_discount = function (price, orig_price) {
 			return Math.round(((orig_price-price)/orig_price)*100);
-		}
+		};
 		$scope.applyCoupon = function (couponCode) {
 			$scope.couponLoading = true;
 			$scope.couponError = "";
@@ -90,7 +92,7 @@
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");
 	        });
-		}
+		};
 		$scope.removeCoupon = function () {
 			$scope.couponResponse = {};
 			$scope.totalPrice = $scope.product[2];
@@ -98,7 +100,7 @@
 			$scope.coupon_code = null;
 			$scope.couponID = null;
 			$scope.couponError = "";
-		}
+		};
 		$scope.login = function(username, password) {
 			$scope.loginMSG = "Please Wait...";
 			$(".login_signup_msg").css('border-color', 'lightgreen');
@@ -124,7 +126,7 @@
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
 			});
-		}
+		};
 		$scope.signup = function(name, email, phone_no) {
 			$(".signupLoadingPay").show();
 			$scope.signupERROR = "";
@@ -147,7 +149,7 @@
 			function(){
 				console.log("Something went wrong! Please try again later!!!");
 			});
-		}
+		};
 		$scope.verifyOTP = function (OTP_1, OTP_2, OTP_3, OTP_4, OTP_5, OTP_6) {
 			$(".signupLoadingPay").show();
 			var OTP = OTP_1+OTP_2+OTP_3+OTP_4+OTP_5+OTP_6;
@@ -174,7 +176,7 @@
 			function () {
 				console.log('Something went wrong! Please try again later!');
 			});
-		}
+		};
 		$scope.resendOTP = function () {
 			var req = {method: 'POST',url: "/api/v1/auth/signup/resendotp",data: {"phone": UNI_phone_no},headers: {'Content-Type': 'application/x-www-form-urlencoded'}};
 
@@ -192,7 +194,7 @@
 			function () {
 				console.log('Something went wrong! Please try again later!');
 			});
-		}
+		};
 		function set_timer(time) {
 			var resendTimer = $interval(function(){
 				time--;
@@ -265,7 +267,7 @@
 			function(){
 				console.log('Something went wrong! Please try again later!');
 			});
-		}
+		};
 		$scope.razorpay_st1 = function () {
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
@@ -304,7 +306,7 @@
 			function () {
 				console.log('Something went wrong! Please try again later!');
 			});
-		}
+		};
 		var razorpay_response = function (result) {
 			console.log(result);
 			var req = {
@@ -332,7 +334,7 @@
 			function (error) {
 				console.log('Something went wrong! Please try again later!');
 			});
-		}
+		};
 		$scope.unlock_full_coupon = function () {
 			var coupon_code = $("#coupon_code").val();
 			var product_id = $("#pack_id").val();
@@ -374,7 +376,7 @@
 			function(){
 				console.log("Something went wrong! Please try again later!!");
 			});
-		}
+		};
 		$scope.init_COD = function(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone) {
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
@@ -411,7 +413,7 @@
 			function(){
 				console.log("Something went wrong! Please try again later!");
 			})
-		}
+		};
 		$scope.get_user_data = function() {
 			$("#signupLoadingPayment").fadeIn();
 			$http({
@@ -429,6 +431,28 @@
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
 			});
-		}
+		};
+		$scope.refreshDESC = function (typee, rawDatas) {
+			if (!rawDatas) return;
+			var data = JSON.parse(rawDatas);
+			var rawData = data.descendents;
+			var html = data.description + '<br />';
+			html += '<ul>';
+			for (var [key, value] of Object.entries(rawData)) {
+				html += `<li>${key}`;
+				html += `<ul>`;
+				for (var [key1, value1] of Object.entries(value)) {
+					html += `<li>${key1}`;
+					html += `<ul>`;
+					value1.forEach(function (value2) {
+						html += `<li>${value2}</li>`;
+					});
+					html += `</ul></li>`;
+				}
+				html += `</ul></li>`;
+			}
+			html += `</ul>`;
+			$scope.productDescription = html;
+		};
 	}]);
 })(angular);
