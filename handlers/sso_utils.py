@@ -1,6 +1,9 @@
 """
 Utils defined below help to create a cross-domain cookie authentication flow.
-This flow enables a user logged in at "abc.com", to auto-login at "def.abc.com".
+This flow enables a user logged in at "abc.com", to auto-login at "def.abc.com",
+where:
+    • "abc.com" is Primary Domain
+    • "def.abc.com" is Test Series Domain
 
 This will require exchanging cookie for user details from between app servers of "abc.com" and "def.abc.com".
 Ones user details are obtained we can invoke the function "autoLoginSignupSSO()".
@@ -60,7 +63,7 @@ async def autoLoginSignupSSO(self, json_data):
         await self.set_current_user(uid, json_data['user_name'], 9)
 
 
-def validateSSLoginEndpointResponse(json_data):
+def validateSSOLoginEndpointResponse(json_data):
     """
     Below fuction has a copy in shaman project.
     Do update it there in case of any logic change.
@@ -131,7 +134,7 @@ async def SSOUsingCrossDomainCookie(self):
             json_data = await resp.json()
 
         # Check 2: Ensure response is in proper format
-        if validateSSLoginEndpointResponse(json_data):
+        if validateSSOLoginEndpointResponse(json_data):
             user_data = json_data['user_info']
             user_info = {
                 # All the json keys obtained in response are openid compliant except `phone`
@@ -171,11 +174,13 @@ def crossDomainCookie_DELETE(self):
         # Delete session cookies (wordpress_logged_in_<id>, wordpress_sec_<id>)
         logged_in_cookie_name = wp_logged_in_cookie.popitem()[0]
         self.clear_cookie(name=logged_in_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
-        session_cookie_name = logged_in_cookie_name.replace('logged_in_', 'sec_')
+        session_cookie_name = logged_in_cookie_name.replace('logged_in', 'sec')
         self.clear_cookie(name=session_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
-        # Delete admin cookie set on admin path
-        # We are using a separate function because Tornado's "clear_cookie" can't delete multiple cookie with same name.
-        # We have a business case for this, as cookie name is same, with "domain" and/or "path" being different
+        """
+        >> Delete admin cookie set on admin path
+        >> We are using a separate function because Tornado's "clear_cookie" can't delete multiple cookie with same name.
+           We have a business case for this, as cookie name is same, with "domain" and/or "path" being different
+        """
         expireCookie(self.add_header, logged_in_cookie_name, self.eg_hosttable_meta['cookie_domain'], "/wp-admin")
 
 
