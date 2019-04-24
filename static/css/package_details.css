@@ -646,3 +646,139 @@ body{
 .otp_verify_block {
     display: inline-flex;
 }
+
+.TS_payPkg_Info {
+    transform: unset;
+}
+.TS_desc_Tag {
+    top: -20px;
+}
+.TS_payExamsName {
+    padding: 6px 0 0 0px;
+    list-style: none;
+    display: block;
+    overflow: hidden;
+}
+.TS_payExamsName li,.pay_Bundle_Hoverblock .Hover_allExam li {
+    width: 50%;
+    float: left;
+    padding: 0 9px 0 0;
+    color: #8e8e8e;
+    cursor: pointer;
+}
+.TS_payExamsName li .pkgTopic,.pay_Bundle_Hoverblock .Hover_allExam li span {
+    display: inline-block;
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.TS_payExamsName li .fa {
+    border: 1px solid #a4a4a4;
+    border-radius: 50%;
+    padding: 2px 5px;
+    font-size: 9px;
+    display: inline-block;
+    margin-left: 10px;
+}
+.TS_payExamsName > li::before,.tsUn_allExam > li::before,
+.Hover_allExam > li::before{
+    display: inline-block;
+    content: '';
+    -webkit-border-radius: .375rem;
+    border-radius: .375rem;
+    height: .5rem;
+    width: .5rem;
+    margin-right: 2px;
+    background-color: #989494;
+    vertical-align: text-top;
+}
+.TS_payExamsName > li:hover::before{
+    background-color: #ea8281;
+}
+
+.tsUn_ExamHover:hover .pkgTopic{
+    color: #ea8281;
+}
+.tsUn_ExamHover:hover .tsUn_allExam {
+    display: block;
+}
+.tsUn_allExam {
+    padding: 15px 15px;
+    position: absolute;
+    background: #fff;
+    width: 275px;
+    border-radius: 9px;
+    z-index: 999;
+    display: none;
+    list-style: none;
+    box-shadow: 0 0 6px #e7e1e1,0 2px 2px #cecece;
+}
+.tsUn_allExam li {
+    font-size: 12px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 2px 9px 2px 0px;
+}
+.tsUn_allExam > li::before {
+    vertical-align: middle;
+}
+.tsUn_allExam::after {
+    bottom: 100%;
+    left: 13%;
+    border: solid transparent;
+    content: " ";
+    height: 0;
+    width: 0;
+    position: absolute;
+    pointer-events: none;
+    border-color: transparent;
+    border-bottom-color: #fff;
+    border-width: 10px;
+    margin-left: -10px;
+}
+
+.pay_ExamLevel_first {
+    list-style: none;
+    padding: 11px 0 0 0;
+    margin: 0px;
+}
+.pay_ExamLevel_first li span {
+    display: block;
+    padding: 4px 0;
+}
+.pay_ExamLevel_first li .fa {
+    color: #82d97a;
+    font-size: 14px;
+    margin-right: 8px;
+}
+.pay_ExamLevel_first li .ts_Mob_plus {
+    color: #bdbdbd;
+    background: #f3f3f3;
+    padding: 3px 7px;
+    font-size: 11px;
+    border-radius: 50px;
+}
+.pay_Bundle_Hoverblock {
+    width: 100%;
+    border: 1px solid #e6e6e6;
+    padding: 10px 10px;
+    background: #fff;
+    border-radius: 7px;
+    margin-top: 10px;
+}
+.pay_Bundle_Hoverblock .Hover_allExam {
+    padding: 0 0;
+    list-style-type: none;
+    overflow: hidden;
+    display: block;
+}
+.pay_Bundle_Hoverblock .Hover_allExam li span {
+    padding: 0px 0;
+}
+.pay_Bundle_Hoverblock .Hover_allExam li {
+    font-size: 13px;
+    color: #565656;
+}
+

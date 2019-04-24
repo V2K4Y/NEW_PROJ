@@ -40,6 +40,31 @@
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_desktop">
+								<span class="TS_desc_Tag">Description</span>
+								<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
+								<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)">
+									<!-- <li class="tsUn_ExamHover"> <span class="pkgTopic"> JEE main<i class="fa fa-exclamation" aria-hidden="true"></i> </span>  
+										 <div class="tsUn_Hoverblock">
+											<ul class="tsUn_allExam">
+												<li>AP Polycet</li>
+												<li>APPSC (Welfare Officer)</li>
+												<li>Panchayath Development Officer (PDO)</li>
+												<li>PUNSUP (Food Inspector)</li>
+												<li>Prasar Bharti</li>
+												<li>OPSC (Assistant Section Officer)</li>
+												<li>CBEE - M.Sc. (BT) - JNU</li>
+												<li>EPFO</li>
+												<li>AP Village Revenue Officer</li>
+												<li>NAC-TECH (NASSCOM)</li>
+											</ul>
+										</div>
+									</li>
+									<li class="tsUn_ExamHover"> <span class="pkgTopic"> JEE main <i class="fa fa-exclamation" aria-hidden="true"></i></span> </li> -->
+								</ul>
+							</div>
+
+
+							<!-- <div class="TS_payPkg_Info payPkg_Info_desktop">
 								<span class="TS_desc_Tag">Details</span>
 								<p class="TS_pkgDesText desc-more" ng-bind-html="toTrustedHTML(productDescription)"></p>
 							</div>
@@ -51,7 +76,7 @@
 							</div>
 							<div class="show-more-style payPkg_Info_desktop">
 								<a href="javascript:void(0)" id="show_more_less">Show More</a>
-							</div>
+							</div> -->
 						</div>
 						<div class="pay_borderBottom"></div>
 						<div class="TS_pay_promoCode" ng-if="!couponApplied">

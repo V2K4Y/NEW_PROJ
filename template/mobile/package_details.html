@@ -39,7 +39,19 @@
 								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
-							<div class="TS_payPkg_Info payPkg_Info_desktop">
+							<div class="TS_payPkg_Info payPkg_Info_mobile">
+								<span class="TS_desc_Tag">Description <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
+								<div class="tsPay_profSetOpenNext">
+									<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
+									<ul class="pay_ExamLevel_first ts_Bundle payPkg_Info_mobile" ng-bind-html="toTrustedHTML(productDescriptionMobile)">
+									</ul>
+								</div>
+							</div>
+							
+							
+							
+							
+							<!-- <div class="TS_payPkg_Info payPkg_Info_desktop">
 								<span class="TS_desc_Tag">Details</span>
 								<p class="TS_pkgDesText desc-more" ng-bind-html="toTrustedHTML(productDescription)"></p>
 							</div>
@@ -51,7 +63,7 @@
 							</div>
 							<div class="show-more-style payPkg_Info_desktop">
 								<a href="javascript:void(0)" id="show_more_less">Show More</a>
-							</div>
+							</div> -->
 						</div>
 						<div class="pay_borderBottom"></div>
 						<div class="TS_pay_promoCode" ng-if="!couponApplied">
@@ -372,10 +384,12 @@
 		$(document).ready(function() {
 			$('.Coach_select').select2();
 			$(".tsPay_profSetOpen").hide();
+			$(".tsPay_profSetOpenNext").hide();
 			$(".tsPay_profSetClose").show();
 			
-			$('.tsPay_profSetClose').click(function(){
-				$( this ).find(".tsPay_profSetOpen").slideToggle();
+			$('.TS_desc_Tag').click(function(){
+				// $(".tsPay_profSetOpen").slideToggle();
+				$(".tsPay_profSetOpenNext").slideToggle();
 				$(this).find('.DBArrow').toggleClass('fa fa-angle-down fa fa-angle-up');
 			});
 			$('[data-toggle="tooltip"]').tooltip();

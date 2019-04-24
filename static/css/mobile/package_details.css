@@ -215,3 +215,51 @@ body{
     display: block;
     text-align: center;
 }
+.TS_payPkg_Info {
+  transform: unset;
+}
+.TS_desc_Tag {
+  top: -20px;
+}
+.pay_ExamLevel_first {
+  list-style: none;
+  padding: 11px 0 0 0;
+  margin: 0px;
+}
+.pay_ExamLevel_first li span {
+  display: block;
+  padding: 4px 0;
+}
+.pay_ExamLevel_first li .fa {
+  color: #82d97a;
+  font-size: 14px;
+  margin-right: 8px;
+}
+.pay_ExamLevel_first li .ts_Mob_plus {
+  color: #bdbdbd;
+  background: #f3f3f3;
+  padding: 3px 7px;
+  font-size: 11px;
+  border-radius: 50px;
+}
+.pay_Bundle_Hoverblock {
+  width: 100%;
+  border: 1px solid #e6e6e6;
+  padding: 10px 10px;
+  background: #fff;
+  border-radius: 7px;
+  margin-top: 10px;
+}
+.pay_Bundle_Hoverblock .Hover_allExam {
+  padding: 0 0;
+  list-style-type: none;
+  overflow: hidden;
+  display: block;
+}
+.pay_Bundle_Hoverblock .Hover_allExam li span {
+  padding: 0px 0;
+}
+.pay_Bundle_Hoverblock .Hover_allExam li {
+  font-size: 13px;
+  color: #565656;
+}
