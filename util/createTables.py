@@ -349,7 +349,7 @@ CREATE TABLE eg_coupon_group_payment_temp_session (
     user_id INTEGER NOT NULL,
     coupongroup_id INTEGER NOT NULL,
     txnid VARCHAR(255) UNIQUE NOT NULL,
-	gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
