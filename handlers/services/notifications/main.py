@@ -1,0 +1,130 @@
+from .registered_notifications import (
+    NOTIFICATION_USER_SIGNUP_USER
+)
+
+from .registered_delivery_agents import (
+    delivery_GMAIL, delivery_sendPulse
+)
+
+from os import getenv
+import json
+
+####################################################################################################################
+# Register all the notifications here
+NOTIFICATIONS = dict()
+NOTIFICATIONS['NOTIFICATION_USER_SIGNUP_USER'] = NOTIFICATION_USER_SIGNUP_USER
+####################################################################################################################
+
+####################################################################################################################
+# Register all the delivery agents here
+DELIVERY_AGENTS = dict()
+DELIVERY_AGENTS[0] = delivery_GMAIL
+DELIVERY_AGENTS[1] = delivery_sendPulse
+####################################################################################################################
+
+#########################################################################################################
+
+class Mail_Notification:
+    '''
+    This class is responsible for generating the mail content, and forwarding it to the mail delivery agent.
+    It enriches the content of mail_data:
+        • From any of the registered class in NOTIFICATIONS, which gets following Data
+            {
+                'subject': None,
+                'message': None,
+                'to'  : {'name': None, 'email': None},
+            }
+
+        • From function: updateDeliveryAgentData(), which gets following Data as well as "delivery_agent_info"
+            {
+                'from': {'name': None, 'email': None}
+            }
+    
+    Core variables:
+        • mail_data
+            {
+                'subject': None,
+                'message': None,
+                'to'  : {'name': None, 'email': None},
+                'from': {'name': None, 'email': None}
+            }
+
+        • delivery_agent_info
+            {
+                'agent_code': None,
+                'agent_data': None
+            }
+    '''
+    def __init__(self, connection, eg_hosttable_prefix, event_name, audience_name, data_id):
+        #######################################################
+        # Core variables
+        self.connection = connection                        # DB Connection shared with current & dependant classes
+        self.eg_hosttable_prefix = eg_hosttable_prefix      # Whitelabel doamain. Can be used to replace domain specific parts
+        self.event_name = event_name                        # Event name for the notification
+        self.audience_name = audience_name                  # Audience name for the notification
+        self.data_id = data_id                              # Data handle specific to the notification. Differes according to notification e.g. user_id, transaction id, etc.
+        #######################################################
+        self.notification_id = None
+        #######################################################
+        self.mail_data = None                               # After getting enriched from one of the Notification class, it will be passed to the delivery agent
+        self.delivery_agent_info = None                     # After getting enriched in updateDeliveryAgentData(), it will be passed to the delivery agent
+        #######################################################
+
+    async def isNotificationActive(self):
+        q = "SELECT ID, enabled FROM eg_notifications WHERE event_name=$1 AND audience_name=$2;"
+        res = await self.connection.fetchrow(q, self.event_name, self.audience_name)
+        self.notification_id = res['id']
+        return res['enabled']
+
+    async def updateMailData(self):
+        '''
+        Updates the core variable "maildata"
+        '''
+        class_name = 'NOTIFICATION_%s_%s' % (self.event_name, self.audience_name)
+        notification = NOTIFICATIONS.get(class_name)
+        if notification:
+            self.mail_data = await notification(self.connection, self.eg_hosttable_prefix, self.notification_id, self.data_id).getMailData()
+        else:
+            print('@@ INVALID NOTIFICATION CLASS NAME:', class_name)
+            raise Exception
+
+    async def updateDeliveryAgentData(self):
+        '''
+        Updated the core variable "delivery_agent_info"
+        '''
+        meta_data = {'name_brand': None, 'notif_email': None, 'notif_delivery_agent': None}
+        q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+        results = await self.connection.fetch(q, self.eg_hosttable_prefix, meta_data.keys())
+        for res in results: meta_data[res['meta_key']] = res['meta_value']
+
+        # Update "send to email" & "delivery agent info"
+        self.mail_data['from'] = {'name': meta_data['name_brand'], 'email': meta_data['notif_email']}
+        self.delivery_agent_info = meta_data['notif_delivery_agent']
+
+        # If the "send to email" & "delivery_agent_info" are not defined, fallback to EduGorilla sending details
+        if not (self.mail_data['from']['email'] and self.delivery_agent_info):
+            self.mail_data['from']['email'] = getenv('DEFAULT_NOTIFICATION_EMAIL')
+            self.delivery_agent_info = getenv('DEFAULT_NOTIFICATION_DELIVERY_AGENT')
+
+        # Finally decode the JSON data
+        self.delivery_agent_info = json.loads(self.delivery_agent_info)
+
+    async def send(self):
+        '''
+        Final function to send mail
+        '''
+        DA = DELIVERY_AGENTS[self.delivery_agent_info['agent_code']]            # Get the correct delivery agent using the agent code
+        await DA(self.mail_data, self.delivery_agent_info)                      # Send the standard data format to delivery agent
+
+    async def main(self):
+        if await self.isNotificationActive():                                   # Check if notification is active
+            await self.updateMailData()                                         # Update mail_data
+            if self.mail_data:
+                await self.updateDeliveryAgentData()                            # Update delivery agent data
+                await self.send()                                               # Send mail
+            else:
+                print('>> No active message associated with the notification')
+        else:
+            print('>> Notification is not active for: %s <--> %s' % (self.event_name, self.audience_name))
+
+#########################################################################################################

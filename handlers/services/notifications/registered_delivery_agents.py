@@ -1,0 +1,89 @@
+"""
+Its mandatory for all delievery agent functions to be Asynchronous.
+All blocking calls must be run in executor.
+The format of input variables are:
+    • mail_data
+        {
+            'subject': None,
+            'message': None,
+            'to'  : {'name': None, 'email': None},
+            'from': {'name': None, 'email': None}
+        }
+
+    • delivery_agent_info
+        {
+            'agent_code': None,
+            'agent_data': None
+        }
+"""
+
+from tornado.ioloop import IOLoop
+import aiohttp
+import smtplib, json
+
+async def delivery_GMAIL(mail_data, delivery_agent_info):
+    def blockingCall():
+        print('>> MAIL SEND START')
+        GMAIL_USER = ''  
+        GMAIL_PASS = ''
+        #########################################################
+        email_components = [
+            "From: %s" % GMAIL_USER,
+            "To: %s" % mail_data['send_to'],
+            "Subject: %s" % mail_data['subject'],
+            "",
+            mail_data['message']
+        ]
+        email_text = "\r\n".join(email_components)
+        #########################################################
+        session  = smtplib.SMTP_SSL('smtp.gmail.com', 465)
+        print('  | Session started:', session)
+        r = session.login(GMAIL_USER, GMAIL_PASS)
+        print('  | User logged in : ', r)
+        r = session.sendmail(GMAIL_USER, mail_data['send_to'], email_text)
+        print('  | Msg sent status: ', r)
+    await IOLoop.current().run_in_executor(None, blockingCall)
+
+
+async def delivery_sendPulse(mail_data, delivery_agent_info):
+    '''
+    Docs: https://sendpulse.com/integrations/api/smtp
+    '''
+    async def getAccessToken():
+        auth_token_url = 'https://api.sendpulse.com/oauth/access_token'
+        data = {
+            "grant_type": "client_credentials",
+            "client_id": delivery_agent_info['agent_data']['client_id'],
+            "client_secret": delivery_agent_info['agent_data']['client_secret']
+        }
+        async with aiohttp.ClientSession() as session:
+            resp = await session.post(auth_token_url, data=data)
+            data = await resp.json()
+            return data['access_token']
+
+    async def send(auth_token, data):
+        mail_template = "<table></table>"
+        data['html'] = mail_template
+        send_url = 'https://api.sendpulse.com/smtp/emails'
+        headers = {'Authorization': 'Bearer %s' % auth_token}
+        mail_data = {'email': json.dumps(data)}
+        async with aiohttp.ClientSession() as session:
+            await session.post(send_url, data=mail_data, headers=headers)
+
+    # Form data
+    data = {
+        "text": mail_data['message'],
+        "subject": mail_data['subject'],
+        "from": {
+            "name": mail_data['from']['name'],
+            "email": mail_data['from']['email']
+        },
+        "to": [
+            {
+                "name": mail_data['to']['name'],
+                "email": mail_data['to']['email']
+            }
+        ]
+    }
+    auth_token = await getAccessToken()     # Get auth token
+    await send(auth_token, data)            # Send mail
