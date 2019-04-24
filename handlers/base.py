@@ -1,15 +1,14 @@
-from tornado.web import RequestHandler, HTTPError
-from tornado.ioloop import IOLoop
 import functools
-from uuid import uuid4
 from datetime import datetime, timedelta
-import bleach, aiohttp
 from hashlib import sha256
+from uuid import uuid4
 
-from .sso_utils import (
-    SSOUsingCrossDomainCookie,
-    expireCookie
-)
+import aiohttp
+import bleach
+from tornado.ioloop import IOLoop
+from tornado.web import HTTPError, RequestHandler
+
+from .sso_utils import SSOUsingCrossDomainCookie, expireCookie
 
 #############################################################
 '''

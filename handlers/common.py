@@ -1,11 +1,13 @@
-from .base import BaseHandler
-import tornado.ioloop
 import os
-from tornado.web import authenticated
-from settings import seo_transform
 from datetime import datetime
 from urllib.parse import urlencode
 
+import tornado.ioloop
+from tornado.web import authenticated
+
+from settings import seo_transform
+
+from .base import BaseHandler
 from .sso_utils import crossDomainCookie_DELETE
 
 ##############################################
@@ -76,9 +78,7 @@ class ECatalog_L0Single(BaseHandler):
                 res = await connection.fetchval(q, int(L0_id))
         if res:
             if seo_transform(res) == L0_name.lower():
-                data = {
-                    'L0_name': res
-                }
+                data = { 'L0_name': res }
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
@@ -96,7 +96,7 @@ class ECatalog_L1Single(BaseHandler):
                         SELECT LX1.exam_name AS L1_name, LX1.parent_id
                         FROM eg_exams AS LX1
                         WHERE LX1.ID = $1
-                    ) AS L1 ON L0.ID = L1.parent_id
+                    ) AS L1 ON L0.ID = L1.parent_id;
                     '''
                 res = await connection.fetchrow(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)

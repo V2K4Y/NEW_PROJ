@@ -1,10 +1,12 @@
 import argparse
-import settings
 import os
 import traceback
-import tornado.web
+
 import tornado.ioloop
+import tornado.web
+
 import handlers
+import settings
 
 
 class Application(tornado.web.Application):

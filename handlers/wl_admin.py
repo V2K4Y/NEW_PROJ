@@ -1,15 +1,19 @@
-from .base import BaseHandler, userLevel7, userLevel6, userLevel5
-from tornado.web import escape, HTTPError
-from settings import replaceImage, replaceSupSub, saveFileUsingFileHandle, seo_transform
-from settings import initializeWhiteLabelClientConfig, updatePackInfo, updateCouponPopupJSON
-from settings import broadcastUpdate, updateNewL3packageMap, privilegeClientL1L2L3L4Creation
-from .api import awaitPaymentSuccess, L2Details
 import os
-from uuid import uuid4
-from hashlib import sha256
-from datetime import datetime
 from collections import OrderedDict
+from datetime import datetime
+from hashlib import sha256
+from uuid import uuid4
 
+from tornado.web import HTTPError, escape
+
+from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
+                      privilegeClientL1L2L3L4Creation, replaceImage,
+                      replaceSupSub, saveFileUsingFileHandle, seo_transform,
+                      updateCouponPopupJSON, updateNewL3packageMap,
+                      updatePackInfo)
+
+from .api import L2Details, awaitPaymentSuccess
+from .base import BaseHandler, userLevel5, userLevel6, userLevel7
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
     'site_info': {
@@ -1356,20 +1360,20 @@ class ajaxCW_Homepage(BaseHandler):
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_banner';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
-        if self.get_argument('slider', None) is not None:
+        elif self.get_argument('slider', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
-        if self.get_argument('masthead', None) is not None:
+        elif self.get_argument('masthead', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_masthead';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
                     res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
-        if self.get_argument('homepage_black_strip', None) is not None:
+        elif self.get_argument('homepage_black_strip', None) is not None:
             # Single Handle for Homapage black strip
             if self.get_argument('get_data', None) is not None:
                 # Used to get the json file_name if exists
@@ -2074,6 +2078,7 @@ class ajaxPackages(BaseHandler):
                 q = "UPDATE eg_%s_exam_package_wl_client SET pack_orig_price=$1, pack_curr_price=$2 WHERE ID=$3;" % self.eg_hosttable_prefix
                 await connection.execute(q, pack_orig_price, pack_curr_price, pack_id)
         return self.write("1")
+
 
 class ajaxCouponStatus(BaseHandler):
     @userLevel6

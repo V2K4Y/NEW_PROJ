@@ -11,8 +11,10 @@ Ones user details are obtained we can invoke the function "autoLoginSignupSSO()"
 Note: "autoLoginSignupSSO()" also gets called from another SSO flow, where user login is reuqired through popup.
 """
 
+import random
+import re
+
 import aiohttp
-import random, re
 from tornado.web import HTTPError
 
 
