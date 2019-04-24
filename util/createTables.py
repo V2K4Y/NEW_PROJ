@@ -337,8 +337,42 @@ CREATE TABLE eg_coupongroup_package_map (
     UNIQUE(coupongroup_id, package_id)
 );
 '''
+#############################
+'''
+Table : eg_coupon_group_payment_temp_session is used to store the temporary sessions of transactions which were not proceeded to completion
+Table : eg_coupon_group_payments is used to store the successfull transaction details of payment of purchasing coupons
+'''
+eg_coupon_group_payment_temp_session = '''
+CREATE TABLE eg_coupon_group_payment_temp_session (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupongroup_id INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+	gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 
-
+eg_coupon_group_payments = '''
+CREATE TABLE eg_coupon_group_payments (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupongroup_id INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);'''
+#################################
 '''
 Coupon Types:
     ## Type 1 (NO-LOGIN)
@@ -912,6 +946,8 @@ async def addMainTables(pool):
             await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
+            await connection.execute(eg_coupon_group_payment_temp_session)
+            await connection.execute(eg_coupon_group_payments)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=False):
     if not brand_name:
