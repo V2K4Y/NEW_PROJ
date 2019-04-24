@@ -1,5 +1,5 @@
 from .registered_notifications import (
-    NOTIFICATION_USER_SIGNUP_USER
+    NOTIFICATION_USER_SIGNUP_USER, NOTIFICATION_COMPANY_ADMIN_SIGNUP_USER
 )
 
 from .registered_delivery_agents import (
@@ -13,6 +13,7 @@ import json
 # Register all the notifications here
 NOTIFICATIONS = dict()
 NOTIFICATIONS['NOTIFICATION_USER_SIGNUP_USER'] = NOTIFICATION_USER_SIGNUP_USER
+NOTIFICATIONS['NOTIFICATION_COMPANY_ADMIN_SIGNUP_USER'] = NOTIFICATION_COMPANY_ADMIN_SIGNUP_USER
 ####################################################################################################################
 
 ####################################################################################################################
@@ -22,7 +23,7 @@ DELIVERY_AGENTS[0] = delivery_GMAIL
 DELIVERY_AGENTS[1] = delivery_sendPulse
 ####################################################################################################################
 
-#########################################################################################################
+####################################################################################################################
 
 class Mail_Notification:
     '''

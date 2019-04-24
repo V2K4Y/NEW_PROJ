@@ -13,9 +13,9 @@ def datetime_UTC_ToLocal(utc_time):
     return utc_time.astimezone(tz=tz.gettz('Asia/Kolkata'))
 
 def preProcessor(key_dict, message_content):
-    '''
+    """
     This function is responsible for separating short_codes in message with the dynamic content.
-    '''
+    """
     def replaceRegex(match, original_string):
         replace_short_code = key_dict.get(match.group(2), match.group(1))
         updated_string = original_string[:match.span()[0]] + replace_short_code
@@ -40,26 +40,3 @@ def preProcessor(key_dict, message_content):
         if time.time() - start_time > 0.5:
             break
     return parsed_content
-
-
-####################################### AUDIENCE SHORTCODES GETTER ###########################################
-
-async def AUD_USER_ByUserID(connection, eg_hosttable_prefix, user_id):
-    q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
-    res = await connection.fetchrow(q, user_id)
-    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='name_brand';"
-    company_name = await connection.fetchval(q, eg_hosttable_prefix)
-    DS = {'user_name': res['user_name'], 'user_phone': res['user_phone'], 'user_email': res['user_email'], 'company_name': company_name}
-    return DS
-
-#############################################################################################################
-
-
-########################################## EVENTS SHORTCODES GETTER #########################################
-
-async def EVE_USER_SIGNUP_ByUserID(connection, eg_hosttable_prefix, user_id):
-    q = "SELECT date_created FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
-    date_created = await connection.fetchval(q, user_id)
-    return {'signup_datetime':  datetime_Readable(datetime_UTC_ToLocal(date_created))}
-
-#############################################################################################################
