@@ -104,6 +104,7 @@ function editL2Desc(obj) {
                 $(`#exam_sidebar_title_${FIELD_COUNT + 1}`).val(dt['sidebar_title']);
                 $(`#exam_title_${FIELD_COUNT + 1}`).val(dt['card_title']);
                 $(`#exam_desc_${FIELD_COUNT + 1}`).trumbowyg('html', dt['card_desc']);
+                $(`#delete_field_${FIELD_COUNT + 1}`).html(`Delete ${dt['sidebar_title']}`);
                 FIELD_COUNT = FIELD_COUNT + 1;
             });
         },
@@ -147,8 +148,7 @@ function addField() {
         var html = 
             `
             <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                <small class="text-muted">Field ${FIELD_COUNT+1}</small><br>
-                <div class="form-group row">
+                <div class="form-group row mt-2">
                     <label class="col-md-3 col-form-label">Side-bar Title :</label>
                     <div class="col-md-9">
                         <input class="form-control exam_sidebar_title" type="text" name="exam_sidebar_title_${FIELD_COUNT+1}" id="exam_sidebar_title_${FIELD_COUNT+1}" required>
@@ -165,11 +165,11 @@ function addField() {
                     <div class="col-md-9">
                         <textarea class="exam_desc" id="exam_desc_${FIELD_COUNT+1}" name="exam_desc_${FIELD_COUNT+1}" required>
                         </textarea>
-                        <div class="help-block text-muted">Edit Here or visit <a href="https://html-online.com/editor/">this site</a> and paste the HTML code here.</div>
+                        <div class="help-block text-muted">You can visit this <a href="https://html-online.com/editor/" target="_blank">site</a> for more editing features. Then paste the code HTML back here.</div>
                     </div>
                 </div>
                 <div class="form-group text-center">
-                    <button class="delete_field btn btn-sm btn-outline-danger" type="button" onclick="deleteField(this);">Delete Field ${FIELD_COUNT+1}</button>
+                    <button class="delete_field btn btn-sm btn-outline-danger" type="button" onclick="deleteField(this);">Delete</button>
                 </div>
             </div>
         `;
@@ -190,7 +190,6 @@ function deleteField(obj) {
         // Update field number for remaining element in DOM and there id's and name of elements
         $('#fields_card .callout').each(function(idx, node) {
             $(node).find('small').html(`Field ${idx+1}`);                                               // Changing number in feild card
-            $(node).find('.delete_field').html(`Delete Field ${idx+1}`);                                // Changing the number in the delete button
             $(node).find('.exam_sidebar_title').attr("id", `exam_sidebar_title_${idx+1}`);              // Changing the id with appropriate number
             $(node).find('.exam_sidebar_title').attr("name", `exam_sidebar_title_${idx+1}`);            // Changing the name with appropriate number
             $(node).find('.exam_title').attr("id", `exam_title_${idx+1}`);                              // Changing the id with appropriate number
@@ -244,8 +243,7 @@ function addFieldHtml() {
     var html =
     `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-            <small class="text-muted">Field ${FIELD_COUNT + 1}</small><br>
-            <div class="form-group row">
+            <div class="form-group row mt-2">
                 <label class="col-md-3 col-form-label">Side-bar Title :</label>
                 <div class="col-md-9">
                     <input class="form-control exam_sidebar_title" type="text" name="exam_sidebar_title_${FIELD_COUNT + 1}" id="exam_sidebar_title_${FIELD_COUNT + 1}" required>
@@ -266,7 +264,7 @@ function addFieldHtml() {
                 </div>
             </div>
             <div class="form-group text-center">
-                <button class="delete_field btn btn-sm btn-outline-danger" type="button" onclick="deleteField(this);">Delete Field ${FIELD_COUNT + 1}</button>
+                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_field_${FIELD_COUNT + 1}" onclick="deleteField(this);"></button>
             </div>
         </div>
     `;
@@ -275,17 +273,31 @@ function addFieldHtml() {
 }
 
 function buttonBackClick() {
+    $('#fields_card').html('');
+    FIELD_COUNT = 0;
     $('#step_2').hide();
     $('.card_001').fadeIn(1000);
     $('#card_3').fadeIn(1000);
+
 }
 
 function hideAndSeek() {
-    $('.card_001').hide();
-    $('#card_3').hide();
-    $('#step_2').fadeIn(1000);
-    $('#L2_id').val($('#L2').val());
-    addField();
+    var form_valid = true;
+    $.each($('#step_1').find('form'), function(_, form) {
+        if(!form.checkValidity()) {
+            $(form).find(':submit').click();
+            form_valid = false;
+            alertUpdate(0, "Required fields missing");
+            return false;
+        }
+    });
+    if(form_valid) {
+        $('.card_001').hide();
+        $('#card_3').hide();
+        $('#step_2').fadeIn(1000);
+        $('#L2_id').val($('#L2').val());
+        addField();
+    }
 }
 
 function submit() {
