@@ -9,9 +9,57 @@
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Coupons Allotment</strong>
+                <strong>Status</strong>
+            </div>
+            <div class="card-body coupon_allotment">
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12  col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Purchase</strong>
             </div>
             <div class="card-body">
+                <div id="coupons">
+                    <form>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label" for="coupon_name">Coupon Type</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="coupon_name" name="coupon_name" required>
+                                </select>
+                                <input type="submit" style="display:none;">
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label" for="coupon_quantity">Quantity</label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="number" min="1" id="coupon_quantity" name="coupon_quantity" onchange="" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="mb-4 signupLoadingPay" id="signupLoadingPayment" style="display:none;">
+                <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="payUsingRazorpay()">
+                    <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12  col-md-12" style="display:none;">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Coupons Status</strong>
+            </div>
+            <div class="card-body">
+                <div id="requested_coupons">
+                </div>
             </div>
         </div>
     </div>
@@ -19,5 +67,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://apis.google.com/js/platform.js" async defer></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="{{ static_url('js/wl_admin/coupons/status.js') }}"></script>
 {% end %}
