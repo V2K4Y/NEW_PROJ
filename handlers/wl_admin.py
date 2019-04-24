@@ -2112,11 +2112,11 @@ class ajaxCoupons(BaseHandler):
             data = [[ins['group_name'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']] for ins in insight]
             self.set_header("Content-Type", "application/json; charset=UTF-8")
             self.write(escape.json_encode(data))
-        elif action == "get_coupons_data":
-            # this is used to fill all coupon types available in the dropdown for purchasing
+        elif action == "get_all_coupon_groups":
+            # this is used to fill all coupon groups available in the dropdown for purchasing
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, group_name FROM eg_coupon_groups;"
+                    q = "SELECT id, group_name FROM eg_coupon_groups ORDER BY group_code;"
                     res = await connection.fetch(q)
             data = [ [dt['id'], dt['group_name']] for dt in res ]
             self.write_api_response(data)
@@ -2132,7 +2132,7 @@ class ajaxCoupons(BaseHandler):
             
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # used for fetching the name, phone_number and user_email of the user who is proceeding with the coupon purchase
+                    # used for fetching the name, phone_number and user_email of the user used for submitting the payment gateway
                     q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                     user = await connection.fetchrow(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
@@ -2165,12 +2165,12 @@ class ajaxCoupons(BaseHandler):
             if payment_response['status']:
                 # Authorize payment in local table on success
                 result = payment_response['result']
-                return await awaitCouponPaymentSuccess(self, result['gateway_txnid'], result['amount'])
+                return await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
             else:
                 return self.write_api_response("", False, payment_response['msg'])
 
 
-async def awaitCouponPaymentSuccess(self, gateway_txnid, amount):
+async def awaitCouponPaymentSuccess(self, gateway_txnid):
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = "DELETE FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
@@ -2179,13 +2179,10 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid, amount):
             if temp_session:
                 # Updaing eg_coupon_group_payments 
                 q = "INSERT INTO eg_coupon_group_payments (origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
-                transaction_id = await connection.fetchval(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], amount)
+                transaction_id = await connection.fetchval(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['amount'])
                 self.settings['log'].info(" ## DB_CALL: Updated eg_coupon_group_payments for gateway_txnid %s and transaction_id %s." % (gateway_txnid, transaction_id) )
 
-    if self.x_device_auth_mech == 'header_based':
-        self.write_api_response(1)
-    else:
-        self.redirect("/wl_admin/coupons/status")
+    self.write_api_response(1)
 
 class ajaxPublishPending(BaseHandler):
     @userLevel7

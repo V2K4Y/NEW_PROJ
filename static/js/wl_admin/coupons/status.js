@@ -43,7 +43,7 @@ function getStatus() {
 }
 
 function fillCoupons() {
-    var url = "/api/v1/coupon/status?action=get_coupons_data"
+    var url = "/api/v1/coupon/status?action=get_all_coupon_groups"
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
