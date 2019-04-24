@@ -2233,46 +2233,69 @@ class PayUMoneyPostPayment(BaseHandler):
             return self.write_api_response("", False, "payu error")
 
 
+async def verifyrazorPayPostPayment(payment_id, order_id, signature):
+    '''
+    This function is separated for re-use in other places like coupon payment in wl-admin
+    '''
+    resp = {'status': False, 'msg': None, 'result': None}
+
+    if not payment_id:
+        resp['msg'] = 'payment id required'
+        return resp
+    elif not order_id:
+        resp['msg'] = 'payment id required'
+        return resp
+    elif not signature:
+        resp['msg'] = 'signature is required'
+        return resp
+
+    raw_string = order_id + "|" + payment_id
+    razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
+    sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
+    generated_signature = sha.hexdigest()
+    # Signature Checks
+    if generated_signature == signature:
+        payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+        async with aiohttp.ClientSession() as session:
+            res = await session.get(payment_fetch_url)
+        if res:
+            decode_res = await res.json()
+            if 'error' in decode_res:
+                resp['msg'] = 'Invalid Transaction'
+            elif decode_res['status'] == 'captured':
+                gateway_txnid = decode_res['order_id']
+                amount = int(decode_res['amount'])/100
+                resp['status'] = True
+                resp['result'] = {'gateway_txnid': gateway_txnid, 'amount': amount}
+            else:
+                resp['msg'] = 'Invalid response'
+        else:
+            resp['msg'] = 'Invalid Input'
+    else:
+        resp['msg'] = 'Signature Mismatch'
+
+    return resp
+
+
 class RazorPayPostPayment(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
         payment_id = data['data']['payment_id']
         order_id = data['data']['order_id']
         signature = data['data']['signature']
-        # Initial Checks
-        if not payment_id:
-            return self.write_api_response("", False, "payment id required")
-        if not order_id:
-            return self.write_api_response("", False, "order id is required")
-        if not signature:
-            return self.write_api_response("", False, "signature is required")
 
-        raw_string = order_id + "|" + payment_id
-        razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
-        sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
-        generated_signature = sha.hexdigest()
-        # Signature Checks
-        if generated_signature == signature:
-            payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
-            async with aiohttp.ClientSession() as session:
-                res = await session.get(payment_fetch_url)
-            if res:
-                decode_res = await res.json()
-                if 'error' in decode_res:
-                    if self.x_device_auth_mech == 'header_based':
-                        return self.write_api_response("", False, "Invalid Transaction")
-                    else:
-                        return self.redirect('/payment/failure')
-                elif decode_res['status'] == 'captured':
-                    gateway_txnid = decode_res['order_id']
-                    amount = int(decode_res['amount'])/100
-                    return await awaitPaymentSuccess(self, gateway_txnid, amount)
-                else:
-                    return self.write_api_response("", False, "Invalid response")
-            else:
-                return self.write_api_response("", False, "Invalid Input")
+        # Verify signature
+        payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature)
+        if payment_response['status']:
+            # Authorize payment in local table on success
+            result = payment_response['result']
+            return await awaitPaymentSuccess(self, result['gateway_txnid'], result['amount'])
         else:
-            return self.write_api_response("", False, "signature mismatch")
+            # Response according to device mechanism on failure
+            if self.x_device_auth_mech == 'header_based':
+                return self.write_api_response("", False, payment_response['msg'])
+            else:
+                return self.redirect('/payment/failure')
 
 
 class PayTMPostPayment(BaseHandler):
