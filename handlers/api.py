@@ -2131,11 +2131,9 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
     params["currency"] = "INR"
     params["receipt"] = txnid
     params["payment_capture"] = 1
-    if package:
-        # commented for multiple use of same function i.e. for package_purchase and coupon purchase
-        params["notes"] =  {
-            "package_id": package["id"]
-            }
+    params["notes"] =  {
+        "package_id": package["id"]
+        }
     headers = {'Content-type': 'application/json'}
     create_order_url = 'https://%s:%s@%s/v1/orders' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
     async with aiohttp.ClientSession() as session:
@@ -2149,6 +2147,7 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
                 'key': os.getenv('RAZORPAY_API_KEY'),
                 'amount': params["amount"],
                 'name': self.eg_hosttable_meta['name_registered'],
+                'description': package['pack_name'],
                 'prefil': {
                     'name': user['user_name'],
                     'email': user['user_email'],
@@ -2156,9 +2155,6 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
                 },
                 'order_id': response_data['id']
             }
-            if package:
-                # commented for multiple use of same function i.e. for package_purchase and coupon purchase
-                data['description'] = package['pack_name']
             self.write_api_response(data)
             return response_data['id']
 

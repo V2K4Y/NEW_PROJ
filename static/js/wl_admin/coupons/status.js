@@ -89,7 +89,8 @@ function payUsingRazorpay() {
     var url = '/api/v1/coupon/status?action=payment_handler';
     var formData = new FormData();
     formData.append('final_amount', quantity*amount);
-    formData.append('coupon_id', coupon_id);
+    formData.append('coupongroup_id', coupon_id);
+    formData.append('gateway_type', 'razor');
     $.ajax({
         type: 'POST',
         url: url,

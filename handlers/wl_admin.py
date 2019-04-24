@@ -2125,9 +2125,10 @@ class ajaxCoupons(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
         if action == 'payment_handler':
-            # this function fetch the user details and insert values in eg_coupon_payment_temp_session
+            # this function fetch the user details and insert values in eg_coupon_group_payment_temp_session
             final_amount = int(self.get_body_argument('final_amount'))
-            coupon_id = int(self.get_body_argument('coupon_id'))
+            coupongroup_id = int(self.get_body_argument('coupongroup_id'))
+            gateway_type = self.get_body_argument('gateway_type')
             
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -2135,21 +2136,23 @@ class ajaxCoupons(BaseHandler):
                     q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                     user = await connection.fetchrow(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
-            coupon_id = int(coupon_id)
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
 
             gateway_txnid = None
-            if final_amount > 0:
-                # Use payment gateway
-                gateway_txnid = await razorPayPrePayment(self, txnid, None, final_amount, user)
-                if not gateway_txnid:
-                    return self.write_api_response("", False, "No gateway_txnid received")
-            # Updating the temporary transaction data in eg_coupon_payment_temp_session for verification in post-payment-gateway phase
+            pack = {
+                        'id': coupongroup_id,
+                        'pack_name': ''
+            }
+            # Use payment gateway
+            gateway_txnid = await razorPayPrePayment(self, txnid, pack, final_amount, user)
+            if not gateway_txnid:
+                return self.write_api_response("", False, "No gateway_txnid received")
+            # Updating the temporary transaction data in eg_coupon_group_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_coupon_payment_temp_session  (whitelabel_client_id, txnid, gateway_txnid, user_id, coupongroup_id) VALUES ($1, $2, $3, $4, $5);"
-                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, self.current_user, coupon_id)
-                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token in table eg_coupon_payment_temp_session.")
+                    q = "INSERT INTO eg_coupon_group_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, coupongroup_id, amount) VALUES ($1, $2, $3, $4, $5, $6, $7);"
+                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, coupongroup_id, final_amount)
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token in table eg_coupon_group_payment_temp_session.")
 
         elif action == 'payment_success':
             # this function is called by razorpay when razorpay handler is called it opens connection and verifies the status of payment
@@ -2164,32 +2167,20 @@ class ajaxCoupons(BaseHandler):
                 result = payment_response['result']
                 return await awaitCouponPaymentSuccess(self, result['gateway_txnid'], result['amount'])
             else:
-                # Response according to device mechanism on failure
-                if self.x_device_auth_mech == 'header_based':
-                    return self.write_api_response("", False, payment_response['msg'])
-                else:
-                    return self.redirect('/payment/failure')
+                return self.write_api_response("", False, payment_response['msg'])
 
 
 async def awaitCouponPaymentSuccess(self, gateway_txnid, amount):
-    '''
-    Once the payment succeeds, below is the followed algorithm:
-        1. Delete and obtain the transaction record using "gateway_txnid" that was saved temporarily in "eg_coupon_payment_temp_session"
-        2. Update it into table "eg_coupon_payments"
-        3. If coupon was used, update its count in table "eg_coupons"
-        4. Update eg_user_id_package_map so that use can access the tests of the package
-        5. Send response based on the payment gateways
-    '''
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "DELETE FROM eg_coupon_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
+            q = "DELETE FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
             temp_session = await connection.fetchrow(q, gateway_txnid)
             self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
             if temp_session:
-                # Updaing eg_coupon_payments
-                q = "INSERT INTO eg_coupon_payments (whitelabel_client_id, user_id, coupongroup_id, txnid, gateway_txnid, amount) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;"
-                transaction_id = await connection.fetchval(q, temp_session['whitelabel_client_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, amount)
-                self.settings['log'].info(" ## DB_CALL: Updated eg_coupon_payments for gateway_txnid %s and transaction_id %s." % (gateway_txnid, transaction_id) )
+                # Updaing eg_coupon_group_payments 
+                q = "INSERT INTO eg_coupon_group_payments (origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
+                transaction_id = await connection.fetchval(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], amount)
+                self.settings['log'].info(" ## DB_CALL: Updated eg_coupon_group_payments for gateway_txnid %s and transaction_id %s." % (gateway_txnid, transaction_id) )
 
     if self.x_device_auth_mech == 'header_based':
         self.write_api_response(1)
