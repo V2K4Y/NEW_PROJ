@@ -84,11 +84,10 @@ function payUsingRazorpay() {
     }
     $("#signupLoadingPayment").show();
     var quantity = $('#coupon_quantity').val();
-    var amount = 50;
     var coupon_id = $('#coupon_name').val();
     var url = '/api/v1/coupon/status?action=payment_handler';
     var formData = new FormData();
-    formData.append('final_amount', quantity*amount);
+    formData.append('quantity', quantity);
     formData.append('coupongroup_id', coupon_id);
     formData.append('gateway_type', 'razor');
     $.ajax({
@@ -99,7 +98,6 @@ function payUsingRazorpay() {
         contentType: false,
         cache: false,
         success: function (resp) {
-            console.log(resp);
             if(resp.status){
                 $("#signupLoadingPayment").hide();
                 var data = resp.result.data;

@@ -2126,7 +2126,9 @@ class ajaxCoupons(BaseHandler):
         action = self.get_argument('action')
         if action == 'payment_handler':
             # this function fetch the user details and insert values in eg_coupon_group_payment_temp_session
-            final_amount = int(self.get_body_argument('final_amount'))
+            price_per_coupon = 50
+            quantity = int(self.get_body_argument('quantity'))
+            final_amount = price_per_coupon * quantity
             coupongroup_id = int(self.get_body_argument('coupongroup_id'))
             gateway_type = self.get_body_argument('gateway_type')
             
