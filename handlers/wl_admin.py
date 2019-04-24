@@ -1,4 +1,5 @@
 import os
+import random
 from collections import OrderedDict
 from datetime import datetime
 from hashlib import sha256
@@ -12,7 +13,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       updateCouponPopupJSON, updateNewL3packageMap,
                       updatePackInfo)
 
-from .api import L2Details, awaitPaymentSuccess
+from .api import L2Details, awaitPaymentSuccess, razorPayPrePayment, verifyrazorPayPostPayment
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
@@ -2079,37 +2080,111 @@ class ajaxPackages(BaseHandler):
                 await connection.execute(q, pack_orig_price, pack_curr_price, pack_id)
         return self.write("1")
 
-
-class ajaxCouponStatus(BaseHandler):
+class ajaxCoupons(BaseHandler):
     @userLevel6
     async def get(self):
-        data = []
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
-                    FROM eg_coupon_groups AS CG
-                    INNER JOIN (
-                        SELECT coupongroup_id , COUNT(coupongroup_id) AS total_count
-                        FROM eg_%s_coupons
-                        GROUP BY coupongroup_id
-                    ) AS TC
-                    ON TC.coupongroup_id = CG.ID
-                    INNER JOIN (
-                        SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
-                        FROM eg_%s_coupons
-                        WHERE activation_count < total_issueable
-                        AND expiry_date > now() AT TIME ZONE 'UTC'
-                        GROUP BY coupongroup_id
-                    ) AS AC
-                    ON AC.coupongroup_id = CG.ID;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            insight = await connection.fetch(q)
-            self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-        data = [[ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']] for ins in insight]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
+        action = self.get_argument('action')
+        if action == "get_coupon_status_data":
+            # this is used to get the status of the purchased coupons by wl_client
+            data = []
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT CG.ID, CG.group_name, AC.active_count, TC.total_count
+                        FROM eg_coupon_groups AS CG
+                        INNER JOIN (
+                            SELECT coupongroup_id , COUNT(coupongroup_id) AS total_count
+                            FROM eg_%s_coupons
+                            GROUP BY coupongroup_id
+                        ) AS TC
+                        ON TC.coupongroup_id = CG.ID
+                        INNER JOIN (
+                            SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
+                            FROM eg_%s_coupons
+                            WHERE activation_count < total_issueable
+                            AND expiry_date > now() AT TIME ZONE 'UTC'
+                            GROUP BY coupongroup_id
+                        ) AS AC
+                        ON AC.coupongroup_id = CG.ID;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                insight = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
+            data = [[ins['group_name'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']] for ins in insight]
+            self.set_header("Content-Type", "application/json; charset=UTF-8")
+            self.write(escape.json_encode(data))
+        elif action == "get_all_coupon_groups":
+            # this is used to fill all coupon groups available in the dropdown for purchasing
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT id, group_name FROM eg_coupon_groups ORDER BY group_code;"
+                    res = await connection.fetch(q)
+            data = [ [dt['id'], dt['group_name']] for dt in res ]
+            self.write_api_response(data)
 
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'payment_handler':
+            # this function fetch the user details and insert values in eg_coupon_group_payment_temp_session
+            price_per_coupon = 50
+            quantity = int(self.get_body_argument('quantity'))
+            final_amount = price_per_coupon * quantity
+            coupongroup_id = int(self.get_body_argument('coupongroup_id'))
+            gateway_type = self.get_body_argument('gateway_type')
+            
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # used for fetching the name, phone_number and user_email of the user used for submitting the payment gateway
+                    q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                    user = await connection.fetchrow(q, self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
+            txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
+
+            gateway_txnid = None
+            pack = {
+                        'id': coupongroup_id,
+                        'pack_name': ''
+            }
+            # Use payment gateway
+            gateway_txnid = await razorPayPrePayment(self, txnid, pack, final_amount, user)
+            if not gateway_txnid:
+                return self.write_api_response("", False, "No gateway_txnid received")
+            # Updating the temporary transaction data in eg_coupon_group_payment_temp_session for verification in post-payment-gateway phase
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_coupon_group_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, coupongroup_id, amount) VALUES ($1, $2, $3, $4, $5, $6, $7);"
+                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, coupongroup_id, final_amount)
+                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token in table eg_coupon_group_payment_temp_session.")
+
+        elif action == 'payment_success':
+            # this function is called by razorpay when razorpay handler is called it opens connection and verifies the status of payment
+            payment_id = self.get_argument('payment_id')
+            order_id = self.get_argument('order_id')
+            signature = self.get_argument('signature')
+
+            # Verify Signature
+            payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature)
+            if payment_response['status']:
+                # Authorize payment in local table on success
+                result = payment_response['result']
+                return await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
+            else:
+                return self.write_api_response("", False, payment_response['msg'])
+
+
+async def awaitCouponPaymentSuccess(self, gateway_txnid):
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "DELETE FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
+            temp_session = await connection.fetchrow(q, gateway_txnid)
+            self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
+            if temp_session:
+                # Updaing eg_coupon_group_payments 
+                q = "INSERT INTO eg_coupon_group_payments (origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
+                transaction_id = await connection.fetchval(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['amount'])
+                self.settings['log'].info(" ## DB_CALL: Updated eg_coupon_group_payments for gateway_txnid %s and transaction_id %s." % (gateway_txnid, transaction_id) )
+
+    self.write_api_response(1)
 
 class ajaxPublishPending(BaseHandler):
     @userLevel7
