@@ -77,6 +77,12 @@ class CouponsStatus(BaseHandler):
         return self.render("wl_admin/coupons/status.html", rdata=self.eg_hosttable_meta)
 
 
+class AllotActivationKey(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_Admin/coupons/allot_activation_key.html", rdata=self.eg_hosttable_meta)
+
+
 class UpdateSiteInfo(BaseHandler):
     @userLevel5
     def get(self):
@@ -2185,6 +2191,83 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid):
                 self.settings['log'].info(" ## DB_CALL: Updated eg_coupon_group_payments for gateway_txnid %s and transaction_id %s." % (gateway_txnid, transaction_id) )
 
     self.write_api_response(1)
+
+
+class ajaxAllotActivationKey(BaseHandler):
+    @userLevel7
+    async def get(self):
+        action = self.get_argument("action")
+        if action == "get_coupon_data":
+            # this is used to fill only those coupon groups which are purchased by the client
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT CG.ID, CG.group_name
+                        FROM eg_coupon_groups AS CG
+                        INNER JOIN (
+                            SELECT coupongroup_id
+                            FROM eg_%s_coupons
+                            GROUP BY coupongroup_id
+                        ) AS WLC
+                        ON WLC.coupongroup_id = CG.ID
+                        ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+            data = [ [dt['id'], dt['group_name']] for dt in res ]
+            self.write_api_response(data)
+
+        elif action == "student_ajax_search":
+            search_text = self.get_argument('search_text')
+            keyword = await self.sanitize_input(search_text)
+            keyword = '%'+keyword.lower()+'%'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT id, user_name, user_email, user_phone
+                        FROM eg_%s_users
+                        WHERE user_name ILIKE $1 OR user_email ILIKE $1 OR user_phone ILIKE $1
+                        ORDER BY id;
+                        ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, keyword)
+            data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
+            self.write_api_response(data)
+
+        elif action == "show_coupon_status":
+            coupongroup_id = int(self.get_argument('coupongroup_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT AC.active_count, TC.total_count, ECPM.package_id, EEP.pack_name
+                        FROM eg_coupon_groups AS CG
+                        INNER JOIN (
+                            SELECT coupongroup_id , COUNT(coupongroup_id) AS total_count
+                            FROM eg_%s_coupons
+                            GROUP BY coupongroup_id
+                        ) AS TC
+                        ON TC.coupongroup_id = CG.ID
+                        INNER JOIN (
+                            SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
+                            FROM eg_%s_coupons
+                            WHERE activation_count < total_issueable
+                            AND expiry_date > now() AT TIME ZONE 'UTC'
+                            GROUP BY coupongroup_id
+                        ) AS AC
+                        ON AC.coupongroup_id = CG.ID
+                        INNER JOIN eg_coupongroup_package_map AS ECPM ON ECPM.coupongroup_id = CG.id
+                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = ECPM.package_id
+                        WHERE CG.ID = $1;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    res = await connection.fetch( q, coupongroup_id )
+            status_data = [ res[0]['active_count'], res[0]['total_count'] ]
+            pack_data = []
+            for dt in res:
+                temp2 = [ dt['package_id'], dt['pack_name'] ]
+                pack_data.append(temp2)
+            data = {
+                'status_data': status_data,
+                'pack_data': pack_data
+            }
+            return self.write_api_response(data)
+
 
 class ajaxPublishPending(BaseHandler):
     @userLevel7
