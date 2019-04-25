@@ -57,8 +57,15 @@ class Mail_Notification:
                 'agent_code': None,
                 'agent_data': None
             }
+        
+        • test_mail - This is an optional field passed when testing the mail send feature
+            {
+                test_msg_id: None
+                send_to_name: None
+                send_to_email: None
+            }
     '''
-    def __init__(self, connection, eg_hosttable_prefix, event_name, audience_name, data_id):
+    def __init__(self, connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=False):
         #######################################################
         # Core variables
         self.connection = connection                        # DB Connection shared with current & dependant classes
@@ -71,6 +78,7 @@ class Mail_Notification:
         #######################################################
         self.mail_data = None                               # After getting enriched from one of the Notification class, it will be passed to the delivery agent
         self.delivery_agent_info = None                     # After getting enriched in updateDeliveryAgentData(), it will be passed to the delivery agent
+        self.test_mail = test_mail                          # When set as per the details, it calls registered Notification's "getTestMailData()"
         #######################################################
 
     async def isNotificationActive(self):
@@ -84,9 +92,13 @@ class Mail_Notification:
         Updates the core variable "maildata"
         '''
         class_name = 'NOTIFICATION_%s_%s' % (self.event_name, self.audience_name)
-        notification = NOTIFICATIONS.get(class_name)
-        if notification:
-            self.mail_data = await notification(self.connection, self.eg_hosttable_prefix, self.notification_id, self.data_id).getMailData()
+        notification_cls = NOTIFICATIONS.get(class_name)
+        if notification_cls:
+            notification = notification_cls(self.connection, self.eg_hosttable_prefix, self.notification_id, self.data_id)
+            if self.test_mail:
+                self.mail_data = await notification.getTestMailData(**self.test_mail)
+            else:
+                self.mail_data = await notification.getMailData()
         else:
             print('@@ INVALID NOTIFICATION CLASS NAME:', class_name)
             raise Exception
