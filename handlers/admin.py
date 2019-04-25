@@ -424,12 +424,12 @@ class NotificationHome(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created
+                        SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled
                         FROM eg_notification_messages AS ENM
                         INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id ORDER BY ENM.ID;
                         '''
                     resp = await connection.fetch(q)
-            data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created'])) for _ in resp]
+            data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created']), _['enabled']) for _ in resp]
             self.write_api_response(data)
 
         elif action == 'api_get_notifications':
@@ -443,9 +443,9 @@ class NotificationHome(BaseHandler):
 
         elif action == 'api_get_msg_by_id':
             # Get single notification message using the message id
+            msg_id = int(self.get_argument('msg_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    msg_id = int(self.get_argument('msg_id'))
                     q = "SELECT * FROM eg_notification_messages WHERE ID=$1;"
                     resp = await connection.fetchrow(q, msg_id)
             data = dict()
@@ -488,10 +488,18 @@ class NotificationHome(BaseHandler):
             self.write_api_response(1)
 
         elif action == 'api_del_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    msg_id = int(self.get_argument('msg_id'))
                     q = "DELETE FROM eg_notification_messages WHERE ID=$1;"
+                    await connection.execute(q, msg_id)
+            return self.write_api_response(1)
+
+        elif action == 'api_enable_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_notification_messages SET enabled = NOT enabled WHERE ID=$1;"
                     await connection.execute(q, msg_id)
             return self.write_api_response(1)
 

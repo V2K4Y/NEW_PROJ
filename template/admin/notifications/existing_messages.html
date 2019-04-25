@@ -25,9 +25,10 @@
                             <td>${node[3]}</td>
                             <td>${showFormattedDate(node[4])}</td>
                             <td>
-                                <button onClick="editMsg(${node[0]})">Edit</button>
-                                <button onclick="deleteMsg(${node[0]})">Delete</button>
+                                <button type="button" onClick="editMsg(${node[0]})">Edit</button>
+                                <button type="button" onclick="deleteMsg(${node[0]})">Delete</button>
                             </td>
+                            <td><input type="checkbox" onclick="enableMsg(${node[0]})" ${node[5] ? "checked": ""}></td>
                          </tr>
                         `;
             });
@@ -43,6 +44,7 @@
                     <th style="text-align: center;">Subject</th>
                     <th style="text-align: center;">Date Created</th>
                     <th style="text-align: center;">Action</th>
+                    <th style="text-align: center;">Enabled</th>
                 </tr>
                 ${html}
             </table>
@@ -68,6 +70,13 @@
             $.post(url, function() {
                 location.reload();
             });
+        }
+    }
+
+    function enableMsg(msg_id) {
+        if (confirm("Are you sure ?")) {
+            var url = `/admin/notification?action=api_enable_msg_by_id&msg_id=${msg_id}`;
+            $.post(url);
         }
     }
 
