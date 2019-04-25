@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import re
@@ -13,6 +14,7 @@ import asyncpg
 from dateutil import tz
 from dotenv import load_dotenv
 from tornado.web import escape
+from handlers.services.notifications.main import Mail_Notification
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -92,6 +94,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
     10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
+    12. sendMailNotification()            : Send e-mail notification
 '''
 
 def seo_transform(x):
@@ -433,6 +436,20 @@ def saveFileUsingFileHandle(filehandle):
     # Below convention will keep the filenames standardized for direct adressing by URL
     file_abspath = "/" + file_abspath
     return file_abspath
+
+
+async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=None):
+    '''
+    Runs the slave function as "Task".
+    This will take care of executing it with current event loop, returning response to current function call immediately.
+
+    TODO: Move it out of the event loop to an external task queue or to "services.py" file
+    '''
+    async def slave():
+        async with pool.acquire() as connection:
+            notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
+            await notification.main()
+    asyncio.ensure_future(slave())
 
 
 ################################################################################################################################

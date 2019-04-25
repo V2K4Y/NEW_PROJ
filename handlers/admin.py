@@ -1,14 +1,22 @@
-from .base import BaseHandler, adminauthenticated, privdomainauthenticated, userLevel7, userLevel6, userLevel5
-from tornado.web import escape
-from tornado.ioloop import IOLoop
-import random, os, re
-from uuid import uuid4
-from hashlib import sha256
-from settings import replaceImage, replaceSupSub, externalServices, privilegeClientL1L2L3L4Creation, broadcastUpdate
-from base64 import urlsafe_b64encode, urlsafe_b64decode
+import os
+import random
+import re
+from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import datetime
-from tornado.web import escape, HTTPError
+from hashlib import sha256
+from uuid import uuid4
+
+from tornado.ioloop import IOLoop
+from tornado.web import HTTPError, escape
+
+from settings import (broadcastUpdate, externalServices,
+                      privilegeClientL1L2L3L4Creation, replaceImage,
+                      replaceSupSub, sendMailNotification)
+
 from . import services
+from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
+                   userLevel5, userLevel6, userLevel7)
+
 
 class HomePage(BaseHandler):
     @privdomainauthenticated
@@ -426,9 +434,11 @@ class NotificationHome(BaseHandler):
                     q = '''
                         SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled
                         FROM eg_notification_messages AS ENM
-                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id ORDER BY ENM.ID;
+                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
+                        WHERE ENM.origin_wl_id=$1
+                        ORDER BY ENM.ID;
                         '''
-                    resp = await connection.fetch(q)
+                    resp = await connection.fetch(q, self.eg_hosttable_prefix)
             data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created']), _['enabled']) for _ in resp]
             self.write_api_response(data)
 
@@ -503,6 +513,28 @@ class NotificationHome(BaseHandler):
                     await connection.execute(q, msg_id)
             return self.write_api_response(1)
 
+        elif action == 'api_test_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
+            # Get 'event_name' & 'audience_name' as they are necessary to instantiate "Mail_Notification" class
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled
+                        FROM eg_notification_messages AS ENM
+                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
+                        WHERE ENM.id=$1;
+                        '''
+                    msg = await connection.fetchrow(q, msg_id)
+                    q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                    user_email = await connection.fetchval(q, self.current_user)
+            # test mail DS strictly follows the ones as described in "Mail_Notification"
+            test_mail = {
+                'test_msg_id': msg_id,
+                'send_to_name': self.current_user_name,
+                'send_to_email': user_email
+            }
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, msg['event_name'], msg['audience_name'], "", test_mail)
+            return self.write_api_response(1)
         else:
             raise HTTPError(403, "Invalid Action")
 

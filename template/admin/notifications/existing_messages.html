@@ -61,13 +61,14 @@
                         <td style="white-space: nowrap">
                             <button type="button" onClick="editMsg(${node[0]})">Edit</button>
                             <button type="button" onclick="deleteMsg(${node[0]})">Delete</button>
+                            <button type="button" onclick="testMsg(${node[0]})">Test Mail</button>
                         </td>
                         <td>${multiple ? getInputForMultiple(node) : getInputForSingle(node)}</td>
                         </tr>
                     `;
         });
         if(!html) {
-            html = `<tr><td colspan="6">No message created</td></tr>`;
+            html = `<tr><td colspan="7">No message created</td></tr>`;
         }
         html = `${multiple ? "<br>" : ""}
         <table border="1" width="1000" align="center">
@@ -92,15 +93,12 @@
         });
     }
 
-    function showFormattedDate(date) {
-        var options = {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour12: true, hour: 'numeric', minute: 'numeric'};
-        return new Date(date + " UTC").toLocaleDateString("en-US", options);
-    }
-
     function editMsg(msg_id) {
         var url = `/admin/notification?action=msg_add&msg_id=${msg_id}`;
         window.location = url;
     }
+
+    /**************************************** AJAX CALLS **********************************************/
 
     function deleteMsg(msg_id) {
         if (confirm("Are you sure ?")) {
@@ -118,11 +116,27 @@
         }
     }
 
+    function testMsg(msg_id) {
+        if (confirm("Are you sure ?")) {
+            var url = `/admin/notification?action=api_test_msg_by_id&msg_id=${msg_id}`;
+            $.post(url, function() {
+                alert("Mail has been sent successfully to your registered email address !");
+            });
+        }
+    }
+
+    /**************************************** UTILITIES **********************************************/
+
     function getInputForSingle(node) {
         return `<input type="checkbox" onclick="enableMsg(${node[0]})" ${node[5] ? "checked": ""}>`;
     }
     function getInputForMultiple(node) {
         return `<input type="radio" name="${node[1]+node[2]}" onclick="enableMsg(${node[0]})" ${node[5] ? "checked": ""}>`;
+    }
+
+    function showFormattedDate(date) {
+        var options = {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour12: true, hour: 'numeric', minute: 'numeric'};
+        return new Date(date + " UTC").toLocaleDateString("en-US", options);
     }
 
 </script>
