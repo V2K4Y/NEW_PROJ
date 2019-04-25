@@ -17,6 +17,7 @@ For all the notifications defined below following are common defining facts abou
         • updateMailData()      : Updated the message associated with the current notification after replacing all the shortcodes in it with its value.
                                   However when no message is associated with an notification, its sets "mail_data" to None
         • getMailData()         : This is the primary function we are interested in. It returns the "mail_data" which can then be forwarded to the delivery agent.
+        • getTestMailData()     : This is an optional function that is called by class "Mail_Notification", when its core variable "test_mail" is set
 """
 
 from .short_code_getter import (
@@ -25,6 +26,38 @@ from .short_code_getter import (
 )
 
 from .utils import preProcessor
+
+
+async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_hosttable_prefix, test_msg_id=None):
+    """
+    Get the `subject` & `message` of mail body.
+    This part is common to all notifications, hence kept as a separate function.
+
+    Its last parameter `test_msg_id` becomes handful when sending `test_mails`. In that case instead of picking,
+    the single active message associated with the notification, it picks out the message of choice from `eg_notification_messages`
+    """
+    if test_msg_id is not None:
+        # Test mail
+        q = "SELECT subject, message FROM eg_notification_messages WHERE ID=$1;"
+        res = await connection.fetchrow(q, test_msg_id)
+    else:
+        # Live mail
+        q = '''
+            SELECT subject, message
+            FROM eg_notification_messages AS NM
+            WHERE notification_id=$1 AND NM.origin_wl_id=$2 AND NM.enabled=true;
+            '''
+        res = await connection.fetchrow(q, notification_id, eg_hosttable_prefix)
+    if res:
+        # This is partial mail data as it lacks 'to' & 'from', which will be updated later
+        partial_mail_data = {
+            'subject': preProcessor(shortcodes, res['subject']),
+            'message': preProcessor(shortcodes, res['message'])
+            }
+        return partial_mail_data
+    # return None is important, as its explicitly checked
+    return None
+
 
 class NOTIFICATION_USER_SIGNUP_USER:
     def __init__(self, connection, eg_hosttable_prefix, notification_id, user_id):
@@ -48,23 +81,21 @@ class NOTIFICATION_USER_SIGNUP_USER:
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
-        # Update all the necessary keys in mail_data
-        q = '''
-            SELECT subject, message
-            FROM eg_notification_messages AS NM
-            WHERE notification_id=$1 AND NM.origin_wl_id=$2 AND NM.enabled=true;
-            '''
-        res = await self.connection.fetchrow(q, self.notification_id, self.eg_hosttable_prefix)
-        if res:
-            self.mail_data['subject'] = preProcessor(self.shortcodes, res['subject'])
-            self.mail_data['message'] = preProcessor(self.shortcodes, res['message'])
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
+        if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
-        else:
-            self.mail_data = None
 
     async def getMailData(self):
         await self.updateShortcodes()
         await self.updateMailData()
+        return self.mail_data
+
+    async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
+        self.user_id = 1                    # 1 is choosen for historical purpose
+        await self.updateShortcodes()
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix, test_msg_id)
+        if self.mail_data:          # Update the "mail_data_to" with the person trying to test
+            self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
         return self.mail_data
 
 
@@ -90,23 +121,21 @@ class NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN:
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
-        # Update all the necessary keys in mail_data
-        q = '''
-            SELECT subject, message
-            FROM eg_notification_messages AS NM
-            WHERE notification_id=$1 AND NM.origin_wl_id=$2 AND NM.enabled=true;
-            '''
-        res = await self.connection.fetchrow(q, self.notification_id, self.eg_hosttable_prefix)
-        if res:
-            self.mail_data['subject'] = preProcessor(self.shortcodes, res['subject'])
-            self.mail_data['message'] = preProcessor(self.shortcodes, res['message'])
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
+        if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['company_admin_name'], 'email': self.shortcodes['company_admin_email']}
-        else:
-            self.mail_data = None
 
     async def getMailData(self):
         await self.updateShortcodes()
         await self.updateMailData()
+        return self.mail_data
+
+    async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
+        self.user_id = 1                    # 1 is choosen for historical purpose
+        await self.updateShortcodes()
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix, test_msg_id)
+        if self.mail_data:          # Update the "mail_data_to" with the person trying to test
+            self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
         return self.mail_data
 
 
@@ -132,21 +161,20 @@ class NOTIFICATION_TEST_COMPLETE_USER:
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
-        # Update all the necessary keys in mail_data
-        q = '''
-            SELECT subject, message
-            FROM eg_notification_messages AS NM
-            WHERE notification_id=$1 AND NM.origin_wl_id=$2 AND NM.enabled=true;
-            '''
-        res = await self.connection.fetchrow(q, self.notification_id, self.eg_hosttable_prefix)
-        if res:
-            self.mail_data['subject'] = preProcessor(self.shortcodes, res['subject'])
-            self.mail_data['message'] = preProcessor(self.shortcodes, res['message'])
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
+        if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
-        else:
-            self.mail_data = None
 
     async def getMailData(self):
         await self.updateShortcodes()
         await self.updateMailData()
+        return self.mail_data
+    
+    async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
+        # Choose a random report
+        self.report_id = await self.connection.fetchval("SELECT ID FROM eg_%s_reports" % self.eg_hosttable_prefix)
+        await self.updateShortcodes()
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix, test_msg_id)
+        if self.mail_data:          # Update the "mail_data_to" with the person trying to test
+            self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
         return self.mail_data
