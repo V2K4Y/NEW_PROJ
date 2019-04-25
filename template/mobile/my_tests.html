@@ -120,6 +120,7 @@
 										<div class="mob_prof_exam_course_test_paper_name">
 											<h3 ng-bind="x[0]"></h3>
 											<p><span ng-bind="x[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="x[2]"></span> Marks&nbsp;|&nbsp; <span ng-bind="min_converter(x[3])"></span></p>
+											<p class="data_str" ng-bind="getStrDate(x[6])"></p>
 										</div>
 										<div class="mob_prof_test_paper_start">
 											<a ng-href="{{!'/testapp/'+x[5]}}" target="_self" class="mob_tst_reAtmptLink">Re attempt</a>

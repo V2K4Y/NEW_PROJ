@@ -472,6 +472,13 @@
         $scope.nonDevReadableDateTime = function(date) {
             var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
             return new Date(date).toLocaleDateString("en-US", options);
-        }
+        };
+        $scope.getStrDate = function (dateStr) {
+            if(!dateStr) return;
+            var d = new Date(dateStr);
+            var option_date = {hour: 'numeric',minute: 'numeric', year: '2-digit', month: 'short', day: 'numeric', hour12: true};
+            var return_str = d.toLocaleTimeString('en-IN', option_date);
+            return return_str.replace(',', ' at');
+        };
     }]);
 })(angular);

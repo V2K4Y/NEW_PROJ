@@ -20,7 +20,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 body{
- font-family: 'Raleway-Regular';
+ font-family: 'Roboto';
 }
 .tset_series_header {
     background: #060814;
@@ -67,8 +67,9 @@ ul.report_breadcrumb li a:hover {
 	padding: 5px 12px;
 	margin-right: 14px;
 	color: #3d3c41;
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	outline: none;
+	font-weight: bold;
 }
 .profile_tabs > li.active > a,.profile_tabs > li > a:hover,
 .profile_tabs > li > a:focus,.profile_tabs > li.active > a:hover {
@@ -88,7 +89,7 @@ ul.report_breadcrumb li a:hover {
 	padding: 12px 8px;
 	width: 100%;
 	color: #fff;
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	font-size: 16px;
 	margin: 20px 0 20px 0;
 }
@@ -101,12 +102,12 @@ ul.report_breadcrumb li a:hover {
 }
 .test_sidebar_applink p {
 	color: #9e9e9e;
-	font-family: 'Raleway-Medium';
+	font-family: 'Roboto';
 	font-size: 15px;
 }
 .test_sidebar_applink p span {
 	color: #f6543b;
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 }
 .get_app_link {
 	background: #31baa6;
@@ -120,7 +121,7 @@ ul.report_breadcrumb li a:hover {
 	margin-top: 29px;
 }
 .exam_course_test_paper {
-    padding: 8px 15px 7px 38px;
+    padding: 8px 15px 7px 20px;
     border-bottom: 1px solid #ededed;
 }
 .exam_course_test_paper_name {
@@ -131,11 +132,17 @@ ul.report_breadcrumb li a:hover {
 	color: #616161;
 	margin-top: 10px;
 	font-size: 20px;
+	margin-bottom: 5px;
+	font-family: 'Roboto';
 }
 .exam_course_test_paper_name p {
 	color: #adadad;
-	font-family: 'Raleway-Medium';
-	font-size: 17px;
+	font-family: 'Roboto';
+	font-size: 15px;
+	margin: 0 0 5px 0px;
+}
+.exam_course_test_paper_name p.data_str {
+	font-size: 14px;
 }
 .exam_course_test_paper_start {
 	width: 29%;
@@ -173,7 +180,7 @@ ul.report_breadcrumb li a:hover {
 	width: 75px;
 }
 .test_series_user_profile p {
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	color: #000;
 	font-size: 17px;
 }
@@ -183,7 +190,7 @@ ul.report_breadcrumb li a:hover {
 	padding: 20px 10px;
 }
 .user_profile_details p {
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	color: #8f8f8f;
 	font-size: 16px;
 	line-height: 30px;
@@ -197,7 +204,7 @@ ul.report_breadcrumb li a:hover {
 	margin-right: 7px;
 	background: #e9f6ff;
 	color: #5285b4;
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	padding: 4px 10px;
 	border-radius: 50px;
 }
@@ -251,7 +258,7 @@ ul.report_breadcrumb li a:hover {
 	text-align: center;
 }
 .TS_student-header h2 {
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	font-size: 26px;
 }
 .TS_student-body {
@@ -282,7 +289,7 @@ ul.report_breadcrumb li a:hover {
 .update_user_link button {
 	background: none;
 	border: none;
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	color: #8f8f8f;
 	font-size: 16px;
 }
@@ -300,7 +307,7 @@ ul.report_breadcrumb li a:hover {
 	margin-bottom: 10px;
 }
 .package_amount_table > tbody > tr > th {
-	font-family: 'Raleway-Medium';
+	font-family: 'Roboto';
 	color: #616161;
 	font-weight: normal;
 }
@@ -341,7 +348,7 @@ ul.report_breadcrumb li a:hover {
 	transition: 0.7s;
 	display: table;
 	margin: 0 auto 34px;
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 }
 .TS_form_group_btn:hover {
     background-color: #33a29a;
@@ -366,7 +373,7 @@ ul.report_breadcrumb li a:hover {
 .update_user_link button {
 	background: none;
 	border: none;
-	font-family: 'Raleway-semibold';
+	font-family: 'Roboto';
 	color: #8f8f8f;
 	font-size: 16px;
 }
@@ -384,7 +391,7 @@ ul.report_breadcrumb li a:hover {
 	margin-bottom: 10px;
 }
 .package_amount_table > tbody > tr > th {
-	font-family: 'Raleway-Medium';
+	font-family: 'Roboto';
 	color: #616161;
 	font-weight: normal;
 }
@@ -408,7 +415,7 @@ ul.report_breadcrumb li a:hover {
 }
 .tS_PackageName h3 {
 	color: #616161;
-	font-family: 'Raleway-medium';
+	font-family: 'Roboto';
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -451,7 +458,7 @@ ul.report_breadcrumb li a:hover {
 .tS_NamePackage p {
 	color: #acacae;
 	font-size: 16px;
-	font-family: 'Raleway-medium';
+	font-family: 'Roboto';
 }
 .tS_NamePackage_attempt a {
 	background: #f0faf2;
@@ -471,7 +478,7 @@ ul.report_breadcrumb li a:hover {
 	user-select: none;
 	color: #a4a4a4;
 	margin: 5px 0 0 0;
-	font-family: 'Raleway-Medium';
+	font-family: 'Roboto';
 }
 .TSpackage_exp_modal .fa {
 	border: 1px solid #a4a4a4;
@@ -494,7 +501,7 @@ ul.report_breadcrumb li a:hover {
 	left: 8%;
 }
 .TSpackage_exp_modal .TSpackage_open p {
-  font-family: 'Raleway-Regular';
+  font-family: 'Roboto';
   letter-spacing: 1px;
   line-height: 30px;
 }
@@ -611,7 +618,7 @@ ul.TS_breadcrumb_div li {
   display: inline;
   font-size: 16px;
   color: #fefffd;
-  font-family: 'Raleway-semibold';
+  font-family: 'Roboto';
 }
 ul.TS_breadcrumb_div li + li::before {
   padding: 4px;
@@ -621,7 +628,7 @@ ul.TS_breadcrumb_div li + li::before {
 ul.TS_breadcrumb_div li a {
     color: #c8c9ce;
     text-decoration: none !important;
-    font-family: 'Raleway-Medium';
+    font-family: 'Roboto';
 }
 ul.TS_breadcrumb_div li a:hover {
     color: #fff;
@@ -662,7 +669,7 @@ ul.TS_breadcrumb_div li a:hover {
 	background: #fff;
 	padding: 10px 9px;
 	width: 300px;
-	font-family: Raleway-Medium;
+	font-family: 'Roboto';
 	margin: 25px 0 25px 0;
 }
 .TsC_weekdays {
@@ -703,7 +710,7 @@ ul.TS_breadcrumb_div li a:hover {
 .TsC_calndrMonth .btn {
 	background: None !important;
 	color: #505050;
-	font-family: Raleway-Medium;
+	font-family: 'Roboto';
 	font-size: 18px;
 	border: none;
 	outline: none !important;
@@ -733,7 +740,7 @@ ul.TS_breadcrumb_div li a:hover {
 	transform: translateY(-4px);
 }
 .TsC_Heading {
-	font-family: Raleway-semibold;
+	font-family: 'Roboto';
 	display: inline-block;
 	font-size: 22px;
 	color: #202020;
