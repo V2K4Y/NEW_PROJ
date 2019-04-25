@@ -27,7 +27,7 @@ AUDIENCE_SHORT_CODES['EDUGORILLA'] = AUDIENCE_SHORT_CODES['AFFILIATE'] + ['affil
 EVENT_SHORT_CODES = OrderedDict()
 EVENT_SHORT_CODES['USER_SIGNUP'] = ['signup_datetime']
 EVENT_SHORT_CODES['PACK_PURCHASE'] = ['pack_name', 'pack_validity', 'pack_description', 'pack_curr_price', 'pack_orig_price', 'l5_test_count', 'purchase_datetime', 'payment_gateway_type', 'local_transaction_id', 'payment_gateway_transaction_id']
-EVENT_SHORT_CODES['TEST_COMPLETE'] = ['test_comp_exam_name', 'test_comp_datetime', 'test_comp_marks_scored', 'test_comp_max_marks', 'test_comp_time_taken']
+EVENT_SHORT_CODES['TEST_COMPLETE'] = ['test_comp_exam_name', 'test_comp_datetime', 'test_comp_marks_scored', 'test_comp_full_marks', 'test_comp_time_taken']
 
 def ensureCodeUniqueness():
     # Aggregate all event short codes

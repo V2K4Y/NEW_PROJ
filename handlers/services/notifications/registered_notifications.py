@@ -68,7 +68,7 @@ class NOTIFICATION_USER_SIGNUP_USER:
         return self.mail_data
 
 
-class NOTIFICATION_COMPANY_ADMIN_SIGNUP_USER:
+class NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN:
     def __init__(self, connection, eg_hosttable_prefix, notification_id, user_id):
         ##################################################################
         # Core variables common to all notifications
@@ -110,7 +110,7 @@ class NOTIFICATION_COMPANY_ADMIN_SIGNUP_USER:
         return self.mail_data
 
 
-class NOTIFICATION_USER_TEST_COMPLETE:
+class NOTIFICATION_TEST_COMPLETE_USER:
     def __init__(self, connection, eg_hosttable_prefix, notification_id, report_id):
         ##################################################################
         # Core variables common to all notifications

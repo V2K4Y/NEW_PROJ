@@ -1,2 +1,2 @@
 from . import test_qdata_fixes_add_sorting_group_signature
-from . import mail_notification
+from .notifications import main as mail_notification

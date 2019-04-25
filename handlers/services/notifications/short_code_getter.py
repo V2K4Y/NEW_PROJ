@@ -35,18 +35,18 @@ async def EVE_USER_SIGNUP_ByUserID(connection, eg_hosttable_prefix, user_id):
 
 async def EVE_TEST_COMPLETE_ByReportID(connection, eg_hosttable_prefix, report_id):
     q = '''
-        SELECT ET.test_name, ET.sect_data, UR.marks_scored, UR.time_taken
+        SELECT ET.test_name, ET.sect_data, UR.marks_scored, UR.time_taken, UR.date_submitted
         FROM eg_%s_user_report AS UR
         INNER JOIN eg_tests AS ET ON ET.ID = UR.test_id
-        WHERE UR.ID=$1;" % eg_hosttable_prefix
-        '''
+        WHERE UR.ID=$1;
+        ''' % eg_hosttable_prefix
     res = await connection.fetchrow(q, report_id)
     sect_data = json.loads(res['sect_data'])
-    full_marks = sum(map(lambda x: x['max_marks'], sect_data.items()))
+    full_marks = sum(map(lambda x: x['max_marks'], sect_data.values()))
     DS = {
-            'test_comp_exam_name': res['test_name'], 'test_comp_datetime': res['test_comp_datetime'],
-            'test_comp_marks_scored': res['marks_scored'], 'test_comp_full_marks': full_marks,
-            'test_comp_time_taken' : res['test_comp_time_taken']
+            'test_comp_exam_name': res['test_name'], 'test_comp_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_submitted'])),
+            'test_comp_marks_scored': str(res['marks_scored']), 'test_comp_full_marks': str(full_marks),
+            'test_comp_time_taken' : str(res['time_taken'])
         }
     return DS
 
