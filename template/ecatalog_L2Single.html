@@ -1,7 +1,7 @@
 {% extends base.html %}
 
 {% block head %}
-	<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	<title>{{ data['L2_name'] }} Online Test Series &#8211; {{ r_data['name_brand'] }}</title>
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L2Single.css') }}">
 	<script src="{{ static_url('js/ecatalog_L2Single.js') }}"></script>
 	<link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
@@ -355,9 +355,17 @@
 	</div>
 </div>
 <div hidden id="descPath">{{ data['L2Single_desc_path'] }}</div>
+<div hidden id="titleL2">{{ data['L2_name'] }}</div>
+<div hidden id="brand_name">{{ r_data['name_brand'] }}</div>
 <script type="text/javascript">
 jQuery(document).ready(function($){
 	$(".getTs_off").css('display', 'block');
+	var title = document.getElementById('titleL2').textContent;
+	var brand_name = document.getElementById('brand_name').textContent;
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
+	$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
+	{% end %}
 });
 </script>
 {% end %}

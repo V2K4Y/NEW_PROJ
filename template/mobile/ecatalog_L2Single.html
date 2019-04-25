@@ -513,9 +513,17 @@
 		<p id="L1_url">{{ data['L1_url'] }}</p>
 		<p id="L2_name">{{ data['L2_name'] }}</p>
 		<p id="descPath">{{ data['L2Single_desc_path'] }}</p>
+		<p id="brand_name">{{ r_data['name_brand'] }}</p>
 	</div>
 	<script>
 		jQuery(document).ready(function($){
+			var title = document.getElementById('L2_name').textContent;
+			var brand_name = document.getElementById('brand_name').textContent;
+			{% if r_data.get('whitelabel_priviledge_client') %}
+			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
+			$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
+			{% end %}
+			
 			$(window).click(function(event) {
 				if(event.target.id != 'showNewMenu') {
 					$(".TStopic_sub_links").slideUp();
