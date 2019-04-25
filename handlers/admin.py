@@ -264,7 +264,7 @@ class PluggableImportFromJSON(BaseHandler):
             'eg_hosttable_prefix': self.eg_hosttable_prefix,
             'user_cookie' : self.get_cookie( "eg_user" )
             }
-        agent_url = 'http://localhost:%s/%s' % (os.getenv('BROADCAST_AGENT_PORT'), 'process_queues/pluggable_import')
+        agent_url = 'http://localhost:%s/process_queues/pluggable_import' % os.getenv('BROADCAST_AGENT_PORT')
         await externalServices(self.settings['log'], agent_url, data)
 
 
@@ -399,6 +399,112 @@ class feedbackCallAssistance(BaseHandler):
                             insight.append([3, [res['l0'], res['l1'], res['l2'], res['l3']]])
             self.write_api_response(insight)
 
+##################################################################################################
+
+class NotificationHome(BaseHandler):
+    @privdomainauthenticated
+    @adminauthenticated
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'home':
+            # HTML render for home
+            self.render("admin/notifications/home.html")
+
+        elif action == 'msg_add':
+            # HTML render for adding new notification message
+            self.render("admin/notifications/add_message.html")
+
+        elif action == 'msg_existing':
+            # HTML render for editing existing messages
+            self.render("admin/notifications/existing_messages.html")
+
+        elif action == 'api_get_existing_messages':
+            # Get all exiting notification messages
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled
+                        FROM eg_notification_messages AS ENM
+                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id ORDER BY ENM.ID;
+                        '''
+                    resp = await connection.fetch(q)
+            data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created']), _['enabled']) for _ in resp]
+            self.write_api_response(data)
+
+        elif action == 'api_get_notifications':
+            # Get all the notifications defined
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_notifications ORDER BY ID;"
+                    resp = await connection.fetch(q)
+            data = [(_['id'], _['event_name'], _['audience_name'], _['allowed_shortcodes'], _['description'], _['enabled']) for _ in resp]
+            self.write_api_response(data)
+
+        elif action == 'api_get_msg_by_id':
+            # Get single notification message using the message id
+            msg_id = int(self.get_argument('msg_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_notification_messages WHERE ID=$1;"
+                    resp = await connection.fetchrow(q, msg_id)
+            data = dict()
+            data['msg_id']  = resp['id']
+            data['subject'] = resp['subject']
+            data['message'] = resp['message']
+            data['notification_id'] =  resp['notification_id']
+            self.write_api_response(data)
+
+        else:
+            raise HTTPError(403, "Invalid Action")
+
+    @privdomainauthenticated
+    @adminauthenticated
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'msg_add':
+            subject = self.get_body_argument('subject').strip()
+            message = self.get_body_argument('message').strip()
+            notification_id = int(self.get_body_argument('notification_id'))
+            if not subject or not message:
+                raise HTTPError(403, "Invalid Input")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_notification_messages(subject, message, notification_id, origin_wl_id) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, subject, message, notification_id, self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
+        elif action == 'msg_edit':
+            subject = self.get_body_argument('subject').strip()
+            message = self.get_body_argument('message').strip()
+            msg_id = int(self.get_body_argument('msg_id'))
+            if not subject or not message:
+                raise HTTPError(403, "Invalid Input")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_notification_messages SET subject=$1, message=$2 WHERE ID=$3 AND origin_wl_id=$4;"
+                    await connection.execute(q, subject, message, msg_id, self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
+        elif action == 'api_del_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_notification_messages WHERE ID=$1;"
+                    await connection.execute(q, msg_id)
+            return self.write_api_response(1)
+
+        elif action == 'api_enable_msg_by_id':
+            msg_id = int(self.get_argument('msg_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_notification_messages SET enabled = NOT enabled WHERE ID=$1;"
+                    await connection.execute(q, msg_id)
+            return self.write_api_response(1)
+
+        else:
+            raise HTTPError(403, "Invalid Action")
 
 #################################################
 #################################################

@@ -696,6 +696,82 @@ CREATE TABLE eg_%s_offer_package_map (
 '''
 
 ################################################################################################################
+
+'''
+Notification is an activity that is defined by "event" & "audience".
+It means whenever an event occurs, it has to propogate to an audience. That is a notification.
+This is why you will find that the table has UNIQUE constraint on 2 columns: "event_name" & "audience_name"
+
+Shortcodes are escape sequences, that will later be replaced by its actual value. This give the flexibility to
+create notification message in admin panel using them.
+
+Column description:
+    • event_name
+        Event for which the notification exists. Following events are currently defined:
+            • USER_SIGNUP
+            • PACK_PURCHASE
+
+    • audience_name
+        Audience for which the notification exists. Following audience are currently defined:
+            • USER
+            • COMPANY_ADMIN
+            • AFFILIATE
+            • EDUGORILLA
+
+    • allowed_shortcodes
+        The shortcodes available to the messages associated with this notification
+
+    • enabled
+        Notification can be set inactive, in which case no message will forwarded
+
+The shortcodes codes are extensiveluy documented in: utils/auto_update/autoUpdateNotifications.py
+'''
+eg_notifications = '''
+CREATE TABLE eg_notifications(
+    ID SERIAL,
+    event_name VARCHAR(15) NOT NULL,
+    audience_name VARCHAR(15) NOT NULL,
+    allowed_shortcodes TEXT NOT NULL,
+    description TEXT NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY(ID),
+    UNIQUE(event_name, audience_name)
+);
+'''
+
+'''
+Actual message associated with notification.
+There can be multiple messages associated with a notification. But only 1 should be active at any point.
+And whenever the associated event is triggered, active message is sent to the target audience.
+The ability to keep multiple messages for a notification is in favor of the fact that a user may want to keep
+messages for historical purpose, with only 1 enabled at a time.
+
+Column description:
+    • subject
+        Subject of the mail
+
+    • message
+        Message body of the mail
+
+    • enabled
+        Whether the current message is active for the notification
+'''
+eg_notification_messages = '''
+CREATE TABLE eg_notification_messages (
+    ID SERIAL,
+    subject VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    notification_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (notification_id) REFERENCES eg_notifications(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+################################################################################################################
 # Whitelabel clients
 
 
@@ -912,6 +988,8 @@ async def addMainTables(pool):
             await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
+            await connection.execute(eg_notifications)
+            await connection.execute(eg_notification_messages)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=False):
     if not brand_name:
@@ -1008,7 +1086,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
     # Update to upstream broadcaster, to get all appservers in sync with the new client
     # Also the above DB session should be closed, before the changes are broadcasted so that they are visible when DB call happens within the app server
     payload = {'eg_hosttable_prefix': eg_hosttable_prefix}
-    agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
+    agent_url = 'http://localhost:%s/broadcast_update' % getenv('BROADCAST_AGENT_PORT')
     print('>> Updating upstream broadcaster')
     async with aiohttp.ClientSession() as session:
         resp = await session.post(agent_url, data=payload)

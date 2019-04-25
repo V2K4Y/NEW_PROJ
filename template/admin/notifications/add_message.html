@@ -1,0 +1,97 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .area_handle {
+        margin: 2em;
+    }
+    .description {
+        color: rgb(84, 84, 84);
+        background-color:  rgb(235, 235, 228);
+        border-color: rgb(169, 169, 169);
+        border-width: 1px;
+        border-style: solid;
+        font-family: monospace;
+        padding: 2px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center; font-family: monospace;">
+    <!-- PAGE 1 -->
+    <div id="notification_choose" style="display: none;">
+        <!-- Event Choice -->
+        <div class="area_handle" id="notification_choose_j1">
+            <span style="min-width: 10em; display: inline-block;">Choose Event</span>
+            <select onchange="eventChooseAtion()" style="min-width: 15em;">
+            </select>
+        </div>
+        <div class="area_handle" id="notification_choose_j2" style="display: none;">
+            <span style="min-width: 10em; display: inline-block;">Choose Audience</span>
+            <select onchange="audienceChooseAction()" style="min-width: 15em;">
+            </select>
+        </div>
+        <!-- Show notification description & supported keywords -->
+        <div class="area_handle" id="notification_choose_j3" style="display: none;">
+            <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
+            <textarea style="vertical-align: middle;" disabled>
+            </textarea>&nbsp;&nbsp;
+            Description: <span class="description"></span>
+        </div>
+        <!-- Move to next step -->
+        <div class="area_handle" id="notification_choose_j4" onclick="" style="display: none;">
+            <button type="button" onclick="notificationChooseNext()">Next</button>
+        </div>
+    </div>
+    <!-- PAGE 2 -->
+    <div id="notification_input" style="display: none;">
+        <!-- Show allowed keywords -->
+        <div class="area_handle" id="notification_input_j1">
+            <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
+            <textarea style="vertical-align: middle;" disabled>
+            </textarea>&nbsp;&nbsp;
+            Description: <span class="description"></span>
+        </div>
+        <!-- Event Input -->
+        <form>
+            <!-- Input main text to process -->
+            <div class="area_handle" id="notification_input_j2">
+                <div >Message Subject</div>
+                <input name="message_subject" style="width: 50em;" required>
+            </div>
+            <div class="area_handle" id="notification_input_j3">
+                <div>Message Content</div>
+                <textarea style="width: 50em; min-height: 50em;" name="message_content" required></textarea>
+            </div>
+            <div class="area_handle" id="notification_input_j4">
+                <button type="button" onclick="goBackchangeTemlate()">&larr; Back</button>
+                <button type="button" onclick="previewNotification()">Preview</button>
+            </div>
+            <input type="submit" style="display: none;">
+        </form>
+    </div>
+    <!-- PAGE 3 -->
+    <div id="preview_input" style="display: none; width: 50%; margin: 0 auto;">
+        <!-- 
+            • text-align: left; white-space: pre-wrap;
+                - Preserves the content of mail
+            • width: 50%; margin: 0 auto;
+                - Brings the outer div at center
+        -->
+        <div class="area_handle" id="preview_input_j1" style="text-align: left; white-space: pre-wrap; border: 1px solid black; min-height: 1.5em;">
+        </div>
+        <div class="area_handle" id="preview_input_j2" style="text-align: left; white-space: pre-wrap; border: 1px solid black; min-height: 40em;">
+        </div>
+        <div class="area_handle">
+            <button type="button" onclick="goBackEditEvent()">&larr; Back</button>
+            <button type="button" onclick="submitMessage()">Save</button>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/notifications/jquery.ns-autogrow.min.js') }}"></script>
+<script src="{{ static_url('js/admin/notifications/add_message.js') }}"></script>
+{% end %}

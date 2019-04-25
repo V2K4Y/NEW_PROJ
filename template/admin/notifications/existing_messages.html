@@ -1,0 +1,129 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    /* This prevents cramming up elements in table cell, and unequal column size */
+    td {
+        padding: 3px 6px;
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis; 
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center;">
+    <div id="existing_events" style="display: none;">
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    window.onload = init();
+    function init() {
+        var url = '/admin/notification?action=api_get_existing_messages';
+        $.getJSON(url, function(resp) {
+            var groups = parseJSONResponseIntoMessageGroups(resp);      // Segregate in singles & multiple
+            renderMessageSingles(groups.grp_single);                    // Render singles
+            renderSameMessageMultiple(groups.grp_multiple);             // Render multiples
+        });
+        $('#existing_events').fadeIn();
+    }
+
+    function parseJSONResponseIntoMessageGroups(resp) {
+        // When JSON response is received, this creates a group of messages that are single & multiple
+        var groups = {};
+        $.each(resp.result.data, function(_, node) {
+            var hash = node[1]+node[2];
+            if(hash in groups) { groups[hash].push(node); }
+            else { groups[hash] = [node]; }
+        });
+        var grp_single=[], grp_multiple=[];
+        $.each(groups, function(_, grp) {
+            if(grp.length == 1) { grp_single.push(grp[0]); }
+            else { grp_multiple.push(grp); }
+        })
+        return {grp_single: grp_single, grp_multiple: grp_multiple};
+    }
+
+    function renderMessageSingles(grp_single, multiple=false) {
+        // Mesages that are singles are rendered here
+        var html = "";
+        $.each(grp_single, function(idx, node) {
+            html += `<tr>
+                        <td>${idx+1}</td>
+                        <td>${node[1]}</td>
+                        <td>${node[2]}</td>
+                        <td>${node[3]}</td>
+                        <td>${showFormattedDate(node[4])}</td>
+                        <td style="white-space: nowrap">
+                            <button type="button" onClick="editMsg(${node[0]})">Edit</button>
+                            <button type="button" onclick="deleteMsg(${node[0]})">Delete</button>
+                        </td>
+                        <td>${multiple ? getInputForMultiple(node) : getInputForSingle(node)}</td>
+                        </tr>
+                    `;
+        });
+        if(!html) {
+            html = `<tr><td colspan="6">No message created</td></tr>`;
+        }
+        html = `${multiple ? "<br>" : ""}
+        <table border="1" width="1000" align="center">
+            <tr>
+                <th style="text-align: center;">#</th>
+                <th style="text-align: center;">Event</th>
+                <th style="text-align: center;">Audience</th>
+                <th style="text-align: center;">Subject</th>
+                <th style="text-align: center;">Date Created</th>
+                <th style="text-align: center;">Action</th>
+                <th style="text-align: center;">Enabled</th>
+            </tr>
+            ${html}
+        </table>`;
+        $('#existing_events').append(html);
+    }
+
+    function renderSameMessageMultiple(grp_multiple) {
+        // Messages that are multiple of same notification are rendered from here
+        $.each(grp_multiple, function(_, grp) {
+            renderMessageSingles(grp, multiple=true);
+        });
+    }
+
+    function showFormattedDate(date) {
+        var options = {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour12: true, hour: 'numeric', minute: 'numeric'};
+        return new Date(date + " UTC").toLocaleDateString("en-US", options);
+    }
+
+    function editMsg(msg_id) {
+        var url = `/admin/notification?action=msg_add&msg_id=${msg_id}`;
+        window.location = url;
+    }
+
+    function deleteMsg(msg_id) {
+        if (confirm("Are you sure ?")) {
+            var url = `/admin/notification?action=api_del_msg_by_id&msg_id=${msg_id}`;
+            $.post(url, function() {
+                location.reload();
+            });
+        }
+    }
+
+    function enableMsg(msg_id) {
+        if (confirm("Are you sure ?")) {
+            var url = `/admin/notification?action=api_enable_msg_by_id&msg_id=${msg_id}`;
+            $.post(url);
+        }
+    }
+
+    function getInputForSingle(node) {
+        return `<input type="checkbox" onclick="enableMsg(${node[0]})" ${node[5] ? "checked": ""}>`;
+    }
+    function getInputForMultiple(node) {
+        return `<input type="radio" name="${node[1]+node[2]}" onclick="enableMsg(${node[0]})" ${node[5] ? "checked": ""}>`;
+    }
+
+</script>
+{% end %}

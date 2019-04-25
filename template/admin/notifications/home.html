@@ -1,0 +1,21 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div>
+    <ul>
+        <li><a href="/admin/notification?action=msg_add">Add Message</a></li>
+        <li><a href="/admin/notification?action=msg_existing">Existing Messages</a></li>
+    </ul>
+</div>
+{% end %}
+
+{% block footer %}
+{% end %}

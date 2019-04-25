@@ -319,7 +319,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
 
 async def broadcastUpdate(log, eg_hosttable_prefix):
     data = {'eg_hosttable_prefix': eg_hosttable_prefix}
-    agent_url = 'http://localhost:%s' % getenv('BROADCAST_AGENT_PORT')
+    agent_url = 'http://localhost:%s/broadcast_update' % getenv('BROADCAST_AGENT_PORT')
     async with aiohttp.ClientSession() as session:
         log.info('Calling broadcast agent at: %s' % agent_url)
         await session.post(agent_url, data=data)
