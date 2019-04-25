@@ -1,4 +1,7 @@
-from .utils import datetime_Readable, datetime_UTC_ToLocal
+from .utils import (
+    datetime_Readable, datetime_UTC_ToLocal,
+    integerSecondsReadable
+)
 import json
 
 ####################################### AUDIENCE SHORTCODES GETTER ###########################################
@@ -46,7 +49,7 @@ async def EVE_TEST_COMPLETE_ByReportID(connection, eg_hosttable_prefix, report_i
     DS = {
             'test_comp_exam_name': res['test_name'], 'test_comp_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_submitted'])),
             'test_comp_marks_scored': str(res['marks_scored']), 'test_comp_full_marks': str(full_marks),
-            'test_comp_time_taken' : str(res['time_taken'])
+            'test_comp_time_taken' : integerSecondsReadable(res['time_taken'])
         }
     return DS
 

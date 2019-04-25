@@ -40,3 +40,16 @@ def preProcessor(key_dict, message_content):
         if time.time() - start_time > 0.5:
             break
     return parsed_content
+
+def integerSecondsReadable(seconds):
+    """ Convert seconds in readable datetime """
+    append_s = lambda x: "s" if x > 1 else ""
+    if seconds < 60:
+        return "%s second%s" % (seconds, append_s(seconds))
+    elif 60 <= seconds < 3600:
+        min, sec = divmod(seconds, 60)
+        return "%s minute%s %s second%s" % (min, append_s(min), sec, append_s(sec))
+    else:
+        min, sec = divmod(seconds, 60)
+        hour, min = divmod(min, 60)
+        return "%s hour%s %s minute%s %s second%s" % (hour, append_s(hour), min, append_s(min), sec, append_s(sec))
