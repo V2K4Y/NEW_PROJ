@@ -9,11 +9,11 @@ function init() {
         // When its getting edited, there will be an action parameter msg_id=${primary_key}
         if(msg_id = isGettingEdited()) {
             // CASE EDIT
-            url = `/admin/notification?action=api_get_msgid&msg_id=${msg_id}`;
+            url = `/admin/notification?action=api_get_msg_by_id&msg_id=${msg_id}`;
             $.getJSON(url, function(resp) {
                 data = resp.result.data;
                 var select_html = `<option value=${data['notification_id']} selected></option>`;    // Option name doesn't matters as the ID will be used internally.
-                $('#notification_input_j4 button:eq(0)').remove();              // Remove go back button
+                $('#notification_input_j4 button:eq(0)').attr("onclick", "gotoPageAllMessages()");  // Change back button onclick to take back the user from where it came
                 $('#notification_choose_j2 select').html(select_html);          // Select the correct notification ID to effectively call notificationChooseNext()
                 $('#notification_input_j2 input').val(data['subject']);         // Update subject
                 $('#notification_input_j3 textarea').val(data['message']);      // Update message
@@ -199,5 +199,10 @@ function isGettingEdited() {
     } else {
         return false;
     }
+}
+
+function gotoPageAllMessages() {
+    // When user came to edit mesaage page, goback should take them to all messages page
+    window.location = "/admin/notification?action=msg_existing";
 }
 // ##################################################################################

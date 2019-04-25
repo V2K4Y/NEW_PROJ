@@ -441,7 +441,7 @@ class NotificationHome(BaseHandler):
             data = [(_['id'], _['event_name'], _['audience_name'], _['allowed_shortcodes'], _['description'], _['enabled']) for _ in resp]
             self.write_api_response(data)
 
-        elif action == 'api_get_msgid':
+        elif action == 'api_get_msg_by_id':
             # Get single notification message using the message id
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -462,13 +462,13 @@ class NotificationHome(BaseHandler):
     @adminauthenticated
     async def post(self):
         action = self.get_argument('action')
-        subject = self.get_body_argument('subject').strip()
-        message = self.get_body_argument('message').strip()
-        if not subject or not message:
-            raise HTTPError(403, "Invalid Input")
 
         if action == 'msg_add':
+            subject = self.get_body_argument('subject').strip()
+            message = self.get_body_argument('message').strip()
             notification_id = int(self.get_body_argument('notification_id'))
+            if not subject or not message:
+                raise HTTPError(403, "Invalid Input")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "INSERT INTO eg_notification_messages(subject, message, notification_id, origin_wl_id) VALUES($1, $2, $3, $4);"
@@ -476,12 +476,24 @@ class NotificationHome(BaseHandler):
             self.write_api_response(1)
 
         elif action == 'msg_edit':
+            subject = self.get_body_argument('subject').strip()
+            message = self.get_body_argument('message').strip()
             msg_id = int(self.get_body_argument('msg_id'))
+            if not subject or not message:
+                raise HTTPError(403, "Invalid Input")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_notification_messages SET subject=$1, message=$2 WHERE ID=$3 AND origin_wl_id=$4;"
                     await connection.execute(q, subject, message, msg_id, self.eg_hosttable_prefix)
             self.write_api_response(1)
+
+        elif action == 'api_del_msg_by_id':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    msg_id = int(self.get_argument('msg_id'))
+                    q = "DELETE FROM eg_notification_messages WHERE ID=$1;"
+                    await connection.execute(q, msg_id)
+            return self.write_api_response(1)
 
         else:
             raise HTTPError(403, "Invalid Action")
