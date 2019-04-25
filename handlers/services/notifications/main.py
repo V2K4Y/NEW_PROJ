@@ -101,8 +101,10 @@ class Mail_Notification:
         for res in results: meta_data[res['meta_key']] = res['meta_value']
 
         # Update "send to email" & "delivery agent info"
-        self.mail_data['from'] = {'name': meta_data['name_brand'], 'email': meta_data['notif_email']}
-        self.delivery_agent_info = meta_data['notif_delivery_agent']
+        # The meta keys "notif_email" & "notif_delivery_agent" are not yet decided in whitelabel_clients_meta.
+        # That's why they are obtained by get.
+        self.mail_data['from'] = {'name': meta_data['name_brand'], 'email': meta_data.get('notif_email')}
+        self.delivery_agent_info = meta_data.get('notif_delivery_agent')
 
         # If the "send to email" & "delivery_agent_info" are not defined, fallback to EduGorilla sending details
         if not (self.mail_data['from']['email'] and self.delivery_agent_info):
