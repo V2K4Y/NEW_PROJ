@@ -20,8 +20,8 @@ For all the notifications defined below following are common defining facts abou
 """
 
 from .short_code_getter import (
-    EVE_USER_SIGNUP_ByUserID, AUD_USER_ByUserID,
-    AUD_COMPANY_ADMIN_ByUserID
+    AUD_USER_ByUserID, AUD_USER_ByReportID, AUD_COMPANY_ADMIN_ByUserID,
+    EVE_USER_SIGNUP_ByUserID, EVE_TEST_COMPLETE_ByReportID
 )
 
 from .utils import preProcessor
@@ -43,9 +43,9 @@ class NOTIFICATION_USER_SIGNUP_USER:
         ##################################################################
 
     async def updateShortcodes(self):
-        shortcode_event_signup = await EVE_USER_SIGNUP_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
-        shortcode_audience_user = await AUD_USER_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
-        self.shortcodes = {**shortcode_event_signup, **shortcode_audience_user}
+        shortcode_event = await EVE_USER_SIGNUP_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
+        shortcode_audience = await AUD_USER_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
+        self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
         # Update all the necessary keys in mail_data
@@ -85,9 +85,9 @@ class NOTIFICATION_COMPANY_ADMIN_SIGNUP_USER:
         ##################################################################
 
     async def updateShortcodes(self):
-        shortcode_event_signup = await EVE_USER_SIGNUP_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
-        shortcode_audience_company_admin = await AUD_COMPANY_ADMIN_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
-        self.shortcodes = {**shortcode_event_signup, **shortcode_audience_company_admin}
+        shortcode_event = await EVE_USER_SIGNUP_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
+        shortcode_audience = await AUD_COMPANY_ADMIN_ByUserID(self.connection, self.eg_hosttable_prefix, self.user_id)
+        self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):
         # Update all the necessary keys in mail_data
@@ -101,6 +101,48 @@ class NOTIFICATION_COMPANY_ADMIN_SIGNUP_USER:
             self.mail_data['subject'] = preProcessor(self.shortcodes, res['subject'])
             self.mail_data['message'] = preProcessor(self.shortcodes, res['message'])
             self.mail_data['to'] = {'name': self.shortcodes['company_admin_name'], 'email': self.shortcodes['company_admin_email']}
+        else:
+            self.mail_data = None
+
+    async def getMailData(self):
+        await self.updateShortcodes()
+        await self.updateMailData()
+        return self.mail_data
+
+
+class NOTIFICATION_USER_TEST_COMPLETE:
+    def __init__(self, connection, eg_hosttable_prefix, notification_id, report_id):
+        ##################################################################
+        # Core variables common to all notifications
+        self.notification_id = notification_id
+        self.shortcodes = None
+        self.mail_data = dict()
+        ##################################################################
+        # Internal use variables common to all notifications
+        self.connection = connection
+        self.eg_hosttable_prefix = eg_hosttable_prefix
+        ##################################################################
+        # Notification specific variables
+        self.report_id = report_id
+        ##################################################################
+
+    async def updateShortcodes(self):
+        shortcode_event = await EVE_TEST_COMPLETE_ByReportID(self.connection, self.eg_hosttable_prefix, self.report_id)
+        shortcode_audience = await AUD_USER_ByReportID(self.connection, self.eg_hosttable_prefix, self.report_id)
+        self.shortcodes = {**shortcode_event, **shortcode_audience}
+
+    async def updateMailData(self):
+        # Update all the necessary keys in mail_data
+        q = '''
+            SELECT subject, message
+            FROM eg_notification_messages AS NM
+            WHERE notification_id=$1 AND NM.origin_wl_id=$2 AND NM.enabled=true;
+            '''
+        res = await self.connection.fetchrow(q, self.notification_id, self.eg_hosttable_prefix)
+        if res:
+            self.mail_data['subject'] = preProcessor(self.shortcodes, res['subject'])
+            self.mail_data['message'] = preProcessor(self.shortcodes, res['message'])
+            self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
         else:
             self.mail_data = None
 
