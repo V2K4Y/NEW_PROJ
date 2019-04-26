@@ -6,6 +6,7 @@
         margin: 2em;
     }
     .description {
+        /* Feeble attempt to make the shortcode space look good */
         color: rgb(84, 84, 84);
         background-color:  rgb(235, 235, 228);
         border-color: rgb(169, 169, 169);
@@ -14,7 +15,31 @@
         font-family: monospace;
         padding: 2px;
     }
+    .heading_style {
+        /* Ensure that the heading of Subject & Message have proper separation from top & bottom and with some text decoration */
+        font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+        margin-bottom: 0.4em;
+        margin-top: 2em;
+        text-decoration: underline;
+        color: #73818f;
+    }
+    #quill_editor_message .ql-editor {
+        /* Ensures that message has more default height */
+        min-height: 25em;
+    }
+    .quill_container {
+        /* Ensures that quill editor doesn'takes up 100% of the width. That looks bad.*/
+        max-width: 80%;
+        margin-left: 10%;
+    }
+    .preview_container {
+        text-align: left;
+        border: 1px solid black;
+    }
+
 </style>
+<!-- Quill STylesheet -->
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 {% end %}
 
 {% block body %}
@@ -57,12 +82,18 @@
         <form>
             <!-- Input main text to process -->
             <div class="area_handle" id="notification_input_j2">
-                <div >Message Subject</div>
-                <input name="message_subject" style="width: 50em;" required>
+                <h3 class="heading_style">Message Subject</h3>
+                <div class="quill_container">
+                    <div id="quill_editor_subject">
+                    </div>
+                </div>
             </div>
             <div class="area_handle" id="notification_input_j3">
-                <div>Message Content</div>
-                <textarea style="width: 50em; min-height: 50em;" name="message_content" required></textarea>
+                <h3 class="heading_style">Message Content</h3>
+                <div class="quill_container">
+                    <div id="quill_editor_message">
+                    </div>
+                </div>
             </div>
             <div class="area_handle" id="notification_input_j4">
                 <button type="button" onclick="goBackchangeTemlate()">&larr; Back</button>
@@ -72,16 +103,14 @@
         </form>
     </div>
     <!-- PAGE 3 -->
-    <div id="preview_input" style="display: none; width: 50%; margin: 0 auto;">
-        <!-- 
-            • text-align: left; white-space: pre-wrap;
-                - Preserves the content of mail
-            • width: 50%; margin: 0 auto;
-                - Brings the outer div at center
-        -->
-        <div class="area_handle" id="preview_input_j1" style="text-align: left; white-space: pre-wrap; border: 1px solid black; min-height: 1.5em;">
+    <div id="preview_input" style="display: none;">
+        <div class="area_handle quill_container preview_container">
+            <div id="preview_input_j1">
+            </div>
         </div>
-        <div class="area_handle" id="preview_input_j2" style="text-align: left; white-space: pre-wrap; border: 1px solid black; min-height: 40em;">
+        <div class="area_handle quill_container preview_container">
+            <div id="preview_input_j2">
+            </div>
         </div>
         <div class="area_handle">
             <button type="button" onclick="goBackEditEvent()">&larr; Back</button>
@@ -94,4 +123,6 @@
 {% block footer %}
 <script src="{{ static_url('js/admin/notifications/jquery.ns-autogrow.min.js') }}"></script>
 <script src="{{ static_url('js/admin/notifications/add_message.js') }}"></script>
+<!-- Quill Library -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 {% end %}

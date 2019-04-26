@@ -1,5 +1,10 @@
 var NOTIFICATIONS = {};
 
+QUILL_EDITOR_REFS = {
+    subject: null,
+    message: null
+}
+
 window.onload = init();
 function init() {
     var url = `/admin/notification?action=api_get_notifications`;
@@ -14,10 +19,11 @@ function init() {
                 data = resp.result.data;
                 var select_html = `<option value=${data['notification_id']} selected></option>`;    // Option name doesn't matters as the ID will be used internally.
                 $('#notification_input_j4 button:eq(0)').attr("onclick", "gotoPageAllMessages()");  // Change back button onclick to take back the user from where it came
-                $('#notification_choose_j2 select').html(select_html);          // Select the correct notification ID to effectively call notificationChooseNext()
-                $('#notification_input_j2 input').val(data['subject']);         // Update subject
-                $('#notification_input_j3 textarea').val(data['message']);      // Update message
+                $('#notification_choose_j2 select').html(select_html);                              // Select the correct notification ID for notificationChooseNext() to work properly
                 notificationChooseNext();
+                // Inject content into Quill
+                setQuillHTML(QUILL_EDITOR_REFS.subject, data['subject']);                           // Update subject
+                setQuillHTML(QUILL_EDITOR_REFS.message, data['message']);                           // Update message
             });
         } else {
             // CASE ADD
@@ -74,6 +80,9 @@ function audienceChooseAction() {
 }
 
 function notificationChooseNext() {
+    // Initialize Quill
+    initializeQuill();
+    // Get next page ready
     $('#notification_choose').fadeOut(function() {
         $('#notification_input').fadeIn();
         updateNotificationInfo('#notification_input_j1');
@@ -124,8 +133,8 @@ function previewNotification() {
         }
         return parsed_content;
     }
-    var subject_content = parseContent($('#notification_input_j2 input').val());
-    var message_content = parseContent($('#notification_input_j3 textarea').val());
+    var subject_content = parseContent(getQuillHTML(QUILL_EDITOR_REFS.subject));
+    var message_content = parseContent(getQuillHTML(QUILL_EDITOR_REFS.message));
     $('#preview_input_j1').html(subject_content);
     $('#preview_input_j2').html(message_content);
     $('#notification_input').fadeOut(function() {
@@ -136,8 +145,8 @@ function previewNotification() {
 function submitMessage() {
     var url = "/admin/notification?action=";
     data = {
-        'subject': $('#notification_input_j2 input').val(), 
-        'message': $('#notification_input_j3 textarea').val()
+        'subject': getQuillHTML(QUILL_EDITOR_REFS.subject),
+        'message': getQuillHTML(QUILL_EDITOR_REFS.message)
     }
     if(msg_id = isGettingEdited()) {
         url += 'msg_edit';
@@ -160,6 +169,7 @@ function submitMessage() {
 }
 
 // ########################## GO BACK ACTIONS ######################################
+
 function goBackchangeTemlate() {
     $('#notification_input').fadeOut(function() {
         $('#notification_choose').fadeIn();
@@ -171,6 +181,86 @@ function goBackEditEvent() {
     });
 }
 // ########################## UTILITIES #############################################
+
+function initializeQuill() {
+    var toolbarOptions = [
+        ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+        ['blockquote', 'code-block'],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
+        [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
+
+        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+        [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+        [{ 'font': [] }],
+        [{ 'align': [] }],
+
+        ['clean']                                         // remove formatting button
+      ];
+
+    /*
+    Force Quill to use inline styling
+    https://github.com/quilljs/quill/blob/9a77567fe356d384074df7479c33ceac509d9351/quill.js#L57
+    */
+    Quill.register(Quill.import('attributors/style/align'), true);
+    Quill.register(Quill.import('attributors/style/background'), true);
+    Quill.register(Quill.import('attributors/style/color'), true);
+    Quill.register(Quill.import('attributors/style/direction'), true);
+    Quill.register(Quill.import('attributors/style/font'), true);
+    Quill.register(Quill.import('attributors/style/size'), true);
+
+    Quill.register(Quill.import('attributors/class/align'), true);
+    Quill.register(Quill.import('attributors/class/background'), true);
+    Quill.register(Quill.import('attributors/class/align'), true);
+    Quill.register(Quill.import('attributors/class/align'), true);
+    Quill.register(Quill.import('attributors/class/align'), true);
+    Quill.register(Quill.import('attributors/class/align'), true);
+
+    /*
+    Force Quill to use inline styling of indent, not explicitly available
+    https://github.com/quilljs/quill/issues/1274#issuecomment-303619625
+    */
+    const Parchment = Quill.import('parchment')
+    class IndentAttributor extends Parchment.Attributor.Style {
+        add (node, value) {
+            if (value === 0) {
+            this.remove(node)
+            return true
+            } else {
+            return super.add(node, `${value}em`)
+            }
+        }
+    }
+    let IndentStyle = new IndentAttributor('indent', 'text-indent', {
+        scope: Parchment.Scope.BLOCK,
+        whitelist: ['1em', '2em', '3em', '4em', '5em', '6em', '7em', '8em', '9em']
+    });
+    Quill.register(IndentStyle, true);
+
+    QUILL_EDITOR_REFS.subject = new Quill('#quill_editor_subject', {
+        modules: {
+            toolbar: toolbarOptions
+        },
+        theme: 'snow'
+    });
+    QUILL_EDITOR_REFS.message = new Quill('#quill_editor_message', {
+        modules: {
+            toolbar: toolbarOptions
+        },
+        theme: 'snow'
+    });
+}
+
+function getQuillHTML(quill_editor) {
+    // Returns the HTML version of text entered by user
+    return quill_editor.root.innerHTML;
+}
+
+function setQuillHTML(quill_editor, html) {
+    // Quill always takes Deltas while setting content or takes normal string in which case we loose the HTML structuring.
+    // Below will allow to insert string represented by HTML into quill_editor
+    quill_editor.clipboard.dangerouslyPasteHTML(html);
+}
 
 function updateNotificationInfo(location) {
     // Function to update notification description & allowed shortcodes textarea
