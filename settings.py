@@ -225,7 +225,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             ''' % (eg_hosttable_prefix, 'exam_id' if pack['level_applicable'] in [0, 2] else 'parent_id')
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
-        DS = dict()
+
         JA_groups = OrderedDict()
         for cand in candidates:
             JA, JB, JC = cand['ja'], cand['jb'], cand['jc']
@@ -236,16 +236,18 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             JA_groups[JA][JB].append( JC )
         #######################################################################################
         # Generate HTML
-        breakdown_candidates = dict()
+        breakdown_candidates = OrderedDict()
         for JA_name, JB_groups in JA_groups.items():
-            temp = dict()
+            temp = OrderedDict()
             for JB_name, JCs in JB_groups.items():
                 if len(JCs) == 1:
-                    # With 1 child, mostlt L2 and L1 name is same. So need to create extra list
+                    # With 1 child, L2 and L1 name is same. So we keep the 3rd JC empty for symmetry, and let the end client not render it.
                     temp[JB_name] = []
                 else:
-                    temp[ JB_name ] = JCs
+                    temp[JB_name] = JCs
             breakdown_candidates[JA_name] = temp
+
+        DS = dict()
         DS['descendents'] = breakdown_candidates
         DS['description'] = "Buy the best online tests available for %s in the lowest price. This will cover all the exams listed below:" % pack_name
         DS = escape.json_encode(DS)

@@ -1,12 +1,14 @@
 from .utils import (
     datetime_Readable, datetime_UTC_ToLocal,
-    integerSecondsReadable
+    integerSecondsReadable, convertJSONPackDescriptionTOHTML,
+    paymentGatewayTypeReadable
 )
 import json
 
 ####################################### AUDIENCE SHORTCODES GETTER ###########################################
 
-async def AUD_USER_ByUserID(connection, eg_hosttable_prefix, user_id):
+async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
+    """ Get `USER` audience shortcodes using `user_id` """
     q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
     res = await connection.fetchrow(q, user_id)
     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='name_brand';"
@@ -14,29 +16,40 @@ async def AUD_USER_ByUserID(connection, eg_hosttable_prefix, user_id):
     DS = {'user_name': res['user_name'], 'user_phone': res['user_phone'], 'user_email': res['user_email'], 'company_name': company_name}
     return DS
 
-async def AUD_COMPANY_ADMIN_ByUserID(connection, eg_hosttable_prefix, user_id):
-    DS = await AUD_USER_ByUserID(connection, eg_hosttable_prefix, user_id)
+async def AUD_USER_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
+    """ Get `USER` audience shortcodes using `payment_transaction_id` """
+    q = "SELECT user_id FROM eg_%s_payment_transactions WHERE ID=$1;" % eg_hosttable_prefix
+    user_id = await connection.fetchval(q, payment_transaction_id)
+    return await AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id)
+
+async def AUD_USER_BY_report_id(connection, eg_hosttable_prefix, report_id):
+    """ Get `USER` audience shortcodes using `report_id` """
+    q = "SELECT user_id FROM eg_%s_user_report WHERE ID=$1;" % eg_hosttable_prefix
+    user_id = await connection.fetchval(q, report_id)
+    return await AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id)
+
+async def AUD_COMPANY_ADMIN_BY_user_id(connection, eg_hosttable_prefix, user_id):
+    """ Get `COMPANY_ADMIN` audience shortcodes using `user_id` """
+    DS = await AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id)
     q = "SELECT user_name FROM eg_%s_users WHERE user_level < 4;" % eg_hosttable_prefix
     company_admin_name = await connection.fetchval(q)
     DS['company_admin_name'] = company_admin_name
     return DS
 
-async def AUD_USER_ByReportID(connection, eg_hosttable_prefix, report_id):
-    q = "SELECT user_id FROM eg_%s_user_report WHERE ID=$1;" % eg_hosttable_prefix
-    user_id = await connection.fetchval(q, report_id)
-    return await AUD_USER_ByUserID(connection, eg_hosttable_prefix, user_id)
 
 #############################################################################################################
 
 
 ########################################## EVENTS SHORTCODES GETTER #########################################
 
-async def EVE_USER_SIGNUP_ByUserID(connection, eg_hosttable_prefix, user_id):
+async def EVE_USER_SIGNUP_BY_user_id(connection, eg_hosttable_prefix, user_id):
+    """ Get `USER_SIGNUP` event shortcodes using `user_id` """
     q = "SELECT date_created FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
     date_created = await connection.fetchval(q, user_id)
     return {'signup_datetime':  datetime_Readable(datetime_UTC_ToLocal(date_created))}
 
-async def EVE_TEST_COMPLETE_ByReportID(connection, eg_hosttable_prefix, report_id):
+async def EVE_TEST_COMPLETE_BY_report_id(connection, eg_hosttable_prefix, report_id):
+    """ Get `TEST_COMPLETE` event shortcodes using `report_id` """
     q = '''
         SELECT ET.test_name, ET.sect_data, UR.marks_scored, UR.time_taken, UR.date_submitted
         FROM eg_%s_user_report AS UR
@@ -52,5 +65,28 @@ async def EVE_TEST_COMPLETE_ByReportID(connection, eg_hosttable_prefix, report_i
             'test_comp_time_taken' : integerSecondsReadable(res['time_taken'])
         }
     return DS
+
+async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
+    """ Get `PACK_PURCHASE` event shortcodes using `payment_transaction_id` """
+    q = '''
+        SELECT EP.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid
+        FROM eg_%s_payment_transactions AS PT
+        INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.id = PT.package_id
+        INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
+        WHERE PT.ID=$1;
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+    res = await connection.fetchrow(q, payment_transaction_id)
+    return {
+        'pack_name': res['pack_name'],
+        'pack_validity': "%s days" % res['validity'],
+        'pack_description': convertJSONPackDescriptionTOHTML(res['pack_descr']),
+        'pack_curr_price': str(res['pack_curr_price']),
+        'pack_orig_price': str(res['pack_orig_price']),
+        'l5_test_count': str(res['l5_test_count']),
+        'purchase_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
+        'payment_gateway_type': paymentGatewayTypeReadable(res['gateway_type']),
+        'local_transaction_id': res['txnid'],
+        'payment_gateway_transaction_id': res['gateway_txnid']
+    }
 
 #############################################################################################################

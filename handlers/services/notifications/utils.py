@@ -3,18 +3,21 @@ from datetime import datetime
 from dateutil import tz
 
 def datetime_Readable(datetime_object):
+    """ Convert datetime object into readable format """
     return datetime_object.strftime("%d %b %Y, %I:%M:%S %p")
 
 def datetime_UTC():
+    """ Get current UTC aware time """
     curr_utc_time = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     return curr_utc_time
 
 def datetime_UTC_ToLocal(utc_time):
+    """ Convert UTC aware time to local """
     return utc_time.astimezone(tz=tz.gettz('Asia/Kolkata'))
 
 def preProcessor(key_dict, message_content):
     """
-    This function is responsible for separating short_codes in message with the dynamic content.
+    This function is responsible for replacing short_codes in message with the dynamic content.
     """
     def replaceRegex(match, original_string):
         replace_short_code = key_dict.get(match.group(2), match.group(1))
@@ -53,3 +56,31 @@ def integerSecondsReadable(seconds):
         min, sec = divmod(seconds, 60)
         hour, min = divmod(min, 60)
         return "%s hour%s %s minute%s %s second%s" % (hour, append_s(hour), min, append_s(min), sec, append_s(sec))
+
+def paymentGatewayTypeReadable(gateway_type):
+    """ Get the short-form payment gateway type names into readable full form """
+    if gateway_type == 'payu': return "PayUmoney"
+    elif gateway_type == 'razor': return "Razorpay"
+    else: return gateway_type
+
+def convertJSONPackDescriptionTOHTML(pack_descr):
+    """
+    Convert the JSON "pack_descr" in exam_package_wl_client to HTML
+    The JSON will have the below 2 keys:
+        'descendents': JSON of 3 levels data
+        'description': Simple line description complementing the above
+    """
+    pack_descr = json.loads(pack_descr)
+    descendents = pack_descr['descendents']
+    jas = ""
+    for JA, JBs in descendents.items():
+        jbs = ""
+        for JB, JCs in JBs.items():
+            if len(JCs) == 1:
+                jbs += "<li>%s</li>" % JB
+            else:
+                jcs = ''.join(["<li>%s</li>" % _ for _ in JCs])
+                jbs += "<li>%s<ul>%s</ul></li>" % (JB, jcs)
+        jas += "<li>%s<ul>%s</ul></li>" % (JA, jbs)
+    html = "%s %s" % (pack_descr['description'], jas)
+    return html

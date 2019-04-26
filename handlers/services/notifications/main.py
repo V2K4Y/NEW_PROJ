@@ -1,6 +1,6 @@
 from .registered_notifications import (
     NOTIFICATION_USER_SIGNUP_USER, NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN,
-    NOTIFICATION_TEST_COMPLETE_USER
+    NOTIFICATION_TEST_COMPLETE_USER, NOTIFICATION_PACK_PURCHASE_USER
 )
 
 from .registered_delivery_agents import (
@@ -16,6 +16,7 @@ NOTIFICATIONS = dict()
 NOTIFICATIONS['NOTIFICATION_USER_SIGNUP_USER'] = NOTIFICATION_USER_SIGNUP_USER
 NOTIFICATIONS['NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN'] = NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN
 NOTIFICATIONS['NOTIFICATION_TEST_COMPLETE_USER'] = NOTIFICATION_TEST_COMPLETE_USER
+NOTIFICATIONS['NOTIFICATION_PACK_PURCHASE_USER'] = NOTIFICATION_PACK_PURCHASE_USER
 ####################################################################################################################
 
 ####################################################################################################################
