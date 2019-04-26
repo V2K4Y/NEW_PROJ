@@ -14,7 +14,7 @@
 
 {% block body %}
 <div style="text-align: center;">
-    <div id="existing_events" style="display: none;">
+    <div id="existing_messages" style="display: none;">
     </div>
 </div>
 {% end %}
@@ -28,8 +28,12 @@
             var groups = parseJSONResponseIntoMessageGroups(resp);      // Segregate in singles & multiple
             renderMessageSingles(groups.grp_single);                    // Render singles
             renderSameMessageMultiple(groups.grp_multiple);             // Render multiples
+            if(!$('#existing_messages').html().trim()) {
+                var html = `No message exists. <a href="/admin/notification?action=msg_add">Create</a> a message first !`
+                $('#existing_messages').html(html);
+            }
+            $('#existing_messages').fadeIn();
         });
-        $('#existing_events').fadeIn();
     }
 
     function parseJSONResponseIntoMessageGroups(resp) {
@@ -52,38 +56,38 @@
         // Mesages that are singles are rendered here
         var html = "";
         $.each(grp_single, function(idx, node) {
-            html += `<tr>
-                        <td>${idx+1}</td>
-                        <td>${node[1]}</td>
-                        <td>${node[2]}</td>
-                        <td>${node[3]}</td>
-                        <td>${showFormattedDate(node[4])}</td>
-                        <td style="white-space: nowrap">
-                            <button type="button" onClick="editMsg(${node[0]})">Edit</button>
-                            <button type="button" onclick="deleteMsg(${node[0]})">Delete</button>
-                            <button type="button" onclick="testMsg(${node[0]})">Test Mail</button>
-                        </td>
-                        <td>${multiple ? getInputForMultiple(node) : getInputForSingle(node)}</td>
-                        </tr>
-                    `;
-        });
-        if(!html) {
-            html = `<tr><td colspan="7">No message created</td></tr>`;
-        }
-        html = `${multiple ? "<br>" : ""}
-        <table border="1" width="1000" align="center">
+            html += `
             <tr>
-                <th style="text-align: center;">#</th>
-                <th style="text-align: center;">Event</th>
-                <th style="text-align: center;">Audience</th>
-                <th style="text-align: center;">Subject</th>
-                <th style="text-align: center;">Date Created</th>
-                <th style="text-align: center;">Action</th>
-                <th style="text-align: center;">Enabled</th>
-            </tr>
-            ${html}
-        </table>`;
-        $('#existing_events').append(html);
+                <td>${idx+1}</td>
+                <td>${node[1]}</td>
+                <td>${node[2]}</td>
+                <td>${node[3]}</td>
+                <td>${showFormattedDate(node[4])}</td>
+                <td style="white-space: nowrap">
+                    <button type="button" onClick="editMsg(${node[0]})">Edit</button>
+                    <button type="button" onclick="deleteMsg(${node[0]})">Delete</button>
+                    <button type="button" onclick="testMsg(${node[0]})">Test Mail</button>
+                </td>
+                <td>${multiple ? getInputForMultiple(node) : getInputForSingle(node)}</td>
+            </tr>`;
+        });
+        if(html) {
+            html = `
+                ${multiple ? "<br>" : ""}
+                <table border="1" width="1000" align="center">
+                    <tr>
+                        <th style="text-align: center;">#</th>
+                        <th style="text-align: center;">Event</th>
+                        <th style="text-align: center;">Audience</th>
+                        <th style="text-align: center;">Subject</th>
+                        <th style="text-align: center;">Date Created</th>
+                        <th style="text-align: center;">Action</th>
+                        <th style="text-align: center;">Enabled</th>
+                    </tr>
+                    ${html}
+                </table>`;
+            $('#existing_messages').append(html);
+        }
     }
 
     function renderSameMessageMultiple(grp_multiple) {
@@ -95,6 +99,7 @@
 
     function editMsg(msg_id) {
         var url = `/admin/notification?action=msg_add&msg_id=${msg_id}`;
+        $('content div').fadeOut();
         window.location = url;
     }
 

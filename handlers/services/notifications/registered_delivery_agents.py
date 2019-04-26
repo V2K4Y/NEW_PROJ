@@ -20,6 +20,7 @@ The format of input variables are:
 from tornado.ioloop import IOLoop
 import aiohttp
 import smtplib, json
+from base64 import b64encode
 
 async def delivery_GMAIL(mail_data, delivery_agent_info):
     def blockingCall():
@@ -62,7 +63,7 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
             return data['access_token']
 
     async def send(auth_token, data):
-        mail_template = "<table></table>"
+        mail_template = b64encode(data["text"].encode()).decode()
         data['html'] = mail_template
         send_url = 'https://api.sendpulse.com/smtp/emails'
         headers = {'Authorization': 'Bearer %s' % auth_token}
