@@ -357,9 +357,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return result_html;
 	}
 	$scope.loadDesc = function() {
+		var path_link = $("#descPath").text();
+		if(!path_link) {
+			path_link = $("#prevDescPath").text();
+		}
 		req = {
 			method: 'GET',
-			url: $("#descPath").text()
+			url: path_link
 		};
 		$http(req).then(function(response) {
 			data = response.data;
