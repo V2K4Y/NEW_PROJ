@@ -142,7 +142,7 @@ class ECatalog_L2Single(BaseHandler):
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
             'L2_name': res['l2_name'],
             'L2Single_desc_path': file_abspath,
-            'Priv_L2Single_desc_path': priv_file_abspath
+            'priv_L2Single_desc_path': priv_file_abspath
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)

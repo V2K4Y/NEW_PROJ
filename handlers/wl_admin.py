@@ -1,5 +1,4 @@
 import os
-from os.path import exists
 from collections import OrderedDict
 from datetime import datetime
 from hashlib import sha256
@@ -1250,15 +1249,15 @@ class ajaxL2SinglePageDescription(BaseHandler):
             # For filling existing L2 Single Description
             # Get all the json files in the folder
             folder = os.listdir("%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix ) )
-            id_arr = []
+            l2_id_array = []
             # Extract all the L2_ids from the json file names to get the names of the L2's.
-            for idx in folder:
-                idx = idx.split(".")[0]
-                id_arr.append(int(idx))
+            for l2_id in folder:
+                l2_id = l2_id.split(".")[0]
+                l2_id_array.append(int(l2_id))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
-                    res = await connection.fetch(q, id_arr)
+                    res = await connection.fetch(q, l2_id_array)
             DS = []
             for idx in res:
                 DS.append([ "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, idx['id']), idx['exam_name'] ])
@@ -1277,7 +1276,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
             DS.append(temp)
         if len(DS)>0:
             path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
-            if not exists( path ):
+            if not os.path.exists( path ):
                 os.mkdir( path )
             file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
             with open(file_abspath, 'w', encoding='utf-8') as f:
