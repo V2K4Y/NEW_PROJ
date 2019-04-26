@@ -27,7 +27,7 @@ function fillL2SingleDesc() {
                                 <button class="btn btn-sm btn-primary animated fadeIn" type="button" id="openL2Button" value="${dt[0]}" onclick="openL2Desc(this.value)" data-toggle="modal" data-target=".order-modal-lg">
                                     Show
                                 </button>
-                                <button class="btn btn-sm btn-warning animated fadeIn" type="button" id="openL2Button" value="${dt[0]}" onclick="editL2Desc(this.value)">
+                                <button class="btn btn-sm btn-warning animated fadeIn" type="button" id="editL2Button" value="${dt[0]}" onclick="editL2Desc(this.value)">
                                     Edit
                                 </button>
                             </td>
@@ -287,7 +287,7 @@ function hideAndSeek() {
         if(!form.checkValidity()) {
             $(form).find(':submit').click();
             form_valid = false;
-            alertUpdate(0, "Required fields missing");
+            generateAlert(false, "Required fields missing");
             return false;
         }
     });
@@ -308,4 +308,17 @@ function submit() {
     } else if(FIELD_COUNT!=0) {
         $('#submitModal').modal('show');
     }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
