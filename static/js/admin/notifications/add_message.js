@@ -21,7 +21,7 @@ function init() {
                 $('#notification_input_j4 button:eq(0)').attr("onclick", "gotoPageAllMessages()");  // Change back button onclick to take back the user from where it came
                 $('#notification_choose_j2 select').html(select_html);                              // Select the correct notification ID for notificationChooseNext() to work properly
                 notificationChooseNext();
-                // Inject content into Quill
+                // Inject content into Quill Editor
                 setQuillHTML(QUILL_EDITOR_REFS.subject, data['subject']);                           // Update subject
                 setQuillHTML(QUILL_EDITOR_REFS.message, data['message']);                           // Update message
             });
@@ -90,9 +90,9 @@ function notificationChooseNext() {
 }
 
 function previewNotification() {
-    if(!$('#notification_input form')[0].checkValidity()) {
-        // Proceed only if form is filled completely
-        $('#notification_input form').find(':submit').click();
+    if(!QUILL_EDITOR_REFS.subject.getText().trim() || !QUILL_EDITOR_REFS.message.getText().trim()) {
+        // Proceed only if both fields are filled completely
+        alert("Subject / Message empty !");
         return false;
     }
     function parseContent(message_content) {
@@ -133,21 +133,77 @@ function previewNotification() {
         }
         return parsed_content;
     }
-    var subject_content = parseContent(getQuillHTML(QUILL_EDITOR_REFS.subject));
-    var message_content = parseContent(getQuillHTML(QUILL_EDITOR_REFS.message));
-    $('#preview_input_j1').html(subject_content);
-    $('#preview_input_j2').html(message_content);
-    $('#notification_input').fadeOut(function() {
-        $('#preview_input').fadeIn();
+
+    function afterInlineCSSConversionCallback() {
+        // Get the inline css data back, dumped by Juice
+        var inline_css_html = extractSubjectMessageFromHiddenJuiceHTMLOutput();
+        // Parse content replacing shortcode with button
+        var subject = parseContent(inline_css_html.subject);
+        var message = parseContent(inline_css_html.message);
+        // Update preview html
+        $('#preview_input_j1').html(subject);
+        $('#preview_input_j2').html(message);
+        // Show next page
+        $('#notification_input').fadeOut(function() {
+            $('#preview_input').fadeIn();
+        });
+    }
+
+    $.when($.get("https://cdn.quilljs.com/1.3.6/quill.snow.css")).done(function(response) {
+        function update_hidden_element_for_juice_switch(css_text=response) {
+            /* 
+            With the text in CSS style (this is the quill.snow.css text that is also applied to the elements).
+            create a new HTML string with "subject" & "message" placed in such a way that it can be later extracted out easily.
+             */
+            var subject_html = getQuillHTML(QUILL_EDITOR_REFS.subject);
+            var message_html = getQuillHTML(QUILL_EDITOR_REFS.message);
+            // Notice that we have added the class "ql-editor". This construct is to preserve how the Quill itself applies the styles in editor.
+            var style_merged_html = `
+                    <style>${css_text}</style>
+                    <div class='ql-editor'>
+                        <div id='edugorilla_part_subject'>
+                            ${subject_html}
+                        </div>
+                        <div id='edugorilla_part_message'>
+                            ${message_html}
+                        </div>
+                    </div>`;
+            $('#hidden_element_for_juice_switch').html(style_merged_html);
+        }
+        
+        function juice_completed_action() {
+            /* This function is called when the `juice_completed` event is triggered after the juice work is done */
+            remove_juice_completed_action_event_listener();         // Removing is important as every time event listener gets added on preview
+            // The normal flow will kick in after this point
+            afterInlineCSSConversionCallback();
+        }
+
+        function remove_juice_completed_action_event_listener() {
+            // Remove event listener added by add_juice_completed_action_event_listener()
+            $("#hidden_element_for_juice_switch")[0].removeEventListener("juice_completed", juice_completed_action);
+        }
+
+        function add_juice_completed_action_event_listener() {
+            $("#hidden_element_for_juice_switch")[0].addEventListener('juice_completed', juice_completed_action);
+        }
+
+        // Update the hidden element, on which juice will work
+        update_hidden_element_for_juice_switch();
+        // Attach juice task complete event listener
+        add_juice_completed_action_event_listener();
+        // trigger the event to let the juice know to start working
+        var event = new Event('juice_start');
+        $("#hidden_element_for_juice_switch")[0].dispatchEvent(event);
     });
 }
 
 function submitMessage() {
     var url = "/admin/notification?action=";
+    var inline_css_html = extractSubjectMessageFromHiddenJuiceHTMLOutput();
     data = {
-        'subject': getQuillHTML(QUILL_EDITOR_REFS.subject),
-        'message': getQuillHTML(QUILL_EDITOR_REFS.message)
-    }
+        'subject': inline_css_html.subject,
+        'message': inline_css_html.message
+    };
     if(msg_id = isGettingEdited()) {
         url += 'msg_edit';
         data['msg_id'] = msg_id;
@@ -203,14 +259,14 @@ function initializeQuill() {
     https://github.com/quilljs/quill/blob/9a77567fe356d384074df7479c33ceac509d9351/quill.js#L57
     */
     Quill.register(Quill.import('attributors/style/align'), true);
-    Quill.register(Quill.import('attributors/style/background'), true);
+    //Quill.register(Quill.import('attributors/style/background'), true);       // Background doesn't work with this enabled
     Quill.register(Quill.import('attributors/style/color'), true);
     Quill.register(Quill.import('attributors/style/direction'), true);
     Quill.register(Quill.import('attributors/style/font'), true);
     Quill.register(Quill.import('attributors/style/size'), true);
 
     Quill.register(Quill.import('attributors/class/align'), true);
-    Quill.register(Quill.import('attributors/class/background'), true);
+    //Quill.register(Quill.import('attributors/class/background'), true);       // Background doesn't work with this enabled
     Quill.register(Quill.import('attributors/class/align'), true);
     Quill.register(Quill.import('attributors/class/align'), true);
     Quill.register(Quill.import('attributors/class/align'), true);
@@ -262,6 +318,13 @@ function setQuillHTML(quill_editor, html) {
     quill_editor.clipboard.dangerouslyPasteHTML(html);
 }
 
+function extractSubjectMessageFromHiddenJuiceHTMLOutput() {
+    var inline_css_html = $('#hidden_element_for_juice_switch');
+    var subject_html = $(inline_css_html).find('#edugorilla_part_subject')[0].innerHTML;
+    var message_html = $(inline_css_html).find('#edugorilla_part_message')[0].innerHTML;
+    return {subject: subject_html, message: message_html}
+}
+
 function updateNotificationInfo(location) {
     // Function to update notification description & allowed shortcodes textarea
     var notification_id = getNotificationId();
@@ -292,7 +355,7 @@ function isGettingEdited() {
 }
 
 function gotoPageAllMessages() {
-    // When user came to edit mesaage page, goback should take them to all messages page
+    // When user came to edit message page, goback should take them to all messages page
     window.location = "/admin/notification?action=msg_existing";
 }
 // ##################################################################################

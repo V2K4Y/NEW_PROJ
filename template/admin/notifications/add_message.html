@@ -36,7 +36,6 @@
         text-align: left;
         border: 1px solid black;
     }
-
 </style>
 <!-- Quill STylesheet -->
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
@@ -118,11 +117,16 @@
         </div>
     </div>
 </div>
+<!-- Below tag will keep the inline css version of the HTML from Quill Editor, that will be used for preview & saving in DB -->
+<div style="display: none;" id="hidden_element_for_juice_switch"></div>
+</div>
 {% end %}
 
 {% block footer %}
 <script src="{{ static_url('js/admin/notifications/jquery.ns-autogrow.min.js') }}"></script>
-<script src="{{ static_url('js/admin/notifications/add_message.js') }}"></script>
+<script src="{{ static_url('js/admin/notifications/style_to_inline_css.js') }}"></script>
 <!-- Quill Library -->
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<!-- Local script -->
+<script src="{{ static_url('js/admin/notifications/add_message.js') }}"></script>
 {% end %}

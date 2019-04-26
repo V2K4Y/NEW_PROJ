@@ -4,30 +4,45 @@
 
         var juice = require('juice/client');
 
+        /*
+        J : Custom Edit for interaction with add_message.js
+        
         var input = document.querySelector('#input');
         var errMessage = document.querySelector('#err');
         var output = document.querySelector('#output');
+        */
 
-        var render = function () {
-            input.className = '';
-            errMessage.innerHTML = '';
-
-            var options = {};
-
-            Array.prototype.slice.call(document.querySelectorAll('input'), 0)
-                .forEach(c => options[c.name] = c.checked);
-
+        var juice_options = {
+            "applyStyleTags": true,
+            "removeStyleTags": true,
+            "preserveMediaQueries": true,
+            "preserveFontFaces": true,
+            "applyWidthAttributes": true,
+            "applyHeightAttributes": true,
+            "applyAttributesTableElements": true,
+            "inlinePseudoElements": false,
+            "xmlMode": false,
+            "preserveImportant": false
+        };
+        var juice_render = function () {
+            var input_html = document.querySelector('#hidden_element_for_juice_switch').innerHTML;
             try {
-                output.value = juice(input.value, options);
+                $('#hidden_element_for_juice_switch').html(juice(input_html, juice_options));
+                var event = new Event('juice_completed');
+                $('#hidden_element_for_juice_switch')[0].dispatchEvent(event);
             } catch (err) {
-                input.className = 'err';
-                errMessage.innerHTML = err;
+                alert("Error");
             }
         };
+
+        $('#hidden_element_for_juice_switch')[0].addEventListener('juice_start', juice_render);
+        /*
+        J : Custom Edit for interaction with add_message.js
 
         input.addEventListener('input', render);
         Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox]'), 0)
             .forEach(c => c.addEventListener('change', render));
+        */
     }, { "juice/client": 90 }], 2: [function (require, module, exports) {
         'use strict'
 
