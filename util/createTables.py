@@ -759,7 +759,7 @@ Column description:
 eg_notification_messages = '''
 CREATE TABLE eg_notification_messages (
     ID SERIAL,
-    subject VARCHAR(255) NOT NULL,
+    subject TEXT NOT NULL,
     message TEXT NOT NULL,
     notification_id INTEGER NOT NULL,
     origin_wl_id INTEGER NOT NULL,
