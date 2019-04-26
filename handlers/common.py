@@ -132,7 +132,8 @@ class ECatalog_L2Single(BaseHandler):
                     '''
                 res = await connection.fetchrow(q, int(L2_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
-        file_abspath = "/%s/%s_%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, L2_id)
+        file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, L2_id)
+        priv_file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'), L2_id)
         data = {
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
@@ -140,7 +141,8 @@ class ECatalog_L2Single(BaseHandler):
             'L1_name': res['l1_name'],
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
             'L2_name': res['l2_name'],
-            'L2Single_desc_path': file_abspath
+            'L2Single_desc_path': file_abspath,
+            'priv_L2Single_desc_path': priv_file_abspath
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
