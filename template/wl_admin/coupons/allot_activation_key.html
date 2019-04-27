@@ -1,0 +1,80 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 999999;
+    left: 50%;
+    transform: translateX(-50%);
+}
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Allot Activation Key</strong>
+            </div>
+            <div class="card-body activation_key">
+                <form>
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label" for="coupongroup_type">Coupon Type</label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="coupongroup_type" name="coupongroup_type" onchange="couponStatus(this.value)" required>
+                            </select>
+                            <input type="submit" style="display:none;">
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" style="display:none;" id="coupon_status">
+                    </div>
+                    <div class="form-group row justify-content-center" style="display:none;" id="select_package">
+                        <label class="col-md-3 col-form-label" for="package">Select Package</label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="package" name="package" onchange="" required>
+                            </select>
+                            <input type="submit" style="display:none;">
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center select_student" style="display:none;">
+                        <label class="col-md-3 col-form-label" for="student">Select Student</label>
+                        <div class="col-md-6">
+                            <div class="input-group col-md-13">
+                                <input type="search" list="search_results" class="form-control border-right-0" id="student" placeholder="Search By Name, Email, Phone No." aria-label="Username" aria-describedby="basic-addon1" onkeyup="studentSearch(this.value)" required>
+                                <div class="input-group-prepend">
+                                    <button class="input-group-text border-left-0 rounded-right" id="basic-addon1"><i class="fa fa-search"></i></button>
+                                </div>
+                                <datalist id="search_results">
+                                </datalist>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="submitAction()">
+                    <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/coupons/allot_activation_key.js') }}"></script>
+{% end %}
