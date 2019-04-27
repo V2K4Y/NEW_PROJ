@@ -2,6 +2,7 @@
 //###################
 SLIDE_COUNT = 0;                    // This counter is used to count the number of slides in the L2_Single_page_description
 CLIENT_JSON_BASE_FOLDER = null;     // Base JSON folder path will be used to form the full path of the JSON using the L2 id
+NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
 //###################
 window.onload = init();
 
@@ -21,12 +22,11 @@ function listAllExistingL2Desc() {
         CLIENT_JSON_BASE_FOLDER = resp.result.data.base_folder;
         if (resp.result.data.l2_info.length) {
             // Separator for l0_name, l1_name & l2_name
-            var separator = `&nbsp;<i class="icons cui-chevron-right"></i>&nbsp;`;
             $.each(resp.result.data.l2_info, function (idx, l2_info) {
                 html += `
                     <tr>
                         <td class="align-middle">${idx+1}</td>
-                        <td class="align-middle">${l2_info[0]} ${separator} ${l2_info[1]} ${separator} ${l2_info[2]}</td>
+                        <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, l2_info.length-1).join(NAME_SEPARATORS)}</td>
                         <td class="align-middle">
                             <button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>
                             <button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>
@@ -34,7 +34,7 @@ function listAllExistingL2Desc() {
                     </tr>`;
             });
             html = `
-                <table class="table table-responsive-sm table-hover table-bordered mb-0 text-center">
+                <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
                     <thead class="thead-light">
                         <tr>
                             <th class="align-middle">#</th>
@@ -127,6 +127,17 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
         // Newly created case. Add a default slide
         addSlide();
     }
+    // Update the header of the inner slide heading showing the location
+    var l2_location_html = null;
+    if(getting_edited) {
+        // Obtain hierarchy info from table
+        var l2_location_html = $(`#l2_location_${l2_id}`).html();
+    } else {
+        // Obtain hierarchy info from taxonomy band
+        var level_names = ['L0', 'L1', 'L2'].map( function(id) { return $(`#${id} option:selected`).text().trim() });
+        var l2_location_html = level_names.join(NAME_SEPARATORS);
+    }
+    $('#step_2 .card-header').html(l2_location_html);
 }
 
 function addSlide(sidebar_title=null, card_title=null, card_desc=null) {

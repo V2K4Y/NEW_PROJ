@@ -103,15 +103,6 @@
                         </a>
                     </li>
 
-                    {% if rdata.get('whitelabel_priviledge_client') %}
-                    <!-- This is intentionally kept "get" as its meant for our use only. And "/admin" would be too boring for Ops people to use it in. -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/L2_single_page_description">
-                            <i class="nav-icon icon-notebook"></i> L2 Single Page
-                        </a>
-                    </li>
-                    {% end %}
-
                     {% if rdata['ft_allow_clap'] %}
                     <li class="nav-title">Classroom Assistance</li>
                     <li class="nav-item">
@@ -150,14 +141,17 @@
                     <li class="nav-title">Customize Website</li>
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/settings/customize_homepage">
-                            <i class="nav-icon cui-cog"></i>Customize Homepage
+                            <i class="nav-icon icon-home"></i>Customize Homepage
                         </a>
                     </li>
+                    {% if rdata.get('whitelabel_priviledge_client') %}
+                    <!-- This is intentionally kept "get" as its meant for our use only. And "/admin" would be too boring for Ops people to use it in. -->
                     <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/settings/update_site_info">
-                            <i class="nav-icon cui-cog"></i>Update Site Info
+                        <a class="nav-link" href="/wl_admin/L2_single_page_description">
+                            <i class="nav-icon icon-layers"></i>Customize Singlepage
                         </a>
                     </li>
+                    {% end %}
                     {% if rdata['ft_allow_offers'] %}
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/offers/create">
@@ -165,6 +159,11 @@
                         </a>
                     </li>
                     {% end %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wl_admin/settings/update_site_info">
+                            <i class="nav-icon cui-cog"></i>Update Site Info
+                        </a>
+                    </li>
                 </ul>
             </nav>
             <button class="sidebar-minimizer brand-minimizer" type="button"></button>
