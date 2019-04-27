@@ -59,6 +59,7 @@
         $scope.msg = "Your package has been expired!";
         $scope.intervalStatus = false;
         $scope.offline_purchases_status = ["Pending", "Dispatched", "Confirmed", "Canceled"];
+        $scope.page_no_attempted = 1;
         
         $scope.load = function () {
             $scope.get_user_details("GET", "/api/v1/mytests/profilecard", false);
@@ -80,7 +81,7 @@
                     $rootScope.root_user_data = response.data.result.user;
                     $scope.updated_image = $scope.user_data.profile_image;
                     if (!reload_) {
-                        $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted');
+                        $scope.get_test_details($scope.user_data.user_id, 'attempted', '/api/v1/mytests/attempted?page=1');
                     }
                 }
             },
@@ -479,6 +480,12 @@
             var option_date = {hour: 'numeric',minute: 'numeric', year: '2-digit', month: 'short', day: 'numeric', hour12: true};
             var return_str = d.toLocaleTimeString('en-IN', option_date);
             return return_str.replace(',', ' at');
+        };
+        $scope.loadMoreTests = function (page_no) {
+            $scope.page_no_attempted = page_no;
+            $http.get('/api/v1/mytests/attempted?page='+page_no).then(function(response) {
+                $scope.test_details.attempted[1].push(...response.data.result.data);
+            });
         };
     }]);
 })(angular);

@@ -1070,6 +1070,12 @@ class MyTestsAttempted(BaseHandler):
     '''
     @authenticated
     async def get(self):
+        attempted_count = 0
+        page_no = self.get_argument('page', None)
+        if not page_no:
+            return self.write_api_response("", False, 'Invalid data!')
+        offset = (int(page_no) - 1) * 10
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Aggregate tests given by user
@@ -1080,33 +1086,45 @@ class MyTestsAttempted(BaseHandler):
                         SELECT ID, test_id, date_submitted FROM eg_%s_user_report
                         WHERE user_id=$1
                     ) AS report ON report.test_id = test.ID
-                    ORDER BY report.date_submitted DESC;
+                    ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
                     ''' % self.eg_hosttable_prefix
-                attempted = await connection.fetch(q, self.current_user)
+                attempted = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
-
-                # Get data of packages bought
-                q = '''
-                    SELECT EP.pack_name, PT.id AS transaction_id
-                    FROM eg_%s_payment_transactions AS PT
-                    INNER JOIN eg_exam_packages AS EP ON PT.package_id = EP.ID
-                    WHERE user_id=$1
-                    ORDER BY PT.date_created DESC;
+                
+                if int(page_no) == 1:
+                    # Get total no of tests given by user
+                    q = '''
+                        SELECT count(test.ID) FROM eg_tests AS test
+                        INNER JOIN (
+                            SELECT test_id FROM eg_%s_user_report
+                            WHERE user_id=$1
+                        ) AS report ON report.test_id = test.ID;
                     ''' % self.eg_hosttable_prefix
-                bought = await connection.fetch(q, self.current_user)
-                self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
+                    attempted_count = await connection.fetchval(q, self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
 
-                # Get any pending purchases made by user
-                q = '''
-                    SELECT OPS.id AS order_id, OPS.pay_type, EP.pack_name, OPS.txnid, OPS.amount, OPS.status, OPS.date_created
-                    FROM eg_%s_offline_payment_session AS OPS
-                    INNER JOIN eg_exam_packages AS EP ON EP.ID = OPS.package_id
-                    WHERE user_id=$1 AND status = ANY(array[0, 1]);
-                    ''' % self.eg_hosttable_prefix
-                pending_purchases = await connection.fetch(q, self.current_user)
+                    # Get data of packages bought
+                    q = '''
+                        SELECT EP.pack_name, PT.id AS transaction_id
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN eg_exam_packages AS EP ON PT.package_id = EP.ID
+                        WHERE user_id=$1
+                        ORDER BY PT.date_created DESC;
+                        ''' % self.eg_hosttable_prefix
+                    bought = await connection.fetch(q, self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
+
+                    # Get any pending purchases made by user
+                    q = '''
+                        SELECT OPS.id AS order_id, OPS.pay_type, EP.pack_name, OPS.txnid, OPS.amount, OPS.status, OPS.date_created
+                        FROM eg_%s_offline_payment_session AS OPS
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = OPS.package_id
+                        WHERE user_id=$1 AND status = ANY(array[0, 1]);
+                        ''' % self.eg_hosttable_prefix
+                    pending_purchases = await connection.fetch(q, self.current_user)
 
         DS = {
-            'attempted': ['Attempted', []],
+            'attempted': ['Attempted', [], attempted_count],
             'bought': ['Packages Bought', []],
             'offline_purchases': ['Offline Purchases', []]
         }
@@ -1119,18 +1137,21 @@ class MyTestsAttempted(BaseHandler):
                 questions += val['q_count']
                 marks += val['max_marks']
             DS['attempted'][1].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['report_id']), x['test_id'], str(x['date_submitted'])])
+        
+        if int(page_no) == 1:
+            # For packages bought
+            for x in bought:
+                # DS['bought'][1] = ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
+                DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
 
-        # For packages bought
-        for x in bought:
-            # DS['bought'][1] = ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
-            DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
+            # For pending purchases done through offline mode
+            for x in pending_purchases:
+                DS['offline_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
 
-        # For pending purchases done through offline mode
-        for x in pending_purchases:
-            DS['offline_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
-
-        # Return final DS
-        self.write_api_response(DS)
+            # Return final DS
+            self.write_api_response(DS)
+        else:
+            self.write_api_response(DS['attempted'][1])
 
 
 class MyTestsProfileCard(BaseHandler):
