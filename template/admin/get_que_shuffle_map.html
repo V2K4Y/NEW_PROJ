@@ -21,7 +21,7 @@
         <!-- FIXED PART -->
         <div id="domain_re_order" class="extra_pad">
             Check shuffle order for a different domain:
-            <input type="text" name="domain">
+            <input type="text" id="domain">
             <button onclick="checkShuffleOrderForEnteredDomain()">Check</button>
         </div>
         <div id="test_location" class="extra_pad"></div>
@@ -36,6 +36,13 @@
 <script>
     // Global varibale that will be used to get order for different domains, by re-using the original data
     var API_ORIGINAL_DS = null;
+    // Capture enter click for the 2 input buttons
+    $('#testid').on("keypress", function(e) {
+        if (e.keyCode == 13) { testIDSubmit() }
+    });
+    $('#domain').on("keypress", function(e) {
+        if (e.keyCode == 13) { checkShuffleOrderForEnteredDomain() }
+    });
 
     function testIDSubmit() {
         var l5_id = $('#testid').val();
@@ -99,7 +106,7 @@
     }
 
     function checkShuffleOrderForEnteredDomain() {
-        var domain = $("input[name='domain']").val()
+        var domain = $("#domain").val()
         // Check domain, because shuffle doesn't care about the string.
         // And we need to make sure that the user has entered a valid domain
         var url = `/admin/get_que_shuffle_map?action=check_domain_exists&domain=${domain}`;
