@@ -1,8 +1,12 @@
 DOMAIN_SALT = getDomainSalt();
 VERBOSE = false;
 
-function getDomainSalt() {
-    var domain = location.hostname;
+function getDomainSalt(domain=null) {
+    if(!domain) {
+        // This gets useful in manual check cases like when admin is trying to resolve
+        // questions resported by students on other domains
+        var domain = location.hostname;
+    }
     var salt = 0, idx, chr, hash="";
     if (domain.length === 0) return salt;
     for (idx = domain.length-1; idx >=0 ; idx--) {
