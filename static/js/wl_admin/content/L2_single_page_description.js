@@ -89,7 +89,8 @@ function editL2Desc(obj) {
     $('#card_3').hide();
     $('#step_2').fadeIn(1000);
     // Setting the value for L2_id for edit case.
-    $('#L2_id').val(obj.split(".")[0].split("_")[1]);
+    var dt = obj.split('/');
+    $('#L2_id').val(dt[dt.length-1].split('.')[0]);
     $.ajax({
         type: 'GET',
         url: obj,
@@ -292,13 +293,36 @@ function hideAndSeek() {
         }
     });
     if(form_valid) {
-        $('.card_001').hide();
-        $('#card_3').hide();
-        $('#step_2').fadeIn(1000);
-        $('#L2_id').val($('#L2').val());
-        addField();
+        var L2_id = $('#L2').val();
+        var dt = ($('#editL2Button').val()).split("/");
+        var hosttable_prefix = dt[dt.length-2];
+        var edit_button = $(`#editL2Button[value='/static/json/L2Single/${hosttable_prefix}/${L2_id}.json']`);
+        if( !edit_button ) {
+            $('.card_001').hide();
+            $('#card_3').hide();
+            $('#step_2').fadeIn(1000);
+            $('#L2_id').val($('#L2').val());
+            addField();
+        } else {
+            $('#submitModal .modal-title').html('L2 Single Description Page Already Exists, Do you want to Edit?');
+            $('#btnSubmit').html('Edit');
+            $('#btnSubmit').attr('onclick', `editAlreadyExist('/static/json/L2Single/${hosttable_prefix}/${L2_id}.json')`);
+            $('#submitModal').modal('show');
+        }
     }
 }
+
+function editAlreadyExist(obj) {
+    var edit_button = $(`#editL2Button[value='${obj}']`);
+    edit_button.click();
+    $('#submitModal').modal('hide');
+}
+
+$("#submitModal").on("hidden.bs.modal", function () {
+    $('#submitModal .modal-title').html('Do you really want to submit the created L2Single Description Info?');
+    $('#btnSubmit').html('Submit');
+    $('#btnSubmit').attr('onclick', `formSubmit()`);
+});
 
 function submit() {
     // form check while submiting
