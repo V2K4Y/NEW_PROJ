@@ -305,9 +305,19 @@ class RenderTest(BaseHandler):
 class GetQueShuffleMap(BaseHandler):
     @privdomainauthenticated
     @userLevel7
-    def get(self):
-        self.render("admin/get_que_shuffle_map.html")
-
+    async def get(self):
+        action = self.get_argument("action", None)
+        if action is None:
+            self.render("admin/get_que_shuffle_map.html")
+        elif action == 'check_domain_exists':
+            domain = self.get_argument('domain')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain=$1;"
+                    res = await connection.fetchval(q, domain)
+            if res:
+                return self.write("1")
+            return self.write("0")
 
 class EditQueContinuityData(BaseHandler):
     @privdomainauthenticated

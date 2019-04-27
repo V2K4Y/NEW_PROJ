@@ -1,23 +1,31 @@
 {% extends admin_base.html %}
 
 {% block head %}
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 <style>
     body {
         text-align: center;
+    }
+    .extra_pad {
+        padding: 1em;
     }
 </style>
 {% end %}
 
 {% block body %}
 <div>
-    <p class="package_name opt_cat">
-        Test ID: <input type="number" id="testid" required>
-    </p>
     <div>
+        Test ID: <input type="number" id="testid" required>
         <button onclick="submit()">Submit</button>
     </div>
-    <div id="mapdata">
+    <div class="extra_pad" id="container" style="display: none;">
+        <!-- FIXED PART -->
+        <div id="domain_re_order" class="extra_pad">
+            Check for a different domain:
+            <input type="text" name="domain">
+            <button onclick="checkEnteredDomain()">Check</button>
+        </div>
+        <!-- QUESTION ORDER MAP -->
+        <div id="mapdata"></div>
     </div>
 </div>
 {% end %}
@@ -25,8 +33,10 @@
 {% block footer %}
 <script src="{{ static_url('js/shuffle.js') }}"></script>
 <script>
-    function updateTable(json_data) {
+    // Global varibale that will be used to get order for different domains, by re-using the original data
+    var API_ORIGINAL_DS = null;
 
+    function updateTable(json_data) {
         shuffle(json_data);
         var html = "";
         $.each(json_data[0]['sec_details'], function(_, section) {
@@ -51,17 +61,70 @@
                         </table>
                     </div>
                     <br>
-                </p>
-            `;
+                </p>`;
         });
         $('#mapdata').html(html);
     }
 
     function getJSON(testid, callback) {
         var url = location.origin + "/api/v1/testapp/testget/" + testid;
-        console.log('Invoking URL:', url);
         $.getJSON(url, function (resp) {
+            // Preserve the original section question order
+            API_ORIGINAL_DS = {
+                'resp': resp.result.data,
+                'preserved_section_order': []
+            };
+            $.each(resp.result.data[0].sec_details, function(_, sec) {
+                API_ORIGINAL_DS['preserved_section_order'].push([sec['sec_id'], sec['sec_questions'].slice(0)]);
+            });
+            // Send data to be re-shown by call-back
             callback(resp.result.data);
+            $('#container').fadeIn();
+        });
+    }
+
+    function checkEnteredDomain() {
+        var domain = $("input[name='domain']").val()
+        // Check domain, because shuffle doesn't care about the string.
+        // And we need to make sure that the user has entered a valid domain
+        var url = `/admin/get_que_shuffle_map?action=check_domain_exists&domain=${domain}`;
+        $.get(url, function(resp) {
+            if(resp == '1') {
+                // Restore order in saved resposne
+                restoreOriginalSectionQuestionOrder();
+                // Update domain salt with user's choice, so that shuffle follows the order by new salt
+                DOMAIN_SALT = getDomainSalt(domain);
+                // Re-arrange the displayed table
+                updateTable(API_ORIGINAL_DS['resp']);
+            } else {
+                alert("This domain doesn't exist ! Try again with correct domain.");
+            }
+        });
+    }
+
+    function restoreOriginalSectionQuestionOrder() {
+        // Restore order in the `resp[0].sec_details.preserved_section_order` key in API_ORIGINAL_DS, form key `preserved_section_order`
+        $.each(API_ORIGINAL_DS['resp'][0].sec_details, function(idx_sec, sec) {
+            // While obtaining preserved array, use slice so that local order change doesn't get reflected back
+            var orig_sec_question_copy = API_ORIGINAL_DS['preserved_section_order'][idx_sec][1].slice(0);
+            // Ensure sec_id match
+            var orig_sec_id = API_ORIGINAL_DS['preserved_section_order'][idx_sec][0];
+            if(orig_sec_id != sec['sec_id']) {
+                alert("sec_id mismatch");
+                return;
+            }
+            // Restore order of questions inside section
+            sec['sec_questions'] = orig_sec_question_copy;
+        });
+    }
+
+    function showCurrent() {
+        // Handy function to show current question order in each section
+        $.each(API_ORIGINAL_DS['resp'][0].sec_details, function(idx_sec, sec) {
+            console.log('>> SEC:', sec['sec_name'][Object.keys(sec['sec_name'])[0]]);
+            $.each(sec['sec_questions'], function(_, que) {
+                console.log('    :', que['order_sign']);
+            });
         });
     }
 
