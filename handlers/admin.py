@@ -308,8 +308,11 @@ class GetQueShuffleMap(BaseHandler):
     async def get(self):
         action = self.get_argument("action", None)
         if action is None:
+            # Nomal page render
             self.render("admin/get_que_shuffle_map.html")
+
         elif action == 'check_domain_exists':
+            # To validate the domain entered by the end user
             domain = self.get_argument('domain')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -318,6 +321,24 @@ class GetQueShuffleMap(BaseHandler):
             if res:
                 return self.write("1")
             return self.write("0")
+
+        elif action == 'get_l5_location':
+            # To get the location of the L5 id passed by the user
+            l5_id = self.get_argument('l5_id')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT L0.exam_name AS L0, L1.exam_name AS L1, L2.exam_name AS L2, L3.section_name AS L3, L4.section_name AS L4, L5.test_name AS L5
+                        FROM eg_tests AS L5
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                        WHERE L5.ID = $1;'''
+                    res = await connection.fetchrow(q, int(l5_id))
+            location = [res['l0'], res['l1'], res['l2'], res['l3'], res['l4'], res['l5']]
+            return self.write(escape.json_encode(location))
 
 class EditQueContinuityData(BaseHandler):
     @privdomainauthenticated

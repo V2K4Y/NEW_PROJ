@@ -15,15 +15,16 @@
 <div>
     <div>
         Test ID: <input type="number" id="testid" required>
-        <button onclick="submit()">Submit</button>
+        <button onclick="testIDSubmit()">Submit</button>
     </div>
     <div class="extra_pad" id="container" style="display: none;">
         <!-- FIXED PART -->
         <div id="domain_re_order" class="extra_pad">
-            Check for a different domain:
+            Check shuffle order for a different domain:
             <input type="text" name="domain">
-            <button onclick="checkEnteredDomain()">Check</button>
+            <button onclick="checkShuffleOrderForEnteredDomain()">Check</button>
         </div>
+        <div id="test_location" class="extra_pad"></div>
         <!-- QUESTION ORDER MAP -->
         <div id="mapdata"></div>
     </div>
@@ -36,6 +37,22 @@
     // Global varibale that will be used to get order for different domains, by re-using the original data
     var API_ORIGINAL_DS = null;
 
+    function testIDSubmit() {
+        var l5_id = $('#testid').val();
+        // Update L5 location
+        updateL5Location(l5_id);
+        // Update question order table
+        getJSON(l5_id, updateTable);
+    }
+
+    function updateL5Location(l5_id) {
+        var url = `/admin/get_que_shuffle_map?action=get_l5_location&l5_id=${l5_id}`;
+        $.get(url, function(resp) {
+            var data = JSON.parse(resp);
+            $('#test_location').html(data.join('&nbsp;&nbsp;&rarr;&nbsp;&nbsp;'));
+        });
+    }
+
     function updateTable(json_data) {
         shuffle(json_data);
         var html = "";
@@ -47,9 +64,7 @@
             });
             html += `
                 <p>
-                    <h3 style="text-decoration: underline;">
-                        ${sec_name}
-                    </h3>
+                    <h3 style="text-decoration: underline;">${sec_name}</h3>
                     <div>
                         <table align="center" border="1">
                             <tr>
@@ -66,8 +81,8 @@
         $('#mapdata').html(html);
     }
 
-    function getJSON(testid, callback) {
-        var url = location.origin + "/api/v1/testapp/testget/" + testid;
+    function getJSON(l5_id, callback) {
+        var url = location.origin + "/api/v1/testapp/testget/" + l5_id;
         $.getJSON(url, function (resp) {
             // Preserve the original section question order
             API_ORIGINAL_DS = {
@@ -83,7 +98,7 @@
         });
     }
 
-    function checkEnteredDomain() {
+    function checkShuffleOrderForEnteredDomain() {
         var domain = $("input[name='domain']").val()
         // Check domain, because shuffle doesn't care about the string.
         // And we need to make sure that the user has entered a valid domain
@@ -128,9 +143,5 @@
         });
     }
 
-    function submit() {
-        var testid = $('#testid').val();
-        getJSON(testid, updateTable);
-    }
 </script>
 {% end %}
