@@ -7,9 +7,8 @@ NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    //
 window.onload = init();
 
 function init() {
-    $('.card_001').fadeIn(500);     
-    updateL0("L2");
     $('.card_001').fadeIn(500);
+    updateL0("L2");
     listAllExistingL2Desc();
 }
 
@@ -50,12 +49,11 @@ function listAllExistingL2Desc() {
                     <div>
                         <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
                     </div>
-                    <div class="text-muted">
-                        No Exam Info exists.
-                    </div>
+                    <div class="text-muted">No customizations created</div>
                 </div>`;
         }
         $('#existing_l2_single_desc').html(html);
+        $('#card_3').fadeIn(500);
     });
 }
 
