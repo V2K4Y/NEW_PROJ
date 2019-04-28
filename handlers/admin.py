@@ -1459,19 +1459,19 @@ class ajaxToggleFeature(BaseHandler):
         if self.get_argument('get_data', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, domain, payu_exclusive, show_poweredby, ft_allow_clap, ft_allow_offers, ft_allow_offline_pay, ft_allow_sso FROM eg_whitelabel_clients ORDER BY id;"
+                    q = "SELECT * FROM eg_whitelabel_clients ORDER BY id;"
                     results = await connection.fetch(q)
-            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'], res['ft_allow_sso'] ] for res in results ]
+            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'], res['ft_allow_sso'], res['ft_allow_l2_single'] ] for res in results ]
             self.write_api_response(data)
 
     @privdomainauthenticated
     @userLevel5
     async def post(self):
-        wc_id = int(self.get_argument("wc_id"))
-        feature_name = self.get_argument("feature")
+        wc_id = int(self.get_body_argument("wc_id"))
+        feature_name = self.get_body_argument("feature")
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % ( feature_name, feature_name)
+                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
                 await connection.execute(q, wc_id )
         await broadcastUpdate(self.settings['log'], wc_id)
 

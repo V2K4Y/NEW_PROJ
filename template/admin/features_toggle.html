@@ -8,9 +8,8 @@
         padding-bottom: 25px;
         font-family: monospace;
     }
-    td {
-        padding: 4.5px;
-    }
+    td { text-align: center; padding: 5px 5px;}
+    th { text-align: center; }
 </style>
 {% end %}
 
@@ -40,56 +39,44 @@ function getWCtable() {
             <th>Offers</th>
             <th>Offline Pay</th>
             <th>SSO</th>
+            <th>L2 Singlepage</th>
         </tr>
         `;
         $.each(resp.result.data, function(idx, dt) {
-            html +=
-            `
+            html += `
             <tr>
-                <td style="text-align: center;">${dt[0]}</td>
-                <td style="text-align: center;">${dt[1]}</td>
-                <td style="text-align: center;"><input type="checkbox" name="payu_exclusive" value="${dt[0]}" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
-                <td style="text-align: center;"><input type="checkbox" name="show_poweredby" value="${dt[0]}" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
-                <td style="text-align: center;"><input type="checkbox" name="ft_allow_clap" value="${dt[0]}" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
-                <td style="text-align: center;"><input type="checkbox" name="ft_allow_offers" value="${dt[0]}" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
-                <td style="text-align: center;"><input type="checkbox" name="ft_allow_offline_pay" value="${dt[0]}" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
-                <td style="text-align: center;"><input type="checkbox" name="ft_allow_sso" value="${dt[0]}" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
-            </tr>
-            `;
+                <td>${dt[0]}</td>
+                <td>${dt[1]}</td>
+                <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
+                <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
+            </tr>`;
         });
-        html = 
-        `
-        <table border="1" width="1000" align="center">
-            ${html}
-        </table>
-        `;
+        html = `
+            <table border="1" width="1000" align="center">
+                ${html}
+            </table>`;
         $('#WCTable').html(html);
     }); 
 }
 
 function submitForm(obj) {
-    if(confirm("Do you want to change this feature! ")) {
-        wc_id = $(obj).val();
-        feature = $(obj).attr('name');
-        jQuery.ajax({
-            url : `/admin/ajaxtogglefeature?wc_id=${wc_id}&feature=${feature}`,
-            type: "POST",
-            processData: false,
-            contentType: false,
-            cache: false,
-            success: function( response ) {
-                alert("Successfully Updated ");
-            },
-            error: function(  response ) {
-                alert("Something went wrong! ");
-            }
-        });
+    if(confirm("Confirm ?")) {
+        var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
+        var feature = $(obj).attr('name');
+        data = {'wc_id': wc_id, 'feature': feature};
+        $.post(`/admin/ajaxtogglefeature`, data).done(function() {
+            alert("Successfully Updated ");
+        }).fail(function() {
+            $(obj).prop("checked", !$(obj).prop("checked"));
+            alert("Something went wrong! ");
+        })
     } else {
-        if( $(obj).is(":checked") ) {
-            $(obj).prop("checked", false);
-        } else {
-            $(obj).prop("checked", true);
-        }
+        $(obj).prop("checked", !$(obj).prop("checked"));
     }
 }
 
