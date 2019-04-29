@@ -1071,14 +1071,13 @@ class MyTestsAttempted(BaseHandler):
     @authenticated
     async def get(self):
         attempted_count = 0
-        page_no = self.get_argument('page', None)
-        if not page_no:
-            return self.write_api_response("", False, 'Invalid data!')
-        offset = (int(page_no) - 1) * 10
+        # For reverse compatibility, when no page number is passed, take page as 1
+        page_no = int(self.get_argument('page', 1))
+        offset = (page_no - 1) * 10
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                # Aggregate tests given by user
+                # Aggregate tests given by user based on page numnber and offset
                 q = '''
                     SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id, report.date_submitted
                     FROM eg_tests AS test
@@ -1090,8 +1089,10 @@ class MyTestsAttempted(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 attempted = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
-                
-                if int(page_no) == 1:
+
+                # Because we are using the same API call for serving packages bought, test-given, and offline purchase,
+                # except for page 1, "packages bought" & "offline purchase" don't have pagination. Hence no need to compute again on them.
+                if page_no == 1:
                     # Get total no of tests given by user
                     q = '''
                         SELECT count(test.ID) FROM eg_tests AS test
@@ -1123,35 +1124,38 @@ class MyTestsAttempted(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     pending_purchases = await connection.fetch(q, self.current_user)
 
-        DS = {
-            'attempted': ['Attempted', [], attempted_count],
-            'bought': ['Packages Bought', []],
-            'offline_purchases': ['Offline Purchases', []]
-        }
 
-        # For tests attempted
+        # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
+        attemped_ds = []
         for x in attempted:
             sect_data = escape.json_decode(x['sect_data'])
             questions, marks = 0, 0
             for val in sect_data.values():
                 questions += val['q_count']
                 marks += val['max_marks']
-            DS['attempted'][1].append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['report_id']), x['test_id'], str(x['date_submitted'])])
-        
-        if int(page_no) == 1:
-            # For packages bought
+            attemped_ds.append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['report_id']), x['test_id'], str(x['date_submitted'])])
+
+        # Currently "packages bought" & "offline purchase" don't have pagination because of lack of abundance nature, hence served only on page 1
+        if page_no == 1:
+            # General DS resonse for page 1
+            DS = {
+                'attempted': ['Attempted', attemped_ds, attempted_count],
+                'bought': ['Packages Bought', []],
+                'offline_purchases': ['Offline Purchases', []]
+            }
+            # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
             for x in bought:
-                # DS['bought'][1] = ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
                 DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
 
-            # For pending purchases done through offline mode
+            # For pending purchases done through offline mode DS
             for x in pending_purchases:
                 DS['offline_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
 
             # Return final DS
             self.write_api_response(DS)
         else:
-            self.write_api_response(DS['attempted'][1])
+            # Pagination specific DS response
+            self.write_api_response(attemped_ds)
 
 
 class MyTestsProfileCard(BaseHandler):
