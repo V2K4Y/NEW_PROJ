@@ -20,7 +20,19 @@ function fillCouponDropdown() {
                 COUPON_GROUPS_DATA[dt[0]] = dt;
             });
             $('#coupongroup_type select').html(html);
-            $('#coupongroup_type select').prop("selectedIndex", -1);
+            // Check if a previous activation group exists in URL. In which case select it by default.
+            // This will be useful when admin is alloting same group to many students. Otherwise select -1 index for onchange property to work properly.
+            var prev_cpgrp = null;
+            if(prev_cpgrp = getUrlArgument('prev_cpgrp')) {
+                $('#coupongroup_type select').val(prev_cpgrp);
+                if($('#coupongroup_type select')[0].selectedIndex != -1) {
+                    // trigger onchange explicitly if a value got selected by query string history (it can happen that a coupon got exhausted)
+                    // without this on-change the next steps designed to happen on a natural user select will break
+                    $('#coupongroup_type select').trigger('onchange');
+                }
+            } else {
+                $('#coupongroup_type select').prop("selectedIndex", -1);
+            }
         } else {
             html = `
                 <div class="text-center">
@@ -49,7 +61,19 @@ function couponGroupSelect(coupongroup_id) {
             html += `<option value=${pack[0]}>${pack[1]}</option>`;
         });
         $('#select_package select').html(html);
-        $('#select_package select')[0].selectedIndex = -1;
+        // Check if a previous package exists in URL. In which case select it by default.
+        // This will be useful when admin is alloting same package to many students. Otherwise select -1 index for onchange property to work properly.
+        var prev_pack = null;
+        if(prev_pack = getUrlArgument('prev_pack')) {
+            $('#select_package select').val(prev_pack);
+            if($('#select_package select')[0].selectedIndex != -1) {
+                // trigger onchange explicitly if a value got selected by query string history
+                // without this on-change the next steps designed to happen on a natural user select will break
+                $('#select_package select').trigger('onchange');
+            }
+        } else {
+            $('#select_package select')[0].selectedIndex = -1;
+        }
     });
     $('#select_package').fadeIn();
 }
@@ -67,12 +91,10 @@ function studentSearch(text) {
                 $.each(resp.result.data, function(idx, student) {
                     html += `
                         <tr style="cursor: pointer;">
+                            <td><input type="radio" value="${student[0]}" name="student_id" onchange="studentSelect()" required></td>
                             <td onclick="studentTDClick(this)">${student[1]}</td>
                             <td onclick="studentTDClick(this)">${student[2]}</td>
                             <td onclick="studentTDClick(this)">${student[3]}</td>
-                            <td>
-                                <input type="radio" value="${student[0]}" name="student_id" onchange="studentSelect()" required>
-                            </td>
                         </tr>`;
                 });
             }
@@ -106,7 +128,9 @@ function allotCoupon() {
     $.post(url, data).done(function(resp) {
         console.log(resp);
         if (resp.status) {
-            location.reload(true);
+            // Url is formed in this way instead of using "location.href", to prevent corner cases like query string already being present in the url
+            var url = `${location.protocol}//${location.hostname}${location.pathname}?prev_cpgrp=${data.coupongroup_id}&prev_pack=${data.pack_id}`;
+            window.location = url;
         } else {
             alert(resp.msg);
         }
@@ -114,6 +138,8 @@ function allotCoupon() {
         alert('Server side error');
     });
 }
+
+// ###################################### UTILITY ###########################################
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
@@ -126,4 +152,15 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function getUrlArgument(arg) {
+    var vars = {};
+    var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+    });
+    if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+    }
+    return "";
 }
