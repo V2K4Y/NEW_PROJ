@@ -87,6 +87,9 @@ function packageSelect() {
 }
 
 function studentSearch(text) {
+    function highlighter(str) {
+        return str.split(text).join(`<span style="background-color: #fbe54e;">${text}</span>`)
+    }
     if(text.length >= 3) {
         var url = `/api/v1/wl_admin/ajax_allot_activation_key?action=student_ajax_search&search_text=${text}`;
         $.getJSON(url, function(resp) {
@@ -95,10 +98,10 @@ function studentSearch(text) {
                 $.each(resp.result.data, function(idx, student) {
                     html += `
                         <tr style="cursor: pointer;">
-                            <td><input type="radio" value="${student[0]}" name="student_id" onchange="studentSelect()" required></td>
-                            <td onclick="studentTDClick(this)">${student[1]}</td>
-                            <td onclick="studentTDClick(this)">${student[2]}</td>
-                            <td onclick="studentTDClick(this)">${student[3]}</td>
+                            <td class="align-middle"><input type="radio" value="${student[0]}" name="student_id" onchange="studentSelect()" required></td>
+                            <td class="align-middle" onclick="studentTDClick(this)">${highlighter(student[1])}</td>
+                            <td class="align-middle" onclick="studentTDClick(this)">${highlighter(student[2])}</td>
+                            <td class="align-middle" onclick="studentTDClick(this)">${highlighter(student[3])}</td>
                         </tr>`;
                 });
             }

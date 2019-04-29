@@ -16,9 +16,9 @@ function getStatus() {
             $.each(data, function(_, row) {
                 html += `
                     <tr>
-                        <td>${row[1]}</td>
-                        <td>${row[2]}</td>
-                        <td>${row[3]}</td>
+                        <td class="align-middle">${row[1]}</td>
+                        <td class="align-middle">${row[2]}</td>
+                        <td class="align-middle">${row[3]}</td>
                     </tr>`;
             });
             html = `
