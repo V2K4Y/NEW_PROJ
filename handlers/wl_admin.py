@@ -5,6 +5,8 @@ from datetime import datetime
 from hashlib import sha256
 from uuid import uuid4
 
+import aiohttp
+from dateutil import tz
 from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
@@ -16,8 +18,6 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   verifyrazorPayPostPayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7
-
-import aiohttp
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
     'site_info': {
@@ -36,6 +36,19 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
+}
+
+COUPON_GROUP_PER_COUPON_PURCHASE_PRICE = {
+    "1000": 199,
+    "1001": 699,
+    "1002": 99,
+    "1003": 499,
+    "1006": 599,
+    "1009": 199,
+    "1013": 149,
+    "1014": 249,
+    "1010": 499,
+    "1011": 199
 }
 
 
@@ -2123,8 +2136,9 @@ class ajaxCoupons(BaseHandler):
             self.write_api_response(data)
 
         elif action == "get_all_coupon_groups":
-            # this is used to fill all coupon groups available in the dropdown for purchasing.
-            # only activation keys can be purchased now. not the % discount coupons.
+            # This is used to fill all coupon groups available in the dropdown for purchasing.
+            # Currently only type 3 coupons should be allwoed for purchase. Even the coupon issuer function is hard-coded with
+            # values that correspond to type 3 only
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT id, group_name FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
@@ -2137,9 +2151,7 @@ class ajaxCoupons(BaseHandler):
         action = self.get_argument('action')
         if action == 'payment_handler':
             # this function fetch the user details and insert values in eg_coupon_group_payment_temp_session
-            price_per_coupon = 50
             quantity = int(self.get_body_argument('quantity'))
-            final_amount = price_per_coupon * quantity
             coupongroup_id = int(self.get_body_argument('coupongroup_id'))
             gateway_type = self.get_body_argument('gateway_type')
             
@@ -2149,9 +2161,14 @@ class ajaxCoupons(BaseHandler):
                     q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                     user = await connection.fetchrow(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
+                    # get coupon group from id to calculate final amount
+                    q = "SELECT group_code FROM eg_coupon_groups WHERE ID=$1;"
+                    coupongroup_code = await connection.fetchval(q, coupongroup_id)
+
+            # Calculate final amount from coupongroup_code & quantity
+            final_amount = COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[coupongroup_code] * quantity
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
 
-            gateway_txnid = None
             # pack is just kept so that the razorpay handler defined in api.py can be re-used
             pack = {
                 'id': coupongroup_id,
@@ -2163,14 +2180,14 @@ class ajaxCoupons(BaseHandler):
             if not gateway_txnid:
                 return self.write_api_response("", False, "No gateway_txnid received")
             else:
-                # razorPayPrePayment() is responsible for writing the resposne.
+                # razorPayPrePayment() is responsible for writing the resposne. Hence you won't find it here
                 pass
 
             # Updating the temporary transaction data in eg_coupon_group_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_coupon_group_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, coupongroup_id, amount) VALUES ($1, $2, $3, $4, $5, $6, $7);"
-                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, coupongroup_id, final_amount)
+                    q = "INSERT INTO eg_coupon_group_payment_temp_session (origin_wl_id, txnid, gateway_txnid, gateway_type, user_id, coupongroup_id, quantity, amount) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
+                    await connection.execute(q, self.eg_hosttable_prefix, txnid, gateway_txnid, gateway_type, self.current_user, coupongroup_id, quantity, final_amount)
                     self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token in table eg_coupon_group_payment_temp_session.")
 
         elif action == 'payment_success':
@@ -2184,12 +2201,18 @@ class ajaxCoupons(BaseHandler):
             if payment_response['status']:
                 # Authorize payment in local table on success
                 result = payment_response['result']
-                return await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
+                # Allot coupons
+                await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
+                # Return response
+                self.write_api_response(1)
             else:
                 return self.write_api_response("", False, payment_response['msg'])
 
 
 async def awaitCouponPaymentSuccess(self, gateway_txnid):
+    '''
+    Post success handler for coupon paymnet. Also responsible for alloting coupons via `allotCouponsPostPurchase()`
+    '''
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = "DELETE FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
@@ -2197,11 +2220,51 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid):
             self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
             if temp_session:
                 # Updaing eg_coupon_group_payments 
-                q = "INSERT INTO eg_coupon_group_payments (origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, amount) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
-                transaction_id = await connection.fetchval(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['amount'])
-                self.settings['log'].info(" ## DB_CALL: Updated eg_coupon_group_payments for gateway_txnid %s and transaction_id %s." % (gateway_txnid, transaction_id) )
+                q = "INSERT INTO eg_coupon_group_payments(origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, quantity, amount) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;"
+                result = await connection.fetchrow(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['quantity'], temp_session['amount'])
+                # Get the coupon group code to be used in coupon name
+                q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
+                group_code = await connection.fetchval(q, result['coupongroup_id'])
+                # Allocate new coupons
+                await allotCouponsPostPurchase(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'])
+            else:
+                raise Exception
 
-    self.write_api_response(1)
+
+async def allotCouponsPostPurchase(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity):
+    '''
+    This function is strictly for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled
+    in table `eg_coupon_group`.
+    This fact has to be kept in mind, as our requirements evolve.
+    '''
+    def get_code(idx):
+        # Quick random coupon code generator
+        code = "{0}_{1}".format(uuid4().hex, idx).strip()
+        code = sha256(code.encode()).hexdigest().strip()[:10]
+        return code
+    #################################################################################
+    # Below values are taken from the convention as defined in `genCouponCode.py`
+    coupon_type = 3
+    coupon_price = 0
+    min_cart_value = 0
+    max_discount = 0
+    total_issueable = 1
+    per_user_count = 1
+    name_prefix = datetime.now().strftime("%B")
+    coupon_name = name_prefix + '_' + group_code
+    percent_discount = None
+    expiry_date  = "31/Dec/2026 11:59:59 PM"
+    expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    #################################################################################
+    # generate db rows to call executemany
+    db_rows = []
+    for idx in range(quantity):
+        coupon_code = get_code(idx)
+        db_rows.append([coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date])
+
+    q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)''' % eg_hosttable_prefix
+    await connection.executemany(q, db_rows)
 
 
 class ajaxAllotActivationKey(BaseHandler):
