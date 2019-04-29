@@ -13,8 +13,11 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       updateCouponPopupJSON, updateNewL3packageMap,
                       updatePackInfo)
 
-from .api import L2Details, awaitPaymentSuccess, razorPayPrePayment, verifyrazorPayPostPayment
+from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
+                  verifyrazorPayPostPayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7
+
+import aiohttp
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
     'site_info': {
@@ -78,7 +81,7 @@ class CouponsStatus(BaseHandler):
 
 
 class AllotActivationKey(BaseHandler):
-    @userLevel6
+    @userLevel5
     def get(self):
         return self.render("wl_Admin/coupons/allot_activation_key.html", rdata=self.eg_hosttable_meta)
 
@@ -2195,7 +2198,7 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid):
 
 
 class ajaxAllotActivationKey(BaseHandler):
-    @userLevel6
+    @userLevel5
     async def get(self):
         action = self.get_argument("action")
 
@@ -2228,6 +2231,82 @@ class ajaxAllotActivationKey(BaseHandler):
                     res = await connection.fetch(q, keyword)
             data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
             self.write_api_response(data)
+
+    @userLevel5
+    async def post(self):
+        # This will initiate coupon code activation on the selected student
+        coupongroup_id = int(self.get_body_argument("coupongroup_id"))
+        user_id = int(self.get_body_argument("user_id"))
+        pack_id = int(self.get_body_argument("pack_id"))
+
+        '''
+        To merge into the existing payment flow, we need the user login cookie for the student
+        Hence follow the below algorithm:
+            1. Get a random coupon from that coupon-group
+            2. Preserve the old login session of the student (otherwise the student will get logged out)
+            3. Set the student, as current user to obtain login cookie
+            4. Unset the student cookie from current response header (otherwise the admin will get logged out)
+            5. Send a pre-payment post request to payment handler with the obtained student login cookie
+            6. Call the post-paymnet handler after this
+            7. Restore the old user login of the student
+        '''
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Get a random coupon corresponding to this coupon group
+                q = '''
+                    SELECT coupon_code
+                    FROM eg_%s_coupons
+                    WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC';
+                    ''' % self.eg_hosttable_prefix
+                coupon_code = await connection.fetchval(q, coupongroup_id)
+                
+                # Check if old login session exists for the student
+                q = "SELECT token FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                user_old_login_token = await connection.fetchval(q, user_id)
+
+        # Set the student as current user to obtain login cookie and send pre-payment post request
+        await self.set_current_user(user_id, "", 9)
+        user_cookie = 'eg_user'
+        student_cookie_value = self._new_cookie[user_cookie].value      # obtain student cookie
+        self._new_cookie.pop(user_cookie)                               # unset from current respons header
+        
+        # Pre-Payment Stage
+        url = "%s/payment" % self.eg_hosttable_meta['fqdn']
+        json_data = {
+            'coupon_code': coupon_code,
+            'gateway_type': 'razor',
+            'pack_id': pack_id
+        }
+        headers = {
+            'cookie': "%s=%s" % (user_cookie, student_cookie_value),
+            'User-Agent': "coupon_activation_serever_request"
+        }
+        async with aiohttp.ClientSession() as session:
+            resp = await session.post(url, json=json_data, headers=headers)
+        resp = (await resp.json())['result']['data']
+
+        # Post-Payment Stage
+        url = "%s/%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
+        post_data = {
+            'txnid': resp['txnid'],
+            'status': 'success',
+            'amount': resp['amount']
+        }
+
+        # Restore user old login token, if existed
+        if user_old_login_token:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_login_session SET token=$1 WHERE user_id=$2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_old_login_token, user_id)
+
+        async with aiohttp.ClientSession() as session:
+            resp = await session.post(url, data=post_data, headers=headers)
+        if resp.status == 200:
+            return self.write_api_response(True)
+        else:
+            return self.write_api_response("", False, "Something went wrong")
 
 
 class ajaxPublishPending(BaseHandler):

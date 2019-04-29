@@ -95,9 +95,24 @@ function allotCoupon() {
         $('form').find(':submit').click();
         return;
     }
-    var user_id = $("input[name='student_id']:checked").val();
-    var pack_id = $('#select_package select').val();
-    console.log(user_id, pack_id);
+
+    var url = `/api/v1/wl_admin/ajax_allot_activation_key`;
+    var data = {
+        coupongroup_id: $('#coupongroup_type select').val(),
+        user_id: $("input[name='student_id']:checked").val(),
+        pack_id: $('#select_package select').val()
+    }
+
+    $.post(url, data).done(function(resp) {
+        console.log(resp);
+        if (resp.status) {
+            location.reload(true);
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert('Server side error');
+    });
 }
 
 function generateAlert(status, msg) {
