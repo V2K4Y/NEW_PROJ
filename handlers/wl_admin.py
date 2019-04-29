@@ -2100,7 +2100,7 @@ class ajaxCoupons(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT CG.ID, CG.group_name, AC.active_count, TC.total_issued
+                        SELECT CG.ID, CG.group_name, AC.active_count, TC.total_issued, CG.activation_code_only
                         FROM eg_coupon_groups AS CG
                         INNER JOIN (
                             SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
@@ -2119,14 +2119,15 @@ class ajaxCoupons(BaseHandler):
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count']] for ins in insight]
+            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only']] for ins in insight]
             self.write_api_response(data)
 
         elif action == "get_all_coupon_groups":
-            # this is used to fill all coupon groups available in the dropdown for purchasing
+            # this is used to fill all coupon groups available in the dropdown for purchasing.
+            # only activation keys can be purchased now. not the % discount coupons.
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, group_name FROM eg_coupon_groups ORDER BY group_code;"
+                    q = "SELECT id, group_name FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
                     res = await connection.fetch(q)
             data = [ [dt['id'], dt['group_name']] for dt in res ]
             self.write_api_response(data)
