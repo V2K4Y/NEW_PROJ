@@ -306,6 +306,15 @@ CREATE TABLE eg_%s_ranker (
     The JSON pop-up is generated for these coupon groups only.
     So while generating coupons we have to be very sure about their groups.
     And while generating coupon_groups we have to be very sure about their nature.
+
+    This needded to help distinguish normal counpons (like % discount coupons) from activation codes.
+
+• purchasable
+    The flag impies whether a coupons in that coupon-group are purchasable or not
+    Only if the coupon is purchasable it will be open to purchase from WL Admin dashboard
+    
+    Now, this flag was created, because there are coupon groups which we don't want to keep purchasable,
+    like the multiple time usable coupon's group
 '''
 eg_coupon_groups = '''
 CREATE TABLE eg_coupon_groups (
@@ -314,6 +323,7 @@ CREATE TABLE eg_coupon_groups (
     group_code VARCHAR(4) NOT NULL UNIQUE,
     level_applicable NUMERIC(1),
     activation_code_only BOOLEAN DEFAULT FALSE NOT NULL,
+    purchasable BOOLEAN DEFAULT TRUE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     description TEXT NOT NULL,
     PRIMARY KEY(ID)
