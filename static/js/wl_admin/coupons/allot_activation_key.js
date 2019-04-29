@@ -15,6 +15,10 @@ function fillCouponDropdown() {
         var data = resp.result.data;
         if(data.length) {
             $.each(data, function(_, dt) {
+                if(!dt[4]) { 
+                    // List only the coupon groups that are activation code. Reject the ones that belong to other category like % discount coupons.
+                    return;
+                }
                 html += `<option value="${dt[0]}">${dt[1]}</option>`;
                 // Update global variable to give live status update to user on coupon change
                 COUPON_GROUPS_DATA[dt[0]] = dt;
