@@ -61,30 +61,8 @@ function fillCoupons() {
     });
 }
 
-function razorpay_response(result) {
-    var url = '/api/v1/coupon/status?action=payment_success';
-    var formData = new FormData();
-    formData.append('order_id', result.razorpay_order_id);
-    formData.append('payment_id', result.razorpay_payment_id);
-    formData.append('signature', result.razorpay_signature);
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function (resp) {
-            generateAlert(true, "Succesfully Updated");
-            window.location.href = "/wl_admin/coupons/status";
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong! Please try again later!");
-        }
-    });
-}
-
 function payUsingRazorpay() {
+    // Update back-end server to initiate pre-payment phase and obtain the 
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
@@ -128,6 +106,30 @@ function payUsingRazorpay() {
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+}
+
+function razorpay_response(result) {
+    // Update backend with details received, to get it verified with razorpay server, and complete the transaction
+    var url = '/api/v1/coupon/status?action=payment_success';
+    var formData = new FormData();
+    formData.append('order_id', result.razorpay_order_id);
+    formData.append('payment_id', result.razorpay_payment_id);
+    formData.append('signature', result.razorpay_signature);
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (resp) {
+            generateAlert(true, "Succesfully Updated");
+            window.location.href = "/wl_admin/coupons/status";
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong! Please try again later!");
         }
     });
 }

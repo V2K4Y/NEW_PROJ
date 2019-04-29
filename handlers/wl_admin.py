@@ -2152,14 +2152,20 @@ class ajaxCoupons(BaseHandler):
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
 
             gateway_txnid = None
+            # pack is just kept so that the razorpay handler defined in api.py can be re-used
             pack = {
-                        'id': coupongroup_id,
-                        'pack_name': ''
+                'id': coupongroup_id,
+                'pack_name': ''
             }
+
             # Use payment gateway
             gateway_txnid = await razorPayPrePayment(self, txnid, pack, final_amount, user)
             if not gateway_txnid:
                 return self.write_api_response("", False, "No gateway_txnid received")
+            else:
+                # razorPayPrePayment() is responsible for writing the resposne.
+                pass
+
             # Updating the temporary transaction data in eg_coupon_group_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():

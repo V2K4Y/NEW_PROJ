@@ -381,7 +381,8 @@ CREATE TABLE eg_coupon_group_payments (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
-);'''
+);
+'''
 #################################
 '''
 Coupon Types:
