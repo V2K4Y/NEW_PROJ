@@ -1,5 +1,7 @@
 "use strict";
 
+var COUPON_GROUPS_DATA = {};              // This varibale is used to update to hold the coupon group data, obtained by API call at page load
+
 window.onload = init();
 
 function init() {
@@ -7,67 +9,95 @@ function init() {
 }
 
 function fillCouponDropdown() {
-    var url = "/api/v1/wl_admin/ajax_allot_activation_key?action=get_coupon_data";
+    var url = "/api/v1/coupon/status?action=get_coupon_status_data";
     $.getJSON(url, function(resp) {
         var html = "";
-        $.each(resp.result.data, function(idx, dt) {
-            html += `<option value="${dt[0]}">${dt[1]}</option>`
-        });
-        $('#coupongroup_type').html(html);
-        $('#coupongroup_type').prop("selectedIndex", -1);
-    });
-}
-
-function studentSearch(obj) {
-    if(obj.length>=3) {
-        var url = `/api/v1/wl_admin/ajax_allot_activation_key?action=student_ajax_search&search_text=${obj}`;
-        $.getJSON(url, function(resp) {
-            var html = "";
-            if(resp.result.data.length) {
-                $.each(resp.result.data, function(idx, dt) {
-                    html += `<option class="btn btn-primary" value="${dt[0]}">${dt[1]} | ${dt[2]} | ${dt[3]}</option>`;
-                });
-            }
-            $('#search_results').html(html);
-        });
-    }
-}
-
-function couponStatus(obj) {
-    var url = `/api/v1/wl_admin/ajax_allot_activation_key?action=show_coupon_status&coupongroup_id=${obj}`;
-    $.getJSON(url, function(resp) {
-        if(resp.status) {
-            var pack_data = resp.result.data.pack_data;
-            var html = "";
-            $.each(pack_data, function(idx, dt) {
-                html += `<option value="${dt[0]}">${dt[1]}</option>`
+        var data = resp.result.data;
+        if(data.length) {
+            $.each(data, function(_, dt) {
+                html += `<option value="${dt[0]}">${dt[1]}</option>`;
+                // Update global variable to give live status update to user on coupon change
+                COUPON_GROUPS_DATA[dt[0]] = dt;
             });
-            $('#package').html(html);
-            $('#package').prop("selectedIndex", -1);
-            var dt = resp.result.data.status_data;
+            $('#coupongroup_type select').html(html);
+            $('#coupongroup_type select').prop("selectedIndex", -1);
+        } else {
             html = `
-                    <ul style="list-style-type:disc;">
-                        <li>Active Coupons: ${dt[0]}</li>
-                        <li>Total Coupons Issued: ${dt[1]}</li>
-                    </ul>
-                    `;
-            $('#coupon_status').fadeIn(500);
-            $('#coupon_status').html(html);
-            $('.select_student').fadeIn(600);
-            $('#select_package').fadeIn(500);
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No coupons purchased</div>
+                </div>`;
+            $('#coupongroup_type').html(html);
         }
     });
 }
 
-function submitAction() {
+function couponGroupSelect(coupongroup_id) {
+    // Update and show currently active coupons in that group
+    var html = `
+        <tr>
+            <th style="width: 60%;">Currently Active</th>
+            <th style="width: 40%;">${COUPON_GROUPS_DATA[coupongroup_id][3]}</th>
+        </th>`;
+    $('#coupongroup_status tbody').html(html);
+    $('#coupongroup_status').fadeIn();
+    // Update and show packages in that coupon group
+    var url = `/api/v1/wl_admin/ajax_allot_activation_key?action=get_packages_in_coupon_group&coupongroup_id=${coupongroup_id}`;
+    $.getJSON(url, function(resp) {
+        html = "";
+        $.each(resp.result.data, function(_, pack) {
+            html += `<option value=${pack[0]}>${pack[1]}</option>`;
+        });
+        $('#select_package select').html(html);
+        $('#select_package select')[0].selectedIndex = -1;
+    });
+    $('#select_package').fadeIn();
+}
+
+function packageSelect() {
+    $('#student_search').fadeIn();
+}
+
+function studentSearch(text) {
+    if(text.length >= 3) {
+        var url = `/api/v1/wl_admin/ajax_allot_activation_key?action=student_ajax_search&search_text=${text}`;
+        $.getJSON(url, function(resp) {
+            var html = "";
+            if(resp.result.data.length) {
+                $.each(resp.result.data, function(idx, student) {
+                    html += `
+                        <tr style="cursor: pointer;">
+                            <td onclick="studentTDClick(this)">${student[1]}</td>
+                            <td onclick="studentTDClick(this)">${student[2]}</td>
+                            <td onclick="studentTDClick(this)">${student[3]}</td>
+                            <td>
+                                <input type="radio" value="${student[0]}" name="student_id" onchange="studentSelect()" required>
+                            </td>
+                        </tr>`;
+                });
+            }
+            $('#student_suggestions tbody').html(html);
+            $('#student_suggestions').fadeIn();
+        });
+    }
+}
+
+function studentTDClick(obj) {
+    $(obj).parent().find('input').click();
+}
+
+function studentSelect() {
+    $('#allot_button').fadeIn();
+}
+
+function allotCoupon() {
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
     }
-    var coupongroup = $('#coupongroup_type').val();
-    var student = $('#student').val();
-    var pack_id = $('#package').val();
-    console.log(coupongroup, student, pack_id);
+    var user_id = $("input[name='student_id']:checked").val();
+    var pack_id = $('#select_package select').val();
+    console.log(user_id, pack_id);
 }
 
 function generateAlert(status, msg) {

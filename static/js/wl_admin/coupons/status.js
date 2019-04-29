@@ -9,24 +9,25 @@ function init() {
 
 function getStatus() {
     var url = "/api/v1/coupon/status?action=get_coupon_status_data";
-    $.get(url, function(json_data) {
+    $.get(url, function(resp) {
         var html = "";
-        if(json_data.length) {
-            $.each(json_data, function(_, row) {
-                var html_row = "";
-                $.each(row, function(_, col) {
-                    html_row += `<td>${col}</td>`;
-                });
-                html += `<tr>${html_row}</tr>`;
+        var data = resp.result.data;
+        if(data.length) {
+            $.each(data, function(_, row) {
+                html += `
+                    <tr>
+                        <td>${row[1]}</td>
+                        <td>${row[2]}</td>
+                        <td>${row[3]}</td>
+                    </tr>`;
             });
             html = `
                 <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
                             <th>Coupon Group Name</th>
-                            <th>Used Coupons</th>
-                            <th>Active Coupons</th>
-                            <th>Total Coupons Issued</th>
+                            <th>Total Issued</th>
+                            <th>Currently Active</th>
                         </tr>
                     </thead>
                     <tbody">
@@ -36,7 +37,13 @@ function getStatus() {
                 `;
             $('table').html(html);
         } else {
-            html = '<b class="text-center text-danger">No coupons alloted</b>';
+            html = `
+                <div class="text-center">
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                    <div class="text-muted">No coupons purchased</div>
+                </div>`;
         }
         $('.coupon_allotment').html(html);
     });

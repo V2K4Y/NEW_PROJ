@@ -25,7 +25,7 @@
                 <div id="coupons">
                     <form>
                         <div class="form-group row justify-content-center">
-                            <label class="col-md-3 col-form-label" for="coupon_name">Coupon Type</label>
+                            <label class="col-md-3 col-form-label" for="coupon_name">Select coupon group to purchase</label>
                             <div class="col-md-6">
                                 <select class="form-control" id="coupon_name" name="coupon_name" required>
                                 </select>
@@ -38,16 +38,16 @@
                                 <input class="form-control" type="number" min="1" id="coupon_quantity" name="coupon_quantity" onchange="" required>
                             </div>
                         </div>
+                        <div class="text-center">
+                            <button class="btn btn-sm btn-primary" type="button" onclick="payUsingRazorpay()">
+                                <i class="fa fa-dot-circle-o"></i> <span>Purchase</span>
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
             <div class="mb-4 signupLoadingPay" id="signupLoadingPayment" style="display:none;">
                 <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
-            </div>
-            <div class="card-footer text-center">
-                <button class="btn btn-sm btn-primary" type="button" onclick="payUsingRazorpay()">
-                    <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
-                </button>
             </div>
         </div>
     </div>
