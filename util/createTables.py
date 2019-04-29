@@ -315,6 +315,10 @@ CREATE TABLE eg_%s_ranker (
     
     Now, this flag was created, because there are coupon groups which we don't want to keep purchasable,
     like the multiple time usable coupon's group
+
+    Also remember that the coupon issuer function that runs after the coupon group payment purchased is successfully done
+    from wl_admin dashboard, is explicit fot Coupon Type 3 only.
+    Hence as of now only those coupons groups should be purchasable that contain 100% of type 3 coupons
 '''
 eg_coupon_groups = '''
 CREATE TABLE eg_coupon_groups (
@@ -323,7 +327,7 @@ CREATE TABLE eg_coupon_groups (
     group_code VARCHAR(4) NOT NULL UNIQUE,
     level_applicable NUMERIC(1),
     activation_code_only BOOLEAN DEFAULT FALSE NOT NULL,
-    purchasable BOOLEAN DEFAULT TRUE NOT NULL,
+    purchasable BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     description TEXT NOT NULL,
     PRIMARY KEY(ID)
@@ -358,6 +362,7 @@ CREATE TABLE eg_coupon_group_payment_temp_session (
     origin_wl_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     coupongroup_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
@@ -374,6 +379,7 @@ CREATE TABLE eg_coupon_group_payments (
     origin_wl_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     coupongroup_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
