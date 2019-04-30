@@ -49,10 +49,10 @@ function fillCouponDropdown() {
 }
 
 function couponGroupSelect(coupongroup_id) {
-    // Update and show currently active coupons in that group
+    // Update and show currently available coupons in that group
     var html = `
         <tr>
-            <th style="width: 60%;">Currently Active</th>
+            <th style="width: 60%;">Currently Available</th>
             <th style="width: 40%;">${COUPON_GROUPS_DATA[coupongroup_id][3]}</th>
         </th>`;
     $('#coupongroup_status tbody').html(html);

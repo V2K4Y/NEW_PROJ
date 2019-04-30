@@ -30,7 +30,7 @@ function getCouponStatus() {
                         <tr>
                             <th>Coupon Group Name</th>
                             <th>Total Issued</th>
-                            <th>Currently Active</th>
+                            <th>Currently Available</th>
                         </tr>
                     </thead>
                     <tbody">
