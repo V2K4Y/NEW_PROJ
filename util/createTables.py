@@ -812,6 +812,7 @@ CREATE TABLE eg_notification_messages (
     ID SERIAL,
     subject TEXT NOT NULL,
     message TEXT NOT NULL,
+    json_design TEXT,
     notification_id INTEGER NOT NULL,
     origin_wl_id INTEGER NOT NULL,
     enabled BOOLEAN NOT NULL DEFAULT FALSE,
