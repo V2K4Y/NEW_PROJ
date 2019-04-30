@@ -1067,7 +1067,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['url_advertise_with_us', ''],
             ['url_facebook', ''],
             ['url_twitter', ''],
-            ['url_googleplus', ''],
+            ['url_youtube', ''],
             ['url_linkedin', ''],
             ['url_sitemap', ''],
             ['payu_merchant_key', ''],
