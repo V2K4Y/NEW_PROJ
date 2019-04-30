@@ -9,11 +9,26 @@ import json
 
 async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
     """ Get `USER` audience shortcodes using `user_id` """
+    # Get user basic deails
     q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
     res = await connection.fetchrow(q, user_id)
-    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='name_brand';"
-    company_name = await connection.fetchval(q, eg_hosttable_prefix)
-    DS = {'user_name': res['user_name'], 'user_phone': res['user_phone'], 'user_email': res['user_email'], 'company_name': company_name}
+    # Get company basic details
+    meta_keys = ['name_brand', 'logo_header', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin']
+    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key=ANY($2::text[]);"
+    # Get comapny's fqdn to get absolute path of image logo url
+    fqdn = await connection.fetchval("SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1", eg_hosttable_prefix)
+    meta_values = {_['meta_key']: _['meta_value'] for _ in  await connection.fetch(q, eg_hosttable_prefix, meta_keys)}
+    DS = {
+        'user_name': res['user_name'],
+        'user_phone': res['user_phone'],
+        'user_email': res['user_email'],
+        'company_name': meta_values['name_brand'],
+        'company_logo_header_url': fqdn+meta_values['logo_header'],
+        'company_facebook_url': meta_values['url_facebook'],
+        'company_twitter_url': meta_values['url_twitter'],
+        'company_youtube_url': meta_values['url_youtube'],
+        'company_linkedin_url': meta_values['url_linkedin']
+    }
     return DS
 
 async def AUD_USER_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
@@ -69,7 +84,7 @@ async def EVE_TEST_COMPLETE_BY_report_id(connection, eg_hosttable_prefix, report
 async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
     """ Get `PACK_PURCHASE` event shortcodes using `payment_transaction_id` """
     q = '''
-        SELECT EP.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid
+        SELECT EP.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid, PT.amount
         FROM eg_%s_payment_transactions AS PT
         INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.id = PT.package_id
         INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
@@ -82,6 +97,7 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
         'pack_description': convertJSONPackDescriptionTOHTML(res['pack_descr']),
         'pack_curr_price': str(res['pack_curr_price']),
         'pack_orig_price': str(res['pack_orig_price']),
+        'pack_final_amount_paid': str(res['amount']),
         'l5_test_count': str(res['l5_test_count']),
         'purchase_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
         'payment_gateway_type': paymentGatewayTypeReadable(res['gateway_type']),

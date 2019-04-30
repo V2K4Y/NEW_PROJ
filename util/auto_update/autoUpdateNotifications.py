@@ -19,14 +19,14 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 AUDIENCE_SHORT_CODES = OrderedDict()
-AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name']
+AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name', 'company_logo_header_url', 'company_facebook_url', 'company_twitter_url', 'company_youtube_url', 'company_linkedin_url']
 AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] = AUDIENCE_SHORT_CODES['USER'] + ['company_admin_name', 'company_admin_email']
 AUDIENCE_SHORT_CODES['AFFILIATE'] = AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] + ['affiliate_name']
 AUDIENCE_SHORT_CODES['EDUGORILLA'] = AUDIENCE_SHORT_CODES['AFFILIATE'] + ['affiliate_phone', 'affiliate_email']
 
 EVENT_SHORT_CODES = OrderedDict()
 EVENT_SHORT_CODES['USER_SIGNUP'] = ['signup_datetime']
-EVENT_SHORT_CODES['PACK_PURCHASE'] = ['pack_name', 'pack_validity', 'pack_description', 'pack_curr_price', 'pack_orig_price', 'l5_test_count', 'purchase_datetime', 'payment_gateway_type', 'local_transaction_id', 'payment_gateway_transaction_id']
+EVENT_SHORT_CODES['PACK_PURCHASE'] = ['pack_name', 'pack_validity', 'pack_description', 'pack_curr_price', 'pack_orig_price', 'pack_final_amount_paid', 'l5_test_count', 'purchase_datetime', 'payment_gateway_type', 'local_transaction_id', 'payment_gateway_transaction_id']
 EVENT_SHORT_CODES['TEST_COMPLETE'] = ['test_comp_exam_name', 'test_comp_datetime', 'test_comp_marks_scored', 'test_comp_full_marks', 'test_comp_time_taken']
 
 def ensureCodeUniqueness():
