@@ -2068,7 +2068,8 @@ class PaymentHandler(BaseHandler):
         # Initiate transaction
         if package:
             final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)          # Calculate final amount if discount was applied
-            txnid = 'EG_%s%s' % (uuid4().hex[:8], str(random.randint(0,1000)))                  # Local reference order id generated from random token
+            # Max 16 chars allowed. This is in accordance to code senf in mail in short_code_getter.py
+            txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
 
             gateway_txnid = None
             if final_amount > 0:

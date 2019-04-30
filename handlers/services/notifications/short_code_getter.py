@@ -101,7 +101,7 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
         'l5_test_count': str(res['l5_test_count']),
         'purchase_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
         'payment_gateway_type': paymentGatewayTypeReadable(res['gateway_type']),
-        'local_transaction_id': res['txnid'],
+        'local_transaction_id': res['txnid'][:16],              # Max 16 chars allowed. This is in accordance to code generated in api.py
         'payment_gateway_transaction_id': res['gateway_txnid']
     }
 
