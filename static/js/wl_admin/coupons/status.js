@@ -1,13 +1,16 @@
 "use strict";
 
+var COUPON_GROUP_PRICE = {};            // This will hold the price per coupon for the end user
+
 window.onload = init();
 
 function init() {
-    getStatus();
-    fillCoupons();
+    getCouponStatus();
+    loadPurchasableCouponGroups();
 }
 
-function getStatus() {
+function getCouponStatus() {
+    // Update card showing coupon allotment existing status
     var url = "/api/v1/coupon/status?action=get_coupon_status_data";
     $.get(url, function(resp) {
         var html = "";
@@ -35,7 +38,6 @@ function getStatus() {
                     </tbody>
                 </table>
                 `;
-            $('table').html(html);
         } else {
             html = `
                 <div class="text-center">
@@ -45,20 +47,43 @@ function getStatus() {
                     <div class="text-muted">No coupons purchased</div>
                 </div>`;
         }
-        $('.coupon_allotment').html(html);
+        $('#coupon_allotment_status .card-body').html(html);
+        $('#coupon_allotment_status').fadeIn(1000);
     });
 }
 
-function fillCoupons() {
-    var url = "/api/v1/coupon/status?action=get_all_coupon_groups"
+function loadPurchasableCouponGroups() {
+    // Update the purchase card
+    var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups"
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
-            html += `<option value="${dt[0]}">${dt[1]}</option>`
+            html += `<option value="${dt[0]}">${dt[1]}</option>`;
+            COUPON_GROUP_PRICE[dt[0]] = dt[2];
         });
-        $('#coupon_name').html(html);
-        $('#coupon_name').prop("selectedIndex", -1);
+        $('#coupon_group select').html(html);
+        $('#coupon_group select').prop("selectedIndex", -1);
+        $('#coupon_purchase').fadeIn(1000);
     });
+}
+
+function couponQuantityOrGroupChange() {
+    // Update the tabke that shows amount to be paid based on coupon group per price value
+    var price_per_coupon = COUPON_GROUP_PRICE[$('#coupon_group select').val()];
+    var quantity = parseFloat($('#coupon_quantity input').val());
+    if(isNaN(quantity)) {
+        $('#coupon_quantity input').val("1");
+        quantity = 1;
+    }
+    var total_amount = price_per_coupon*quantity;
+    var html = `
+        <tr>
+            <td>${price_per_coupon}</td>
+            <td>${quantity}</td>
+            <td>${total_amount}</td>
+        </tr>`;
+    $('#final_price tbody').html(html);
+    $('#final_price').fadeIn();
 }
 
 function payUsingRazorpay() {
@@ -68,12 +93,12 @@ function payUsingRazorpay() {
         return;
     }
     $("#signupLoadingPayment").show();
-    var quantity = $('#coupon_quantity').val();
-    var coupon_id = $('#coupon_name').val();
+    var coupongroup_id = $('#coupon_group select').val();
+    var quantity = $('#coupon_quantity input').val();
     var url = '/api/v1/coupon/status?action=payment_handler';
     var formData = new FormData();
     formData.append('quantity', quantity);
-    formData.append('coupongroup_id', coupon_id);
+    formData.append('coupongroup_id', coupongroup_id);
     formData.append('gateway_type', 'razor');
     $.ajax({
         type: 'POST',

@@ -5,18 +5,20 @@
 
 {% block main %}
 <div class="row justify-content-center">
+    <!-- Show existing coupons -->
     <div class="col-12">
-        <div class="card">
+        <div class="card" id="coupon_allotment_status" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Status</strong>
             </div>
-            <div class="card-body coupon_allotment">
+            <div class="card-body">
             </div>
         </div>
     </div>
+    <!-- Section to purchase more coupons -->
     <div class="col-sm-12  col-md-12">
-        <div class="card">
+        <div class="card" id="coupon_purchase" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Purchase</strong>
@@ -24,25 +26,45 @@
             <div class="card-body">
                 <div id="coupons">
                     <form>
-                        <div class="form-group row justify-content-center">
-                            <label class="col-md-3 col-form-label" for="coupon_name">Select coupon group to purchase</label>
+                        <!-- List coupon groups available for purchase  -->
+                        <div class="form-group row justify-content-center" id="coupon_group">
+                            <label class="col-md-3 col-form-label">Select coupon group to purchase</label>
                             <div class="col-md-6">
-                                <select class="form-control" id="coupon_name" name="coupon_name" required>
+                                <select class="form-control" name="coupon_name" onchange="couponQuantityOrGroupChange()" required>
                                 </select>
-                                <input type="submit" style="display:none;">
                             </div>
                         </div>
-                        <div class="form-group row justify-content-center">
-                            <label class="col-md-3 col-form-label" for="coupon_quantity">Quantity</label>
+                        <!-- Get quantity to purchase -->
+                        <div class="form-group row justify-content-center" id="coupon_quantity">
+                            <label class="col-md-3 col-form-label">Quantity</label>
                             <div class="col-md-6">
-                                <input class="form-control" type="number" min="1" id="coupon_quantity" name="coupon_quantity" onchange="" required>
+                                <input class="form-control" type="number" min="1" name="coupon_quantity" value="1" onclick="couponQuantityOrGroupChange()" onkeyup="couponQuantityOrGroupChange()" required>
                             </div>
                         </div>
+                        <!-- To display final price for quantity of coupon being purchased -->
+                        <div class="form-group row justify-content-center" id="final_price" style="display:none;">
+                            <div class="col-md-3"></div>
+                            <div class="col-md-6">
+                                <table class="table table-sm table-hover table-bordered text-center">
+                                    <thead>
+                                        <tr>
+                                            <th>Price Per Coupon</th>
+                                            <th>Quantity</th>
+                                            <th>Total Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Submit -->
                         <div class="text-center">
                             <button class="btn btn-sm btn-primary" type="button" onclick="payUsingRazorpay()">
                                 <i class="fa fa-dot-circle-o"></i> <span>Purchase</span>
                             </button>
                         </div>
+                        <!-- Invisible submit to explicitly trigger check -->
+                        <input type="submit" style="display: none">
                     </form>
                 </div>
             </div>

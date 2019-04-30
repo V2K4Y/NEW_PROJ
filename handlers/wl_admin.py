@@ -2135,15 +2135,15 @@ class ajaxCoupons(BaseHandler):
             data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only']] for ins in insight]
             self.write_api_response(data)
 
-        elif action == "get_all_coupon_groups":
+        elif action == "get_purchasable_coupon_groups":
             # This is used to fill all coupon groups available in the dropdown for purchasing.
             # Currently only type 3 coupons should be allwoed for purchase. Even the coupon issuer function is hard-coded with
             # values that correspond to type 3 only
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, group_name FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
+                    q = "SELECT id, group_name, group_code FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
                     res = await connection.fetch(q)
-            data = [ [dt['id'], dt['group_name']] for dt in res ]
+            data = [[dt['id'], dt['group_name'], COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[dt['group_code']]] for dt in res ]
             self.write_api_response(data)
 
     @userLevel6
