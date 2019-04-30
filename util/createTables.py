@@ -306,6 +306,19 @@ CREATE TABLE eg_%s_ranker (
     The JSON pop-up is generated for these coupon groups only.
     So while generating coupons we have to be very sure about their groups.
     And while generating coupon_groups we have to be very sure about their nature.
+
+    This needded to help distinguish normal counpons (like % discount coupons) from activation codes.
+
+• purchasable
+    The flag impies whether a coupons in that coupon-group are purchasable or not
+    Only if the coupon is purchasable it will be open to purchase from WL Admin dashboard
+    
+    Now, this flag was created, because there are coupon groups which we don't want to keep purchasable,
+    like the multiple time usable coupon's group
+
+    Also remember that the coupon issuer function that runs after the coupon group payment purchased is successfully done
+    from wl_admin dashboard, is explicit fot Coupon Type 3 only.
+    Hence as of now only those coupons groups should be purchasable that contain 100% of type 3 coupons
 '''
 eg_coupon_groups = '''
 CREATE TABLE eg_coupon_groups (
@@ -314,6 +327,7 @@ CREATE TABLE eg_coupon_groups (
     group_code VARCHAR(4) NOT NULL UNIQUE,
     level_applicable NUMERIC(1),
     activation_code_only BOOLEAN DEFAULT FALSE NOT NULL,
+    purchasable BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     description TEXT NOT NULL,
     PRIMARY KEY(ID)
@@ -337,8 +351,45 @@ CREATE TABLE eg_coupongroup_package_map (
     UNIQUE(coupongroup_id, package_id)
 );
 '''
+#############################
+'''
+Table : eg_coupon_group_payment_temp_session is used to store the temporary sessions of transactions which were not proceeded to completion
+Table : eg_coupon_group_payments is used to store the successfull transaction details of payment of purchasing coupons
+'''
+eg_coupon_group_payment_temp_session = '''
+CREATE TABLE eg_coupon_group_payment_temp_session (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupongroup_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 
-
+eg_coupon_group_payments = '''
+CREATE TABLE eg_coupon_group_payments (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    coupongroup_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    gateway_type VARCHAR(10) NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+#################################
 '''
 Coupon Types:
     ## Type 1 (NO-LOGIN)
@@ -991,6 +1042,8 @@ async def addMainTables(pool):
             await connection.execute(eg_coupongroup_package_map)
             await connection.execute(eg_notifications)
             await connection.execute(eg_notification_messages)
+            await connection.execute(eg_coupon_group_payment_temp_session)
+            await connection.execute(eg_coupon_group_payments)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=False):
     if not brand_name:

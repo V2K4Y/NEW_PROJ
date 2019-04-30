@@ -109,6 +109,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             (r"/wl_admin/L2_single_page_description", handlers.wl_admin.L2SinglePageDescription),
+            (r"/wl_admin/coupons/allot_activation_key", handlers.wl_admin.AllotActivationKey),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
             (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
@@ -121,13 +122,14 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_student_activity_test_details", handlers.wl_admin.ajaxStudentActivityTestDetails),
             (r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
-            (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCouponStatus),
+            (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCoupons),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
             (r"/api/v1/wl_admin/classroom_assist/schedules", handlers.wl_admin.ajaxClassroomSchedules),
             (r"/api/v1/wl_admin/classroom_assist/users", handlers.wl_admin.ajaxClassroomUsers),
             (r"/api/v1/wl_admin/classroom_assist/groups", handlers.wl_admin.ajaxClassroomGroups),
             (r"/api/v1/wl_admin/ajax_offers", handlers.wl_admin.ajaxOffers),
             (r"/api/v1/wl_admin/ajax_L2_single_page_description", handlers.wl_admin.ajaxL2SinglePageDescription),
+            (r"/api/v1/wl_admin/ajax_allot_activation_key", handlers.wl_admin.ajaxAllotActivationKey),
             ##################
             # Broadcast Handlers
             (r"/wl_admin/memrefresh/wlclient", handlers.broadcast.WLClientRefresh),

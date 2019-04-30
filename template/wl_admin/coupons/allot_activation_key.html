@@ -1,0 +1,100 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 999999;
+    left: 50%;
+    transform: translateX(-50%);
+}
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Allot Activation Key</strong>
+            </div>
+            <div class="card-body">
+                <form>
+                    <!-- Select the coupon type to allot -->
+                    <div class="form-group row justify-content-center" id="coupongroup_type">
+                        <label class="col-md-3 col-form-label">Select Coupon Group</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="coupongroup_type" onchange="couponGroupSelect(this.value)" required>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- To display choosen coupon status -->
+                    <div class="form-group row justify-content-center" id="coupongroup_status" style="display:none;">
+                        <div class="col-md-3"></div>
+                        <div class="col-md-6">
+                            <table class="table table-sm table-hover table-bordered text-center">
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" id="select_package" style="display:none;">
+                        <label class="col-md-3 col-form-label">Select Package</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="package" onchange="packageSelect()" required>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Select Student to allot to -->
+                    <div class="from-group row justify-content-center mb-3" id="student_search" style="display: none;">
+                        <label class="col-md-3 col-form-label" for="search_text">Search Student</label>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="search" class="form-control" placeholder="Type Name, Email or Mobile" onkeyup="studentSearch(this.value)">
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                </div>
+                            </div>
+                            <small class="text-muted">Please provide atleast 3 characters to search automatically while typing</small>
+                        </div>
+                    </div>
+                    <!-- Suggestions for the student searched -->
+                    <div id="student_suggestions" style="display: none;">
+                        <table class="table table-sm table-hover table-responsive-sm table-bordered text-center">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="align-middle">#</th>
+                                    <th class="align-middle">Name</th>
+                                    <th class="align-middle">Email</th>
+                                    <th class="align-middle">Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="text-center" id="allot_button" style="display: none;">
+                        <button class="btn btn-sm btn-primary" type="button" onclick="allotCoupon()">
+                            <i class="fa fa-dot-circle-o"></i> <span>Allot</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/coupons/allot_activation_key.js') }}"></script>
+{% end %}
