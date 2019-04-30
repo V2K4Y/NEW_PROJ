@@ -505,27 +505,31 @@ class NotificationHome(BaseHandler):
         action = self.get_argument('action')
 
         if action == 'msg_add':
-            subject = self.get_body_argument('subject').strip()
-            message = self.get_body_argument('message').strip()
-            notification_id = int(self.get_body_argument('notification_id'))
+            data = escape.json_decode(self.request.body)
+            subject = data['html_subject'].strip()
+            message = data['html_message'].strip()
+            json_design = data['json_design']
+            notification_id = int(data['notification_id'])
             if not subject or not message:
                 raise HTTPError(403, "Invalid Input")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_notification_messages(subject, message, notification_id, origin_wl_id) VALUES($1, $2, $3, $4);"
-                    await connection.execute(q, subject, message, notification_id, self.eg_hosttable_prefix)
+                    q = "INSERT INTO eg_notification_messages(subject, message, json_design, notification_id, origin_wl_id) VALUES($1, $2, $3, $4, $5);"
+                    await connection.execute(q, subject, message, json_design, notification_id, self.eg_hosttable_prefix)
             self.write_api_response(1)
 
         elif action == 'msg_edit':
-            subject = self.get_body_argument('subject').strip()
-            message = self.get_body_argument('message').strip()
-            msg_id = int(self.get_body_argument('msg_id'))
+            data = escape.json_decode(self.request.body)
+            subject = data['html_subject'].strip()
+            message = data['html_message'].strip()
+            json_design = data['json_design']
+            msg_id = int(data['msg_id'])
             if not subject or not message:
                 raise HTTPError(403, "Invalid Input")
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_notification_messages SET subject=$1, message=$2 WHERE ID=$3 AND origin_wl_id=$4;"
-                    await connection.execute(q, subject, message, msg_id, self.eg_hosttable_prefix)
+                    q = "UPDATE eg_notification_messages SET subject=$1, message=$2, json_design=$3 WHERE ID=$4 AND origin_wl_id=$5;"
+                    await connection.execute(q, subject, message, json_design, msg_id, self.eg_hosttable_prefix)
             self.write_api_response(1)
 
         elif action == 'api_del_msg_by_id':

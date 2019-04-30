@@ -1,8 +1,16 @@
 var NOTIFICATIONS = {};
 
-QUILL_EDITOR_REFS = {
+// Holding the references to Quill Editors
+var QUILL_EDITOR_REFS = {
     subject: null,
     message: null
+}
+
+// Holds the exported HTML obtaned from page 2. This is send to server via POST request and also re-used and rendered on page 3 for user viewing.
+var EXPORTED_HTML_DESIGNS = {
+    html_subject: null,                 // Raw HTML of email subject
+    html_message: null,                 // Raw HTML of email meessage
+    json_design: null                   // Many editors prefer saving design over raw HTML. This variables comes handy in those cases.
 }
 
 window.onload = init();
@@ -81,7 +89,9 @@ function audienceChooseAction() {
 
 function notificationChooseNext() {
     // Initialize Quill
-    initializeQuill();
+    initializeQuillEditor();
+    // Initialize unlayer editor
+    initializeUnlayerEditor();
     // Get next page ready
     $('#notification_choose').fadeOut(function() {
         $('#notification_input').fadeIn();
@@ -90,7 +100,7 @@ function notificationChooseNext() {
 }
 
 function previewNotification() {
-    if(!QUILL_EDITOR_REFS.subject.getText().trim() || !QUILL_EDITOR_REFS.message.getText().trim()) {
+    if(!QUILL_EDITOR_REFS.subject.getText().trim()) {
         // Proceed only if both fields are filled completely
         alert("Subject / Message empty !");
         return false;
@@ -134,76 +144,32 @@ function previewNotification() {
         return parsed_content;
     }
 
-    function afterInlineCSSConversionCallback() {
-        // Get the inline css data back, dumped by Juice
-        var inline_css_html = extractSubjectMessageFromHiddenJuiceHTMLOutput();
-        // Parse content replacing shortcode with button
-        var subject = parseContent(inline_css_html.subject);
-        var message = parseContent(inline_css_html.message);
-        // Update preview html
-        $('#preview_input_j1').html(subject);
-        $('#preview_input_j2').html(message);
-        // Show next page
+    // Export subject HTML of Quill Editor
+    var html_subject = QUILL_EDITOR_REFS.subject.root.innerHTML;
+    // Export message HTML & design from Unlayer Editor
+    unlayer.exportHtml(function(data) {
+        var json_design = data.design;  // design json
+        var html_message = data.html;   // final html
+        // Save in global variable to be later re-used
+        EXPORTED_HTML_DESIGNS.html_subject = html_subject;
+        EXPORTED_HTML_DESIGNS.html_message = html_message;
+        EXPORTED_HTML_DESIGNS.json_design = JSON.stringify(json_design);
+        // Update and show the remaining part of page 3
+        $('#preview_input_j1').html(parseContent(html_subject));
+        $('#preview_input_j2').html(parseContent(html_message));
         $('#notification_input').fadeOut(function() {
             $('#preview_input').fadeIn();
         });
-    }
-
-    $.when($.get("https://cdn.quilljs.com/1.3.6/quill.snow.css")).done(function(response) {
-        function update_hidden_element_for_juice_switch(css_text=response) {
-            /* 
-            With the text in CSS style (this is the quill.snow.css text that is also applied to the elements).
-            create a new HTML string with "subject" & "message" placed in such a way that it can be later extracted out easily.
-             */
-            var subject_html = getQuillHTML(QUILL_EDITOR_REFS.subject);
-            var message_html = getQuillHTML(QUILL_EDITOR_REFS.message);
-            // Notice that we have added the class "ql-editor". This construct is to preserve how the Quill itself applies the styles in editor.
-            var style_merged_html = `
-                    <style>${css_text}</style>
-                    <div class='ql-editor'>
-                        <div id='edugorilla_part_subject'>
-                            ${subject_html}
-                        </div>
-                        <div id='edugorilla_part_message'>
-                            ${message_html}
-                        </div>
-                    </div>`;
-            $('#hidden_element_for_juice_switch').html(style_merged_html);
-        }
-        
-        function juice_completed_action() {
-            /* This function is called when the `juice_completed` event is triggered after the juice work is done */
-            remove_juice_completed_action_event_listener();         // Removing is important as every time event listener gets added on preview
-            // The normal flow will kick in after this point
-            afterInlineCSSConversionCallback();
-        }
-
-        function remove_juice_completed_action_event_listener() {
-            // Remove event listener added by add_juice_completed_action_event_listener()
-            $("#hidden_element_for_juice_switch")[0].removeEventListener("juice_completed", juice_completed_action);
-        }
-
-        function add_juice_completed_action_event_listener() {
-            $("#hidden_element_for_juice_switch")[0].addEventListener('juice_completed', juice_completed_action);
-        }
-
-        // Update the hidden element, on which juice will work
-        update_hidden_element_for_juice_switch();
-        // Attach juice task complete event listener
-        add_juice_completed_action_event_listener();
-        // trigger the event to let the juice know to start working
-        var event = new Event('juice_start');
-        $("#hidden_element_for_juice_switch")[0].dispatchEvent(event);
     });
 }
 
 function submitMessage() {
-    var url = "/admin/notification?action=";
-    var inline_css_html = extractSubjectMessageFromHiddenJuiceHTMLOutput();
     data = {
-        'subject': inline_css_html.subject,
-        'message': inline_css_html.message
+        'html_subject': EXPORTED_HTML_DESIGNS.html_subject,
+        'html_message': EXPORTED_HTML_DESIGNS.html_message,
+        'json_design': EXPORTED_HTML_DESIGNS.json_design
     };
+    var url = "/admin/notification?action=";
     if(msg_id = isGettingEdited()) {
         url += 'msg_edit';
         data['msg_id'] = msg_id;
@@ -211,16 +177,11 @@ function submitMessage() {
         url += 'msg_add';
         data['notification_id'] = getNotificationId();
     }
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: data,
-        success: function() {
-            window.location = '/admin/notification?action=msg_existing';
-        },
-        error: function() {
-            alert('something went wrong');
-        }
+    console.log('>> data', data);
+    $.post(url, JSON.stringify(data)).done(function() {
+        window.location = '/admin/notification?action=msg_existing';
+    }).fail(function() {
+        alert('something went wrong');
     });
 }
 
@@ -229,16 +190,22 @@ function submitMessage() {
 function goBackchangeTemlate() {
     $('#notification_input').fadeOut(function() {
         $('#notification_choose').fadeIn();
+        // Delete the Quill initialized editor (otherwise we will end up with 2 editors)
+        $('.quill_container').html('<div id="quill_editor_subject"></div>');
+        // Delete the Unlayer Editor (otherwise we will end up with 2 editors)
+        $('#unlayer_editor_message').html('');
     });
 }
+
 function goBackEditEvent() {
     $('#preview_input').fadeOut(function() {
         $('#notification_input').fadeIn();
     });
 }
+
 // ########################## UTILITIES #############################################
 
-function initializeQuill() {
+function initializeQuillEditor() {
     var toolbarOptions = [
         ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
         ['blockquote', 'code-block'],
@@ -254,75 +221,31 @@ function initializeQuill() {
         ['clean']                                         // remove formatting button
       ];
 
-    /*
-    Force Quill to use inline styling
-    https://github.com/quilljs/quill/blob/9a77567fe356d384074df7479c33ceac509d9351/quill.js#L57
-    */
-    Quill.register(Quill.import('attributors/style/align'), true);
-    //Quill.register(Quill.import('attributors/style/background'), true);       // Background doesn't work with this enabled
-    Quill.register(Quill.import('attributors/style/color'), true);
-    Quill.register(Quill.import('attributors/style/direction'), true);
-    Quill.register(Quill.import('attributors/style/font'), true);
-    Quill.register(Quill.import('attributors/style/size'), true);
-
-    Quill.register(Quill.import('attributors/class/align'), true);
-    //Quill.register(Quill.import('attributors/class/background'), true);       // Background doesn't work with this enabled
-    Quill.register(Quill.import('attributors/class/align'), true);
-    Quill.register(Quill.import('attributors/class/align'), true);
-    Quill.register(Quill.import('attributors/class/align'), true);
-    Quill.register(Quill.import('attributors/class/align'), true);
-
-    /*
-    Force Quill to use inline styling of indent, not explicitly available
-    https://github.com/quilljs/quill/issues/1274#issuecomment-303619625
-    */
-    const Parchment = Quill.import('parchment')
-    class IndentAttributor extends Parchment.Attributor.Style {
-        add (node, value) {
-            if (value === 0) {
-            this.remove(node)
-            return true
-            } else {
-            return super.add(node, `${value}em`)
-            }
-        }
-    }
-    let IndentStyle = new IndentAttributor('indent', 'text-indent', {
-        scope: Parchment.Scope.BLOCK,
-        whitelist: ['1em', '2em', '3em', '4em', '5em', '6em', '7em', '8em', '9em']
-    });
-    Quill.register(IndentStyle, true);
-
     QUILL_EDITOR_REFS.subject = new Quill('#quill_editor_subject', {
         modules: {
             toolbar: toolbarOptions
         },
         theme: 'snow'
     });
-    QUILL_EDITOR_REFS.message = new Quill('#quill_editor_message', {
-        modules: {
-            toolbar: toolbarOptions
-        },
-        theme: 'snow'
-    });
 }
 
-function getQuillHTML(quill_editor) {
-    // Returns the HTML version of text entered by user
-    return quill_editor.root.innerHTML;
+function initializeUnlayerEditor() {
+    unlayer.init({
+        id: 'unlayer_editor_message',
+        projectId: 2494,
+        templateId: "6785",
+        displayMode: 'email'
+    });
+    // Adding event listeneer to resize iFrame after its contents are loaded
+    unlayer.addEventListener('design:loaded', function(data) {
+        $('#unlayer_editor_message iframe').height("800px");
+      })
 }
 
 function setQuillHTML(quill_editor, html) {
     // Quill always takes Deltas while setting content or takes normal string in which case we loose the HTML structuring.
     // Below will allow to insert string represented by HTML into quill_editor
     quill_editor.clipboard.dangerouslyPasteHTML(html);
-}
-
-function extractSubjectMessageFromHiddenJuiceHTMLOutput() {
-    var inline_css_html = $('#hidden_element_for_juice_switch');
-    var subject_html = $(inline_css_html).find('#edugorilla_part_subject')[0].innerHTML;
-    var message_html = $(inline_css_html).find('#edugorilla_part_message')[0].innerHTML;
-    return {subject: subject_html, message: message_html}
 }
 
 function updateNotificationInfo(location) {
