@@ -148,8 +148,9 @@ function previewNotification() {
     var html_subject = QUILL_EDITOR_REFS.subject.root.innerHTML;
     // Export message HTML & design from Unlayer Editor
     unlayer.exportHtml(function(data) {
-        var json_design = data.design;  // design json
-        var html_message = data.html;   // final html
+        // Get unlayer design json & html
+        var json_design = data.design;
+        var html_message = dynamicImageGlitchFix(data.html);
         // Save in global variable to be later re-used
         EXPORTED_HTML_DESIGNS.html_subject = html_subject;
         EXPORTED_HTML_DESIGNS.html_message = html_message;
@@ -177,7 +178,6 @@ function submitMessage() {
         url += 'msg_add';
         data['notification_id'] = getNotificationId();
     }
-    console.log('>> data', data);
     $.post(url, JSON.stringify(data)).done(function() {
         window.location = '/admin/notification?action=msg_existing';
     }).fail(function() {
@@ -246,6 +246,15 @@ function setQuillHTML(quill_editor, html) {
     // Quill always takes Deltas while setting content or takes normal string in which case we loose the HTML structuring.
     // Below will allow to insert string represented by HTML into quill_editor
     quill_editor.clipboard.dangerouslyPasteHTML(html);
+}
+
+function dynamicImageGlitchFix(html) {
+    // The react framework of unlayer automatically attaches the dimension on the "img" tag at the time of editing
+    // But because the real dimension of image will not be known as it would be dynamically picked by client's domain,
+    // we need to remove the dimensions that was automatically set by unlayer and make it a generalized one
+    var reg = /<img([\w\W]+\{\{company_logo_header_url\}\}[\w\W]+?)>/gm                             // regex to match the known shortcode of header url img tag
+    var replacer = `<img align="center" src="{{company_logo_header_url}}" style="max-width: 100%;"` // replace with known versatile html
+    return html.replace(reg, replacer);
 }
 
 function updateNotificationInfo(location) {
