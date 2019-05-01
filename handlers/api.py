@@ -16,7 +16,7 @@ from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
-from settings import getCurrentTime, seo_transform
+from settings import getCurrentTime, sendMailNotification, seo_transform
 
 from .base import BaseHandler
 
@@ -2374,6 +2374,12 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
                 self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
 
+    # Send notification to user
+    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
+    # Send notification to admin
+    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
+
+    # Response back
     if gateway_type is not None:
         if gateway_type in ['payu', 'paytm']:
             if self.x_device_auth_mech == 'header_based':
