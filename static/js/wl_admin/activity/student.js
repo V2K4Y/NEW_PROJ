@@ -128,7 +128,7 @@ function getTestDetails(user, user_name) {
                     html += `
                         <tr>
                             <td>${index + 1}</td>
-                            <td>${data[0]}</td>
+                            <td>${data[6]} <i class="icons cui-chevron-right"></i>${data[7]} <i class="icons cui-chevron-right"></i>${data[8]} <i class="icons cui-chevron-right"></i>${data[9]} <i class="icons cui-chevron-right"></i>${data[0]}</td>
                             <td>${data[1]}</td>
                             <td>${data[2]}</td>
                             <td>
