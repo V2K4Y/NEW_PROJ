@@ -245,26 +245,58 @@ function goBackEditEvent() {
 // ########################## UTILITIES #############################################
 
 function initializeQuillEditor() {
+    var reverse_shortcode_friendly_mapping = {}         // Holds mapping from friendly name to shortcode. This will be useful to insert short_code.
+    
+    function getDropdownNames() {
+        // Returns the friendly shortcode names to be inserted in toolbar. Also prepares the dictionary `reverse_shortcode_friendly_mapping`
+        var allowed_shortcodes = NOTIFICATIONS[getNotificationId()]['allowed_shortcodes'];
+        var dropdown_names = [];
+        $.each(allowed_shortcodes, function(_, value) {
+            dropdown_names.push(SHORTCODES_FRIENDLY_NAME[value]);                           // Update array that will be passed to editor
+            reverse_shortcode_friendly_mapping[SHORTCODES_FRIENDLY_NAME[value]] = value;    // Update reverse mapping that will also be useful
+        })
+        return dropdown_names;
+    }
+
+    // Prepare toolbar options
     var toolbarOptions = [
         ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
-        ['blockquote', 'code-block'],
-        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
         [{ 'script': 'sub'}, { 'script': 'super' }],      // superscript/subscript
-        [{ 'indent': '-1'}, { 'indent': '+1' }],          // outdent/indent
-
-        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
         [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
         [{ 'font': [] }],
-        [{ 'align': [] }],
+        [{'personalize': getDropdownNames()}]
+    ];
 
-        ['clean']                                         // remove formatting button
-      ];
-
+    // Initialize Quill
     QUILL_EDITOR_REFS.subject = new Quill('#quill_editor_subject', {
         modules: {
-            toolbar: toolbarOptions
+            toolbar: {
+                container: toolbarOptions,
+                handlers: {
+                    'personalize': function(name) {
+                        // Handler for the personalize toolbar
+                        const cursorPosition = this.quill.getSelection().index;
+                        var value = `{{${reverse_shortcode_friendly_mapping[name]}}}`;
+                        this.quill.insertText(cursorPosition, value);
+                        this.quill.setSelection(cursorPosition + value.length);
+                    }
+                }
+            }
         },
         theme: 'snow'
+    });
+
+    // Injext style into for the added toolbar
+    $.each($('.ql-personalize .ql-picker-item'), function(_, node) {
+        node.textContent = node.dataset.value;
+    });
+    $('.ql-personalize .ql-picker-label').html('Personalize' + $('.ql-personalize .ql-picker-label').html());
+    // Little more styling for perfect alignment
+    $('.ql-personalize .ql-picker-label').css({'padding-right': '18px', 'padding-top': '3px'});
+    $('.ql-personalize .ql-picker-options').css({
+        'max-height': '500px',
+        'overflow': 'hidden auto',
+        'text-align': 'left'
     });
 }
 
