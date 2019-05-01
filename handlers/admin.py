@@ -442,7 +442,7 @@ class feedbackCallAssistance(BaseHandler):
 
 class NotificationHome(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @userLevel5
     async def get(self):
         action = self.get_argument('action')
 
@@ -502,7 +502,7 @@ class NotificationHome(BaseHandler):
             raise HTTPError(403, "Invalid Action")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @userLevel5
     async def post(self):
         action = self.get_argument('action')
 
