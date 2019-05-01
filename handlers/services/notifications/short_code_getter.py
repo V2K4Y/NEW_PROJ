@@ -46,10 +46,21 @@ async def AUD_USER_BY_report_id(connection, eg_hosttable_prefix, report_id):
 async def AUD_COMPANY_ADMIN_BY_user_id(connection, eg_hosttable_prefix, user_id):
     """ Get `COMPANY_ADMIN` audience shortcodes using `user_id` """
     DS = await AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id)
-    q = "SELECT user_name FROM eg_%s_users WHERE user_level < 4;" % eg_hosttable_prefix
-    company_admin_name = await connection.fetchval(q)
-    DS['company_admin_name'] = company_admin_name
+    # For now its not correct to get admin email by user access level for 2 reasons
+    #   1. Normal script was used to signup clients. Hence default account was created with wrong email & phone
+    #   2. There can be multiple users with access levels less than 4
+    # Therefore using a default name for admin, and picking email from company's contact email
+    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='contact_email';"
+    company_admin_email = await connection.fetchval(q, eg_hosttable_prefix)
+    DS['company_admin_name'] = 'Admin'
+    DS['company_admin_email'] = company_admin_email.strip()
     return DS
+
+async def AUD_COMPANY_ADMIN_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
+    """ Get `COMPANY_ADMIN` audience shortcodes using `payment_transaction_id` """
+    q = "SELECT user_id FROM eg_%s_payment_transactions WHERE ID=$1;" % eg_hosttable_prefix
+    user_id = await connection.fetchval(q, payment_transaction_id)
+    return await AUD_COMPANY_ADMIN_BY_user_id(connection, eg_hosttable_prefix, user_id)
 
 
 #############################################################################################################
