@@ -489,11 +489,13 @@ class NotificationHome(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT * FROM eg_notification_messages WHERE ID=$1;"
                     resp = await connection.fetchrow(q, msg_id)
-            data = dict()
-            data['msg_id']  = resp['id']
-            data['subject'] = resp['subject']
-            data['message'] = resp['message']
-            data['notification_id'] =  resp['notification_id']
+            data = {
+                'msg_id': resp['id'],
+                'subject': resp['subject'],
+                'message': resp['message'],
+                'json_design': resp['json_design'],
+                'notification_id': resp['notification_id']
+            }
             self.write_api_response(data)
 
         else:

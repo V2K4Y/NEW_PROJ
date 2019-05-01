@@ -28,10 +28,10 @@ function init() {
                 var select_html = `<option value=${data['notification_id']} selected></option>`;    // Option name doesn't matters as the ID will be used internally.
                 $('#notification_input_j4 button:eq(0)').attr("onclick", "gotoPageAllMessages()");  // Change back button onclick to take back the user from where it came
                 $('#notification_choose_j2 select').html(select_html);                              // Select the correct notification ID for notificationChooseNext() to work properly
-                notificationChooseNext();
-                // Inject content into Quill Editor
-                setQuillHTML(QUILL_EDITOR_REFS.subject, data['subject']);                           // Update subject
-                setQuillHTML(QUILL_EDITOR_REFS.message, data['message']);                           // Update message
+                // Send json design so that it can be passed to `initializeUnlayerEditor()`
+                notificationChooseNext(data['json_design']);
+                // Inject content into Quill subject
+                setQuillHTML(QUILL_EDITOR_REFS.subject, data['subject']);
             });
         } else {
             // CASE ADD
@@ -87,11 +87,11 @@ function audienceChooseAction() {
     $('#notification_choose_j4').fadeIn();
 }
 
-function notificationChooseNext() {
+function notificationChooseNext(json_design=null) {
     // Initialize Quill
     initializeQuillEditor();
     // Initialize unlayer editor
-    initializeUnlayerEditor();
+    initializeUnlayerEditor(json_design);
     // Get next page ready
     $('#notification_choose').fadeOut(function() {
         $('#notification_input').fadeIn();
@@ -229,17 +229,27 @@ function initializeQuillEditor() {
     });
 }
 
-function initializeUnlayerEditor() {
-    unlayer.init({
+function initializeUnlayerEditor(json_design=null) {
+    var init_config = {
         id: 'unlayer_editor_message',
         projectId: 2494,
-        templateId: "6785",
         displayMode: 'email'
-    });
-    // Adding event listeneer to resize iFrame after its contents are loaded
+    };
+    if(!json_design) {
+        // If design json was not passed explicitly load the default template. This has pre-built elements so that user doesn't start from scratch.
+        init_config['templateId'] = "6793";
+    }
+    // Initialize editor
+    unlayer.init(init_config);
+    if(json_design) {
+        // Load json design after initialization, if design passed
+        unlayer.loadDesign(JSON.parse(json_design));
+    }
+    // Adding event listeneer to resize iFrame after its contents are loaded.
+    // As per the docs the container has a minimum width of 1024px and minimum height of 700px
     unlayer.addEventListener('design:loaded', function(data) {
         $('#unlayer_editor_message iframe').height("800px");
-      })
+      });
 }
 
 function setQuillHTML(quill_editor, html) {
