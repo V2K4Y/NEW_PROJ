@@ -18,6 +18,9 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+# Whenever, new shortcodes are added, please update their friendly name in `static/js/admin/notifications.js`. This makes it easy to add short-codes for the end-user, by just clicking on buttons.
+# And because they are unique, there shouldn't be any conflict.
+
 AUDIENCE_SHORT_CODES = OrderedDict()
 AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name', 'company_logo_header_url', 'company_facebook_url', 'company_twitter_url', 'company_youtube_url', 'company_linkedin_url']
 AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] = AUDIENCE_SHORT_CODES['USER'] + ['company_admin_name', 'company_admin_email']

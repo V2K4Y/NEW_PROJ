@@ -775,7 +775,8 @@ Column description:
     • enabled
         Notification can be set inactive, in which case no message will forwarded
 
-The shortcodes codes are extensiveluy documented in: utils/auto_update/autoUpdateNotifications.py
+The shortcodes codes are extensively documented in: utils/auto_update/autoUpdateNotifications.py
+Also whenever, new shortcodes are added, please update their friendly name in `static/js/admin/notifications.js`. This makes it easy to add short-codes for the end-user, by just clicking on buttons.
 '''
 eg_notifications = '''
 CREATE TABLE eg_notifications(

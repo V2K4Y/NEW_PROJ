@@ -1,9 +1,48 @@
+// This variables holds the data from table `eg_notifications` with notification ID as the key.
+// Later it becomes useful to obtain informations like shortcodes available for currently active notifications
 var NOTIFICATIONS = {};
 
 // Holding the references to Quill Editors
 var QUILL_EDITOR_REFS = {
     subject: null,
     message: null
+}
+
+// Below definitions will allow giving friendly names to the shortcodes for advanced editors like Unlayer Editor
+SHORTCODES_FRIENDLY_NAME =  {
+    // Audience shortcodes
+    "user_name": "User Name",
+    "user_phone": "User Phone",
+    "user_email": "User Email",
+    "company_name": "Company Name",
+    "company_logo_header_url": "Company Header URL",
+    "company_facebook_url": "Company Facebook URL",
+    "company_twitter_url": "Company Twitter URL",
+    "company_youtube_url": "Company YouTube URL",
+    "company_linkedin_url": "Company LinkedIn URL",
+    "company_admin_name": "Company Admin Name",
+    "company_admin_email": "Company Admin Email",
+    "affiliate_name": "Affiliate Name",
+    "affiliate_phone": "Affiliate Phone",
+    "affiliate_email": "Affiliate Email",
+    // Events shortcodes
+    "signup_datetime": "Signup Datetime",
+    "pack_name": "Package Name",
+    "pack_validity": "Package Validity Days",
+    "pack_description": "Package Description",
+    "pack_curr_price": "Package Current Price",
+    "pack_orig_price": "Package Original Price",
+    "pack_final_amount_paid": "Package Final Amount",
+    "l5_test_count": "Tests Count in Package",
+    "purchase_datetime": "Purchase Datetime",
+    "payment_gateway_type": "Payment Gateway",
+    "local_transaction_id": "Local Transaction ID",
+    "payment_gateway_transaction_id": "Payment Gateway Transaction ID",
+    "test_comp_exam_name": "Test Name",
+    "test_comp_datetime": "Test Submit Datetime",
+    "test_comp_marks_scored": "Test Marks Scored",
+    "test_comp_full_marks": "Test Full Marks",
+    "test_comp_time_taken": "Test Time Taken"
 }
 
 // Holds the exported HTML obtaned from page 2. This is send to server via POST request and also re-used and rendered on page 3 for user viewing.
@@ -230,10 +269,19 @@ function initializeQuillEditor() {
 }
 
 function initializeUnlayerEditor(json_design=null) {
+    function getUnlayerMergeTags() {
+        var merge_tags = [];
+        var allowed_shortcodes = NOTIFICATIONS[getNotificationId()]['allowed_shortcodes'];
+        $.each(allowed_shortcodes, function(_, value) {
+            merge_tags.push({name: SHORTCODES_FRIENDLY_NAME[value], value: `{{${value}}}`})
+        })
+        return merge_tags;
+    }
     var init_config = {
         id: 'unlayer_editor_message',
         projectId: 2494,
-        displayMode: 'email'
+        displayMode: 'email',
+        mergeTags: getUnlayerMergeTags()
     };
     if(!json_design) {
         // If design json was not passed explicitly load the default template. This has pre-built elements so that user doesn't start from scratch.
@@ -249,7 +297,7 @@ function initializeUnlayerEditor(json_design=null) {
     // As per the docs the container has a minimum width of 1024px and minimum height of 700px
     unlayer.addEventListener('design:loaded', function(data) {
         $('#unlayer_editor_message iframe').height("800px");
-      });
+    });
 }
 
 function setQuillHTML(quill_editor, html) {
@@ -282,7 +330,7 @@ function updateNotificationInfo(location) {
 }
 
 function getNotificationId() {
-    // Function to get notification ID
+    // Function to get currently choosen notification ID
     return $('#notification_choose_j2 select').find(":selected").val();
 }
 
