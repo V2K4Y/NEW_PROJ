@@ -5,32 +5,14 @@
     .area_handle {
         margin: 2em;
     }
-    .description {
-        /* Feeble attempt to make the shortcode space look good */
-        color: rgb(84, 84, 84);
-        background-color:  rgb(235, 235, 228);
-        border-color: rgb(169, 169, 169);
-        border-width: 1px;
-        border-style: solid;
-        font-family: monospace;
-        padding: 2px;
-    }
     .heading_style {
         /* Ensure that the heading of Subject & Message have proper separation from top & bottom and with some text decoration */
         font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
-        margin-bottom: 0.4em;
-        margin-top: 2em;
-        text-decoration: underline;
         color: #73818f;
-    }
-    #quill_editor_message .ql-editor {
-        /* Ensures that message has more default height */
-        min-height: 25em;
-    }
-    .quill_container {
-        /* Ensures that quill editor doesn'takes up 100% of the width. That looks bad.*/
-        max-width: 80%;
-        margin-left: 10%;
+        border: 2px solid;
+        padding: 3px;
+        display: inline-block;
+        min-width: 8em;
     }
     .preview_container {
         text-align: left;
@@ -42,7 +24,7 @@
 {% end %}
 
 {% block body %}
-<div style="text-align: center; font-family: monospace;">
+<div style="text-align: center;">
     <!-- PAGE 1 -->
     <div id="notification_choose" style="display: none;">
         <!-- Event Choice -->
@@ -56,13 +38,6 @@
             <select onchange="audienceChooseAction()" style="min-width: 15em;">
             </select>
         </div>
-        <!-- Show notification description & supported keywords -->
-        <div class="area_handle" id="notification_choose_j3" style="display: none;">
-            <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
-            <textarea style="vertical-align: middle;" disabled>
-            </textarea>&nbsp;&nbsp;
-            Description: <span class="description"></span>
-        </div>
         <!-- Move to next step -->
         <div class="area_handle" id="notification_choose_j4" onclick="" style="display: none;">
             <button type="button" onclick="notificationChooseNext()">Next</button>
@@ -70,25 +45,18 @@
     </div>
     <!-- PAGE 2 -->
     <div id="notification_input" style="display: none;">
-        <!-- Show allowed keywords -->
-        <div class="area_handle" id="notification_input_j1">
-            <span style="vertical-align: middle;">Allowed Keywords: </span>&nbsp;
-            <textarea style="vertical-align: middle;" disabled>
-            </textarea>&nbsp;&nbsp;
-            Description: <span class="description"></span>
-        </div>
         <!-- Event Input -->
         <form>
             <!-- Input main text to process -->
             <div class="area_handle" id="notification_input_j2">
-                <h3 class="heading_style">Message Subject</h3>
+                <h3><span class="heading_style">SUBJECT</span></h3>
                 <div class="quill_container">
                     <div id="quill_editor_subject">
                     </div>
                 </div>
             </div>
             <div class="area_handle" id="notification_input_j3">
-                <h3 class="heading_style">Message Content</h3>
+                <h3><span class="heading_style">BODY</span></h3>
                 <div id="unlayer_editor_message">
                 </div>
             </div>
@@ -121,7 +89,6 @@
 {% end %}
 
 {% block footer %}
-<script src="{{ static_url('js/admin/notifications/jquery.ns-autogrow.min.js') }}"></script>
 <!-- Quill Library -->
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 <!-- Unlayer Editor -->

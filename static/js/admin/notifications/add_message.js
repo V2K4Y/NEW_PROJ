@@ -122,7 +122,6 @@ function eventChooseAtion() {
 function audienceChooseAction() {
     $('#notification_choose_j3').fadeIn();
     // Should be updated after un-hiding, as aut-height adjust won't work
-    updateNotificationInfo('#notification_choose_j3');
     $('#notification_choose_j4').fadeIn();
 }
 
@@ -134,7 +133,6 @@ function notificationChooseNext(json_design=null) {
     // Get next page ready
     $('#notification_choose').fadeOut(function() {
         $('#notification_input').fadeIn();
-        updateNotificationInfo('#notification_input_j1');
     });
 }
 
@@ -345,20 +343,6 @@ function dynamicImageGlitchFix(html) {
     var reg = /<img([\w\W]+\{\{company_logo_header_url\}\}[\w\W]+?)>/gm                             // regex to match the known shortcode of header url img tag
     var replacer = `<img align="center" src="{{company_logo_header_url}}" style="max-width: 100%;"` // replace with known versatile html
     return html.replace(reg, replacer);
-}
-
-function updateNotificationInfo(location) {
-    // Function to update notification description & allowed shortcodes textarea
-    var notification_id = getNotificationId();
-    var html = "";
-    $.each(NOTIFICATIONS[notification_id]['allowed_shortcodes'], function(_, term) {
-        html += `${term}\n`;
-    });
-    var textarea = `${location} textarea`;
-    var description = `${location} .description`;
-    $(textarea).html(html);                                         // Update short-codes allowed
-    $(description).html(NOTIFICATIONS[notification_id]['description']); // Update Description
-    $(textarea).autogrow({vertical: true, horizontal: true});
 }
 
 function getNotificationId() {
