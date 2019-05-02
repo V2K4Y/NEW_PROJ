@@ -1,10 +1,16 @@
 "use strict";
 
+// Separators used for separating level names to show L5 location for test given by student
+var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;
+
+// #########################################
+// Constants used by function 'getTimeDifference()' for time beautification 
 var CONST_SEC = 1000;
 var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
+// #########################################
 
 window.onload = init();
 
@@ -35,39 +41,37 @@ function getStusentsDetails(page_id = null, user = null) {
             $.each(json_data.data, function (index, data) {
                 html += `
                     <tr>
-                        <td>${index + 1 + (current_page - 1) * 50}</td>
-                        <td>${data[0]}</td>
-                        <td>${data[1]}</td>
-                        <td>${data[2]}</td>
-                        <td>${data[3]}</td>
-                        <td>${data[4]}</td>
-                        <td>
+                        <td class="align-middle">${index + 1 + (current_page - 1) * 50}</td>
+                        <td class="align-middle">${data[0]}</td>
+                        <td class="align-middle">${data[1]}</td>
+                        <td class="align-middle">${data[2]}</td>
+                        <td class="align-middle">${data[3]}</td>
+                        <td class="align-middle">${data[4]}</td>
+                        <td class="align-middle" style="min-width: 8em;">
                             <div>${nonDevReadableDateTime(data[5])}</div>
                             <div class="small text-muted">${getTimeDifference(data[5])}</div>
                         </td>
                         <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
-                    </tr>
-                `;
+                    </tr>`;
             });
             html = `
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Phone</th>
-                            <th scope="col">Email</th>
-                            <th scope="col">No of Packages Bought</th>
-                            <th scope="col">No of Test Attempted</th>
-                            <th scope="col">Date Joined</th>
-                            <th scope="col">Tests Details</th>
+                            <th class="align-middle">#</th>
+                            <th class="align-middle">Name</th>
+                            <th class="align-middle">Phone</th>
+                            <th class="align-middle">Email</th>
+                            <th class="align-middle">No of Packages Bought</th>
+                            <th class="align-middle">No of Test Attempted</th>
+                            <th class="align-middle">Date Joined</th>
+                            <th class="align-middle">Tests Details</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${html}
                     </tbody>
-                </table>
-            `;
+                </table>`;
             // Update table
             $("#student_table").html(html);
             html = "";
@@ -127,35 +131,35 @@ function getTestDetails(user, user_name) {
                 $.each(response.result.data, function(index, data) {
                     html += `
                         <tr>
-                            <td>${index + 1}</td>
-                            <td>${data[6]} <i class="icons cui-chevron-right"></i>${data[7]} <i class="icons cui-chevron-right"></i>${data[8]} <i class="icons cui-chevron-right"></i>${data[9]} <i class="icons cui-chevron-right"></i>${data[0]}</td>
-                            <td>${data[1]}</td>
-                            <td>${data[2]}</td>
-                            <td>
+                            <td class="align-middle">${index + 1}</td>
+                            <td class="align-middle" style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
+                            <td class="align-middle">${data[1]}</td>
+                            <td class="align-middle">${data[2]}</td>
+                            <td class="align-middle" style="min-width: 8em;">
                                 <div>${nonDevReadableDateTime(data[3])}</div>
                                 <div class="small text-muted">${getTimeDifference(data[3])}</div>
                             </td>
-                            <td><a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a></td>
-                        </tr>
-                    `;
+                            <td class="align-middle">
+                                <a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a>
+                            </td>
+                        </tr>`;
                 });
                 html = `
                     <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                         <thead class="thead-light">
                             <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Test Name</th>
-                                <th scope="col">Student Score</th>
-                                <th scope="col">Topper Score</th>
-                                <th scope="col">Test Date</th>
-                                <th scope="col">Report</th>
+                                <th class="align-middle">#</th>
+                                <th class="align-middle">Test Location</th>
+                                <th class="align-middle">Student Score</th>
+                                <th class="align-middle">Topper Score</th>
+                                <th class="align-middle">Test Date</th>
+                                <th class="align-middle">Report</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${html}
                         </tbody>
-                    </table>
-                `;
+                    </table>`;
             }
             else {
                 html = '<center><h4 class="text-danger">No details avaible</h4></center>';
