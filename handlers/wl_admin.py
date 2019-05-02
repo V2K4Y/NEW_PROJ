@@ -96,7 +96,7 @@ class CouponsStatus(BaseHandler):
 class AllotActivationKey(BaseHandler):
     @userLevel5
     def get(self):
-        return self.render("wl_Admin/coupons/allot_activation_key.html", rdata=self.eg_hosttable_meta)
+        return self.render("wl_admin/coupons/allot_activation_key.html", rdata=self.eg_hosttable_meta)
 
 
 class UpdateSiteInfo(BaseHandler):

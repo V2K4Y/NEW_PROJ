@@ -179,11 +179,17 @@ def crossDomainCookie_DELETE(self):
         session_cookie_name = logged_in_cookie_name.replace('logged_in', 'sec')
         self.clear_cookie(name=session_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
         """
-        >> Delete admin cookie set on admin path
-        >> We are using a separate function because Tornado's "clear_cookie" can't delete multiple cookie with same name.
+        >> Delete 2 admin cookie set on admin path
+        >> We are also using a separate function because Tornado's "clear_cookie" can't delete multiple cookie with same name.
            We have a business case for this, as cookie name is same, with "domain" and/or "path" being different
         """
+        # Expire 1st cookie: wordpress_logged_in_<id>
+        # As the name overlaps with another, hence using our separate function
         expireCookie(self.add_header, logged_in_cookie_name, self.eg_hosttable_meta['cookie_domain'], "/wp-admin")
+        # Expire 2nd cookie. wordpress_<id>
+        # As name is unique we can use the old function.
+        admin_cookie_name = logged_in_cookie_name.replace('logged_in_', '')
+        self.clear_cookie(name=admin_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/wp-admin")
 
 
 ###############################################################################################################
