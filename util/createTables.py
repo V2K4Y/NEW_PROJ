@@ -1047,7 +1047,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_group_payment_temp_session)
             await connection.execute(eg_coupon_group_payments)
 
-async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=False):
+async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
         print("@@ brand_name cannot be empty @@")
         return
@@ -1088,8 +1088,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
         async with connection.transaction():
             #=================================
             # Update primary tables
-            q = "INSERT INTO eg_whitelabel_clients(api_key, domain, fqdn, affiliate_id) VALUES($1, $2, $3, $4) RETURNING ID;"
-            eg_hosttable_prefix = await connection.fetchval(q, api_key, domain, fqdn, affiliate_id)
+            q = "INSERT INTO eg_whitelabel_clients(api_key, domain, fqdn, affiliate_id, cookie_domain) VALUES($1, $2, $3, $4, $5) RETURNING ID;"
+            eg_hosttable_prefix = await connection.fetchval(q, api_key, domain, fqdn, affiliate_id, cookie_domain)
             # Update meta with client id
             for x in meta: x.append(eg_hosttable_prefix)
             q = "INSERT INTO eg_whitelabel_client_meta(meta_key, meta_value, client_id) VALUES($1, $2, $3);"
@@ -1168,7 +1168,11 @@ async def main(PG_CONFIG):
         brand_name = ""
         domain = "192.168.10.175:8001"
         fqdn = "http://%s" % domain
-        await addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, add_default_user=True)
+        # Domain is exclusively set by default because while accessing the webpage from 'www', if user switched to 'non-www', its cookie will become in-accessible.
+        # This occasionally happens, when user was using 'www' and after payment got redirected back to 'non-www' as the fqdn was without 'www'.
+        # Hence login / signup can get fragmented, as cookie won't be accessible, if the cookie domain is not set by appending '.'
+        cookie_domain = '.' + domain
+        await addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=True)
 
 import asyncio
 import asyncpg
