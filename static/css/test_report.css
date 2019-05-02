@@ -732,9 +732,6 @@ ul.TS_breadcrumb_div li a {
 ul.TS_breadcrumb_div li a:hover {
     color: #fff;
 }
-.Ts_solution_list li p {
-    display: inline;
-}
 .Ts_ques_explanation img, .question_class img, .question_exp img{
 	max-width: 100%;
 }
