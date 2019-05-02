@@ -2621,15 +2621,20 @@ class ajaxStudentActivityTestDetails(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EGT.test_name AS test_name, UR.marks_scored AS marks_scored, URR.topper_scored AS topper_scored , UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id
+                        SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, EGT.test_name AS test_name, UR.marks_scored AS marks_scored, URR.topper_scored AS topper_scored , UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id
                         FROM eg_%s_user_report AS UR
                         LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
+                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                         LEFT JOIN (SELECT test_id, max(marks_scored) AS topper_scored FROM eg_%s_user_report AS topper_scored GROUP BY test_id) AS URR ON URR.test_id= UR.test_id
                         WHERE UR.user_id = $1 ORDER BY UR.date_submitted DESC
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q, int(user_id))
             if res:
-                DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id'])] for data in res]
+                DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id']), data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name']] for data in res]
                 self.write_api_response(DS)
 
 
