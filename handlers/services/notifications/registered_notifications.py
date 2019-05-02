@@ -43,6 +43,15 @@ async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_host
         res = await connection.fetchrow(q, test_msg_id)
     else:
         # Live mail
+        ######################################################################################################################
+        # For B2B mails, make the eg_hosttable_prefix as 1 (priviledged client id), while choosing the message.
+        # This means that only our created mails will be sent to clients. Currently this is done to prevent copying same notification message for all clients.
+        # And because its done locally in this fucntion only, it implies that message will be ours, but shortcodes will for the WL Client
+        q = "SELECT audience_name FROM eg_notifications WHERE ID=$1;"
+        audience_name = await connection.fetchval(q, notification_id)
+        if audience_name in ['COMPANY_ADMIN']:
+            eg_hosttable_prefix = 1
+        ######################################################################################################################
         q = '''
             SELECT subject, message
             FROM eg_notification_messages AS NM
