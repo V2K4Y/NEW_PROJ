@@ -474,7 +474,7 @@ async def generate_menu(pool):
     # Base that would be repeated
     def desktop_base(x, y):
         if y ==0:
-            b =  '''<li><a target="_self" href="/exams/%s/%s">%s<i class="fa fa-angle-right"></i></a></li>'''
+            b =  '''<li><a target="_self" href="/exams/%s/%s">%s</a></li>'''
             b = b % (seo_transform(x[1]), x[0], x[1])
         else:
             b = '''
@@ -518,8 +518,8 @@ async def generate_menu(pool):
     ##################
     # Generate Desktop Menu HTML
     menu_desktop = '''
-            <li class="nw_menu_signUp"><a>Exam <i class="fa fa-angle-down"></i></a>
-                <ul class="tS_exam_menu">%s</ul>
+            <li class="TsH_moreEx"><a>Exams <i class="fa fa-angle-down"></i></a>
+                <ul class="TsH_More_examMmenu">%s</ul>
             </li>
         '''
     menu_desktop_model = '''
@@ -543,7 +543,7 @@ async def generate_menu(pool):
         if count < 4:
             tmp += desktop_base(x, 0)
         elif count == 4:
-            tmp += '''<li><button id="more_exam_click" class="Tsexam_click_btn"><i class="fa fa-plus" aria-hidden="true"></i>More Exams</button></li>'''
+            tmp += '''<li><button id="more_exam_click" class="TsH_exam_click_btn"><i class="fa fa-plus" aria-hidden="true"></i>More Exams</button></li>'''
         tmp_sub += desktop_base(x, 1) 
         count += 1
     menu_desktop = menu_desktop % tmp

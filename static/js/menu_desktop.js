@@ -227,6 +227,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         }
         $scope.examAjaxSearchHead = function (arg) {
             if (arg.length < 3) {
+                $('.TsH_searchView').removeClass('searchViewFocus');
                 $scope.examSearchStatusHead = false;
                 return;
             }
@@ -234,9 +235,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 canceller.resolve();
                 canceller = $q.defer();
                 ajaxSerchOngoing = false;
-                console.log(ajaxSerchOngoing);
             }
-            
             $scope.examSearchLoadingHead = true;
             var req = {
                 method: 'POST',
@@ -260,10 +259,11 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                         });
                     }
                     $scope.examSearchLoadingHead = false;
+                    $('.TsH_searchView').addClass('searchViewFocus');
                 }
             },
             function (error) {
-                console.log("..");
+                console.log("Something went wrong! Please try again later!");
             });
         }
 
@@ -424,7 +424,6 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                     $("#activation_code_form_div").html(payment_html_code);
                     document.activation_code_success_form.submit();
                 }
-                console.log(response.data);
             },
             function(){
                 console.log("Something went wrong! Please try again later!");

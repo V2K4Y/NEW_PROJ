@@ -78,73 +78,65 @@
 <body ng-app="TestSeries">
     <header>
         {% block header %}
-        <div class="hm_page_header" ng-controller="MenuCtrl">
+        <div ng-controller="MenuCtrl">
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
-           <div class="container">
-              <nav class="navbar navbar-inverse hm_new_menu">
-                 <div class="navbar-header">
-                    <a target="_self" class="navbar-brand" href="/"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="{{ r_data['name_brand'] }}"></a>
-                 </div>
-                 {% if r_data.get('whitelabel_priviledge_client') %}
-                 ##$$%%%_desktop_model
-                 {% end %}
-                 <ul class="nav navbar-nav navbar-right hm_menu_right test_series_menu">
-                    <li class="tS_Phone_modal" {% if r_data['homepage_masthead']['show_actv_key'] != '1' %} style="margin-right: 20px;" {% end %}>
-                    {% if r_data.get('contact_no') %}
-                        <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a>
-                    {% end %}
-                    </li>
-                    {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
-                    <li>
-                        <a ng-click="open_redeem_promo()" class="redeem_egticket">Activation Key</a>
-                    </li>
-                    {% end %}
-                    {% if r_data.get('whitelabel_priviledge_client') %}
-                    ##$$%%_desktop
-                    {% end %}
-                    <li class="loginbtn"><a target="_self" ng-href="{{! createLogin() }}">Login</a></li>
-                    <li class="signupbtn"><a target="_self" ng-href="{{! createSignup() }}">Sign Up</a> </li>
-                    <li class="TS_div_logout myaccountbtn">
-                       <a><img src="{{ static_url('images/user_profile.png') }}" alt="userimage" class="img-responsive"> <span><span ng-if="isLoggedIn()" ng-bind="root_user_data.name"></span><span ng-if="!isLoggedIn()">User</span> <i class="fa fa-angle-down"></i></span></a>
-                       <div class="TS_logout">
-                            <ul class="TS_logout_list">
-                                <li><a target="_self" href="/my_tests"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Tests</a> </li>
-                                <li><a target="_self" href="/edit_profile"><i class="fa fa-user-circle" aria-hidden="true"></i>&nbsp;&nbsp; Edit Profile</a> </li>
-                                <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i>&nbsp;&nbsp; Admin Panel</a> </li>
-                                <li><a target="_self" href="/logout"><i class="fa fa-sign-out" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
-                            </ul>
-                       </div>
-                    </li>
-                    <li class="searchFont" ng-click="showSearchModal=true">Search <i class="fa fa-search" aria-hidden="true"></i></li>
-                 </ul>
-              </nav>
-           </div>
-           <div class="modal TS_Search_Modal_head" ng-show="showSearchModal">
-                <button type="button" class="close" ng-click="showSearchModal=false">&times;</button>
-                <div class="modal-dialog">
-                    <div class="modal-content headerModalBackground">
-                        <div class="modal-body">
-                            <form class="testS_exam_search">
-                                <div class="input-group add-on">
-                                    <input ng-class="examSearchLoadingHead?'loading':''" type="text" ng-model="examSearchTextHead" class="form-control input_border_search" placeholder="e.g. BITSAT, Bank, MBA" ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-                                    <div class="testS_examSearch_list" ng-show="examSearchStatusHead">
-                                        <ul class="TSExam_nameList" ng-if="searchExamResultHead.length == 0">
-                                            <li class="Exam_name_li"><a href="">No Result Found</a></li>
-                                        </ul>
-                                        <ul class="TSExam_nameList">
-                                            <li ng-repeat="x in searchExamResultHead" class="Exam_name_li" title="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
-                                        </ul>
-                                    </div>
+            <div class="Ts_headerFull_W">
+                <nav class="navbar navbar-default TsH_Navigation">
+                    <div class="TsH_toolbar">
+                        <div class="TsH_logo_image">
+                            <a target="_self" href="/"><span class="lg_logPopup_Logo" style="display: block;background: url({{ r_data['logo_header'] }}) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
+                        </div>
+                        <div class="TsH_searchBar">
+                            <div class="TsH_searchList">
+                                <div class="input-group TsH_searchView">
+                                    <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" />
                                     <div class="input-group-btn">
-                                        <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead)"><img src="{{ static_url('images/Search.png') }}" class="img-responsive " alt="SearchImage"></button>
+                                        <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead)">
+                                            <i class="glyphicon glyphicon-search"></i>
+                                        </button>
                                     </div>
                                 </div>
-                            </form>
+                                <div class="TsH_examSearch_list" ng-show="examSearchStatusHead">
+                                    <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
+                                        <li class="TsH_Exam_name_li"><a>No Result Found</a></li>
+                                    </ul>
+                                    <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length > 0">
+                                        <li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        ##$$%%%_desktop_model
+                        {% end %}
+                        <div class="TsH_rightMenu_nav">
+                            <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
+                                {% if r_data.get('whitelabel_priviledge_client') %}
+                                ##$$%%_desktop
+                                {% end %}
+                                {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
+                                <li><a ng-click="open_redeem_promo()">Activation Key</a></li>
+                                {% end %}
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a> <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a></li>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator TsH_prof {% end %}" ng-show="isLoggedIn()"><a><img src="{{ static_url('images/user_profile.png') }}" class="img-responsive"><span ng-bind="root_user_data.name"></span> <i class="fa fa-angle-down"></i> </a>
+                                    <ul class="TsH_prof_Mmenu">
+                                        <li><a target="_self" href="/my_tests"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Tests</a> </li>
+                                        <li><a target="_self" href="/edit_profile"><i class="fa fa-user-circle" aria-hidden="true"></i>&nbsp;&nbsp; Edit Profile</a> </li>
+                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i>&nbsp;&nbsp; Admin Panel</a> </li>
+                                        <li><a target="_self" href="/logout"><i class="fa fa-sign-out" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
+                                    </ul>
+                                </li>
+                                {% if r_data.get('contact_no') %}
+                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-6393216806"><i class="fa fa-phone" aria-hidden="true"></i> +91-6393216806</a></li>
+                                {% end %}
+                            </ul>
                         </div>
                     </div>
-                </div>
+                </nav>
             </div>
-           <div id="TS_coupon_modal" class="TS_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
+            
+            <!-- Activation Key Modal Start -->
+            <div id="TS_coupon_modal" class="TS_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
                 <div class="TS_PromoMmodal_content">
                     <div class="TS_PromoMmodal_header">
                         <span class="coupon_close" ng-click="close_rmodel_sub()">&times;</span>
@@ -156,7 +148,7 @@
                                 <div class="form-group">
                                     <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
                                 </div>
-                                 <button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()">Submit</button>
+                                    <button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()">Submit</button>
                             </form>
                             <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
                         </div>
@@ -211,7 +203,9 @@
                     </div>
                 </div>
             </div>
-            <!--Start Alert Box-->
+            <!-- Activation Key Modal End -->
+
+            <!-- Package Expired Start -->
             <div class="alert_container" ng-show="boughtPackageExpired">
                 <div class="alert_cell">
                     <div class="alert_ alert_red alert_add-margin">
@@ -227,8 +221,9 @@
                     </div>
                 </div>
             </div>
-            <!--End Alert Box-->
-            
+            <!-- Package Expired End -->
+
+            <!-- Google OneTap Login Start -->
             {% if r_data.get('whitelabel_priviledge_client') %}
             <div id="fb_go_signup_base" class="test_series_modal">
                 <div class="test_series_modal-content">
@@ -279,9 +274,9 @@
                 </div>
             </div>
             {% end %}
-
+            <!-- Google OneTap Login End -->
         </div>
-        {% end %}
+    {% end %}
     </header>
     <content>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
@@ -470,6 +465,8 @@
             $(".testS_examSearch_list").show();
             $("#admin_li").css('display', 'block');
             $(".alert_container").css('display', 'table-cell');
+            $(".TsH_examSearch_list").show();
+            $(".TsH_text_seprator").show();
         });
     </script>
     {% if r_data.get('whitelabel_priviledge_client') %}

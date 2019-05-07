@@ -701,11 +701,11 @@ color: #b6261e;
     -webkit-animation: fadeIn 1s;
     animation: fadeIn 1s;
 }
-#phoneMenu {
+/* #phoneMenu {
 	transform: translate(17px,-5px);
     font-family: calibri,calibribold;
     font-weight: bold;
-}
+} */
 /*mobile nob css end*/
 
 .navbar-brand img {
