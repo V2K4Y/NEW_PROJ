@@ -62,6 +62,20 @@ async def AUD_COMPANY_ADMIN_BY_payment_transaction_id(connection, eg_hosttable_p
     user_id = await connection.fetchval(q, payment_transaction_id)
     return await AUD_COMPANY_ADMIN_BY_user_id(connection, eg_hosttable_prefix, user_id)
 
+async def AUD_AFFILIATE_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
+    """ Get `AFFILIATE` audience shortcodes using `payment_transaction_id` """
+    DS = await AUD_COMPANY_ADMIN_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id)
+    q = '''
+        SELECT GU.user_name, GU.user_email, GU.user_phone
+        FROM eg_global_users AS GU
+        INNER JOIN eg_whitelabel_clients AS WC ON WC.affiliate_id = GU.ID
+        WHERE WC.ID = $1;
+        '''
+    affiliate = await AUD_COMPANY_ADMIN_BY_user_id(connection, eg_hosttable_prefix, eg_hosttable_prefix)
+    DS['affiliate_name'] = affiliate['user_name']
+    DS['affiliate_phone'] = affiliate['user_email']
+    DS['affiliate_email'] = affiliate['user_phone']
+    return DS
 
 #############################################################################################################
 
