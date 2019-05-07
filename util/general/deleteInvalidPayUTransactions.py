@@ -1,0 +1,245 @@
+'''
+There is a glitch some-where with PayU payment gateway flow.
+Even when a transaction is not captured successuly by PayU (this can be easily verified from PayU dashboard, or by an API call as done by function "verifyPayU()" )
+
+This affects our balance sheet because revenue has to be shared by client.
+Until the exact bug is not resolved, we remove all the entries that cannot be verified by PayU.
+At the same time we also verify the status of payments made on RazorPay to make sure that it is operating normally.
+
+Currently this directly operates on the csv result output of utility - "util/generate/generateClientSales.py"
+'''
+
+import glob, os, csv, json, pickle, time
+import requests
+from collections import OrderedDict
+from datetime import datetime
+from dateutil import tz
+import asyncio, asyncpg
+from dotenv import load_dotenv
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+client_settlements_folder_path = './client_settlements'
+transaction_validation_filename = 'transaction_validation.txt'
+
+
+def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txnids):
+    '''
+    Docs:
+        https://www.payumoney.com/dev-guide/apireference.html#operation/chkMerchantTxnStatusUsingPOST
+    
+    # Example success response
+    --------------------------
+    {'message': 'All txnIds are valid', 'errorCode': None, 'result': [{'paymentId': 241536868, 'merchantTransactionId': 'EG1555336934770', 'amount': 2358.82, 'status': 'Money Settled'}], 'responseCode': None, 'status': 0}
+
+    # Example failure response
+    --------------------------
+    {'errorCode': None, 'status': -1, 'responseCode': None, 'result': None, 'message': 'merchantTransactionIds does not exist'}
+    '''
+    global client_settlements_folder_path, transaction_validation_filename
+    cache_file_name = "%s/%s/payu_%s.dat" % (client_settlements_folder_path, client, month)
+    ##################################################################################################
+    cache = dict()
+    if os.path.exists(cache_file_name):
+        # Return from local file if present
+        with open(cache_file_name, 'rb') as f:
+            cache = pickle.load(f)
+    # Query PayU api and save results locally
+    #################################################
+    url = 'https://www.payumoney.com/payment/payment/chkMerchantTxnStatus'
+    merchantKey = os.getenv('PAYU_MERCHANT_KEY')
+    headers = {'Authorization': 'FEAAfYAK80M9S/kf4AerLxn8Af8DTFBFYXzeKNYJ7nU='}
+    params = {'merchantKey': merchantKey, 'merchantTransactionIds': None}
+    #################################################
+    last_update_time = 0
+    for idx, gtxnid in enumerate(gateway_txnids.keys()):
+        if time.time() - last_update_time > 2:
+            print('      Progress:', round(idx/len(gateway_txnids)*100, 2), end='\r')
+        if gtxnid in cache:
+            # Pick from cache if present
+            resp = cache[gtxnid]
+        else:
+            # Make API call
+            params['merchantTransactionIds'] =  gtxnid
+            resp = requests.post(url, params=params, headers=headers).json()
+            # Update local cache otherwise
+            cache[gtxnid] = resp
+        # Match status message and amount
+        if resp['result'] and resp['result'][0]['status'] == 'Money Settled' and float(resp['result'][0]['amount']) == float(gateway_txnids[gtxnid]['amount']):
+            gateway_txnids[gtxnid]['status'] = True                 # Set true only in this case
+            gateway_txnids[gtxnid]['resp'] = resp['result'][0]
+        else:
+            gateway_txnids[gtxnid]['resp'] = resp
+            gateway_txnids[gtxnid]['status'] = False            # Set to false
+    # Save cache to file locally
+    with open(cache_file_name, 'wb') as f:
+        pickle.dump(cache, f)
+    ##################################################################################################
+    with open(curr_transaction_validation_filename, 'a') as f:
+        passed, failed = 0, 0
+        for _ in gateway_txnids.values():
+            if _['status']: passed += 1
+            else: failed += 1
+        f.write('\n   > Invalid PayU: %s / %s' % (failed, passed+failed))
+
+
+def verifyRazor(client, curr_transaction_validation_filename, month, gateway_txnids):
+    '''
+    Docs:
+        https://docs.razorpay.com/v1/page/orders#ordersidpayments
+
+    # Example success response
+    --------------------------
+    {'attempts': 1, 'amount_due': 0, 'amount': 14900, 'id': 'order_CSYvB0ocAU8Aq8', 'offer_id': None, 'created_at': 1557215944, 'receipt': 'EG_3369f08b6703', 'currency': 'INR', 'status': 'paid', 'amount_paid': 14900, 'entity': 'order', 'notes': {'package_id': 981}}
+
+    # Example failure response
+    --------------------------
+    {'error': {'code': 'BAD_REQUEST_ERROR', 'description': 'The id provided does not exist'}}
+    '''
+    global client_settlements_folder_path, transaction_validation_filename
+    cache_file_name = "%s/%s/razor_%s.dat" % (client_settlements_folder_path, client, month)
+    ##################################################################################################
+    cache = dict()
+    if os.path.exists(cache_file_name):
+        # Return from local file if present
+        with open(cache_file_name, 'rb') as f:
+            cache = pickle.load(f)
+
+    # Query PayU api and save results locally
+    #################################################
+    url = 'https://api.razorpay.com/v1/orders/%s'
+    #################################################
+    last_update_time = 0
+    for idx, gtxnid in enumerate(gateway_txnids.keys()):
+        if time.time() - last_update_time > 2:
+            print('      Progress:', round(idx/len(gateway_txnids)*100, 2), end='\r')
+        if gtxnid in cache:
+            # Pick from cache if present
+            resp = cache[gtxnid]
+        else:
+            # Update local cache otherwise
+            resp = requests.get(url % gtxnid, auth=requests.auth.HTTPBasicAuth(os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'))).json()
+            cache[gtxnid] = resp
+        # Match status message and amount
+        if resp.get('status') == 'paid' and float(resp.get('amount_paid')/100) == float(gateway_txnids[gtxnid]['amount']):
+            gateway_txnids[gtxnid]['status'] = True                 # Set true only in this case
+            gateway_txnids[gtxnid]['resp'] = resp
+        else:
+            gateway_txnids[gtxnid]['status'] = False
+            gateway_txnids[gtxnid]['resp'] = resp
+    print('      Progress: 100', ' '*10)
+    # Save cache to file locally
+    with open(cache_file_name, 'wb') as f:
+        pickle.dump(cache, f)
+    ##################################################################################################
+    with open(curr_transaction_validation_filename, 'a') as f:
+        passed, failed = 0, 0
+        for _ in gateway_txnids.values():
+            if _['status']: passed += 1
+            else: failed += 1
+        f.write('\n   > Invalid Razr: %s / %s' % (failed, passed+failed))
+
+
+async def main():
+    global client_settlements_folder_path, transaction_validation_filename
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    # Aggeregate all CSV Data
+    clients = glob.glob(client_settlements_folder_path+'/*')
+    overall_data = OrderedDict()
+    for client_path in clients:
+        client_data_dict = OrderedDict()
+        for csv_file in glob.glob(client_path+'/*.csv'):
+            with open(csv_file, 'r') as f:
+                reader = csv.reader(f)
+                # DS associated with per transaction grouped by gateway
+                payment_by_gateways = OrderedDict((
+                    ('PayU', OrderedDict()),
+                    ('PayTM', OrderedDict()),
+                    ('Razorpay', OrderedDict()),
+                    ('-', OrderedDict()))
+                )
+                for idx, row in enumerate(reader):
+                    if idx == 0: continue       # First row in column name
+                    if row and row[0]:          # This helps to prevent skipping the empty row & where total was printed
+                        # The status is kept "None" in general. "False" would mean that we have explicitly verified that its not true. "True" means we have explicitly verified authenticity.
+                        payment_by_gateways[row[5]][row[6]] = {'resp': None, 'status': None, 'amount': row[3]}
+                client_data_dict[os.path.basename(csv_file)] = payment_by_gateways
+        overall_data[os.path.basename(client_path)] = client_data_dict
+
+    # Query the gateways for authenticity
+    for client in overall_data.keys():
+        print('@@ Client:', client)
+        curr_transaction_validation_filename = "%s/%s/%s" % (client_settlements_folder_path, client, transaction_validation_filename)
+        # Remove old transaction validation filename if present
+        if os.path.exists(curr_transaction_validation_filename): os.remove(curr_transaction_validation_filename)
+        # No new line add for 1st month (make the text file look pretty)
+        first_month = True
+        for month, data in overall_data[client].items():
+            with open(curr_transaction_validation_filename, 'a') as f:
+                f.write(('' if first_month else '\n\n') + month[4:])
+                first_month = False
+            print('    | Month:', month)
+            # Evaluate the transactions
+            for pg, transactions in data.items():
+                if not transactions: continue
+                if pg == 'PayU':
+                    verifyPayU(client, curr_transaction_validation_filename, month, transactions)
+                elif pg == 'Razorpay':
+                    verifyRazor(client, curr_transaction_validation_filename, month, transactions)
+                elif pg == 'PayTM':
+                    pass
+                elif pg == '-':
+                   pass
+                else:
+                    raise Exception
+
+    # Delete the invalid client IDS
+    delete_session_name = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')).astimezone(tz=tz.gettz('Asia/Kolkata')).strftime("%Y_%m_%d-%H-%M-%S")
+    for client in overall_data.keys():
+        delete_session_abs_path = "%s/%s/del_session_%s.dat" % (client_settlements_folder_path, client, delete_session_name)
+        # Accumulate insight (for final show) and ids to delete
+        final_error_insight = OrderedDict()
+        transaction_ids_to_delete = []
+        for month, data in overall_data[client].items():
+            for pg, transactions in data.items():
+                for gtxnid, transaction_insight in transactions.items():
+                    # For the unverified ones, status will remain as None. Hence check of equality by exact match.
+                    if transaction_insight['status'] == False:
+                        if pg not in final_error_insight:
+                            final_error_insight[pg] = 0
+                        final_error_insight[pg] += 1
+                        transaction_ids_to_delete.append(gtxnid)
+        # Delete and save for future refernce
+        if final_error_insight:
+            print('\n\nTotal invalid transactions for Client:', client)
+            print(json.dumps(final_error_insight, indent=4))
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    eg_hosttable_prefix = await connection.fetchval("SELECT ID FROM eg_whitelabel_clients WHERE domain=$1;", client)
+                    q = '''
+                        DELETE FROM eg_%s_user_id_package_map WHERE transaction_id IN (
+                            SELECT ID FROM eg_%s_payment_transactions WHERE gateway_txnid = ANY($1::text[])
+                        )''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    await connection.execute(q, transaction_ids_to_delete)
+                    q = "DELETE FROM eg_%s_payment_transactions WHERE gateway_txnid = ANY($1::text[]) RETURNING *;" % eg_hosttable_prefix
+                    delete_session_data = [dict(row) for row in await connection.fetch(q, transaction_ids_to_delete)]
+                    with open(delete_session_abs_path, 'wb') as f:
+                        pickle.dump(delete_session_data, f)
+
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())
