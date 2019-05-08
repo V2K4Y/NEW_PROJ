@@ -152,7 +152,7 @@ def verifyRazor(client, curr_transaction_validation_filename, month, gateway_txn
         f.write('\n   > Invalid Razr: %s / %s' % (failed, passed+failed))
 
 
-async def main():
+async def main(db_commit):
     global client_settlements_folder_path, transaction_validation_filename
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -228,18 +228,21 @@ async def main():
             print(json.dumps(final_error_insight, indent=4))
             async with pool.acquire() as connection:
                 async with connection.transaction():
-                    eg_hosttable_prefix = await connection.fetchval("SELECT ID FROM eg_whitelabel_clients WHERE domain=$1;", client)
-                    q = '''
-                        DELETE FROM eg_%s_user_id_package_map WHERE transaction_id IN (
-                            SELECT ID FROM eg_%s_payment_transactions WHERE gateway_txnid = ANY($1::text[])
-                        )''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                    await connection.execute(q, transaction_ids_to_delete)
-                    q = "DELETE FROM eg_%s_payment_transactions WHERE gateway_txnid = ANY($1::text[]) RETURNING *;" % eg_hosttable_prefix
-                    delete_session_data = [dict(row) for row in await connection.fetch(q, transaction_ids_to_delete)]
-                    with open(delete_session_abs_path, 'wb') as f:
-                        pickle.dump(delete_session_data, f)
+                    if db_commit:
+                        eg_hosttable_prefix = await connection.fetchval("SELECT ID FROM eg_whitelabel_clients WHERE domain=$1;", client)
+                        q = '''
+                            DELETE FROM eg_%s_user_id_package_map WHERE transaction_id IN (
+                                SELECT ID FROM eg_%s_payment_transactions WHERE gateway_txnid = ANY($1::text[])
+                            )''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                        await connection.execute(q, transaction_ids_to_delete)
+                        q = "DELETE FROM eg_%s_payment_transactions WHERE gateway_txnid = ANY($1::text[]) RETURNING *;" % eg_hosttable_prefix
+                        delete_session_data = [dict(row) for row in await connection.fetch(q, transaction_ids_to_delete)]
+                        with open(delete_session_abs_path, 'wb') as f:
+                            pickle.dump(delete_session_data, f)
+                    else:
+                        print('@@ Enable DB Commit Flag for deletion of above Invalid Transactions @@')
 
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main())
+    loop.run_until_complete(main(db_commit=False))
