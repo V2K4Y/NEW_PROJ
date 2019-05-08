@@ -338,6 +338,12 @@ async def externalServices(log, url, data):
 
 async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
     ''''
+    The main idea of this function is to auto add newly created L3 into all the package maps,
+    that it is supposed to belong to.
+    For this we get all the packages that its ancestors belong (L0, L1, and L2), and add it into those packages,
+    because ultimately all package mapping boil down to L3. Earlier it used to be L2, but eventually it became L3,
+    as WL client needed the capability to create new L3. Hence the keyword "New" in the name of the function.
+
     Get all the packages that the L3 might be covered into.
     Going from exams/setions to packages will be more efficient than the other way round.
     Below is the algorithm:

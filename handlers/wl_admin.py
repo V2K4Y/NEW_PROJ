@@ -2375,7 +2375,7 @@ class ajaxAllotActivationKey(BaseHandler):
         resp = (await resp.json())['result']['data']
 
         # Post-Payment Stage
-        url = "%s/%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
+        url = "%s%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
         post_data = {
             'txnid': resp['txnid'],
             'status': 'success',
