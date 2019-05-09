@@ -11,141 +11,100 @@
 {% end %}
 
 {% block body %}
-<div ng-controller="loginCtrl" ng-cloak ng-init="load()">
-	<div class="container-fluid" id="login_background_img">
-		<div id="ajaxLoadingSignUp" class="update_loading">
-			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
-		</div>
-		<div class="container">
-			<div class="col-xs-12 col-sm-12 col-md-12 signin_heading">
-				<h1>SIGN IN</h1>
+<div class="content" ng-controller="loginCtrl" ng-cloak ng-init="load()">
+	<div class="TestSeriesLoginPage">
+		<div class="container-fluid">
+			<div id="ajaxLoadingSignUp" class="update_loading">
+				<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 			</div>
-			<div class="col-xs-12 col-sm-12 col-md-6 col-md-offset-3 ts_mobile_form">
-				<div class="section_first">
-					<h3>Please enter the details below</h3>
-					<h3 class="text-danger" ng-show="logedin==2">Wrong Credentials!!</h3>
-					<form id="sign_in_user" method="post" name="sign_in_user" ng-submit="signin()">
-						<div class="sign_in_group">      
-							<input type="text" name="username" pattern=".{1,80}" ng-model="username" autocomplete="username" ng-style="{'border-bottom':(((sign_in_user.username.$touched && sign_in_user.username.$invalid)) ? '1px solid red' : '')}" required>
-							<span class="sign_in_highlight"></span>
-							<span class="sign_in_bar"></span>
-							<label>Phone no./Email *</label>
-						</div>
-						<div class="sign_in_group">  
-							<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" autocomplete="password" ng-style="{'border-bottom':(((sign_in_user.password.$touched && sign_in_user.password.$invalid)) ? '1px solid red' : '')}" required>
-							<span class="show_password" ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
-							<span class="sign_in_highlight"></span>
-							<span class="sign_in_bar"></span>
-							<label>Password *</label>
-						</div>
-						<a ng-click="fp=1" class="fp_cl">Forgot Password?</a>
-						<button type="submit" class="sign_in_btn">SIGN IN<img src="{{ static_url('images/arrow.png') }}" alt="image" ng-show="((sl==0 || sl==null)?true:false)"><span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
-					</form>
-					<div class="new_member">
-						<p>New Member?</p>
-						<a target="_self" ng-href="{{! createSignup() }}">
-							<button type="button" class="sign_up_btn">SIGN UP</button>
-						</a>
-					</div>
-					<div class="social_signin">
-						{% if r_data.get('ft_allow_sso') %}
-						<center>
-							<!-- SSO LOGIN -->
-							<button class="btn btn-default" style="width: 240px; height: 40px; vertical-align: middle;
-							display: table-cell;" onclick="SSOPopup()">{{ r_data['name_brand'] }} Login
-							</button>
-						</center>
-						{% end %}
-						{% if r_data.get('whitelabel_priviledge_client') %}
-						<p><!---<button type="submit" class="btn btn-primary google_btn"><i class="fa fa-google-plus" aria-hidden="true"></i> &nbsp Sign in with Google+</button>--></p>
-						<center><div class="g-signin2" data-width="240" data-height="50" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div></center>
-						<p></p>
-						<center><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center>
-						{% end %}
+			<div class="row">
+				<div class="ts_lg_leftPart">
+					<div class="ts_lgSide_image">
+						<span>Get 24 x 7 online access more than 400 exams.
+							Practice unlimited mock tests evaluate your performance.
+						</span>
 					</div>
 				</div>
-				<div id="testSModal" class="test_series_modal" ng-show="fp==1">
-					<div class="test_series_modal-content">
-						<div class="test_series_modal-header" ng-click="loadder()">
-							<span class="test_series_close">&times;</span>
-						</div>
-						<div class="test_series_modal-body" ng-show="ph==0">
-							<center class="text-danger">
-								<p ng-if="o_data.error" ng-bind="o_data.error"></p>
-							</center>
-							<form ng-submit="send_otp()">
-								<div class="form-group">
-									<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="phone_no" placeholder="Enter the Phone No. Please">
+				<div class="ts_lg_rightPart ts_resize_form">
+					<div class="tS_center_form">
+						<div class="tS_Form_Scroll">
+							<div class="Ts_loginPage">
+								<div class="LogIn_Section_tst">
+									<form class="ts_lgForm" method="post" name="sign_in_user" ng-submit="signin()">
+										<div class="ts_lgText_section">
+											<span class="ts_lg_heading">Welcome back!</span>
+											<span class="ts_lg_text">Please login to your account</span>
+										</div>
+										<h4 class="text-danger" ng-show="logedin==2">Wrong Credentials!!</h4>
+										<div class="form-group">
+											<input type="text" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username" required>
+										</div>
+										<div class="form-group ts_lg_seePass">
+											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="Password*" required>
+											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
+										</div>
+										<a ng-click="fp=1" class="log_Forget_pass fp_cl">Forgot Password?</a>
+										<button type="submit" class="btn ts_log_btn" >Login <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+									</form>
+									<span class="ts_lg_text ts_lgAccText">Don't have an account? <a target="_self" ng-href="{{! createSignup() }}"> Signup</a></span>
 								</div>
-								<button ng-disabled="((!phone_no || rot==1) ? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
-							</form> 
-						</div>
-						<div class="test_series_modal-body" ng-show="ph==1">
-							<p>We've sent you an OTP on your phone, Please enter the OTP to verify yourself.</p>
-							<form ng-submit="verify_otp()">
-								<div class="form-group">
-									<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
-									<p class="text-danger" ng-bind="wrong_otp"></p>
+								<div class="ts_lgSepratorText logPage_seprator">
+									<span class="ts_lgConnect">or connect with</span>
+								</div>
+								{% if r_data.get('ft_allow_sso') %}
+								<div class="ts_lg_eduSign">
+									<div class="eduSignBtn" onclick="SSOPopup()">
+										<span class="ts_lg_eduLogo"><img src="{{ static_url('images/logo.png') }}" class="img-responsive" alt="EduIcon"></span>
+										<span class="ts_lg_eduText">Login with {{ r_data['name_brand'] }}</span>
+									</div>
+								</div>
+								{% end %}
+								{% if r_data.get('whitelabel_priviledge_client') %}
+								<div class="ts_lg_eduSign">
+									<div class="eduSignBtn g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
+								</div>
+								<div class="ts_lg_eduSign">
+									<div class="eduSignBtn">
+										<fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="40" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
+									</div>
+								</div>
+								{% end %}
 							</div>
-								<button ng-disabled="((!otp || rot_v==1)? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
-								<button ng-disabled="timer !== '(0)'" type="button" class="btn btn-default" ng-click="resend_otp()">Resend OTP<span ng-show="rot_r==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span><span ng-hide="timer === '(0)'" ng-bind="timer"></span></button> <b ng-bind="s"></b>
-							</form> 
-						</div>
-						<div class="test_series_modal-body" ng-show="ph==2">
-							<p>The password has been sent to your phone. Kindly <b><a target="_self" href="/login">login</a></b> again.</p>
 						</div>
 					</div>
 				</div>
-				{% if r_data.get('whitelabel_priviledge_client') %}
-				<!-- <div id="fb_go_signup" class="test_series_modal">
-					<div class="test_series_modal-content">
-						<div class="test_series_modal-header">
-						</div>
-						<div class="test_series_modal-body">
-							<p ng-show="go_fb_login==1">Enter Your Phone No to verify Yourself</p>
-							<form ng-submit="verify_go_fb_phone(fb_go_phone_no)" ng-show="go_fb_login==1">
-								<div class="form-group">
-									<input type="hidden" id="temp" ng-model="token">
-									<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="fb_go_phone_no" placeholder="Enter your phone no Please">
-								</div>
-								<button ng-disabled="!fb_go_phone_no || phoneVerifyProgress" type="submit" class="btn btn-default">Submit
-									<span class="ro" ng-show="phoneVerifyProgress">
-										<span class="rotate_icon">
-											<i class="fa fa-spinner" aria-hidden="true"></i>
-										</span>
-									</span>
-								</button>
-								<p class="text-danger" ng-if="go_fb_login_error" ng-bind="go_fb_login_error"></p>
-							</form>
-							<p ng-show="go_fb_login==2">We've sent you a message on your phone, please enter the OTP to verify yourself.</p></p>
-							<form ng-submit="otp_verify_fb_go_user(fb_go_otp, fb_go_phone_no_re, token_re)" ng-show="go_fb_login==2">
-								<div class="form-group">
-									<input type="hidden" ng-model="token_re">
-									<input type="hidden" ng-model="fb_go_phone_no_re">	
-									<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="fb_go_otp" placeholder="Enter the OTP Please">
-								</div>
-								<button ng-disabled="!fb_go_otp || fb_go_otp_verified" type="submit" class="btn btn-default">Submit
-									<span class="ro" ng-show="fb_go_otp_verified">
-										<span class="rotate_icon">
-											<i class="fa fa-spinner" aria-hidden="true"></i>
-										</span>
-									</span>
-								</button>
-								<button ng-disabled="resent_fb_go" type="button" ng-click="resend_otp_go_fb(fb_go_phone_no_re, token_re)" class="btn btn-default">Resend OTP
-									<span class="ro" ng-show="resent_fb_go">
-										<span class="rotate_icon">
-											<i class="fa fa-spinner" aria-hidden="true"></i>
-										</span>
-									</span>
-								</button>
-								<p ng-bind="go_fb_login_error_otp"></p>
-								<p ng-bind="resend_fb_go_msg"></p>
-							</form>
-							<p class="text-success" ng-if="go_fb_login==3">Success!! You will be redirected in a moment.</p>
-						</div>
+			</div>
+			<div id="testSModal" class="test_series_modal" ng-show="fp==1">
+				<div class="test_series_modal-content">
+					<div class="test_series_modal-header" ng-click="loadder()">
+						<span class="test_series_close">&times;</span>
 					</div>
-				</div> -->
-				{% end %}
+					<div class="test_series_modal-body" ng-show="ph==0">
+						<center class="text-danger">
+							<p ng-if="o_data.error" ng-bind="o_data.error"></p>
+						</center>
+						<form ng-submit="send_otp()">
+							<div class="form-group">
+								<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="phone_no" placeholder="Enter the Phone No. Please">
+							</div>
+							<button ng-disabled="((!phone_no || rot==1) ? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+						</form> 
+					</div>
+					<div class="test_series_modal-body" ng-show="ph==1">
+						<p>We've sent you an OTP on your phone, Please enter the OTP to verify yourself.</p>
+						<form ng-submit="verify_otp()">
+							<div class="form-group">
+								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
+								<p class="text-danger" ng-bind="wrong_otp"></p>
+						</div>
+							<button ng-disabled="((!otp || rot_v==1)? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+							<button ng-disabled="timer !== '(0)'" type="button" class="btn btn-default" ng-click="resend_otp()">Resend OTP<span ng-show="rot_r==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span><span ng-hide="timer === '(0)'" ng-bind="timer"></span></button> <b ng-bind="s"></b>
+						</form> 
+					</div>
+					<div class="test_series_modal-body" ng-show="ph==2">
+						<p>The password has been sent to your phone. Kindly <b><a target="_self" href="/login">login</a></b> again.</p>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
