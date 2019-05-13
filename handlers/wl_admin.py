@@ -48,7 +48,8 @@ COUPON_GROUP_PER_COUPON_PURCHASE_PRICE = {
     "1013": 149,
     "1014": 249,
     "1010": 499,
-    "1011": 199
+    "1011": 199,
+    "1015": 399
 }
 
 
@@ -2100,7 +2101,7 @@ class ajaxPackages(BaseHandler):
                         SELECT EEP.ID AS pack_id, EEP.bundle_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
-                        ORDER BY EEP.pack_type, EEP.pack_name;
+                        ORDER BY EEP.pack_type, EEP.pack_name, EEP.validity;
                         ''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:

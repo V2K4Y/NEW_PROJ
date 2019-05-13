@@ -37,6 +37,13 @@ GROUP_META = {
         '1005': [99, 30],
         '1006': [599, 365],
         '1008': [0, 0],                 # This is a fixed % discount applied on all packages. Hence these parameters are useless.
+        '1009': [0, None],              # Activation Code Coupon. Hence other params are useless.
+        '1010': [0, None],              # Activation Code Coupon. Hence other params are useless.
+        '1011': [0, None],              # Activation Code Coupon. Hence other params are useless.
+        '1012': [0, None],
+        '1013': [0, None],
+        '1014': [0, None],
+        '1015': [0, None],
         '9000': [199, 30],
         '9001': [699, 365],
         '9002': [99, 30],
@@ -181,7 +188,7 @@ async def main_type_1(db_commit):
 
 async def main_type_3(db_commit):
     GEN_CONFIG = {
-        '1006': 50
+        '1015': 1
     }
     WL_CLIENT_ID = 1
 
@@ -201,15 +208,15 @@ async def main_type_3(db_commit):
         print("PROCESS PASSED")
 
     # default coupon values
-    date_created = "08/Feb/2019 12:00:00 AM"
-    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
+    date_created = "10/May/2019 12:00:00 AM"
+    date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
     coupon_type = 3
     coupon_price = 0
     min_cart_value = 0
     total_issueable = 1
     per_user_count = 1
     percent_discount = None
-    name_prefix = 'February'
+    name_prefix = 'May'
     # Insert into 'eg_coupons'
     await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
 
@@ -251,4 +258,4 @@ async def main_type_4(db_commit):
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main_type_1(db_commit=False))
+    loop.run_until_complete(main_type_3(db_commit=False))
