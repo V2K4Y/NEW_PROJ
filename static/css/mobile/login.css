@@ -515,7 +515,8 @@ button.sign_in_btn[disabled] {
 	width: 23%;
 }
 .ts_lg_eduLogo img {
-	width: 30px;
+  width: 30px;
+  margin-top: 5px;
 }
 .ts_lg_eduText {
 	color: #6d6d6d;

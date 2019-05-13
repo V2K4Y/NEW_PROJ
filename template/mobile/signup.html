@@ -104,7 +104,7 @@
 								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()">
-										<span class="ts_lg_eduLogo"><img src="{{ static_url('images/logo.png') }}" class="img-responsive" alt="EduIcon"></span>
+										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
 										<span class="ts_lg_eduText">Login with {{ r_data['name_brand'] }}</span>
 									</div>
 								</div>
