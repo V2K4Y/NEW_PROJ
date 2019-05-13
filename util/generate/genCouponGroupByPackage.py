@@ -27,16 +27,16 @@ from datetime import datetime
 from dateutil import tz
 
 
-async def create_coupongroup(pool, group_name, group_code, description, level_applicable, packages_covered_by_this_group, date_created, db_commit):
+async def create_coupongroup(pool, group_name, group_code, description, level_applicable, packages_covered_by_this_group, activation_code_only, date_created, db_commit):
     print('>> Generating Group: {1}  -->  {0}'.format(group_name, group_code))
     async with pool.acquire() as connection:
         async with connection.transaction():
             if packages_covered_by_this_group == 'ALL':
                 q = "SELECT ID FROM eg_exam_packages;"
                 packages_covered_by_this_group = [_['id'] for _ in await connection.fetch(q)]
-            q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description, level_applicable) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
+            q = "INSERT INTO eg_coupon_groups (group_name, group_code, date_created, description, level_applicable, activation_code_only) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;"
             if db_commit:
-                GID = await connection.fetchval(q, group_name, group_code, date_created, description, level_applicable)
+                GID = await connection.fetchval(q, group_name, group_code, date_created, description, level_applicable, activation_code_only)
                 print(' | Updated table: eg_coupon_groups')
                 for pack_id in packages_covered_by_this_group:
                     q = "INSERT INTO eg_coupongroup_package_map (coupongroup_id, package_id) VALUES ($1, $2);"
@@ -49,20 +49,23 @@ async def create_coupongroup(pool, group_name, group_code, description, level_ap
 
 async def main(db_commit):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    date_created = "06/Mar/2019 12:00:00 AM"
+    date_created = "13/May/2019 12:00:00 AM"
     date_created = datetime.strptime(date_created, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC')) 
     #####################################################
 
-    group_name = 'All L2s in L1: NTA UGC NET (12 Months)'
-    group_code = '1010'
-    description = 'This coupon group includes all the L2 packs of 12 months in L1: NTA UGC NET'
-    level_applicable = 2
-    packages_covered_by_this_group = [1020]                  # 'ALL' is a keyword to pick all existing packages
+    group_name = 'Prestigious 3 month'
+    group_code = '1015'
+    description = 'This covers the exam packages of prestigious category for 12 month duration.'
+    level_applicable = 0
+    packages_covered_by_this_group = [1270, 1271, 1272]
+    activation_code_only = True
 
-    # Create group
-    await create_coupongroup(pool, group_name, group_code, description, level_applicable, packages_covered_by_this_group, date_created, db_commit)
     #####################################################
+    # Create group
+    await create_coupongroup(pool, group_name, group_code, description, level_applicable, packages_covered_by_this_group, activation_code_only, date_created, db_commit)
+    #####################################################
+
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(db_commit=False))
+    loop.run_until_complete(main(db_commit=True))
