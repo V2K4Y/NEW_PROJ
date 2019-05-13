@@ -52,7 +52,7 @@ function updateCard2() {
                         <td class="align-middle">${showFormattedDate(data[7])}</td>
                         <td class="align-middle">
                             <button class="btn btn-sm btn-success animated fadeIn mt-1" type="button" value="${data[3]}" onclick="fetch_tests(this.value)" href="#myModal" data-toggle="modal">Report</button>
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit/Create New</button>
+                            <!-- <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit/Create New</button> -->
                             <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="${data[3]}" onclick="deleteSchedule(this.value)">Delete</button>
                         </td>
                     </tr>`;
