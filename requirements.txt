@@ -8,3 +8,4 @@ beautifulsoup4==4.6.3
 pycryptodome==3.7.3
 numpy==1.16.2
 opencv-python-headless==4.1.0.25
+Authlib==0.11
