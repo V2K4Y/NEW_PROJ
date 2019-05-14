@@ -303,10 +303,8 @@ class NOTIFICATION_DASHBOARD_COUPONPURCHASE_COMPANY_ADMIN(NOTIFICATION):
             self.mail_data['attachments'] = await self.getCSVData()
 
     async def getCSVData(self):
-        print('>> self.date_created', repr(self.date_created))
         q = "SELECT coupongroup_id, coupon_code FROM eg_%s_coupons WHERE date_created=$1;" % self.eg_hosttable_prefix
         coupons = await self.connection.fetch(q, self.date_created)
-        print(coupons[0])
         q = '''
             SELECT EP.validity
             FROM eg_coupongroup_package_map AS CPM

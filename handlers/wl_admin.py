@@ -49,7 +49,29 @@ COUPON_GROUP_PER_COUPON_PURCHASE_PRICE = {
     "1014": 249,
     "1010": 499,
     "1011": 199,
-    "1015": 399
+    "1015": 399,
+    "1016" : 99,
+    "1017" : 99,
+    "1018" : 99,
+    "1019" : 99,
+    "1020" : 99,
+    "1021" : 99,
+    "1022" : 99,
+    "1023" : 99,
+    "1024" : 99,
+    "1025" : 99,
+    "1026" : 99,
+    "1027" : 99,
+    "1028" : 99,
+    "1029" : 99,
+    "1030" : 99,
+    "1031" : 99,
+    "1032" : 99,
+    "1033" : 99,
+    "1034" : 99,
+    "1035" : 99,
+    "1036" : 99,
+    "1037" : 99
 }
 
 
@@ -2132,7 +2154,7 @@ class ajaxCoupons(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT CG.ID, CG.group_name, AC.active_count, TC.total_issued, CG.activation_code_only
+                        SELECT CG.ID, CG.group_name, CG.level_applicable, AC.active_count, TC.total_issued, CG.activation_code_only
                         FROM eg_coupon_groups AS CG
                         INNER JOIN (
                             SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
