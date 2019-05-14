@@ -781,7 +781,7 @@ Also whenever, new shortcodes are added, please update their friendly name in `s
 eg_notifications = '''
 CREATE TABLE eg_notifications(
     ID SERIAL,
-    event_name VARCHAR(15) NOT NULL,
+    event_name VARCHAR(24) NOT NULL,
     audience_name VARCHAR(15) NOT NULL,
     allowed_shortcodes TEXT NOT NULL,
     description TEXT NOT NULL,

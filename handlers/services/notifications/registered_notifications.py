@@ -18,6 +18,8 @@ For all the notifications defined below following are common defining facts abou
                                   However when no message is associated with an notification, its sets "mail_data" to None
         • getMailData()         : This is the primary function we are interested in. It returns the "mail_data" which can then be forwarded to the delivery agent.
         • getTestMailData()     : This is an optional function that is called by class "Mail_Notification", when its core variable "test_mail" is set
+
+And all notifications should inherit from base class: NOTIFICATION
 """
 
 from .short_code_getter import (
@@ -70,6 +72,9 @@ async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_host
 
 
 class NOTIFICATION:
+    '''
+    All notifications should inherit from base class: NOTIFICATION
+    '''
     def __init__(self, connection, eg_hosttable_prefix, notification_id):
         ##################################################################
         # Core variables common to all notifications

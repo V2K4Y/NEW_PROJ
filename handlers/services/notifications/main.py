@@ -48,7 +48,7 @@ class Mail_Notification:
             {
                 'from': {'name': None, 'email': None}
             }
-    
+
     Core variables:
         • mail_data
             {
@@ -64,7 +64,7 @@ class Mail_Notification:
                 'agent_code': None,
                 'agent_data': None
             }
-        
+
         • test_mail - This is an optional field passed when testing the mail send feature
             {
                 test_msg_id: None
