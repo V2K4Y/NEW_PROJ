@@ -20,8 +20,8 @@
 			<div class="row">
 				<div class="ts_lg_leftPart">
 					<div class="ts_lgSide_image">
-						<span>Get 24 x 7 online access more than 400 exams.
-							Practice unlimited mock tests evaluate your performance.
+						<span>Get 24x7 online access of more than 400 exams.
+							Practice unlimited mock tests and evaluate your performance.
 						</span>
 					</div>
 				</div>
@@ -55,7 +55,7 @@
 								<div class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()">
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-										<span class="ts_lg_eduText">Login with {{ r_data['name_brand'] }}</span>
+										<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}>Login with {{ r_data['name_brand'] }}</span>
 									</div>
 								</div>
 								{% end %}

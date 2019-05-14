@@ -674,12 +674,36 @@ button.sign_in_btn[disabled] {
   position: relative;
   z-index: 9;
 }
-.TestSeriesLoginPage {
+/* .TestSeriesLoginPage {
   height: calc(100vh - 120px);
-}
+} */
 .ts_lg_rightPart {
   height: calc(100% - 120px);
 }
 .ts_lgSide_image span {    
   margin: 28px auto 0px;
+}
+
+.TestSeriesLoginPage {
+    height: 100%;
+    padding: 0px 0px 0 0;
+    background-position: left 0px bottom -68px;
+}
+.ts_lg_rightPart {
+    background-color: #fff !important;
+    right: 0;
+    background: url(../images/slice4.png) no-repeat;
+    width: 39%;
+    position: relative;
+    overflow: unset;
+    top: 0px;
+    display: inline-block;
+    background-position: center bottom;
+    background-size: contain;
+}
+.ts_lg_rightPart {
+    height: 100%;
+}
+.tS_center_form {
+    margin: 30px auto 30px;
 }
