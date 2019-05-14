@@ -9,6 +9,7 @@ from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, RequestHandler
 
 from .sso_utils import SSOUsingCrossDomainCookie, expireCookie
+from settings import requestHandlerErrorLogging
 
 #############################################################
 '''
@@ -54,6 +55,19 @@ MULTIUSE_AUTH_MODES = {
 #############################################################
 
 class BaseHandler(RequestHandler):
+    def write_error(self, status_code, **kwargs):
+        '''
+        Over-riding default function to save the logs on error
+        Docs: https://www.tornadoweb.org/en/stable/_modules/tornado/web.html#RequestHandler.write_error
+        '''
+        if "exc_info" in kwargs:
+            requestHandlerErrorLogging(self.request, kwargs["exc_info"])
+        self.finish(
+            "<html><title>%(code)d: %(message)s</title>"
+            "<body>%(code)d: %(message)s</body></html>"
+            % {"code": status_code, "message": self._reason}
+        )
+
     async def prepare(self):
         '''
         Overriding prepare() for acheieving 2 objectives

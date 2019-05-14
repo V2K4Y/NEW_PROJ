@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import sys
+import traceback
 from collections import OrderedDict
 from datetime import datetime
 from os import getenv, makedirs, mkdir
@@ -14,6 +15,7 @@ import asyncpg
 from dateutil import tz
 from dotenv import load_dotenv
 from tornado.web import escape
+
 from handlers.services.notifications.main import Mail_Notification
 
 # Configuring logging to show timestamps
@@ -95,6 +97,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
     12. sendMailNotification()            : Send e-mail notification
+    13. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
 '''
 
 def seo_transform(x):
@@ -458,6 +461,27 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
             notification = Mail_Notification(connection, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail)
             await notification.main()
     asyncio.ensure_future(slave())
+
+
+def requestHandlerErrorLogging(request, exc_info):
+    '''
+    This function is used to log error when exception arises in Tornado's Request Handler
+        request     :   tornado.web.RequestHandler
+        exc_info    :   sys.exc_info()
+    '''
+    # Generate request signature
+    protocol = request.protocol
+    method = request.method
+    uri = request.uri
+    host = request.host
+    utc_timestamp = datetime.utcnow()
+    signature = '%s: "%s %s %s", host: "%s"' % (utc_timestamp, method, uri, protocol, host)
+    # Generate request traceback
+    traceback_lines = ''.join(traceback.format_exception(*exc_info))
+    # Write to local file
+    lines = "%s%s\n\n" % (traceback_lines, signature)
+    with open('tornado_error.log', 'a') as f:
+        f.write(lines)
 
 
 ################################################################################################################################
