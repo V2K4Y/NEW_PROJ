@@ -2459,3 +2459,9 @@ display: none;
   right: 14px;
   bottom: 10px;
  }
+ .li_active_home {
+  background-color: #eee !important;
+ }
+ .li_active_home a {
+  color: #000 !important;
+ }

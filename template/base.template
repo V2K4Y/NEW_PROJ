@@ -81,7 +81,7 @@
         <div ng-controller="MenuCtrl">
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="Ts_headerFull_W">
-                <nav class="navbar navbar-default TsH_Navigation">
+                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar">
                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">
                             <a target="_self" href="/"><span class="lg_logPopup_Logo" style="display: block;background: url({{ r_data['logo_header'] }}) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
@@ -89,9 +89,9 @@
                         <div class="TsH_searchBar">
                             <div class="TsH_searchList">
                                 <div class="input-group TsH_searchView">
-                                    <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" />
+                                    <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
                                     <div class="input-group-btn">
-                                        <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead)">
+                                        <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
                                             <i class="glyphicon glyphicon-search"></i>
                                         </button>
                                     </div>
@@ -100,7 +100,7 @@
                                     <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
                                         <li class="TsH_Exam_name_li"><a>No Result Found</a></li>
                                     </ul>
-                                    <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length > 0">
+                                    <ul class="TsH_Exam_nameList list_full" ng-if="searchExamResultHead.length > 0">
                                         <li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
                                     </ul>
                                 </div>
@@ -467,6 +467,16 @@
             $(".alert_container").css('display', 'table-cell');
             $(".TsH_examSearch_list").show();
             $(".TsH_text_seprator").show();
+
+            $(window).bind('scroll', function(e) {
+                var navHeight = $( window ).height() - 70;
+                if ($(window).scrollTop() > 100) {
+                    $('#Tst_Fixed_navbar').addClass('fixed-header');
+                }
+                else {
+                    $('#Tst_Fixed_navbar').removeClass('fixed-header');
+                }
+            });
         });
     </script>
     {% if r_data.get('whitelabel_priviledge_client') %}

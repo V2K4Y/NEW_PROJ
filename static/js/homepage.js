@@ -91,6 +91,8 @@
         $scope.offerData = [];
         $scope.urlFWD = "";
         $scope.homeStripData = [];
+        $scope.currentSearchTitle = "";
+        $scope.currentSearchHref = "";
 
         $scope.goToScroll = function () {
             var t = 100;
@@ -168,47 +170,81 @@
             }
             l1Clicked = false;
         }
-        $scope.examAjaxSearch = function (arg) {
-            if (arg.length < 3) {
+        $scope.examAjaxSearch = function (arg, e) {
+            if (!arg) {
                 $scope.examSearchStatus = false;
                 return;
             }
-            if (ajaxSerchOngoing) {
-                canceller.resolve();
-                canceller = $q.defer();
-                ajaxSerchOngoing = false;
-                console.log(ajaxSerchOngoing);
-            }
-            
-            $scope.examSearchLoading = true;
-            var req = {
-                method: 'POST',
-                url: '/api/v1/ecatalog/examajaxsearch',
-                timeout: canceller.promise,
-                data: {
-                    'keyword': arg
+            if (e.key == "Enter") {
+                if ($scope.currentSearchHref) {
+                    window.location.href = $scope.currentSearchHref;
                 }
+                return;
             }
-            ajaxSerchOngoing = true;
-            $http(req).then(function(response){
-                var data = response.data;
-			    if (data.status) {
-                    data = data.result.data;
-                    $scope.examSearchStatus = true;
-                    ajaxSerchOngoing = false;
-                    $scope.searchExamResult = [];
-                    for (var i = 0; i < data.length; i++) {
-                        $scope.searchExamResult.push({
-                            name: data[i].name,
-                            url: data[i].url
-                        });
+            if (e.key == "ArrowDown" || e.key == "ArrowUp") {
+                var all_li = $(".list_full_home li");
+                var active_li = $(".li_active_home");
+                if (active_li.length == 0) {
+                    all_li.eq(0).addClass("li_active_home");
+                }
+                else {
+                    if(e.key == "ArrowDown"){
+                        if(all_li.length > active_li.index() + 1) {
+                            active_li.removeClass("li_active_home");
+                            active_li.next().addClass("li_active_home");
+                        }
                     }
-                    $scope.examSearchLoading = false;
+                    else {
+                        if(active_li.index() > 0) {
+                            active_li.removeClass("li_active_home");
+                            active_li.prev().addClass("li_active_home");
+                        }
+                    }
                 }
-            },
-            function (error) {
-                console.log("..");
-            });
+                $scope.currentSearchTitle = $(".li_active_home a").text();
+                $scope.currentSearchHref = $(".li_active_home a").attr('href');
+            }
+            else {
+                if (arg.length < 3) {
+                    $scope.examSearchStatus = false;
+                    return;
+                }
+                if (ajaxSerchOngoing) {
+                    canceller.resolve();
+                    canceller = $q.defer();
+                    ajaxSerchOngoing = false;
+                }
+                
+                $scope.examSearchLoading = true;
+                var req = {
+                    method: 'POST',
+                    url: '/api/v1/ecatalog/examajaxsearch',
+                    timeout: canceller.promise,
+                    data: {
+                        'keyword': arg
+                    }
+                }
+                ajaxSerchOngoing = true;
+                $http(req).then(function(response){
+                    var data = response.data;
+                    if (data.status) {
+                        data = data.result.data;
+                        $scope.examSearchStatus = true;
+                        ajaxSerchOngoing = false;
+                        $scope.searchExamResult = [];
+                        for (var i = 0; i < data.length; i++) {
+                            $scope.searchExamResult.push({
+                                name: data[i].name,
+                                url: data[i].url
+                            });
+                        }
+                        $scope.examSearchLoading = false;
+                    }
+                },
+                function (error) {
+                    console.log("..");
+                });
+            }
         }
         $scope.re_si = function () {
             window.location.href = '/signup';

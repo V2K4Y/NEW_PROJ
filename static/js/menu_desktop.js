@@ -121,7 +121,9 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
 		$scope.go_fb_login_error_otp = "";
 		$scope.resent_fb_go = false;
 		$scope.resend_fb_go_msg = "";
-		$scope.fb_go_otp_verified = false;
+        $scope.fb_go_otp_verified = false;
+        $scope.currentSearchTitle = "";
+        $scope.currentSearchHref = "";
 
         var canceller = $q.defer();
         $scope.examSearchLoadingHead = false;
@@ -225,46 +227,82 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             $scope.selectedPack[0] = document.getElementById(hId).innerText;
             // $scope.selectedPack[1] = document.getElementById(pId).innerText;
         }
-        $scope.examAjaxSearchHead = function (arg) {
-            if (arg.length < 3) {
+        $scope.examAjaxSearchHead = function (arg, e) {
+            if (!arg) {
                 $('.TsH_searchView').removeClass('searchViewFocus');
                 $scope.examSearchStatusHead = false;
                 return;
             }
-            if (ajaxSerchOngoing) {
-                canceller.resolve();
-                canceller = $q.defer();
-                ajaxSerchOngoing = false;
-            }
-            $scope.examSearchLoadingHead = true;
-            var req = {
-                method: 'POST',
-                url: '/api/v1/ecatalog/examajaxsearch',
-                timeout: canceller.promise,
-                data: {
-                    'keyword': arg
+            if (e.key == "Enter") {
+                if ($scope.currentSearchHref) {
+                    window.location.href = $scope.currentSearchHref;
                 }
+                return;
             }
-            ajaxSerchOngoing = true;
-            $http(req).then(function(response){
-                if(response.data.status) {
-                    $scope.examSearchStatusHead = true;
-                    ajaxSerchOngoing = false;
-                    var data = response.data.result.data;
-                    $scope.searchExamResultHead = [];
-                    for (var i = 0; i < data.length; i++) {
-                        $scope.searchExamResultHead.push({
-                            name: data[i].name,
-                            url: data[i].url
-                        });
+            if (e.key == "ArrowDown" || e.key == "ArrowUp") {
+                var all_li = $(".list_full li");
+                var active_li = $(".li_active");
+                if (active_li.length == 0) {
+                    all_li.eq(0).addClass("li_active");
+                }
+                else {
+                    if(e.key == "ArrowDown"){
+                        if(all_li.length > active_li.index() + 1) {
+                            active_li.removeClass("li_active");
+                            active_li.next().addClass("li_active");
+                        }
                     }
-                    $scope.examSearchLoadingHead = false;
-                    $('.TsH_searchView').addClass('searchViewFocus');
+                    else {
+                        if(active_li.index() > 0) {
+                            active_li.removeClass("li_active");
+                            active_li.prev().addClass("li_active");
+                        }
+                    }
                 }
-            },
-            function (error) {
-                console.log("Something went wrong! Please try again later!");
-            });
+                $scope.currentSearchTitle = $(".li_active a").text();
+                $scope.currentSearchHref = $(".li_active a").attr('href');
+            }
+            else {
+                if (arg.length < 3) {
+                    $('.TsH_searchView').removeClass('searchViewFocus');
+                    $scope.examSearchStatusHead = false;
+                    return;
+                }
+                if (ajaxSerchOngoing) {
+                    canceller.resolve();
+                    canceller = $q.defer();
+                    ajaxSerchOngoing = false;
+                }
+                $scope.examSearchLoadingHead = true;
+                var req = {
+                    method: 'POST',
+                    url: '/api/v1/ecatalog/examajaxsearch',
+                    timeout: canceller.promise,
+                    data: {
+                        'keyword': arg
+                    }
+                }
+                ajaxSerchOngoing = true;
+                $http(req).then(function(response){
+                    if(response.data.status) {
+                        $scope.examSearchStatusHead = true;
+                        ajaxSerchOngoing = false;
+                        var data = response.data.result.data;
+                        $scope.searchExamResultHead = [];
+                        for (var i = 0; i < data.length; i++) {
+                            $scope.searchExamResultHead.push({
+                                name: data[i].name,
+                                url: data[i].url
+                            });
+                        }
+                        $scope.examSearchLoadingHead = false;
+                        $('.TsH_searchView').addClass('searchViewFocus');
+                    }
+                },
+                function (error) {
+                    console.log("Something went wrong! Please try again later!");
+                });
+            }
         }
 
         $scope.verify_go_fb_phone = function (phone_no) {
