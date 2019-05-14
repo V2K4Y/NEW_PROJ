@@ -46,7 +46,7 @@ async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_host
         ######################################################################################################################
         # For B2B mails, make the eg_hosttable_prefix as 1 (priviledged client id), while choosing the message.
         # This means that only our created mails will be sent to clients. Currently this is done to prevent copying same notification message for all clients.
-        # And because its done locally in this fucntion only, it implies that message will be ours, but shortcodes will for the WL Client
+        # And because its done locally in this fucntion only, it implies that message will be ours, but shortcodes will be for the WL Client
         q = "SELECT audience_name FROM eg_notifications WHERE ID=$1;"
         audience_name = await connection.fetchval(q, notification_id)
         if audience_name in ['COMPANY_ADMIN']:
@@ -69,8 +69,8 @@ async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_host
     return None
 
 
-class NOTIFICATION_USER_SIGNUP_USER:
-    def __init__(self, connection, eg_hosttable_prefix, notification_id, user_id):
+class NOTIFICATION:
+    def __init__(self, connection, eg_hosttable_prefix, notification_id):
         ##################################################################
         # Core variables common to all notifications
         self.notification_id = notification_id
@@ -80,6 +80,26 @@ class NOTIFICATION_USER_SIGNUP_USER:
         # Internal use variables common to all notifications
         self.connection = connection
         self.eg_hosttable_prefix = eg_hosttable_prefix
+        ##################################################################
+
+    async def updateShortcodes(self):
+        raise NotImplementedError
+
+    async def updateMailData(self):
+        raise NotImplementedError
+
+    async def getMailData(self):
+        await self.updateShortcodes()
+        await self.updateMailData()
+        return self.mail_data
+
+    async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
+        raise NotImplementedError
+
+
+class NOTIFICATION_USER_SIGNUP_USER(NOTIFICATION):
+    def __init__(self, connection, eg_hosttable_prefix, notification_id, user_id):
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
         ##################################################################
         # Notification specific variables
         self.user_id = user_id
@@ -95,11 +115,6 @@ class NOTIFICATION_USER_SIGNUP_USER:
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
 
-    async def getMailData(self):
-        await self.updateShortcodes()
-        await self.updateMailData()
-        return self.mail_data
-
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
         self.user_id = 1                    # 1 is choosen for historical purpose
         await self.updateShortcodes()
@@ -109,17 +124,9 @@ class NOTIFICATION_USER_SIGNUP_USER:
         return self.mail_data
 
 
-class NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN:
+class NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN(NOTIFICATION):
     def __init__(self, connection, eg_hosttable_prefix, notification_id, user_id):
-        ##################################################################
-        # Core variables common to all notifications
-        self.notification_id = notification_id
-        self.shortcodes = None
-        self.mail_data = dict()
-        ##################################################################
-        # Internal use variables common to all notifications
-        self.connection = connection
-        self.eg_hosttable_prefix = eg_hosttable_prefix
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
         ##################################################################
         # Notification specific variables
         self.user_id = user_id
@@ -149,17 +156,9 @@ class NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN:
         return self.mail_data
 
 
-class NOTIFICATION_TEST_COMPLETE_USER:
+class NOTIFICATION_TEST_COMPLETE_USER(NOTIFICATION):
     def __init__(self, connection, eg_hosttable_prefix, notification_id, report_id):
-        ##################################################################
-        # Core variables common to all notifications
-        self.notification_id = notification_id
-        self.shortcodes = None
-        self.mail_data = dict()
-        ##################################################################
-        # Internal use variables common to all notifications
-        self.connection = connection
-        self.eg_hosttable_prefix = eg_hosttable_prefix
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
         ##################################################################
         # Notification specific variables
         self.report_id = report_id
@@ -175,11 +174,6 @@ class NOTIFICATION_TEST_COMPLETE_USER:
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
 
-    async def getMailData(self):
-        await self.updateShortcodes()
-        await self.updateMailData()
-        return self.mail_data
-    
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
         # Choose a random report
         self.report_id = await self.connection.fetchval("SELECT ID FROM eg_%s_reports" % self.eg_hosttable_prefix)
@@ -190,17 +184,9 @@ class NOTIFICATION_TEST_COMPLETE_USER:
         return self.mail_data
 
 
-class NOTIFICATION_PACK_PURCHASE_USER:
+class NOTIFICATION_PACK_PURCHASE_USER(NOTIFICATION):
     def __init__(self, connection, eg_hosttable_prefix, notification_id, payment_transaction_id):
-        ##################################################################
-        # Core variables common to all notifications
-        self.notification_id = notification_id
-        self.shortcodes = None
-        self.mail_data = dict()
-        ##################################################################
-        # Internal use variables common to all notifications
-        self.connection = connection
-        self.eg_hosttable_prefix = eg_hosttable_prefix
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
         ##################################################################
         # Notification specific variables
         self.payment_transaction_id = payment_transaction_id
@@ -216,11 +202,6 @@ class NOTIFICATION_PACK_PURCHASE_USER:
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
 
-    async def getMailData(self):
-        await self.updateShortcodes()
-        await self.updateMailData()
-        return self.mail_data
-
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
         # Choose a random report
         self.payment_transaction_id = await self.connection.fetchval("SELECT ID FROM eg_%s_payment_transactions" % self.eg_hosttable_prefix)
@@ -231,17 +212,9 @@ class NOTIFICATION_PACK_PURCHASE_USER:
         return self.mail_data
 
 
-class NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN:
+class NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN(NOTIFICATION):
     def __init__(self, connection, eg_hosttable_prefix, notification_id, payment_transaction_id):
-        ##################################################################
-        # Core variables common to all notifications
-        self.notification_id = notification_id
-        self.shortcodes = None
-        self.mail_data = dict()
-        ##################################################################
-        # Internal use variables common to all notifications
-        self.connection = connection
-        self.eg_hosttable_prefix = eg_hosttable_prefix
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
         ##################################################################
         # Notification specific variables
         self.payment_transaction_id = payment_transaction_id
@@ -257,11 +230,6 @@ class NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN:
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['company_admin_name'], 'email': self.shortcodes['company_admin_email']}
 
-    async def getMailData(self):
-        await self.updateShortcodes()
-        await self.updateMailData()
-        return self.mail_data
-
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
         # Choose a random report
         self.payment_transaction_id = await self.connection.fetchval("SELECT ID FROM eg_%s_payment_transactions" % self.eg_hosttable_prefix)
@@ -272,17 +240,9 @@ class NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN:
         return self.mail_data
 
 
-class NOTIFICATION_PACK_PURCHASE_AFFILIATE:
+class NOTIFICATION_PACK_PURCHASE_AFFILIATE(NOTIFICATION):
     def __init__(self, connection, eg_hosttable_prefix, notification_id, payment_transaction_id):
-        ##################################################################
-        # Core variables common to all notifications
-        self.notification_id = notification_id
-        self.shortcodes = None
-        self.mail_data = dict()
-        ##################################################################
-        # Internal use variables common to all notifications
-        self.connection = connection
-        self.eg_hosttable_prefix = eg_hosttable_prefix
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
         ##################################################################
         # Notification specific variables
         self.payment_transaction_id = payment_transaction_id
@@ -297,11 +257,6 @@ class NOTIFICATION_PACK_PURCHASE_AFFILIATE:
         self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
         if self.mail_data:
             self.mail_data['to'] = {'name': self.shortcodes['affiliate_name'], 'email': self.shortcodes['affiliate_email']}
-
-    async def getMailData(self):
-        await self.updateShortcodes()
-        await self.updateMailData()
-        return self.mail_data
 
     async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
         # Choose a random report
