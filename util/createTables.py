@@ -302,6 +302,14 @@ CREATE TABLE eg_%s_ranker (
     This is useful while generating the JSON, because query differs based on the value of this parameter.
     But the coupons are not supposed to inherit values from group, because a group can contain multiple level coupons.
 
+• validity
+    This column is meant for informational purpose only.
+    Because the real validity should be decided based on the coupons stored inside these groups.
+
+    Still this column is created for informational purpose and is helpful to know the nature of coupon group directly
+    without doing any inner joins with "eg_coupongroup_package_map" and "eg_exam_packages"
+    Its values are in unit "day"
+
 • activation_code_only
     The JSON pop-up is generated for these coupon groups only.
     So while generating coupons we have to be very sure about their groups.
@@ -310,7 +318,7 @@ CREATE TABLE eg_%s_ranker (
     This needded to help distinguish normal counpons (like % discount coupons) from activation codes.
 
 • purchasable
-    The flag impies whether a coupons in that coupon-group are purchasable or not
+    The flag implies whether a coupon in that coupon-group are purchasable or not
     Only if the coupon is purchasable it will be open to purchase from WL Admin dashboard
     
     Now, this flag was created, because there are coupon groups which we don't want to keep purchasable,
@@ -326,6 +334,7 @@ CREATE TABLE eg_coupon_groups (
     group_name VARCHAR(255) NOT NULL,
     group_code VARCHAR(4) NOT NULL UNIQUE,
     level_applicable NUMERIC(1),
+    validity NUMERIC(4),
     activation_code_only BOOLEAN DEFAULT FALSE NOT NULL,
     purchasable BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
