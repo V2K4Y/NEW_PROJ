@@ -1,7 +1,8 @@
 from .registered_notifications import (
     NOTIFICATION_USER_SIGNUP_USER, NOTIFICATION_USER_SIGNUP_COMPANY_ADMIN,
     NOTIFICATION_TEST_COMPLETE_USER,
-    NOTIFICATION_PACK_PURCHASE_USER, NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN, NOTIFICATION_PACK_PURCHASE_AFFILIATE
+    NOTIFICATION_PACK_PURCHASE_USER, NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN, NOTIFICATION_PACK_PURCHASE_AFFILIATE,
+    NOTIFICATION_DASHBOARD_COUPONPURCHASE_COMPANY_ADMIN
 )
 
 from .registered_delivery_agents import (
@@ -20,6 +21,7 @@ NOTIFICATIONS['NOTIFICATION_TEST_COMPLETE_USER'] = NOTIFICATION_TEST_COMPLETE_US
 NOTIFICATIONS['NOTIFICATION_PACK_PURCHASE_USER'] = NOTIFICATION_PACK_PURCHASE_USER
 NOTIFICATIONS['NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN'] = NOTIFICATION_PACK_PURCHASE_COMPANY_ADMIN
 NOTIFICATIONS['NOTIFICATION_PACK_PURCHASE_AFFILIATE'] = NOTIFICATION_PACK_PURCHASE_AFFILIATE
+NOTIFICATIONS['NOTIFICATION_DASHBOARD_COUPONPURCHASE_COMPANY_ADMIN'] = NOTIFICATION_DASHBOARD_COUPONPURCHASE_COMPANY_ADMIN
 ####################################################################################################################
 
 ####################################################################################################################
@@ -53,7 +55,8 @@ class Mail_Notification:
                 'subject': None,
                 'message': None,
                 'to'  : {'name': None, 'email': None},
-                'from': {'name': None, 'email': None}
+                'from': {'name': None, 'email': None},
+                'attachments': {file_name: file_contents}           # OPTIONAL
             }
 
         • delivery_agent_info

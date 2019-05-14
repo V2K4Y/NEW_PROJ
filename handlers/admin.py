@@ -110,7 +110,7 @@ class QuestionDelete(BaseHandler):
     @userLevel6
     def get(self):
         self.render("admin/question_delete.html")
-    
+
     @privdomainauthenticated
     @userLevel6
     async def post(self):

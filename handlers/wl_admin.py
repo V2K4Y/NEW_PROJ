@@ -13,7 +13,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, saveFileUsingFileHandle, seo_transform,
                       updateCouponPopupJSON, updateNewL3packageMap,
-                      updatePackInfo)
+                      updatePackInfo, sendMailNotification)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   verifyrazorPayPostPayment)
@@ -2218,9 +2218,8 @@ class ajaxCoupons(BaseHandler):
             # Verify Signature
             payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature)
             if payment_response['status']:
-                # Authorize payment in local table on success
+                # Authorize payment in local table on success and send notification
                 result = payment_response['result']
-                # Allot coupons
                 await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
                 # Return response
                 self.write_api_response(1)
@@ -2245,10 +2244,13 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid):
                 q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
                 group_code = await connection.fetchval(q, result['coupongroup_id'])
                 # Allocate new coupons
-                await allotCouponsPostPurchase(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'])
+                date_created = await allotCouponsPostPurchase(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'])
             else:
                 raise Exception
 
+    # Send mail notification. This is outside the previous connection, as generated coupons won't be commited to table before connection close
+    ds_couponpurchase = {'user_id': self.current_user, 'date_created': date_created}
+    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_COUPONPURCHASE", "COMPANY_ADMIN", ds_couponpurchase)
 
 async def allotCouponsPostPurchase(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity):
     '''
@@ -2274,16 +2276,17 @@ async def allotCouponsPostPurchase(connection, eg_hosttable_prefix, coupongroup_
     percent_discount = None
     expiry_date  = "31/Dec/2026 11:59:59 PM"
     expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    date_created = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     #################################################################################
     # generate db rows to call executemany
     db_rows = []
     for idx in range(quantity):
         coupon_code = get_code(idx)
-        db_rows.append([coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date])
-
-    q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)''' % eg_hosttable_prefix
+        db_rows.append([coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date])
+    q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)''' % eg_hosttable_prefix
     await connection.executemany(q, db_rows)
+    return date_created
 
 
 class ajaxAllotActivationKey(BaseHandler):

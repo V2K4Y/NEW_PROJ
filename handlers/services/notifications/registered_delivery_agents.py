@@ -7,7 +7,8 @@ The format of input variables are:
             'subject': None,
             'message': None,
             'to'  : {'name': None, 'email': None},
-            'from': {'name': None, 'email': None}
+            'from': {'name': None, 'email': None},
+            'attachments': {file_name: file_contents}           # OPTIONAL
         }
 
     • delivery_agent_info
@@ -84,7 +85,8 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
                 "name": mail_data['to']['name'],
                 "email": mail_data['to']['email']
             }
-        ]
+        ],
+        'attachments': mail_data.get('attachments')
     }
     auth_token = await getAccessToken()     # Get auth token
     await send(auth_token, data)            # Send mail

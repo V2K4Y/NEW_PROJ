@@ -266,3 +266,61 @@ class NOTIFICATION_PACK_PURCHASE_AFFILIATE(NOTIFICATION):
         if self.mail_data:          # Update the "mail_data_to" with the person trying to test
             self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
         return self.mail_data
+
+
+class NOTIFICATION_DASHBOARD_COUPONPURCHASE_COMPANY_ADMIN(NOTIFICATION):
+    def __init__(self, connection, eg_hosttable_prefix, notification_id, ds_couponpurchase):
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
+        ##################################################################
+        # Notification specific variables
+        '''
+        ds_couponpurchase = {
+            'user_id': None,
+            'date_created': None
+        }
+        '''
+        if not ds_couponpurchase:
+            # In testing cases, ds_couponpurchase is: ""
+            ds_couponpurchase = {'user_id': None, 'date_created': None}
+        self.user_id = ds_couponpurchase['user_id']
+        self.date_created = ds_couponpurchase['date_created']
+        ##################################################################
+
+    async def updateShortcodes(self):
+        shortcode_event = dict()
+        shortcode_audience = await AUD_COMPANY_ADMIN_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+        self.shortcodes = {**shortcode_event, **shortcode_audience}
+
+    async def updateMailData(self):
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
+        if self.mail_data:
+            self.mail_data['to'] = {'name': self.shortcodes['company_admin_name'], 'email': self.shortcodes['company_admin_email']}
+            self.mail_data['attachments'] = await self.getCSVData()
+
+    async def getCSVData(self):
+        print('>> self.date_created', repr(self.date_created))
+        q = "SELECT coupongroup_id, coupon_code FROM eg_%s_coupons WHERE date_created=$1;" % self.eg_hosttable_prefix
+        coupons = await self.connection.fetch(q, self.date_created)
+        print(coupons[0])
+        q = '''
+            SELECT EP.validity
+            FROM eg_coupongroup_package_map AS CPM
+            INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+            WHERE CPM.coupongroup_id=$1 LIMIT 1;
+            '''
+        validity = await self.connection.fetchval(q, coupons[0]['coupongroup_id'])
+        headers = ','.join(['No.', 'Duration (days)', 'Coupon Code'])
+        rows = [','.join([str(idx+1), str(validity), cp['coupon_code']]) for idx, cp in enumerate(coupons)]
+        csv_data = headers + '\n' + '\n'.join(rows)
+        return {'coupons.csv': csv_data}
+
+    async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
+        # Choose a random coupon generation date
+        self.user_id = 1                    # 1 is choosen for historical purpose
+        self.date_created = await self.connection.fetchval("SELECT date_created FROM eg_%s_coupons ORDER BY ID DESC" % self.eg_hosttable_prefix)
+        await self.updateShortcodes()
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix, test_msg_id)
+        if self.mail_data:          # Update the "mail_data_to" with the person trying to test
+            self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
+            self.mail_data['attachments'] = await self.getCSVData()
+        return self.mail_data
