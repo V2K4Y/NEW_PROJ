@@ -24,7 +24,7 @@ function getCouponStatus() {
                         <td class="align-middle">${row[1]}</td>
                         <td class="align-middle">${row[5]}</td>
                         <td class="align-middle">
-                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" title="" data-original-title="">
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="">
                                 <i class="fa fa-info-circle fa-lg"></i>
                             </button>
                         </td>
@@ -102,7 +102,7 @@ function initializeCouponGroupExamsCoveredDetails() {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
             // If id is not present create an array
-            if(! (cg['id'] in COUPON_GROUP_EXAM_LOCATION_DETAILS)) {
+            if(!(cg['id'] in COUPON_GROUP_EXAM_LOCATION_DETAILS)) {
                 COUPON_GROUP_EXAM_LOCATION_DETAILS[cg['id']] = []
             }
             // Either "exam_name" or "section_name" can be present, not both
@@ -119,6 +119,7 @@ function couponQuantityOrGroupChange() {
     // Update the tabke that shows amount to be paid based on coupon group per price value
     var price_per_coupon = COUPON_GROUP_PRICE[$('#coupon_group select').val()];
     var quantity = parseFloat($('#coupon_quantity input').val());
+    var tooltip_data = COUPON_GROUP_EXAM_LOCATION_DETAILS[$('#coupon_group select').val()].join(', ');
     if(isNaN(quantity)) {
         $('#coupon_quantity input').val("1");
         quantity = 1;
@@ -126,12 +127,18 @@ function couponQuantityOrGroupChange() {
     var total_amount = price_per_coupon*quantity;
     var html = `
         <tr>
-            <td>${price_per_coupon}</td>
-            <td>${quantity}</td>
-            <td>${total_amount}</td>
+            <td class="align-middle">
+                <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${tooltip_data}">
+                    <i class="fa fa-info-circle fa-lg"></i>
+                </button>
+            </td>
+            <td class="align-middle">${price_per_coupon}</td>
+            <td class="align-middle">${quantity}</td>
+            <td class="align-middle">${total_amount}</td>
         </tr>`;
     $('#final_price tbody').html(html);
     $('#final_price').fadeIn();
+    $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
 }
 
 function payUsingRazorpay() {
