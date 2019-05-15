@@ -1,6 +1,11 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
+<style>
+    th, td {
+        vertical-align: middle !important;
+    }
+</style>
 {% end %}
 
 {% block main %}
@@ -48,6 +53,8 @@
                                 <table class="table table-sm table-bordered text-center">
                                     <thead>
                                         <tr>
+                                            <th>Validity (days)</th>
+                                            <th>Level Applicable</th>
                                             <th>Exams Covered</th>
                                             <th>Price Per Coupon</th>
                                             <th>Quantity</th>

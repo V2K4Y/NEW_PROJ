@@ -2154,7 +2154,7 @@ class ajaxCoupons(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT CG.ID, CG.group_name, CG.level_applicable, AC.active_count, TC.total_issued, CG.activation_code_only
+                        SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.level_applicable::INTEGER, AC.active_count, TC.total_issued, CG.activation_code_only
                         FROM eg_coupon_groups AS CG
                         INNER JOIN (
                             SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
@@ -2173,26 +2173,26 @@ class ajaxCoupons(BaseHandler):
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], int(ins['level_applicable'])] for ins in insight]
+            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
             self.write_api_response(data)
 
-        elif action == "get_purchasable_coupon_groups":
+        elif action == "get_purchasable_coupon_groups_price":
             # This is used to fill all coupon groups available in the dropdown for purchasing.
             # Currently only type 3 coupons should be allwoed for purchase. Even the coupon issuer function is hard-coded with
             # values that correspond to type 3 only
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, group_name, group_code FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
+                    q = "SELECT id, group_name, group_code, validity::INTEGER FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
                     res = await connection.fetch(q)
-            data = [[dt['id'], dt['group_name'], COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[dt['group_code']]] for dt in res ]
+            data = [[dt['id'], dt['group_name'], dt['validity'], COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[dt['group_code']]] for dt in res ]
             self.write_api_response(data)
 
-        elif action == "get_unlockable_levels_by_cgs":
+        elif action == "get_purchasable_coupon_groups_details":
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Get all the coupons location and covered Levels that are activation_keys only
                     q = '''
-                        SELECT CG.ID, CG.level_applicable::INTEGER, EPMT.package_id, EPMT.exam_id, EE.exam_name, EPMT.section_id, ES.section_name
+                        SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id, EPMT.exam_id, EE.exam_name, EPMT.section_id, ES.section_name
                         FROM eg_coupon_groups AS CG
                         INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
                         INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id

@@ -1,12 +1,13 @@
 "use strict";
 
-var COUPON_GROUP_EXAM_LOCATION_DETAILS = {};    // This will hold the name of levels applciable by the coupon groups
-var COUPON_GROUP_PRICE = {};                    // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
+// Below 2 global variables are from coming from separate API calls hence not kept into same variable.
+var PURCHASABLE_COUPON_GROUP_DETAILS = {};    // Details include 'various exams covered', 'validity', 'level_applicable'
+var PURCHASABLE_COUPON_GROUP_PRICE = {};      // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
 
 window.onload = init();
 
 function init() {
-    initializeCouponGroupExamsCoveredDetails();             // Initialize the data in global variable
+    initializePurchasableCouponGroupsDetails();             // Initialize the data in global variable
     getCouponStatus();
     loadPurchasableCouponGroups();
 }
@@ -21,15 +22,16 @@ function getCouponStatus() {
             $.each(data, function(_, row) {
                 html += `
                     <tr id="cgid_${row[0]}">
-                        <td class="align-middle">${row[1]}</td>
-                        <td class="align-middle">${row[5]}</td>
-                        <td class="align-middle">
+                        <td>${row[1]}</td>
+                        <td>${row[6]}</td>
+                        <td>${row[5]}</td>
+                        <td>
                             <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="">
                                 <i class="fa fa-info-circle fa-lg"></i>
                             </button>
                         </td>
-                        <td class="align-middle">${row[2]}</td>
-                        <td class="align-middle">${row[3]}</td>
+                        <td>${row[2]}</td>
+                        <td>${row[3]}</td>
                     </tr>`;
             });
             html = `
@@ -37,6 +39,7 @@ function getCouponStatus() {
                     <thead class="thead-light">
                         <tr>
                             <th>Coupon Group Name</th>
+                            <th>Validity (days)</th>
                             <th>Level Applicable</th>
                             <th>Exams Covered</th>
                             <th>Total Issued</th>
@@ -59,15 +62,15 @@ function getCouponStatus() {
         }
         $('#coupon_allotment_status .card-body').html(html);
         $('#coupon_allotment_status').fadeIn(1000);             // Fade in card
-        // Update tooltip hover data only if global variabl 'COUPON_GROUP_EXAM_LOCATION_DETAILS' is initialized.
-        // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializeCouponGroupExamsCoveredDetails()".
+        // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
+        // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
         function updateToolTip() {
-            $.each(COUPON_GROUP_EXAM_LOCATION_DETAILS, function(cgid, array_data) {
-                $(`#cgid_${cgid} button[data-toggle="tooltip"]`).attr('data-original-title', array_data.join(', '));
+            $.each(PURCHASABLE_COUPON_GROUP_DETAILS, function(cgid, cg_detail) {
+                $(`#cgid_${cgid} button[data-toggle="tooltip"]`).attr('data-original-title', cg_detail['coverage'].join(', '));
             });
             $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
         }
-        if(Object.keys(COUPON_GROUP_EXAM_LOCATION_DETAILS).length) {
+        if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
             updateToolTip();
         } else {
             // If the global data wasn't initialized at this point try again after 1 second
@@ -78,14 +81,14 @@ function getCouponStatus() {
 
 function loadPurchasableCouponGroups() {
     // Update the purchase card
-    // Its not obtained from API call: initializeCouponGroupExamsCoveredDetails()
+    // Its not obtained from API call: initializePurchasableCouponGroupsDetails()
     // for maximum generalization and also the fact that its resposne needs no grouping.
-    var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups"
+    var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups_price"
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
-            html += `<option value="${dt[0]}">${dt[1]}</option>`;
-            COUPON_GROUP_PRICE[dt[0]] = dt[2];
+            html += `<option value="${dt[0]}">${dt[1]} | ${dt[2]} days</option>`;
+            PURCHASABLE_COUPON_GROUP_PRICE[dt[0]] = dt[3];
         });
         $('#coupon_group select').html(html);
         $('#coupon_group select').prop("selectedIndex", -1);
@@ -93,23 +96,27 @@ function loadPurchasableCouponGroups() {
     });
 }
 
-function initializeCouponGroupExamsCoveredDetails() {
-    // Get a general detail of exams covered by the coupongrpoups.
+function initializePurchasableCouponGroupsDetails() {
+    // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/coupon/status?action=get_unlockable_levels_by_cgs"
+    var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
             // If id is not present create an array
-            if(!(cg['id'] in COUPON_GROUP_EXAM_LOCATION_DETAILS)) {
-                COUPON_GROUP_EXAM_LOCATION_DETAILS[cg['id']] = []
+            if(!(cg['id'] in PURCHASABLE_COUPON_GROUP_DETAILS)) {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']] = {
+                    'coverage': [],
+                    'validity': cg['validity'],
+                    'level_applicable': cg['level_applicable']
+                }
             }
             // Either "exam_name" or "section_name" can be present, not both
             if(cg['exam_name']) {
-                COUPON_GROUP_EXAM_LOCATION_DETAILS[cg['id']].push(cg['exam_name'])
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['exam_name']);
             } else {
-                COUPON_GROUP_EXAM_LOCATION_DETAILS[cg['id']].push(cg['section_name'])
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['section_name']);
             }
         });
     });
@@ -117,9 +124,10 @@ function initializeCouponGroupExamsCoveredDetails() {
 
 function couponQuantityOrGroupChange() {
     // Update the tabke that shows amount to be paid based on coupon group per price value
-    var price_per_coupon = COUPON_GROUP_PRICE[$('#coupon_group select').val()];
+    var cg_id = $('#coupon_group select').val();
+    var price_per_coupon = PURCHASABLE_COUPON_GROUP_PRICE[cg_id];
     var quantity = parseFloat($('#coupon_quantity input').val());
-    var tooltip_data = COUPON_GROUP_EXAM_LOCATION_DETAILS[$('#coupon_group select').val()].join(', ');
+    var tooltip_data = PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['coverage'].join(', ');
     if(isNaN(quantity)) {
         $('#coupon_quantity input').val("1");
         quantity = 1;
@@ -127,14 +135,16 @@ function couponQuantityOrGroupChange() {
     var total_amount = price_per_coupon*quantity;
     var html = `
         <tr>
-            <td class="align-middle">
+            <td>${PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['validity']}</td>
+            <td>${PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['level_applicable']}</td>
+            <td>
                 <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${tooltip_data}">
                     <i class="fa fa-info-circle fa-lg"></i>
                 </button>
             </td>
-            <td class="align-middle">${price_per_coupon}</td>
-            <td class="align-middle">${quantity}</td>
-            <td class="align-middle">${total_amount}</td>
+            <td>${price_per_coupon}</td>
+            <td>${quantity}</td>
+            <td>${total_amount}</td>
         </tr>`;
     $('#final_price tbody').html(html);
     $('#final_price').fadeIn();
