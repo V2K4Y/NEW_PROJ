@@ -2291,6 +2291,11 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid):
     ds_couponpurchase = {'user_id': self.current_user, 'date_created': date_created}
     await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_COUPONPURCHASE", "COMPANY_ADMIN", ds_couponpurchase)
 
+    # Update the coupon pop-up JSON
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
+
 async def allotCouponsPostPurchase(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity):
     '''
     This function is strictly for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled

@@ -305,6 +305,22 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                     ORDER BY L2.popularity, L3.popularity, L4.popularity;
                     ''' % eg_hosttable_prefix
+            elif grp['level_applicable'] == 3:
+                q = '''
+                    SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EPM.l3_id, EP.pack_name
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    ORDER BY L3.popularity, L4.popularity;
+                    ''' % eg_hosttable_prefix
             else:
                 continue
             res = await connection.fetch(q, grp['id'])
