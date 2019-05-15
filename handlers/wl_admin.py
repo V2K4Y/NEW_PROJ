@@ -2173,7 +2173,7 @@ class ajaxCoupons(BaseHandler):
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only']] for ins in insight]
+            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], int(ins['level_applicable'])] for ins in insight]
             self.write_api_response(data)
 
         elif action == "get_purchasable_coupon_groups":
@@ -2185,6 +2185,23 @@ class ajaxCoupons(BaseHandler):
                     q = "SELECT id, group_name, group_code FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
                     res = await connection.fetch(q)
             data = [[dt['id'], dt['group_name'], COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[dt['group_code']]] for dt in res ]
+            self.write_api_response(data)
+
+        elif action == "get_unlockable_levels_by_cgs":
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Get all the coupons location and covered Levels that are activation_keys only
+                    q = '''
+                        SELECT CG.ID, CG.level_applicable::INTEGER, EPMT.package_id, EPMT.exam_id, EE.exam_name, EPMT.section_id, ES.section_name
+                        FROM eg_coupon_groups AS CG
+                        INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
+                        INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
+                        LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
+                        LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
+                        WHERE CG.activation_code_only = true ORDER BY EE.popularity, ES.popularity;
+                        '''
+                    coupon_groups_insight = await connection.fetch(q)
+            data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)
 
     @userLevel6

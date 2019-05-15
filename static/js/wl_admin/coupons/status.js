@@ -1,10 +1,12 @@
 "use strict";
 
-var COUPON_GROUP_PRICE = {};            // This will hold the price per coupon for the end user
+var COUPON_GROUP_EXAM_LOCATION_DETAILS = {};    // This will hold the name of levels applciable by the coupon groups
+var COUPON_GROUP_PRICE = {};                    // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
 
 window.onload = init();
 
 function init() {
+    initializeCouponGroupExamsCoveredDetails();             // Initialize the data in global variable
     getCouponStatus();
     loadPurchasableCouponGroups();
 }
@@ -18,8 +20,14 @@ function getCouponStatus() {
         if(data.length) {
             $.each(data, function(_, row) {
                 html += `
-                    <tr>
+                    <tr id="cgid_${row[0]}">
                         <td class="align-middle">${row[1]}</td>
+                        <td class="align-middle">${row[5]}</td>
+                        <td class="align-middle">
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" title="" data-original-title="">
+                                <i class="fa fa-info-circle fa-lg"></i>
+                            </button>
+                        </td>
                         <td class="align-middle">${row[2]}</td>
                         <td class="align-middle">${row[3]}</td>
                     </tr>`;
@@ -29,6 +37,8 @@ function getCouponStatus() {
                     <thead class="thead-light">
                         <tr>
                             <th>Coupon Group Name</th>
+                            <th>Level Applicable</th>
+                            <th>Exams Covered</th>
                             <th>Total Issued</th>
                             <th>Currently Available</th>
                         </tr>
@@ -48,12 +58,28 @@ function getCouponStatus() {
                 </div>`;
         }
         $('#coupon_allotment_status .card-body').html(html);
-        $('#coupon_allotment_status').fadeIn(1000);
+        $('#coupon_allotment_status').fadeIn(1000);             // Fade in card
+        // Update tooltip hover data only if global variabl 'COUPON_GROUP_EXAM_LOCATION_DETAILS' is initialized.
+        // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializeCouponGroupExamsCoveredDetails()".
+        function updateToolTip() {
+            $.each(COUPON_GROUP_EXAM_LOCATION_DETAILS, function(cgid, array_data) {
+                $(`#cgid_${cgid} button[data-toggle="tooltip"]`).attr('data-original-title', array_data.join(', '));
+            });
+            $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
+        }
+        if(Object.keys(COUPON_GROUP_EXAM_LOCATION_DETAILS).length) {
+            updateToolTip();
+        } else {
+            // If the global data wasn't initialized at this point try again after 1 second
+            setTimeout(updateToolTip, 1000);
+        }
     });
 }
 
 function loadPurchasableCouponGroups() {
     // Update the purchase card
+    // Its not obtained from API call: initializeCouponGroupExamsCoveredDetails()
+    // for maximum generalization and also the fact that its resposne needs no grouping.
     var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups"
     $.getJSON(url, function(resp) {
         var html = "";
@@ -64,6 +90,28 @@ function loadPurchasableCouponGroups() {
         $('#coupon_group select').html(html);
         $('#coupon_group select').prop("selectedIndex", -1);
         $('#coupon_purchase').fadeIn(1000);
+    });
+}
+
+function initializeCouponGroupExamsCoveredDetails() {
+    // Get a general detail of exams covered by the coupongrpoups.
+    // Currently its not obtained with the API call: loadPurchasableCouponGroups()
+    // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
+    var url = "/api/v1/coupon/status?action=get_unlockable_levels_by_cgs"
+    $.getJSON(url, function(resp) {
+        // Update global variable for later re-use
+        $.each(resp.result.data, function(_, cg) {
+            // If id is not present create an array
+            if(! (cg['id'] in COUPON_GROUP_EXAM_LOCATION_DETAILS)) {
+                COUPON_GROUP_EXAM_LOCATION_DETAILS[cg['id']] = []
+            }
+            // Either "exam_name" or "section_name" can be present, not both
+            if(cg['exam_name']) {
+                COUPON_GROUP_EXAM_LOCATION_DETAILS[cg['id']].push(cg['exam_name'])
+            } else {
+                COUPON_GROUP_EXAM_LOCATION_DETAILS[cg['id']].push(cg['section_name'])
+            }
+        });
     });
 }
 
