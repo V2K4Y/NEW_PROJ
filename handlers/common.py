@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated
 
-from settings import seo_transform
+from settings import seo_transform, userHasActivePackageForTest
 
 from .base import BaseHandler
 from .sso_utils import crossDomainCookie_DELETE
@@ -156,9 +156,19 @@ class ECatalog_L2Single(BaseHandler):
 class TestApp(BaseHandler):
     @authenticated
     async def get(self, l5_id):
-        if self.current_user and self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self, l5_id=int(l5_id)):
+        l5_id = int(l5_id)
+        ############################################################################################
+        # Recritment Portal specific requirement
+        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+            if await testAlreadySubmitted(self, l5_id=l5_id):
                 return self.redirect("/exams/recruitment_test_status")
+        ############################################################################################
+        # Check if user is eligible to open the test using any active package check
+        if not await userHasActivePackageForTest(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, l5_id):
+            self.set_status(401)
+            return self.render("unauthorized_test_access.html")
+        ############################################################################################
+
         if self.isMobile():
             self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:

@@ -98,6 +98,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
     12. sendMailNotification()            : Send e-mail notification
     13. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
+    14. userHasActivePackageForTest()     : Check whether a user is allowed to access the current "exam" using "user_id" & "test_id"
 '''
 
 def seo_transform(x):
@@ -498,6 +499,32 @@ def requestHandlerErrorLogging(request, exc_info):
     lines = "%s%s\n\n" % (traceback_lines, signature)
     with open('tornado_error.log', 'a') as f:
         f.write(lines)
+
+
+async def userHasActivePackageForTest(pool, eg_hosttable_prefix, user_id, test_id):
+    '''
+    Check whether a user is allowed to access the current exam using user_id & test_id
+    '''
+    async with pool.acquire() as connection:
+        # If test is free no need to check below
+        q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
+        test_free = await connection.fetchval(q, test_id)
+        if test_free:
+            return True
+        else:
+            # Get currently active packages
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_%s_user_id_package_map AS UIPM
+                INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
+                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
+                INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                WHERE UIPM.user_id=$1 AND L5.ID = $2;
+                ''' % eg_hosttable_prefix
+            allowed = await connection.fetchval(q, user_id, test_id)
+            if allowed == 1:
+                return True
+    return False
 
 
 ################################################################################################################################
