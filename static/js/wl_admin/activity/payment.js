@@ -174,19 +174,18 @@ function createTable(FILTER_DATA) {
     $.each(FILTER_DATA, function (index, da) {
         html += `
             <tr>
-                <td>${index + 1}</td>
-                <td>${da[0]}</td>
-                <td>${da[1]}</td>
-                <td>${da[2]}</td>
-                <td>${da[6]}</td>
-                <td>${da[3]}</td>
-                <td>${da[4]}</td>
-                <td>
+                <td class="align-middle">${index + 1}</td>
+                <td class="align-middle">${da[0]}</td>
+                <td class="align-middle">${da[1]}</td>
+                <td class="align-middle">${da[2]}</td>
+                <td class="align-middle">${da[6]}</td>
+                <td class="align-middle">${da[3]}</td>
+                <td class="align-middle">${da[4]}</td>
+                <td class="align-middle">
                     <div>${nonDevReadableDateTime(da[5])}</div>
                     <div class="small text-muted">${getTimeDifference(da[5])}</div>
                 </td>
-            </tr>
-        `;
+            </tr>`;
     });
     $('#card_transactions_table table tbody').html(html);
 }

@@ -51,7 +51,7 @@ function updateCard2() {
                         <td class="align-middle">${showFormattedDate(data[6])}</td>
                         <td class="align-middle">${showFormattedDate(data[7])}</td>
                         <td class="align-middle">
-                            <button class="btn btn-sm btn-success animated fadeIn mt-1" type="button" value="${data[3]}" onclick="fetch_tests(this.value)" href="#myModal" data-toggle="modal">Report</button>
+                            <button class="btn btn-sm btn-primary animated fadeIn mt-1" type="button" value="${data[3]}" onclick="fetch_tests(this.value)" href="#myModal" data-toggle="modal">Check Reports</button>
                             <!-- <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="${data[3]}" onclick="editSchedule(this.value)">Edit/Create New</button> -->
                             <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="${data[3]}" onclick="deleteSchedule(this.value)">Delete</button>
                         </td>
@@ -266,7 +266,8 @@ function fetch_tests(obj) {
                         <td class="align-middle">${idx+1}</td>
                         <td class="align-middle">${dt[1]}</td>
                         <td class="align-middle">
-                            <button class="btn btn-sm btn-success animated fadeIn mt-1" type="button" value="${dt[0]}" onclick="generate_report(${obj}, this.value)">Download</button>
+                            <button class="btn btn-sm btn-primary" type="button" value="${dt[0]}" onclick="generate_report(${obj}, this.value)">View</button>
+                            <button class="btn btn-sm btn-success" type="button" value="${dt[0]}" onclick="generate_report(${obj}, this.value, true)">Download PDF</button>
                         </td>
                     </tr>`;
         });
@@ -284,10 +285,11 @@ function fetch_tests(obj) {
                     </tbody>
                 </table>`;
         $('#sch_tests_table').html(html);
+        $('[data-toggle="tooltip"]').tooltip();
     });
 }
 
-function generate_report(sch_id, test_id) {
+function generate_report(sch_id, test_id, download_pdf=false) {
     // Generate PDF for schedule showing report of different students according to ranks
     var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_report_data&sch_id=${sch_id}&test_id=${test_id}`;
     $.getJSON(url, function(resp) {
@@ -334,20 +336,22 @@ function generate_report(sch_id, test_id) {
                         </tbody>
                     </table>`;
             $('#schedule_report_page').html(html);
-            // Convert the table into pdf
-            var pdf = new jsPDF();
-            pdf.autoTable({
-                html: '#schedule_report_table',
-                theme: 'grid',
-                styles: {valign: 'middle', halign: 'center'},
-                columnStyles: {
-                    0: {columnWidth: 12}
-                }
-            });
-            pdf.save('Schedule Report.pdf');
+            if(download_pdf) {
+                // Convert the table into pdf
+                var pdf = new jsPDF();
+                pdf.autoTable({
+                    html: '#schedule_report_table',
+                    theme: 'grid',
+                    styles: {valign: 'middle', halign: 'center'},
+                    columnStyles: {
+                        0: {columnWidth: 12}
+                    }
+                });
+                pdf.save('Schedule Report.pdf');
+            }
         } else{
             // If no one has given test till now
-            $('#schedule_report_page').html(`<div style="text-align: center;"><h3><b>No Student has given the test.</b></h3></div>`);
+            $('#schedule_report_page').html(`<div style="text-align: center;"><h4><b>No student has given the test</b></h4></div>`);
         }
     });
 }
