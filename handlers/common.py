@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated
 
-from settings import seo_transform, userHasActivePackageForTest
+from settings import seo_transform, userTestAccessEligibility
 
 from .base import BaseHandler
 from .sso_utils import crossDomainCookie_DELETE
@@ -162,11 +162,12 @@ class TestApp(BaseHandler):
         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
             if await testAlreadySubmitted(self, l5_id=l5_id):
                 return self.redirect("/exams/recruitment_test_status")
-        ############################################################################################
-        # Check if user is eligible to open the test using any active package check
-        if not await userHasActivePackageForTest(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, l5_id):
+       ############################################################################################
+        # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
+        allowed_status, error_msg = await userTestAccessEligibility(self, l5_id)
+        if not allowed_status:
             self.set_status(401)
-            return self.render("unauthorized_test_access.html")
+            return self.render("unauthorized_test_access.html", error_msg=error_msg)
         ############################################################################################
 
         if self.isMobile():

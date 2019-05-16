@@ -98,7 +98,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
     12. sendMailNotification()            : Send e-mail notification
     13. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
-    14. userHasActivePackageForTest()     : Check whether a user is allowed to access the current "exam" using "user_id" & "test_id"
+    14. userTestAccessEligibility()         : Check whether a user is allowed to access the current "exam" based in subscription ( and additional check of test allotment if CLAP is enabled)
 '''
 
 def seo_transform(x):
@@ -501,18 +501,22 @@ def requestHandlerErrorLogging(request, exc_info):
         f.write(lines)
 
 
-async def userHasActivePackageForTest(pool, eg_hosttable_prefix, user_id, test_id):
+async def userTestAccessEligibility(self, test_id):
     '''
-    Check whether a user is allowed to access the current exam using user_id & test_id
+    Check whether a user is allowed to access the current exam based on active subscription of package,
+    and occasional allotment of test to user's batch, if classroom assistance program is enabled for that domain.
+
+    Its return type is: (status, error_message)
+    "error_message" is empty if status is True
     '''
-    async with pool.acquire() as connection:
+    async with self.settings['pool'].acquire() as connection:
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
         test_free = await connection.fetchval(q, test_id)
         if test_free:
-            return True
+            return (True, "")
         else:
-            # Get currently active packages
+            # Check if user has currently active package
             q = '''
                 SELECT COUNT(1)
                 FROM eg_%s_user_id_package_map AS UIPM
@@ -520,11 +524,29 @@ async def userHasActivePackageForTest(pool, eg_hosttable_prefix, user_id, test_i
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 WHERE UIPM.user_id=$1 AND L5.ID = $2;
-                ''' % eg_hosttable_prefix
-            allowed = await connection.fetchval(q, user_id, test_id)
-            if allowed == 1:
-                return True
-    return False
+                ''' % self.eg_hosttable_prefix
+            active_subscription = await connection.fetchval(q, self.current_user, test_id)
+            if active_subscription >= 1:
+                if self.eg_hosttable_meta['ft_allow_clap']:
+                    # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_%s_group_user_map AS GUM
+                        INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = GUM.user_group_id
+                        INNER JOIN eg_%s_test_schedule_l5_map AS TSLM ON TSLM.sch_id = TS.ID
+                        WHERE GUM.user_id = $1 AND TSLM.l5_id = $2;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    test_alloted = await connection.fetchval(q, self.current_user, test_id)
+                    if test_alloted:
+                        return (True, "")
+                    else:
+                        return (False, "This test hasn't been scheduled to you by the administrator yet.")
+                else:
+                    # As classroom assistance is disabled, allow to open directly with active subscription
+                    return (True, "")
+            else:
+                return False, "You don't have an active subscription to view the test."
+    return (False, "")
 
 
 ################################################################################################################################

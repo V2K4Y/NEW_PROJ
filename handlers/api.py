@@ -16,7 +16,7 @@ from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
-from settings import getCurrentTime, sendMailNotification, seo_transform, userHasActivePackageForTest
+from settings import getCurrentTime, sendMailNotification, seo_transform, userTestAccessEligibility
 
 from .base import BaseHandler
 
@@ -401,10 +401,11 @@ class TestLoad(BaseHandler):
     async def get(self, test_id):
         test_id = int(test_id)
         ############################################################################################
-        # Check if user is eligible to open the test using any active package check
-        if not await userHasActivePackageForTest(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_id):
+        # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
+        allowed_status, error_msg = await userTestAccessEligibility(self, test_id)
+        if not allowed_status:
             self.set_status(401)
-            return self.render("unauthorized_test_access.html")
+            return self.render("unauthorized_test_access.html", error_msg=error_msg)
         ############################################################################################
 
         async with self.settings['pool'].acquire() as connection:
