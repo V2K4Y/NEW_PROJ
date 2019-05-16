@@ -1008,7 +1008,6 @@ class ajaxClassroomUsers(BaseHandler):
 class ajaxClassroomCreateUser(BaseHandler):
     @userLevel5
     async def post(self):
-        print(escape.json_decode(self.request.body))
         data = escape.json_decode(self.request.body)
         user_name = await self.sanitize_input(data['name'])
         user_phone = data['phone']

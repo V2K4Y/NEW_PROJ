@@ -22,6 +22,7 @@ function init() {
     ajax(url, stateCallback);
     document.getElementById("user_qualification").selectedIndex = -1;
 }
+
 function stateCallback(states) {
     var state_dropdown_html = "";
     for (var i=0; i<states.length; ++i) {
@@ -36,6 +37,7 @@ function stateCallback(states) {
    var url = '/static/json/cities.json';
     ajax(url, cityCallback);
 }
+
 function cityCallback(cities) {
     for (var i=0; i<cities.length; ++i) {
         var state_id = cities[i].state_id;
@@ -47,6 +49,7 @@ function cityCallback(cities) {
         }
     }
 }
+
 function updateCities() {
     var city_dropdown_html = "";
     var city_array = state_city_data[document.getElementById("user_state").value];
@@ -56,6 +59,7 @@ function updateCities() {
     document.getElementById("user_city").innerHTML = city_dropdown_html;
     document.getElementById("user_city").selectedIndex = -1;
 }
+
 function create_user() {
     var data = {
         'name': document.getElementById("user_name").value,
@@ -66,12 +70,25 @@ function create_user() {
         'city': document.getElementById("user_city").value,
         'qualification': document.getElementById("user_qualification").value
     }
+
+    // Check form validity
+    if (!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return;
+    }
+
+    // Ensure data is valid
+    if(data.phone.length != 10) {
+        generateAlert(false, "Phone number should have 10 digits only !");
+        return;
+    }
+
     var xmlhttp = new XMLHttpRequest();
     xmlhttp.onreadystatechange = function () {
         if (this.readyState == 4 && this.status == 200) {
             var myArr = JSON.parse(this.responseText);
             if(myArr.status) {
-                generateAlert(true, 'Success');
+                generateAlert(true, 'User added successfully');
             }
             else {
                 generateAlert(false, myArr.msg);
@@ -84,6 +101,7 @@ function create_user() {
     xmlhttp.send(JSON.stringify(data));
     return (false);
 }
+
 function resetUser() {
     document.getElementById("user_name").value = '';
     document.getElementById("user_phone").value = '';
