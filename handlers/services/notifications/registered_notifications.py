@@ -51,7 +51,7 @@ async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_host
         # And because its done locally in this fucntion only, it implies that message will be ours, but shortcodes will be for the WL Client
         q = "SELECT audience_name FROM eg_notifications WHERE ID=$1;"
         audience_name = await connection.fetchval(q, notification_id)
-        if audience_name in ['COMPANY_ADMIN']:
+        if audience_name in ['COMPANY_ADMIN', 'AFFILIATE']:
             eg_hosttable_prefix = 1
         ######################################################################################################################
         q = '''
