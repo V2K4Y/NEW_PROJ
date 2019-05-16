@@ -151,76 +151,110 @@ function couponQuantityOrGroupChange() {
     $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
 }
 
-function payUsingRazorpay() {
+function paymentHandler() {
     // Update back-end server to initiate pre-payment phase and obtain the 
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
     }
-    $("#signupLoadingPayment").show();
+    // Check if it qualifies for zero payment or razorpay
+    if(isNaN(quantity)) {
+        $('#coupon_quantity input').val("1");
+        quantity = 1;
+    }
+
+    var url = '/api/v1/coupon/status?action=payment_handler';
     var coupongroup_id = $('#coupon_group select').val();
     var quantity = $('#coupon_quantity input').val();
-    var url = '/api/v1/coupon/status?action=payment_handler';
-    var formData = new FormData();
-    formData.append('quantity', quantity);
-    formData.append('coupongroup_id', coupongroup_id);
-    formData.append('gateway_type', 'razor');
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function (resp) {
-            if(resp.status){
-                $("#signupLoadingPayment").hide();
-                var data = resp.result.data;
-                var options = {
-                    'key': data.key,
-                    'amount': data.amount,
-                    'name': data.name,
-                    'description': data.description,
-                    'order_id': data.order_id,
-                    'prefill': {
-                        'name': data.prefil.name,
-                        'email': data.prefil.email,
-                        'contact': data.prefil.phone
-                    },
-                    'handler': razorpay_response
+
+    var formData = {
+        'quantity': quantity,
+        'coupongroup_id': coupongroup_id,
+        'gateway_type': 'razor'                 // As documented in api.py as well, even for zero payment gateway should be razor
+    }
+
+    var price_per_coupon = PURCHASABLE_COUPON_GROUP_PRICE[coupongroup_id];
+    var total_amount = price_per_coupon*quantity;
+    if(total_amount == 0) {
+        zeroPayHandler(url, formData);
+    } else if(total_amount > 0) {
+        razorPayHandler(url, formData);
+    } else {
+        alert("Wrong amount calculation");
+    }
+}
+
+function zeroPayHandler(url, formData) {
+    $.post(url, formData).done(function(resp) {
+        if (resp.status) {
+            var url = '/api/v1/coupon/status?action=payment_success&type=zeropay';
+            var formData = {
+                'gateway_txnid': resp.result.data.txnid
+            };
+            console.log('>> 193', resp);
+            $.post(url, formData).done(function(resp) {
+                console.log('>> 195', resp);
+                if(resp.status) {
+                    window.location.reload();
+                } else {
+                    alert(resp.msg);
                 }
-                var rzp1 = new Razorpay(options);
-                rzp1.open();
-            }
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            }).fail(function() {
+                alert("Error in zeropay post-payment request");
+            });
+        } else {
+            alert(resp.msg);
         }
+    }).fail(function() {
+        alert("Error in zeropay pre-payment request");
     });
+}
+
+function razorPayHandler(url, formData) {
+    $("#signupLoadingPayment").show();
+    $.post(url, formData).done(function(resp) {
+        if(resp.status) {
+            $("#signupLoadingPayment").hide();
+            var data = resp.result.data;
+            var options = {
+                'key': data.key,
+                'amount': data.amount,
+                'name': data.name,
+                'description': data.description,
+                'order_id': data.order_id,
+                'prefill': {
+                    'name': data.prefil.name,
+                    'email': data.prefil.email,
+                    'contact': data.prefil.phone
+                },
+                'handler': razorpay_response
+            }
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        } else {
+            alert("Error in razorpay pre-payment response");
+        }
+    }).fail(function() {
+        alert("Error in razorpay pre-payment request");
+    })
 }
 
 function razorpay_response(result) {
     // Update backend with details received, to get it verified with razorpay server, and complete the transaction
     var url = '/api/v1/coupon/status?action=payment_success';
-    var formData = new FormData();
-    formData.append('order_id', result.razorpay_order_id);
-    formData.append('payment_id', result.razorpay_payment_id);
-    formData.append('signature', result.razorpay_signature);
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function (resp) {
-            generateAlert(true, "Succesfully Updated");
-            window.location.href = "/wl_admin/coupons/status";
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong! Please try again later!");
+    var formData = {
+        'order_id': result.razorpay_order_id,
+        'payment_id': result.razorpay_payment_id,
+        'signature': result.razorpay_signature
+    }
+    $.post(url, formData).done(function(resp) {
+        if(resp.status) {
+            window.location.reload();
+        } else {
+            alert(resp.msg);
         }
+    }).fail(function() {
+        alert("Error in razorpay post-payment request");
     });
 }
 

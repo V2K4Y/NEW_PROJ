@@ -2261,7 +2261,8 @@ class PayUMoneyPostPayment(BaseHandler):
 
 async def verifyrazorPayPostPayment(payment_id, order_id, signature):
     '''
-    This function is separated for re-use in other places like coupon payment in wl-admin
+    This function is separated for re-use in other places like coupon payment in wl-admin.
+    So be careful about modifying changes here.
     '''
     resp = {'status': False, 'msg': None, 'result': None}
 

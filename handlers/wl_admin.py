@@ -16,7 +16,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       updatePackInfo, sendMailNotification)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
-                  verifyrazorPayPostPayment)
+                  verifyrazorPayPostPayment, zeroAmountPrePayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
@@ -2224,22 +2224,26 @@ class ajaxCoupons(BaseHandler):
                     coupongroup_code = await connection.fetchval(q, coupongroup_id)
 
             # Calculate final amount from coupongroup_code & quantity
-            final_amount = COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[coupongroup_code] * quantity
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
+            final_amount = COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[coupongroup_code] * quantity
 
-            # pack is just kept so that the razorpay handler defined in api.py can be re-used
-            pack = {
-                'id': coupongroup_id,
-                'pack_name': ''
-            }
-
-            # Use payment gateway
-            gateway_txnid = await razorPayPrePayment(self, txnid, pack, final_amount, user)
-            if not gateway_txnid:
-                return self.write_api_response("", False, "No gateway_txnid received")
+            if final_amount > 0:
+                # pack is just kept so that the razorpay handler defined in api.py can be re-used
+                pack = {
+                    'id': coupongroup_id,
+                    'pack_name': ''
+                }
+                # Use payment gateway
+                gateway_txnid = await razorPayPrePayment(self, txnid, pack, final_amount, user)
+                if not gateway_txnid:
+                    return self.write_api_response("", False, "No gateway_txnid received")
+                else:
+                    # razorPayPrePayment() is responsible for writing the resposne. Hence you won't find it here
+                    pass
             else:
-                # razorPayPrePayment() is responsible for writing the resposne. Hence you won't find it here
-                pass
+                # Payment gateways can be bypassed for zero amounts. Also zeroAmountPrePayment() is responsible for writing the resposne. Hence you won't find it here.
+                gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
+                gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
             # Updating the temporary transaction data in eg_coupon_group_payment_temp_session for verification in post-payment-gateway phase
             async with self.settings['pool'].acquire() as connection:
@@ -2250,20 +2254,34 @@ class ajaxCoupons(BaseHandler):
 
         elif action == 'payment_success':
             # this function is called by razorpay when razorpay handler is called it opens connection and verifies the status of payment
-            payment_id = self.get_argument('payment_id')
-            order_id = self.get_argument('order_id')
-            signature = self.get_argument('signature')
-
-            # Verify Signature
-            payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature)
-            if payment_response['status']:
-                # Authorize payment in local table on success and send notification
-                result = payment_response['result']
-                await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
-                # Return response
-                self.write_api_response(1)
+            zeropay = self.get_argument('type', None) == 'zeropay'
+            if zeropay:
+                gateway_txnid = self.get_body_argument('gateway_txnid')
+                # Verify using "gateway_txnid" whether this transaction really amounts to 0 using temp session entry
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT amount FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1;"
+                        amount = await connection.fetchval(q, gateway_txnid)
+                if amount == 0:
+                    await awaitCouponPaymentSuccess(self, gateway_txnid)
+                    return self.write_api_response(1)
+                else:
+                    return self.write_api_response("", False, "Invalid transaction. Doesn't belong to zeropay.")
             else:
-                return self.write_api_response("", False, payment_response['msg'])
+                payment_id = self.get_body_argument('payment_id')
+                order_id = self.get_body_argument('order_id')
+                signature = self.get_body_argument('signature')
+
+                # Verify Signature
+                payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature)
+                if payment_response['status']:
+                    # Authorize payment in local table on success and send notification
+                    result = payment_response['result']
+                    await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
+                    # Return response
+                    return self.write_api_response(1)
+                else:
+                    return self.write_api_response("", False, payment_response['msg'])
 
 
 async def awaitCouponPaymentSuccess(self, gateway_txnid):
