@@ -268,6 +268,7 @@ function fetch_tests(obj) {
                         <td class="align-middle">
                             <button class="btn btn-sm btn-primary" type="button" value="${dt[0]}" onclick="generate_report(${obj}, this.value)">View</button>
                             <button class="btn btn-sm btn-success" type="button" value="${dt[0]}" onclick="generate_report(${obj}, this.value, true)">Download PDF</button>
+                            <button class="btn btn-sm btn-warning send_mail_disabled" type="button" data-toggle="tooltip" data-placement="right" title="" data-original-title="Mail test report to students that have attempted ${dt[1]}" style="opacity: 0.65;">Send Mail</button>
                         </td>
                     </tr>`;
         });
@@ -349,7 +350,7 @@ function generate_report(sch_id, test_id, download_pdf=false) {
                 });
                 pdf.save('Schedule Report.pdf');
             }
-        } else{
+        } else {
             // If no one has given test till now
             $('#schedule_report_page').html(`<div style="text-align: center;"><h4><b>No student has given the test</b></h4></div>`);
         }
