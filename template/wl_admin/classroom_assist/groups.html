@@ -18,7 +18,7 @@
         <div class="card">
             <form action="/api/v1/wl_admin/classroom_assist/groups" method="POST" enctype="multipart/form-data">
                 <div class="card-header">
-                    <i class="fa fa-align-justify"></i><strong>Add Batch</strong>
+                    <i class="fa fa-align-justify"></i><strong>Add New Batch</strong>
                 </div>
                 <div class="card-body">
                     <div class="form-group row justify-content-center">
@@ -47,7 +47,7 @@
     <div class="col-sm-12 col-md-10">
         <div class="card">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i><strong>Existing Batch</strong>
+                <i class="fa fa-align-justify"></i><strong>Existing Batches</strong>
             </div>
             <div class="card-body">
                 <div id="existing_groups">
@@ -71,13 +71,13 @@
                     <div role="tabpanel">
                         <!-- Nav tabs -->
                         <ul class="nav nav-tabs" id="myTab" role="tablist">
-                            <li class="nav-item active">
-                                <a class="nav-link active" id="nav_active_tests" href="#tab_scheduled_tests" aria-controls="tab_scheduled_tests"
-                                    role="tab" data-toggle="tab" aria-selected="true">Schedules Alloted</a>
-                            </li>
                             <li class="nav-item">
-                                <a class="nav-link" id="nav_alloted_students" href="#tab_alloted_students"
+                                <a class="nav-link active" id="nav_alloted_students" href="#tab_alloted_students"
                                     aria-controls="tab_alloted_students" role="tab" data-toggle="tab" aria-selected="true">Students Alloted</a>
+                            </li>
+                            <li class="nav-item active">
+                                <a class="nav-link" id="nav_active_tests" href="#tab_scheduled_tests" aria-controls="tab_scheduled_tests"
+                                    role="tab" data-toggle="tab" aria-selected="true">Schedules Alloted</a>
                             </li>
                         </ul>
                         <!-- Tab panes -->
