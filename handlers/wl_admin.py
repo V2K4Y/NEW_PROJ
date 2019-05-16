@@ -172,6 +172,11 @@ class ClassroomAssistUsers(BaseHandler):
     def get(self):
         self.render("wl_admin/classroom_assist/users.html", rdata=self.eg_hosttable_meta)
 
+class ClassroomAssistCreateUser(BaseHandler):
+    @userLevel5
+    def get(self):
+        self.render("wl_admin/classroom_assist/create_user.html", rdata=self.eg_hosttable_meta)
+
 class ClassroomAssistSchedules(BaseHandler):
     @userLevel5
     def get(self):
@@ -1000,6 +1005,43 @@ class ajaxClassroomUsers(BaseHandler):
         else:
             raise HTTPError(500)
 
+class ajaxClassroomCreateUser(BaseHandler):
+    @userLevel5
+    async def post(self):
+        print(escape.json_decode(self.request.body))
+        data = escape.json_decode(self.request.body)
+        user_name = await self.sanitize_input(data['name'])
+        user_phone = data['phone']
+        user_email = await self.sanitize_input(data['email'])
+        user_pass = await self.sanitize_input(data['password'])
+        state = await self.sanitize_input(data['state'])
+        city = await self.sanitize_input(data['city'])
+        qualification = await self.sanitize_input(data['qualification'])
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Phone Check
+                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                if await connection.fetchval(q, user_phone):
+                    self.settings['log'].info(" >> Phone number already registered with user.")
+                    return self.write_api_response("", False, 'Phone number already registered with user.')
+                # Email Check
+                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                if await connection.fetchval(q, user_email):
+                    self.settings['log'].info(" >> Email already registered with user.")
+                    return self.write_api_response("", False, 'Email already registered with user.')
+                ####################################
+                # Insert into eg_users
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
+                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone)
+                # Insert into eg_usermeta
+                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', $2), \
+                                                                                    ($1, 'state', $3), \
+                                                                                    ($1, 'qualification', $4), \
+                                                                                    ($1, 'coi', '[]'), \
+                                                                                    ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
+                await connection.execute(q, uid, city, state, qualification)
+        return self.write_api_response(1)
 
 class ajaxClassroomSchedules(BaseHandler):
     @userLevel5
