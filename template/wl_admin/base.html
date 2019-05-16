@@ -46,128 +46,164 @@
                             <i class="nav-icon icon-speedometer"></i> Dashboard
                         </a>
                     </li>
-                    <li class="nav-title">Activity</li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/activity/student">
-                            <i class="nav-icon cui-user"></i>Student Activity
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/activity/payment">
-                            <i class="nav-icon cui-dollar"></i>Payment Activity
-                        </a>
-                    </li>
-                    {% if rdata['ft_allow_offline_pay'] %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/activity/payment_offline">
-                            <i class="nav-icon fa fa-money"></i></i>Offline Payment
-                        </a>
-                    </li>
-                    {% end %}
-                    <li class="nav-title">Content</li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/content/import_from_edugorilla">
-                            <i class="nav-icon icon-drop"></i>Import from EduGorilla
-                        </a>
-                    </li>
                     <li class="nav-item nav-dropdown">
-                        <a class="nav-link nav-dropdown-toggle" href="#">
-                            <i class="nav-icon icon-cloud-upload"></i>Upload Exclusive
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                            Activity
                         </a>
                         <ul class="nav-dropdown-items">
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/content/add_test">
-                                    <i class="nav-icon icon-book-open"></i>Add Test
+                                <a class="nav-link" href="/wl_admin/activity/student">
+                                    <i class="nav-icon cui-user"></i>Student Activity
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/content/add_categories">
-                                    <i class="nav-icon icon-tag icons"></i>Add Categories
+                                <a class="nav-link" href="/wl_admin/activity/payment">
+                                    <i class="nav-icon cui-dollar"></i>Payment Activity
                                 </a>
                             </li>
+                            {% if rdata['ft_allow_offline_pay'] %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/content/publish_pending">
-                                    <i class="nav-icon icon-feed"></i>Publish Pending Test
+                                <a class="nav-link" href="/wl_admin/activity/payment_offline">
+                                    <i class="nav-icon fa fa-money"></i></i>Offline Payment
                                 </a>
                             </li>
+                            {% end %}
+                        </ul>
+                    </li>
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                            Content
+                        </a>
+                        <ul class="nav-dropdown-items">
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/content/add_question">
-                                    <i class="nav-icon icon-pencil"></i>Edit / Insert Question
+                                <a class="nav-link" href="/wl_admin/content/import_from_edugorilla">
+                                    <i class="nav-icon icon-drop"></i>Import from EduGorilla
+                                </a>
+                            </li>
+                            <li class="nav-item nav-dropdown">
+                                <a class="nav-link nav-dropdown-toggle" href="#">
+                                    <i class="nav-icon icon-cloud-upload"></i>Upload Exclusive
+                                </a>
+                                <ul class="nav-dropdown-items">
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="/wl_admin/content/add_test">
+                                            <i class="nav-icon icon-book-open"></i>Add Test
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="/wl_admin/content/add_categories">
+                                            <i class="nav-icon icon-tag icons"></i>Add Categories
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="/wl_admin/content/publish_pending">
+                                            <i class="nav-icon icon-feed"></i>Publish Pending Test
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="/wl_admin/content/add_question">
+                                            <i class="nav-icon icon-pencil"></i>Edit / Insert Question
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/content/delete">
+                                    <i class="nav-icon cui-circle-x"></i>Delete Exams
                                 </a>
                             </li>
                         </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/content/delete">
-                            <i class="nav-icon cui-circle-x"></i>Delete Exams
-                        </a>
-                    </li>
 
                     {% if rdata['ft_allow_clap'] %}
-                    <li class="nav-title">Classroom Assistance</li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/classroom_assist/users">
-                            <i class="nav-icon icon-user"></i>Users
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                            Classroom Assistance
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/classroom_assist/schedules">
-                            <i class="nav-icon icon-calendar"></i>Schedules
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/classroom_assist/groups">
-                            <i class="nav-icon icon-people"></i>Batches
-                        </a>
-                    </li>
-                    {% end %}
-                    <li class="nav-title">Packages</li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/packages/view">
-                            <i class="nav-icon icon-grid"></i>View
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/packages/edit_price">
-                            <i class="nav-icon cui-graph"></i>Edit Price
-                        </a>
-                    </li>
-                    <li class="nav-title">Coupons</li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/coupons/status">
-                            <i class="nav-icon cui-credit-card"></i>Status / Purchase
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/coupons/allot_activation_key">
-                            <i class="nav-icon cui-location-pin"></i>Allot Student
-                        </a>
-                    </li>
-                    <li class="nav-title">Customize Website</li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/settings/customize_homepage">
-                            <i class="nav-icon icon-home"></i>Customize Homepage
-                        </a>
-                    </li>
-                    {% if rdata['ft_allow_l2_single'] %}
-                    <!-- This is intentionally kept "get" as its meant for our use only. And "/admin" would be too boring for Ops people to use it in. -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/L2_single_page_description">
-                            <i class="nav-icon icon-layers"></i>Customize Singlepage
-                        </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/classroom_assist/users">
+                                    <i class="nav-icon icon-user"></i>Users
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/classroom_assist/schedules">
+                                    <i class="nav-icon icon-calendar"></i>Schedules
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/classroom_assist/groups">
+                                    <i class="nav-icon icon-people"></i>Batches
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     {% end %}
-                    {% if rdata['ft_allow_offers'] %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/offers/create">
-                            <i class="nav-icon fa fa-gift"></i>Homepage Offer Ads
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                            Packages
                         </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/packages/view">
+                                    <i class="nav-icon icon-grid"></i>View
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/packages/edit_price">
+                                    <i class="nav-icon cui-graph"></i>Edit Price
+                                </a>
+                            </li>
+                        </ul>
                     </li>
-                    {% end %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/settings/update_site_info">
-                            <i class="nav-icon cui-cog"></i>Update Site Info
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                            Coupons
                         </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/coupons/status">
+                                    <i class="nav-icon cui-credit-card"></i>Status / Purchase
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/coupons/allot_activation_key">
+                                    <i class="nav-icon cui-location-pin"></i>Allot Student
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                            Customize Website
+                        </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/settings/customize_homepage">
+                                    <i class="nav-icon icon-home"></i>Customize Homepage
+                                </a>
+                            </li>
+                            {% if rdata['ft_allow_l2_single'] %}
+                            <!-- This is intentionally kept "get" as its meant for our use only. And "/admin" would be too boring for Ops people to use it in. -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/L2_single_page_description">
+                                    <i class="nav-icon icon-layers"></i>Customize Singlepage
+                                </a>
+                            </li>
+                            {% end %}
+                            {% if rdata['ft_allow_offers'] %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/offers/create">
+                                    <i class="nav-icon fa fa-gift"></i>Homepage Offer Ads
+                                </a>
+                            </li>
+                            {% end %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/settings/update_site_info">
+                                    <i class="nav-icon cui-cog"></i>Update Site Info
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                 </ul>
             </nav>
