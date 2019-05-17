@@ -1,6 +1,6 @@
 "use strict";
 
-var COUPON_GROUPS_DATA = {};              // This varibale is used to update to hold the coupon group data, obtained by API call at page load
+var COUPON_GROUPS_DATA = {};                    // This varibale is used to update to hold the coupon group data, obtained by API call at page load
 
 window.onload = init();
 
@@ -19,7 +19,7 @@ function fillCouponDropdown() {
                     // List only the coupon groups that are activation code. Reject the ones that belong to other category like % discount coupons.
                     return;
                 }
-                html += `<option value="${dt[0]}">${dt[1]}</option>`;
+                html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
                 // Update global variable to give live status update to user on coupon change
                 COUPON_GROUPS_DATA[dt[0]] = dt;
             });
