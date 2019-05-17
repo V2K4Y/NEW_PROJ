@@ -147,7 +147,7 @@ class Mail_Notification:
                 await self.updateDeliveryAgentData()                            # Update delivery agent data
                 await self.send()                                               # Send mail
             else:
-                print('>> No active message associated with the notification')
+                print('>> No active message associated with the notification: "%s" <--> "%s"' % (self.event_name, self.audience_name))
         else:
             print('>> Notification is not active for: %s <--> %s' % (self.event_name, self.audience_name))
 
