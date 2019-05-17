@@ -71,7 +71,7 @@ async def AUD_AFFILIATE_BY_payment_transaction_id(connection, eg_hosttable_prefi
         INNER JOIN eg_whitelabel_clients AS WC ON WC.affiliate_id = GU.ID
         WHERE WC.ID = $1;
         '''
-    affiliate = await AUD_COMPANY_ADMIN_BY_user_id(connection, eg_hosttable_prefix, eg_hosttable_prefix)
+    affiliate = await connection.fetchrow(q, eg_hosttable_prefix)
     DS['affiliate_name'] = affiliate['user_name']
     DS['affiliate_phone'] = affiliate['user_phone']
     DS['affiliate_email'] = affiliate['user_email']
