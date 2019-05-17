@@ -552,7 +552,16 @@ async def userTestAccessEligibility(self, test_id):
                     # As classroom assistance is disabled, allow to open directly with active subscription
                     return (True, "")
             else:
-                return (False, "You don't have an active subscription to view the test.")
+                q = '''
+                    SELECT EE.id, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_sections AS ES ON ES.exam_id = EE.id
+                    INNER JOIN eg_tests AS ET ON ET.section_id = ES.id
+                    WHERE ET.id = $1;
+                '''
+                res = await connection.fetchrow(q, test_id)
+                url = '/tests/%s/%s' % (res['id'], seo_transform(res['exam_name']))
+                return (False, "You don't have an active subscription to view the test.<br /><a href='%s#unlockTest'><b>Click here</b></a>  to buy this package" % url)
     return (False, "")
 
 
