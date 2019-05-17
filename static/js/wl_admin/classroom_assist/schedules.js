@@ -294,8 +294,9 @@ function generate_report(sch_id, test_id, download_pdf=false) {
     // Generate PDF for schedule showing report of different students according to ranks
     var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_report_data&sch_id=${sch_id}&test_id=${test_id}`;
     $.getJSON(url, function(resp) {
-        if(Object.keys(resp.result.data).length) {
-            var data = sortAccMarkScored(resp.result.data);
+        var raw_data = resp.result.data;
+        if(Object.keys(raw_data.users).length) {
+            var data = sortAccMarkScored(raw_data.users);
             var html = "";
             var html_sec_th = "";
             var count = 1;
@@ -319,8 +320,26 @@ function generate_report(sch_id, test_id, download_pdf=false) {
                         <td class="align-middle">${dt[1]} / ${total_marks}</td>
                     </tr>`;
             });
-            html = `
-                    <div style="text-align: center;"><h3>Schedule Report</h3></div>
+            html = `<table id="sch_data_details" class="table table-responsive-xl" border="0">
+                        <tr>
+                            <td>Schedule Name:</td>
+                            <td>${raw_data.details.sch_name}</td>
+                            <td>Test Name:</td>
+                            <td>${raw_data.details.test_name}</td>
+                        </tr>
+                        <tr>
+                            <td>Start Time:</td>
+                            <td>${showFormattedDate(raw_data.details.start_time)}</td>
+                            <td>End Time:</td>
+                            <td>${showFormattedDate(raw_data.details.end_time)}</td>
+                        </tr>
+                        <tr>
+                            <td>Batch Name:</td>
+                            <td>${raw_data.details.batch_name}</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </table>
                     <br>
                     <table id="schedule_report_table" class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                         <thead class="thead-light">
@@ -340,6 +359,18 @@ function generate_report(sch_id, test_id, download_pdf=false) {
             if(download_pdf) {
                 // Convert the table into pdf
                 var pdf = new jsPDF();
+                var pageWidth = pdf.internal.pageSize.width || pdf.internal.pageSize.getWidth();
+                pdf.setFontType("bold");
+                pdf.setFontSize(16);
+                pdf.text('Schedule Report \n', pageWidth / 2, 10, 'center');
+                pdf.autoTable({
+                    html: '#sch_data_details',
+                    theme: 'plain',
+                    columnStyles: {
+                        0: {textColor: 0, fontSize: 13},
+                        2: {textColor: 0, fontSize: 13}
+                    }
+                });
                 pdf.autoTable({
                     html: '#schedule_report_table',
                     theme: 'grid',
@@ -350,7 +381,7 @@ function generate_report(sch_id, test_id, download_pdf=false) {
                 });
                 pdf.save('Schedule Report.pdf');
             }
-        } else {
+        } else{
             // If no one has given test till now
             $('#schedule_report_page').html(`<div style="text-align: center;"><h4><b>No student has given the test</b></h4></div>`);
         }
@@ -394,4 +425,9 @@ function convertSec2time(obj) {
         total_time_taken +=`0`;
     total_time_taken +=`${tt_sec}`;
     return total_time_taken;
+}
+
+function showFormattedDate(date) {
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }

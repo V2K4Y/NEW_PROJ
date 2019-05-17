@@ -1112,18 +1112,31 @@ class ajaxClassroomSchedules(BaseHandler):
                 async with connection.transaction():
                     # Pick Only the latest test given by student in the schedule interval
                     q = '''
-                        SELECT DISTINCT on (EGUM.user_id) ETS.id AS sch_id, ETS.sch_start, ETS.sch_end, EU.user_name, ETS.user_group_id, EGUM.user_id, EUR.marks_scored, EUR.time_taken, EUR.test_id, EUR.date_submitted, EUR.report_insight
+                        SELECT DISTINCT on (EGUM.user_id) ET.test_name, ETS.name AS sch_name, UG.name AS grp_name, ETS.id AS sch_id, ETS.sch_start, ETS.sch_end, EU.user_name, ETS.user_group_id, EGUM.user_id, EUR.marks_scored, EUR.time_taken, EUR.test_id, EUR.date_submitted, EUR.report_insight
                         FROM eg_%s_test_schedules AS ETS
                         INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
                         INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
                         INNER JOIN eg_%s_users AS EU ON EU.id = EGUM.user_id
+                        INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                        INNER JOIN eg_tests AS ET ON ET.id = ETSLM.l5_id
+                        INNER JOIN eg_%s_user_groups AS UG ON UG.id = ETS.user_group_id
                         WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end
                         ORDER BY EGUM.user_id, EUR.date_submitted DESC
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q, sch_id, test_id)
-            data = dict()
+            data = {
+                'details': dict(),
+                'users': dict()
+            }
             for dt in res:
-                data[dt['user_id']] = [ dt['user_name'], str(dt['marks_scored']), str(dt['time_taken']), str(dt['date_submitted']), dt['report_insight'] ]
+                data['details'] = {
+                    'sch_name': dt['sch_name'],
+                    'test_name': dt['test_name'],
+                    'start_time': str(dt['sch_start']),
+                    'end_time': str(dt['sch_end']),
+                    'batch_name': dt['grp_name']
+                }
+                data['users'][dt['user_id']] = [ dt['user_name'], str(dt['marks_scored']), str(dt['time_taken']), str(dt['date_submitted']), dt['report_insight'] ]
             self.write_api_response(data)
 
         elif action == 'sch_del':
