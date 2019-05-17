@@ -2383,8 +2383,9 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
     await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
     # Send notification to admin
     await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
-    # Send notification to affiliate
-    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
+    if float(amount) > 0:
+        # Send notification to affiliate only if amount is greater than 0
+        await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
 
     # Response back
     if gateway_type is not None:
