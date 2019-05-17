@@ -404,7 +404,6 @@ class TestLoad(BaseHandler):
         # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
         allowed_status, error_msg = await userTestAccessEligibility(self, test_id)
         if not allowed_status:
-            self.set_status(401)
             return self.render("unauthorized_test_access.html", error_msg=error_msg)
         ############################################################################################
 
