@@ -2410,21 +2410,7 @@ class ajaxAllotActivationKey(BaseHandler):
     async def get(self):
         action = self.get_argument("action")
 
-        if action == 'get_packages_in_coupon_group':
-            coupongroup_id = int(self.get_argument("coupongroup_id"))
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT EP.ID, EP.pack_name
-                        FROM eg_coupongroup_package_map AS CPM
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
-                        WHERE CPM.coupongroup_id=$1;
-                        '''
-                    packages = await connection.fetch(q, coupongroup_id)
-            data = [[pack['id'], pack['pack_name']] for pack in packages]
-            self.write_api_response(data)
-
-        elif action == "student_ajax_search":
+        if action == "student_ajax_search":
             search_text = self.get_argument('search_text')
             keyword = await self.sanitize_input(search_text)
             keyword = '%'+keyword.lower()+'%'

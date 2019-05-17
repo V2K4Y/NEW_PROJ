@@ -191,9 +191,7 @@ function zeroPayHandler(url, formData) {
             var formData = {
                 'gateway_txnid': resp.result.data.txnid
             };
-            console.log('>> 193', resp);
             $.post(url, formData).done(function(resp) {
-                console.log('>> 195', resp);
                 if(resp.status) {
                     window.location.reload();
                 } else {
