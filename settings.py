@@ -98,7 +98,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
     12. sendMailNotification()            : Send e-mail notification
     13. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
-    14. userTestAccessEligibility()         : Check whether a user is allowed to access the current "exam" based in subscription ( and additional check of test allotment if CLAP is enabled)
+    14. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
+                                            and additional check of test allotment if classroom assistance program is enabled
 '''
 
 def seo_transform(x):
@@ -504,12 +505,18 @@ def requestHandlerErrorLogging(request, exc_info):
 async def userTestAccessEligibility(self, test_id):
     '''
     Check whether a user is allowed to access the current exam based on active subscription of package,
-    and occasional allotment of test to user's batch, if classroom assistance program is enabled for that domain.
+    and additional check of test allotment to user's batch, if classroom assistance program is enabled for that domain.
 
     Its return type is: (status, error_message)
     "error_message" is empty if status is True
     '''
     async with self.settings['pool'].acquire() as connection:
+        ##############################################################################
+        # If its the priviledged client domain, and user has access level  <= 7. Allow access to them
+        # Otherwise we might need to allot packages to all the people in operations team
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.access_level <= 7:
+            return (True, "")
+        ##############################################################################
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
         test_free = await connection.fetchval(q, test_id)
@@ -545,7 +552,7 @@ async def userTestAccessEligibility(self, test_id):
                     # As classroom assistance is disabled, allow to open directly with active subscription
                     return (True, "")
             else:
-                return False, "You don't have an active subscription to view the test."
+                return (False, "You don't have an active subscription to view the test.")
     return (False, "")
 
 
