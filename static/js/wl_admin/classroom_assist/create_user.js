@@ -21,6 +21,8 @@ function init() {
     var url = '/static/json/states.json';
     ajax(url, stateCallback);
     document.getElementById("user_qualification").selectedIndex = -1;
+    // Initialize the tooltip
+    $('[data-toggle="tooltip"]').tooltip();
 }
 
 function stateCallback(states) {
@@ -100,6 +102,12 @@ function create_user() {
     xmlhttp.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
     xmlhttp.send(JSON.stringify(data));
     return (false);
+}
+
+function generateRandomPassword() {
+    // Source: https://stackoverflow.com/a/9719815
+    var randomstring = Math.random().toString(36).slice(-8);
+    $('#user_password').val(randomstring);
 }
 
 function resetUser() {

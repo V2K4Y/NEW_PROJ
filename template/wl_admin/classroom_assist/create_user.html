@@ -9,6 +9,12 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .generate_password {
+        cursor: pointer;
+    }
+    .generate_password:hover {
+        background-color: #e4e7ea;
+    }
 </style>
 {% end %}
 
@@ -42,7 +48,15 @@
                     <div class="form-group row justify-content-center">
                         <label class="col-md-3 col-form-label  text-left" for="text-input">Password</label>
                         <div class="col-md-6">
-                            <input class="form-control" id="user_password" type="password" name="user_password" required>
+                            <div class="input-group">
+                                <input class="form-control" id="user_password" type="text" name="user_password" required>
+                                <div class="input-group-append">
+                                    <span class="input-group-text generate_password" data-toggle="tooltip" data-placement="top" data-original-title="Click to automatically generate random password" onclick=generateRandomPassword()>
+                                        <i class="icon-key icons"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="help-block text-muted">A mail will be sent to the user with above password</div>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
