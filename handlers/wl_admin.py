@@ -1,5 +1,5 @@
 import os
-import random
+import random, copy
 from collections import OrderedDict
 from datetime import datetime
 from hashlib import sha256
@@ -74,6 +74,17 @@ COUPON_GROUP_PER_COUPON_PURCHASE_PRICE = {
     "1037" : 99
 }
 
+def getNormalizedCouponGroupPricePerCoupon(eg_hosttable_prefix):
+    # For oswaalpublishers some coupons group should be sold at 0. These are all the school level coupon groups
+    # We have an after-sales agreement with them.
+    if eg_hosttable_prefix == 33:
+        copied_data = copy.deepcopy(COUPON_GROUP_PER_COUPON_PURCHASE_PRICE)
+        # All the school packages should be sold at 0
+        for cg in range(1016, 1037):
+            copied_data[str(cg)] = 0
+        return copied_data
+    else:
+        return COUPON_GROUP_PER_COUPON_PURCHASE_PRICE
 
 class HomePage(BaseHandler):
     @userLevel7
@@ -2245,7 +2256,8 @@ class ajaxCoupons(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT id, group_name, group_code, validity::INTEGER FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
                     res = await connection.fetch(q)
-            data = [[dt['id'], dt['group_name'], dt['validity'], COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[dt['group_code']]] for dt in res ]
+            normalized_coupon_purchase_proce = getNormalizedCouponGroupPricePerCoupon(self.eg_hosttable_prefix)
+            data = [[dt['id'], dt['group_name'], dt['validity'], normalized_coupon_purchase_proce[dt['group_code']]] for dt in res ]
             self.write_api_response(data)
 
         elif action == "get_purchasable_coupon_groups_details":
@@ -2286,7 +2298,8 @@ class ajaxCoupons(BaseHandler):
 
             # Calculate final amount from coupongroup_code & quantity
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
-            final_amount = COUPON_GROUP_PER_COUPON_PURCHASE_PRICE[coupongroup_code] * quantity
+            normalized_coupon_purchase_proce = getNormalizedCouponGroupPricePerCoupon(self.eg_hosttable_prefix)
+            final_amount = normalized_coupon_purchase_proce[coupongroup_code] * quantity
 
             if final_amount > 0:
                 # pack is just kept so that the razorpay handler defined in api.py can be re-used
