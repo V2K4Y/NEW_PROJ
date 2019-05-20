@@ -2504,6 +2504,12 @@ class ajaxAllotActivationKey(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_%s_login_session SET token=$1, access_level=$2 WHERE user_id=$3;" % self.eg_hosttable_prefix
                     await connection.execute(q, user_old_login['token'], user_old_login['access_level'], user_id)
+        else:
+            # Remove the session for the users that got logged in due to call to "set_current_user"
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_id)
 
         async with aiohttp.ClientSession() as session:
             resp = await session.post(url, data=post_data, headers=headers)
