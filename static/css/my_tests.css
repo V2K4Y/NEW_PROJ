@@ -858,7 +858,7 @@ border:1px solid #333333;
     margin: 14px 0 10px 0;
     border-radius: 4px;
     max-height: 129px;
-    min-height: 128px;
+    min-height: 139px;
     background: #e5f3fe;
     overflow: hidden;
     position: relative;
@@ -879,6 +879,7 @@ border:1px solid #333333;
 	border-radius: 11px;
 	background: #f0faf2;
 	color: #3d3d3f;
+	text-decoration: none !important;
 }
 .cal_loader {
 	display: none;
@@ -893,4 +894,7 @@ border:1px solid #333333;
 .cal_loader img {
 	width: 12%;
   margin-top: 49%;
+}
+.text-warning-custom {
+	color: #236aa2;
 }

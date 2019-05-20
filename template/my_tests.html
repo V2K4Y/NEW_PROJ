@@ -29,34 +29,6 @@
 	<div class="test_report_start">
 		<div class="container">
 			<div class="row report_analysis">
-				<!-- <div class="col-xs-12 col-sm-3 col-md-3">
-					<div class="test_series_score test_series_users"  ng-show="!profile_edit">
-						<div class="test_series_user_profile">
-							<img ng-src="{{!user_data.profile_image}}" class="img-responsive " alt="user image">
-							<p ng-bind="user_data.name"></p>
-						</div>
-						<div class="user_profile_details">
-							<p>Qualification: <span ng-bind="user_data.qualification"></span><br>
-								<span ng-bind="user_data.address"></span>
-							</p>
-							<ul class="user_profile_exam">
-								<li ng-repeat="exam in user_data.coi" ng-bind="exam"></li>
-							</ul>
-						</div>
-						<div class="update_user_link desktop_TS_edit">
-							<a target="_self" href="/edit_profile">
-								<button id="TS_student_profile">Edit Profile</button>
-							</a>
-						</div>
-					</div>
-					{% if r_data.get('whitelabel_priviledge_client') %}
-					<div class="test_paper_sidebar">
-						<ul class="test_paper_feedback">
-							<li><img src="{{ static_url('images/discussion.png') }}" class="img-responsive " alt="sidebar_image"><a target="_self" href="https://forum.edugorilla.com/">Discussion</a></li>
-						</ul>
-					</div>
-					{% end %}
-				</div> -->
 				<div class="col-xs-12 col-sm-8 col-md-8">
 					<ul class="nav nav-tabs profile_tabs">
 						<li ng-hide="key == 'offline_purchases' && value[1].length == 0" ng-repeat="(key, value) in test_details" ng-click="get_the_tets(key)" ng-class="(active_data == key) ? 'active' : ''"><a><span ng-bind="value[0] | uppercase"></span> <span ng-if="key == 'attempted'" ng-bind="'('+value[2]+')'"></span><span ng-if="key == 'bought' || key == 'offline_purchases'" ng-bind="'('+value[1].length+')'"></span></a></li>
@@ -223,6 +195,9 @@
 							<div class="TsC_eventScroll" id="ScrollStyle">
 								<div class="eventDetails event_blue" ng-repeat="data in singleDayNotifications">
 									<div>
+										<div class="text-center text-warning-custom">
+											<b ng-bind="getOnlyDateMonth(data[3]) + ' - ' + getOnlyDateMonth(data[4])"></b>
+										</div>
 										<div class="TsC_Evnt_left">
 											<b class="calender_DetailsName" ng-bind="data[1]"></b>
 										</div>

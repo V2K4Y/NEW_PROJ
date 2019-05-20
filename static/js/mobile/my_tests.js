@@ -463,7 +463,7 @@
                 }, 500);
             }
             else {
-                this_parent.animate({'max-height':'120px'});
+                this_parent.animate({'max-height':'150px'});
                 setTimeout(function(){
                     this_children.addClass('fa-angle-down');
                     this_children.removeClass('fa-angle-up');
@@ -486,6 +486,11 @@
             $http.get('/api/v1/mytests/attempted?page='+page_no).then(function(response) {
                 $scope.test_details.attempted[1].push(...response.data.result.data);
             });
+        };
+        $scope.getOnlyDateMonth = function(d) {
+            var date = new Date(d);
+            var options = {day: 'numeric', month: 'short'};
+            return date.toLocaleString('en-IN', options);
         };
     }]);
 })(angular);

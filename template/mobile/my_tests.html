@@ -12,18 +12,6 @@
 		<div ng-show="update_conf || ajaxLoading" class="update_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 		</div>
-		<!-- <div class="mob_prof_student">
-			<img ng-src="{{!user_data.profile_image}}" alt="Profileimage" class="img-responsive">
-			<a target="_self" href="/edit_profile">
-				<button class="mob_prof_edit">EDIT</button>
-			</a>
-			<p ng-bind="user_data.name"></p>
-			<p ng-bind="user_data.qualification"></p>
-			<p ng-bind="user_data.address"></p>
-			<ul class="mob_prof_user_profile_exam">
-				<li ng-repeat="exam in user_data.coi" ng-bind="exam"></li>
-			</ul>
-		</div> -->
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12 col-sm-4 col-md-4">
@@ -73,6 +61,9 @@
 							<div class="TsC_eventScroll" id="ScrollStyle">
 								<div class="eventDetails event_blue" ng-repeat="data in singleDayNotifications">
 									<div>
+										<div class="text-center text-warning-custom">
+											<b ng-bind="getOnlyDateMonth(data[3]) + ' - ' + getOnlyDateMonth(data[4])"></b>
+										</div>
 										<div class="TsC_Evnt_left">
 											<b class="calender_DetailsName" ng-bind="data[1]"></b>
 										</div>
@@ -89,7 +80,7 @@
 												<p class="calender_DetailsName" ng-bind="childData[1]"></p>
 											</div>
 											<div class="TsC_Evnt_right" ng-if="dataDiffrence(data[3], data[4]) == 'Ongoing'">
-												<a ng-href="{{!'/testapp/'+childData[0]}}" target="_self">Start</a>
+												<a class="start_test_btn" ng-href="{{!'/testapp/'+childData[0]}}" target="_self">Start</a>
 											</div>
 										</div>
 									</div>
