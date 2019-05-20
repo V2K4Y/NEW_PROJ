@@ -47,23 +47,6 @@
 									</ul>
 								</div>
 							</div>
-							
-							
-							
-							
-							<!-- <div class="TS_payPkg_Info payPkg_Info_desktop">
-								<span class="TS_desc_Tag">Details</span>
-								<p class="TS_pkgDesText desc-more" ng-bind-html="toTrustedHTML(productDescription)"></p>
-							</div>
-							<div class="TS_payPkg_Info payPkg_Info_mobile">
-								<span class="tsPay_profSetClose">
-									<span class="TS_desc_Tag">Details <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
-									<p class="TS_pkgDesText tsPay_profSetOpen" style="display: block;" ng-bind-html="toTrustedHTML(productDescription)"></p>
-								</span>
-							</div>
-							<div class="show-more-style payPkg_Info_desktop">
-								<a href="javascript:void(0)" id="show_more_less">Show More</a>
-							</div> -->
 						</div>
 						<div class="pay_borderBottom"></div>
 						<div class="TS_pay_promoCode" ng-if="!couponApplied">
@@ -104,18 +87,10 @@
 										<td class="TS_Table_Data">Coupon Discount</td>
 										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'- ₹' + couponResponse.discount"></td>
 									</tr>
-									<!-- <tr>
-										<td class="TS_Table_Data">Taxes</td>
-										<td class="TS_Table_Data TS_Table_rgtData">-</td>
-									</tr> -->
 									<tr>
 										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''">Total</td>
 										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹ '+totalPrice"></td>
 									</tr>
-									<!-- <tr>
-										<td class="TS_Table_Data TS_Table_bdrTop">Payment Due</td>
-										<td class="TS_Table_Data TS_Table_bdrTop TS_Table_rgtData TS_Table_totalRs">₹1,299</td>
-									</tr> -->
 								</tbody>
 							</table>
 						</div>
@@ -209,9 +184,7 @@
 										<div class="Ts_paySeprator">OR</div>
 										<div class="Ts_payLogGoogle Ts_payhalfPart" ng-show="!loggedin">
 											<center class="social_signin_btn"><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center>
-											<!-- <button class="btn center-block Ts_payfb_btn">Sign in with Facebook</button> -->
 											<center><div class="g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div></center>
-											<!-- <button class="btn center-block Ts_payfb_btn Ts_payGoogle_btn">Sign in with Google</button> -->
 										</div>
 									</div>
 								</div>
@@ -228,11 +201,9 @@
 										</div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice==0">
 											<li class="" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
-												<!-- <a data-toggle="tab" aria-expanded="true" target="_self"> -->
-													<span class="payMethodTabs"></span>
-													<div id="activation_code_payment_form_div"></div>
-													<button type="button" class="btn btn-success" ng-click="unlock_full_coupon()">Unlock Package</button>
-												<!-- </a> -->
+												<span class="payMethodTabs"></span>
+												<div id="activation_code_payment_form_div"></div>
+												<button type="button" class="btn btn-success" ng-click="unlock_full_coupon()">Unlock Package</button>
 											</li>
 										</ul>
 										<div id="payment_form_id"></div>
@@ -250,7 +221,7 @@
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
-											<li class="Pay_CoD" ng-if="totalPrice >= 99" ng-click="get_user_data()">
+											<li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
 													<span class="payMethodTabs"></span>
 														Cash on Delivery
@@ -270,42 +241,9 @@
 
 												</div>
 												<div id="paytm" class="tab-pane fade">
-													<!-- <h3 class="paymentHeading">Paytm Us</h3>
-													<div class="Ts_payform paytm_num_qr">
-														<div class="Ts_payhalfPart">
-															<div class="Ts_paytmTxt">
-																<div class="Ts_paytmNumber">
-																	<img src="{{static_url('images/qr_code.png')}}" class="img-responsive" alt="QRIcon">
-																</div>
-															</div>
-														</div>
-														<div class="Ts_paySeprator Ts_payQr_seprate">OR</div>
-														<div class="Ts_payhalfPart">
-															<div class="Ts_paytmTxt">
-																<div class="Ts_paytmNumber">
-																	<p>you can use this Number</p>
-																	<h3 id="our_paytm_no" data-toggle="tooltip" data-placement="right" data-paytm-value="9898989898" title="Click to copy!">989-898-9898</h3>
-																</div>
-															</div>
-														</div>
-													</div>
-													<p class="PaytmText">The process can be used on any device running <span>Apple iOS</span> or <span>Google’s Android</span> software. QR can be displayed on phone and scanned by POS or other smartphone or tablet</p>
-													<form class="Ts_paylogin_Form Form_font">
-														<div class="row">
-															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
-																<label>Mobile Number</label>
-																<input type="text" class="form-control">
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-5 form-group">
-																<label>Transaction ID</label>
-																<input type="text" class="form-control" placeholder="00000000000">
-															</div>
-														</div>
-														<button class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Proceed to pay</button>
-													</form> -->
 												</div>
 												{% if r_data.get('whitelabel_priviledge_client') %}
-												<div id="COD" class="tab-pane fade" ng-show="totalPrice >= 99">
+												<div id="COD" class="tab-pane fade" ng-show="totalPrice >= 499">
 													<h3 class="paymentHeading">Cash on delivery (CoD)</h3>
 													<form class="Ts_paylogin_Form offline_payment" ng-submit="init_COD(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone)">
 														<div class="row">
@@ -388,7 +326,6 @@
 			$(".tsPay_profSetClose").show();
 			
 			$('.TS_desc_Tag').click(function(){
-				// $(".tsPay_profSetOpen").slideToggle();
 				$(".tsPay_profSetOpenNext").slideToggle();
 				$(this).find('.DBArrow').toggleClass('fa fa-angle-down fa fa-angle-up');
 			});

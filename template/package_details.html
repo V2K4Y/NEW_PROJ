@@ -42,41 +42,8 @@
 							<div class="TS_payPkg_Info payPkg_Info_desktop">
 								<span class="TS_desc_Tag">Description</span>
 								<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
-								<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)">
-									<!-- <li class="tsUn_ExamHover"> <span class="pkgTopic"> JEE main<i class="fa fa-exclamation" aria-hidden="true"></i> </span>  
-										 <div class="tsUn_Hoverblock">
-											<ul class="tsUn_allExam">
-												<li>AP Polycet</li>
-												<li>APPSC (Welfare Officer)</li>
-												<li>Panchayath Development Officer (PDO)</li>
-												<li>PUNSUP (Food Inspector)</li>
-												<li>Prasar Bharti</li>
-												<li>OPSC (Assistant Section Officer)</li>
-												<li>CBEE - M.Sc. (BT) - JNU</li>
-												<li>EPFO</li>
-												<li>AP Village Revenue Officer</li>
-												<li>NAC-TECH (NASSCOM)</li>
-											</ul>
-										</div>
-									</li>
-									<li class="tsUn_ExamHover"> <span class="pkgTopic"> JEE main <i class="fa fa-exclamation" aria-hidden="true"></i></span> </li> -->
-								</ul>
+								<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)"></ul>
 							</div>
-
-
-							<!-- <div class="TS_payPkg_Info payPkg_Info_desktop">
-								<span class="TS_desc_Tag">Details</span>
-								<p class="TS_pkgDesText desc-more" ng-bind-html="toTrustedHTML(productDescription)"></p>
-							</div>
-							<div class="TS_payPkg_Info payPkg_Info_mobile">
-								<span class="tsPay_profSetClose">
-									<span class="TS_desc_Tag">Details <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
-									<p class="TS_pkgDesText tsPay_profSetOpen" style="display: block;" ng-bind-html="toTrustedHTML(productDescription)"></p>
-								</span>
-							</div>
-							<div class="show-more-style payPkg_Info_desktop">
-								<a href="javascript:void(0)" id="show_more_less">Show More</a>
-							</div> -->
 						</div>
 						<div class="pay_borderBottom"></div>
 						<div class="TS_pay_promoCode" ng-if="!couponApplied">
@@ -117,18 +84,10 @@
 										<td class="TS_Table_Data">Coupon Discount</td>
 										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'- ₹' + couponResponse.discount"></td>
 									</tr>
-									<!-- <tr>
-										<td class="TS_Table_Data">Taxes</td>
-										<td class="TS_Table_Data TS_Table_rgtData">-</td>
-									</tr> -->
 									<tr>
 										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''">Total</td>
 										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹ '+totalPrice"></td>
 									</tr>
-									<!-- <tr>
-										<td class="TS_Table_Data TS_Table_bdrTop">Payment Due</td>
-										<td class="TS_Table_Data TS_Table_bdrTop TS_Table_rgtData TS_Table_totalRs">₹1,299</td>
-									</tr> -->
 								</tbody>
 							</table>
 						</div>
@@ -263,7 +222,7 @@
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
-											<li class="Pay_CoD" ng-if="totalPrice >= 99" ng-click="get_user_data()">
+											<li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
 													<span class="payMethodTabs"></span>
 														Cash on Delivery
@@ -283,42 +242,9 @@
 
 												</div>
 												<div id="paytm" class="tab-pane fade">
-													<!-- <h3 class="paymentHeading">Paytm Us</h3>
-													<div class="Ts_payform paytm_num_qr">
-														<div class="Ts_payhalfPart">
-															<div class="Ts_paytmTxt">
-																<div class="Ts_paytmNumber">
-																	<img src="{{static_url('images/qr_code.png')}}" class="img-responsive" alt="QRIcon">
-																</div>
-															</div>
-														</div>
-														<div class="Ts_paySeprator Ts_payQr_seprate">OR</div>
-														<div class="Ts_payhalfPart">
-															<div class="Ts_paytmTxt">
-																<div class="Ts_paytmNumber">
-																	<p>you can use this Number</p>
-																	<h3 id="our_paytm_no" data-toggle="tooltip" data-placement="right" data-paytm-value="9898989898" title="Click to copy!">989-898-9898</h3>
-																</div>
-															</div>
-														</div>
-													</div>
-													<p class="PaytmText">The process can be used on any device running <span>Apple iOS</span> or <span>Google’s Android</span> software. QR can be displayed on phone and scanned by POS or other smartphone or tablet</p>
-													<form class="Ts_paylogin_Form Form_font">
-														<div class="row">
-															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
-																<label>Mobile Number</label>
-																<input type="text" class="form-control">
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-5 form-group">
-																<label>Transaction ID</label>
-																<input type="text" class="form-control" placeholder="00000000000">
-															</div>
-														</div>
-														<button class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Proceed to pay</button>
-													</form> -->
 												</div>
 												{% if r_data.get('whitelabel_priviledge_client') %}
-												<div id="COD" class="tab-pane fade" ng-show="totalPrice >= 99">
+												<div id="COD" class="tab-pane fade" ng-show="totalPrice >= 499">
 													<h3 class="paymentHeading">Cash on delivery (CoD)</h3>
 													<form class="Ts_paylogin_Form offline_payment" ng-submit="init_COD(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone)">
 														<div class="row">
