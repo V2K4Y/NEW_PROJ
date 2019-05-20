@@ -230,6 +230,16 @@ function generateRandomPassword() {
 
 function toggleMoreUserData(curr_obj) {
     $('#hidden_extra_user_fields').toggle(600);
+    var i_handle = $(curr_obj).find('i');
+    if(i_handle.hasClass('icon-arrow-down-circle')) {
+        // Expansion phase
+        i_handle.removeClass('icon-arrow-down-circle');
+        i_handle.addClass('icon-arrow-up-circle');
+    } else {
+        // Collapse phase
+        i_handle.removeClass('icon-arrow-up-circle');
+        i_handle.addClass('icon-arrow-down-circle');
+    }
 }
 
 function resetFields() {
