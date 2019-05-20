@@ -126,6 +126,8 @@ function couponGroupSelect(coupongroup_id) {
         $('#select_package').fadeIn();
         // Add required on package select dropdown, if the user explicitly choose coupon allotment
         $('#select_package select').prop('required', true);
+        // Show the coupon group reset button
+        $('#resetCouponAllotBtn').fadeIn();
     }
 
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
@@ -250,10 +252,17 @@ function resetCouponSelection() {
     $('#coupongroup_status').fadeOut();                     // Hide coupon group status
     $('#select_package select')[0].selectedIndex = -1;      // Reset package selection
     $('#coupongroup_id')[0].selectedIndex = -1;             // Reset coupon group selection
+    $('#resetCouponAllotBtn').fadeOut();                    // Hide the coupon selection reset button
+    $('#select_package select').removeAttr('required');     // Remove the required attribure that was explicitly added on coupon selection
 }
 
 function resetBatchSelection() {
-    $('#user_batch')[0].selectedIndex = -1;
+    $('#user_batch')[0].selectedIndex = -1;                 // Reset batch selection
+    $('#resetBatchBtn').fadeOut();                          // Hide the batch selection reset button
+}
+
+function userBatchSelection() {
+    $('#resetBatchBtn').fadeIn();                           // Show the batch selection reset button
 }
 
 function generateAlert(status, msg) {

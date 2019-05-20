@@ -72,7 +72,7 @@
                     <div class="form-group row justify-content-center">
                         <label class="col-md-3 col-form-label text-left" for="text-input">User Batch <sup class="optional">optional</sup></label>
                         <div class="col-md-6">
-                            <select class="form-control" id="user_batch" name="user_batch"></select>
+                            <select class="form-control" id="user_batch" name="user_batch" onchange="userBatchSelection()"></select>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
@@ -150,6 +150,12 @@
                     <input type="submit" style="display: none;">
                     <button type="button" class="btn btn-sm btn-primary" id="createUserBtn" onclick="create_user()">
                         <i class="fa fa-dot-circle-o"></i> Add User
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" id="resetBatchBtn" onclick="resetBatchSelection()" style="display: none;">
+                        <i class="fa fa-undo"></i> Reset Batch Selection
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" id="resetCouponAllotBtn" onclick="resetCouponSelection()" style="display: none;">
+                        <i class="fa fa-undo"></i> Reset Coupon Selection
                     </button>
                 </div>
             </form>
