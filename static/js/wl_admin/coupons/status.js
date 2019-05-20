@@ -49,8 +49,7 @@ function getCouponStatus() {
                     <tbody">
                         ${html}
                     </tbody>
-                </table>
-                `;
+                </table>`;
         } else {
             html = `
                 <div class="text-center">

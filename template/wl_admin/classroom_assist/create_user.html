@@ -92,14 +92,17 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group row justify-content-center mb-0">
+                        <label class="col-md-3 col-form-label text-left" for="text-input">User Batch</label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="user_batch" name="user_batch"></select>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-footer text-center">
                     <input type="submit" style="display: none;">
                     <button type="button" class="btn btn-sm btn-primary" id="createUserBtn" onclick="create_user()">
                         <i class="fa fa-dot-circle-o"></i> Add User
-                    </button>
-                    <button type="button" class="btn btn-sm btn-danger" id="resetUserBtn" onclick="resetUser()">
-                        <i class="fa fa-undo"></i> Reset Fields
                     </button>
                 </div>
             </form>

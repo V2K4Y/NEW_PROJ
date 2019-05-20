@@ -1019,21 +1019,18 @@ class ajaxClassroomUsers(BaseHandler):
 class ajaxClassroomCreateUser(BaseHandler):
     @userLevel5
     async def post(self):
-        data = escape.json_decode(self.request.body)
         # Below are compulsory fields
-        user_name = await self.sanitize_input(data['name'])
-        user_phone = data['phone']
-        user_email = await self.sanitize_input(data['email'])
-        user_pass = await self.sanitize_input(data['password'])
+        user_name = await self.sanitize_input(self.get_body_argument('user_name'))
+        user_phone = await self.sanitize_input(self.get_body_argument('user_phone'))
+        user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+        user_pass = await self.sanitize_input(self.get_body_argument('user_password'))
         # Below are optional fields, and should follow a constant default value convention
         # so that we can later figure out automatically and notify users to update.
         # The convention of the vaues are strictky the same as used in 'createTables.py'. Even 'api.py' should tally with that convention.
-        state = await self.sanitize_input(data['state'])
-        city = await self.sanitize_input(data['city'])
-        qualification = await self.sanitize_input(data['qualification'])
-        if not state: state = '_ _ _'
-        if not city: city = '_ _ _'
-        if not qualification: qualification = '_ _ _'
+        state = await self.sanitize_input(self.get_body_argument('user_state', '_ _ _'))
+        city = await self.sanitize_input(self.get_body_argument('user_city', '_ _ _'))
+        qualification = await self.sanitize_input(self.get_body_argument('user_qualification', '_ _ _'))
+        user_batch = await self.sanitize_input(self.get_body_argument('user_batch', None))
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1058,6 +1055,11 @@ class ajaxClassroomCreateUser(BaseHandler):
                                                                                     ($1, 'coi', '[]'), \
                                                                                     ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
                 await connection.execute(q, uid, city, state, qualification)
+                # Update user_batch if it was choosen for the user
+                if user_batch is not None:
+                    user_batch = int(user_batch)
+                    q = "INSERT INTO eg_%s_group_user_map(user_id, user_group_id) VALUES($1, $2);" % self.eg_hosttable_prefix
+                    await connection.execute(q, uid, user_batch)
         return self.write_api_response(1)
 
 class ajaxClassroomSchedules(BaseHandler):

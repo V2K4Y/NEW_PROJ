@@ -21,8 +21,30 @@ function init() {
     var url = '/static/json/states.json';
     ajax(url, stateCallback);
     document.getElementById("user_qualification").selectedIndex = -1;
-    // Initialize the tooltip
+    // Initialize the auto-generate password tooltip
     $('[data-toggle="tooltip"]').tooltip();
+    // Load the groups data
+    loadAllUserGroups();
+}
+
+function loadAllUserGroups() {
+    var url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
+    $.getJSON(url, function(resp){
+        var html = "";
+        if(resp.result.data.length) {
+            // Update the card if at-least 1 group exists
+            var html = "";
+            $.each(resp.result.data, function(idx, dt){
+                html += `<option value="${dt[0]}">${dt[1]}</option>`;
+            });
+            $('#user_batch').html(html);
+            $("#user_batch").prop("selectedIndex", -1);
+        } else {
+            html = `<option disabled>-- NO USER BATCH EXISTS --</option>`;
+            $('#user_batch').html(html);
+            $("#user_batch").prop("selectedIndex", 0);
+        }
+    });
 }
 
 function stateCallback(states) {
@@ -63,45 +85,38 @@ function updateCities() {
 }
 
 function create_user() {
-    var data = {
-        'name': document.getElementById("user_name").value,
-        'phone': document.getElementById("user_phone").value,
-        'email': document.getElementById("user_email").value,
-        'password': document.getElementById("user_password").value,
-        'state': document.getElementById("user_state").value,
-        'city': document.getElementById("user_city").value,
-        'qualification': document.getElementById("user_qualification").value
-    }
-
     // Check form validity
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
     }
-
-    // Ensure data is valid
-    if(data.phone.length != 10) {
+    // Aggregate data
+    var data = {};
+    $.each($('form').serializeArray(), function(_, field) {
+        data[field.name] = field.value;
+    });
+    // Phone length validation
+    if(data.user_phone.length != 10) {
         generateAlert(false, "Phone number should have 10 digits only !");
         return;
     }
-
-    var xmlhttp = new XMLHttpRequest();
-    xmlhttp.onreadystatechange = function () {
-        if (this.readyState == 4 && this.status == 200) {
-            var myArr = JSON.parse(this.responseText);
-            if(myArr.status) {
-                generateAlert(true, 'User added successfully');
-            }
-            else {
-                generateAlert(false, myArr.msg);
-            }
-        }
-        return (false);
+    // Phone all digit validation
+    if(!/^\d+$/.test(data.user_phone)) {
+        generateAlert(false, "Phone number should only contain digits !");
+        return;
     }
-    xmlhttp.open("POST", '/api/v1/wl_admin/classroom_assist/create_user', true);
-    xmlhttp.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
-    xmlhttp.send(JSON.stringify(data));
-    return (false);
+    // Post Data
+    var url = '/api/v1/wl_admin/classroom_assist/create_user';
+    $.post(url, data).done(function(resp) {
+        if(resp.status) {
+            generateAlert(true, 'User added successfully');
+            resetFields();
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        alert("Something went wrong");
+    });
 }
 
 function generateRandomPassword() {
@@ -115,14 +130,16 @@ function toggleMoreUserData(curr_obj) {
     });
 }
 
-function resetUser() {
-    document.getElementById("user_name").value = '';
-    document.getElementById("user_phone").value = '';
-    document.getElementById("user_email").value = '';
-    document.getElementById("user_password").value = '';
-    document.getElementById("user_state").selectedIndex = -1;
-    document.getElementById("user_city").selectedIndex = -1;
-    document.getElementById("user_qualification").selectedIndex = -1;
+function resetFields() {
+    // After a successfull submit, reset all the input fields
+    $.each($('form').serializeArray(), function(_, field) {
+        // Currently there are only 2 fields: "select", "input"
+        if($(`#${field.name}`).is('select')) {
+            $(`#${field.name}`)[0].selectedIndex = -1;
+        } else {
+            $(`#${field.name}`).val('');
+        }
+    });
 }
 
 function generateAlert(status, msg) {

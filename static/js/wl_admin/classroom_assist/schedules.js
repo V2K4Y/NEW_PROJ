@@ -26,8 +26,7 @@ function updateCard1() {
                 <div class="text-center text-muted">
                     No user batch exists. Atleast add 1 Batch ( <a class="active" href="/wl_admin/classroom_assist/groups">
                     <i class="nav-icon icon-people"></i> Batch</a> ) before you create schedule
-                </div>
-                `;
+                </div>`;
             $('#card_1 .card-body').html(html);
             $('#card_1 .card-footer').hide();
         }
