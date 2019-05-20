@@ -18,11 +18,11 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-# Whenever, new shortcodes are added, please update their friendly name in `static/js/admin/add_message.js`. This makes it easy to add short-codes for the end-user, by just clicking on buttons.
+# Whenever, new shortcodes are added, please update their friendly name in `static/js/admin/notifications/add_message.js`. This makes it easy to add short-codes for the end-user, by just clicking on buttons.
 # And because they are unique, there shouldn't be any conflict.
 
 AUDIENCE_SHORT_CODES = OrderedDict()
-AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name', 'company_logo_header_url', 'company_facebook_url', 'company_twitter_url', 'company_youtube_url', 'company_linkedin_url']
+AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name', 'company_logo_header_url', 'company_website_url', 'company_facebook_url', 'company_twitter_url', 'company_youtube_url', 'company_linkedin_url']
 AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] = AUDIENCE_SHORT_CODES['USER'] + ['company_admin_name', 'company_admin_email']
 AUDIENCE_SHORT_CODES['AFFILIATE'] = AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] + ['affiliate_name', 'affiliate_phone', 'affiliate_email']
 AUDIENCE_SHORT_CODES['EDUGORILLA'] = AUDIENCE_SHORT_CODES['AFFILIATE']
@@ -32,6 +32,7 @@ EVENT_SHORT_CODES['USER_SIGNUP'] = ['signup_datetime']
 EVENT_SHORT_CODES['PACK_PURCHASE'] = ['pack_name', 'pack_validity', 'pack_description', 'pack_curr_price', 'pack_orig_price', 'pack_final_amount_paid', 'l5_test_count', 'purchase_datetime', 'payment_gateway_type', 'local_transaction_id', 'payment_gateway_transaction_id']
 EVENT_SHORT_CODES['TEST_COMPLETE'] = ['test_comp_exam_name', 'test_comp_datetime', 'test_comp_marks_scored', 'test_comp_full_marks', 'test_comp_time_taken']
 EVENT_SHORT_CODES['DASHBOARD_COUPONPURCHASE'] = []
+EVENT_SHORT_CODES['DASHBOARD_USERCREATION'] = ['user_password']                     # "user_password" is the unhashed password that is accessible only ones during user creation
 
 def ensureCodeUniqueness():
     # Aggregate all event short codes

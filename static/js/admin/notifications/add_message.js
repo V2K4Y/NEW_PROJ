@@ -16,6 +16,7 @@ SHORTCODES_FRIENDLY_NAME =  {
     "user_email": "User Email",
     "company_name": "Company Name",
     "company_logo_header_url": "Company Header URL",
+    "company_website_url": "Company Website URL",
     "company_facebook_url": "Company Facebook URL",
     "company_twitter_url": "Company Twitter URL",
     "company_youtube_url": "Company YouTube URL",
@@ -26,6 +27,7 @@ SHORTCODES_FRIENDLY_NAME =  {
     "affiliate_phone": "Affiliate Phone",
     "affiliate_email": "Affiliate Email",
     // Events shortcodes
+    "user_password": "User Password",               // "user_password" is the unhashed password that is accessible only ones during user creation
     "signup_datetime": "Signup Datetime",
     "pack_name": "Package Name",
     "pack_validity": "Package Validity Days",
