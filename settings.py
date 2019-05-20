@@ -514,6 +514,8 @@ async def userTestAccessEligibility(self, test_id):
         ##############################################################################
         # If its the priviledged client domain, and user has access level  <= 7. Allow access to them
         # Otherwise we might need to allot packages to all the people in operations team
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.access_level <= 7:
+            return (True, "")
         ##############################################################################
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
