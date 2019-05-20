@@ -12,7 +12,7 @@ function init() {
 
 function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
-    // Currently its not obtained with the API call: loadPurchasableCouponGroups()
+    // Currently its not obtained with the API call: fillCouponDropdownAndShowCard()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
     var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
