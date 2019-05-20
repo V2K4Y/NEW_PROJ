@@ -1133,7 +1133,13 @@ class UpdateAjaxL0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, exam_name FROM eg_exams WHERE level=0 ORDER BY popularity;"
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    WHERE EE.level=0
+                    ORDER BY EE.popularity;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL0 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
@@ -1146,7 +1152,13 @@ class UpdateAjaxL1(BaseHandler):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=1;"
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    WHERE EE.parent_id=$1 AND EE.level=1
+                    ORDER BY EE.popularity;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L0_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL1 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
@@ -1159,7 +1171,13 @@ class UpdateAjaxL2(BaseHandler):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT ID, exam_name FROM eg_exams WHERE parent_id=$1 AND level=2;"
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    WHERE EE.parent_id=$1 AND EE.level=2
+                    ORDER BY EE.popularity;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['exam_name']) for x in res]
@@ -1175,7 +1193,13 @@ class UpdateAjaxL3(BaseHandler):
             async with connection.transaction():
                 # For below query level is important
                 # Show all the names by EduGorilla and current WL_Client
-                q = "SELECT ID, section_name FROM eg_sections WHERE exam_id=$1 AND level=3 AND origin_wl_id = ANY($2::int[]);"
+                q = '''
+                    SELECT ES.ID, ES.section_name
+                    FROM eg_sections AS ES
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    WHERE ES.exam_id=$1 AND ES.level=3 AND ES.origin_wl_id = ANY($2::int[])
+                    ORDER BY ES.popularity;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L2_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
@@ -1191,7 +1215,13 @@ class UpdateAjaxL4(BaseHandler):
             async with connection.transaction():
                 # For below query, level is not important
                 # Show all the names by EduGorilla and current WL_Client
-                q = "SELECT ID, section_name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]);"
+                q = '''
+                    SELECT ES.ID, ES.section_name
+                    FROM eg_sections AS ES
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    WHERE ES.parent_id=$1 AND ES.origin_wl_id = ANY($2::int[])
+                    ORDER BY ES.popularity;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L3_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['section_name']) for x in res]
