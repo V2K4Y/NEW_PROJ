@@ -24,6 +24,7 @@ async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
         'user_email': res['user_email'],
         'company_name': meta_values['name_brand'],
         'company_logo_header_url': fqdn+meta_values['logo_header'],
+        'company_website_url': fqdn,
         'company_facebook_url': meta_values['url_facebook'],
         'company_twitter_url': meta_values['url_twitter'],
         'company_youtube_url': meta_values['url_youtube'],
