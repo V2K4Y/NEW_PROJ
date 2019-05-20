@@ -126,8 +126,14 @@ function generateRandomPassword() {
 }
 
 function toggleMoreUserData(curr_obj) {
-    $('#hidden_extra_user_fields').toggle(600, function() {
-    });
+    // If it has mb-0, it means it was in a collapsed state. Hence remove the mb-0 class at start
+    if($(curr_obj).parent().parent().hasClass('mb-0')) {
+        $(curr_obj).parent().parent().removeClass('mb-0');
+    } else {
+        // This is set to trigger after 300ms, because animation ends at 600ms, and for a smooth padding removal and addition, this is the sweet spot.
+        setTimeout(function() { $(curr_obj).parent().parent().addClass('mb-0'); }, 300);
+    }
+    $('#hidden_extra_user_fields').toggle(600);
 }
 
 function resetFields() {
