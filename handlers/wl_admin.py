@@ -867,6 +867,7 @@ class ajaxClassroomGroups(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: GROUP INSERTED")
         self.redirect("/wl_admin/classroom_assist/groups")
 
+
 class ajaxClassroomUsers(BaseHandler):
     @userLevel5
     async def get(self):
@@ -1016,6 +1017,7 @@ class ajaxClassroomUsers(BaseHandler):
         else:
             raise HTTPError(500)
 
+
 class ajaxClassroomCreateUser(BaseHandler):
     @userLevel5
     async def post(self):
@@ -1031,6 +1033,10 @@ class ajaxClassroomCreateUser(BaseHandler):
         city = await self.sanitize_input(self.get_body_argument('user_city', '_ _ _'))
         qualification = await self.sanitize_input(self.get_body_argument('user_qualification', '_ _ _'))
         user_batch = await self.sanitize_input(self.get_body_argument('user_batch', None))
+        # Check if coupon was also getting alloted to the user
+        coupongroup_id = await self.sanitize_input(self.get_body_argument('coupongroup_id', None))
+        if coupongroup_id is not None:
+            pack_id = await self.sanitize_input(self.get_body_argument('pack_id'))
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1060,7 +1066,29 @@ class ajaxClassroomCreateUser(BaseHandler):
                     user_batch = int(user_batch)
                     q = "INSERT INTO eg_%s_group_user_map(user_id, user_group_id) VALUES($1, $2);" % self.eg_hosttable_prefix
                     await connection.execute(q, uid, user_batch)
+
+        # Allot activation key if it was choosen for the the user. This should happen outside above block, the current
+        # user won't be visible to the new connection, if the current connection changes are not committed
+        if coupongroup_id is not None:
+            post_data = {
+                'coupongroup_id': coupongroup_id,
+                'user_id': uid,
+                'pack_id': pack_id
+            }
+            coupon_activation_url = "%s/api/v1/wl_admin/ajax_allot_activation_key" % self.eg_hosttable_meta['fqdn']
+            user_cookie_name = "eg_user"
+            admin_cookie_value = self.get_cookie(user_cookie_name)
+            headers = {
+                'cookie': "%s=%s" % (user_cookie_name, admin_cookie_value),
+                'User-Agent': "post_user_creation_coupon_activation_serever_request"
+            }
+            async with aiohttp.ClientSession() as session:
+                resp = await session.post(coupon_activation_url, data=post_data, headers=headers)
+                if resp.status != 200:
+                    # In case if any error happens during coupon allotment, update the user accordingly
+                    return self.write_api_response("", False, "User successfully created, but an error occured during package allotment")
         return self.write_api_response(1)
+
 
 class ajaxClassroomSchedules(BaseHandler):
     @userLevel5
