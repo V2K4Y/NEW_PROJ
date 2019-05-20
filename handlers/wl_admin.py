@@ -2461,17 +2461,19 @@ class ajaxAllotActivationKey(BaseHandler):
                     WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC';
                     ''' % self.eg_hosttable_prefix
                 coupon_code = await connection.fetchval(q, coupongroup_id)
-                
+
                 # Check if old login session exists for the student
-                q = "SELECT token FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                user_old_login_token = await connection.fetchval(q, user_id)
+                q = "SELECT token, access_level FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                user_old_login = await connection.fetchrow(q, user_id)
 
         # Set the student as current user to obtain login cookie and send pre-payment post request
+        # Even though we are logging the user at level 9, if the use belongs to the higher level, it won't create an issue
+        # because at the time of restoring session old user aceess level value wil be taken from old session
         await self.set_current_user(user_id, "", 9)
         user_cookie = 'eg_user'
         student_cookie_value = self._new_cookie[user_cookie].value      # obtain student cookie
         self._new_cookie.pop(user_cookie)                               # unset from current respons header
-        
+
         # Pre-Payment Stage
         url = "%s/payment" % self.eg_hosttable_meta['fqdn']
         json_data = {
@@ -2495,12 +2497,13 @@ class ajaxAllotActivationKey(BaseHandler):
             'amount': resp['amount']
         }
 
-        # Restore user old login token, if existed
-        if user_old_login_token:
+        # Restore user old login token, ans well as access level
+        # If the access levelis not set, then the user will be reduced to level 9
+        if user_old_login:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_%s_login_session SET token=$1 WHERE user_id=$2;" % self.eg_hosttable_prefix
-                    await connection.execute(q, user_old_login_token, user_id)
+                    q = "UPDATE eg_%s_login_session SET token=$1, access_level=$2 WHERE user_id=$3;" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_old_login['token'], user_old_login['access_level'], user_id)
 
         async with aiohttp.ClientSession() as session:
             resp = await session.post(url, data=post_data, headers=headers)
