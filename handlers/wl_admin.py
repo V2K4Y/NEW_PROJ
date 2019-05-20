@@ -1009,13 +1009,20 @@ class ajaxClassroomCreateUser(BaseHandler):
     @userLevel5
     async def post(self):
         data = escape.json_decode(self.request.body)
+        # Below are compulsory fields
         user_name = await self.sanitize_input(data['name'])
         user_phone = data['phone']
         user_email = await self.sanitize_input(data['email'])
         user_pass = await self.sanitize_input(data['password'])
+        # Below are optional fields, and should follow a constant default value convention
+        # so that we can later figure out automatically and notify users to update.
+        # The convention of the vaues are strictky the same as used in 'createTables.py'. Even 'api.py' should tally with that convention.
         state = await self.sanitize_input(data['state'])
         city = await self.sanitize_input(data['city'])
         qualification = await self.sanitize_input(data['qualification'])
+        if not state: state = '_ _ _'
+        if not city: city = '_ _ _'
+        if not qualification: qualification = '_ _ _'
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():

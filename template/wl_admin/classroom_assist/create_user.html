@@ -51,36 +51,45 @@
                             <div class="input-group">
                                 <input class="form-control" id="user_password" type="text" name="user_password" required>
                                 <div class="input-group-append">
-                                    <span class="input-group-text generate_password" data-toggle="tooltip" data-placement="top" data-original-title="Click to automatically generate random password" onclick=generateRandomPassword()>
+                                    <span class="input-group-text generate_password" data-toggle="tooltip" data-placement="top" data-original-title="Click to automatically generate random password" onclick="generateRandomPassword()">
                                         <i class="icon-key icons"></i>
                                     </span>
                                 </div>
                             </div>
-                            <div class="help-block text-muted">A mail will be sent to the user with above password</div>
                         </div>
                     </div>
-                    <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label  text-left" for="text-input">State</label>
-                        <div class="col-md-6">
-                            <select class="form-control" id="user_state" name="user_state" onchange="updateCities()" required></select>
+                    <div class="form-group row justify-content-center text-center">
+                        <div class="col-md-9">
+                            <button class="btn btn-small" type="button" onclick="toggleMoreUserData(this)">
+                                <i class="icon-plus icons"></i> additional user data
+                            </button>
                         </div>
                     </div>
-                    <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label  text-left" for="text-input">City</label>
-                        <div class="col-md-6">
-                            <select class="form-control" id="user_city" name="user_city" required></select>
+                    <!-- OPTIONAL FIELDS -->
+                    <div id="hidden_extra_user_fields" style="display: none;">
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label text-left" for="text-input">State</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="user_state" name="user_state" onchange="updateCities()"></select>
+                            </div>
                         </div>
-                    </div>
-                    <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label  text-left" for="text-input">Qualification</label>
-                        <div class="col-md-6">
-                            <select class="form-control" id="user_qualification" name="user_qualification" required>
-                                <option value="High School">High School</option>
-                                <option value="Intermediate">Intermediate</option>
-                                <option value="Diploma">Diploma</option>
-                                <option value="Graduate">Graduate</option>
-                                <option value="Post Graduate">Post Graduate</option>
-                            </select>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label  text-left" for="text-input">City</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="user_city" name="user_city"></select>
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label  text-left" for="text-input">Qualification</label>
+                            <div class="col-md-6">
+                                <select class="form-control" id="user_qualification" name="user_qualification">
+                                    <option value="High School">High School</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Diploma">Diploma</option>
+                                    <option value="Graduate">Graduate</option>
+                                    <option value="Post Graduate">Post Graduate</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>

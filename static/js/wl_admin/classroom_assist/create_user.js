@@ -110,6 +110,11 @@ function generateRandomPassword() {
     $('#user_password').val(randomstring);
 }
 
+function toggleMoreUserData(curr_obj) {
+    $('#hidden_extra_user_fields').toggle(600, function() {
+    });
+}
+
 function resetUser() {
     document.getElementById("user_name").value = '';
     document.getElementById("user_phone").value = '';

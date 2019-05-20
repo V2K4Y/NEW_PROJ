@@ -308,7 +308,7 @@ CREATE TABLE eg_%s_ranker (
 
     Still this column is created for informational purpose and is helpful to know the nature of coupon group directly
     without doing any inner joins with "eg_coupongroup_package_map" and "eg_exam_packages"
-    Its values are in unit "day"
+    Its values are in unit "day". Also it can be NULL because there are packages that just include all packages, hence the idea of days are un-clear.
 
 • activation_code_only
     The JSON pop-up is generated for these coupon groups only.
