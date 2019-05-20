@@ -351,7 +351,6 @@ class NOTIFICATION_DASHBOARD_USERCREATION_USER(NOTIFICATION):
         shortcode_event = {'user_password': self.user_password}
         shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
         self.shortcodes = {**shortcode_event, **shortcode_audience}
-        print(self.shortcodes)
 
     async def updateMailData(self):
         self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)

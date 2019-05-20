@@ -1067,6 +1067,10 @@ class ajaxClassroomCreateUser(BaseHandler):
                     q = "INSERT INTO eg_%s_group_user_map(user_id, user_group_id) VALUES($1, $2);" % self.eg_hosttable_prefix
                     await connection.execute(q, uid, user_batch)
 
+        # Send email to user, updating about the above login credentials
+        ds_userdetails = {'user_id': uid, 'user_password': user_pass}
+        await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_USERCREATION", "USER", ds_userdetails)
+
         # Allot activation key if it was choosen for the the user. This should happen outside above block, the current
         # user won't be visible to the new connection, if the current connection changes are not committed
         if coupongroup_id is not None:
