@@ -11,7 +11,7 @@ window.onload = init();
 function init() {
     // Load City State JSON
     loadCityStateJson();
-    // Remove default selection on user qualificication
+    // Remove default selection on user qualification
     document.getElementById("user_qualification").selectedIndex = -1;
     // Initialize the auto-generate password tooltip for hover effect
     $('[data-toggle="tooltip"]').tooltip();
@@ -87,6 +87,7 @@ function fillCouponAllotDropdown() {
             $('#coupongroup_type select').html(html);
             $('#coupongroup_type select').prop("selectedIndex", -1);
         } else {
+            html = `<option disabled>-- NO COUPONS EXISTS --</option>`;
             $('#coupongroup_type select').html(html);
             $('#coupongroup_type select').prop("selectedIndex", 0);
         }
@@ -148,9 +149,9 @@ function loadCityStateJson(states) {
             STATE_CITY_DATA[states[i].name] = [];
             state_dropdown_html += `<option value="${states[i].name}"> ${states[i].name}</option>`;
         }
-        document.getElementById("user_state").innerHTML = state_dropdown_html;
-        document.getElementById("user_state").selectedIndex = -1;
-        // Load city
+        $("#user_state").html(state_dropdown_html);
+        $("#user_state")[0].selectedIndex = -1;
+        // Load city JSON
         url = '/static/json/cities.json';
         $.getJSON(url, function(cities) {
             for (var i=0; i < cities.length; ++i) {
@@ -164,16 +165,6 @@ function loadCityStateJson(states) {
             }
         });
     });
-}
-
-function updateCities() {
-    var city_dropdown_html = "";
-    var city_array = STATE_CITY_DATA[document.getElementById("user_state").value];
-    for (var i=0; i < city_array.length; ++i) {
-        city_dropdown_html += `<option value="${city_array[i]}"> ${city_array[i]}</option>`;
-    }
-    document.getElementById("user_city").innerHTML = city_dropdown_html;
-    document.getElementById("user_city").selectedIndex = -1;
 }
 
 function create_user() {
@@ -202,6 +193,12 @@ function create_user() {
     $.post(url, data).done(function(resp) {
         if(resp.status) {
             generateAlert(true, 'User added successfully');
+            // In case coupon was allotted to a student, reload the global variable "PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA"
+            // This helps in both the cases of reducing the overall count of coupon group & removing coupon group in case it got exhausted
+            if($('#select_package select option:selected').length) {
+                fillCouponAllotDropdown();
+            }
+            // Reset the fields in general
             resetFields();
         } else {
             generateAlert(false, resp.msg);
@@ -209,6 +206,16 @@ function create_user() {
     }).fail(function() {
         alert("Something went wrong");
     });
+}
+
+function updateCities() {
+    var city_dropdown_html = "";
+    var city_array = STATE_CITY_DATA[document.getElementById("user_state").value];
+    for (var i=0; i < city_array.length; ++i) {
+        city_dropdown_html += `<option value="${city_array[i]}"> ${city_array[i]}</option>`;
+    }
+    $("#user_city").html(city_dropdown_html);
+    $("#user_city")[0].selectedIndex = -1;
 }
 
 function generateRandomPassword() {
@@ -226,11 +233,27 @@ function resetFields() {
     $.each($('form').serializeArray(), function(_, field) {
         // Currently there are only 2 fields: "select", "input"
         if($(`#${field.name}`).is('select')) {
-            $(`#${field.name}`)[0].selectedIndex = -1;
+            if(field.name == 'coupongroup_id') {
+                // To perfectly reset this, there are a chain of steps. Hence outsourced to a function.
+                resetCouponSelection();
+            } else {
+                $(`#${field.name}`)[0].selectedIndex = -1;
+            }
         } else {
             $(`#${field.name}`).val('');
         }
     });
+}
+
+function resetCouponSelection() {
+    $('#select_package').fadeOut();                         // Hide package select dropdown
+    $('#coupongroup_status').fadeOut();                     // Hide coupon group status
+    $('#select_package select')[0].selectedIndex = -1;      // Reset package selection
+    $('#coupongroup_id')[0].selectedIndex = -1;             // Reset coupon group selection
+}
+
+function resetBatchSelection() {
+    $('#user_batch')[0].selectedIndex = -1;
 }
 
 function generateAlert(status, msg) {
