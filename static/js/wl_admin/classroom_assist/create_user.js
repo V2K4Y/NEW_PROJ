@@ -99,6 +99,8 @@ function couponGroupSelect(coupongroup_id) {
     // for auto selection, then we need to wait until the global variable is initialized. As for maximum generalization, data was obtaibed from different API calls.
     // In such we might need to execute same instruction from 2 places
     function updatePackagesInCouponGroupDropdown() {
+        // STEP 0: Remove the mb-0 class to ensure that padding is there between the added element
+        $('#coupongroup_type').removeClass('mb-0');
         // STEP 1: Update general stat about coupon group
         var tooltip_data = PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids'].map(x => x[1]).join(', ');
         var html = `
@@ -241,6 +243,7 @@ function resetFields() {
             } else {
                 $(`#${field.name}`)[0].selectedIndex = -1;
             }
+            resetBatchSelection();                          // Will remove the button as well. Otherwise only dropdown selection will be removed.
         } else {
             $(`#${field.name}`).val('');
         }
@@ -254,6 +257,7 @@ function resetCouponSelection() {
     $('#coupongroup_id')[0].selectedIndex = -1;             // Reset coupon group selection
     $('#resetCouponAllotBtn').fadeOut();                    // Hide the coupon selection reset button
     $('#select_package select').removeAttr('required');     // Remove the required attribure that was explicitly added on coupon selection
+    $('#coupongroup_type').addClass('mb-0');                // Add the mb-0 class to remove the extra padding at bottom
 }
 
 function resetBatchSelection() {
