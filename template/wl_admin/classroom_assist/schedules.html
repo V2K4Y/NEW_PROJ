@@ -4,9 +4,14 @@
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tempusdominus-bootstrap-4/5.0.1/css/tempusdominus-bootstrap-4.min.css" />
 <style>
-    .help-block {
-        font-style: italic;
-        font-size: 0.8em;
+    #test_start_time, #test_end_time {
+        background-color: #e4e7ea;
+    }
+    .modal-lg {
+        max-width: 1200px;
+    }
+    th, td {
+        vertical-align: middle !important;
     }
     .egAlertTop {
         position: fixed;
@@ -14,15 +19,6 @@
         z-index: 999999;
         left: 50%;
         transform: translateX(-50%);
-    }
-    #test_start_time, #test_end_time {
-        background-color: #e4e7ea;
-    }
-    select {
-        border: none;
-    }
-    #sch_data_details td, #sch_data_details th {
-        border: none;
     }
 </style>
 {% end %}
@@ -188,7 +184,7 @@
         <div class="modal-dialog modal-info modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Test Reports</h4>
+                    <h4 class="modal-title">Details / Reports</h4>
                     <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>

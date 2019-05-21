@@ -1148,13 +1148,18 @@ class ajaxClassroomSchedules(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT ET.id, ET.test_name
-                        FROM eg_tests AS ET
-                        INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = ET.id
+                        SELECT L5.id, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name, L2.exam_name AS l2_name, L1.exam_name AS l1_name, L0.exam_name AS l0_name
+                        FROM eg_tests AS L5
+                        INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = L5.ID
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                         WHERE ETSLM.sch_id = $1;
                         '''% self.eg_hosttable_prefix
                     res = await connection.fetch(q, sch_id)
-            data = [ [dt['id'], dt['test_name']] for dt in res ]
+            data = [[dt['id'], dt['l5_name'], dt['l4_name'], dt['l3_name'], dt['l2_name'], dt['l1_name'], dt['l0_name']] for dt in res ]
             self.write_api_response(data)
         elif action == 'sch_report_data':
             # Useful to get report data of test for specific schedule
