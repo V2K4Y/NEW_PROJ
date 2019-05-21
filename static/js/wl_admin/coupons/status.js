@@ -156,7 +156,9 @@ function paymentHandler() {
         $('form').find(':submit').click();
         return;
     }
+
     // Check if it qualifies for zero payment or razorpay
+    var quantity = $('#coupon_quantity input').val();
     if(isNaN(quantity)) {
         $('#coupon_quantity input').val("1");
         quantity = 1;
@@ -164,7 +166,6 @@ function paymentHandler() {
 
     var url = '/api/v1/coupon/status?action=payment_handler';
     var coupongroup_id = $('#coupon_group select').val();
-    var quantity = $('#coupon_quantity input').val();
 
     var formData = {
         'quantity': quantity,
