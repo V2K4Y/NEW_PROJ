@@ -100,7 +100,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.footTop = "";
 	$scope.maxY = "";
 	$scope.maxDiscount = 0;
-	$scope.ft_allow_package_l5_test_limit = false;
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
@@ -221,7 +220,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			var data = response.data;
 			if (data.status) {
 				$scope.package_data = data.result.data;
-				$scope.ft_allow_package_l5_test_limit = $scope.package_data.ft_allow_package_l5_test_limit;
 				allPKG[current_subdata_id] = $scope.package_data;
 				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
 				$.each($scope.package_data.data, function(index, data) {
@@ -432,28 +430,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 			}
 		}, 500);
-	}
-	$scope.setTestNo = function (arg) {
-		if(!$scope.ft_allow_package_l5_test_limit) {
-			return;
-		}
-		var index_id = $scope.package_data.data.findIndex(akey => akey[3] == arg);
-		console.log(index_id);
-		console.log(arg);
-		var pt_type = $scope.package_data.data[index_id][5];
-		var count = $scope.package_data.data[index_id][6];
-		if(pt_type == 'PT_1' || pt_type == 'PT_2') {
-			$scope.normal_test_count = count;
-		}
-		else if(pt_type == 'PT_3') {
-			$scope.mega_test_count = count;
-		}
-		else if(pt_type == 'PT_4') {
-			$scope.normal_test_count2 = count;
-		}
-		else if(pt_type == 'PT_5') {
-			$scope.normal_test_count3 = count;
-		}
 	}
 }]);
 })(angular);
