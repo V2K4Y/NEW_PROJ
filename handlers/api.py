@@ -626,6 +626,8 @@ class TestEvaluation(BaseHandler):
             1. Delete active test token from eg_test_token
             2. Update the test submitted count in eg_test_meta
             3. Submit report in eg_user_report
+            4. If test is not free to attempt, increment the column "l5_nonfree_tests_attempted" count in table "eg_user_id_package_map"
+               This will allow to keep the quota of user up-to-date, for feature: "ft_allow_package_l5_test_limit"
         '''
         insight = escape.json_encode(insight)
         async with self.settings['pool'].acquire() as connection:
@@ -640,6 +642,24 @@ class TestEvaluation(BaseHandler):
                 res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language)
                 report_id, date_submitted = res['id'], res['date_submitted']        #  The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
+                #######################################################################
+                # TASK 4
+                test_free = await connection.fetchval("SELECT test_free FROM eg_test_meta WHERE ID=$1;", test_id)
+                if not test_free:
+                    q = '''
+                        UPDATE eg_%s_user_id_package_map SET l5_nonfree_tests_attempted = l5_nonfree_tests_attempted + 1
+                        WHERE ID IN (
+                            SELECT UIPM.ID
+                            FROM eg_%s_user_id_package_map AS UIPM
+                            INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
+                            INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
+                            INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                            WHERE UIPM.user_id=$1 AND L5.ID = $2
+                            LIMIT 1
+                        );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    await connection.execute(q, user_id, test_id)
+                #######################################################################
 
         self.auth_data_delete(mode=3)
         self.settings['log'].info(" >> Test session cookie clear header set.")
