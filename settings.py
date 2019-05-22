@@ -504,8 +504,14 @@ def requestHandlerErrorLogging(request, exc_info):
 
 async def userTestAccessEligibility(self, test_id):
     '''
-    Check whether a user is allowed to access the current exam based on active subscription of package,
-    and additional check of test allotment to user's batch, if classroom assistance program is enabled for that domain.
+    Check whether a user is allowed to access the current exam based on following algorithm in order:
+        • If an entry exists in table: "eg_user_id_package_map"
+          This signifies that a package was purchased and hasn't yet expired based on time duration.
+          If this fails, control shouldn't goto next
+
+        • If feature: "ft_allow_package_l5_test_limit" was enabled, then check if the quota of student is still valid
+
+        • If feature: "ft_allow_clap" was enabled, then check if test is allotted to the batch in which the user belongs to
 
     Its return type is: (status, error_message)
     "error_message" is empty if status is True
@@ -523,19 +529,39 @@ async def userTestAccessEligibility(self, test_id):
         if test_free:
             return (True, "")
         else:
-            # Check if user has currently active package
-            q = '''
-                SELECT COUNT(1)
-                FROM eg_%s_user_id_package_map AS UIPM
-                INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
-                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
-                INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-                WHERE UIPM.user_id=$1 AND L5.ID = $2;
-                ''' % self.eg_hosttable_prefix
-            active_subscription = await connection.fetchval(q, self.current_user, test_id)
-            if active_subscription >= 1:
+            if self.eg_hosttable_meta['ft_allow_package_l5_test_limit']:
+                '''
+                Below query cheks for:
+                   • entry in table "eg_l3_id_package_map" for the test
+                   • quota of attempted test
+                '''
+                q = '''
+                    SELECT UIPM.ID
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = UIPM.package_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    WHERE UIPM.user_id=$1 AND L5.ID = $2 AND UIPM.l5_nonfree_tests_attempted < EPWC.l5_nonfree_tests_allowed;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            else:
+                '''
+                Below query cheks for:
+                   • entry in table "eg_l3_id_package_map" for the test
+                '''
+                q = '''
+                    SELECT UIPM.ID
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_l3_id_package_map AS L3PM ON L3PM.package_id = UIPM.package_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3PM.l3_id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    WHERE UIPM.user_id=$1 AND L5.ID = $2;
+                    ''' % self.eg_hosttable_prefix
+            active_subscription = await connection.fetchrow(q, self.current_user, test_id)
+
+            if active_subscription:
+                # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 if self.eg_hosttable_meta['ft_allow_clap']:
-                    # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_group_user_map AS GUM
@@ -544,14 +570,13 @@ async def userTestAccessEligibility(self, test_id):
                         WHERE GUM.user_id = $1 AND TSLM.l5_id = $2;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     test_alloted = await connection.fetchval(q, self.current_user, test_id)
-                    if test_alloted:
-                        return (True, "")
-                    else:
+                    if not test_alloted:
                         return (False, "This test hasn't been scheduled to you by the administrator yet.")
-                else:
-                    # As classroom assistance is disabled, allow to open directly with active subscription
-                    return (True, "")
+
+                # Return positive response, if no other condition above could return "False"
+                return (True, "")
             else:
+                # Show which package the user must buy, in case if user has no active subscription
                 q = '''
                     SELECT EE.id, EE.exam_name
                     FROM eg_exams AS EE
