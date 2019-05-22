@@ -1500,7 +1500,7 @@ class ajaxToggleFeature(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT * FROM eg_whitelabel_clients ORDER BY id;"
                     results = await connection.fetch(q)
-            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'], res['ft_allow_sso'], res['ft_allow_l2_single'] ] for res in results ]
+            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'], res['ft_allow_sso'], res['ft_allow_l2_single'], res['ft_allow_package_l5_test_limit'] ] for res in results ]
             self.write_api_response(data)
 
     @privdomainauthenticated

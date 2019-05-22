@@ -40,6 +40,7 @@ function getWCtable() {
             <th>Offline Pay</th>
             <th>SSO</th>
             <th>L2 Singlepage</th>
+            <th>Allow Test Limit</th>
         </tr>
         `;
         $.each(resp.result.data, function(idx, dt) {
@@ -54,6 +55,7 @@ function getWCtable() {
                 <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
             </tr>`;
         });
         html = `
