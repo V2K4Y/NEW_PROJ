@@ -2,6 +2,7 @@
 
 window.onload = init();
 var BUNDLE_ID_INFO = null;
+var FT_ALLOW_PACKAGE_L5_TEST_LIMIT = false;
 
 function init() {
     var url = "/static/json/package_bundle_info.json"
@@ -16,7 +17,8 @@ function getPackagesData() {
     $.getJSON(url, function (resp) {
         var json_data = resp.result.data;
         if (json_data) {
-            $.each(json_data, function (_, node) {
+            FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
+            $.each(json_data['data'], function (_, node) {
                 // Create bundle id, if non-existent
                 if ($(`#${node[1]}`).length == 0) {
                     $(`.data_area`).append(getCardElement(node));
@@ -40,6 +42,7 @@ function getTableRow(idx, node) {
         <td>${node[3]}</td>
         <td>&#8377; ${node[4]}</td>
         <td>&#8377; ${node[5]}</td>
+        <td ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>${node[7]}</td>
         <td style="min-width: 100px;">
             <form>
                 <input class="form-control" type="number" name="pack_orig_price" min="${node[6]}" value="${node[4]}" step="0.01">
@@ -49,6 +52,12 @@ function getTableRow(idx, node) {
         <td style="min-width: 100px;">
             <form>
                 <input class="form-control" type="number" name="pack_curr_price" min="${node[6]}" value="${node[5]}" step="0.01">
+                <input type="submit" style="display: none">
+            </form>
+        </td>
+        <td style="min-width: 100px; ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'display: none;'}">
+            <form>
+                <input class="form-control" type="number" name="l5_nonfree_tests_allowed" value="${node[7]}" step="1">
                 <input type="submit" style="display: none">
             </form>
         </td>
@@ -74,13 +83,15 @@ function updatePrice(obj) {
     });
     var old_l0_orig_price = parseFloat(tr_handle.find("td:eq(2)").text().split(" ")[1]);
     var old_l0_curr_price = parseFloat(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+    var old_l5_nonfree_tests_allowed = parseInt(tr_handle.find("td:eq(4)").text());
     var new_l0_orig_price = parseFloat(tr_handle.find("input[name=pack_orig_price]").val());
     var new_l0_curr_price = parseFloat(tr_handle.find("input[name=pack_curr_price]").val());
+    var new_l5_nonfree_tests_allowed = parseInt(tr_handle.find("input[name=l5_nonfree_tests_allowed]").val());
     if(new_l0_orig_price < new_l0_curr_price) {
         form_valid = false;
         generateAlert(false, "Original price cannot be less than current price");
         resetFormData(tr_handle);
-    } else if ((new_l0_orig_price == old_l0_orig_price) && (new_l0_curr_price == old_l0_curr_price)) {
+    } else if ((new_l0_orig_price == old_l0_orig_price) && (new_l0_curr_price == old_l0_curr_price) && (old_l5_nonfree_tests_allowed == new_l5_nonfree_tests_allowed)) {
         generateAlert(false, "New data same as original");
         form_valid = false;
     }
@@ -88,9 +99,10 @@ function updatePrice(obj) {
 
     // Submit form data
     var formData = new FormData();
+    formData.append('pack_id', tr_handle.find("input[name=pack_id]").val());
     formData.append('pack_orig_price', new_l0_orig_price);
     formData.append('pack_curr_price', new_l0_curr_price);
-    formData.append('pack_id', tr_handle.find("input[name=pack_id]").val());
+    formData.append('l5_nonfree_tests_allowed', new_l5_nonfree_tests_allowed);
     var url = "/api/v1/wl_admin/ajax_packages?update_price";
     $.ajax({
         type: 'POST',
@@ -105,6 +117,7 @@ function updatePrice(obj) {
             // Update the data in "tr" with what the user typed
             tr_handle.find("td:eq(2)").html(`&#8377; ${new_l0_orig_price}`);
             tr_handle.find("td:eq(3)").html(`&#8377; ${new_l0_curr_price}`);
+            tr_handle.find("td:eq(4)").html(new_l5_nonfree_tests_allowed);
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Somethinhg went wrong");
@@ -132,8 +145,10 @@ function getCardElement(node) {
                                     <th>Validity (days)</th>
                                     <th>Original Price</th>
                                     <th>Current Price</th>
+                                    <th ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>Original Tests Limit</th>
                                     <th>New Original Price</th>
                                     <th>New Current Price</th>
+                                    <th ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>New Tests Limit</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -151,6 +166,7 @@ function getCardElement(node) {
 function resetFormData(tr_handle) {
     tr_handle.find("input[name=pack_orig_price]").val(tr_handle.find("td:eq(2)").text().split(" ")[1]);
     tr_handle.find("input[name=pack_curr_price]").val(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+    tr_handle.find("input[name=l5_nonfree_tests_allowed]").val(tr_handle.find("td:eq(4)").text());
 }
 
 function getBundleIDInfo(bid) {

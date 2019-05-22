@@ -2231,27 +2231,32 @@ class ajaxPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EEP.ID AS pack_id, EEP.bundle_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity
+                        SELECT EEP.ID AS pack_id, EEP.bundle_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity, EEPWL.l5_nonfree_tests_allowed
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
                         ORDER BY EEP.pack_type, EEP.pack_name, EEP.validity;
                         ''' % self.eg_hosttable_prefix
                     packages = await connection.fetch(q)
                     for pack in packages:
-                        data.append([pack['pack_id'], pack['bundle_id'], pack['pack_name'], int(pack['validity']), float(pack['pack_orig_price']), float(pack['pack_curr_price']), float(pack['min_curr_price'])])
-            self.write_api_response(data)
+                        data.append([pack['pack_id'], pack['bundle_id'], pack['pack_name'], int(pack['validity']), float(pack['pack_orig_price']), float(pack['pack_curr_price']), float(pack['min_curr_price']), pack['l5_nonfree_tests_allowed']])
+            DS = {
+                'data': data,
+                'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
+            }
+            self.write_api_response(DS)
         else:
             raise HTTPError(404)
 
     @userLevel5
     async def post(self):
+        pack_id = int(self.get_body_argument('pack_id'))
         pack_orig_price = float(self.get_body_argument('pack_orig_price'))
         pack_curr_price = float(self.get_body_argument('pack_curr_price'))
-        pack_id = int(self.get_body_argument('pack_id'))
+        l5_nonfree_tests_allowed = int(self.get_body_argument('l5_nonfree_tests_allowed'))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_%s_exam_package_wl_client SET pack_orig_price=$1, pack_curr_price=$2 WHERE ID=$3;" % self.eg_hosttable_prefix
-                await connection.execute(q, pack_orig_price, pack_curr_price, pack_id)
+                q = "UPDATE eg_%s_exam_package_wl_client SET pack_orig_price=$1, pack_curr_price=$2, l5_nonfree_tests_allowed=$3 WHERE ID=$4;" % self.eg_hosttable_prefix
+                await connection.execute(q, pack_orig_price, pack_curr_price, l5_nonfree_tests_allowed, pack_id)
         return self.write("1")
 
 class ajaxCoupons(BaseHandler):

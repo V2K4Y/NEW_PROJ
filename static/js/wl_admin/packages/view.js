@@ -2,6 +2,7 @@
 
 window.onload = init();
 var BUNDLE_ID_INFO = null;
+var FT_ALLOW_PACKAGE_L5_TEST_LIMIT = false;
 
 function init() {
     var url = "/static/json/package_bundle_info.json"
@@ -15,8 +16,9 @@ function getPackagesData() {
     var url = "/api/v1/wl_admin/ajax_packages?view";
     $.getJSON(url, function (resp) {
         var json_data = resp.result.data;
+        FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
         if (json_data) {
-            $.each(json_data, function (_, node) {
+            $.each(json_data['data'], function (_, node) {
                 // Create bundle id, if non-existent
                 if ($(`#${node[1]}`).length == 0) {
                     $(`.data_area`).append(getCardElement(node));
@@ -33,8 +35,9 @@ function getTableRow(idx, node) {
     <tr id="${node[0]}">
         <td>${idx}.</td>
         <td>${node[3]}</td>
-        <td>₹ ${node[4]}</td>
-        <td>₹ ${node[5]}</td>
+        <td>&#8377; ${node[4]}</td>
+        <td>&#8377; ${node[5]}</td>
+        <td ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>${node[7]}</td>
         <td>
             <span class="badge badge-success">Active</span>
         </td>
@@ -59,6 +62,7 @@ function getCardElement(node) {
                             <th>Validity (days)</th>
                             <th>Original Price</th>
                             <th>Current Price</th>
+                            <th ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>Tests Limit</th>
                             <th>Status</th>
                         </tr>
                     </thead>
