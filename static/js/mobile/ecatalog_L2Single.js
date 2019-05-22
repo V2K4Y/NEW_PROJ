@@ -443,5 +443,25 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.scrollClick = function(name) {
 		$scope.scrollClickName = name;
 	}
+	$scope.setTestNo = function (arg) {
+		if(!$scope.ft_allow_package_l5_test_limit) {
+			return;
+		}
+		var index_id = $scope.package_data.data.findIndex(akey => akey[3] == arg);
+		var pt_type = $scope.package_data.data[index_id][5];
+		var count = $scope.package_data.data[index_id][6];
+		if(pt_type == 'PT_1' || pt_type == 'PT_2') {
+			$scope.normal_test_count = count;
+		}
+		else if(pt_type == 'PT_3') {
+			$scope.mega_test_count = count;
+		}
+		else if(pt_type == 'PT_4') {
+			$scope.normal_test_count2 = count;
+		}
+		else if(pt_type == 'PT_5') {
+			$scope.normal_test_count3 = count;
+		}
+	}
 }]);
 })(angular);
