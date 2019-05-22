@@ -551,10 +551,12 @@ CREATE TABLE eg_examid_package_map_theoretical (
 '''
 For storing the varibale exam package parameters to be sold by whitelabel clients.
 Therse parameters are:
-    • pack_descr        : Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
-    • pack_orig_price   : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
-    • pack_curr_price   : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
-    • l5_test_count     : The count of tests subscribed by the candidate in that package (Gets dynamically updated on tests import / upload)
+    • pack_descr                : Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
+    • pack_orig_price           : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • pack_curr_price           : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
+    • l5_test_count             : The count of tests subscribed by the candidate in that package (Gets dynamically updated on tests import / upload)
+    • l5_nonfree_tests_allowed  : The number of non-free tests to be allowed to students for this package purchase
+
 Also only if a reference of the original exam id exists in this table, it will be shown for WL Client.
 '''
 eg_exam_package_wl_client = '''
@@ -564,6 +566,7 @@ CREATE TABLE eg_%s_exam_package_wl_client (
     pack_orig_price NUMERIC(7, 2) NOT NULL,
     pack_curr_price NUMERIC(7, 2) NOT NULL,
     l5_test_count INTEGER NOT NULL DEFAULT 0,
+    l5_nonfree_tests_allowed INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (ID) REFERENCES eg_exam_packages(ID)
 );
 '''
@@ -593,6 +596,15 @@ When their package expires, its entry from this table is automatically removed.
 Its just to make quick lookups during L2 single page load which decides whether to show tests in unlocked fashion to the current user.
 This prevents the hassle of date comparisons, as it would be needed if done through "eg_payment_transactions",
 because we have validity of package, instead of explicit expiry time of transaction.
+
+Columns:
+    • l5_nonfree_tests_attempted
+        For clients with the feature "ft_allow_package_l5_test_limit" enabled,
+        we maintain an exclusive count of non_free tests attempted by students.
+        This count will be used to expire the package after the user had completed his quota.
+
+        Also we keep this column value up-to-date even when the feature "ft_allow_package_l5_test_limit" is not enabled,
+        because if the client switches to enable that feature then the records should be ready to support that.
 '''
 eg_user_id_package_map = '''
 CREATE TABLE eg_%s_user_id_package_map (
@@ -600,6 +612,7 @@ CREATE TABLE eg_%s_user_id_package_map (
     user_id INTEGER NOT NULL,
     package_id INTEGER NOT NULL,
     transaction_id INTEGER NOT NULL,
+    l5_nonfree_tests_attempted INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
@@ -863,6 +876,7 @@ CREATE TABLE eg_whitelabel_clients (
     ft_allow_offline_pay BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_sso BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_l2_single BOOLEAN NOT NULL DEFAULT FALSE,
+    ft_allow_package_l5_test_limit BOOLEAN NOT NULL DEFAULT FALSE,
     show_poweredby BOOLEAN NOT NULL DEFAULT TRUE,
     affiliate_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,

@@ -749,7 +749,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
             if eg_hosttable_prefix is None:
                 # During initialization
                 q = '''
-                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain
+                    SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;
                     '''
@@ -769,7 +769,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             'ft_allow_offers': client['ft_allow_offers'],
                             'ft_allow_offline_pay': client['ft_allow_offline_pay'],
                             'ft_allow_sso': client['ft_allow_sso'],
-                            'ft_allow_l2_single': client['ft_allow_l2_single']
+                            'ft_allow_l2_single': client['ft_allow_l2_single'],
+                            'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit']
                         }
                     if client['meta_key'] in json_encoded_keys:
                         data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
@@ -801,7 +802,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     'ft_allow_offers': res[0]['ft_allow_offers'],
                     'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
                     'ft_allow_sso': res[0]['ft_allow_sso'],
-                    'ft_allow_l2_single': res[0]['ft_allow_l2_single']
+                    'ft_allow_l2_single': res[0]['ft_allow_l2_single'],
+                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit']
                 }
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True
