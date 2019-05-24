@@ -147,7 +147,7 @@ def getCurrentTime():
 async def updatePackInfo(connection, eg_hosttable_prefix):
     # Get the active packages
     q = '''
-        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.level_applicable
+        SELECT EEP.ID AS pack_id, EEPWL.pack_name, EEP.level_applicable
         FROM eg_%s_exam_package_wl_client AS EEPWL
         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID;
         ''' % eg_hosttable_prefix
@@ -277,9 +277,9 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                 q = '''
                     SELECT L0.exam_name AS JA, L1.exam_name AS JB, L2.exam_name AS JC, X.package_id, X.pack_name
                     FROM (
-                        SELECT EPM.package_id, EP.pack_name, _L2.ID AS l2_id
+                        SELECT EPM.package_id, EEPWC.pack_name, _L2.ID AS l2_id
                         FROM eg_coupongroup_package_map AS CPM
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
                         INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                         INNER JOIN eg_sections as _L3 ON _L3.ID = EPM.l3_id
                         INNER JOIN eg_exams as _L2 ON _L2.ID = _L3.exam_id
@@ -290,14 +290,14 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
-                    ''' % eg_hosttable_prefix
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 2:
                 q = '''
                     SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
                     FROM (
-                        SELECT EPM.package_id, EPM.l3_id, EP.pack_name
+                        SELECT EPM.package_id, EPM.l3_id, EEPWC.pack_name
                         FROM eg_coupongroup_package_map AS CPM
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
                         INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                         WHERE CPM.coupongroup_id=$1
                     ) AS X
@@ -306,14 +306,14 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                     ORDER BY L2.popularity, L3.popularity, L4.popularity;
-                    ''' % eg_hosttable_prefix
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 3:
                 q = '''
                     SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, X.package_id, X.pack_name
                     FROM (
-                        SELECT EPM.package_id, EPM.l3_id, EP.pack_name
+                        SELECT EPM.package_id, EPM.l3_id, EEPWC.pack_name
                         FROM eg_coupongroup_package_map AS CPM
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
                         INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
                         WHERE CPM.coupongroup_id=$1
                     ) AS X
@@ -322,7 +322,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                     ORDER BY L3.popularity, L4.popularity;
-                    ''' % eg_hosttable_prefix
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             else:
                 continue
             res = await connection.fetch(q, grp['id'])
