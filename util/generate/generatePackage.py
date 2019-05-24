@@ -12,7 +12,7 @@ This utility has following roles:
 from dotenv import load_dotenv
 from os import getenv
 from os.path import dirname, join, exists, basename
-import asyncpg, asyncio
+import asyncpg, asyncio, json
 from collections import OrderedDict
 
 dotenv_path = join(dirname(__file__), '../../.env')
@@ -32,7 +32,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def updatePackInfo(connection, eg_hosttable_prefix):
     # Get the active packages
     q = '''
-        SELECT EEP.ID AS pack_id, EEP.pack_name, EEP.level_applicable
+        SELECT EEP.ID AS pack_id, EEPWL.pack_name, EEP.level_applicable
         FROM eg_%s_exam_package_wl_client AS EEPWL
         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID;
         ''' % eg_hosttable_prefix
@@ -115,8 +115,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             ''' % (eg_hosttable_prefix, 'exam_id' if pack['level_applicable'] in [0, 2] else 'parent_id')
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
-        description = "Buy the best online tests available for %s in the lowest price.%s"
-        breakdown = "<br>This will cover all the exams listed below:<br><ul>%s</ul>"
+
         JA_groups = OrderedDict()
         for cand in candidates:
             JA, JB, JC = cand['ja'], cand['jb'], cand['jc']
@@ -124,26 +123,28 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 JA_groups[JA] = OrderedDict()
             if JB not in JA_groups[JA]:
                 JA_groups[JA][JB] = []
-            JA_groups[JA][JB].append('<li>%s</li>' % JC)
+            JA_groups[JA][JB].append( JC )
         #######################################################################################
         # Generate HTML
-        breakdown_candidates = ""
+        breakdown_candidates = OrderedDict()
         for JA_name, JB_groups in JA_groups.items():
-            temp = ""
+            temp = OrderedDict()
             for JB_name, JCs in JB_groups.items():
                 if len(JCs) == 1:
-                    # With 1 child, mostlt L2 and L1 name is same. So need to create extra list
-                    temp += "<li>%s</li>" % JB_name
+                    # With 1 child, L2 and L1 name is same. So we keep the 3rd JC empty for symmetry, and let the end client not render it.
+                    temp[JB_name] = []
                 else:
-                    temp += "<li>%s<ul>%s</ul></li>" % (JB_name, ''.join(JCs))
-            breakdown_candidates += "<li>%s<ul>%s</ul></li>" % (JA_name, temp)
-        breakdown = breakdown % breakdown_candidates
-        description = description % (pack_name, breakdown)
+                    temp[JB_name] = JCs
+            breakdown_candidates[JA_name] = temp
+
+        DS = dict()
+        DS['descendents'] = breakdown_candidates
+        DS['description'] = "Buy the best online tests available for %s in the lowest price. This will cover all the exams listed below:" % pack_name
+        DS = json.dumps(DS)
         #######################################################################################
         # Update database
         q = "UPDATE eg_%s_exam_package_wl_client SET pack_descr=$1, l5_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
-        await connection.execute(q, description, test_count, pack['pack_id'])
-
+        await connection.execute(q, DS, test_count, pack['pack_id'])
 
 
 async def autoSubscribeClients(connection, client_id, packages_created):
@@ -158,8 +159,8 @@ async def autoSubscribeClients(connection, client_id, packages_created):
         eg_hosttable_prefix = wlc['id']
         # Insert references into WL clients table from above chosen packages if, they don't exist already
         q = '''
-            INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                SELECT ID, '__', orig_price, price, 0
+            INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
+                SELECT ID, pack_name, '__', orig_price, price, 0
                 FROM eg_exam_packages
                 WHERE level_applicable = ANY(array[0, 2, 3])
                 AND ID NOT IN (

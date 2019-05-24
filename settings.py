@@ -390,7 +390,7 @@ async def updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id):
 
     # Get the packages covered by them
     q = '''
-        SELECT EP.ID, EP.pack_name, EP.validity, EP.level_applicable, EPMT.exam_id, EPMT.section_id
+        SELECT EP.ID, EP.validity, EP.level_applicable, EPMT.exam_id, EPMT.section_id
         FROM eg_exam_packages AS EP
         INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = EP.ID
         WHERE EP.level_applicable != 3;

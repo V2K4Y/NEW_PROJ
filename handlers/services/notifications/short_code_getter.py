@@ -110,7 +110,7 @@ async def EVE_TEST_COMPLETE_BY_report_id(connection, eg_hosttable_prefix, report
 async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
     """ Get `PACK_PURCHASE` event shortcodes using `payment_transaction_id` """
     q = '''
-        SELECT EP.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid, PT.amount
+        SELECT EPWC.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid, PT.amount
         FROM eg_%s_payment_transactions AS PT
         INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.id = PT.package_id
         INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
