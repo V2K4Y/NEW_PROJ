@@ -197,7 +197,7 @@ function bundleNewNameSubmit(bundle_id) {
         'new_bundle_name': new_bundle_name
     }
     $.post(url, data).done(function(resp) {
-        console.log('>> success', resp);
+        generateAlert(true, "Succesfully Updated");
         // Update the original bundle name
         card_header.find('.bundle_name').html(new_bundle_name);
         // Delete form input element and show the DOM elements that got hidden by "bundleNameEdit()"

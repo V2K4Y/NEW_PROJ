@@ -1308,19 +1308,19 @@ class ajaxOffers(BaseHandler):
                     la = await connection.fetch(q, int(bundle_id))
                     if la[0]['level_applicable'] == 3:
                         q = '''
-                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            SELECT EEP.id, EEP.validity, EEPWC.pack_curr_price
                             FROM eg_exam_packages AS EEP
                             INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
                             WHERE EEP.bundle_id=$1
-                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price;
+                            GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
                             ''' % self.eg_hosttable_prefix
                     else:
                         q = '''
-                            SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            SELECT EEP.id, EEP.validity, EEPWC.pack_curr_price
                             FROM eg_exam_packages AS EEP
                             INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
                             WHERE EEP.bundle_id=$1
-                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price;
+                            GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
                             ''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(bundle_id) )
             data = [ [_['id'], int(_['validity']), int(_['pack_curr_price'])] for _ in res ]
@@ -2690,13 +2690,14 @@ class ajaxPaymentOfflineActivity(BaseHandler):
                     # Fetch details using payment_id
                     q = '''
                         SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone,
-                        EEP.pack_name, EEP.price AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
+                        EPWL.pack_name, EOPS.amount AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
                         FROM eg_%s_offline_payment_session AS EOPS
                         INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
-                        INNER JOIN eg_exam_packages AS EEP ON EOPS.package_id = EEP.id
-                        LEFT JOIN eg_%s_coupons AS EC ON EOPS.coupon_id = EC.id
+                        INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
+                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
+                        LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
                         WHERE EOPS.id = $1;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetchrow(q, int(payment_id))
                 else:
                     # Fetch all data to be displayed on offline payment homepage

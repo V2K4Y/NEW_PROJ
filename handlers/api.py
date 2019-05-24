@@ -1706,7 +1706,7 @@ class EC_UnlockAjax(BaseHandler):
             # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
             # Otherwise it should be picked from the "meta" key
             DS = {
-                'meta': dict(),     # Following keys are presnt: name, desc, test_total
+                'meta': dict(),     # Following keys are present: name, desc, test_total
                 'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, pack_type, l5_nonfree_tests_allowed],
                 'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
             }

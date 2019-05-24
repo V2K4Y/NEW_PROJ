@@ -39,7 +39,7 @@ function getOfflinePaymentDetails(){
         });
         if (html) {
             html = `
-                <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
                             <th scope="col">#</th>
