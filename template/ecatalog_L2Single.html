@@ -187,7 +187,8 @@
 							<div id="home" class="tab-pane fade {{!(!mega_package_name && normal_package_name?'in active':'')}}">
 								<div class="pkg_bundleName">
 									<div class="pkg_bundleListing">
-										<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count+'+'"></span> Mock Tests</p>
+										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count"></span> Mock Tests</p>
+										<p ng-if="ft_allow_package_l5_test_limit && normal_test_count_pack > 0">You will get <span ng-bind="normal_test_count_pack"></span> tests in this package</p>
 										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[0])">
 										</div>
 									</div>
@@ -196,7 +197,7 @@
 											<div class="tsUn_pkgPrice" ng-repeat="data in normalPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 												<div class="form-group tsUn_pkgForm_radio">
-													<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+													<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice)">
 													<label for="normal_{{!($index+1)}}">
 														<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 														<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
@@ -215,75 +216,79 @@
 										</div>
 									</div>
 								</div>
-								</div>
-								<div id="home2" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && normal_package_name2)?'in active':'')}}">
-									<div class="pkg_bundleName">
-										<div class="pkg_bundleListing">
-											<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count2+'+'"></span> Mock Tests</p>
-											<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[2])">
-											</div>
+							</div>
+							<div id="home2" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && normal_package_name2)?'in active':'')}}">
+								<div class="pkg_bundleName">
+									<div class="pkg_bundleListing">
+										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count2"></span> Mock Tests</p>
+										<p ng-if="ft_allow_package_l5_test_limit && normal_test_count2_pack > 0">You will get <span ng-bind="normal_test_count2_pack"></span> tests in this package</p>
+										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[2])">
 										</div>
-										<div class="pkg_bundlePag_Select">
-											<div class="tsUn_pkg_block">
-												<div class="tsUn_pkgPrice" ng-repeat="data in normalPack2" ng-class="data[4]?'tsUn_MostPopular_div':''">
-													<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
-													<div class="form-group tsUn_pkgForm_radio">
-														<input type="radio" id="normal2_{{!($index+1)}}" name="radio-group-normal2" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
-															<label for="normal2_{{!($index+1)}}">
-																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
-																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
-																<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
-															</p>
-															</label>
-													</div>
-													<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
-													<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
-														<div class="tsUn_pkg_populr_div">
-															<p class="tsUn_pkg_populrText">Recommended</p>
-														</div>
+									</div>
+									<div class="pkg_bundlePag_Select">
+										<div class="tsUn_pkg_block">
+											<div class="tsUn_pkgPrice" ng-repeat="data in normalPack2" ng-class="data[4]?'tsUn_MostPopular_div':''">
+												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+												<div class="form-group tsUn_pkgForm_radio">
+													<input type="radio" id="normal2_{{!($index+1)}}" name="radio-group-normal2" ng-model="packPrice1" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice1)">
+														<label for="normal2_{{!($index+1)}}">
+															<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
+															<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
+															<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+														</p>
+														</label>
+												</div>
+												<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+												<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
+													<div class="tsUn_pkg_populr_div">
+														<p class="tsUn_pkg_populrText">Recommended</p>
 													</div>
 												</div>
-												<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(3)">Buy Now</button> </div>
 											</div>
+											<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(3)">Buy Now</button> </div>
 										</div>
 									</div>
 								</div>
-								<div id="home3" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'in active':'')}}">
-									<div class="pkg_bundleName">
-										<div class="pkg_bundleListing">
-											<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count3+'+'"></span> Mock Tests</p>
-											<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[3])">
-											</div>
+							</div>
+							<div id="home3" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'in active':'')}}">
+								<div class="pkg_bundleName">
+									<div class="pkg_bundleListing">
+										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count3"></span> Mock Tests</p>
+										<p ng-if="ft_allow_package_l5_test_limit && normal_test_count3_pack > 0">You will get <span ng-bind="normal_test_count3_pack"></span> tests in this package</p>
+										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[3])">
 										</div>
-										<div class="pkg_bundlePag_Select">
-											<div class="tsUn_pkg_block">
-												<div class="tsUn_pkgPrice" ng-repeat="data in normalPack3" ng-class="data[4]?'tsUn_MostPopular_div':''">
-													<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
-													<div class="form-group tsUn_pkgForm_radio">
-														<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
-															<label for="normal3_{{!($index+1)}}">
-																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
-																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
-																<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
-															</p>
-															</label>
-													</div>
-													<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
-													<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
-														<div class="tsUn_pkg_populr_div">
-															<p class="tsUn_pkg_populrText">Recommended</p>
-														</div>
+									</div>
+									<div class="pkg_bundlePag_Select">
+										<div class="tsUn_pkg_block">
+											<div class="tsUn_pkgPrice" ng-repeat="data in normalPack3" ng-class="data[4]?'tsUn_MostPopular_div':''">
+												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
+												<div class="form-group tsUn_pkgForm_radio">
+													<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-model="packPrice2" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice2)">
+														<label for="normal3_{{!($index+1)}}">
+															<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
+															<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
+															<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+														</p>
+														</label>
+												</div>
+												<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+												<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
+													<div class="tsUn_pkg_populr_div">
+														<p class="tsUn_pkg_populrText">Recommended</p>
 													</div>
 												</div>
-												<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(4)">Buy Now</button> </div>
 											</div>
+											<div class="tsP_disc_getButton"><button type="button" class="btn center-block" ng-click="redirectPack(4)">Buy Now</button> </div>
 										</div>
 									</div>
 								</div>
+							</div>
 							<div id="menu2" class="tab-pane fade {{!((mega_package_name)?'in active':'')}}" ng-if="megaPack.length>0">
 								  <div class="pkg_bundleName">
 									<div class="pkg_bundleListing">
 										<h3 class="testSunlock_heading tsUn_pkgKey">One pass. All Exams. <span ng-bind="mega_test_count"></span> Tests </h3>
+										<p ng-if="ft_allow_package_l5_test_limit"><span ng-bind="mega_test_count_pack"></span></p>
+										<p ng-if="ft_allow_package_l5_test_limit && mega_test_count_pack > 0">You will get <span ng-bind="mega_test_count_pack"></span> tests in this package</p>
 										<p class="testSunlock_text">Buy Packages & Unlock all tests</p>
 										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[1])">
 										</div>
@@ -293,7 +298,7 @@
 											<div class="tsUn_pkgPrice" ng-repeat="data in megaPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 												<div class="form-group tsUn_pkgForm_radio">
-													<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+													<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-model="packPrice3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice3)">
 													<label for="mega_{{!($index+1)}}">
 														<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 														<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 

@@ -51,34 +51,13 @@
 									<p>Students</p>
 							</div>
 					</div>
-					<!-- <div class="row">
-							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
-									<button class="btn btn-primary center-block test_series_signup_btn">Start free test</button>
-							</div>
-					</div> -->
 			</div>
 	</div>
-		<!-- <div class="mobExm_selected_name">
-			<div class="mobExm_selected_ExamName">
-				<h1 class="mobExm_selected_heading" ng-bind="all_test.name"></h1>
-			</div>
-			<div class="mobExm_selected_examNob">
-				<h3 class="mobExm_selected_heading" ng-bind="all_test.tests_available+' Tests'"></h3>
-			</div>
-		</div> -->
 		<div class="mobExm_tab" ng-if="false">
 			<button class="mobExm_tablink" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)" ng-class="((sub_data.name == x.name) ? 'active' : '')"></button>
 		</div>
 		<div class="exam_course_pattern">
 			<div class="container">
-				<!-- <div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-12">
-						<div class="getTs_off">
-							<h2 class="getTs_Heading" title=">Get Flat {{!maxDiscount}}% OFF on {{!all_test.name}}" ng-bind-html="toTrustedHTML('Get Flat <span>' + maxDiscount + '% OFF</span> on ' + all_test.name)"></h2>
-							<img src="images/ad1080X564-02.jpg" class="img-responsive mobile_ContentTab" alt="sidebar_image">
-						</div>
-					</div>
-				</div> -->
 				<div class="row exam_course_pattern_start">
 					<div class="tspattern_desktop_view">
 						<!-- mobile navigation start -->
@@ -165,7 +144,6 @@
 									<div class="getTs_moreChapter" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
 										<a href="" id="loadMore_test">View <span ng-bind="sub_data.L4.length - 10"></span> More Chapter<span ng-if="sub_data.L4.length > 11">s</span> +</a>
 									</div>
-									<!-- <a href="" class="getTs_moreChapter">View 32 More Chapters</a> -->
 								</div>
 							</div>
 							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
@@ -174,54 +152,6 @@
 										<h3 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h3>
 										<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
 									</div>
-									<!-- <div class="getTs_ShortInfo" id="TS_negativeMarking">
-										<h3 class="getTs_AbtHeading getTs_headingTwo">Negative Markings</h3>
-										<p class="getTs_AbtText">Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</p>
-									</div>
-									<div class="getTs_ShortInfo" id="TS_important_dates">
-										<h3 class="getTs_AbtHeading getTs_headingTwo">Important Dates</h3>
-										<table class="table table-bordered getTs_ExamTable">
-											  <tr>
-												<th>Exam Name</th>
-												<th>Exam Date</th>
-												<th>Dates for filling the application form</th>
-											  </tr>
-											  <tr>
-												<td>JEE Main</td>
-												<td>06.04.2019 to 20.04.2019</td>
-												<td>06.02.2019 to 20.03.2019</td>
-											  </tr>
-											  <tr>
-												<td>JEE Main</td>
-												<td>06.04.2019 to 20.04.2019</td>
-												<td>06.02.2019 to 20.03.2019</td>
-											  </tr>
-										</table>
-									</div>
-									<div class="getTs_ShortInfo" id="TS_qualifying_examinations">
-										<h3 class="getTs_AbtHeading getTs_headingThree">Qualifying examinations</h3>
-										<ul class="getTs_infoPoint">
-											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
-										</ul>
-									</div>
-									<div class="getTs_ShortInfo" id="TS_subject_qualified">
-										<h3 class="getTs_AbtHeading getTs_headingThree">Subjects to be Qualified in Qualifying</h3>
-										<ul class="getTs_infoPoint">
-											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
-										</ul>
-									</div>
-									<div class="getTs_ShortInfo" id="TS_age_criteria">
-										<h3 class="getTs_AbtHeading getTs_headingThree">Age Criteria</h3>
-										<ul class="getTs_infoPoint">
-											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
-										</ul>
-									</div>
-									<div class="getTs_ShortInfo" id="TS_main_exam">
-										<h3 class="getTs_AbtHeading getTs_headingThree">JEE Main Paper-II</h3>
-										<ul class="getTs_infoPoint">
-											<li>blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.</li>
-										</ul>
-									</div> -->
 								</div>
 							</div>
 						</div>
@@ -252,7 +182,8 @@
 									<div id="home" class="tab-pane fade {{!(!mega_package_name && normal_package_name?'in active':'')}}">
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
-												<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count+'+'"></span> Mock Tests</p>
+												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count"></span> Mock Tests</p>
+												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count_pack > 0">You will get <span ng-bind="normal_test_count_pack"></span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[0])">
 												</div>
@@ -263,7 +194,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+															<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice)">
 															<label for="normal_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
@@ -286,7 +217,8 @@
 									<div id="home2" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && normal_package_name2)?'in active':'')}}">
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
-												<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count2+'+'"></span> Mock Tests</p>
+												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count2"></span> Mock Tests</p>
+												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count2_pack > 0">You will get <span ng-bind="normal_test_count2_pack"></span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[2])">
 												</div>
@@ -297,7 +229,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack2" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="normal2_{{!($index+1)}}" name="radio-group-normal2" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+															<input type="radio" id="normal2_{{!($index+1)}}" name="radio-group-normal2" ng-model="packPrice1" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice1)">
 															<label for="normal2_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
@@ -320,7 +252,8 @@
 									<div id="home3" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'in active':'')}}">
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
-												<p class="testSunlock_text">Get <span class="tsUn_pkgFont" ng-bind="normal_test_count3+'+'"></span> Mock Tests</p>
+												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count3"></span> Mock Tests</p>
+												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count3_pack > 0">You will get <span ng-bind="normal_test_count3_pack"></span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[3])">
 												</div>
@@ -331,7 +264,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack3" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+															<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-model="packPrice2" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice2)">
 															<label for="normal3_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
@@ -355,6 +288,7 @@
 										  <div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<h3 class="testSunlock_heading tsUn_pkgKey">One pass. All Exams. <span ng-bind="mega_test_count"></span> Tests </h3>
+												<p ng-if="ft_allow_package_l5_test_limit && mega_test_count_pack > 0">You will get <span ng-bind="mega_test_count_pack"></span> tests in this package</p>
 												<p class="testSunlock_text">Buy Packages & Unlock all tests</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll mega_package" ng-bind-html="toTrustedHTML(subPKG[1])">
@@ -366,7 +300,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in megaPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}">
+															<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-model="packPrice3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice3)">
 															<label for="mega_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
