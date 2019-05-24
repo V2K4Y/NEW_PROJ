@@ -1291,7 +1291,7 @@ class ajaxOffers(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         SELECT DISTINCT ON (EEP.bundle_id)
-                            EEP.pack_name, EEP.bundle_id
+                            EEPWC.pack_name, EEP.bundle_id
                         FROM eg_exam_packages AS EEP
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
                         WHERE EEP.pack_type=$1;
@@ -1756,8 +1756,8 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
                 # Copy all the packages existing at L0, L2, L3 that are visible
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client (ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                        SELECT ID, '__', orig_price, price, 0
+                    INSERT INTO eg_%s_exam_package_wl_client (ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
+                        SELECT ID, pack_name, '__', orig_price, price, 0
                         FROM eg_exam_packages
                         WHERE ID NOT IN (
                             SELECT ID
@@ -1947,8 +1947,8 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
 
                 # Insert references into WL clients table from above chosen packages if, they don't exist already
                 q = '''
-                    INSERT INTO eg_%s_exam_package_wl_client(ID, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
-                        SELECT ID, '__', orig_price, price, 0
+                    INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
+                        SELECT ID, pack_name, '__', orig_price, price, 0
                         FROM eg_exam_packages
                         WHERE level_applicable = ANY(array[0, 2, 3])
                         AND ID NOT IN (
