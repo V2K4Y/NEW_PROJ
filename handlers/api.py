@@ -332,7 +332,7 @@ class Offers(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEPWC.pack_descr
+                    SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEPWC.pack_descr
                     FROM eg_%s_offers AS EO
                     INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
@@ -1037,12 +1037,12 @@ class PackageInfoByTransaction(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT DD.pack_name, DD.validity, DD.txnid, DD.date_created, L2.ID AS l2_id
+                    SELECT DD.validity, DD.txnid, DD.date_created, L2.ID AS l2_id
                     FROM eg_l3_id_package_map AS EPM
                     INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN (
-                        SELECT EP.ID AS package_id, EP.pack_name, EP.validity, PT.txnid, PT.date_created
+                        SELECT EP.ID AS package_id, EP.validity, PT.txnid, PT.date_created
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                         WHERE PT.user_id=$1 AND PT.id = $2
@@ -1130,22 +1130,22 @@ class MyTestsAttempted(BaseHandler):
 
                     # Get data of packages bought
                     q = '''
-                        SELECT EP.pack_name, PT.id AS transaction_id
+                        SELECT EEPWC.pack_name, PT.id AS transaction_id
                         FROM eg_%s_payment_transactions AS PT
-                        INNER JOIN eg_exam_packages AS EP ON PT.package_id = EP.ID
-                        WHERE user_id=$1
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
+                        WHERE PT.user_id=$1
                         ORDER BY PT.date_created DESC;
-                        ''' % self.eg_hosttable_prefix
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     bought = await connection.fetch(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
 
                     # Get any pending purchases made by user
                     q = '''
-                        SELECT OPS.id AS order_id, OPS.pay_type, EP.pack_name, OPS.txnid, OPS.amount, OPS.status, OPS.date_created
+                        SELECT OPS.id AS order_id, OPS.pay_type, EEPWC.pack_name, OPS.txnid, OPS.amount, OPS.status, OPS.date_created
                         FROM eg_%s_offline_payment_session AS OPS
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = OPS.package_id
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = OPS.package_id
                         WHERE user_id=$1 AND status = ANY(array[0, 1]);
-                        ''' % self.eg_hosttable_prefix
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     pending_purchases = await connection.fetch(q, self.current_user)
 
 
@@ -1693,12 +1693,12 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EP.pack_type, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
+                    SELECT EP.ID, EPWL.pack_name, EP.pack_type, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
                     AND EP.visibility=9
-                    ORDER BY EP.pack_name, EP.validity;
+                    ORDER BY EPWL.pack_name, EP.validity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, L3_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
@@ -1706,8 +1706,8 @@ class EC_UnlockAjax(BaseHandler):
             # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
             # Otherwise it should be picked from the "meta" key
             DS = {
-                'meta': dict(),
-                'data': [],                              # [current price, regular price, validity, url of the package, popular or not],
+                'meta': dict(),     # Following keys are presnt: name, desc, test_total
+                'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, pack_type, l5_nonfree_tests_allowed],
                 'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
             }
             max_element = [0, res[0]['pack_curr_price']]
@@ -1733,7 +1733,7 @@ class PackageDetailsAjax(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EP.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price, EPWL.pack_orig_price, EP.validity
+                    SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price, EPWL.pack_orig_price, EP.validity
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID=$1;
@@ -1981,7 +1981,7 @@ class OfflineModePrePayment(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.pack_curr_price
+                    SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID=$1;
@@ -2084,7 +2084,7 @@ class PaymentHandler(BaseHandler):
                 user = await connection.fetchrow(q, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
                 q = '''
-                    SELECT EP.ID, EP.pack_name, EPWL.pack_curr_price
+                    SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID=$1;
