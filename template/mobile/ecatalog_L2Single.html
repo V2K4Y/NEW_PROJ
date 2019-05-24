@@ -194,7 +194,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice)">
+															<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="$parent.packPrice" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice)">
 															<label for="normal_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
@@ -229,7 +229,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack2" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="normal2_{{!($index+1)}}" name="radio-group-normal2" ng-model="packPrice1" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice1)">
+															<input type="radio" id="normal2_{{!($index+1)}}" name="radio-group-normal2" ng-model="$parent.packPrice1" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice1)">
 															<label for="normal2_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
@@ -264,7 +264,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in normalPack3" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-model="packPrice2" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice2)">
+															<input type="radio" id="normal3_{{!($index+1)}}" name="radio-group-normal3" ng-model="$parent.packPrice2" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice2)">
 															<label for="normal3_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
@@ -300,7 +300,7 @@
 													<div class="tsUn_pkgPrice" ng-repeat="data in megaPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 														<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 														<div class="form-group tsUn_pkgForm_radio">
-															<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-model="packPrice3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice3)">
+															<input type="radio" id="mega_{{!($index+1)}}" name="radio-group-mega" ng-model="$parent.packPrice3" ng-value="data[3]" checked="{{!(data[2]==365?'checked':'')}}" ng-change="setTestNo(packPrice3)">
 															<label for="mega_{{!($index+1)}}">
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> Days</p>
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
