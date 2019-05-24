@@ -26,6 +26,7 @@ function getPackagesData() {
                 // Append on bundle id
                 $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
             });
+            $('[data-toggle="tooltip"]').tooltip();                 // Initialize tooltips in all the card elements
         }
     });
 }
@@ -75,7 +76,6 @@ function updatePrice(obj) {
     var form_valid = true;
     $.each(tr_handle.find('form'), function(_, form) {
         if(!form.checkValidity()) {
-            console.log(">> Invalid form");
             $(form).find(':submit').click();
             form_valid = false;
             return false;
@@ -103,7 +103,7 @@ function updatePrice(obj) {
     formData.append('pack_orig_price', new_l0_orig_price);
     formData.append('pack_curr_price', new_l0_curr_price);
     formData.append('l5_nonfree_tests_allowed', new_l5_nonfree_tests_allowed);
-    var url = "/api/v1/wl_admin/ajax_packages?update_price";
+    var url = "/api/v1/wl_admin/ajax_packages?action=update_price_testlimit";
     $.ajax({
         type: 'POST',
         url: url,
@@ -133,7 +133,12 @@ function getCardElement(node) {
             <div class="card">
                 <div class="card-header">
                     <i class="fa fa-align-justify"></i>
-                    <strong>${node[2]}</strong>
+                    <div class="bundle_name_text_area" style="display: inline-block;">
+                        <span class="bundle_name">${node[2]}</span>
+                        <button class="bundle_name_edit_icon btn btn-square" type="button" data-toggle="tooltip" data-original-title="Click to edit package name" style="background-color: transparent;" onclick="bundleNameEdit(bundle_id=${node[1]})">
+                            <i class="icon-pencil icons"></i>
+                        </button>
+                    </div>
                     ${getBundleIDInfo(node[1])}
                 </div>
                 <div id="${node[1]}">
@@ -161,6 +166,52 @@ function getCardElement(node) {
         </div>`;
 }
 
+function bundleNameEdit(bundle_id) {
+    var card_header = $(`#${bundle_id}`).parent().find('.card-header');
+    var current_bundle_name = card_header.find('.bundle_name').text();
+    // Generate form input element
+    var html = `
+        <form class="bundle_name_edit_input">
+            <input class="form-control" type="text" name="new_bundle_name" value="${current_bundle_name}" style="display: inline-block; width: auto; vertical-align: initial;" required>
+            <button class="btn btn-sm btn-primary" type="button" onclick="bundleNewNameSubmit(${bundle_id});" style="display: inline-block; margin: 0 1em;"><i class="fa fa-dot-circle-o"></i> Submit</button>
+            <input type="submit" style="display: none">
+        </form>`;
+    // Hide original name and edit icon, and upadte HTML after fadeOut transition
+    card_header.find('.bundle_name').fadeOut();
+    card_header.find('.bundle_name_edit_icon').fadeOut(400, function() {
+        card_header.find('.bundle_name_text_area').append(html);
+    });
+}
+
+function bundleNewNameSubmit(bundle_id) {
+    var card_header = $(`#${bundle_id}`).parent().find('.card-header');
+    var new_bundle_name = card_header.find('.bundle_name_edit_input input').val();
+    if(!new_bundle_name.trim()) {
+        console.log(">> Invalid form");
+        card_header.find(':submit').click();
+        return false;
+    }
+    var url = "/api/v1/wl_admin/ajax_packages?action=update_bundle_name";
+    var data = {
+        'bundle_id': bundle_id,
+        'new_bundle_name': new_bundle_name
+    }
+    $.post(url, data).done(function(resp) {
+        console.log('>> success', resp);
+        // Update the original bundle name
+        card_header.find('.bundle_name').html(new_bundle_name);
+        // Delete form input element and show the DOM elements that got hidden by "bundleNameEdit()"
+        card_header.find('.bundle_name_edit_input').fadeOut(function() {
+            card_header.find('.bundle_name').fadeIn();             // Fade in original name
+            card_header.find('.bundle_name_edit_icon').fadeIn();   // Fade in edit icon
+            // Delete input field from DOM. Edit operation actually adds it. This is in favour of the fact to reduce the number of lines in HTML.
+            card_header.find('.bundle_name_edit_input').remove();
+        });
+    }).fail(function() {
+        alert("Something went wrong !");
+    })
+}
+
 //################################ UTILITY FUNCTIONS ###############################################
 
 function resetFormData(tr_handle) {
@@ -172,11 +223,6 @@ function resetFormData(tr_handle) {
 function getBundleIDInfo(bid) {
     var html = "";
     $.each(BUNDLE_ID_INFO[bid], function(_, location) {
-        if(BUNDLE_ID_INFO[bid].length == 1 && location.length == 1) {
-            // These are L0 packages mapped unlocking only 1 L0. So package name will exactly be same as description.
-            // Hence no need for extra information location, is un-necessary.
-            return false;
-        }
         html += `<li class="small text-muted">${location.join(' > ')}</li>`;
     });
     if(html) {

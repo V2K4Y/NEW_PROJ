@@ -1294,7 +1294,7 @@ class ajaxOffers(BaseHandler):
                             EEP.pack_name, EEP.bundle_id
                         FROM eg_exam_packages AS EEP
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                        WHERE pack_type=$1
+                        WHERE EEP.pack_type=$1;
                         ''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, pack_type)
             data = [ [ _['pack_name'], _['bundle_id'] ] for _ in res]
@@ -1311,16 +1311,16 @@ class ajaxOffers(BaseHandler):
                             SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
                             FROM eg_exam_packages AS EEP
                             INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                            WHERE bundle_id=$1
-                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            WHERE EEP.bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price;
                             ''' % self.eg_hosttable_prefix
                     else:
                         q = '''
                             SELECT EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
                             FROM eg_exam_packages AS EEP
                             INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                            WHERE bundle_id=$1
-                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price
+                            WHERE EEP.bundle_id=$1
+                            GROUP BY EEP.id, EEP.pack_name, EEP.validity, EEPWC.pack_curr_price;
                             ''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(bundle_id) )
             data = [ [_['id'], int(_['validity']), int(_['pack_curr_price'])] for _ in res ]
@@ -2231,7 +2231,7 @@ class ajaxPackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EEP.ID AS pack_id, EEP.bundle_id, EEP.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity, EEPWL.l5_nonfree_tests_allowed
+                        SELECT EEP.ID AS pack_id, EEP.bundle_id, EEPWL.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity, EEPWL.l5_nonfree_tests_allowed
                         FROM eg_%s_exam_package_wl_client AS EEPWL
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
                         ORDER BY EEP.pack_type, EEP.pack_name, EEP.validity;
@@ -2249,15 +2249,38 @@ class ajaxPackages(BaseHandler):
 
     @userLevel5
     async def post(self):
-        pack_id = int(self.get_body_argument('pack_id'))
-        pack_orig_price = float(self.get_body_argument('pack_orig_price'))
-        pack_curr_price = float(self.get_body_argument('pack_curr_price'))
-        l5_nonfree_tests_allowed = int(self.get_body_argument('l5_nonfree_tests_allowed'))
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_%s_exam_package_wl_client SET pack_orig_price=$1, pack_curr_price=$2, l5_nonfree_tests_allowed=$3 WHERE ID=$4;" % self.eg_hosttable_prefix
-                await connection.execute(q, pack_orig_price, pack_curr_price, l5_nonfree_tests_allowed, pack_id)
-        return self.write("1")
+        action = self.get_argument('action')
+        if action == 'update_bundle_name':
+            '''
+            Dont confuse with "pack_name" and "bundle_name".
+            There is no such thing as "bundle_name", because at the column name there is only 1 concept of "pack_name".
+            So "bundle_name" is my attempt to use it as an alias to refer to all the "pack_name" having same "bundle_id"
+            '''
+            bundle_id = int(self.get_body_argument('bundle_id'))
+            new_bundle_name = self.get_body_argument('new_bundle_name')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Get all the package ids that belong to that bundle
+                    q = '''
+                        UPDATE eg_%s_exam_package_wl_client
+                        SET pack_name=$1
+                        WHERE ID IN (
+                            SELECT ID FROM eg_exam_packages WHERE bundle_id=$2
+                        );''' % self.eg_hosttable_prefix
+                    await connection.execute(q, new_bundle_name, bundle_id)
+            self.write_api_response(1)
+
+        elif action == 'update_price_testlimit':
+            # For updating package price & test limit allowed
+            pack_id = int(self.get_body_argument('pack_id'))
+            pack_orig_price = float(self.get_body_argument('pack_orig_price'))
+            pack_curr_price = float(self.get_body_argument('pack_curr_price'))
+            l5_nonfree_tests_allowed = int(self.get_body_argument('l5_nonfree_tests_allowed'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_exam_package_wl_client SET pack_orig_price=$1, pack_curr_price=$2, l5_nonfree_tests_allowed=$3 WHERE ID=$4;" % self.eg_hosttable_prefix
+                    await connection.execute(q, pack_orig_price, pack_curr_price, l5_nonfree_tests_allowed, pack_id)
+            self.write_api_response(1)
 
 class ajaxCoupons(BaseHandler):
     @userLevel6
