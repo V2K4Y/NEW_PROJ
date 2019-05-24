@@ -13,7 +13,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, saveFileUsingFileHandle, seo_transform,
                       updateCouponPopupJSON, updateNewL3packageMap,
-                      updatePackInfo, sendMailNotification)
+                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -1269,18 +1269,19 @@ class ajaxOffers(BaseHandler):
             Below design decision is made to obtain from columns "pack_type" & "bundle_id" from "eg_exam_packages", instead 
             of saving them into "eg_offers", when the offer was getting created.
             Its because both the columns value can keep changing, as they are hard-coded values without inheriting meaning through ID of any other table.
-            Therefore its kept in a way such that, chaning in only "eg_exam_packages" will update in all places.
+            Therefore its kept in a way such that, changing in only "eg_exam_packages" will update in all places.
             '''
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         SELECT DISTINCT ON (EO.ID)
-                            EO.id AS offer_id, EO.offer_name, EO.offer_img_info, EO.date_created, EP.bundle_id, EP.pack_type, EP.pack_name
+                            EO.id AS offer_id, EO.offer_name, EO.offer_img_info, EO.date_created, EP.bundle_id, EP.pack_type, EEPWC.pack_name
                         FROM eg_%s_offers AS EO
                         INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.ID
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EOPM.package_id
                         INNER JOIN eg_exam_packages AS EP ON EP.ID = EOPM.package_id
                         ORDER BY EO.ID;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q)
             data = [[offer['offer_id'], offer['offer_name'], offer['offer_img_info'], str(offer['date_created']), offer['bundle_id'], offer['pack_type'], offer['pack_name']] for offer in res]
             self.write_api_response(data)
@@ -2252,7 +2253,7 @@ class ajaxPackages(BaseHandler):
         action = self.get_argument('action')
         if action == 'update_bundle_name':
             '''
-            Dont confuse with "pack_name" and "bundle_name".
+            Dont confuse between "pack_name" and "bundle_name".
             There is no such thing as "bundle_name", because at the column name there is only 1 concept of "pack_name".
             So "bundle_name" is my attempt to use it as an alias to refer to all the "pack_name" having same "bundle_id"
             '''
@@ -2268,6 +2269,10 @@ class ajaxPackages(BaseHandler):
                             SELECT ID FROM eg_exam_packages WHERE bundle_id=$2
                         );''' % self.eg_hosttable_prefix
                     await connection.execute(q, new_bundle_name, bundle_id)
+            # Update the package details JSON and coupon pop-up JSON as well, because package name gets hard-coded inside it
+            # This is done on lazeUpdate basis, because disk IO is a slow process
+            await lazyUpdateClientJSONFiles(self.settings['pool'], self.eg_hosttable_prefix)
+            # Return response
             self.write_api_response(1)
 
         elif action == 'update_price_testlimit':
@@ -2646,13 +2651,13 @@ class ajaxPaymentActivity(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEP.pack_name
+                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEPWC.pack_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = PT.package_id
                     WHERE PT.coupon_id IS NULL
                     ORDER BY PT.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
         data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]

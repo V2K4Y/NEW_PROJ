@@ -100,6 +100,11 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     13. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
     14. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
                                             and additional check of test allotment if classroom assistance program is enabled
+    15. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
+                                            It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
+                                            Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
+                                            Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
+
 '''
 
 def seo_transform(x):
@@ -590,6 +595,21 @@ async def userTestAccessEligibility(self, test_id):
                 return (False, msg)
     return (False, "")
 
+
+async def lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix):
+    '''
+    This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
+    It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
+    Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
+    Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
+
+    TODO: Move it out of the event loop to an external task queue or to "services.py" file
+    '''
+    async def slave():
+        async with pool.acquire() as connection:
+            await updatePackInfo(connection, eg_hosttable_prefix)
+            await updateCouponPopupJSON(connection, eg_hosttable_prefix)
+    asyncio.ensure_future(slave())
 
 ################################################################################################################################
 
