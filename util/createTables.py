@@ -551,17 +551,22 @@ CREATE TABLE eg_examid_package_map_theoretical (
 '''
 For storing the varibale exam package parameters to be sold by whitelabel clients.
 Therse parameters are:
+    • pack_name                 : The name set for the package by wl clients. Sometimes client want's exclusive control on package names
+                                  The convention to update "pack_name" is never applicable on per package basis.
+                                  It always happens on a per bundle basis. This implies that all the package belonging to the same bundle will have same "pack_name"
     • pack_descr                : Auto description based on the subscribed exam list (Gets dynamically updated on tests import / upload )
     • pack_orig_price           : C.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
     • pack_curr_price           : S.P. decided by the local player (Cannot be less than the selling price of package defined in eg_exam_packages)
     • l5_test_count             : The count of tests subscribed by the candidate in that package (Gets dynamically updated on tests import / upload)
     • l5_nonfree_tests_allowed  : The number of non-free tests to be allowed to students for this package purchase
+                                  This column is only relevant when the feature "ft_allow_package_l5_test_limit" is enabled.
 
 Also only if a reference of the original exam id exists in this table, it will be shown for WL Client.
 '''
 eg_exam_package_wl_client = '''
 CREATE TABLE eg_%s_exam_package_wl_client (
     ID INTEGER UNIQUE NOT NULL,
+    pack_name VARCHAR(255) NOT NULL,
     pack_descr TEXT NOT NULL,
     pack_orig_price NUMERIC(7, 2) NOT NULL,
     pack_curr_price NUMERIC(7, 2) NOT NULL,
