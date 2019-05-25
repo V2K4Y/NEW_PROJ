@@ -1,0 +1,105 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<form action="/admin/generic_handler?action=toggle_more_tests_coming" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="L2_Action(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td style="display: none;"><select id='L3' name='L3' onfocus="this.selectedIndex = -1;"></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="band">
+        <div id="data">
+        </div>
+    </div>
+    <div class="band">
+        <input type="submit" value="Update" style="display: none;">
+    </div>
+</form>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = updateL0();
+    var AJAX_UPDATED_ONES = false
+
+    $('#L3')[0].addEventListener('taxonomy_dropdown_updated', function() {
+        // This should 
+        if (AJAX_UPDATED_ONES) {
+            return;
+        }
+        var l2_id = $('#L2 option:selected').val();
+        if(l2_id) {
+            loadData(l2_id);
+        }
+        AJAX_UPDATED_ONES = true;
+    });
+
+    function L2_Action(value, ckn) {
+        // Load data
+        loadData(value);
+        // Call the next in line by taxonomy order
+        Order(value, ckn);
+    }
+
+    function loadData(l2_id) {
+        var url = "/admin/generic_handler?action=toggle_more_tests_coming&call_type=ajax&l2_id=" + l2_id;
+        var html = "";
+        $.getJSON(url, function(resp) {
+            var all_l3_ids = [];
+            $.each($(resp.result.data), function(idx, node) {
+                html += `
+                    <tr>
+                        <td>${idx+1}</td>
+                        <td>${node[1]}</td>
+                        <td>
+                            <input type="checkbox" name="enables_l3_ids" value="${node[0]}" ${node[2] ? 'checked':''}>
+                        </td>
+                    </tr>`;
+                all_l3_ids.push(node[0]);
+            });
+            html = `
+                <div class="band" style="text-align: center;">
+                    <button type="button" onclick="toggleSelection()">Toggle Selection</button>
+                </div>
+                <table border="1" width="1000" align="center">
+                    <tr>
+                        <th style="text-align: center;">ID</th>
+                        <th style="text-align: center;">Name</th>
+                        <th style="text-align: center;">More Tests Coming</th>
+                    </tr>
+                    ${html}
+                <!-- Secret input that contains all the ids that were loaded. This will help the backend to mark them as false -->
+                <input type="text" name="all_l3_ids" value=${JSON.stringify(all_l3_ids)} style="display: none;">
+                </table>`;
+            $('#data').html(html);
+            $('input[type="submit"]').fadeIn();
+        });
+    }
+
+    function toggleSelection() {
+        $.each($('#data input[name="enables_l3_ids"]'), function(_, checkbox) {
+            $(checkbox).attr("checked", !$(checkbox).attr("checked"));
+        });
+    }
+</script>
+{% end %}
