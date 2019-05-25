@@ -1124,6 +1124,52 @@ class CouponCheckBySerialRange(BaseHandler):
                 data.append([r['local_id'], 0])
         self.write(escape.json_encode(data))
 
+
+class GenericHandler(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action')
+        call_type = self.get_argument('call_type', 'render')
+        if action == "toggle_more_tests_coming":
+            if call_type == 'render':
+                # Page render
+                self.render("admin/toggle_more_tests_coming.html")
+            else:
+                # Ajax call
+                l2_id = int(self.get_argument('l2_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ID, section_name, more_tests_coming
+                        FROM eg_sections
+                        WHERE exam_id=$1 AND origin_wl_id=$2 AND level=3
+                        ORDER BY popularity, ID;
+                        '''
+                    l3s = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+                    l3s = await connection.fetch(q, l2_id, 1)
+                data = [[_['id'], _['section_name'], _['more_tests_coming']] for _ in l3s]
+                self.write_api_response(data)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == "toggle_more_tests_coming":
+            all_l3_ids = escape.json_decode(self.get_body_argument('all_l3_ids'))
+            enabled_l3_ids = {int(_) for _ in self.get_body_arguments("enables_l3_ids")}
+            disabled_l3_ids = list(filter(lambda x: x not in enabled_l3_ids, all_l3_ids))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Enable the selected ones
+                    q = "UPDATE eg_sections SET more_tests_coming=true WHERE ID = ANY($1::int[]);"
+                    await connection.execute(q, enabled_l3_ids)
+                    # Disable the non-selected ones
+                    q = "UPDATE eg_sections SET more_tests_coming=false WHERE ID = ANY($1::int[]);"
+                    await connection.execute(q, disabled_l3_ids)
+            self.redirect(self.request.uri)
+
+
 #################################################
 #################################################
 
