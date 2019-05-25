@@ -25,6 +25,11 @@ CREATE TABLE eg_exams (
 );
 '''
 
+'''
+• more_tests_coming
+    This flag indicates to show whether the L2 single page should show more tests coming or not
+    It gets configured through admin panel.
+'''
 eg_sections = '''
 CREATE TABLE eg_sections (
     ID SERIAL NOT NULL,
@@ -34,6 +39,7 @@ CREATE TABLE eg_sections (
     popularity INTEGER NOT NULL DEFAULT 0,
     level NUMERIC(1) NOT NULL,
     origin_wl_id INTEGER NOT NULL,
+    more_tests_coming BOOLEAN NOT NULL DEFAULT TRUE,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
