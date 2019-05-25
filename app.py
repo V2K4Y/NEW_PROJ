@@ -183,6 +183,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
             (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
+            (r"/admin/generic_handler", handlers.admin.GenericHandler),
             ##########################################################################################
             # Global users
             (r"/global_user/login", handlers.global_user_common.Login),

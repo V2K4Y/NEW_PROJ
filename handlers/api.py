@@ -257,7 +257,7 @@ class EC_L3(BaseHandler):
             async with connection.transaction():
                 # Get a general list
                 q = '''
-                    SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name
+                    SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming
                     FROM eg_exams AS L2
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
@@ -309,6 +309,7 @@ class EC_L3(BaseHandler):
                 'name': L3['l3_name'],
                 'id': L3['l3_id'],
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
+                'mt_coming': L3['more_tests_coming'],
                 'L4': []
             })
         data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
