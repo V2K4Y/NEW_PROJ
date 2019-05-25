@@ -81,11 +81,6 @@ function getCardElement(node) {
 function getBundleIDInfo(bid) {
     var html = "";
     $.each(BUNDLE_ID_INFO[bid], function(_, location) {
-        if(BUNDLE_ID_INFO[bid].length == 1 && location.length == 1) {
-            // These are L0 packages mapped unlocking only 1 L0. So package name will exactly be same as description.
-            // Hence no need for extra information location, is un-necessary.
-            return false;
-        }
         html += `<li class="small text-muted">${location.join(' > ')}</li>`;
     });
     if(html) {
