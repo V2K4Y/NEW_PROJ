@@ -518,7 +518,8 @@ async def userTestAccessEligibility(self, test_id):
 
         • If feature: "ft_allow_clap" was enabled, then check if test is allotted to the batch in which the user belongs to
 
-    Its return type is: (status, error_message)
+    Its return type is: (status, error_code, error_message)
+    "error_code"    is empty if status is True
     "error_message" is empty if status is True
     '''
     async with self.settings['pool'].acquire() as connection:
@@ -526,13 +527,13 @@ async def userTestAccessEligibility(self, test_id):
         # If its the priviledged client domain, and user has access level  <= 7. Allow access to them
         # Otherwise we might need to allot packages to all the people in operations team
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.access_level <= 7:
-            return (True, "")
+            return (True, "", "")
         ##############################################################################
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
         test_free = await connection.fetchval(q, test_id)
         if test_free:
-            return (True, "")
+            return (True, "", "")
         else:
             if self.eg_hosttable_meta['ft_allow_package_l5_test_limit']:
                 '''
@@ -576,24 +577,36 @@ async def userTestAccessEligibility(self, test_id):
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     test_alloted = await connection.fetchval(q, self.current_user, test_id)
                     if not test_alloted:
-                        return (False, "This test hasn't been scheduled to you by the administrator yet.")
+                        error_code = 412
+                        return (False, error_code, "This test hasn't been scheduled to you by the administrator yet.")
 
                 # Return positive response, if no other condition above could return "False"
-                return (True, "")
+                return (True, "", "")
             else:
                 # Show which package the user must buy, in case if user has no active subscription
                 q = '''
-                    SELECT EE.id, EE.exam_name
-                    FROM eg_exams AS EE
-                    INNER JOIN eg_sections AS ES ON ES.exam_id = EE.id
-                    INNER JOIN eg_tests AS ET ON ET.section_id = ES.id
-                    WHERE ET.id = $1;
+                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L3.ID AS l3_id
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    WHERE L5.ID = $1;
                 '''
                 res = await connection.fetchrow(q, test_id)
-                url = '/tests/%s/%s' % (res['id'], seo_transform(res['exam_name']))
-                msg = "You don't have an active subscription to view the test.<br /><a href='%s#unlockTest'>Click to buy package for %s</a>" % (url, res['exam_name'])
-                return (False, msg)
-    return (False, "")
+                error_code = 411
+                if self.x_device_auth_mech == 'header_based':
+                    # For android based
+                    msg = "You don't have an active subscription to view the test. Click to buy package for %s" % res['l2_name']
+                    data = {'info': msg, 'l3_id': res['l3_id']}
+                    return (False, error_code, data)
+                else:
+                    # For browser based
+                    url = '/tests/%s/%s' % (res['l2_id'], seo_transform(res['l2_name']))
+                    msg = "You don't have an active subscription to view the test.<br /><a href='%s#unlockTest'>Click to buy package for %s</a>" % (url, res['l2_name'])
+                    return (False, error_code, msg)
+    # This is a general error code
+    error_code = 400
+    return (False, error_code, "")
 
 
 async def lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix):

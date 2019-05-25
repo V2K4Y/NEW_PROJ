@@ -402,9 +402,12 @@ class TestLoad(BaseHandler):
         test_id = int(test_id)
         ############################################################################################
         # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
-        allowed_status, error_msg = await userTestAccessEligibility(self, test_id)
+        allowed_status, error_code, error_msg = await userTestAccessEligibility(self, test_id)
         if not allowed_status:
-            return self.render("unauthorized_test_access.html", error_msg=error_msg)
+            if self.x_device_auth_mech == 'header_based':
+                return self.write_api_response("", False, error_msg, error_code)
+            else:
+                return self.render("unauthorized_test_access.html", error_msg=error_msg)
         ############################################################################################
 
         async with self.settings['pool'].acquire() as connection:
