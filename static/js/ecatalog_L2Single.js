@@ -457,5 +457,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.normal_test_count3_pack = count;
 		}
 	};
+	$scope.defaultPackSelect = function (data) {
+		if(!data) return;
+		for(var i=0; i<data.length; i++) {
+			if (data[i][2] == 365) {
+				return data[i][3];
+			}
+		}
+	};
 }]);
 })(angular);

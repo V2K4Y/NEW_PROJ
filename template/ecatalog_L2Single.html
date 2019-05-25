@@ -187,13 +187,13 @@
 							<div id="home" class="tab-pane fade {{!(!mega_package_name && normal_package_name?'in active':'')}}">
 								<div class="pkg_bundleName">
 									<div class="pkg_bundleListing">
-										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count"></span> Mock Tests</p>
+										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count+'+'"></span> Mock Tests</p>
 										<h4 ng-if="ft_allow_package_l5_test_limit && normal_test_count_pack > 0">You will get <span ng-bind="normal_test_count_pack"></span> tests in this package</h4>
 										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[0])">
 										</div>
 									</div>
 									<div class="pkg_bundlePag_Select">
-										<div class="tsUn_pkg_block">
+										<div class="tsUn_pkg_block" ng-init="packPrice=defaultPackSelect(normalPack)">
 											<div class="tsUn_pkgPrice" ng-repeat="data in normalPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 												<div class="form-group tsUn_pkgForm_radio">
@@ -220,13 +220,13 @@
 							<div id="home2" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && normal_package_name2)?'in active':'')}}">
 								<div class="pkg_bundleName">
 									<div class="pkg_bundleListing">
-										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count2"></span> Mock Tests</p>
+										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count2+'+'"></span> Mock Tests</p>
 										<h4 ng-if="ft_allow_package_l5_test_limit && normal_test_count2_pack > 0">You will get <span ng-bind="normal_test_count2_pack"></span> tests in this package</h4>
 										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[2])">
 										</div>
 									</div>
 									<div class="pkg_bundlePag_Select">
-										<div class="tsUn_pkg_block">
+										<div class="tsUn_pkg_block" ng-init="packPrice1=defaultPackSelect(normalPack1)">
 											<div class="tsUn_pkgPrice" ng-repeat="data in normalPack2" ng-class="data[4]?'tsUn_MostPopular_div':''">
 												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 												<div class="form-group tsUn_pkgForm_radio">
@@ -253,13 +253,13 @@
 							<div id="home3" class="tab-pane fade {{!((!mega_package_name && !normal_package_name && !normal_package_name2 && normal_package_name3)?'in active':'')}}">
 								<div class="pkg_bundleName">
 									<div class="pkg_bundleListing">
-										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count3"></span> Mock Tests</p>
+										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count3+'+'"></span> Mock Tests</p>
 										<h4 ng-if="ft_allow_package_l5_test_limit && normal_test_count3_pack > 0">You will get <span ng-bind="normal_test_count3_pack"></span> tests in this package</h4>
 										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(subPKG[3])">
 										</div>
 									</div>
 									<div class="pkg_bundlePag_Select">
-										<div class="tsUn_pkg_block">
+										<div class="tsUn_pkg_block" ng-init="packPrice3=defaultPackSelect(normalPack3)">
 											<div class="tsUn_pkgPrice" ng-repeat="data in normalPack3" ng-class="data[4]?'tsUn_MostPopular_div':''">
 												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 												<div class="form-group tsUn_pkgForm_radio">
@@ -293,7 +293,7 @@
 										</div>
 									</div>
 									<div class="pkg_bundlePag_Select">
-										<div class="tsUn_pkg_block">
+										<div class="tsUn_pkg_block" ng-init="packPrice3=defaultPackSelect(megaPack)">
 											<div class="tsUn_pkgPrice" ng-repeat="data in megaPack" ng-class="data[4]?'tsUn_MostPopular_div':''">
 												<span class="tsUn_pkgDiscTag" ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'" ng-if="data[1]>data[0]"></span>
 												<div class="form-group tsUn_pkgForm_radio">
