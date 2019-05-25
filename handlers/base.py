@@ -258,7 +258,7 @@ class BaseHandler(RequestHandler):
                 return True
         return False
 
-    def write_api_response(self, data, status=True, msg=""):
+    def write_api_response(self, data, status=True, msg="", code=None):
         '''
         Function to generate a standard response for API calls
 
@@ -284,9 +284,11 @@ class BaseHandler(RequestHandler):
             2. `result` key will be None, if status is not True. In that case no data will be forwarded to client even though it is passed to this function
         '''
         status = True if status == True else False      # This is just to ensure that "status" flag nature is explicitly decided by Boolean and not by implicit type-casting
+        if code is None:                                # If the code is not set explicitly, then switch between 200 & 400 based on status
+            code = 200 if status else 400
         resp = {
             "status": status,
-            "code": 200 if status else 400,
+            "code": code,
             "msg": msg,
             "result": {'user': None, 'data': data} if status else None
         }
