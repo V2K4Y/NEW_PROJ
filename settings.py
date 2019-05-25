@@ -529,6 +529,14 @@ async def userTestAccessEligibility(self, test_id):
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.access_level <= 7:
             return (True, "", "")
         ##############################################################################
+        # Check no of unique tests given by a user in a day
+        permissible_tests_per_day = 5
+        q = "SELECT DISTINCT test_id FROM eg_%s_user_report WHERE user_id = $1 AND date_submitted BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '24 HOURS'" % self.eg_hosttable_prefix
+        test_ids_day = await connection.fetch(q, self.current_user)
+        if len(test_ids_day) >= permissible_tests_per_day:
+            if test_id not in [x['test_id'] for x in test_ids_day]:
+                return (False, 413, "You have already given %s tests today. Come back tomorrow to give more tests. Thank You" % permissible_tests_per_day)
+        ##############################################################################
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
         test_free = await connection.fetchval(q, test_id)
