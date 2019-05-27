@@ -518,9 +518,18 @@ async def userTestAccessEligibility(self, test_id):
 
         • If feature: "ft_allow_clap" was enabled, then check if test is allotted to the batch in which the user belongs to
 
-    Its return type is: (status, error_code, error_message)
-    "error_code"    is empty if status is True
-    "error_message" is empty if status is True
+    Its return type has 3 variables: 
+        (status, error_code, error_message)
+
+    "error_code"    :   is empty if status is True
+    "error_message" :   is empty if status is True
+
+    Different error codes returned by this function:'
+        • 400 : General purpose error code
+        • 411 : User has no active subscription
+        • 412 : User has active subscription, but the test hasn't been allotted to it by the admin
+                This is only relevant in classroom assistance programmes
+        • 413 : Use has exceeded the maximum allowed test limit per day
     '''
     async with self.settings['pool'].acquire() as connection:
         ##############################################################################
@@ -529,13 +538,20 @@ async def userTestAccessEligibility(self, test_id):
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.access_level <= 7:
             return (True, "", "")
         ##############################################################################
-        # Check no of unique tests given by a user in a day
-        permissible_tests_per_day = 5
-        q = "SELECT DISTINCT test_id FROM eg_%s_user_report WHERE user_id = $1 AND date_submitted BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '24 HOURS'" % self.eg_hosttable_prefix
-        test_ids_day = await connection.fetch(q, self.current_user)
-        if len(test_ids_day) >= permissible_tests_per_day:
-            if test_id not in [x['test_id'] for x in test_ids_day]:
-                return (False, 413, "You have already given %s tests today. Come back tomorrow to give more tests. Thank You" % permissible_tests_per_day)
+        # Limit users to open max unique tests per day
+        # This will prevent scrappers from opening new tests
+        permissible_tests_per_day = 15
+        q = '''
+            SELECT COUNT(1) FROM (
+                SELECT DISTINCT test_id FROM eg_%s_user_report
+                WHERE user_id = $1
+                AND date_submitted BETWEEN NOW() - INTERVAL '24 HOURS' AND NOW()
+            ) AS temp
+            ''' % self.eg_hosttable_prefix
+        unique_tests_attempted = await connection.fetchval(q, self.current_user)
+        if unique_tests_attempted > permissible_tests_per_day:
+            msg = "You have already given %s tests today. Come back tomorrow to give more tests.<br>Thank You." % permissible_tests_per_day
+            return (False, 413, msg)
         ##############################################################################
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
