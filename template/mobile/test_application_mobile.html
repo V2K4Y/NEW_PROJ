@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load()">
 <head>
-	<title>Test Paper &#8211; {{ r_data['name_brand'] }}</title>
+	<title ng-bind="test_name + ' - Test Paper &#8211; {{ r_data['name_brand'] }}'"></title>
 	<base href="/">
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">

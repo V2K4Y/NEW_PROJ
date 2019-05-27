@@ -1020,3 +1020,13 @@ ul.mobQS_quest_ans_click {
 	margin-right: 8px;
 	box-shadow: 1px 1px 5px grey;
 }
+.MobN_nob_list::-webkit-scrollbar {
+	width: 4px;
+	background-color: #ececec;
+}
+.MobN_nob_list::-webkit-scrollbar {
+	display: block;
+}
+.MobN_nob_list::-webkit-scrollbar-thumb {
+	background-color: #b3b3b3;
+}

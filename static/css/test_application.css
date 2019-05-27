@@ -1148,3 +1148,16 @@ img.ins_image {
   margin-left: 25px;
   font-size: 12px;
 }
+.question_nob_list::-webkit-scrollbar-thumb {
+  background-color: #b3b3b3;
+}
+.question_nob_list::-webkit-scrollbar {
+  display: block;
+}
+.question_nob_list::-webkit-scrollbar {
+  width: 8px;
+  background-color: #ececec;
+}
+.ts_inst_quest_instrcn li {
+	position: relative;
+}
