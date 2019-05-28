@@ -1996,6 +1996,8 @@ class OfflineModePrePayment(BaseHandler):
         # Initiate transaction
         if package:
             final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)          # Calculate final amount if discount was applied
+            if final_amount < 499:
+                return self.write_api_response("", False, "Invalid payment type")
             txnid = 'COD_%s_%s' % ((uuid4().hex)[:7].upper(), str(random.randint(0,10000)))     # Local reference order id generated from random token
             if final_amount >= 99:
                 full_address = {
