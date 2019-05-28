@@ -540,6 +540,7 @@ async def userTestAccessEligibility(self, test_id):
         ##############################################################################
         # Limit users to open max unique tests per day
         # This will prevent scrappers from opening new tests
+        # TODO: Update the SQL to allow giving the tests if it already lies in the buffer of tests
         permissible_tests_per_day = 15
         q = '''
             SELECT COUNT(1) FROM (
@@ -550,14 +551,17 @@ async def userTestAccessEligibility(self, test_id):
             ''' % self.eg_hosttable_prefix
         unique_tests_attempted = await connection.fetchval(q, self.current_user)
         if unique_tests_attempted > permissible_tests_per_day:
-            msg = '''
-                <p class="nfp_P_Text">You have already given %s tests today. Come back tomorrow to give more tests. Thank You.</p>
-                <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_tests'">Back to My Tests</button>
-            ''' % permissible_tests_per_day
+            error_code = 413
             if self.x_device_auth_mech == 'header_based':
                 # For android based
                 msg = "You have already given %s tests today. Come back tomorrow to give more tests.<br>Thank You." % permissible_tests_per_day
-            return (False, 413, msg)
+            else:
+                # For browser based
+                msg = '''
+                    <p class="nfp_P_Text">You have already given %s tests today. Come back tomorrow to give more tests. Thank You.</p>
+                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_tests'">Back to My Tests</button>
+                    ''' % permissible_tests_per_day
+            return (False, error_code, msg)
         ##############################################################################
         # If test is free no need to check below
         q = "SELECT test_free FROM eg_test_meta WHERE ID=$1;"
@@ -608,12 +612,16 @@ async def userTestAccessEligibility(self, test_id):
                     test_alloted = await connection.fetchval(q, self.current_user, test_id)
                     if not test_alloted:
                         error_code = 412
-                        msg = '''<p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
-                                <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
-                                <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
-                            ''' % self.eg_hosttable_meta['contact_email']
                         if self.x_device_auth_mech == 'header_based':
+                            # For android based
                             msg = "This test hasn't been scheduled to you by the administrator yet."
+                        else:
+                            # For browser based
+                            msg = '''
+                                  <p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
+                                  <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
+                                  <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
+                                  ''' % self.eg_hosttable_meta['contact_email']
                         return (False, error_code, msg)
 
                 # Return positive response, if no other condition above could return "False"
@@ -639,10 +647,11 @@ async def userTestAccessEligibility(self, test_id):
                     # For browser based
                     url = '/tests/%s/%s' % (res['l2_id'], seo_transform(res['l2_name']))
                     msg = '''
-                        <p class="nfp_P_Text">You don't have an active subscription to view the test.</p>
-                        <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='%s#unlockTest'">Buy %s</button>
-                    ''' % (url, res['l2_name'])
+                          <p class="nfp_P_Text">You don't have an active subscription to view the test.</p>
+                          <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='%s#unlockTest'">Buy %s</button>
+                          ''' % (url, res['l2_name'])
                     return (False, error_code, msg)
+
     # This is a general error code
     error_code = 400
     return (False, error_code, "")
