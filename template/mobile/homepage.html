@@ -94,13 +94,15 @@
                      </div>
                      <div class="MobTs_days_right">
                         <div class="days_Detail">
-                              <div class="Ts_off_percent">
-                                 <div class="Ts_off_per_Center">
-                                    <p class="Ts_percent_Text">Upto <br> <span class="Ts_off_font" ng-bind="findDiscount(pack[0],pack[1]) + '%'"></span></p>
-                                    <img src="{{ static_url('images/slice_g(1).png') }}" class="img-responsive" alt="DisImage">
-                                 </div>
+                           <div class="Ts_off_percent">
+                              <div class="Ts_off_per_Center">
+                                 <p class="Ts_percent_Text">Upto <br> <span class="Ts_off_font" ng-bind="findDiscount(pack[0],pack[1]) + '%'"></span></p>
+                                 <img src="{{ static_url('images/slice_g(1).png') }}" class="img-responsive" alt="DisImage">
                               </div>
-                              <p class="Testdays_price"><span class="Ts_off_font" ng-bind="pack[2]"></span> Days <br> <span class="Ts_off_font" ng-bind="'₹' + pack[0]"></span> </p>
+                           </div>
+                           <p class="Testdays_price"><span class="Ts_off_font" ng-bind="pack[2]"></span> Days <br> <span class="Ts_off_font" ng-bind="'₹' + pack[0]"></span>
+                              <span class="t_off_realprice"><span class="t_off_realprice_line"><span class="Ts_off_font" ng-bind="'₹' + pack[1]"></span></span></span>
+                           </p>
                         </div>
                         <button type="button"class="btn Ts_getBtn myBtn_{{!checkIndexNo(pack[3])}}" data-url="{{!pack[3]}}" onclick="allowModel(event)">Get This!</button>
                      </div>

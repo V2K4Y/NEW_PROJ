@@ -2465,3 +2465,39 @@ display: none;
  .li_active_home a {
   color: #000 !important;
  }
+
+ .Testdays_price {
+  font-size: 23px;
+ }
+ .t_off_realprice {
+  font-size: 18px;
+ }
+ .t_off_realprice_line::after {
+  background: #f94f50;
+  content: "";
+  height: 2px;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 53%;
+  transform: rotate(-8deg);
+  -webkit-transform: rotate(-8deg);
+ }
+ .tsP_paper_price .t_off_realprice_line, .Testdays_price .t_off_realprice_line{
+  position: relative;
+ }
+ .t_off_realprice_line span {
+  color: #fff;
+ }
+ 
+ @media (min-width: 280px) and (max-width: 800px) {
+  .days_Detail {
+      margin: 8px -2px 0px 12px;
+  }
+  .Testdays_price {
+    font-size: 18px;
+  }
+  .t_off_realprice {
+    font-size: 17px;
+  }
+ }

@@ -108,7 +108,11 @@
 												<div class="Ts_days_card card_One" ng-class="$index==0?'card_One':($index==1?'card_two':($index==2?'card_three':($index==3?'card_four':'card_One')))" ng-repeat="pack in offer.packages">
 													<div class="days_Detail">
 														<div class="Testdays_left">
-															<p class="Testdays_price"><span class="Ts_off_font" ng-bind="pack[2]"></span> Days <br> <span class="Ts_off_font" ng-bind="'₹' + pack[0]"></span> </p>
+															<p class="Testdays_price tsP_paper_price"><span class="Ts_off_font" ng-bind="pack[2]"></span> Days <br>
+																<span class="Ts_off_font" ng-bind="'₹' + pack[0]"></span>
+																<span class="t_off_realprice"><span class="t_off_realprice_line"><span class="Ts_off_font" ng-bind="'₹' + pack[1]"></span></span></span>
+															</p>
+															<!-- <p class="Testdays_price"><span class="Ts_off_font" ng-bind="pack[2]"></span> Days <br> <span class="Ts_off_font" ng-bind="'₹' + pack[0]"></span> </p> -->
 														</div>
 														<div class="Testdays_right">
 															<div class="Ts_off_percent">
