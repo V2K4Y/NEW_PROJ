@@ -100,10 +100,10 @@
 									</form>
 									<span class="ts_lg_text ts_lgAccText">Already have an account? <a target="_self" ng-href="{{! createLogin() }}"> Login</a></span>
 								</div>
+								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lgSepratorText logPage_seprator">
 									<span class="ts_lgConnect">or connect with</span>
 								</div>
-								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('whitelabel_priviledge_client') %} style="width:unset;" {% end %}>
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
@@ -121,7 +121,7 @@
 									</div>
 								</div>
 								{% else %}
-								<br><br>
+								<br><br><br><br><br><br><br><br>
 								{% end %}
 							</div>
 						</div>
