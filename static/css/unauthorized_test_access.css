@@ -1,0 +1,77 @@
+.nfp_backg_image {
+    background: url('../images/errr_slice.png') no-repeat;
+    background-position: center;
+    background-size: cover;
+    height: 100%;
+    position: relative;
+}
+.nfp_center_block {
+    width: 700px;
+    margin: 80px auto 90px;
+    text-align: center;
+    background: #fff;
+    padding: 80px 45px;
+}
+.nfp_center_block img {
+    margin: 0px auto 0px;
+}
+.nfp_headingText {
+    margin: 25px 0 20px 0;
+    font-family: Roboto;
+    font-weight: 700;
+    font-size: 33px;
+    color: #424a4a;
+}
+.nfp_P_Text {
+    color: #7b7b7b;
+    font-family: Raleway-Regular;
+    font-size: 22px;
+    line-height: 35px;
+}
+.nfpBack_btn {
+    color: #f68b1f;
+    border: 1px solid #f68b1f;
+    background: #fff;
+    font-family: Raleway-Regular;
+    font-size: 20px;
+    padding: 9px 30px;
+    border-radius: 8px;
+    margin: 50px auto 0px;
+    transition: 0.3s all ease;
+    outline: none !important;
+}
+.nfpBack_btn:hover {
+    background: #f68b1f;
+    color: #fff;
+}
+.nfp_mobileText{
+    display: none;
+}
+@media (min-width: 280px) and (max-width: 767px) {
+    .nfp_center_block {
+        width: 100%;
+        padding: 35px 23px;
+    }
+    .nfp_headingText {
+        font-size: 23px;
+    }
+    .nfp_P_Text {
+        font-size: 16px;
+        line-height: 26px;
+    }
+    .nfpBack_btn {
+        font-size: 15px;
+        padding: 8px 18px;
+        margin: 35px auto 5px;
+    }
+    .nfp_center_block img {
+        height: 120px;
+        width: 120px;
+    }
+    .nfp_desktopText{
+        display: none;
+    }
+    .nfp_mobileText{
+        display: block;
+    }
+}

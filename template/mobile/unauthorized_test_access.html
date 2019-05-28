@@ -1,0 +1,44 @@
+{% extends base.html %}
+
+{% block head %}
+    {% if error_code == 411 %}
+    <title>No active subscription &#8211; {{ r_data['name_brand'] }}</title>
+    {% elif error_code == 412 %}
+    <title>Test not scheduled &#8211; {{ r_data['name_brand'] }}</title>
+    {% elif error_code == 413 %}
+    <title>Daily test limit reached &#8211; {{ r_data['name_brand'] }}</title>
+    {% end %}
+	<link rel="stylesheet" href="{{ static_url('css/unauthorized_test_access.css') }}">
+{% end %}
+
+{% block body %}
+    <div class="not_found_page">
+        <div class="nfp_backg_image">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-md-12">
+                        {% if error_code == 411 %}
+                        <div class="nfp_center_block">
+                            <img src="{{ static_url('images/errr_slice3.png') }}" class="img-responsive" alt="not_foundImage">
+                            <h3 class="nfp_headingText">No active subscription</h3>
+                            {% raw error_msg %}
+                        </div>
+                        {% elif error_code == 412 %}
+                        <div class="nfp_center_block">
+                            <img src="{{ static_url('images/errr_slice4.png') }}" class="img-responsive" alt="not_foundImage">
+                            <h3 class="nfp_headingText">Test not scheduled</h3>
+                            {% raw error_msg %}
+                        </div>
+                        {% elif error_code == 413 %}
+                        <div class="nfp_center_block">
+                            <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
+                            <h3 class="nfp_headingText">Daily test limit reached</h3>
+                            {% raw error_msg %}
+                        </div>
+                        {% end %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% end %}

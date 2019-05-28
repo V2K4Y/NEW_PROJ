@@ -550,7 +550,13 @@ async def userTestAccessEligibility(self, test_id):
             ''' % self.eg_hosttable_prefix
         unique_tests_attempted = await connection.fetchval(q, self.current_user)
         if unique_tests_attempted > permissible_tests_per_day:
-            msg = "You have already given %s tests today. Come back tomorrow to give more tests.<br>Thank You." % permissible_tests_per_day
+            msg = '''
+                <p class="nfp_P_Text">You have already given %s tests today. Come back tomorrow to give more tests. Thank You.</p>
+                <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_tests'">Back to My Tests</button>
+            ''' % permissible_tests_per_day
+            if self.x_device_auth_mech == 'header_based':
+                # For android based
+                msg = "You have already given %s tests today. Come back tomorrow to give more tests.<br>Thank You." % permissible_tests_per_day
             return (False, 413, msg)
         ##############################################################################
         # If test is free no need to check below
@@ -602,7 +608,13 @@ async def userTestAccessEligibility(self, test_id):
                     test_alloted = await connection.fetchval(q, self.current_user, test_id)
                     if not test_alloted:
                         error_code = 412
-                        return (False, error_code, "This test hasn't been scheduled to you by the administrator yet.")
+                        msg = '''<p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
+                                <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
+                                <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
+                            ''' % self.eg_hosttable_meta['contact_email']
+                        if self.x_device_auth_mech == 'header_based':
+                            msg = "This test hasn't been scheduled to you by the administrator yet."
+                        return (False, error_code, msg)
 
                 # Return positive response, if no other condition above could return "False"
                 return (True, "", "")
@@ -626,7 +638,10 @@ async def userTestAccessEligibility(self, test_id):
                 else:
                     # For browser based
                     url = '/tests/%s/%s' % (res['l2_id'], seo_transform(res['l2_name']))
-                    msg = "You don't have an active subscription to view the test.<br /><a href='%s#unlockTest'>Click to buy package for %s</a>" % (url, res['l2_name'])
+                    msg = '''
+                        <p class="nfp_P_Text">You don't have an active subscription to view the test.</p>
+                        <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='%s#unlockTest'">Buy %s</button>
+                    ''' % (url, res['l2_name'])
                     return (False, error_code, msg)
     # This is a general error code
     error_code = 400

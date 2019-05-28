@@ -408,7 +408,7 @@ class TestLoad(BaseHandler):
             if self.x_device_auth_mech == 'header_based':
                 return self.write_api_response("", False, error_msg, error_code)
             else:
-                return self.render("unauthorized_test_access.html", error_msg=error_msg)
+                return self.render("unauthorized_test_access.html", error_msg=error_msg, error_code=error_code, r_data=self.eg_hosttable_meta)
         ############################################################################################
 
         async with self.settings['pool'].acquire() as connection:
