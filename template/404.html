@@ -1,0 +1,26 @@
+{% extends base.html %}
+
+{% block head %}
+    <title>Page not found - {{ r_data['name_brand'] }}</title>
+	<link rel="stylesheet" href="{{ static_url('css/404.css') }}">
+{% end %}
+
+{% block body %}
+<div class="not_found_page">
+	<div class="Err_page">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<div class="err_center_block">
+						<img src="{{ static_url('images/404_error_page.png') }}" class="img-responsive" alt="not_foundImage">
+						<h2 class="err404_text">404</h2>
+						<h3 class="err_headingText">Page not found</h3>
+						<p class="err_P_Text">We’re unable to find the page you’re looking for</p>
+						<button type="button" class="btn center-block errBack_btn" onclick="location.href='/'">Back to Home </button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% end %}

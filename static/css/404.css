@@ -1,0 +1,71 @@
+.Err_page {
+    height: 100%;
+    position: relative;
+}
+.err_center_block {
+    width: 700px;
+    margin: 80px auto 90px;
+    text-align: center;
+    background: #fff;
+    padding: 80px 45px;
+}
+.err_center_block img {
+    margin: 0px auto 0px;
+}
+.err404_text {
+    font-weight: 700;
+    font-size: 82px;
+    color: #bcbcbc;
+    margin: 12px 0 5px 0;
+    font-family: 'Roboto';
+}
+.err_headingText {
+    margin: 5px 0 0px 0;
+    font-weight: 700;
+    font-size: 35px;
+    color: #bcbcbc;
+}
+.err_P_Text {
+    color: #c7c7c7;
+    font-family: 'Roboto';
+    font-size: 22px;
+    line-height: 35px;
+}
+.errBack_btn {
+    color: #697ed7;
+    border: 1px solid #697ed7;
+    background: #fff;
+    font-family: 'Roboto';
+    font-size: 20px;
+    padding: 9px 30px;
+    border-radius: 3px;
+    margin: 33px auto 0px;
+    transition: 0.3s all ease;
+    outline: none !important;
+}
+.errBack_btn:hover {
+    background: #697ed7;
+    color: #fff;
+}
+
+@media (min-width: 280px) and (max-width: 767px) {
+    .err_center_block {
+        width: 100%;
+        padding: 35px 23px;
+    }
+    .err_headingText {
+        font-size: 23px;
+    }
+    .err_P_Text {
+        font-size: 16px;
+        line-height: 26px;
+    }
+    .errBack_btn {
+        font-size: 15px;
+        padding: 8px 18px;
+        margin: 35px auto 5px;
+    }
+    .err404_text {
+        font-size: 60px;
+    }
+}
