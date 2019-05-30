@@ -2163,7 +2163,13 @@ async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
     data['firstname'] = user['user_name']
     data['email'] = user['user_email']
     data['phone'] = user['user_phone']
-    data['amount'] = final_amount
+    if self.x_device_auth_mech == 'header_based':
+        # Currently its not confirmed whether the Android team is expecting string
+        # Originally they expected integer. Hence preserving it until we are sure.
+        data['amount'] = final_amount
+    else:
+        # Amount should be sent in string, to prevent checksum failed exception by PayU, as Javascript removes the fractional part if amount was integer
+        data['amount'] = str(final_amount)
     hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
     sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
     data['hash'] = sha.hexdigest().lower()
