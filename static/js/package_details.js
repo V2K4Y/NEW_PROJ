@@ -439,28 +439,12 @@
 			var data = JSON.parse(rawDatas);
 			$scope.productDescriptionText = data.description;
 			var rawData = data.descendents;
-			if(typee != 'Mega Package') {
-				rawData = data.descendents[Object.keys(rawData)[0]];
-			}
 			var html = '';
 			var htmlM = '';
 			for (var [key, value] of Object.entries(rawData)) {
 				html += `<li class="tsUn_ExamHover"> <span class="pkgTopic" title="${key}"> ${key}</span>`;
 				htmlM += `<li class="pay_ExamHover tsPay_profSetClose">
 					<span title="${key}"><i class="fa fa-check-circle"></i>${key} <i class="ts_Mob_plus fa-plus fa" aria-hidden="true"></i> </span>`;
-				if(typee != 'Mega Package' && value.length > 0) {
-					html += `<div class="tsUn_Hoverblock">
-						<ul class="tsUn_allExam">`;
-					htmlM += `<div class="pay_Bundle_Hoverblock tsPay_profSetOpen" style="display: none;">
-						<ul class="Hover_allExam">`;
-					value.forEach(function (value2) {
-						html += `<li>${value2}</li>`;
-						htmlM += `<li title="${value2}"><span>${value2}</span></li>`;
-					});
-					html += `</ul></div>`;
-					htmlM += `</ul></div>`;
-				}
-				else if(typee == 'Mega Package') {
 					html += `<div class="tsUn_Hoverblock">
 						<ul class="tsUn_allExam">`;
 					htmlM += `<div class="pay_Bundle_Hoverblock tsPay_profSetOpen" style="display: none;">
@@ -471,7 +455,6 @@
 					}
 					html += `</ul></div>`;
 					htmlM += `</ul></div>`;
-				}
 				html += `</li>`;
 				htmlM += `</li>`;
 			}
