@@ -460,6 +460,7 @@
     {% end %}
     <script>
         jQuery(document).ready(function($) {
+            $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
             $(".TS_Search_Modal_head").show();
             $(".testS_examSearch_list").show();
             $("#admin_li").css('display', 'block');
