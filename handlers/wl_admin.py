@@ -2026,7 +2026,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
         1. Delete current
         2. Delete parent if no siblings exist
         3. Delete all descendents of current node
-        4. Delete any L0 package for a non-existent L0
+        4. Delete any L0, L2, L3 package for a non-existent L0, L2, L3
         5. Update package descriptions
         6. Update coupon pop-up menu
     '''
@@ -2127,17 +2127,18 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
 
-            # STEP 4: Deleting non-required L0, L2 packages
+            # STEP 4: Deleting non-required L0, L2, L3 packages
             q = '''
                 DELETE FROM eg_%s_exam_package_wl_client
                 WHERE ID NOT IN (
                     SELECT EEP.ID FROM eg_exam_packages AS EEP
                     INNER JOIN eg_examid_package_map_theoretical AS EPLM ON EPLM.package_id = EEP.ID
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.exam_id
-                    WHERE EES.level = ANY(array[0, 2])
-                ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    LEFT JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.exam_id
+                    LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPLM.section_id
+                    WHERE EES.level = ANY(array[0, 2]) OR ESS.level = 3
+                ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
-            print('>> Deleted L0, L2 local packages:', res)
+            print('>> Deleted L0, L2, L3 local packages:', res)
 
             # STEP 5: Update package description
             await updatePackInfo(connection, eg_hosttable_prefix)
