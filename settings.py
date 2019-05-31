@@ -200,7 +200,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         elif level_applicable == 1:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             # Currently no L1 package is defined. But sometimes a given L0 package is treated as L1 only for the sake of extracting name.
-            # This is well described above.
+            # This is well defined at the start of this function.
             q = '''
                 SELECT L1.exam_name AS JA, L2.exam_name AS JB, L3.section_name AS JC, L2.ID AS count_param
                 FROM eg_exams AS L1
@@ -252,6 +252,25 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
                 ''' % eg_hosttable_prefix
 
+        elif level_applicable == 4:
+            # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
+            # This is well defined at the start of this function.
+            q = '''
+                SELECT L4.section_name AS JA, L5.test_name AS JB, L5.test_name AS JC, L4.id AS count_param
+                FROM eg_sections AS L4
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                WHERE L4.ID IN (
+                    SELECT _L4.ID
+                    FROM eg_l3_id_package_map AS LIPM
+                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
+                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L4.popularity, ETM.popularity;
+                ''' % eg_hosttable_prefix
+
         else:
             continue
 
@@ -269,7 +288,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 WHERE ES.%s=ANY($1::int[]) AND ES.level=4
             )
             AND ETM.visible=true;
-            ''' % (eg_hosttable_prefix, 'exam_id' if level_applicable in [0, 1, 2] else 'parent_id')
+            ''' % (eg_hosttable_prefix, 'exam_id' if level_applicable in [0, 1, 2] else ('parent_id' if level_applicable == 3  else 'id'))
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
 
