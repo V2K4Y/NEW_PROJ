@@ -83,16 +83,31 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.normalPack2 = [];
 	$scope.normalPack3 = [];
 	$scope.normalPack7 = [];
+	$scope.normalPack8 = [];
+	$scope.normalPack9 = [];
+	$scope.normalPack10 = [];
+	$scope.normalPack11 = [];
+	$scope.normalPack12 = [];
 	$scope.megaPack = [];
 	$scope.normal_package_name = "";
 	$scope.normal_package_name2 = "";
 	$scope.normal_package_name3 = "";
 	$scope.normal_package_name7 = "";
+	$scope.normal_package_name8 = "";
+	$scope.normal_package_name9 = "";
+	$scope.normal_package_name10 = "";
+	$scope.normal_package_name11 = "";
+	$scope.normal_package_name12 = "";
 	$scope.mega_package_name = "";
 	$scope.normal_test_count = 0;
 	$scope.normal_test_count2 = 0;
 	$scope.normal_test_count3 = 0;
 	$scope.normal_test_count7 = 0;
+	$scope.normal_test_count8 = 0;
+	$scope.normal_test_count9 = 0;
+	$scope.normal_test_count10 = 0;
+	$scope.normal_test_count11 = 0;
+	$scope.normal_test_count12 = 0;
 	$scope.mega_test_count = 0;
 	var current_subdata_id = 0;
 	var allPKG = {};
@@ -109,6 +124,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.normal_test_count2_pack = 0;
 	$scope.normal_test_count3_pack = 0;
 	$scope.normal_test_count7_pack = 0;
+	$scope.normal_test_count8_pack = 0;
+	$scope.normal_test_count9_pack = 0;
+	$scope.normal_test_count10_pack = 0;
+	$scope.normal_test_count11_pack = 0;
+	$scope.normal_test_count12_pack = 0;
 	$scope.packMinPrice = '';
 	$scope.schemaGenerated = false;
 
@@ -220,11 +240,21 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.normal_package_name2 = "";
 			$scope.normal_package_name3 = "";
 			$scope.normal_package_name7 = "";
+			$scope.normal_package_name8 = "";
+			$scope.normal_package_name9 = "";
+			$scope.normal_package_name10 = "";
+			$scope.normal_package_name11 = "";
+			$scope.normal_package_name12 = "";
 			$scope.mega_package_name = "";
 			$scope.normalPack = [];
 			$scope.normalPack2 = [];
 			$scope.normalPack3 = [];
 			$scope.normalPack7 = [];
+			$scope.normalPack8 = [];
+			$scope.normalPack9 = [];
+			$scope.normalPack10 = [];
+			$scope.normalPack11 = [];
+			$scope.normalPack12 = [];
 			$scope.megaPack = [];
 			$scope.load_packages();
 		}
@@ -259,6 +289,21 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					else if (data[5] == 'PT_7') {
 						$scope.normalPack7.push(data);
 					}
+					else if (data[5] == 'PT_8') {
+						$scope.normalPack8.push(data);
+					}
+					else if (data[5] == 'PT_9') {
+						$scope.normalPack9.push(data);
+					}
+					else if (data[5] == 'PT_10') {
+						$scope.normalPack10.push(data);
+					}
+					else if (data[5] == 'PT_11') {
+						$scope.normalPack11.push(data);
+					}
+					else if (data[5] == 'PT_12') {
+						$scope.normalPack12.push(data);
+					}
 				});
 				if ('PT_1' in $scope.package_data.meta) {
 					$scope.normal_package_name = $scope.package_data.meta.PT_1.name;
@@ -285,6 +330,31 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.normal_package_name7 = $scope.package_data.meta.PT_7.name;
 					$scope.normal_test_count7 = $scope.package_data.meta.PT_7.test_total;
 					$scope.subPKG[4] = refreshData($scope.package_data.meta.PT_7.desc, 'mega');
+				}
+				if('PT_8' in $scope.package_data.meta) {
+					$scope.normal_package_name8 = $scope.package_data.meta.PT_8.name;
+					$scope.normal_test_count8 = $scope.package_data.meta.PT_8.test_total;
+					$scope.subPKG[5] = refreshData($scope.package_data.meta.PT_8.desc, 'mega');
+				}
+				if('PT_9' in $scope.package_data.meta) {
+					$scope.normal_package_name9 = $scope.package_data.meta.PT_9.name;
+					$scope.normal_test_count9 = $scope.package_data.meta.PT_9.test_total;
+					$scope.subPKG[6] = refreshData($scope.package_data.meta.PT_9.desc, 'mega');
+				}
+				if('PT_10' in $scope.package_data.meta) {
+					$scope.normal_package_name10 = $scope.package_data.meta.PT_10.name;
+					$scope.normal_test_count10 = $scope.package_data.meta.PT_10.test_total;
+					$scope.subPKG[7] = refreshData($scope.package_data.meta.PT_10.desc, 'mega');
+				}
+				if('PT_11' in $scope.package_data.meta) {
+					$scope.normal_package_name11 = $scope.package_data.meta.PT_11.name;
+					$scope.normal_test_count11 = $scope.package_data.meta.PT_11.test_total;
+					$scope.subPKG[8] = refreshData($scope.package_data.meta.PT_11.desc, 'mega');
+				}
+				if('PT_12' in $scope.package_data.meta) {
+					$scope.normal_package_name12 = $scope.package_data.meta.PT_12.name;
+					$scope.normal_test_count12 = $scope.package_data.meta.PT_12.test_total;
+					$scope.subPKG[9] = refreshData($scope.package_data.meta.PT_12.desc, 'mega');
 				}
 
 				if ('PT_3' in $scope.package_data.meta) {
@@ -345,6 +415,36 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		else if (arg == 7) {
 			var val2 = $("input:radio[name=radio-group-normal7]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 8) {
+			var val2 = $("input:radio[name=radio-group-normal8]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 9) {
+			var val2 = $("input:radio[name=radio-group-normal9]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 10) {
+			var val2 = $("input:radio[name=radio-group-normal10]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 11) {
+			var val2 = $("input:radio[name=radio-group-normal11]:checked").val();
+			if(val2) {
+				location.href = val2;
+			}
+		}
+		else if (arg == 12) {
+			var val2 = $("input:radio[name=radio-group-normal12]:checked").val();
 			if(val2) {
 				location.href = val2;
 			}
@@ -470,6 +570,21 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		else if(pt_type == 'PT_7') {
 			$scope.normal_test_count7_pack = count;
+		}
+		else if(pt_type == 'PT_8') {
+			$scope.normal_test_count8_pack = count;
+		}
+		else if(pt_type == 'PT_9') {
+			$scope.normal_test_count9_pack = count;
+		}
+		else if(pt_type == 'PT_10') {
+			$scope.normal_test_count10_pack = count;
+		}
+		else if(pt_type == 'PT_11') {
+			$scope.normal_test_count11_pack = count;
+		}
+		else if(pt_type == 'PT_12') {
+			$scope.normal_test_count12_pack = count;
 		}
 	};
 	$scope.defaultPackSelect = function (data) {
