@@ -189,7 +189,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count_pack > 0">You will get <span ng-bind="normal_test_count_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count_pack < 10000" ng-bind="normal_test_count_pack"></span><span ng-if="normal_test_count_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[0])">
 												</div>
@@ -224,7 +224,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count2+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count2_pack > 0">You will get <span ng-bind="normal_test_count2_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count2_pack < 10000" ng-bind="normal_test_count2_pack"></span><span ng-if="normal_test_count2_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[2])">
 												</div>
@@ -259,7 +259,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count3+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count3_pack > 0">You will get <span ng-bind="normal_test_count3_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count3_pack < 10000" ng-bind="normal_test_count3_pack"></span><span ng-if="normal_test_count3_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[3])">
 												</div>
@@ -294,7 +294,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count7+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count7_pack > 0">You will get <span ng-bind="normal_test_count7_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count7_pack < 10000" ng-bind="normal_test_count7_pack"></span><span ng-if="normal_test_count7_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[4])">
 												</div>
@@ -329,7 +329,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count8+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count8_pack > 0">You will get <span ng-bind="normal_test_count8_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count8_pack < 10000" ng-bind="normal_test_count8_pack"></span><span ng-if="normal_test_count8_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[5])">
 												</div>
@@ -364,7 +364,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count9+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count9_pack > 0">You will get <span ng-bind="normal_test_count9_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count9_pack < 10000" ng-bind="normal_test_count9_pack"></span><span ng-if="normal_test_count9_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[6])">
 												</div>
@@ -399,7 +399,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count10+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count10_pack > 0">You will get <span ng-bind="normal_test_count10_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count10_pack < 10000" ng-bind="normal_test_count10_pack"></span><span ng-if="normal_test_count10_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[7])">
 												</div>
@@ -434,7 +434,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count11+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count11_pack > 0">You will get <span ng-bind="normal_test_count11_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count11_pack < 10000" ng-bind="normal_test_count11_pack"></span><span ng-if="normal_test_count11_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[8])">
 												</div>
@@ -469,7 +469,7 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="normal_test_count12+'+'"></span> Mock Tests</p>
-												<p ng-if="ft_allow_package_l5_test_limit && normal_test_count12_pack > 0">You will get <span ng-bind="normal_test_count12_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-if="normal_test_count12_pack < 10000" ng-bind="normal_test_count12_pack"></span><span ng-if="normal_test_count12_pack >= 10000">all</span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(subPKG[9])">
 												</div>
@@ -504,7 +504,7 @@
 										  <div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<h3 class="testSunlock_heading tsUn_pkgKey">One pass. All Exams. <span ng-bind="mega_test_count"></span> Tests </h3>
-												<p ng-if="ft_allow_package_l5_test_limit && mega_test_count_pack > 0">You will get <span ng-bind="mega_test_count_pack"></span> tests in this package</p>
+												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-bind="mega_test_count_pack"></span> tests in this package</p>
 												<p class="testSunlock_text">Buy Packages & Unlock all tests</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
 												<div class="tsUn_ExamScroll mega_package" ng-bind-html="toTrustedHTML(subPKG[1])">
