@@ -152,11 +152,17 @@ def getCurrentTime():
 async def updatePackInfo(connection, eg_hosttable_prefix):
     # Get the active packages
     q = '''
-        SELECT EEP.ID AS pack_id, EEPWL.pack_name, EEP.level_applicable
+        SELECT EEP.ID AS pack_id, EEPWL.pack_name, EEP.level_applicable, EEP.pack_type
         FROM eg_%s_exam_package_wl_client AS EEPWL
         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID;
         ''' % eg_hosttable_prefix
     packages = await connection.fetch(q)
+
+    # Below pack types are the ones that unlock only 1 exam in the level they are applicable.
+    # This check will allow to ignore the current level name, and treat the package as though belonging to the next level
+    # just for the same of filling inner details
+    same_level_single_unlock = ['PT_1', 'PT_2', 'PT_4', 'PT_5']
+
     for pack in packages:
         #######################################################################################
         '''
@@ -165,7 +171,16 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
             • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
         '''
-        if pack['level_applicable'] == 0:
+
+        level_applicable = pack['level_applicable']
+        if pack['pack_type'] in same_level_single_unlock:
+            # Increase the level applicable so that contents of next level are shown in dscription
+            # This is needed because when a package is applicable at Level but it only unlocks 1 exam at that level.
+            # In that case there is no need to keep the top level name in the JSON as the views will be very empty.
+            # and inner details will come only on hover. So better to take the immediate inner levels to the outside.
+            level_applicable += 1
+
+        if level_applicable == 0:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, L2.ID AS count_param
@@ -181,7 +196,26 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 )
                 ORDER BY L1.popularity, L1.exam_name, L2.popularity;
                 ''' % eg_hosttable_prefix
-        elif pack['level_applicable'] == 2:
+
+        elif level_applicable == 1:
+            # Get the subscribed L2s with their parnet relationship whose name will come in description
+            # Currently no L1 package is defined. But sometimes a given L0 package is treated as L1 only for the sake of extracting name.
+            # This is well described above.
+            q = '''
+                SELECT L1.exam_name AS JA, L2.exam_name AS JB, L3.section_name AS JC, L2.ID AS count_param
+                FROM eg_exams AS L1
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
+                WHERE L3.ID IN (
+                    SELECT l3_id
+                    FROM eg_l3_id_package_map AS LIPM
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L1.popularity, L2.popularity, L3.popularity;
+                ''' % eg_hosttable_prefix
+
+        elif level_applicable == 2:
             # Get the subscribed L4s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS count_param
@@ -198,7 +232,8 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 )
                 ORDER BY L3.popularity, L4.popularity;
                 ''' % eg_hosttable_prefix
-        elif pack['level_applicable'] == 3:
+
+        elif level_applicable == 3:
             # Get the subscribed L5s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, L3.id AS count_param
@@ -216,8 +251,10 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 )
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
                 ''' % eg_hosttable_prefix
+
         else:
             continue
+
         #######################################################################################
         # Aggregate and form insights
         candidates = await connection.fetch(q, pack['pack_id'])
@@ -232,7 +269,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 WHERE ES.%s=ANY($1::int[]) AND ES.level=4
             )
             AND ETM.visible=true;
-            ''' % (eg_hosttable_prefix, 'exam_id' if pack['level_applicable'] in [0, 2] else 'parent_id')
+            ''' % (eg_hosttable_prefix, 'exam_id' if level_applicable in [0, 1, 2] else 'parent_id')
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
 
@@ -243,7 +280,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 JA_groups[JA] = OrderedDict()
             if JB not in JA_groups[JA]:
                 JA_groups[JA][JB] = []
-            JA_groups[JA][JB].append( JC )
+            JA_groups[JA][JB].append(JC)
         #######################################################################################
         # Generate HTML
         breakdown_candidates = OrderedDict()
@@ -251,7 +288,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             temp = OrderedDict()
             for JB_name, JCs in JB_groups.items():
                 if len(JCs) == 1:
-                    # With 1 child, L2 and L1 name is same. So we keep the 3rd JC empty for symmetry, and let the end client not render it.
+                    # With 1 child, JA and JB name is same. So we keep the 3rd JC empty for symmetry, and let the end client not render it.
                     temp[JB_name] = []
                 else:
                     temp[JB_name] = JCs
