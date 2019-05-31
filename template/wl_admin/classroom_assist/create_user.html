@@ -70,6 +70,7 @@
                             <span class="small text-muted">An email will be sent to the user with the above login details</span>
                         </div>
                     </div>
+                    {% if rdata['ft_allow_clap'] %}
                     <div class="form-group row justify-content-center">
                         <label class="col-md-3 col-form-label text-left" for="text-input">User Batch <sup class="optional">optional</sup></label>
                         <div class="col-md-6">
@@ -77,6 +78,7 @@
                             <span class="small text-muted">Assaign batch to the user that you created from "<a href="/wl_admin/classroom_assist/groups">user batch</a>"</span>
                         </div>
                     </div>
+                    {% end %}
                     <div class="form-group row justify-content-center">
                         <div class="col-md-3"></div>
                         <div class="col-md-6">
@@ -112,6 +114,12 @@
                             </div>
                         </div>
                     </div>
+                    {% if rdata['ft_allow_clap'] %}
+                    <!-- 
+                        This HTML file is also used for creating user as a standalone feature outside classroom assistance.
+                        And that is visible when classroom assistance is disabled.
+                        And the below block has options related to classroom assistance. Hence we disable it.
+                     -->
                     <!-- Below code is entireley taken from coupon allotment feature: 'allot_activation_key.js' -->
                     <div>
                          <!-- Select the coupon type to allot -->
@@ -148,6 +156,7 @@
                             </select>
                         </div>
                     </div>
+                    {% end %}
                 </div>
                 <div class="card-footer text-center">
                     <input type="submit" style="display: none;">
