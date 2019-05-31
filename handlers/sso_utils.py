@@ -56,8 +56,8 @@ async def autoLoginSignupSSO(self, json_data):
             async with connection.transaction():
                 q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
                 uid = await connection.fetchval(q, json_data['user_name'], json_data['user_email'], hpassword, json_data['user_phone'])
-                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
-                                                                            ($1, 'state', 'Uttar Pradesh'), \
+                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
+                                                                            ($1, 'state', '_ _ _'), \
                                                                             ($1, 'qualification', '_ _ _'), \
                                                                             ($1, 'coi', '[]'), \
                                                                             ($1, 'profile_pic', '%s');" % (self.eg_hosttable_prefix, json_data['picture'] if json_data['picture'] else "")

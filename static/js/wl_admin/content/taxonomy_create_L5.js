@@ -101,10 +101,10 @@ function addSection() {
         html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
         $('.test_detail').append(html);
         
-} else {
-    alert("Max allowed section is 10");
-}
-SEC_COUNT += 1;
+    } else {
+        alert("Max allowed section is 10");
+    }
+    SEC_COUNT += 1;
 }
 
 function getSelectLanguages() {
