@@ -289,22 +289,22 @@
                 sHTML = '',
                 data = JSON.parse(html),
                 rawData = data.descendents;
-            if (name != 'Mega Package') {
-                rawData = data.descendents[Object.keys(rawData)[0]];
-                for (var [key, value] of Object.entries(rawData)) {
-                    var i = 1;
-                    value.forEach(function(_, index) {
-                        i = index + 1;
-                    });
-                    rHTML += `<li title="${key}">${key}(${i})</li>`;
-                    var s_temp = sHTML + ', ' + key;
-                    if(s_temp.length < 36) {
-                        sHTML += ', ' + key;
-                    }
+            // if (name != 'Mega Package') {
+            //     rawData = data.descendents[Object.keys(rawData)[0]];
+            //     for (var [key, value] of Object.entries(rawData)) {
+            //         var i = 1;
+            //         value.forEach(function(_, index) {
+            //             i = index + 1;
+            //         });
+            //         rHTML += `<li title="${key}">${key}(${i})</li>`;
+            //         var s_temp = sHTML + ', ' + key;
+            //         if(s_temp.length < 36) {
+            //             sHTML += ', ' + key;
+            //         }
                     
-                }
-            }
-            else {
+            //     }
+            // }
+            // else {
                 for (var [key, value] of Object.entries(rawData)) {
                     var i = 1;
                     for (var [key1, value1] of Object.entries(value)) {
@@ -323,7 +323,7 @@
                         sHTML += ', ' + key;
                     }
                 }
-            }
+            // }
             return t_type ? sHTML.replace(', ', '') : rHTML;
         }
         
