@@ -2540,11 +2540,14 @@ class ajaxAllotActivationKey(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                # Get a random coupon corresponding to this coupon group
+                # Get the latest coupon corresponding to this coupon group
+                # We are choosing latest, because these tasks happen on demand currently. So I manually add a coupon, and expect that to be alloted to the user from wl_admin
+                # Because picking out a random coupon will null an existing coupon for a user that is not yet used
                 q = '''
                     SELECT coupon_code
                     FROM eg_%s_coupons
-                    WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC';
+                    WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
+                    ORDER BY ID DESC LIMIT 1;
                     ''' % self.eg_hosttable_prefix
                 coupon_code = await connection.fetchval(q, coupongroup_id)
 
