@@ -5,7 +5,11 @@ var PACK_TYPE_DEFINITIONS = {
     'PT_2': 'At Level 0: Unlock 1 Tier-2 Packages',
     'PT_3': 'At Level 0: Unlock all Tier-2 Packages',
     'PT_4': 'At Level 2: Unlock 1 Package',
-    'PT_5': 'At Level 3: Unlock 1 Package'
+    'PT_5': 'At Level 3: Unlock 1 Package',
+    'PT_7': 'At Level 3: All the Prelims exam in Banking & Insurance',
+    'PT_8': 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)',
+    'PT_9': 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)',
+    'PT_10': 'At Level 3: Unlock SBI Mains'
 }
 var BUNDLE_ID_INFO = null;
 
