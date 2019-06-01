@@ -304,6 +304,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					else if (data[5] == 'PT_12') {
 						$scope.normalPack12.push(data);
 					}
+					if (data[2] == 365) {
+						$scope.setTestNo(data[3]);
+					}
 				});
 				if ('PT_1' in $scope.package_data.meta) {
 					$scope.normal_package_name = $scope.package_data.meta.PT_1.name;
