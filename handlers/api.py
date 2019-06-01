@@ -2289,10 +2289,26 @@ class ZeroAmountPostPayment(BaseHandler):
 
 class PayUMoneyPostPayment(BaseHandler):
     async def post(self):
+        if self.eg_hosttable_meta['payu_exclusive']:
+            key = self.eg_hosttable_meta['payu_merchant_key']
+            salt = self.eg_hosttable_meta['payu_salt']
+        else:
+            # If not exclusive then use the one defined in .env
+            key = os.getenv('PAYU_MERCHANT_KEY')
+            salt = os.getenv('PAYU_SALT')
         gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
-        if status == 'success':
+        email = await self.sanitize_input(self.get_body_argument('email'))
+        firstname = await self.sanitize_input(self.get_body_argument('firstname'))
+        productinfo = await self.sanitize_input(self.get_body_argument('productinfo'))
+        get_hash = await self.sanitize_input(self.get_body_argument('hash'))
+        # generate hash to remove man in middle attack
+        hash_string = '%s|%s|||||||||||%s|%s|%s|%s|%s|%s' % (salt, status, email, firstname, productinfo, amount, gateway_txnid, key)
+        sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
+        gen_hash = sha.hexdigest().lower()
+
+        if status == 'success' and get_hash == gen_hash:
             return await awaitPaymentSuccess(self, gateway_txnid, amount)
         else:
             return self.write_api_response("", False, "payu error")
