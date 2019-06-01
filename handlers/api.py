@@ -514,8 +514,12 @@ class TestEvaluation(BaseHandler):
         ##########################
         # 2. test evaluation: date reshaping for quick evaluation
         default_language = str(submitted_data['default_language'])
+        qdata_decoded = escape.json_decode(res['qdata'])
         org_answers = escape.json_decode(res['answer'])
         sec_meta_data = escape.json_decode(res['sect_data'])
+        # This will be later used to retrieve the order of the section
+        sec_id_order_idx_map = {sec['sec_id']: idx_sec for idx_sec, sec in enumerate(qdata_decoded['sec_details'])}
+        # This will make the test evaluation easy
         qdata_reformed = {
                             x['sec_id']: {
                                         'sec_name': x['sec_name'][default_language],
@@ -524,7 +528,7 @@ class TestEvaluation(BaseHandler):
                                             for y in x['sec_questions']
                                         }
                             }
-                            for x in escape.json_decode(res['qdata'])['sec_details']
+                            for x in qdata_decoded['sec_details']
                         }
         submitted_data_reformed = {x['sec_id']: {y['qid']: y for y in x['sec_data']}
                                    for x in submitted_data['user_input']}
@@ -545,7 +549,8 @@ class TestEvaluation(BaseHandler):
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
-                'user_input': dict()        # {'qid_1': [0, [1], [2], 1, 56], 'qid_2': [1, [3], [3], 2, 56]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, ques_timer]
+                'user_input': dict(),                       # {'qid_1': [0, [1], [2], 1, 56], 'qid_2': [1, [3], [3], 2, 56]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, ques_timer]
+                'sec_idx': sec_id_order_idx_map[sec_id]     # This key will be later to sort the sections in correct order for rendering
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
@@ -717,8 +722,7 @@ class TestReport(BaseHandler):
                     INNER JOIN (
                         SELECT * FROM eg_%s_user_report AS R WHERE R.ID=$1
                     ) AS UR
-                    ON
-                        T.ID = UR.test_id;
+                    ON T.ID = UR.test_id;
                     ''' % self.eg_hosttable_prefix
                 res_user_report = await connection.fetchrow(q, rid)
                 self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
@@ -780,7 +784,8 @@ class TestReport(BaseHandler):
         }
         # Updating scorecard
         insight = escape.json_decode(res_user_report['report_insight'])
-        for sec_id, sec_data in insight.items():
+        # We need to sort using the section order index so that in report its ordered properly
+        for sec_id, sec_data in sorted(insight.items(), key=lambda x: x[1]['sec_idx']):
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['scorecard'].append(
                 [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
