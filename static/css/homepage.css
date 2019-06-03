@@ -2501,3 +2501,128 @@ display: none;
     font-size: 17px;
   }
  }
+
+ .TsCourses_Slider {
+  position: relative
+}
+.TsCourses_Slider .MS-content {
+  white-space: nowrap;
+  overflow: hidden;
+  margin: 15px 3%;
+}
+.TsCourses_Slider .MS-content .item {
+  display: inline-block;
+  width: 24.5%;
+  position: relative;
+  vertical-align: top;
+  overflow: hidden;
+  height: 100%;
+  white-space: normal;
+  padding: 38px 10px;
+  margin: 2px 2px;
+}
+.TsCourses_Slider .MS-controls button {
+  position: absolute;
+  background: #f5f5f5;
+  font-size: 22px;
+  outline: 0;
+  padding: 3px 16px;
+  top: 238px;
+  border: none;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+}
+.TsCourses_Slider .MS-controls button:hover {
+  cursor: pointer
+}
+.TsCourses_Slider .MS-controls .MS-left {
+  left: -30px;
+}
+.TsCourses_Slider .MS-controls .MS-right {
+  right: -30px;
+}
+.TstCo_display {
+  box-shadow: 0 4px 8px 0 rgba(183, 183, 183, 0.14), 0 6px 20px 0 rgba(196, 196, 196, 0.12);
+  border: 1px solid #dfdfdf;
+}
+.TstCo_image {
+  color: #fff;
+  position: relative;
+  max-height: 153px;
+  min-height: 153px;
+  overflow: hidden;
+}
+.TstCo_details {
+  padding: 8px 10px;
+  background: #fff;
+  font-family: Roboto;
+}
+.TstCo_name {
+  margin: 12px 0 12px 0;
+  color: #000326;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.TstCo_subCatg {
+  padding: 0 0 0 16px;
+  color: #494949;
+  margin: 0px;
+  height: 120px;
+  overflow: auto;
+}
+.TstCo_subCatg li {
+  padding: 3px 0;
+}
+.TstCo_BuyC {
+  box-shadow: 2px -3px 5px #e2ecf0;
+  padding: 10px 0;
+  margin: 8px 0 0 0;
+}
+.TstCo_BuyC .btn {
+  background: #36b33e;
+  color: #fff;
+  padding: 5px 25px;
+  font-size: 15px;
+  transition: .5s all ease;
+}
+.TstCo_BuyC .btn:hover {
+  background: #309537;
+}
+@media (min-width: 280px) and (max-width: 630px) {
+.TsCourses_Slider .MS-content .item {
+      width: 98%;
+  }
+}
+@media (min-width: 631px) and (max-width: 767px) {
+  .TsCourses_Slider .MS-content .item {
+    width: 48%;
+  } 
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .TsCourses_Slider .MS-content .item {
+    width: 37.5%;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1200px) {
+.TsCourses_Slider .MS-content .item {
+    width: 29.5%;
+  }
+}
+@media (min-width: 280px) and (max-width: 1244px) {
+  .TsCourses_Slider .MS-controls .MS-left {
+    left: 0px;
+  }
+  .TsCourses_Slider .MS-controls .MS-right {
+      right: 0px;
+  }
+}
+.TstCo_BuyC {
+  margin: 8px -10px -5px -10px;
+ }
+.TstCo_display a:hover {
+  color: unset !important;
+  text-decoration: unset !important;
+}

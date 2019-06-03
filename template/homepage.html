@@ -312,6 +312,41 @@
 				</div>
 			</div>
 		</div>
+		{% if r_data['id'] == 69 %}
+		<div class="Ts_Courses">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="tst_series_heading">Courses</h2>
+						<div class="tst_border_line"></div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="TsCourses_Slider">
+						<div class="MS-content">
+							{% for idx, node in enumerate(r_data['homepage_slider']) %}
+							<div class="item" style="width: {{ (98/len(r_data['homepage_slider'])) }}%;"> 
+								<div class="TstCo_display">
+									<div class="TstCo_image" >
+										<img src="{{ node['img'] }}" alt="course" class="img-responsive">
+									</div>
+									<div class="TstCo_details">
+										<h4 class="TstCo_name">{% raw node['title'] %}</h4>
+										{% raw node['descr'] %}
+									</div>
+								 </div>
+							</div>
+							{% end %}
+						</div>	
+						<div class="MS-controls">
+							<button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+							<button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		{% else %}
 		<div class="testSeies_demo_slide">
 			<div class="container">
 				<div class="row">
@@ -346,6 +381,7 @@
 				  </div>
 			</div>
 		</div>
+		{% end %}
 		<div class="testSeies_ExamName">
 			<div class="container">
 				{% if r_data.get('whitelabel_priviledge_client') %}
@@ -644,6 +680,13 @@ $window.trigger('scroll');
 	</script>
 	<script type="text/javascript">
 	$(document).ready(function () {
+		{% if r_data['id'] == 69 %}
+		$('.TsCourses_Slider').multislider({
+			interval: 4000,
+			slideAll: true,
+			duration: 1500
+		});
+		{% end %}
 		$('.slick_left').on('click', function(){
 			$('.slick_slider1').slick("slickPrev");
 		});
