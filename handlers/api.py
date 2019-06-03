@@ -81,7 +81,8 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
         L2.append([
             x['exam_name'],
             '/tests/%s/%s' % (x['id'],  seo_transform(x['exam_name'])),
-            int(x['total'])
+            int(x['total']),
+            None
         ])
     return L2
 
