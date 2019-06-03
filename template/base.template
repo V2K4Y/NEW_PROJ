@@ -117,7 +117,7 @@
                                 <li><a ng-click="open_redeem_promo()">Activation Key</a></li>
                                 {% end %}
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a> <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a></li>
-                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator TsH_prof {% end %}" ng-show="isLoggedIn()"><a><img src="{{ static_url('images/user_profile.png') }}" class="img-responsive"><span ng-bind="root_user_data.name"></span> <i class="fa fa-angle-down"></i> </a>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img src="{{ static_url('images/user_profile.png') }}" class="img-responsive"><span ng-bind="root_user_data.name"></span> <i class="fa fa-angle-down"></i> </a>
                                     <ul class="TsH_prof_Mmenu">
                                         <li><a target="_self" href="/my_tests"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Tests</a> </li>
                                         <li><a target="_self" href="/edit_profile"><i class="fa fa-user-circle" aria-hidden="true"></i>&nbsp;&nbsp; Edit Profile</a> </li>
