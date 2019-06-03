@@ -2626,3 +2626,17 @@ display: none;
   color: unset !important;
   text-decoration: unset !important;
 }
+
+.tst_series_exam img {
+  margin: 6px auto 16px;
+}
+.tst_exam_Center {
+vertical-align: middle;
+display: table-cell;
+}
+.tst_series_exam h4 {
+font-size: 16px;
+}
+.tst_series_exam {
+text-decoration: none !important;
+}
