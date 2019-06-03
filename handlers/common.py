@@ -118,17 +118,11 @@ class ECatalog_L2Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS L0_id, L0.exam_name AS L0_name, L1.L1_id, L1.L1_name, L1.L2_name
-                    FROM eg_exams AS L0
-                    INNER JOIN (
-                        SELECT LX1.ID AS L1_id, LX1.exam_name AS L1_name, L2.exam_name AS L2_name, LX1.parent_id
-                        FROM eg_exams AS LX1
-                        INNER JOIN (
-                            SELECT LX2.parent_id, LX2.exam_name 
-                            FROM eg_exams AS LX2
-                            WHERE LX2.ID = $1
-                        ) AS L2 ON LX1.ID = L2.parent_id
-                    ) AS L1 ON L0.ID = L1.parent_id;
+                    SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L2.ID = $1
                     '''
                 res = await connection.fetchrow(q, int(L2_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
