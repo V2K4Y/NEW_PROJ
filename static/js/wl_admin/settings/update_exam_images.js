@@ -25,7 +25,7 @@ function listAllExistingL2Images() {
                                 <input type="file" name="l2_file" onchange="editFileAdded(this)" >
                             </form>
                             <button class="btn btn-sm btn-primary save_btn" type="button" onclick="editExistingImage(this, edit=false, save=true, l2_id=${l2_info[3]})" style="display: none;">Save</button>
-                            <button class="btn btn-sm btn-primary edit_btn" type="button" onclick="editExistingImage(this, edit=true, save=false, l2_id=null)">Edit Image</button>
+                            <button class="btn btn-sm btn-warning edit_btn" type="button" onclick="editExistingImage(this, edit=true, save=false, l2_id=null)">Edit Image</button>
                             <button class="btn btn-sm btn-danger del_btn" type="button" onclick="deleteExistingImage(this, ${l2_info[3]})">Delete Image</button>
                         </td>
                     </tr>`;
