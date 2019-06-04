@@ -19,7 +19,7 @@ function listAllExistingL2Images() {
                 html += `
                     <tr>
                         <td class="align-middle">${idx+1}</td>
-                        <td class="align-middle">${l2_info.slice(0, l2_info.length-1).join(NAME_SEPARATORS)}</td>
+                        <td class="align-middle">${l2_info.slice(0, l2_info.length-2).join(NAME_SEPARATORS)}</td>
                         <td class="align-middle">
                             <form method="POST" enctype="multipart/form-data" style="display: none;">
                                 <input type="file" name="l2_file" onchange="editFileAdded(this)" >
