@@ -807,7 +807,8 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE LL2.image_url IS NOT NULL;
+                    WHERE LL2.image_url IS NOT NULL
+                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
             DS = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['image_url']] for _ in res]
