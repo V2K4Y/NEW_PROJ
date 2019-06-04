@@ -591,7 +591,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	};
 	$scope.defaultPackSelect = function (data) {
-		if(!data) return;
+		if(!data || data.length == 0) return;
 		return data[data.length-1][3];
 	};
 	var generateStructureData = function () {
