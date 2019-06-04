@@ -297,7 +297,7 @@
 							<div class="col-sm-9 col-md-9">
 								<div id="test_engg" class="exam_nametabcontent">
 									<div class="test_series_exam_tab">
-										<a class="tst_series_exam l2_animation" target="_self" ng-repeat="l2Data in activeL1.L2" ng-href="{{!l2Data[1]}}" style="transition-delay: {{!$index*500}}ms">
+										<a class="tst_series_exam l2_animation" target="_self" ng-repeat="l2Data in activeL1.L2" ng-href="{{!l2Data[1]}}" style="transition-delay: {{!$index*500}}ms;height:{{!l2Data[3]?'190px':''}}">
 											<span>
 												<img ng-src="{{!l2Data[3]}}" class="img-responsive">
 												<h4 ng-bind="l2Data[0]"></h4>

@@ -863,7 +863,7 @@ a.MobTs_Promo_code {
     font-size: unset;
 }
 .TS_Search_Modal_head {
-  background: #3e3c3cfa;
+  background: #3e3c3c;
   transition: all 500ms;
   z-index: 9999999 !important;
 }
