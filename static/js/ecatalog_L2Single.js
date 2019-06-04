@@ -653,7 +653,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				"priceCurrency": "INR",
 				"price": "${$scope.packMinPrice}",
 				"priceValidUntil": "2020-05-29",
-				"availability": "https://schema.org/InStock"
+				"availability": "http://schema.org/InStock"
 			}
 		} </script>`;
 		$scope.schemaGenerated = true;
