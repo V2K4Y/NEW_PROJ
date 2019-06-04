@@ -1083,6 +1083,11 @@ class PackageInfoByTransaction(BaseHandler):
                 ['Transaction ID', txnid]
             ]
 
+        if self.eg_hosttable_prefix == 72:
+            # TODO: For studybuzz don't show the validity & Remaining Time (This is a bad practice and should be removed)
+            del TD[1]
+            TD[1] = ["Buyer", self.current_user_name]
+
         # Tests unlockable by package
         # Generate the count of tests per L2, and its respective link based on the activated package
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
