@@ -124,6 +124,9 @@ function editExistingImage(btn_obj, edit=false, save=false, l2_id=null) {
 }
 
 function deleteExistingImage(btn_obj, l2_id) {
+    if(!confirm("This will delete the image ! Are you sure ?")) {
+        return;
+    }
     var url = "/wl_admin/settings/add_exam_images?action=del_image";
     var data = {'l2_id': l2_id};
     $.post(url, data, function() {
