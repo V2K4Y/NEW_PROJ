@@ -52,8 +52,9 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                 q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
                 L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
             q = '''
-                SELECT L2.ID, L2.exam_name, L3.total AS total
+                SELECT L2.ID, L2.exam_name, LL2.image_url, L3.total AS total
                 FROM eg_exams AS L2
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 INNER JOIN (
                     SELECT L4.exam_id, SUM(L5.total) AS total
                     FROM eg_sections AS L4
@@ -71,7 +72,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                 ) AS L3
                 ON L2.ID = L3.exam_id
                 ORDER BY L2.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q, L2_ids)
 
     # Preparing data in standard L2 format
@@ -82,7 +83,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
             x['exam_name'],
             '/tests/%s/%s' % (x['id'],  seo_transform(x['exam_name'])),
             int(x['total']),
-            None
+            x['image_url']
         ])
     return L2
 

@@ -45,18 +45,20 @@ if not exists(getenv("USER_MEDIA_IMAGE_PATH")):
     mkdir(getenv("USER_MEDIA_IMAGE_PATH"))
 if not exists(getenv("WHITELABEL_IMAGE_PATH")):
     mkdir(getenv("WHITELABEL_IMAGE_PATH"))
-if not exists("static/media/qdump"):
-    mkdir("static/media/qdump")
-if not exists("static/json/coupon_menu"):
-    mkdir("static/json/coupon_menu")
-if not exists("static/sitemaps"):
-    mkdir("static/sitemaps")
 if not exists(getenv("PLUGGABLE_IMPORT_QUEUE_PATH")):
     makedirs(getenv("PLUGGABLE_IMPORT_QUEUE_PATH"))
 if not exists(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH")):
     mkdir(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"))
 if not exists(getenv("HOMEPAGE_BLACK_STRIP_PATH")):
     mkdir(getenv("HOMEPAGE_BLACK_STRIP_PATH"))
+if not exists(getenv("WHITELABEL_CLIENT_EXAM_IMAGES")):
+    mkdir(getenv("WHITELABEL_CLIENT_EXAM_IMAGES"))
+if not exists("static/media/qdump"):
+    mkdir("static/media/qdump")
+if not exists("static/json/coupon_menu"):
+    mkdir("static/json/coupon_menu")
+if not exists("static/sitemaps"):
+    mkdir("static/sitemaps")
 ################################################################################################################################
 
 
