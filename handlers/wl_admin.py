@@ -792,6 +792,81 @@ class TaxonomyCreateL5(BaseHandler):
         self.redirect("/wl_admin/content/add_test")
 
 
+class AddExamImages(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/settings/update_exam_images.html", rdata=self.eg_hosttable_meta)
+
+        elif action == "get_existing_images":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, LL2.image_url
+                    FROM eg_%s_exam_subscription AS LL2
+                    INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE LL2.image_url IS NOT NULL;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q)
+            DS = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['image_url']] for _ in res]
+            self.write_api_response(DS)
+
+    @userLevel5
+    async def post(self):
+        def saveFileUsingFileHandle(filehandle):
+            base_path = "%s/%s" % (os.getenv("WHITELABEL_CLIENT_EXAM_IMAGES"), self.eg_hosttable_prefix)
+            if not os.path.exists(base_path):
+                os.mkdir(base_path)
+            filename = filehandle['filename']
+            extension = os.path.splitext(filename)[1]
+            token = uuid4().hex
+            img_filename = token + extension
+            file_abspath = "%s/%s" % (base_path, img_filename)
+            with open(file_abspath, 'wb') as f:
+                f.write(filehandle['body'])
+            # Below convention will keep the filenames standardized for direct adressing by URL
+            file_abspath = "/" + file_abspath
+            return file_abspath
+
+        action = self.get_argument('action', None)
+
+        if action == "add_image":
+            file_abspath = saveFileUsingFileHandle(self.request.files["l2_file"][0])
+            l2_id = int(self.get_body_argument("l2_id"))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_%s_exam_subscription
+                        SET image_url=$1
+                        WHERE ID=$2 RETURNING (
+                            SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$2
+                        );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    old_image_url = await connection.fetchval(q, file_abspath, l2_id)
+            if old_image_url is not None:
+                # This may happen when the user adds image to an existing image
+                old_image_url = old_image_url.lstrip("/")   # Remove the starting slash in image path
+                os.remove(old_image_url)
+            self.write_api_response(1)
+
+        elif action == "del_image":
+            l2_id = int(self.get_body_argument("l2_id"))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_%s_exam_subscription
+                        SET image_url=NULL
+                        WHERE ID=$1 RETURNING (
+                            SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$1
+                        );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    old_image_url = await connection.fetchval(q, l2_id)
+            old_image_url = old_image_url.lstrip("/")       # Remove the starting slash in image path
+            os.remove(old_image_url)
+            self.write_api_response(1)
+
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
