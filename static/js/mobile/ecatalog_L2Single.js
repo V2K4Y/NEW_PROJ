@@ -604,11 +604,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	};
 	$scope.defaultPackSelect = function (data) {
 		if(!data) return;
-		for(var i=0; i<data.length; i++) {
-			if (data[i][2] == 365) {
-				return data[i][3];
-			}
-		}
+		return data[data.length-1][3];
 	};
 
 	var generateStructureData = function () {
