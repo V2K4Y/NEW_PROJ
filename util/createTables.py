@@ -105,6 +105,7 @@ eg_exam_subscription = '''
 CREATE TABLE eg_%s_exam_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
+    image_url VARCHAR(255) DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
