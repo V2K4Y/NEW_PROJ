@@ -33,7 +33,9 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" ng-bind="product[0]"></p>
+									{% if r_data['id'] != 72 %}
 									<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
+									{% end %}
 									<p class="TS_pkgDesText">Quantity X1</p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
@@ -474,10 +476,12 @@
 						<h3 class="Mob_tS_payHeading">Price:</h3>
 						<span class="Mob_ts_price" ng-bind="'₹ '+product[2]"></span>
 					</div>
+					{% if r_data['id'] != 72 %}
 					<div class="Mob_tS_product_name">
 						<h3 class="Mob_tS_payHeading">Validity(Days):</h3>
 						<span class="Mob_ts_price" ng-bind="product[4]"></span>
 					</div>
+					{% end %}
 					<div class="Mob_tS_product_name">
 						<span class="paycoupon_text">Got a coupon code</span>
 

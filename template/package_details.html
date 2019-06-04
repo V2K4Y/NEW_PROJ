@@ -34,7 +34,9 @@
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!product[0]}}" ng-bind="product[0]"></p>
+									{% if r_data['id'] != 72 %}
 									<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
+									{% end %}
 									<p class="TS_pkgDesText">Quantity X1</p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
@@ -465,7 +467,9 @@
 								<tr>
 									<th>Product</th>
 								<th class="Item_table_center">Price</th>
+								{% if r_data['id'] != 72 %}
 								<th class="Item_table_center">Validity(Days)</th>
+								{% end %}
 								</tr>
 						</thead>
 						<tbody>
@@ -486,7 +490,9 @@
 									</div>
 								</td>
 								<td class="payment_price" ng-bind="'₹ '+product[2]"></td>
+								{% if r_data['id'] != 72 %}
 								<td class="payment_days" ng-bind="product[4]"></td>
+								{% end %}
 								</tr>
 
 								<tr>
