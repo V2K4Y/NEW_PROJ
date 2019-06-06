@@ -212,6 +212,8 @@ function verifySelectionsConfirmSubmit() {
 }
 
 function submitAction() {
+    $("#importbtn").attr('disabled', true);
+    $("#importbtn").css('cursor', 'not-allowed');
     var url = "/api/v1/wl_admin/ajax_content_import";
     $.ajax({
         type: 'POST',
