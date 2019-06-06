@@ -195,18 +195,18 @@
                                     <i class="nav-icon icon-home"></i>Customize Homepage
                                 </a>
                             </li>
+                            {% if rdata['ft_allow_l2_single'] %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/L2_single_page_description">
+                                    <i class="nav-icon icon-layers"></i>Customize Exampage
+                                </a>
+                            </li>
+                            {% end %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/settings/add_exam_images">
                                     <i class="nav-icon fa fa-file-image-o"></i> Add Exam Images
                                 </a>
                             </li>
-                            {% if rdata['ft_allow_l2_single'] %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/L2_single_page_description">
-                                    <i class="nav-icon icon-layers"></i>Customize Singlepage
-                                </a>
-                            </li>
-                            {% end %}
                             {% if rdata['ft_allow_offers'] %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/offers/create">
