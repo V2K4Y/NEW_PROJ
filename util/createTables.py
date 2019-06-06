@@ -99,7 +99,13 @@ CREATE TABLE eg_test_meta (
 ################################################################################################################
 
 ################################################################################################################
-# For local client subscriptions
+'''
+For local client subscriptions
+
+• image_url
+    This stores the image URL for the exams uploaded via wl_admin dashboard
+    Its stored in local tables to allow the local clients to take control of the image upload
+'''
 
 eg_exam_subscription = '''
 CREATE TABLE eg_%s_exam_subscription (
