@@ -478,7 +478,7 @@
                     if($(window).scrollTop() > 600 && location.pathname == '/') {
                         $(".TsH_searchBar").css('visibility', 'visible');
                     }
-                    else {
+                    else if(location.pathname == '/') {
                         $(".TsH_searchBar").css('visibility', 'hidden');
                     }
                 }
