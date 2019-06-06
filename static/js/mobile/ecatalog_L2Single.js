@@ -512,6 +512,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		};
 		$http(req).then(function(response) {
 			var meta_data = response.data.meta_data;
+			if(meta_data) {
+				$("head").append(meta_data);
+			}
+			else {
+				var title = document.getElementById('L2_name').textContent;
+				var brand_name = document.getElementById('brand_name').textContent;
+				$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
+				$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
+			}
 			var page_data = response.data.page_data;
 			$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
 			angular.forEach(data, function(value, index) {
