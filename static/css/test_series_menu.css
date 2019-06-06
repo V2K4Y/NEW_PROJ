@@ -355,6 +355,7 @@ border:1px solid #333333;
 .TsH_searchBar {
 	width: 32%;
 	padding: 0 7px;
+	visibility: hidden;
 }
 .TsH_rightMenu_nav {
 	width: 46%;

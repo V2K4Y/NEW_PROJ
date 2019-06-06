@@ -467,11 +467,20 @@
             $(".alert_container").css('display', 'table-cell');
             $(".TsH_examSearch_list").show();
             $(".TsH_text_seprator").show();
+            if(location.pathname != '/') {
+                $(".TsH_searchBar").css('visibility', 'visible');
+            }
 
             $(window).bind('scroll', function(e) {
                 var navHeight = $( window ).height() - 70;
                 if ($(window).scrollTop() > 100) {
                     $('#Tst_Fixed_navbar').addClass('fixed-header');
+                    if($(window).scrollTop() > 600 && location.pathname == '/') {
+                        $(".TsH_searchBar").css('visibility', 'visible');
+                    }
+                    else {
+                        $(".TsH_searchBar").css('visibility', 'hidden');
+                    }
                 }
                 else {
                     $('#Tst_Fixed_navbar').removeClass('fixed-header');
