@@ -511,8 +511,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			url: path_link
 		};
 		$http(req).then(function(response) {
-			data = response.data;
-			$scope.FirstElement = [data[0].sidebar_title, data[0].card_title, data[0].card_desc];
+			var meta_data = response.data.meta_data;
+			var page_data = response.data.page_data;
+			$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
 			angular.forEach(data, function(value, index) {
 				if(index > 0) {
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
