@@ -370,7 +370,7 @@ label.star:before {
 	white-space: nowrap;
 }
 .mob_pf_ques_analysis_tab button {
-	background-color: #f3f3f3;
+	background-color: #a1a0a0;
 	border: none;
 	outline: none;
 	cursor: pointer;
@@ -378,7 +378,7 @@ label.star:before {
 	transition: 0.3s;
 	font-size: 17px;
 	margin-right: 7px;
-	color: #dcdcdc;
+	color: #fffdfd;
 	position: relative;
 }
 .mob_pf_ques_analysis_tab button:hover {
