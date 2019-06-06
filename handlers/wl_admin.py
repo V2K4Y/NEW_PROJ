@@ -1513,17 +1513,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
 
     @userLevel6
     async def post(self):
-        # When a user submits the L2 single page after editing or creating new
-        l2_id = int(self.get_body_argument('l2_id'))
-        slide_count = int(self.get_body_argument('slide_count'))
-        DS = []
-        for idx in range(slide_count):
-            DS.append({
-                'sidebar_title': self.get_body_argument('exam_sidebar_title_%s' % idx),
-                'card_title': self.get_body_argument('exam_title_%s' % idx),
-                'card_desc': self.get_body_argument('exam_desc_%s' % idx)
-            })
-        if len(DS) > 0:
+        def saveFile(l2_id, DS):
             path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
             if not os.path.exists( path ):
                 # If folder doesn't exist then create new for this client
@@ -1531,9 +1521,23 @@ class ajaxL2SinglePageDescription(BaseHandler):
             file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(DS))
-            return self.write_api_response(1)
-        else:
-            return self.write_api_response("", False, "Can't save JSON without any input")
+
+        l2_id = int(self.get_body_argument('l2_id'))
+        DS = {
+            'meta_data': None,
+            'page_data': []
+        }
+
+        slide_count = int(self.get_body_argument('slide_count'))
+        for idx in range(slide_count):
+            DS['page_data'].append({
+                'sidebar_title': self.get_body_argument('exam_sidebar_title_%s' % idx),
+                'card_title': self.get_body_argument('exam_title_%s' % idx),
+                'card_desc': self.get_body_argument('exam_desc_%s' % idx)
+            })
+        DS['meta_data'] = self.get_body_argument('meta_data')
+        saveFile(l2_id, DS)
+        self.write_api_response(1)
 
 
 class ajaxUpdateSiteInfo(BaseHandler):

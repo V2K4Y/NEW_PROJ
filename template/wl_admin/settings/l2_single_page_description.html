@@ -12,10 +12,6 @@
         left: 50%;
         transform: translateX(-50%);
     }
-    .help-block {
-        font-style: italic;
-        font-size: 0.8em;
-    }
     html [type="button"] {
         -webkit-appearance: none;
     }
@@ -78,7 +74,7 @@
         </div>
         <!-- Step 2 of the Create / Edit step when the user enters / updates the details in the JSON -->
         <div id="step_2" style="display: none;">
-            <div class="card">
+            <div class="card data_card">
                 <div class="card-header text-center" style="font-weight: bold;">
                 </div>
                 <div class="card-body">
@@ -97,7 +93,33 @@
                     <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
                         <i class="fa fa-arrow-left"></i> Back
                     </button>
-                    <button class="btn btn-sm btn-primary" type="button" onclick="formSubmit()">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=true, meta_edit=false)">
+                        <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                    </button>
+                </div>
+            </div>
+            <div class="card meta_card">
+                <div class="card-header text-center" style="font-weight: bold;">
+                </div>
+                <div class="card-body">
+                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row mt-2">
+                            <label class="col-md-3 col-form-label">Page Meta Data for SEO :</label>
+                            <div class="col-md-9">
+                                <form>
+                                    <textarea id="page_metadata_textarea" class="form-control" style="min-height: 8rem;" required></textarea>
+                                    <input type="submit" style="display: none;">
+                                </form>
+                                <div class="small text-muted mt-1">Text added above will not be visible, but will get rendered in HTML as it is.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=false, meta_edit=true)">
                         <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                     </button>
                 </div>
