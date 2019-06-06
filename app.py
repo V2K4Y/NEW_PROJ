@@ -87,6 +87,9 @@ class Application(tornado.web.Application):
             # Classroom Assistance
             (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
             ##################
+            # TODO: This was a wrong app route created in android. This has to be removed by 20th June (deadline given to AndroidTeam)
+            (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
+            ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
