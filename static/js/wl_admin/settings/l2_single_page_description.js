@@ -123,7 +123,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
                 addSlide(sidebar_title, card_title, card_desc);
             });
             // Update metadata
-            updateMetaData(json_data.meta_data);
+            updateMetaFormDataFromHTML(json_data.meta_data);
         });
         // Switch on browser cache (keep deafult state preserved)
         $.ajaxSetup({ cache: false });
@@ -216,7 +216,7 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
   $('#editing_meta_layout').append(html);
 }
 
-function extractMetaData() {
+function generateMetaHTMLFromFormData() {
   var html = "";
   var formData = new FormData($('#editing_meta_layout').parent()[0]);
   var meta_tag = null, meta_data = null;
@@ -224,8 +224,8 @@ function extractMetaData() {
       var regex = /meta_tag_([\d]+)/
       var mid = regex.exec(pair[0]);
       if(mid) {
-          var meta_tag = $(`#meta_tag_${mid[1]}`).val();
-          var meta_data = $(`#meta_data_${mid[1]}`).val();
+          meta_tag  = $(`#meta_tag_${mid[1]}`).val();
+          meta_data = $(`#meta_data_${mid[1]}`).val();
           meta_tag = htmlspecialchars(meta_tag);
           meta_data = htmlspecialchars(meta_data);
           html += `<meta tag="${meta_tag}" content="${meta_data}">`;
@@ -245,7 +245,7 @@ function htmlspecialchars(str) {
     return str.replace(/[&<>"']/g, function(m) { return map[m]; });
 }
 
-function updateMetaData(data) {
+function updateMetaFormDataFromHTML(data) {
     var html = "";
     $.each($(data), function(_, node) {
         var meta_tag = $(node).attr('tag');
@@ -278,7 +278,7 @@ function dataSubmit(page_edit=false, meta_edit=true) {
             slide_ids.push(sid[1]);
         }
     }
-    formData.append('meta_data', extractMetaData());
+    formData.append('meta_data', generateMetaHTMLFromFormData());
     // #########################################################################
     // Append 2 keys `slide_count` & `l2_id` in POST form data. This will help server to get the right keys from POST data
     formData.append('slide_ids', JSON.stringify(slide_ids));
