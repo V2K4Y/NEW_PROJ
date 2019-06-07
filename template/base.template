@@ -127,6 +127,8 @@
                                 </li>
                                 {% if r_data.get('contact_no') %}
                                 <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
+                                {% elif r_data.get('contact_email') %}
+                                <li class="tS_Phone_modal"><a id="phoneMenu" href="mailto:{{ r_data['contact_email'] }}"><i class="fa fa-envelope" aria-hidden="true"></i> {{ r_data['contact_email'] }}</a></li>
                                 {% end %}
                             </ul>
                         </div>

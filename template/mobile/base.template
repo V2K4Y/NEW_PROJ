@@ -85,6 +85,13 @@
                     <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal">
                         <a href="tel:+91-{{ r_data['contact_no'] }}"><p id="phoneText">+91-{{ r_data['contact_no'] }}</p></a>
                     </div>
+                {% elif r_data.get('contact_email') %}
+                    <a href="" id="mob_ts_mobNob">
+                        <i class="fa fa-envelope" aria-hidden="true"></i>
+                    </a>
+                    <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal" style="width: unset !important; right: -16px !important;">
+                        <a href="mailto:{{ r_data['contact_email'] }}"><p id="phoneText">{{ r_data['contact_email'] }}</p></a>
+                    </div>
                 {% end %}
                 </div>
                 <!-- mobile nob css start -->

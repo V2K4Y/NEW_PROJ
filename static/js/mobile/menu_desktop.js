@@ -119,7 +119,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             $("#mob_ts_mobNob_modal").toggle();
         });
         $(document).click(function (event) {
-            if (event.target.className == "fa fa-phone" || event.target.id == "phoneText") {
+            if (event.target.className == "fa fa-phone" || event.target.className == "fa fa-envelope" || event.target.id == "phoneText") {
                 return;
             }
             $("#mob_ts_mobNob_modal").hide();
