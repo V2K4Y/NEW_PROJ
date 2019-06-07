@@ -202,10 +202,22 @@ function dataSubmit(page_edit=false, meta_edit=true) {
     // #########################################################################
     // Fill basic form elements
     var formData = new FormData($('#editing_layout').parent()[0]);
+    var slide_ids = [];
+    // Server will serach only on the ids aggregated here.
+    // This helps to notify the server about the IDs it should expect. For each of the ID, there are 3 keys associated with it in page_data.
+    // They are exam_title, exam_description and exam_sidebar_title.
+
+    for(var pair of formData.entries()) {
+        var regex = /exam_title_([\d]+)$/; 
+        var sid = regex.exec(pair[0]);
+        if(sid) {
+            slide_ids.push(sid[1]);
+        }
+    }
     formData.append('meta_data', $('#page_metadata_textarea').val());
     // #########################################################################
     // Append 2 keys `slide_count` & `l2_id` in POST form data. This will help server to get the right keys from POST data
-    formData.append('slide_count', getPageDataSlideCount());
+    formData.append('slide_ids', JSON.stringify(slide_ids));
     formData.append('l2_id', l2_id);
     // #########################################################################
     // Submit data

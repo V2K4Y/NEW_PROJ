@@ -1528,12 +1528,12 @@ class ajaxL2SinglePageDescription(BaseHandler):
             'page_data': []
         }
 
-        slide_count = int(self.get_body_argument('slide_count'))
-        for idx in range(slide_count):
+        slide_ids = escape.json_decode(self.get_body_argument('slide_ids'))
+        for sid in slide_ids:
             DS['page_data'].append({
-                'sidebar_title': self.get_body_argument('exam_sidebar_title_%s' % idx),
-                'card_title': self.get_body_argument('exam_title_%s' % idx),
-                'card_desc': self.get_body_argument('exam_desc_%s' % idx)
+                'sidebar_title': self.get_body_argument('exam_sidebar_title_%s' % sid),
+                'card_title': self.get_body_argument('exam_title_%s' % sid),
+                'card_desc': self.get_body_argument('exam_desc_%s' % sid)
             })
         DS['meta_data'] = self.get_body_argument('meta_data')
         saveFile(l2_id, DS)
