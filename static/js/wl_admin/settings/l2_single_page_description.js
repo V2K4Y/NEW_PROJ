@@ -246,14 +246,12 @@ function htmlspecialchars(str) {
 }
 
 function updateMetaData(data) {
-    var meta_tags_regex = /tag="([\x00-\x7F]+)" content="([\x00-\x7F]+)">/g;
-    var match = null;
-    do {
-        match = meta_tags_regex.exec(data);
-        if(match) {
-            addMetaSlide(match[1], match[2]);
-        }
-    } while(match);
+    var html = "";
+    $.each($(data), function(_, node) {
+        var meta_tag = $(node).attr('tag');
+        var meta_data = $(node).attr('content');
+        addMetaSlide(meta_tag, meta_data); 
+    })
 }
 
 function dataSubmit(page_edit=false, meta_edit=true) {
