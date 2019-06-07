@@ -251,7 +251,7 @@ function updateMetaData(data) {
         var meta_tag = $(node).attr('tag');
         var meta_data = $(node).attr('content');
         addMetaSlide(meta_tag, meta_data); 
-    })
+    });
 }
 
 function dataSubmit(page_edit=false, meta_edit=true) {
