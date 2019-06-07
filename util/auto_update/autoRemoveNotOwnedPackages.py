@@ -72,6 +72,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 [1315, 1487]
             ]
+        },
+        # Studybuzz
+        72: {
+            'allow_only_owned_packs': True,
+            'package_owned_ranges': [
+                [958, 958]                      # 1 year "Law, Arts, Commerce"
+            ]
         }
     }
 
