@@ -155,7 +155,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
     if(!isPageDataFormValid()) {
         return;
     }
-    var slide_count = getPageDataSlideCount();
+    var slide_count = getSlideCount();
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
@@ -194,22 +194,23 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
   if(!isMetaDataFormValid()) {
     return;
   }
+  var slide_count = getSlideCount();
   var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
                 <label class="col-md-3 col-form-label">Meta Tag :</label>
                 <div class="col-md-9">
-                    <input class="form-control" type="text" name="meta_tag" id="meta_tag" value="${meta_tag ? meta_tag : ""}" required> </input>
+                    <input class="form-control" type="text" name="meta_tag_${slide_count}" id="meta_tag_${slide_count}" value="${meta_tag ? meta_tag : ""}" required> </input>
                 </div>
             </div>
           <div class="form-group row mt-2">
               <label class="col-md-3 col-form-label">Meta Data :</label>
               <div class="col-md-9">
-                  <input class="form-control" type="text" name="meta_data" id="meta_data" value="${meta_data ? meta_data : ""}" required> </input>
+                  <input class="form-control" type="text" name="meta_data_${slide_count}" id="meta_data_${slide_count}" value="${meta_data ? meta_data : ""}" required> </input>
               </div>
           </div>
           <div class="form-group text-center">
-                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_meta_field" onclick="deleteSlide(this);">Delete</button>
+                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_meta_field_${slide_count}" onclick="deleteSlide(this);">Delete</button>
           </div>
         </div>`;
   $('#editing_meta_layout').append(html);
@@ -219,27 +220,40 @@ function extractMetaData() {
   var html = "";
   var formData = new FormData($('#editing_meta_layout').parent()[0]);
   var meta_tag = null, meta_data = null;
-  for(var values of formData.values()) {
-      if(meta_tag == null) {
-          meta_tag = values;
-      } else {
-          meta_data = values;
+  for(var pair of formData.entries()) {
+      var regex = /meta_tag_([\d]+)/
+      var mid = regex.exec(pair[0]);
+      if(mid) {
+          var meta_tag = $(`#meta_tag_${mid[1]}`).val();
+          var meta_data = $(`#meta_data_${mid[1]}`).val();
+          meta_tag = htmlspecialchars(meta_tag);
+          meta_data = htmlspecialchars(meta_data);
           html += `<meta tag="${meta_tag}" content="${meta_data}">`;
-          meta_tag = null;
       }
   }
   return html;
 }
 
+function htmlspecialchars(str) {
+    var map = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+    };
+    return str.replace(/[&<>"']/g, function(m) { return map[m]; });
+}
+
 function updateMetaData(data) {
-  var meta_tags_regex = /tag="([a-zA-z0-9_]+)" content="([a-zA-z0-9_]+)"/g;
-  var match = null;
-  do {
-    match = meta_tags_regex.exec(data);
-    if(match) {
-      addMetaSlide(match[1], match[2]);
-    }
-  } while(match);
+    var meta_tags_regex = /tag="([\x00-\x7F]+)" content="([\x00-\x7F]+)">/g;
+    var match = null;
+    do {
+        match = meta_tags_regex.exec(data);
+        if(match) {
+            addMetaSlide(match[1], match[2]);
+        }
+    } while(match);
 }
 
 function dataSubmit(page_edit=false, meta_edit=true) {
@@ -320,7 +334,7 @@ function deleteSlide(obj) {
     $(obj).parent().parent().remove();
 }
 
-function getPageDataSlideCount() {
+function getSlideCount() {
     return Date.now();
 }
 
