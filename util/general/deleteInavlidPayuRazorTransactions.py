@@ -9,7 +9,7 @@ At the same time we also verify the status of payments made on RazorPay to make 
 Currently this directly operates on the csv result output of utility - "util/generate/generateClientSales.py"
 '''
 
-import glob, os, csv, json, pickle, time
+import glob, os, csv, json, pickle, time, shutil
 import requests
 from collections import OrderedDict
 from datetime import datetime
@@ -31,8 +31,9 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-client_settlements_folder_path = './client_settlements'
+client_settlements_folder_path = '../generate/client_settlements'
 transaction_validation_filename = 'transaction_validation.txt'
+old_cache_location_filename = 'deleted_payu_sessions/27_May_2019/client_settlements'
 
 
 def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txnids):
@@ -152,6 +153,16 @@ def verifyRazor(client, curr_transaction_validation_filename, month, gateway_txn
         f.write('\n   > Invalid Razr: %s / %s' % (failed, passed+failed))
 
 
+def copyOldCacheFiles(curr_client_path):
+    global old_cache_location_filename
+    curr_client_domain = os.path.basename(curr_client_path)
+    payu_cache_files = glob.glob(old_cache_location_filename+'/%s/payu_*.dat' % curr_client_domain)
+    razor_cache_files = glob.glob(old_cache_location_filename+'/%s/razor_*.dat' % curr_client_domain)
+    for _ in payu_cache_files+razor_cache_files:
+        dst_path = "%s/%s" % (curr_client_path, os.path.basename(_))
+        shutil.copyfile(_, dst_path)
+
+
 async def main(db_commit):
     global client_settlements_folder_path, transaction_validation_filename
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
@@ -160,6 +171,9 @@ async def main(db_commit):
     clients = glob.glob(client_settlements_folder_path+'/*')
     overall_data = OrderedDict()
     for client_path in clients:
+        # This will make the new folder generated to re-use the cached location from old data files
+        copyOldCacheFiles(client_path)
+        # Start the process
         client_data_dict = OrderedDict()
         for csv_file in glob.glob(client_path+'/*.csv'):
             with open(csv_file, 'r') as f:
