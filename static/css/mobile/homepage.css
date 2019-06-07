@@ -2259,3 +2259,32 @@ border-radius: 9px;
   color: unset !important;
   text-decoration: unset !important;
 }
+.mb_partner_bg {
+  background: #f3f8fe;
+}
+.mbH_tS_testimonial {
+   background: #fff;
+}
+.mbH_partner_logo_Slider .MS-controls {
+  position: relative;
+}
+.mbH_partner_logo_Slider .MS-content .item {
+transition: unset;
+}
+.mbH_partner_logo_Slider .MS-controls button {
+position: absolute;
+border: 0;
+background: 0 0;
+font-size: 30px;
+outline: 0;
+color: #000;
+padding: 0 0;
+top: unset;
+bottom: 18px;
+}
+@media (min-width: 630px) and (max-width: 800px) {
+.mbH_partner_logo_Slider .MS-controls button {
+  top: unset;
+  bottom: 49px;
+}
+}
