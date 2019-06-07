@@ -2609,7 +2609,9 @@ class ajaxAllotActivationKey(BaseHandler):
         '''
         To merge into the existing payment flow, we need the user login cookie for the student
         Hence follow the below algorithm:
-            1. Get a random coupon from that coupon-group
+            1. Get the latest coupon from that coupon-group
+                    We are choosing latest, because these tasks happen on demand currently. So I manually add a coupon, and expect that to be alloted to the user from wl_admin
+                    Because picking out a random coupon will null an existing coupon for a user that is not yet used
             2. Preserve the old login session of the student (otherwise the student will get logged out)
             3. Set the student, as current user to obtain login cookie
             4. Unset the student cookie from current response header (otherwise the admin will get logged out)
@@ -2620,9 +2622,6 @@ class ajaxAllotActivationKey(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                # Get the latest coupon corresponding to this coupon group
-                # We are choosing latest, because these tasks happen on demand currently. So I manually add a coupon, and expect that to be alloted to the user from wl_admin
-                # Because picking out a random coupon will null an existing coupon for a user that is not yet used
                 q = '''
                     SELECT coupon_code
                     FROM eg_%s_coupons

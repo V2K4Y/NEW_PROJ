@@ -39,14 +39,28 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
-    gateway_txnid = None
-    amount = None
-    eg_hosttable_prefix = 1
+    gateway_txnid = 'order_CenJPOdeQztWHu'  # Required
+    amount = 149                            # Required
+    eg_hosttable_prefix = None              # When its None, the program automatically finds the correct client id using the "gateway_txnid" from "eg_payment_temp_session"
 
-    # Below code os the exact replica of api.py
-    gateway_type = None
     async with pool.acquire() as connection:
         async with connection.transaction():
+            # Automatically find client domain if not already known
+            if eg_hosttable_prefix is None:
+                q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
+                wl_ids = [_['id'] for _ in await connection.fetch(q)]
+                for wid in wl_ids:
+                    q = "SELECT COUNT(1) FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1;" % wid
+                    found = await connection.fetchval(q, gateway_txnid)
+                    if found:
+                        eg_hosttable_prefix = wid
+                        print('>> Found eg_hosttable_prefix:', eg_hosttable_prefix)
+                        break
+                if eg_hosttable_prefix is None:
+                    print(' @@ ERROR: Invalid gateway_txnid @@')
+                    return
+
+            # Below code is the exact replica of api.py
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
             if temp_session:
@@ -62,6 +76,9 @@ async def main():
                 # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
                 q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
+                print(">> Successfully alloted")
+            else:
+                print(">> Temp session not found")
 
     #############################################################################
     # Make dirctory changes for importing Mail_Notification
