@@ -49,7 +49,7 @@ def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txni
     --------------------------
     {'errorCode': None, 'status': -1, 'responseCode': None, 'result': None, 'message': 'merchantTransactionIds does not exist'}
     '''
-    global client_settlements_folder_path, transaction_validation_filename
+    global client_settlements_folder_path
     cache_file_name = "%s/%s/payu_%s.dat" % (client_settlements_folder_path, client, month)
     ##################################################################################################
     cache = dict()
@@ -109,7 +109,7 @@ def verifyRazor(client, curr_transaction_validation_filename, month, gateway_txn
     --------------------------
     {'error': {'code': 'BAD_REQUEST_ERROR', 'description': 'The id provided does not exist'}}
     '''
-    global client_settlements_folder_path, transaction_validation_filename
+    global client_settlements_folder_path
     cache_file_name = "%s/%s/razor_%s.dat" % (client_settlements_folder_path, client, month)
     ##################################################################################################
     cache = dict()
@@ -175,7 +175,9 @@ async def main(db_commit):
         copyOldCacheFiles(client_path)
         # Start the process
         client_data_dict = OrderedDict()
-        for csv_file in glob.glob(client_path+'/*.csv'):
+        # Sort the CSV files in increasing order of month
+        sorted_file_names = sorted(glob.glob(client_path+'/*.csv'), key=lambda x: int(os.path.basename(x).split('.')[0]))
+        for csv_file in sorted_file_names:
             with open(csv_file, 'r') as f:
                 reader = csv.reader(f)
                 # DS associated with per transaction grouped by gateway
