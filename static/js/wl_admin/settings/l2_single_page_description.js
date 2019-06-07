@@ -269,7 +269,7 @@ function deleteSlide(obj) {
 }
 
 function getPageDataSlideCount() {
-    return $('#editing_layout .callout').length;
+    return Date.now();
 }
 
 function buttonBackClick() {
