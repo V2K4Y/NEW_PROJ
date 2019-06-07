@@ -1,0 +1,196 @@
+import asyncpg, asyncio, os, csv
+from dotenv import load_dotenv
+from tornado.web import escape
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+def getRange(x):
+    data_ids = []
+    for _ in x:
+        data_ids.extend(range(_[0], _[1]+1))
+    return data_ids
+
+
+async def deleteNotOwnedPackagesByConfig(db_commit=False):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    # Below packages are exclusively owned.
+    # The idea is that:
+    #   >> if a client id is present in the below dictionary they should only contain the packages owned by them
+    #   >> if a client id is not present in the below dictionary, they should only contain the packages owned by priviledge client
+    package_owners = {
+        # EduGorilla (priviledged client)
+        1:  {
+            'allow_only_owned_packs': True,
+            'package_owned_ranges': [
+                    [937, 1005],                    # Normal L0 packages
+                    [1018, 1018],                   # Mega package
+                    [1164, 1164],                   # Specimen Copy
+                    [1270, 1272]                    # Prestigious 90 days
+            ]
+        },
+        # Oswal Publishers
+        33: {
+            'allow_only_owned_packs': False,
+            'package_owned_ranges': [
+                [1006, 1017],                   # School level 
+                [1022, 1078],
+                [1230, 1269]
+            ]
+        },
+        # Oswaal Books
+        34: {
+            'allow_only_owned_packs': False,
+            'package_owned_ranges': [
+                [1164, 1164]                    # Specimen Copy
+            ]
+        },
+        # Kendrika
+        40: {
+            'allow_only_owned_packs': False,
+            'package_owned_ranges': [
+                [1019, 1020],                   # Teaching  -> NTA UGC NET  -> English
+                [1080, 1163],                   # Teaching  -> NTA UGC NET  -> ...
+                [1169, 1188]                    # Teaching	-> CSIR NET -> ...
+            ]
+        },
+        # BSC Academy
+        69: {
+            'allow_only_owned_packs': True,
+            'package_owned_ranges': [
+                [1315, 1487]
+            ]
+        }
+    }
+
+    priviledge_client_id = 1
+    priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            ##############################################################################################################################
+            # Make sure that no extra package exists in eg_exam_packages not covered by all ranges defined here
+            all_packages = []
+            for po in package_owners.values():
+                all_packages.extend(getRange(po['package_owned_ranges']))
+            all_packages = sorted(list(set(all_packages)))
+            q = "SELECT ID, pack_name, level_applicable, validity FROM eg_exam_packages WHERE ID != ALL($1::int[]);"
+            results = await connection.fetch(q, all_packages)
+            if results:
+                print(' @@ ERROR: Not all packages covered @@')
+                for res in results:
+                    print(res)
+                return
+            else:
+                print(' ## All packages covered here. Good to proceed next. ##')
+            ##############################################################################################################################
+            q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
+            wl_ids = [_['id'] for _ in await connection.fetch(q)]
+            for wid in wl_ids:
+                # Get the allowed packages for the client
+                p_owner = package_owners.get(wid)
+                if p_owner:
+                    if p_owner['allow_only_owned_packs']:
+                        allowed_packages = getRange(package_owners[wid]['package_owned_ranges'])
+                    else:
+                        allowed_packages = getRange(package_owners[wid]['package_owned_ranges']) + priviledge_client_packages
+                else:
+                    allowed_packages = priviledge_client_packages
+                # Delete packages not belonging to "allowed_packages"
+                if db_commit:
+                    q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wid
+                    await connection.execute(q, allowed_packages)
+                else:
+                    q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wid
+                    resp = await connection.fetch(q, allowed_packages)
+                    if resp:
+                        print('\n>> Deletions needed for client id:', wid)
+                        for res in resp:
+                            print('  | ', res)
+
+
+async def getAllParents(connection, level_applicable, node_id):
+    if level_applicable == 0:
+        q = "SELECT exam_name AS l0_name FROM eg_exams WHERE ID=$1;"
+        res = await connection.fetchrow(q, node_id)
+        return [res['l0_name']]
+
+    elif level_applicable == 1:
+        q = '''
+            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name
+            FROM eg_exams AS L0
+            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+            WHERE L1.ID=$1;
+            '''
+        res = await connection.fetchrow(q, node_id)
+        return [res['l0_name'], res['l1_name']]
+
+    elif level_applicable == 2:
+        q = '''
+            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+            FROM eg_exams AS L0
+            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+            WHERE L2.ID=$1;
+            '''
+        res = await connection.fetchrow(q, node_id)
+        return [res['l0_name'], res['l1_name'], res['l2_name']]
+
+    elif level_applicable == 3:
+        q = '''
+            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name
+            FROM eg_exams AS L0
+            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+            INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+            WHERE L3.ID=$1 AND L3.level=3;
+            '''
+        res = await connection.fetchrow(q, node_id)
+        return [res['l0_name'], res['l1_name'], res['l2_name'], res['l3_name']]
+
+    else:
+        raise Exception
+
+
+async def generatePackageDetailsCSV():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    csv_data = []
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = '''
+                SELECT EP.ID as package_id, EP.pack_name, EP.validity, EP.level_applicable, EPMT.exam_id, EPMT.section_id
+                FROM eg_exam_packages AS EP
+                INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = EP.ID
+                ORDER BY package_id;
+                '''
+            results = await connection.fetch(q)
+            for res in results:
+                parents_data = await getAllParents(connection, res['level_applicable'], res['exam_id'] if res['exam_id'] else res['section_id'])
+                temp_data = [res['package_id'], res['pack_name'], res['validity'], res['level_applicable'], '', *parents_data]
+                csv_data.append(temp_data)
+
+    with open('packages_data.csv', 'w') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(['pack_id', 'pack_name', 'validity', 'level_applicable', '', 'l0_name', 'l1_name', 'l2_name', 'l3_name'])
+        writer.writerows(csv_data)
+
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    if 1:
+        loop.run_until_complete(deleteNotOwnedPackagesByConfig(db_commit=False))
+    else:
+        loop.run_until_complete(generatePackageDetailsCSV())
