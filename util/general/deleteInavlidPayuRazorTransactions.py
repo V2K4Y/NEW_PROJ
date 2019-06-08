@@ -167,11 +167,26 @@ async def main(db_commit):
     global client_settlements_folder_path, transaction_validation_filename
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
+    # Aggregate all the PayU enabled clients. We will not verify the payments made by them.
+    # Otherwise their transaction will get deleted for non-existence of orders when checked with our dashboard
+    payu_exclusive_domains = []
+    async with pool.acquire() as connection:
+        q = "SELECT domain FROM eg_whitelabel_clients WHERE payu_exclusive=true;"
+        results = await connection.fetch(q)
+        for res in results:
+            payu_exclusive_domains.append(res['domain'])
+
     # Aggeregate all CSV Data
     clients = glob.glob(client_settlements_folder_path+'/*')
     overall_data = OrderedDict()
     for client_path in clients:
-        # This will make the new folder generated to re-use the cached location from old data files
+        # Delete folders for "payu_exclusive_domains", and ignore them
+        client_domain_name = os.path.basename(client_path)
+        if client_domain_name in payu_exclusive_domains:
+            print('\n @@ Ignoring PayU Exclusive Client:', client_domain_name)
+            shutil.rmtree(client_path)
+            continue
+        # This will update the "client_path" folder from the cache  generated from previous runs the same program
         copyOldCacheFiles(client_path)
         # Start the process
         client_data_dict = OrderedDict()
