@@ -127,9 +127,6 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
         });
         // Switch on browser cache (keep deafult state preserved)
         $.ajaxSetup({ cache: false });
-    } else {
-        // Empty the text area of page meta as new slide is getting created
-        // $('#page_metadata_textarea').val('');
     }
     // #########################################################################
     // Update the header of the inner slide heading showing the location
@@ -151,7 +148,9 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
 }
 
 function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
-    // Check if the previous slide was completed before adding the new one
+    // Function to add single slide in the page data card.
+    // Additionally if data is passed, it will fill the form elements with it and initialize the trumbowyg editor.
+    // Also while filling data, ensure that the existing slides are valid.
     if(!isPageDataFormValid()) {
         return;
     }
@@ -182,7 +181,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
                 <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_field_${slide_count}" onclick="deleteSlide(this);">Delete</button>
             </div>
         </div>`;
-        $('#editing_layout').append(html);
+        $('#edit_page_layout').append(html);
         init_trumbowyg([`#exam_desc_${slide_count}`]);      // Initialize trumbowyg
     if(card_desc) {
         // Inject the content in trumbowyg as well, if explicitly passed
@@ -191,11 +190,14 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
 }
 
 function addMetaSlide(meta_tag = null, meta_data = null) {
-  if(!isMetaDataFormValid()) {
-    return;
-  }
-  var slide_count = getSlideCount();
-  var html = `
+    // Function to add single slide in the meta data card.
+    // Additionally if the data is passed, it will fill the form elements with it
+    // Also while filling data, ensure that the existing slides are valid.
+    if(!isMetaDataFormValid()) {
+        return;
+    }
+    var slide_count = getSlideCount();
+    var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
                 <label class="col-md-3 col-form-label">Meta Tag :</label>
@@ -213,40 +215,42 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
                 <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_meta_field_${slide_count}" onclick="deleteSlide(this);">Delete</button>
           </div>
         </div>`;
-  $('#editing_meta_layout').append(html);
+  $('#edit_meta_layout').append(html);
 }
 
 function generateMetaHTMLFromFormData() {
-  var html = "";
-  var formData = new FormData($('#editing_meta_layout').parent()[0]);
-  var meta_tag = null, meta_data = null;
-  for(var pair of formData.entries()) {
-      var regex = /meta_tag_([\d]+)/
-      var mid = regex.exec(pair[0]);
-      if(mid) {
-          meta_tag  = $(`#meta_tag_${mid[1]}`).val();
-          meta_data = $(`#meta_data_${mid[1]}`).val();
-          meta_tag = htmlspecialchars(meta_tag);
-          meta_data = htmlspecialchars(meta_data);
-          html += `<meta tag="${meta_tag}" content="${meta_data}">`;
-      }
-  }
-  return html;
-}
-
-function htmlspecialchars(str) {
-    var map = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        "\"": "&quot;",
-        "'": "&#39;"
-    };
-    return str.replace(/[&<>"']/g, function(m) { return map[m]; });
+    // Generate the HTML from Meta Card form elements. This is supposed to be the exact reverse of "updateMetaFormDataFromHTML()"
+    // We also use the below mapping to escape the HTML sensitive characters if added inside the text of form elements
+    function htmlSpecialCharsMaping(str) {
+        var map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#39;"
+        };
+        return str.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+    var html = "";
+    var formData = new FormData($('#edit_meta_layout').parent()[0]);
+    var meta_tag = null, meta_data = null;
+    for(var pair of formData.entries()) {
+        var regex = /meta_tag_([\d]+)/
+        var mid = regex.exec(pair[0]);
+        if(mid) {
+            meta_tag  = $(`#meta_tag_${mid[1]}`).val();
+            meta_data = $(`#meta_data_${mid[1]}`).val();
+            meta_tag = htmlSpecialCharsMaping(meta_tag);
+            meta_data = htmlSpecialCharsMaping(meta_data);
+            html += `<meta tag="${meta_tag}" content="${meta_data}">`;
+        }
+    }
+    return html;
 }
 
 function updateMetaFormDataFromHTML(data) {
-    var html = "";
+    // Fill the form elements of the Meta Card using the HTML obtained in API call
+    var html = ""
     $.each($(data), function(_, node) {
         var meta_tag = $(node).attr('tag');
         var meta_data = $(node).attr('content');
@@ -255,17 +259,18 @@ function updateMetaFormDataFromHTML(data) {
 }
 
 function dataSubmit(page_edit=false, meta_edit=true) {
+    // Submit data for both the cards. Ideally its supposed to submit based on either "page_edit" or "meta_edit".
+    // But its written like this to allow server to update JSON in a single disk IO call. If this has to happen, then JS should send all the data,
+    // and server will just write the data in JSON without any need to read the existing JSON file from disk.
+
     // Ensure form validation
-    if(page_edit) {
-        if (!isPageDataFormValid()) return;
-    }
-    if(meta_edit) {
-        if (!isMetaDataFormValid()) return;
+    if (!isPageDataFormValid() || !isMetaDataFormValid()) {
+        return;
     }
     var l2_id = $('#l2_id_getting_edited').val();
     // #########################################################################
     // Fill basic form elements
-    var formData = new FormData($('#editing_layout').parent()[0]);
+    var formData = new FormData($('#edit_page_layout').parent()[0]);
     var slide_ids = [];
     // Server will serach only on the ids aggregated here.
     // This helps to notify the server about the IDs it should expect. For each of the ID, there are 3 keys associated with it in page_data.
@@ -329,6 +334,7 @@ function showL2Description(l2_id, l2_name) {
 }
 
 function deleteSlide(obj) {
+    // Delete either a slide in meta or page layout
     $(obj).parent().parent().remove();
 }
 
@@ -337,24 +343,27 @@ function getSlideCount() {
 }
 
 function buttonBackClick() {
-    $('#editing_meta_layout').html('');
-    $('#editing_layout').html('');              // Empty the editing layout
+    // This function prepares the step 1 card and empties the data in step 2 cards
+    $('#edit_page_layout').html('');            // Empty the page editing layout
+    $('#edit_meta_layout').html('');            // Empty the meta editing layout
     $('#step_2').hide();                        // Hide the card container of editing layout
     $('.card_001').fadeIn(1000);                // Show the primary card
     $('#card_3').fadeIn(1000);                  // Show the card listing all L2s
 }
 
 function isPageDataFormValid() {
-    // Checks whether the editing layout form fields are valid
-    if (!$('#editing_layout').parent()[0].checkValidity()) {
-        $('#editing_layout').parent().find(':submit').click();
+    // Checks whether the page editing layout form fields are valid
+    var form_handle = $('#edit_page_layout').parent();
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
         return false;
     }
     return true;
 }
 
 function isMetaDataFormValid() {
-    var form_handle = $('#step_2 .meta_card form');
+    // Checks whether the meta editing layout form fields are valid
+    var form_handle = $('#edit_meta_layout').parent();
     if(!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
         return false;
