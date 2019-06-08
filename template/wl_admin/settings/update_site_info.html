@@ -406,6 +406,58 @@
             </div>
         </div>
     </div>
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Social Login Info</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" action="" method="post" id="form_5">
+                    <center> <label class="col-md-3 col-form-label" for="text-input"> Fb Credentials </label> </center>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Facebook App ID</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_fb_app_id" type="text" name="social_login_fb_app_id" placeholder="Facebook App ID">
+                            <!-- <span class="help-block">Your bank account name</span> -->
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Facebook App Secret </label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_fb_secret" type="text" name="social_login_fb_secret" placeholder="Facebook App Secret">
+                            <!-- <span class="help-block">Your bank account number</span> -->
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Version</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_fb_version" type="text" name="social_login_fb_version" placeholder="Version">
+                            <span class="help-block">Facebook Credentials. Check here for
+                                <a href="https://developers.facebook.com/docs/app-ads/app-setup/">support</a>
+                            </span>
+                        </div>
+                    </div>
+                    <center> <label class="col-md-3 col-form-label" for="text-input">Google Credentials </label> </center>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">Google Client ID</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_google_cl_id" type="text" name="social_login_google_cl_id" placeholder="Google Client ID">
+                            <span class="help-block">Google Credentials. Check here for
+                                <a href="https://developers.google.com/identity/sign-in/web/sign-in">support</a>
+                            </span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" id="social_login_info_submit" onclick="sendSocialLoginInfo();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetSocialLoginInfo();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Alert -->
