@@ -14,7 +14,7 @@ from os import getenv
 from os.path import dirname, join
 import asyncpg
 import asyncio
-import json
+import json, glob
 
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -98,6 +98,8 @@ async def main(db_commit=False, show_intermediate_output=True, show_L5_presence_
             q = "SELECT ID FROM eg_tests ORDER BY ID;"
             L5_ids = [i['id'] for i in await connection.fetch(q)]
 
+    #########################################################################
+    # Fix the questions in database     (issue of trumbowyg editor)
     batch_size, N = 200, len(L5_ids)
     for st_idx in range(0, len(L5_ids), batch_size):
         # Release connection after every batch so that input data by people isn't lost during its runtime
@@ -135,6 +137,19 @@ async def main(db_commit=False, show_intermediate_output=True, show_L5_presence_
                         if db_commit:
                             q = "UPDATE eg_tests SET qdata=$1, answer=$2 WHERE ID=$3;"
                             await connection.execute(q, qdata_cleaned, answer_cleaned, L5['id'])
+
+    #########################################################################
+    # Fix the L2 single pages   (issue of trumbowyg editor)
+    l2_single_base_path = "%s/%s" % ('../..', getenv('L2_SINGLE_PAGE_DESCRIPTION_PATH'))
+    l2_single_json_files = glob.glob('%s/*/*.json' % l2_single_base_path)
+    for json_file in l2_single_json_files:
+        with open(json_file, 'r', encoding='utf-8') as f:
+            data = f.read()
+        cleaned_data = data.replace(key_to_remove, '')
+        if cleaned_data != data:
+            with open(json_file, 'w', encoding='utf-8') as f:
+                f.write(cleaned_data)
+            print("Fixed file :", json_file)
 
 
 if __name__ == '__main__':
