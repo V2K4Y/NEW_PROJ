@@ -46,6 +46,14 @@
             //     new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'bn,en,gu,hi,kn,ml,mr,ta,te', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
             // }
         </script>
+        {% if not r_data.get('whitelabel_priviledge_client') %}
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-77283231-6');
+        </script>
+        {% end %}
         {% if r_data.get('whitelabel_priviledge_client') %}
         <!-- Facebook Pixel Code -->
         <script>
