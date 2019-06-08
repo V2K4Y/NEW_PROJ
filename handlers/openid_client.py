@@ -106,6 +106,11 @@ class SSO_Auth_Callback(BaseHandler):
 
 
 class SSO_User_Details_From_Cookie(BaseHandler):
+    """
+    When the "client_main_portal" server finds the cookie of "test-series" server, it can query the test-series server using that cookie, to get the user details.
+    Using this details, it can auto-login the user.
+    Based on the current flow, the other server shouldn't allow auto-signup, because their signup might need fields which test-series might not have.
+    """
     async def post(self):
         resp = {'status': False, 'msg': '', 'user_info': None}
         if self.current_user:
