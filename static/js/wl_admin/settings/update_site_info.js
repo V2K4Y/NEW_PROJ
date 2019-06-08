@@ -22,6 +22,31 @@ $('#seo_google_analytics_id').on('change', function(){
     }
 });
 
+function checkCorrectEntry(id, regexp) {
+    var res = regexp.test($(`#${id}`).val());
+    if(res) {
+      $(`#${id}`).css('border-color', 'green');
+      return true;
+    } else {
+      $(`#${id}`).css('border-color', 'red');
+      return false;
+    }
+}
+
+function validateSocialLoginForm() {
+    var fb_id = checkCorrectEntry('social_login_fb_app_id', /^(\d{15,})?$/);
+    var fb_secret = checkCorrectEntry('social_login_fb_secret', /^([a-z0-9A-Z]{20,})?$/);
+    var fb_version = checkCorrectEntry('social_login_fb_version', /^(v(\d\.?)+)?$/);
+    var fb_valid = fb_id & fb_secret & fb_version;
+    var google_valid = checkCorrectEntry('social_login_google_cl_id', /^([a-z0-9A-Z\-]+\.apps\.googleusercontent\.com)?$/, true);
+
+    if(fb_valid && google_valid) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
 function sendCompanyDetails() {
     var formData = new FormData($('#form_1')[0]);
     var url = "/api/v1/wl_admin/ajax_update_siteinfo";
@@ -142,6 +167,39 @@ function sendPaymentInfo () {
 
 function resetPaymentInfo() {
     var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+    $.getJSON(url, function (json_data) {
+        $.each(json_data, function(key, value) {
+            if(value.trim()) {
+                $(`#${key}`).val(value);
+            }
+        })
+    });
+}
+
+function sendSocialLoginInfo () {
+    if(!validateSocialLoginForm()) {
+        return;
+    }
+    var formData = new FormData($('#form_5')[0]);
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?social_login_info";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+}
+
+function resetSocialLoginInfo() {
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?social_login_info";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
