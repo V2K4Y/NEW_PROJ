@@ -154,7 +154,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
     if(!isPageDataFormValid()) {
         return;
     }
-    var slide_id = getSlideID();
+    var slide_id = getNewSlideID();
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
@@ -196,7 +196,7 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
     if(!isMetaDataFormValid()) {
         return;
     }
-    var slide_id = getSlideID();
+    var slide_id = getNewSlideID();
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
@@ -239,10 +239,8 @@ function generateMetaHTMLFromFormData() {
         var regex = /meta_tag_([\d]+)/
         var mid = regex.exec(pair[0]);
         if(mid) {
-            meta_tag  = $(`#meta_tag_${mid[1]}`).val();
-            meta_data = $(`#meta_data_${mid[1]}`).val();
-            meta_tag = htmlSpecialCharsMapping(meta_tag);
-            meta_data = htmlSpecialCharsMapping(meta_data);
+            meta_tag  = htmlSpecialCharsMapping($(`#meta_tag_${mid[1]}`).val());
+            meta_data = htmlSpecialCharsMapping($(`#meta_data_${mid[1]}`).val());
             html += `<meta tag="${meta_tag}" content="${meta_data}">`;
         }
     }
@@ -254,10 +252,8 @@ function updateMetaFormDataFromHTML(data) {
     // htmlSpecialCharsMapping is used to escape the HTML sensitive characters if added inside the text of form elements.
     var html = ""
     $.each($(data), function(_, node) {
-        var meta_tag = $(node).attr('tag');
-        var meta_data = $(node).attr('content');
-        meta_tag = htmlspecialchars(meta_tag);
-        meta_data = htmlspecialchars(meta_data);     
+        var meta_tag = htmlSpecialCharsMapping($(node).attr('tag'));
+        var meta_data = htmlSpecialCharsMapping($(node).attr('content'));    
         addMetaSlide(meta_tag, meta_data); 
     });
 }
@@ -342,7 +338,7 @@ function deleteSlide(obj) {
     $(obj).parent().parent().remove();
 }
 
-function getSlideID() {
+function getNewSlideID() {
     // Retrun a unique id for meta and page layout
     return Date.now();
 }
