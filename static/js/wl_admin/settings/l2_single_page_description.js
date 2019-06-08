@@ -123,13 +123,13 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
                 addSlide(sidebar_title, card_title, card_desc);
             });
             // Update metadata
-            $('.meta_card textarea').val(json_data.meta_data);
+            updateMetaFormDataFromHTML(json_data.meta_data);
         });
         // Switch on browser cache (keep deafult state preserved)
         $.ajaxSetup({ cache: false });
     } else {
         // Empty the text area of page meta as new slide is getting created
-        $('#page_metadata_textarea').val('');
+        // $('#page_metadata_textarea').val('');
     }
     // #########################################################################
     // Update the header of the inner slide heading showing the location
@@ -155,7 +155,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
     if(!isPageDataFormValid()) {
         return;
     }
-    var slide_count = getPageDataSlideCount();
+    var slide_count = getSlideCount();
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
@@ -190,6 +190,70 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
     }
 }
 
+function addMetaSlide(meta_tag = null, meta_data = null) {
+  if(!isMetaDataFormValid()) {
+    return;
+  }
+  var slide_count = getSlideCount();
+  var html = `
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+            <div class="form-group row mt-2">
+                <label class="col-md-3 col-form-label">Meta Tag :</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="meta_tag_${slide_count}" id="meta_tag_${slide_count}" value="${meta_tag ? meta_tag : ""}" required> </input>
+                </div>
+            </div>
+          <div class="form-group row mt-2">
+              <label class="col-md-3 col-form-label">Meta Data :</label>
+              <div class="col-md-9">
+                  <input class="form-control" type="text" name="meta_data_${slide_count}" id="meta_data_${slide_count}" value="${meta_data ? meta_data : ""}" required> </input>
+              </div>
+          </div>
+          <div class="form-group text-center">
+                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_meta_field_${slide_count}" onclick="deleteSlide(this);">Delete</button>
+          </div>
+        </div>`;
+  $('#editing_meta_layout').append(html);
+}
+
+function generateMetaHTMLFromFormData() {
+  var html = "";
+  var formData = new FormData($('#editing_meta_layout').parent()[0]);
+  var meta_tag = null, meta_data = null;
+  for(var pair of formData.entries()) {
+      var regex = /meta_tag_([\d]+)/
+      var mid = regex.exec(pair[0]);
+      if(mid) {
+          meta_tag  = $(`#meta_tag_${mid[1]}`).val();
+          meta_data = $(`#meta_data_${mid[1]}`).val();
+          meta_tag = htmlspecialchars(meta_tag);
+          meta_data = htmlspecialchars(meta_data);
+          html += `<meta tag="${meta_tag}" content="${meta_data}">`;
+      }
+  }
+  return html;
+}
+
+function htmlspecialchars(str) {
+    var map = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+    };
+    return str.replace(/[&<>"']/g, function(m) { return map[m]; });
+}
+
+function updateMetaFormDataFromHTML(data) {
+    var html = "";
+    $.each($(data), function(_, node) {
+        var meta_tag = $(node).attr('tag');
+        var meta_data = $(node).attr('content');
+        addMetaSlide(meta_tag, meta_data); 
+    });
+}
+
 function dataSubmit(page_edit=false, meta_edit=true) {
     // Ensure form validation
     if(page_edit) {
@@ -214,7 +278,7 @@ function dataSubmit(page_edit=false, meta_edit=true) {
             slide_ids.push(sid[1]);
         }
     }
-    formData.append('meta_data', $('#page_metadata_textarea').val());
+    formData.append('meta_data', generateMetaHTMLFromFormData());
     // #########################################################################
     // Append 2 keys `slide_count` & `l2_id` in POST form data. This will help server to get the right keys from POST data
     formData.append('slide_ids', JSON.stringify(slide_ids));
@@ -268,11 +332,12 @@ function deleteSlide(obj) {
     $(obj).parent().parent().remove();
 }
 
-function getPageDataSlideCount() {
+function getSlideCount() {
     return Date.now();
 }
 
 function buttonBackClick() {
+    $('#editing_meta_layout').html('');
     $('#editing_layout').html('');              // Empty the editing layout
     $('#step_2').hide();                        // Hide the card container of editing layout
     $('.card_001').fadeIn(1000);                // Show the primary card

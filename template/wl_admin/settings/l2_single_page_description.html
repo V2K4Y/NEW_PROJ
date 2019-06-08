@@ -102,18 +102,16 @@
                 <div class="card-header text-center" style="font-weight: bold;">
                 </div>
                 <div class="card-body">
-                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                        <div class="form-group row mt-2">
-                            <label class="col-md-3 col-form-label">Page Meta Data for SEO :</label>
-                            <div class="col-md-9">
-                                <form>
-                                    <textarea id="page_metadata_textarea" class="form-control" style="min-height: 8rem;" required></textarea>
-                                    <input type="submit" style="display: none;">
-                                </form>
-                                <div class="small text-muted mt-1">Text added above will not be visible, but will get rendered in HTML as it is.</div>
-                            </div>
-                        </div>
-                    </div>
+                    <form>
+                      <div id="editing_meta_layout">
+                      </div>
+                      <div class="form-group-row text-center">
+                          <button class="btn btn-sm btn-success" type="button" id="add_meta_field" onclick="addMetaSlide()">
+                              <i class="nav-icon icon-plus"></i> Add Field
+                          </button>
+                      </div>
+                      <input type="submit" style="display: none;">
+                    </form>
                 </div>
                 <div class="card-footer text-center">
                     <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
