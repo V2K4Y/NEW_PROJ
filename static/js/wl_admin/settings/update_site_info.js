@@ -33,7 +33,6 @@ function checkCorrectEntry(id, regexp) {
     }
 }
 
-
 function validateSocialLoginForm() {
     var fb_id = checkCorrectEntry('social_login_fb_app_id', /^(\d{15,})?$/);
     var fb_secret = checkCorrectEntry('social_login_fb_secret', /^([a-z0-9A-Z]{20,})?$/);
@@ -42,10 +41,6 @@ function validateSocialLoginForm() {
     var google_valid = checkCorrectEntry('social_login_google_cl_id', /^([a-z0-9A-Z\-]+\.apps\.googleusercontent\.com)?$/, true);
 
     if(fb_valid && google_valid) {
-        return true;
-    } else if(fb_valid && checkEmpty('social_login_google_cl_id')) {
-        return true;
-    } else if(google_valid && checkEmpty('social_login_fb_app_id') && checkEmpty('social_login_fb_secret') && checkEmpty('social_login_fb_version')) {
         return true;
     } else {
         return false;
