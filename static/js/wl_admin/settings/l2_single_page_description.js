@@ -154,38 +154,38 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
     if(!isPageDataFormValid()) {
         return;
     }
-    var slide_count = getSlideID();
+    var slide_id = getSlideID();
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
                 <label class="col-md-3 col-form-label">Side-bar Title :</label>
                 <div class="col-md-9">
-                    <input class="form-control exam_sidebar_title" type="text" name="exam_sidebar_title_${slide_count}" id="exam_sidebar_title_${slide_count}" value="${sidebar_title ? sidebar_title : ""}" required>
+                    <input class="form-control exam_sidebar_title" type="text" name="exam_sidebar_title_${slide_id}" id="exam_sidebar_title_${slide_id}" value="${sidebar_title ? sidebar_title : ""}" required>
                 </div>
             </div>
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Title :</label>
                 <div class="col-md-9">
-                    <input class="form-control exam_title" type="text" name="exam_title_${slide_count}" id="exam_title_${slide_count}" value="${card_title ? card_title : ""}" required>
+                    <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" value="${card_title ? card_title : ""}" required>
                 </div>
             </div>
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Description :</label>
                 <div class="col-md-9">
-                    <textarea class="exam_desc" id="exam_desc_${slide_count}" name="exam_desc_${slide_count}" required>
+                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" required>
                     </textarea>
                     <div class="small text-muted">Supports HTML tags</div>
                 </div>
             </div>
             <div class="form-group text-center">
-                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_field_${slide_count}" onclick="deleteSlide(this);">Delete</button>
+                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_field_${slide_id}" onclick="deleteSlide(this);">Delete</button>
             </div>
         </div>`;
         $('#edit_page_layout').append(html);
-        init_trumbowyg([`#exam_desc_${slide_count}`]);      // Initialize trumbowyg
+        init_trumbowyg([`#exam_desc_${slide_id}`]);      // Initialize trumbowyg
     if(card_desc) {
         // Inject the content in trumbowyg as well, if explicitly passed
-        $(`#exam_desc_${slide_count}`).trumbowyg('html', card_desc);
+        $(`#exam_desc_${slide_id}`).trumbowyg('html', card_desc);
     }
 }
 
@@ -196,23 +196,23 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
     if(!isMetaDataFormValid()) {
         return;
     }
-    var slide_count = getSlideID();
+    var slide_id = getSlideID();
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2">
                 <label class="col-md-3 col-form-label">Meta Tag :</label>
                 <div class="col-md-9">
-                    <input class="form-control" type="text" name="meta_tag_${slide_count}" id="meta_tag_${slide_count}" value="${meta_tag ? meta_tag : ""}" required> </input>
+                    <input class="form-control" type="text" name="meta_tag_${slide_id}" id="meta_tag_${slide_id}" value="${meta_tag ? meta_tag : ""}" required> </input>
                 </div>
             </div>
           <div class="form-group row mt-2">
               <label class="col-md-3 col-form-label">Meta Data :</label>
               <div class="col-md-9">
-                  <input class="form-control" type="text" name="meta_data_${slide_count}" id="meta_data_${slide_count}" value="${meta_data ? meta_data : ""}" required> </input>
+                  <input class="form-control" type="text" name="meta_data_${slide_id}" id="meta_data_${slide_id}" value="${meta_data ? meta_data : ""}" required> </input>
               </div>
           </div>
           <div class="form-group text-center">
-                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_meta_field_${slide_count}" onclick="deleteSlide(this);">Delete</button>
+                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_meta_field_${slide_id}" onclick="deleteSlide(this);">Delete</button>
           </div>
         </div>`;
   $('#edit_meta_layout').append(html);
@@ -289,7 +289,7 @@ function dataSubmit(page_edit=false, meta_edit=true) {
     }
     formData.append('meta_data', generateMetaHTMLFromFormData());
     // #########################################################################
-    // Append 2 keys `slide_count` & `l2_id` in POST form data. This will help server to get the right keys from POST data
+    // Append 2 keys `slide_id` & `l2_id` in POST form data. This will help server to get the right keys from POST data
     formData.append('slide_ids', JSON.stringify(slide_ids));
     formData.append('l2_id', l2_id);
     // #########################################################################
