@@ -1127,7 +1127,11 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['homepage_slider', getHomepageSlider()],
             ['homepage_banner', getHomepageBanner(brand_name)],
             ['homepage_masthead', getHomepageMasthead()],
-            ['seo_google_analytics_id', '']
+            ['seo_google_analytics_id', ''],
+            ['social_login_fb_app_id', ''],
+            ['social_login_fb_secret', ''],
+            ['social_login_fb_version', ''],
+            ['social_login_google_cl_id', '']
     ]
 
     async with pool.acquire() as connection:
