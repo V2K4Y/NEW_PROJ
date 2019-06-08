@@ -22,8 +22,8 @@ $('#seo_google_analytics_id').on('change', function(){
     }
 });
 
-function checkCorrectEntry(id, regex) {
-    var regexp = regex;
+function checkEmpty(id) {
+    var regexp = /^\s*$/;
     var res = regexp.test($(`#${id}`).val());
     if(res) {
       $(`#${id}`).css('border-color', 'green');
@@ -37,12 +37,18 @@ function checkCorrectEntry(id, regex) {
 function validateSocialLoginForm() {
     var fb_id = checkCorrectEntry('social_login_fb_app_id', /^\d{15,}$/);
     var fb_secret = checkCorrectEntry('social_login_fb_secret', /^[a-z0-9A-Z]{20,}$/);
-    var google_id = checkCorrectEntry('social_login_google_cl_id', /^[a-z0-9A-Z\-]+\.apps\.googleusercontent\.com$/);
     var fb_version = checkCorrectEntry('social_login_fb_version', /^v(\d\.?)+$/);
-    if(fb_id && fb_secret && google_id && fb_version) {
+    
+    var fb_valid = fb_id & fb_secret & fb_version;
+    var google_valid = checkCorrectEntry('social_login_google_cl_id', /^[a-z0-9A-Z\-]+\.apps\.googleusercontent\.com$/, true);
+
+    if(fb_valid && google_valid) {
+        return true;
+    } else if(fb_valid && checkEmpty('social_login_google_cl_id')) {
+        return true;
+    } else if(google_valid && checkEmpty('social_login_fb_app_id') && checkEmpty('social_login_fb_secret') && checkEmpty('social_login_fb_version')) {
         return true;
     } else {
-        generateAlert(false, "Enter Valid Credentials");
         return false;
     }
 }
