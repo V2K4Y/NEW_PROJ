@@ -514,7 +514,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		};
 		$http(req).then(function(response) {
 			var meta_data = response.data.meta_data;
-			if(meta_data) {
+			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
 			}
 			else {
