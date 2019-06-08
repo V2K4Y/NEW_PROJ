@@ -22,6 +22,18 @@ $('#seo_google_analytics_id').on('change', function(){
     }
 });
 
+function checkCorrectEntry(id, regex) {
+    var regexp = regex;
+    var res = regexp.test($(`#${id}`).val());
+    if(res) {
+      $(`#${id}`).css('border-color', 'green');
+      return true;
+    } else {
+      $(`#${id}`).css('border-color', 'red');
+      return false;
+    }
+}
+
 function checkEmpty(id) {
     var regexp = /^\s*$/;
     var res = regexp.test($(`#${id}`).val());
@@ -38,7 +50,6 @@ function validateSocialLoginForm() {
     var fb_id = checkCorrectEntry('social_login_fb_app_id', /^\d{15,}$/);
     var fb_secret = checkCorrectEntry('social_login_fb_secret', /^[a-z0-9A-Z]{20,}$/);
     var fb_version = checkCorrectEntry('social_login_fb_version', /^v(\d\.?)+$/);
-    
     var fb_valid = fb_id & fb_secret & fb_version;
     var google_valid = checkCorrectEntry('social_login_google_cl_id', /^[a-z0-9A-Z\-]+\.apps\.googleusercontent\.com$/, true);
 
