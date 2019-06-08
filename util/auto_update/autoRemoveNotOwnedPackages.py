@@ -117,8 +117,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     allowed_packages = priviledge_client_packages
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
-                    q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wid
-                    await connection.execute(q, allowed_packages)
+                    q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]) RETURNING *;" % wid
+                    resp = await connection.fetch(q, allowed_packages)
+                    if resp:
+                        print('>> Delete packages for client_id %s: %s packages' % (wid, len(resp)))
                 else:
                     q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wid
                     resp = await connection.fetch(q, allowed_packages)
