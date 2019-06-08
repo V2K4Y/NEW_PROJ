@@ -503,6 +503,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.loadDesc = function() {
 		var path_link = $("#descPath").text();
+		var title = document.getElementById('L2_name').textContent;
+		var brand_name = document.getElementById('brand_name').textContent;
 		if(!path_link) {
 			path_link = $("#prevDescPath").text();
 		}
@@ -516,8 +518,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$("head").append(meta_data);
 			}
 			else {
-				var title = document.getElementById('L2_name').textContent;
-				var brand_name = document.getElementById('brand_name').textContent;
 				$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
 				$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
 			}
@@ -538,6 +538,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			});
 		},
 		function(error) {
+			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
+			$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
             console.log("Something went wrong! Please try again later!");
         });
 	}
