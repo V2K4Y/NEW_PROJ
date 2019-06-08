@@ -35,16 +35,16 @@ function checkCorrectEntry(id, regex) {
 }
 
 function checkEmpty(id) {
-    var regexp = /^\s*$/;
-    var res = regexp.test($(`#${id}`).val());
+    var res = $(`#${id}`).val().trim();
     if(res) {
-      $(`#${id}`).css('border-color', 'green');
-      return true;
+        $(`#${id}`).css('border-color', 'red');
+        return false;
     } else {
-      $(`#${id}`).css('border-color', 'red');
-      return false;
+        $(`#${id}`).css('border-color', 'green');
+        return true;
     }
 }
+
 
 function validateSocialLoginForm() {
     var fb_id = checkCorrectEntry('social_login_fb_app_id', /^\d{15,}$/);
