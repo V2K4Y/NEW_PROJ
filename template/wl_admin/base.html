@@ -193,7 +193,7 @@
                             </li>
                             {% end %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/settings/add_exam_images">
+                                <a class="nav-link" href="/wl_admin/customize_website/add_exam_images">
                                     <i class="nav-icon fa fa-file-image-o"></i> Add Exam Images
                                 </a>
                             </li>
@@ -212,6 +212,11 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/settings/update_site_info">
                                     <i class="nav-icon cui-cog"></i>Update Site Info
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/settings/social_login_sso">
+                                    <i class="nav-icon cui-cog"></i>Social Login {% if rdata['ft_allow_offers'] %}& SSO{% end %}
                                 </a>
                             </li>
                         </ul>

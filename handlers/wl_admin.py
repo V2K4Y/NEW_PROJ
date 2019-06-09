@@ -40,6 +40,9 @@ SETTINGS_META_KEYS = {
         'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
+    'social_login_sso': {
+        'card_1': ('social_login_fb_app_id', 'social_login_fb_secret', 'social_login_fb_version', 'social_login_google_cl_id'),
+    }
 }
 
 ##################################################################################################################
@@ -805,7 +808,7 @@ class AddExamImages(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            self.render("wl_admin/settings/update_exam_images.html", rdata=self.eg_hosttable_meta)
+            self.render("wl_admin/customize_website/update_exam_images.html", rdata=self.eg_hosttable_meta)
 
         elif action == "get_existing_images":
             async with self.settings['pool'].acquire() as connection:
@@ -875,6 +878,48 @@ class AddExamImages(BaseHandler):
             old_image_url = old_image_url.lstrip("/")       # Remove the starting slash in image path
             os.remove(old_image_url)
             self.write_api_response(1)
+
+
+class SocialLogin_SSO(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/settings/social_login_sso.html", rdata=self.eg_hosttable_meta)
+        else:
+            # Get meta keys associated with the action
+            if action == 'social_login_info':
+                allowed_non_file_keys = SETTINGS_META_KEYS['social_login_sso']['card_1']
+            else:
+                return self.write_api_response("", False, "Invalid action")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+            data = {x['meta_key']:x['meta_value'] for x in res}
+            return self.write_api_response(data)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'social_login_info':
+            # Aggregate data
+            data = []
+            allowed_non_file_keys = SETTINGS_META_KEYS['social_login_sso']['card_1']
+            for key in self.request.body_arguments.keys():
+                if key not in allowed_non_file_keys:
+                    continue
+                value = await self.sanitize_input(self.get_body_argument(key))
+                data.append([value, key, self.eg_hosttable_prefix])
+            # Update data
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
+                    await connection.executemany(q, data)
+            # Broadcast to all appservers
+            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+
 
 ##################################################################################################
 ##################################################################################################

@@ -1,0 +1,88 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Social Login Buttons</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal" id="form_1">
+                    <!-- Facebook Social Login Button -->
+                    <div class="text-center mb-3">
+                        <div><b>Facebook App Credentials</b></div>
+                        <div class="small text-muted">Check here for <a target="__self__" href="https://developers.facebook.com/docs/app-ads/app-setup/">support</a></div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">App ID</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_fb_app_id" type="text" name="social_login_fb_app_id" placeholder="Facebook App ID">
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">App Secret </label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_fb_secret" type="text" name="social_login_fb_secret" placeholder="Facebook App Secret">
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="text-input">App Version</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_fb_version" type="text" name="social_login_fb_version" placeholder="Version">
+                            <span class="help-block">
+                            </span>
+                        </div>
+                    </div>
+                    <hr style="margin-top: 2rem; margin-bottom: 1.5rem;"/>
+                    <!-- Google Social Login Button -->
+                    <div class="text-center mb-3">
+                        <div><b>Google App Credentials</b></div>
+                        <div class="small text-muted">Check here for <a target="__self__" href="https://developers.google.com/identity/sign-in/web/sign-in">support</a></div>
+                    </div>
+                    <div class="form-group row mb-0">
+                        <label class="col-md-3 col-form-label" for="text-input">App ID</label>
+                        <div class="col-md-9">
+                            <input class="form-control" id="social_login_google_cl_id" type="text" name="social_login_google_cl_id" placeholder="Google Client ID">
+                        </div>
+                    </div>
+                    <input type="submit" style="display: none;">
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" id="social_login_info_submit" onclick="sendSocialLoginInfo();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetSocialLoginInfo();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/settings/social_login_sso.js') }}"></script>
+{% end %}
