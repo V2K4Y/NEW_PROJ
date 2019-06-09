@@ -19,15 +19,9 @@ from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   verifyrazorPayPostPayment, zeroAmountPrePayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7
 
+##################################################################################################################
+
 WEBSITE_CUSTOMIZATION_META_KEYS = {
-    'site_info': {
-        'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon'),
-        'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram'),
-        'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
-        'card_4': ('seo_google_analytics_id',),
-        'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
-        'payu_exclusive': ('payu_merchant_key', 'payu_salt')
-    },
     'homepage': {
         # usm_so        : User Metric Show Original,
         # usm_cceg      : User Metric Current Count EduGorilla
@@ -37,6 +31,18 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'file_meta_keys': ('img')
     }
 }
+SETTINGS_META_KEYS = {
+    'site_info': {
+        'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon'),
+        'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram'),
+        'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
+        'card_4': ('seo_google_analytics_id',),
+        'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
+        'payu_exclusive': ('payu_merchant_key', 'payu_salt')
+    },
+}
+
+##################################################################################################################
 
 COUPON_GROUP_PER_COUPON_PURCHASE_PRICE = {
     "1000": 199,
@@ -85,6 +91,8 @@ def getNormalizedCouponGroupPricePerCoupon(eg_hosttable_prefix):
         return copied_data
     else:
         return COUPON_GROUP_PER_COUPON_PURCHASE_PRICE
+
+##################################################################################################################
 
 class HomePage(BaseHandler):
     @userLevel7
@@ -1545,56 +1553,40 @@ class ajaxUpdateSiteInfo(BaseHandler):
     async def get(self):
         res = None
         if self.get_argument('company_details', None) is not None:
-            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1']
+            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1']
             if self.eg_hosttable_meta['payu_exclusive']:
-                allowed_non_file_keys += WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['payu_exclusive']
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+                allowed_non_file_keys += SETTINGS_META_KEYS['site_info']['payu_exclusive']
         elif self.get_argument('url_details', None) is not None:
-            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2']
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_2']
         elif self.get_argument('payment_info', None) is not None:
-            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3']
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_3']
         elif self.get_argument('seo_meta_info', None) is not None:
-            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_4']
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_4']
         elif self.get_argument('social_login_info', None) is not None:
-            allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_5']
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
-        if res is None:
-            print('>> ERROR: Invalid argument')
-            raise HTTPError(500)
+            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_5']
         else:
-            data = {x['meta_key']:x['meta_value'] for x in res}
-            return self.write(data)
+            return
+        
+        # Get the values for the keys
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+        # Aggregate data and send response
+        data = {x['meta_key']:x['meta_value'] for x in res}
+        return self.write(data)
 
     @userLevel5
     async def post(self):
         data = []
-        allowed_non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_1'] + WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_2'] + \
-                                WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_3'] + WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_4'] + \
-                                WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['card_5']
+        allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
+                                SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4']
         if self.eg_hosttable_meta['payu_exclusive']:
-            allowed_non_file_keys += WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['payu_exclusive']
+            allowed_non_file_keys += SETTINGS_META_KEYS['site_info']['payu_exclusive']
         for key in self.request.body_arguments.keys():
             # If no files are uploaded, then file name comes in body_arguments.
             # In such cases it should explicitly be rejected, as it can overwrite known value with empty string
-            if key in WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['file_meta_keys']:
+            if key in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
                 continue
             # Also don't accept the non-standard keys
             if key not in allowed_non_file_keys:
@@ -1602,7 +1594,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
             value = await self.sanitize_input(self.get_body_argument(key))
             data.append([value, key, self.eg_hosttable_prefix])
         # Pick file keys if present
-        for fmt in WEBSITE_CUSTOMIZATION_META_KEYS['site_info']['file_meta_keys']:
+        for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
             if self.request.files.get(fmt):
                 file_abspath = saveFileUsingFileHandle(self.request.files[fmt][0])
                 data.append([file_abspath, fmt, self.eg_hosttable_prefix])
