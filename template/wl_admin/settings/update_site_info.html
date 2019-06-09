@@ -2,10 +2,6 @@
 
 {% block resources_header %}
 <style>
-    .help-block {
-        font-style: italic;
-        font-size: 0.8em;
-    }
     .egAlertTop {
         position: fixed;
         top: 60px;
@@ -30,21 +26,21 @@
                         <label class="col-md-3 col-form-label" for="text-input">Brand Name</label>
                         <div class="col-md-9">
                             <input class="form-control" id="name_brand" type="text" name="name_brand" placeholder="Text">
-                            <span class="help-block">Your company's good name shown with logo</span>
+                            <span class="small text-muted">Your company's good name shown with logo</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Legal Name</label>
                         <div class="col-md-9">
                             <input class="form-control" id="name_registered" type="text" name="name_registered" placeholder="Text">
-                            <span class="help-block">Your company's official full name</span>
+                            <span class="small text-muted">Your company's official full name</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="number-input">Contact No</label>
                         <div class="col-md-9">
                             <input class="form-control" id="contact_no" name="contact_no" placeholder="Enter Number">
-                            <span class="help-block">Official number displayed on site</span>
+                            <span class="small text-muted">Official number displayed on site</span>
                         </div>
                     </div>
                     <div class="form-group row">
@@ -52,7 +48,7 @@
                         <div class="col-md-9">
                             <input class="form-control" id="contact_email" type="email" name="contact_email"
                                 placeholder="Enter Email">
-                            <span class="help-block">Official mail displayed on site</span>
+                            <span class="small text-muted">Official mail displayed on site</span>
                         </div>
                     </div>
                     {% if rdata['payu_exclusive'] %}
@@ -61,7 +57,7 @@
                         <div class="col-md-9">
                             <input class="form-control" id="payu_merchant_key" type="text" name="payu_merchant_key"
                                 placeholder="Key">
-                            <span class="help-block">Merchant key as displayed in PayU dashoard</span>
+                            <span class="small text-muted">Merchant key as displayed in PayU dashoard</span>
                         </div>
                     </div>
                     <div class="form-group row">
@@ -69,7 +65,7 @@
                         <div class="col-md-9">
                             <input class="form-control" id="payu_salt" type="text" name="payu_salt"
                                 placeholder="Salt">
-                            <span class="help-block">Salt as displayed in PayU dashoard</span>
+                            <span class="small text-muted">Salt as displayed in PayU dashoard</span>
                         </div>
                     </div>
                     {% end %}
@@ -341,28 +337,28 @@
                         <label class="col-md-3 col-form-label" for="text-input">Account Holder Name</label>
                         <div class="col-md-9">
                             <input class="form-control" id="bank_ac_holder_name" type="text" name="bank_ac_holder_name" placeholder="A/c name">
-                            <span class="help-block">Your bank account name</span>
+                            <span class="small text-muted">Your bank account name</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Account Number</label>
                         <div class="col-md-9">
                             <input class="form-control" id="bank_ac_no" type="text" name="bank_ac_no" placeholder="A/c number">
-                            <span class="help-block">Your bank account number</span>
+                            <span class="small text-muted">Your bank account number</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">IFSC Code</label>
                         <div class="col-md-9">
                             <input class="form-control" id="bank_ifsc" type="text" name="bank_ifsc" placeholder="IFSC">
-                            <span class="help-block">Bank IFSC code</span>
+                            <span class="small text-muted">Bank IFSC code</span>
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="text-input">Bank Name</label>
                         <div class="col-md-9">
                             <input class="form-control" id="bank_name" type="text" name="bank_name" placeholder="Bank name">
-                            <span class="help-block">Bank name</span>
+                            <span class="small text-muted">Bank name</span>
                         </div>
                     </div>
                 </form>
@@ -387,7 +383,7 @@
                         <label class="col-md-3 col-form-label" for="text-input">Google Analytics ID</label>
                         <div class="col-md-9">
                             <input class="form-control" id="seo_google_analytics_id" type="text" name="seo_google_analytics_id" placeholder="Analytics ID">
-                            <span class="help-block">Your 
+                            <span class="small text-muted">Your 
                                 <a href="https://support.google.com/analytics/answer/7372977">Google Analytics ID</a> 
                                 For example: UA-000000-2. Check here for 
                                 <a href="https://support.google.com/analytics/answer/1008080?hl=en&ref_topic=1008079">support</a>
@@ -403,58 +399,6 @@
                 <button class="btn btn-sm btn-danger" type="reset" onclick="resetSEOMetaInfo();">
                     <i class="fa fa-ban"></i> Reset
                 </button>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
-        <div class="card">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Social Login Info</b>
-            </div>
-            <div class="card-body">
-                <form class="form-horizontal" action="" method="post" id="form_5">
-                    <center> <label class="col-md-3 col-form-label" for="text-input"> Fb Credentials </label> </center>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Facebook App ID</label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="social_login_fb_app_id" type="text" name="social_login_fb_app_id" placeholder="Facebook App ID">
-                            <!-- <span class="help-block">Your bank account name</span> -->
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Facebook App Secret </label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="social_login_fb_secret" type="text" name="social_login_fb_secret" placeholder="Facebook App Secret">
-                            <!-- <span class="help-block">Your bank account number</span> -->
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Version</label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="social_login_fb_version" type="text" name="social_login_fb_version" placeholder="Version">
-                            <span class="help-block">Facebook Credentials. Check here for
-                                <a href="https://developers.facebook.com/docs/app-ads/app-setup/">support</a>
-                            </span>
-                        </div>
-                    </div>
-                    <center> <label class="col-md-3 col-form-label" for="text-input">Google Credentials </label> </center>
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label" for="text-input">Google Client ID</label>
-                        <div class="col-md-9">
-                            <input class="form-control" id="social_login_google_cl_id" type="text" name="social_login_google_cl_id" placeholder="Google Client ID">
-                            <span class="help-block">Google Credentials. Check here for
-                                <a href="https://developers.google.com/identity/sign-in/web/sign-in">support</a>
-                            </span>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="submit" id="social_login_info_submit" onclick="sendSocialLoginInfo();">
-                    <i class="fa fa-dot-circle-o"></i> Submit</button>
-                <button class="btn btn-sm btn-danger" type="reset" onclick="resetSocialLoginInfo();">
-                    <i class="fa fa-ban"></i> Reset</button>
             </div>
         </div>
     </div>
