@@ -126,7 +126,7 @@ class CreateOffers(BaseHandler):
 class L2SinglePageDescription(BaseHandler):
     @userLevel6
     def get(self):
-        return self.render("wl_admin/settings/l2_single_page_description.html", rdata = self.eg_hosttable_meta)
+        return self.render("wl_admin/customize_website/l2_singlepage.html", rdata = self.eg_hosttable_meta)
 
 
 class CouponsStatus(BaseHandler):

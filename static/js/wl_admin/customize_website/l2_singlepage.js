@@ -340,7 +340,12 @@ function deleteSlide(obj) {
 
 function getNewSlideID() {
     // Retrun a unique id for meta and page layout
-    return Date.now();
+    function getRandomInt(min=1, max=100000) {
+        min = Math.ceil(min);
+        max = Math.floor(max);
+        return Math.floor(Math.random() * (max - min)) + min; //The maximum is exclusive and the minimum is inclusive
+    }
+    return Date.now()+getRandomInt();
 }
 
 function buttonBackClick() {
