@@ -120,7 +120,7 @@ class PackagesView(BaseHandler):
 class CreateOffers(BaseHandler):
     @userLevel6
     def get(self):
-        return self.render("wl_admin/settings/create_offers.html", rdata=self.eg_hosttable_meta)
+        return self.render("wl_admin/customize_website/offers.html", rdata=self.eg_hosttable_meta)
 
 
 class L2SinglePageDescription(BaseHandler):
@@ -180,7 +180,7 @@ class PublishPending(BaseHandler):
 class CustomizeHomepage(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/settings/customize_homepage.html", rdata=self.eg_hosttable_meta)
+        self.render("wl_admin/customize_website/homepage.html", rdata=self.eg_hosttable_meta)
 
 
 ##############################################################################################
@@ -1467,7 +1467,7 @@ class ajaxOffers(BaseHandler):
                     map_data = [(pid, offer_id) for pid in package_ids]
                     q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
                     await connection.executemany(q, map_data)
-            self.redirect('/wl_admin/offers/create')
+            self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':
             offer_id = int(self.get_argument('offer_id'))
@@ -1477,7 +1477,7 @@ class ajaxOffers(BaseHandler):
                     await connection.execute(q, offer_id)
                     q = "DELETE FROM eg_%s_offers WHERE ID=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, offer_id)
-            self.redirect('/wl_admin/offers/create')
+            self.redirect('/wl_admin/customize_website/offers')
 
         else:
             raise HTTPError(500, "Invalid action")
