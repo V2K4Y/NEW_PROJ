@@ -104,7 +104,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/customize_website/homepage", handlers.wl_admin.CustomizeHomepage),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
-            (r"/wl_admin/settings/add_exam_images", handlers.wl_admin.AddExamImages),
+            (r"/wl_admin/customize_website/add_exam_images", handlers.wl_admin.AddExamImages),
             (r"/wl_admin/customize_website/l2_singlepage", handlers.wl_admin.L2SinglePageDescription),
             (r"/wl_admin/activity/payment", handlers.wl_admin.PaymentActivity),
             (r"/wl_admin/activity/payment_offline", handlers.wl_admin.PaymentOfflineActivity),

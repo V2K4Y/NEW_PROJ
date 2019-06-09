@@ -11,7 +11,7 @@ function init() {
 function listAllExistingL2Images() {
     // List all existing L2 Single Description Page added till now
     var html = "";
-    var url = "/wl_admin/settings/add_exam_images?action=get_existing_images";
+    var url = "/wl_admin/customize_website/add_exam_images?action=get_existing_images";
     $.getJSON(url, function (resp) {
         if (resp.result.data.length) {
             // Separator for l0_name, l1_name & l2_name
@@ -71,7 +71,7 @@ function submitImage() {
 
     var formData = new FormData($('#new_image_submit_form')[0]);
     formData.append("l2_id", $("#L2").val());
-    var url = "/wl_admin/settings/add_exam_images?action=add_image";
+    var url = "/wl_admin/customize_website/add_exam_images?action=add_image";
     $.ajax({
         type: 'POST',
         url: url,
@@ -101,7 +101,7 @@ function editExistingImage(btn_obj, edit=false, save=false, l2_id=null) {
     } else if(save) {
         var formData = new FormData($(td_handle).find('form')[0]);
         formData.append("l2_id", l2_id);
-        var url = "/wl_admin/settings/add_exam_images?action=add_image";
+        var url = "/wl_admin/customize_website/add_exam_images?action=add_image";
         $.ajax({
             type: 'POST',
             url: url,
@@ -127,7 +127,7 @@ function deleteExistingImage(btn_obj, l2_id) {
     if(!confirm("This will delete the image ! Are you sure ?")) {
         return;
     }
-    var url = "/wl_admin/settings/add_exam_images?action=del_image";
+    var url = "/wl_admin/customize_website/add_exam_images?action=del_image";
     var data = {'l2_id': l2_id};
     $.post(url, data, function() {
         // Remove the current tr
