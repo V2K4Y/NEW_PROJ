@@ -65,17 +65,17 @@ function getPaymentDetails(date_data = null, amount_data = null) {
                 // Graph will be draw according to year;
                 date_format = 'YYYY';
                 unit = 'year';
-                SalesGraphDs(getCurrentYear);
+                SalesGraphDS(getCurrentYear);
             } else if(no_of_days > 31) {
                 // Graph will be draw according to month
                 date_format = 'MMM YYYY';
                 unit = 'month';
-                SalesGraphDs(getCurrentMonth);
+                SalesGraphDS(getCurrentMonth);
             } else {
                 // Graph will be draw according to day.
                 date_format = 'MMM D';
                 unit = 'day';
-                SalesGraphDs(getCurrentDate);
+                SalesGraphDS(getCurrentDate);
             }
             $("#total_amount").html('&#8377; ' + total_amount);
             $("#min_amount").val(min_amount);
@@ -89,29 +89,25 @@ function getPaymentDetails(date_data = null, amount_data = null) {
             // if requiredDate is getCurrentYear, dataset will contains year wise data
             // if requiredDate is getCurrentMonth, dataset will contains month wise data
             // else dataset will cntains day wise data if requiredDate is getCurrentDate
-            function SalesGraphDs(requiredDate) {
+            function SalesGraphDS(requiredDate) {
                 var prev_date = undefined;
                 var prev_amount = 0;
                 $.each(JSON_DATA, function (index, data) {
                     max_amount = data[3] > max_amount ? data[3] : max_amount;
                     total_amount += data[3];
                     var current_date = requiredDate(data[5]);
-                    if(prev_date == undefined) {
+                    if(prev_date != current_date) {
+                        if(prev_date != undefined) {
+                            sales_graph_ds['amount'].push(prev_amount);
+                            sales_graph_ds['date'].push(prev_date);
+                        }
                         prev_date = current_date;
-                        prev_amount = data[3];
-                    } else if(prev_date == current_date) {
-                        prev_amount += data[3];
-                    } else {
-                        sales_graph_ds['amount'].push(prev_amount);
-                        sales_graph_ds['date'].push(prev_date);
-                        prev_date = current_date;
-                        prev_amount = data[3];
+                        prev_amount = 0;
                     }
-                    if(JSON_DATA.length == index + 1) {
-                        sales_graph_ds['amount'].push(prev_amount);
-                        sales_graph_ds['date'].push(prev_date);
-                    }
+                    prev_amount += data[3]; // aggregate date of same year/month/day.
                 });
+                sales_graph_ds['amount'].push(prev_amount);
+                sales_graph_ds['date'].push(prev_date);
             }
         } else {
             if (TRANSACTION_GRAPH != null) {
