@@ -5,8 +5,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+        {% if r_data.get('social_login_google_cl_id') %}
+        <meta name="google-signin-client_id" content="{{r_data['social_login_google_cl_id']}}.apps.googleusercontent.com">
+        {% end %}
         {% if r_data.get('whitelabel_priviledge_client') %}
-        <meta name="google-signin-client_id" content="765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com">
         <script src="https://smartlock.google.com/client"></script>
         <link rel="manifest" href="/manifest.json" />
         <script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" async=""></script>
@@ -254,7 +256,7 @@
             </center>
         </div>
         <!--End Alert Box-->
-        {% if r_data.get('whitelabel_priviledge_client') %}
+        {% if r_data.get('social_login_google_cl_id') or r_data.get('social_login_fb_app_id') %}
         <div id="fb_go_signup_base" class="test_series_modal">
             <div class="test_series_modal-content">
                 <div class="test_series_modal-header">
@@ -465,16 +467,16 @@
         </div>
         {% end %}
     </footer>
-    {% if r_data.get('whitelabel_priviledge_client') %}
+    {% if r_data.get('social_login_fb_app_id') %}
     <!-- Load Facebook SDK for JavaScript -->
     <div id="fb-root"></div>
     <script>
         window.fbAsyncInit = function() {
             FB.init({
-                appId            : '1040517959329660',
+                appId            : "{{ r_data['social_login_fb_app_id']}}",
                 autoLogAppEvents : true,
                 xfbml            : true,
-                version          : 'v3.2'
+                version          : "{{ r_data['social_login_fb_version']}}"
             });
         };
         // (function(d, s, id) {
@@ -495,7 +497,8 @@
     </script>
     <!-- Your customer chat code -->
     <!-- <div class="fb-customerchat" attribution=setup_tool page_id="238309496533338" theme_color="#0084ff" logged_in_greeting="Hi! How can we help you today?" logged_out_greeting="Hi! How can we help you today?"></div> -->
-
+    {% end %}
+    {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
         function getUrlArgument(arg) {
             var vars = {};

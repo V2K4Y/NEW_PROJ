@@ -2,7 +2,7 @@
 
 {% block head %}
 	<title>Signup &#8211; {{ r_data['name_brand'] }}</title>
-	{% if r_data.get('whitelabel_priviledge_client') %}
+	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.6.9/angular-cookies.js"></script>
@@ -105,22 +105,25 @@
 									<span class="ts_lgConnect">or connect with</span>
 								</div>
 								<div class="ts_lg_eduSign">
-									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('whitelabel_priviledge_client') %} style="width:unset;" {% end %}>
+									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset;" {% end %}>
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
 										<span class="ts_lg_eduText">Login with {{ r_data['name_brand'] }}</span>
 									</div>
 								</div>
 								{% end %}
-								{% if r_data.get('whitelabel_priviledge_client') %}
+								{% if r_data.get('social_login_google_cl_id') %}
 								<div class="ts_lg_eduSign">
 									<div class="eduSignBtn g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
 								</div>
+								{% end %}
+								{% if r_data.get('social_login_fb_app_id') %}
 								<div class="ts_lg_eduSign">
 									<div class="eduSignBtn">
 										<fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="40" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
 									</div>
 								</div>
-								{% else %}
+								{% end %}
+								{% if not r_data.get('whitelabel_priviledge_client') %}
 								<br><br><br><br><br><br><br><br>
 								{% end %}
 							</div>
@@ -186,7 +189,7 @@
 		return "";
 	}
 
-	{% if r_data.get('whitelabel_priviledge_client') %}
+	{% if r_data.get('social_login_google_cl_id') %}
 	function onSignIn (googleUser) {
 		document.getElementById("ajaxLoadingSignUp").style.display = 'block';
 		var profile = googleUser.getBasicProfile();
@@ -227,7 +230,8 @@
 	function onFailure () {
 		console.log("Failed!!");
 	}
-	
+	{% end %}
+	{% if r_data.get('social_login_fb_app_id') %}
 	function fbLogin() {
 		document.getElementById("ajaxLoadingSignUp").style.display = 'block';
 		FB.getLoginStatus(function(response) {

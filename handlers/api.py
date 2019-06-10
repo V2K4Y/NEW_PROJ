@@ -2543,6 +2543,8 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         name_r = await self.sanitize_input(self.get_body_argument('name'))
         email_r = await self.sanitize_input(self.get_body_argument('email'))
         idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
+        FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+        FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
 
         # Ensure token authenticity with back-end server
         params = dict()
@@ -2552,7 +2554,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         if from_r == 'fb':
             url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
             params['input_token'] = idToken_r
-            params['access_token'] = '%s|%s' % (os.getenv('FB_APP_ID'), os.getenv('FB_APP_SECRET'))
+            params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
         async with aiohttp.ClientSession() as session:
             result = await session.get(url, params=params)
 
@@ -2560,7 +2562,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         if result:
             if from_r == 'fb':
                 result_cnf_data = await result.json()
-            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == os.getenv('FB_APP_ID')):
+            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
                 # Check if user already exists
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
