@@ -886,19 +886,38 @@ class SocialLogin_SSO(BaseHandler):
         action = self.get_argument('action', None)
         if action is None:
             self.render("wl_admin/settings/social_login_sso.html", rdata=self.eg_hosttable_meta)
-        else:
-            # Get meta keys associated with the action
-            if action == 'social_login_info':
-                allowed_non_file_keys = SETTINGS_META_KEYS['social_login_sso']['card_1']
-            else:
-                return self.write_api_response("", False, "Invalid action")
 
+        elif action == 'social_login_info':
+            allowed_non_file_keys = SETTINGS_META_KEYS['social_login_sso']['card_1']
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
-                    res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
-            data = {x['meta_key']:x['meta_value'] for x in res}
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                resp = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
+            data = {x['meta_key']:x['meta_value'] for x in resp}
             return self.write_api_response(data)
+
+        elif action == 'sso_config_info':
+            # Get client SSO data
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name
+                    FROM eg_oauth2_clients WHERE origin_wl_id=$1;
+                    '''
+                resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
+            if resp:
+                data = dict()
+                wordpress_cookie_name = os.getenv('WORDPRESS_LOGIN_COOKIE_NAME')
+                # Add key of "website_framework_choice". This is used by JS to change forms accordingly.
+                if wordpress_cookie_name in resp['client_login_cookie_name']:
+                    data['website_framework_choice'] = "1"
+                else:
+                    data['website_framework_choice'] = "0"
+                    data.update(dict(resp.items()))
+                return self.write_api_response(data)
+            else:
+                return self.write_api_response("", False, "You haven't been registered for SSO by the administrator.")
+        else:
+            return self.write_api_response("", False, "Invalid action")
+
 
     @userLevel5
     async def post(self):
@@ -919,6 +938,46 @@ class SocialLogin_SSO(BaseHandler):
                     await connection.executemany(q, data)
             # Broadcast to all appservers
             await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
+        elif action == 'sso_config_info':
+            # Aggregate data
+            website_framework = self.get_body_argument('website_framework')
+            if website_framework == '0':
+                client_sso_login_endpoint = self.get_body_argument('client_sso_login_endpoint')
+                client_login_cookie_name = self.get_body_argument('client_login_cookie_name')
+                client_cookie_authentication_endpoint = self.get_body_argument('client_cookie_authentication_endpoint')
+            elif website_framework == '1':
+                # For wordpress
+                wordpress_resource_enpoints = {
+                    # Below values can change. Currently they default to the URLS for WordPress plugin developed by EduGorilla.
+                    # Currently a similar dictionary is used in the project SSO Provider which also creates client
+                    'login_ednpoint': '/wp-json/get-user-data-using-login-credentials/v1/',
+                    'cookie_name': os.getenv('WORDPRESS_LOGIN_COOKIE_NAME'),
+                    'cookie_endpoint': '/wp-json/get-user-data-using-cookie/v1/'
+                }
+                # Below is a bad way to obtain the abs path of primary domain. Its kept until the full design is realized.
+                primary_domain_abs_path = self.eg_hosttable_meta['fqdn'].split('://')[0] + '://' + '.'.join(self.eg_hosttable_meta['fqdn'].split('.')[-2:])
+                # Form the other important keys
+                client_sso_login_endpoint = primary_domain_abs_path + wordpress_resource_enpoints['login_ednpoint']
+                client_login_cookie_name = wordpress_resource_enpoints['cookie_name']
+                client_cookie_authentication_endpoint = primary_domain_abs_path + wordpress_resource_enpoints['cookie_endpoint']
+            else:
+                return self.write_api_response("", False, "Invalid website_framework !")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_oauth2_clients
+                        SET 
+                            client_sso_login_endpoint=$1,
+                            client_cookie_authentication_endpoint=$2,
+                            client_login_cookie_name=$3
+                        WHERE
+                            origin_wl_id=$4;
+                        '''
+                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, self.eg_hosttable_prefix)
+            self.write_api_response(1)
 
 
 ##################################################################################################

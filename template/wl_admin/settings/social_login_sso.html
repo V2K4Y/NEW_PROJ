@@ -15,13 +15,13 @@
 {% block main %}
 <div class="row">
     <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
-        <div class="card">
+        <div class="card" id="card_1" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <b>Social Login Buttons</b>
             </div>
             <div class="card-body">
-                <form class="form-horizontal" id="form_1">
+                <form class="form-horizontal">
                     <!-- Facebook Social Login Button -->
                     <div class="text-center mb-3">
                         <div><b>Facebook App Credentials</b></div>
@@ -51,7 +51,7 @@
                     <!-- Google Social Login Button -->
                     <div class="text-center mb-3">
                         <div><b>Google App Credentials</b></div>
-                        <div class="small text-muted">Check here for <a target="__self__" href="https://developers.google.com/identity/sign-in/web/sign-in">support</a></div>
+                        <div class="small text-muted">Check here for <a target="_self_0_" href="https://developers.google.com/identity/sign-in/web/sign-in">support</a></div>
                     </div>
                     <div class="form-group row mb-0">
                         <label class="col-md-3 col-form-label" for="text-input">App ID</label>
@@ -63,13 +63,50 @@
                 </form>
             </div>
             <div class="card-footer">
-                <button class="btn btn-sm btn-primary" type="submit" id="social_login_info_submit" onclick="sendSocialLoginInfo();">
+                <button class="btn btn-sm btn-primary" type="submit" id="social_login_info_submit" onclick="submitSocialLoginInfo();">
                     <i class="fa fa-dot-circle-o"></i> Submit</button>
                 <button class="btn btn-sm btn-danger" type="reset" onclick="resetSocialLoginInfo();">
                     <i class="fa fa-ban"></i> Reset</button>
             </div>
         </div>
     </div>
+    {% if rdata['ft_allow_offers'] %}
+    <!-- This is optional and should be allowed only when feature is enabled -->
+    <div class="col-sm-12 col-md-6 col-lg-6 col-xl-6">
+        <div class="card" id="card_2" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>SSO Configuration</b>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal">
+                    <div class="text-center mb-3">
+                        <div id="card_2_heading"><b></b></div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">Website Framework</label>
+                        <div class="col-md-9" style="margin: auto;">
+                            <select class="form-control" id="website_framework" name="website_framework" onchange="websiteFrameworkChange()" required>
+                                <option value="1">WordPress</option>
+                                <option value="0">Custom</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Below "div" gets filled only for custom configuration cases -->
+                    <div id="custom_web_framework_fields" style="display: none">
+                    </div>
+                    <input type="submit" style="display: none;">
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" id="social_login_info_submit" onclick="submitSSOConfig();">
+                    <i class="fa fa-dot-circle-o"></i> Submit</button>
+                <button class="btn btn-sm btn-danger" type="reset" onclick="resetSSOConfig();">
+                    <i class="fa fa-ban"></i> Reset</button>
+            </div>
+        </div>
+    </div>
+    {% end %}
 </div>
 
 <!-- Alert -->

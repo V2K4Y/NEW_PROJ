@@ -3,8 +3,8 @@ window.onload = init()
 
 function init() {
     resetSocialLoginInfo();
+    resetSSOConfig();
 }
-
 
 function resetSocialLoginInfo() {
     var url = "/wl_admin/settings/social_login_sso?action=social_login_info";
@@ -17,14 +17,49 @@ function resetSocialLoginInfo() {
             generateAlert(false, resp.msg);
         }
     });
+    $('#card_1').fadeIn();
 }
 
+function resetSSOConfig() {
+    if(!$('#card_2')) {
+        // This can happen when SSO is disabled
+        return;
+    }
+    // Get the JSON data
+    var url = "/wl_admin/settings/social_login_sso?action=sso_config_info";
+    $.getJSON(url, function (resp) {
+        if(resp.status) {
+            var json_data = resp.result.data;
+            var callback = function() {
+                if (json_data.website_framework_choice == '0') {
+                    // In case of Custom framework, fill the form fields data
+                        $.each(json_data, function(key, value) {
+                            console.log(`${key} --> ${value}`);
+                            $(`#${key}`).val(value);
+                        });
+                    }
+            };
+            $('#website_framework').val(json_data.website_framework_choice);
+            websiteFrameworkChange(callback);
+            $('#card_2').fadeIn();
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    });
+    // Update domain name information
+    var phd = getPrimaryHostnameData();
+    var primary_hostname = phd[0], abs_url_primary_hostname = phd[1];
+    var html = `Integration with site: <a target="_self_2_" href="${abs_url_primary_hostname}">${primary_hostname}</a>`;
+    $('#card_2_heading b').html(html);
+    // Remove default selection
+    $('#website_framework')[0].selectedIndex = -1;
+}
 
-function sendSocialLoginInfo () {
+function submitSocialLoginInfo () {
     if(!validateSocialLoginForm()) {
         return;
     }
-    var formData = new FormData($('#form_1')[0]);
+    var formData = new FormData($('#card_1 form')[0]);
     var url = "/wl_admin/settings/social_login_sso?action=social_login_info";
     $.ajax({
         type: 'POST',
@@ -42,6 +77,115 @@ function sendSocialLoginInfo () {
     });
 }
 
+function submitSSOConfig() {
+    if(!$('#card_2 form')[0].checkValidity()) {
+        $("#card_2 form input[type='submit']").click();
+        return false;
+    }
+    var formData = new FormData($('#card_2 form')[0]);
+    var url = "/wl_admin/settings/social_login_sso?action=sso_config_info";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+        }
+    });
+}
+
+// ##############################################################################################
+
+function websiteFrameworkChange(callback=null) {
+    // This function updates the card with the necessary fields based on the web framework choice made by user
+    // Its automatically on-change
+    var choice = $('#website_framework').find(":selected")[0];
+    var primary_hostname = getPrimaryHostnameData()[0]
+    var abs_url_primary_hostname = getPrimaryHostnameData()[1]
+    var caution_html = `
+        <hr />
+        <div class="mt-2">
+            For everything to work properly make sure that for your main site <a target="_self_2_" href="${abs_url_primary_hostname}">${primary_hostname}</a>:
+            <ul class="mb-0">
+                <li>
+                    <span>Cookie domain is set to : </span>
+                    <span>
+                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title=".${primary_hostname}">
+                            .${primary_hostname}
+                        </button>
+                    </span>
+                </li>
+                <li>
+                    <span>Cookie path is set to : </span>
+                    <span><button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title="/">/</button></span>
+                </li>
+            </ul>
+        </div>
+        <script>$('[data-toggle="tooltip"]').tooltip();</script>`;
+    $('#custom_web_framework_fields').fadeOut(200, function() {
+        if (choice.value == "0") {
+            // Custom choice
+            addCustomWebFramewrokFieldsHTML(caution_html);
+            if(callback) {
+                // Callback is used when the fields need to be populated with data
+                callback();
+            }
+            $('#custom_web_framework_fields').fadeIn(400);
+        } else if (choice.value == "1") {
+            $('#custom_web_framework_fields').fadeOut(200, function() {
+                var html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-wordpress fa-2x mb-2"></i></div>
+                        <div>No need to create new API endpoints for SSO.</div>
+                        <div>We have already created a WordPress plugin for you.</div>
+                        <div>Please download and install from this <a target="_self_10_" href="https://drive.google.com/file/d/14QyPTRXIPWRWCHdt4dHW7h5ckJl1df-E/view?usp=sharing">link</a> to activate SSO.</div>
+                    </diV>${caution_html}`;
+                $('#custom_web_framework_fields').html(html);
+                $('#custom_web_framework_fields').fadeIn(200);
+            });
+        }
+    });
+}
+
+function addCustomWebFramewrokFieldsHTML(caution_html) {
+    // This function is to generate the HTML when the user chooses custom web framework
+    var abs_url_primary_hostname = getPrimaryHostnameData()[1];
+    var html = `
+        <div class="form-group row" >
+            <label class="col-md-3 col-form-label">Login Endpoint</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="client_sso_login_endpoint" name="client_sso_login_endpoint" required>
+                <div class="small text-muted">
+                    <div>Absolute URL of this endpoint</div>
+                    <div>E.g.: ${abs_url_primary_hostname}/api/v1/login</div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="text-input">Cookie Auth. Endpoint</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="client_cookie_authentication_endpoint" name="client_cookie_authentication_endpoint" required>
+                <div class="small text-muted">
+                    <div>Absolute URL of this endpoint</div>
+                    <div>E.g.: ${abs_url_primary_hostname}/api/v1/cookie_auth</div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group row mb-0">
+            <label class="col-md-3 col-form-label" for="text-input">Login Cookie Name</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="client_login_cookie_name" name="client_login_cookie_name" required>
+                <div class="small text-muted">Name of login cookie used at site: ${getPrimaryHostnameData()[0]}</div>
+            </div>
+        </div>${caution_html}`;
+    $('#custom_web_framework_fields').html(html);
+}
 
 // ####################### UTILITY FUNCTIONS ###########################################
 
@@ -66,15 +210,21 @@ function validateSocialLoginForm() {
     }
     // As there exists only 1 element in Google App ID, no need to toggle required attribute
 
-    // Trigger the submit
-    if(!$('#form_1')[0].checkValidity()) {
-        $("#form_1 input[type='submit']").click();
+    // Trigger the submit if form not valid
+    if(!$('#card_1 form')[0].checkValidity()) {
+        $("#card_1 form input[type='submit']").click();
         return false;
     } else{
         return true;
     }
 }
 
+function getPrimaryHostnameData() {
+    // This is handy functiont to help in getting primaty hostname, and absolute URL of primary hostname using current domain
+    var primary_hostname = window.location.hostname.split(".").splice(-2,2).join(".");                      // Get primary domain hostname
+    var abs_url_primary_hostname = window.location.origin.replace(window.location.hostname, primary_hostname)    // Get absoluete URL of primary hostname
+    return [primary_hostname, abs_url_primary_hostname];
+}
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
