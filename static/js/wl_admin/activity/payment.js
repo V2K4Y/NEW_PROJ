@@ -152,7 +152,6 @@ $("#applytBtn").click(function () {
     }
 });
 
-
 function openOneFilter(filterID) {
     $(`#${filterID}`).toggle();
     $(`#${filterID}_span`).toggle();
