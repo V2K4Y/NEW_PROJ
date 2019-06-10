@@ -523,7 +523,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			}
 			var page_data = response.data.page_data;
 			$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
-			angular.forEach(data, function(value, index) {
+			angular.forEach(page_data, function(value, index) {
 				if(index > 0) {
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
 				}
