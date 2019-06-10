@@ -241,7 +241,7 @@ function generateMetaHTMLFromFormData() {
         if(mid) {
             meta_tag  = htmlSpecialCharsMapping($(`#meta_tag_${mid[1]}`).val());
             meta_data = htmlSpecialCharsMapping($(`#meta_data_${mid[1]}`).val());
-            html += `<meta tag="${meta_tag}" content="${meta_data}">`;
+            html += `<meta name="${meta_tag}" content="${meta_data}">`;
         }
     }
     return html;
@@ -252,7 +252,7 @@ function updateMetaFormDataFromHTML(data) {
     // htmlSpecialCharsMapping is used to escape the HTML sensitive characters if added inside the text of form elements.
     var html = ""
     $.each($(data), function(_, node) {
-        var meta_tag = htmlSpecialCharsMapping($(node).attr('tag'));
+        var meta_tag = htmlSpecialCharsMapping($(node).attr('name'));
         var meta_data = htmlSpecialCharsMapping($(node).attr('content'));    
         addMetaSlide(meta_tag, meta_data); 
     });
