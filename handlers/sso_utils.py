@@ -12,7 +12,7 @@ Note: "autoLoginSignupSSO()" also gets called from another SSO flow, where user 
 """
 
 import random
-import re
+import re, os
 
 import aiohttp
 from tornado.web import HTTPError
@@ -110,30 +110,35 @@ async def SSOUsingCrossDomainCookie(self):
     For all of these steps to succeed, 2 checks are critical, as they are external server dependency:
         1. A valid remote server SSO endpoint should exists for cookie exchange
         2. The user data response from SSO endpoint should be valid
-    
-    Note:  Currently the functions are explicit for WordPress cookie authentication flow.
     """
-    # Get wordpress logged in cookie
-    wp_logged_in_cookie = crossDomainCookie_GET(self)
+    # Get "client_login_cookie_name" and "client_cookie_authentication_endpoint" infromation from database
+    async with self.settings['pool'].acquire() as connection:
+        q = "SELECT client_login_cookie_name, client_cookie_authentication_endpoint FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
+        resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
+    client_login_cookie_name = resp['client_login_cookie_name']
+    client_cookie_authentication_endpoint = resp['client_cookie_authentication_endpoint']
+
+    # Check if main domain logged in cookie exists
+    client_logged_in_cookie = crossDomainCookie_GET(self, client_login_cookie_name)
 
     # If exists, start sso cookie authentication flow
-    if wp_logged_in_cookie:
-        # Get SSO endpoint URL for cookie authentocation
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT client_cookie_authentication_endpoint FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
-                cookie_authentication_endpoint = await connection.fetchval(q, self.eg_hosttable_prefix)
-
+    if client_logged_in_cookie:
         # Check 1: Ensure enpoint should exists for cookie exchange
-        if not cookie_authentication_endpoint:
+        if not client_cookie_authentication_endpoint:
             # Don't even think of deleting the cross-domain cookie here.
             # Just because the user didn't configure the cookie authentication endpoint, doesn't mean we will logout him/her from the primary domain
             return
 
         # Query the endpoint for user data
-        async with aiohttp.ClientSession(cookies=wp_logged_in_cookie) as session:
-            resp = await session.post(cookie_authentication_endpoint)
-            json_data = await resp.json()
+        async with aiohttp.ClientSession(cookies=client_logged_in_cookie) as session:
+            try:
+                resp = await session.post(client_cookie_authentication_endpoint)
+                json_data = await resp.json()
+            except Exception:
+                # Incase if the user gives invalid URL or the server faults an error. We handle it here
+                # And the cookie will eventually be cleared. So in the subsequent requests, it won't wait again.
+                # Howevere the drawback is that the user will get logged out from the main site.
+                json_data = dict()
 
         # Check 2: Ensure response is in proper format
         if validateSSOLoginEndpointResponse(json_data):
@@ -149,47 +154,56 @@ async def SSOUsingCrossDomainCookie(self):
         else:
             # If the cookie was invalid, then clear it. Otherwise it will slow down every page load on testseries as this function is called with "prepare"
             # This can happen, when primary domain didn't clear the cookie on client side, but expired its session on server side
-            crossDomainCookie_DELETE(self)
+            crossDomainCookie_DELETE(self, client_login_cookie_name)
 
 
 #################################### CROSS DOMAIN COOKIE GET / DELETE #########################################
 
 
-def crossDomainCookie_GET(self):
+def crossDomainCookie_GET(self, client_login_cookie_name):
     """
     Get the cross domain login cookie if present
     """
     for cookie_name in self.request.cookies.keys():
-        if 'wordpress_logged_in_' in cookie_name:
+        # We have to check using in because certain cookie names are never unique. They are in patterns like: wordpress_logged_in_2f70d82fa82b02f9e9a61a7e07354e13
+        if client_login_cookie_name in cookie_name:
             cookie_value = self.get_cookie(cookie_name)
-            wp_logged_in_cookie = {cookie_name: cookie_value}
-            return wp_logged_in_cookie
+            client_logged_in_cookie = {cookie_name: cookie_value}
+            return client_logged_in_cookie
 
 
-def crossDomainCookie_DELETE(self):
+def crossDomainCookie_DELETE(self, client_login_cookie_name):
     """
-    Delete the cross doamin login and admin cookie, created on primary domain.
+    Delete the cross doamin login cookie reated on primary domain.
     Otherwise it will keep using the primary domain's cookie to auto-login user even when current domain's cookie is expired.
+
+    For wordpress installations we are going to additional lengths to delete cookie set on other paths. Because based based my experience,
+    multiple cookies are set on multiple paths. So the flow used below, is an experimental researched one.
     """
-    wp_logged_in_cookie = crossDomainCookie_GET(self)
-    if wp_logged_in_cookie:
-        # Delete session cookies (wordpress_logged_in_<id>, wordpress_sec_<id>)
-        logged_in_cookie_name = wp_logged_in_cookie.popitem()[0]
-        self.clear_cookie(name=logged_in_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
-        session_cookie_name = logged_in_cookie_name.replace('logged_in', 'sec')
-        self.clear_cookie(name=session_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
-        """
-        >> Delete 2 admin cookie set on admin path
-        >> We are also using a separate function because Tornado's "clear_cookie" can't delete multiple cookie with same name.
-           We have a business case for this, as cookie name is same, with "domain" and/or "path" being different
-        """
-        # Expire 1st cookie: wordpress_logged_in_<id>
-        # As the name overlaps with another, hence using our separate function
-        expireCookie(self.add_header, logged_in_cookie_name, self.eg_hosttable_meta['cookie_domain'], "/wp-admin")
-        # Expire 2nd cookie. wordpress_<id>
-        # As name is unique we can use the old function.
-        admin_cookie_name = logged_in_cookie_name.replace('logged_in_', '')
-        self.clear_cookie(name=admin_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/wp-admin")
+    client_logged_in_cookie = crossDomainCookie_GET(self, client_login_cookie_name)
+    if client_logged_in_cookie:
+        # Get exact "logged_in_cookie_name" over a pattern based "client_login_cookie_name"
+        logged_in_cookie_name = client_logged_in_cookie.popitem()[0]
+        if os.getenv('WORDPRESS_LOGIN_COOKIE_NAME') in logged_in_cookie_name:             # For wordpress we follow an extensive flow to delete cookies
+            print('>> Wordpress installation:', logged_in_cookie_name)
+            # Delete session cookies (wordpress_logged_in_<id>, wordpress_sec_<id>)
+            self.clear_cookie(name=logged_in_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
+            session_cookie_name = logged_in_cookie_name.replace('logged_in', 'sec')
+            self.clear_cookie(name=session_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
+            """
+            >> Delete 2 admin cookie set on admin path
+            >> We are also using a separate function because Tornado's "clear_cookie" can't delete multiple cookie with same name.
+            We have a business case for this, as cookie name is same, with "domain" and/or "path" being different
+            """
+            # Expire 1st cookie: wordpress_logged_in_<id>
+            # As the name overlaps with another, hence using our separate function
+            expireCookie(self.add_header, logged_in_cookie_name, self.eg_hosttable_meta['cookie_domain'], "/wp-admin")
+            # Expire 2nd cookie. wordpress_<id>
+            # As name is unique we can use the old function.
+            admin_cookie_name = logged_in_cookie_name.replace('logged_in_', '')
+            self.clear_cookie(name=admin_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/wp-admin")
+        else:                                                           # For non-wordpress, the standard single cookie delete is followed
+            self.clear_cookie(name=logged_in_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
 
 
 ###############################################################################################################
