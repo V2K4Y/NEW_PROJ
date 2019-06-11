@@ -739,11 +739,11 @@ def getFormattedXDAHeaders(self):
     '''
     xda = self.request.headers.get('X-Device-Accept', None)
     if xda == 'android':
-        app_version = self.request.headers.get('X-Device-App-Version', '-')
-        app_name = self.request.headers.get('X-Device-App-package-name', '-')
-        xda += ' | ' + app_name
-        xda += ' | ' + app_version
+        # Agreed header convention used by Android apps
+        xda += ' | ' + self.request.headers.get('X-Device-App-Version', '-')
+        xda += ' | ' + self.request.headers.get('X-Device-App-package-name', '-')
     else:
+        # For web based devices
         if self.isMobile():
             xda = 'web_mobile'
         else:
