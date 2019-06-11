@@ -48,7 +48,14 @@ function getPaymentDetails(date_data = null, amount_data = null) {
         JSON_DATA = response.result.data;
 
         if(JSON_DATA.length) {
-            var sales_graph_ds = { 'amount': [], 'date': [], 'xAxisDate': [] }
+            var sales_graph_ds = {
+                'amount': [],
+                'date': [],
+                'xAxisDate': [],
+                'total_amount': 0,
+                'min_amount': min_amount,
+                'max_amount': max_amount,
+                }
             if(date_data == null) {
                 // dataset is sorted in reverse chronological order.
                 to_date = JSON_DATA[0][5];
@@ -56,59 +63,35 @@ function getPaymentDetails(date_data = null, amount_data = null) {
             }
             from_date = stdDate(from_date);
             to_date = stdDate(to_date);
+            // ################################################################################
             var date_format = null;
-            var unit = null; // x-axis lable unit
-            var no_of_days = getTotalDays(from_date, to_date);
-            var total_amount = 0;
-
+            var unit = null;
+            // Get days gap between initial & final transaction to decide the unit of x-axis
+            var no_of_days = getDaysGapBetweenDate(from_date, to_date);
             if(no_of_days > 365) {
                 // Graph will be draw according to year;
                 date_format = 'YYYY';
                 unit = 'year';
-                SalesGraphDS(getCurrentYear);
             } else if(no_of_days > 31) {
                 // Graph will be draw according to month
                 date_format = 'MMM YYYY';
                 unit = 'month';
-                SalesGraphDS(getCurrentMonth);
             } else {
                 // Graph will be draw according to day.
                 date_format = 'MMM D';
                 unit = 'day';
-                SalesGraphDS(getCurrentDate);
             }
-            $("#total_amount").html('&#8377; ' + total_amount);
-            $("#min_amount").val(min_amount);
-            $("#max_amount").val(max_amount);
+            // Update the DS that will be used by createGraph
+            updateSalesGraphDS(sales_graph_ds, unit);
+            // Update the form data values based on results obtained
+            $("#total_amount").html('&#8377; ' + sales_graph_ds['total_amount']);
+            $("#min_amount").val(sales_graph_ds['min_amount']);
+            $("#max_amount").val(sales_graph_ds['max_amount']);
             $("#from_date").val(from_date);
             $("#to_date").val(to_date);
+            // Draw graph
             createTable(JSON_DATA);
             createGraph(sales_graph_ds, date_format, unit);
-
-            // Function to create sales graph dataset according to the requiredDate
-            // if requiredDate is getCurrentYear, dataset will contains year wise data
-            // if requiredDate is getCurrentMonth, dataset will contains month wise data
-            // else dataset will cntains day wise data if requiredDate is getCurrentDate
-            function SalesGraphDS(requiredDate) {
-                var prev_date = undefined;
-                var prev_amount = 0;
-                $.each(JSON_DATA, function (index, data) {
-                    max_amount = data[3] > max_amount ? data[3] : max_amount;
-                    total_amount += data[3];
-                    var current_date = requiredDate(data[5]);
-                    if(prev_date != current_date) {
-                        if(prev_date != undefined) {
-                            sales_graph_ds['amount'].push(prev_amount);
-                            sales_graph_ds['date'].push(prev_date);
-                        }
-                        prev_date = current_date;
-                        prev_amount = 0;
-                    }
-                    prev_amount += data[3]; // aggregate date of same year/month/day.
-                });
-                sales_graph_ds['amount'].push(prev_amount);
-                sales_graph_ds['date'].push(prev_date);
-            }
         } else {
             if (TRANSACTION_GRAPH != null) {
                 TRANSACTION_GRAPH.destroy();
@@ -302,19 +285,45 @@ $("#resetBtn").click(function () {
 });
 
 //######## UTILITY FUNCTIONS #################################
-function getCurrentMonth(date) {
-    return (new Date(date)).toLocaleString('en-us', { year: 'numeric', month: 'short' });
+
+function updateSalesGraphDS(sales_graph_ds, unit) {
+    // Function to update sales graph dataset according to unit
+    // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
+    var unit_function_map = {
+        'day': function getCurrentDate(date) {
+            return (new Date(date)).toLocaleString('en-us', { month: 'short', day: 'numeric'});
+            },
+        'month': function getCurrentMonth(date) {
+            return (new Date(date)).toLocaleString('en-us', { year: 'numeric', month: 'short' });
+            },
+        'year': function getCurrentYear(date) {
+            return (new Date(date)).toLocaleString('en-us', { year: 'numeric' });
+            }
+        }
+    var prev_amount = 0;
+    var prev_date = undefined, current_date=undefined;
+    $.each(JSON_DATA, function (_, data) {
+        // #########################################
+        sales_graph_ds['min_amount'] = data[3] < sales_graph_ds['min_amount'] ? data[3] : sales_graph_ds['min_amount'];
+        sales_graph_ds['max_amount'] = data[3] > sales_graph_ds['max_amount'] ? data[3] : sales_graph_ds['max_amount'];
+        sales_graph_ds['total_amount'] += data[3];
+        // #########################################
+        current_date = unit_function_map[unit](data[5]);
+        if(prev_date != current_date) {
+            if(prev_date != undefined) {
+                sales_graph_ds['amount'].push(prev_amount);
+                sales_graph_ds['date'].push(prev_date);
+            }
+            prev_date = current_date;
+            prev_amount = 0;
+        }
+        prev_amount += data[3];     // aggregate date of same year/month/day.
+    });
+    sales_graph_ds['amount'].push(prev_amount);
+    sales_graph_ds['date'].push(prev_date);
 }
 
-function getCurrentYear(date) {
-    return (new Date(date)).toLocaleString('en-us', { year: 'numeric' });
-}
-
-function getCurrentDate(date) {
-    return (new Date(date)).toLocaleString('en-us', { month: 'short', day: 'numeric'});
-}
-
-function getTotalDays(from_date, to_date) {
+function getDaysGapBetweenDate(from_date, to_date) {
     from_date = new Date(from_date);
     to_date = new Date(to_date);
     return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
