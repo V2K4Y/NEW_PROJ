@@ -194,6 +194,7 @@ CREATE TABLE eg_%s_signup_temp_session (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
     user_phone VARCHAR(10) NOT NULL,
+    xda_device VARCHAR(255) NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID)
 );
@@ -214,6 +215,7 @@ CREATE TABLE eg_%s_users (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
     user_phone VARCHAR(10) UNIQUE NOT NULL,
+    xda_device VARCHAR(255) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
     PRIMARY KEY (ID)
@@ -1176,8 +1178,9 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                     'user_phone': '1234567890',
                     'access_level': 4
                 }
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % eg_hosttable_prefix
-                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'])
+                fmt_xda_device = 'web_desktop'
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % eg_hosttable_prefix
+                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], fmt_xda_device)
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
                                                                     ($1, 'state', '_ _ _'), \
                                                                     ($1, 'qualification', '_ _ _'), \

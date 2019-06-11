@@ -16,7 +16,9 @@ from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
-from settings import getCurrentTime, sendMailNotification, seo_transform, userTestAccessEligibility
+from settings import (getCurrentTime, getFormattedXDAHeaders,
+                      sendMailNotification, seo_transform,
+                      userTestAccessEligibility)
 
 from .base import BaseHandler
 
@@ -1425,8 +1427,9 @@ class ForgotPassword_ST1(BaseHandler):
                     else:
                         token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
-                        await connection.execute(q, token, otp, "", "", "", mobile_no)
+                        fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
+                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
+                        await connection.execute(q, token, otp, "", "", "", mobile_no, fmt_xda_device)
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
         else:
             msg = 'Invalid phone number.'
@@ -1536,17 +1539,20 @@ class Signup_ST1(BaseHandler):
         # Generating token that will be associated with OTP & email
         token = uuid4().hex
         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+        fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+                    # For recruitment portal
                     job_profile = await self.sanitize_input(data["job_profile"])
                     emp_type = await self.sanitize_input(data["emp_type"])
                     clg_name = await self.sanitize_input(data["clg_name"])
-                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50])
+                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);" % self.eg_hosttable_prefix
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50], fmt_xda_device)
                 else:
-                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no)
+                    # Normal signups
+                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, fmt_xda_device)
                 self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
         # Sending OTP / verification link to phone & email
@@ -1580,14 +1586,14 @@ class Signup_ST2(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
                     # user_otp will be string
-                    if res and str(int(res['otp'])) == user_otp:
+                    if res and str(res['otp']) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
                         q = '''
-                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone)
-                            VALUES ($1, $2, $3, $4)
+                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone, xda_device)
+                            VALUES ($1, $2, $3, $4, $5)
                             RETURNING ID;
                             ''' % self.eg_hosttable_prefix
-                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'])
+                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], res['xda_device'])
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                             q = '''
@@ -1601,7 +1607,7 @@ class Signup_ST2(BaseHandler):
                                     ({0}, 'job_profile', '{5}'),
                                     ({0}, 'emp_type', '{6}'),
                                     ({0}, 'clg_name', '{7}');
-                                '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', [], res['job_profile'], res['emp_type'], res['clg_name']) % self.eg_hosttable_prefix
+                                '''.format(uid, '_ _ _', '_ _ _', '_ _ _', [], res['job_profile'], res['emp_type'], res['clg_name']) % self.eg_hosttable_prefix
                             await connection.execute(q)
                         else:
                             q = '''
@@ -1612,7 +1618,7 @@ class Signup_ST2(BaseHandler):
                                     ({0}, 'qualification', '{3}'),
                                     ({0}, 'coi', '{4}'),
                                     ({0}, 'profile_pic', '');
-                                '''.format(uid, 'Lucknow', 'Uttar Pradesh', '_ _ _', []) % self.eg_hosttable_prefix
+                                '''.format(uid, '_ _ _', '_ _ _', '_ _ _', []) % self.eg_hosttable_prefix
                             await connection.execute(q)
                         self.settings['log'].info(" ## DB_CALL: Remaining user data dumped in eg_usermeta.")
                     else:
@@ -1669,9 +1675,10 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                             # If user doesn't exist, then we need their phone number. This would require a partial signup flow
                             hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
                             token = hpassword[:10]
-                            otp, phone_no = 0, ''           # Default values. These will get updated in "ST2"
-                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
-                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no)
+                            otp, phone_no = 0, ''                           # Default values. These will get updated in "ST2"
+                            fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
+                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
+                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no, fmt_xda_device)
                             if res:
                                 DS['status'] = True
                                 DS['token'] = token
@@ -1736,8 +1743,8 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                     res = await connection.fetchrow(q, token)
                     if res:
                         if str(res['otp']) == otp:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
-                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'])
+                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
+                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], res['xda_device'])
                             q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
                                                                                         ($1, 'state', 'Uttar Pradesh'), \
                                                                                         ($1, 'qualification', '_ _ _'), \

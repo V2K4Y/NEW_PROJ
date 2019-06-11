@@ -13,7 +13,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, saveFileUsingFileHandle, seo_transform,
                       updateCouponPopupJSON, updateNewL3packageMap,
-                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles)
+                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -1239,9 +1239,10 @@ class ajaxClassroomCreateUser(BaseHandler):
                     self.settings['log'].info(" >> Email already registered with user.")
                     return self.write_api_response("", False, 'Email already registered with user.')
                 ####################################
+                fmt_xda_device = getFormattedXDAHeaders(self)
                 # Insert into eg_users
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
-                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone)
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
+                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, fmt_xda_device)
                 # Insert into eg_usermeta
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', $2), \
                                                                                     ($1, 'state', $3), \

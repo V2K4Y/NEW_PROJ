@@ -106,7 +106,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
                                             It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
                                             Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
                                             Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
-
+    16. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
+                                            Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
 '''
 
 def seo_transform(x):
@@ -729,6 +730,26 @@ async def lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix):
             await updatePackInfo(connection, eg_hosttable_prefix)
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
     asyncio.ensure_future(slave())
+
+
+def getFormattedXDAHeaders(self):
+    '''
+    This function encapsulates the task of extracting the device data headers present in the request.
+    Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
+    '''
+    xda = self.request.headers.get('X-Device-Accept', None)
+    if xda == 'android':
+        app_version = self.request.headers.get('X-Device-App-Version', '-')
+        app_name = self.request.headers.get('X-Device-App-package-name', '-')
+        xda += ' | ' + app_version
+        xda += ' | ' + app_name
+    else:
+        if self.isMobile():
+            xda = 'web_mobile'
+        else:
+            xda = 'web_desktop'
+    return xda
+
 
 ################################################################################################################################
 

@@ -54,8 +54,9 @@ async def autoLoginSignupSSO(self, json_data):
         hpassword = self.hash_password(json_data['user_email'] + str(random.randint(0,100000)))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
-                uid = await connection.fetchval(q, json_data['user_name'], json_data['user_email'], hpassword, json_data['user_phone'])
+                fmt_xda_device = "sso"
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
+                uid = await connection.fetchval(q, json_data['user_name'], json_data['user_email'], hpassword, json_data['user_phone'], fmt_xda_device)
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
                                                                             ($1, 'state', '_ _ _'), \
                                                                             ($1, 'qualification', '_ _ _'), \
@@ -190,7 +191,6 @@ def crossDomainCookie_DELETE(self, client_login_cookie_name):
         # Get exact "logged_in_cookie_name" over a pattern based "client_login_cookie_name"
         logged_in_cookie_name = client_logged_in_cookie.popitem()[0]
         if os.getenv('WORDPRESS_LOGIN_COOKIE_NAME') in logged_in_cookie_name:             # For wordpress we follow an extensive flow to delete cookies
-            print('>> Wordpress installation:', logged_in_cookie_name)
             # Delete session cookies (wordpress_logged_in_<id>, wordpress_sec_<id>)
             self.clear_cookie(name=logged_in_cookie_name, domain=self.eg_hosttable_meta['cookie_domain'], path="/")
             session_cookie_name = logged_in_cookie_name.replace('logged_in', 'sec')
