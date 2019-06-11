@@ -189,19 +189,19 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
 
 // ####################### UTILITY FUNCTIONS ###########################################
 
-function checkCorrectness(id, regexp) {
-    var res = regexp.test($(id).val());
-    if(res) {
-        $(id).css('border-color', 'green');
-        return true;
-    }
-    else {
-        $(id).css('border-color', 'red');
-        return false;
-    }
-}
-
 function validateSocialLoginForm() {
+    // Below function is used to validate ids.
+    function checkCorrectness(id, regexp) {
+        var res = regexp.test($(id).val());
+        if(res) {
+            $(id).css('border-color', 'green');
+            return true;
+        }
+        else {
+            $(id).css('border-color', 'red');
+            return false;
+        }
+    }
     // FB Validation: If any fb_id is filled then all should be filled
     // This is realized by conditionally toggling the required attribute
     var fb_ids = ['#social_login_fb_app_id', '#social_login_fb_secret', '#social_login_fb_version'];
@@ -214,9 +214,9 @@ function validateSocialLoginForm() {
         fb_ids.map(function(node_id) {
             $(node_id).prop('required',true);
         });
-        var fb_id_valid = checkCorrectness(fb_ids[0], /^\d{13,}$/); // fb_ids have no size limit but mostly all ids are 15 digit long.
-        var fb_secret_valid = checkCorrectness(fb_ids[1], /^[a-z0-9A-Z]{20,}$/); // no limitation on size as well but should be of atleast 20 characters long.
-        var fb_version_valid = checkCorrectness(fb_ids[2], /^v(\d\.?)+$/); // version should have format like vx.x where x should be a number
+        var fb_id_valid = checkCorrectness(fb_ids[0], /^\d{13,}$/);                 // fb_ids have no size limit but mostly all ids are 15 digit long.
+        var fb_secret_valid = checkCorrectness(fb_ids[1], /^[a-z0-9A-Z]{15,}$/);    // no limitation on size as well but should be of atleast 20 characters long.
+        var fb_version_valid = checkCorrectness(fb_ids[2], /^v\d[\d.]+\d$/);        // version should have format like vx.x where x should be a number.
         fb_ids_valid = fb_id_valid && fb_secret_valid && fb_version_valid;
     } else {
         // Remove required attributes & empty them as well as trim was used to check
@@ -231,12 +231,13 @@ function validateSocialLoginForm() {
     if(!$('#card_1 form')[0].checkValidity()) {
         $("#card_1 form input[type='submit']").click();
         return false;
-    } else if(!fb_ids_valid || !google_id_valid) {
+    } 
+    if(!fb_ids_valid || !google_id_valid) {
         generateAlert(false, 'Invalid information');
         return false;
-    } else {
-        return true;
-    }
+    } 
+    // If everything is OK then the function returns true
+    return true;
 }
 
 function getPrimaryHostnameData() {
