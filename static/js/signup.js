@@ -126,38 +126,6 @@
             }
             return "";
         }
-		$scope.signup_last = function () {
-			var coi_ids = [];
-			for (var i = 0; i < $scope.COI.length; i++) {
-				coi_ids.push($scope.COI[i][0]);
-			}			
-			$scope.signupfinal_ = 1;
-			var signup_data = {'state':$scope.state.name, 'city':$scope.city.name, 'state':$scope.state.name, 'qualification':$scope.qualification, 'coi':coi_ids};
-			if ($scope.terms_condition == true) {
-				var req = {method: 'POST',url: "/api/v1/auth/signup/st3",data:signup_data,headers:{'Content-Type':'application/json'}};
-				$http(req).then(function(response){
-					$scope.signupfinal_ = 0;
-					if (response.data.status) {
-						if (response.data.result.data == 1) {
-							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.email,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
-							$http(req).then(function(response) {
-								if (response.data.status == 200) {
-									if (response.data.result.data == 1) {
-										$window.location.href = getUrlArgument("next");
-									}
-								}
-							},
-							function(error) {
-								console.log("Something went wrong in auto login after signup! Please try again later!");
-							});
-						}
-					}
-				},
-	            function(error) {
-	                console.log("Something went wrong! Please try again later!");
-	            });
-			}
-		}
 
 		$scope.loadCities = function(state){
 			$scope.showCities = [];
