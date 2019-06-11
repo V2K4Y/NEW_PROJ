@@ -32,14 +32,28 @@
             return keyValue ? keyValue[2] : null;
         }
 		$scope.load = function () {
+			// paypal.Buttons({
+			// 	createOrder: paypalCreateOrder,
+			// 	onApprove: paypalDoPayment
+			// }).render('#paypal-button-container');
+
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
 			}
 			get_product_details();
+			var gtagFired = false;
 			$interval(function () {
 				var hiddenFieldForLogin = $("#hiddenFieldForLogin").val();
 				if (hiddenFieldForLogin == 1) {
 					$scope.loggedin = true;
+				}
+				if($scope.loggedin && !gtagFired && location.host == 'testseries.oswalpublishers.com') {
+					gtag('event', 'Logged In', {
+						'send_to': 'UA-107318607-1',
+						'event_category': 'Logged In',
+						'event_action': 'Added to cart'
+					});
+					gtagFired = true;
 				}
 			},1000);
 			getAllStates();
@@ -337,6 +351,42 @@
 				console.log('Something went wrong! Please try again later!');
 			});
 		};
+		// var paypalCreateOrder = function (data, actions) {
+		// 	var pack_id = $("#pack_id").val();
+		// 	var coupon_code = $("#coupon_code").val();
+		// 	var req = {
+		// 		method: 'POST',
+		// 		url: '/payment',
+		// 		data: {
+		// 			'coupon_code': coupon_code,
+		// 			'pack_id': pack_id,
+		// 			'gateway_type': 'paypal'
+		// 		},
+		// 		headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+		// 	};
+		// 	$http(req).then(function(response){
+		// 		if(response.data.status){
+		// 			var data = response.data.result.data;
+		// 			return data.orderID;
+		// 		}
+		// 	},
+		// 	function () {
+		// 		console.log('Something went wrong! Please try again later!');
+		// 	});
+		// };
+		// var paypalDoPayment = function (data, actions) {
+		// 	var req = {
+		// 		method: 'POST',
+		// 		url: '/payment/gateways/paypal',
+		// 		data: {
+		// 			'gateway_type': 'razor',
+		// 			'data': {
+						
+		// 			}
+		// 		},
+		// 		headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+		// 	};
+		// };
 		$scope.unlock_full_coupon = function () {
 			var coupon_code = $("#coupon_code").val();
 			var product_id = $("#pack_id").val();
