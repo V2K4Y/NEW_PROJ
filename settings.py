@@ -741,14 +741,14 @@ def getFormattedXDAHeaders(self):
     if xda == 'android':
         app_version = self.request.headers.get('X-Device-App-Version', '-')
         app_name = self.request.headers.get('X-Device-App-package-name', '-')
-        xda += ' | ' + app_version
         xda += ' | ' + app_name
+        xda += ' | ' + app_version
     else:
         if self.isMobile():
             xda = 'web_mobile'
         else:
             xda = 'web_desktop'
-    return xda
+    return xda[:255]
 
 
 ################################################################################################################################
