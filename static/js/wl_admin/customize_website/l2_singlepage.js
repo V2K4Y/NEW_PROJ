@@ -172,6 +172,9 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Description :</label>
                 <div class="col-md-9">
+                    <div class="textbox_heading">
+                        <button class="btn btn-sm btn-primary" type="button" id="toggle_editor_${slide_id}" onclick="toggleEditor(${slide_id});">Toggle to HTML</button>
+                    </div>
                     <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" required>
                     </textarea>
                     <div class="small text-muted">Supports HTML tags</div>
@@ -375,6 +378,14 @@ function isMetaDataFormValid() {
         return false;
     }
     return true;
+}
+
+function toggleEditor(slide_id) {
+    // Toggle between HTML & WYSIWYG modes
+    var editor_id = `#exam_desc_${slide_id}`;
+    var btn_id = `#toggle_editor_${slide_id}`;
+    $(editor_id).trumbowyg('toggle');
+    $(btn_id).text(($(btn_id).text().trim() == 'Toggle to HTML'? 'Toggle to Editor': 'Toggle to HTML'));
 }
 
 function generateAlert(status, msg) {
