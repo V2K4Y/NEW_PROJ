@@ -182,6 +182,23 @@ CREATE TABLE eg_%s_test_schedule_l5_map (
 '''
 
 ############################
+
+# For temporary token generated during signups
+
+eg_signup_temp_session = '''
+CREATE TABLE eg_%s_signup_temp_session (
+    ID SERIAL NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    otp NUMERIC(6) NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    user_pass VARCHAR(255) NOT NULL,
+    user_email VARCHAR(255) NOT NULL,
+    user_phone VARCHAR(10) NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID)
+);
+'''
+
 '''
 For user-management
    • Access level is for deciding the rights associated with user
@@ -641,25 +658,6 @@ CREATE TABLE eg_%s_user_id_package_map (
     FOREIGN KEY (transaction_id) REFERENCES eg_%s_payment_transactions(ID)
 );
 '''
-
-
-############################
-# For temporary token generated during signups
-
-eg_signup_temp_session = '''
-CREATE TABLE eg_%s_signup_temp_session (
-    ID SERIAL NOT NULL,
-    token VARCHAR(255) NOT NULL,
-    otp NUMERIC(6) NOT NULL,
-    user_name VARCHAR(255) NOT NULL,
-    user_pass VARCHAR(255) NOT NULL,
-    user_email VARCHAR(255) NOT NULL,
-    user_phone VARCHAR(10) NOT NULL,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
-    PRIMARY KEY (ID)
-);
-'''
-
 
 ############################
 # Tables related to transaction
