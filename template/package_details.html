@@ -12,6 +12,7 @@
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+	<!-- <script src="https://www.paypal.com/sdk/js?client-id=AV1LsviYuopYFKp0swLYMgvBTmllsjA1xtGpqFL2h09lNGskzVFYKONND71tH88s8ekFwnbwfZUSetBC&buyer-country=IN"></script> -->
 {% end %}
 
 {% block body %}
@@ -218,12 +219,14 @@
 														Online Payment
 												</a>
 											</li>
+											{% if r_data['id'] != 77 %}
 											<li class="Pay_paytm">
 												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
 														Pay via PayTM
 												</a>
 											</li>
+											{% end %}
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
@@ -238,6 +241,7 @@
 														e-Pay Later
 												</a>
 											</li>
+											<!-- <li id="paypal-button-container"></li> -->
 										</ul>
 										<div class="Ts_payTabs_Open">
 											<div class="tab-content">

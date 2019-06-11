@@ -216,12 +216,14 @@
 													Online Payment
 												</a>
 											</li>
+											{% if r_data['id'] != 77 %}
 											<li class="Pay_paytm">
 												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
 													Pay via PayTM
 												</a>
 											</li>
+											{% end %}
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
