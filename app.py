@@ -62,7 +62,6 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_ResendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
             (r"/api/v1/auth/signup/getL1", handlers.api.Signup_GetL1),
-            (r"/api/v1/auth/signup/st3", handlers.api.Signup_ST3),
             (r"/api/v1/auth/loginsignup/fb/go/st1", handlers.api.LoginSignupGoogleFacebook_ST1),
             (r"/api/v1/auth/loginsignup/fb/go/st2", handlers.api.LoginSignupGoogleFacebook_ST2),
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
