@@ -236,7 +236,7 @@ function validateSocialLoginForm() {
         generateAlert(false, 'Invalid information');
         return false;
     } 
-    // If everything is OK then the function returns true
+    // If everything is OK then returns true
     return true;
 }
 
