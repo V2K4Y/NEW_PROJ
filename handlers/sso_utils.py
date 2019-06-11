@@ -118,6 +118,9 @@ async def SSOUsingCrossDomainCookie(self):
     client_login_cookie_name = resp['client_login_cookie_name']
     client_cookie_authentication_endpoint = resp['client_cookie_authentication_endpoint']
 
+    if not client_login_cookie_name or not client_cookie_authentication_endpoint:
+        return
+
     # Check if main domain logged in cookie exists
     client_logged_in_cookie = crossDomainCookie_GET(self, client_login_cookie_name)
 
@@ -164,6 +167,8 @@ def crossDomainCookie_GET(self, client_login_cookie_name):
     """
     Get the cross domain login cookie if present
     """
+    if not client_login_cookie_name:
+        return None
     for cookie_name in self.request.cookies.keys():
         # We have to check using in because certain cookie names are never unique. They are in patterns like: wordpress_logged_in_2f70d82fa82b02f9e9a61a7e07354e13
         if client_login_cookie_name in cookie_name:

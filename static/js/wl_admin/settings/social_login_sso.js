@@ -116,7 +116,7 @@ function websiteFrameworkChange(callback=null) {
                 <li>
                     <span>Cookie domain is set to : </span>
                     <span>
-                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title=".${primary_hostname}">
+                        <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="right" data-original-title=".${primary_hostname}" style="padding: 0;">
                             .${primary_hostname}
                         </button>
                     </span>
@@ -168,6 +168,13 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
             </div>
         </div>
         <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="text-input">Login Cookie Name</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="client_login_cookie_name" name="client_login_cookie_name" required>
+                <div class="small text-muted">Name of login cookie used at site: ${getPrimaryHostnameData()[0]}</div>
+            </div>
+        </div>
+        <div class="form-group row mb-0">
             <label class="col-md-3 col-form-label" for="text-input">Cookie Auth. Endpoint</label>
             <div class="col-md-9" style="margin: auto;">
                 <input class="form-control" type="text" id="client_cookie_authentication_endpoint" name="client_cookie_authentication_endpoint" required>
@@ -175,13 +182,6 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
                     <div>Absolute URL of this endpoint</div>
                     <div>E.g.: ${abs_url_primary_hostname}/api/v1/cookie_auth</div>
                 </div>
-            </div>
-        </div>
-        <div class="form-group row mb-0">
-            <label class="col-md-3 col-form-label" for="text-input">Login Cookie Name</label>
-            <div class="col-md-9" style="margin: auto;">
-                <input class="form-control" type="text" id="client_login_cookie_name" name="client_login_cookie_name" required>
-                <div class="small text-muted">Name of login cookie used at site: ${getPrimaryHostnameData()[0]}</div>
             </div>
         </div>${caution_html}`;
     $('#custom_web_framework_fields').html(html);
