@@ -1347,7 +1347,7 @@ class LoginHandler(BaseHandler):
             return self.write_api_response(0)
 
 ###########################################################################################
-# SIGNUP
+# SIGNUP HANDLERS
 
 async def sendOTP(code, mobile_no, m_type):
     if m_type == 1:
@@ -1369,6 +1369,40 @@ async def sendOTP(code, mobile_no, m_type):
     params['format'] = "text"
     async with aiohttp.ClientSession() as session:
         await session.get(os.getenv('MSG_GATEWAY_URL'), params=params)
+
+
+class Signup_ResendOTP(BaseHandler):
+    async def post(self):
+        auth_data = self.auth_data_get(mode=2)
+        if auth_data:
+            token = auth_data[1]
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, token)
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
+                    if res:
+                        await sendOTP(res['otp'], res['user_phone'], m_type=1)
+                        return self.write_api_response(1)
+                    else:
+                        msg = "The cookie data didn't match. Please signup again."
+                        self.settings['log'].info(msg)
+                        return self.write_api_response("", False, msg)
+        else:
+            msg = "No cookie exists in browser. Please signup again."
+            self.settings['log'].info(msg)
+            self.write_api_response("", False, msg)
+
+
+class Signup_GetL1(BaseHandler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 ORDER BY exam_name;"
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Getting L1 data for signup.")
+        data = [(x['id'], x['exam_name']) for x in res]
+        self.write_api_response(data)
 
 
 class ForgotPassword_ST1(BaseHandler):
@@ -1530,29 +1564,6 @@ class Signup_ST1(BaseHandler):
         self.write_api_response(1)
 
 
-class Signup_ResendOTP(BaseHandler):
-    async def post(self):
-        auth_data = self.auth_data_get(mode=2)
-        if auth_data:
-            token = auth_data[1]
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, token)
-                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
-                    if res:
-                        await sendOTP(res['otp'], res['user_phone'], m_type=1)
-                        return self.write_api_response(1)
-                    else:
-                        msg = "The cookie data didn't match. Please signup again."
-                        self.settings['log'].info(msg)
-                        return self.write_api_response("", False, msg)
-        else:
-            msg = "No cookie exists in browser. Please signup again."
-            self.settings['log'].info(msg)
-            self.write_api_response("", False, msg)
-
-
 class Signup_ST2(BaseHandler):
     async def post(self):
         # Get otp submitted in the form
@@ -1614,17 +1625,6 @@ class Signup_ST2(BaseHandler):
             msg = "No cookie data available in the browser"
             self.settings['log'].info(msg)
             return self.write_api_response("", False, msg)
-
-
-class Signup_GetL1(BaseHandler):
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT ID, exam_name FROM eg_exams WHERE level=1 ORDER BY exam_name;"
-                res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Getting L1 data for signup.")
-        data = [(x['id'], x['exam_name']) for x in res]
-        self.write_api_response(data)
 
 
 class Signup_ST3(BaseHandler):
@@ -1690,6 +1690,130 @@ class Signup_ST3(BaseHandler):
             msg = "No cookie data available in the browser."
             self.settings['log'].info(" >> %s" % msg)
             return self.write_api_response("", False, msg)
+
+
+# Login and Sign up through google and facebook
+class LoginSignupGoogleFacebook_ST1(BaseHandler):
+    async def post(self):
+        DS = {
+            'status': False,
+            'token': '',
+            'msg': '',
+            'type':''
+        }
+        from_r = await self.sanitize_input(self.get_body_argument('from'))
+        name_r = await self.sanitize_input(self.get_body_argument('name'))
+        email_r = await self.sanitize_input(self.get_body_argument('email'))
+        idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
+        FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+        FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+
+        # Ensure token authenticity with back-end server
+        params = dict()
+        if from_r == 'google':
+            url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
+            params['id_token'] = idToken_r
+        if from_r == 'fb':
+            url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
+            params['input_token'] = idToken_r
+            params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
+        async with aiohttp.ClientSession() as session:
+            result = await session.get(url, params=params)
+
+        # Signup / Auto-Login user as per the case
+        if result:
+            if from_r == 'fb':
+                result_cnf_data = await result.json()
+            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
+                # Check if user already exists
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
+                        user_data = await connection.fetchrow(q, email_r.lower())
+                        if not user_data:
+                            # If user doesn't exist, then we need their phone number. This would require a partial signup flow
+                            hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
+                            token = hpassword[:10]
+                            otp, phone_no = 0, ''           # Default values. These will get updated in "ST2"
+                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no)
+                            if res:
+                                DS['status'] = True
+                                DS['token'] = token
+                                DS['type'] = 'signup'
+                            else:
+                                DS['msg'] = "Something went wrong at DB insert! Please try again!"
+                        else:
+                            # If the user already exists, then we can login directly
+                            await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                            DS['status'] = True
+                            DS['type'] = 'login'
+            else:
+                DS['msg'] = "Corrupted data!"
+        else:
+            DS['msg'] = "Something went wrong! Please try again!"
+
+        # Send response
+        if DS['status']:
+            resp = {'token': DS['token'], 'type': DS['type']}
+            self.write_api_response(resp)
+        else:
+            self.write_api_response("", False, DS['msg'])
+
+
+class LoginSignupGoogleFacebook_ST2(BaseHandler):
+    async def post(self):
+        DS = {
+            'status': False,
+            'error': ''
+        }
+        data = escape.json_decode(self.request.body)
+        phone_no = await self.sanitize_input(data['phone_no'])
+        token = await self.sanitize_input(data['token'])
+        if phone_no and token:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT count(1) FROM eg_%s_users WHERE user_phone = $1;" % self.eg_hosttable_prefix
+                    res_count = await connection.fetchval(q, phone_no)
+                    if res_count == 0:
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                        q = "UPDATE eg_%s_signup_temp_session SET otp = $1, user_phone = $2 WHERE token=$3;" % self.eg_hosttable_prefix
+                        await connection.execute(q, otp, phone_no, token)
+                        DS['status'] = True
+                    else:
+                        DS['error'] = "Phone number already registered with user. Kindly login using your phone."
+            if DS['status']:
+                await sendOTP(otp, phone_no, 1)
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, DS['error'])
+
+
+class LoginSignupGoogleFacebook_ST3(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        otp = await self.sanitize_input(data['otp'])
+        token = await self.sanitize_input(data['token'])
+        if otp and token:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, token)
+                    if res:
+                        if str(res['otp']) == otp:
+                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
+                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'])
+                            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
+                                                                                        ($1, 'state', 'Uttar Pradesh'), \
+                                                                                        ($1, 'qualification', '_ _ _'), \
+                                                                                        ($1, 'coi', '[]'), \
+                                                                                        ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
+                            await connection.execute(q1, rid)
+            if str(res['otp']) == otp:
+                await self.set_current_user(rid, res['user_name'], 9)
+                self.write_api_response(1)
+            else:
+                self.write_api_response("", False)
 
 
 ###########################################################################################
@@ -2529,129 +2653,6 @@ class ExamNameAjaxSearch(BaseHandler):
                     })
         self.write_api_response(DS)
 
-
-# Login and Sign up through google and facebook
-class LoginSignupGoogleFacebook_ST1(BaseHandler):
-    async def post(self):
-        DS = {
-            'status': False,
-            'token': '',
-            'msg': '',
-            'type':''
-        }
-        from_r = await self.sanitize_input(self.get_body_argument('from'))
-        name_r = await self.sanitize_input(self.get_body_argument('name'))
-        email_r = await self.sanitize_input(self.get_body_argument('email'))
-        idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
-        FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
-        FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
-
-        # Ensure token authenticity with back-end server
-        params = dict()
-        if from_r == 'google':
-            url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
-            params['id_token'] = idToken_r
-        if from_r == 'fb':
-            url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
-            params['input_token'] = idToken_r
-            params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
-        async with aiohttp.ClientSession() as session:
-            result = await session.get(url, params=params)
-
-        # Signup / Auto-Login user as per the case
-        if result:
-            if from_r == 'fb':
-                result_cnf_data = await result.json()
-            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
-                # Check if user already exists
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
-                        user_data = await connection.fetchrow(q, email_r.lower())
-                        if not user_data:
-                            # If user doesn't exist, then we need their phone number. This would require a partial signup flow
-                            hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
-                            token = hpassword[:10]
-                            otp, phone_no = 0, ''           # Default values. These will get updated in "ST2"
-                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone) VALUES ($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
-                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no)
-                            if res:
-                                DS['status'] = True
-                                DS['token'] = token
-                                DS['type'] = 'signup'
-                            else:
-                                DS['msg'] = "Something went wrong at DB insert! Please try again!"
-                        else:
-                            # If the user already exists, then we can login directly
-                            await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
-                            DS['status'] = True
-                            DS['type'] = 'login'
-            else:
-                DS['msg'] = "Corrupted data!"
-        else:
-            DS['msg'] = "Something went wrong! Please try again!"
-
-        # Send response
-        if DS['status']:
-            resp = {'token': DS['token'], 'type': DS['type']}
-            self.write_api_response(resp)
-        else:
-            self.write_api_response("", False, DS['msg'])
-
-
-class LoginSignupGoogleFacebook_ST2(BaseHandler):
-    async def post(self):
-        DS = {
-            'status': False,
-            'error': ''
-        }
-        data = escape.json_decode(self.request.body)
-        phone_no = await self.sanitize_input(data['phone_no'])
-        token = await self.sanitize_input(data['token'])
-        if phone_no and token:
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT count(1) FROM eg_%s_users WHERE user_phone = $1;" % self.eg_hosttable_prefix
-                    res_count = await connection.fetchval(q, phone_no)
-                    if res_count == 0:
-                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                        q = "UPDATE eg_%s_signup_temp_session SET otp = $1, user_phone = $2 WHERE token=$3;" % self.eg_hosttable_prefix
-                        await connection.execute(q, otp, phone_no, token)
-                        DS['status'] = True
-                    else:
-                        DS['error'] = "Phone number already registered with user. Kindly login using your phone."
-            if DS['status']:
-                await sendOTP(otp, phone_no, 1)
-                return self.write_api_response(1)
-            else:
-                return self.write_api_response("", False, DS['error'])
-
-
-class LoginSignupGoogleFacebook_ST3(BaseHandler):
-    async def post(self):
-        data = escape.json_decode(self.request.body)
-        otp = await self.sanitize_input(data['otp'])
-        token = await self.sanitize_input(data['token'])
-        if otp and token:
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, token)
-                    if res:
-                        if str(res['otp']) == otp:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone) VALUES ($1, $2, $3, $4) RETURNING ID;" % self.eg_hosttable_prefix
-                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'])
-                            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
-                                                                                        ($1, 'state', 'Uttar Pradesh'), \
-                                                                                        ($1, 'qualification', '_ _ _'), \
-                                                                                        ($1, 'coi', '[]'), \
-                                                                                        ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
-                            await connection.execute(q1, rid)
-            if str(res['otp']) == otp:
-                await self.set_current_user(rid, res['user_name'], 9)
-                self.write_api_response(1)
-            else:
-                self.write_api_response("", False)
 
 # Take Feedback from users
 class TakeFeedBack_FromUsers(BaseHandler):
