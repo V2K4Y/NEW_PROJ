@@ -545,19 +545,20 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
     asyncio.ensure_future(slave())
 
 
-def requestHandlerErrorLogging(request, exc_info):
+def requestHandlerErrorLogging(self, exc_info):
     '''
     This function is used to log error when exception arises in Tornado's Request Handler
-        request     :   tornado.web.RequestHandler
+        self        :   tornado.web.RequestHandler
         exc_info    :   sys.exc_info()
     '''
     # Generate request signature
-    protocol = request.protocol
-    method = request.method
-    uri = request.uri
-    host = request.host
-    utc_timestamp = datetime.utcnow()
-    signature = '%s: "%s %s %s", host: "%s"' % (utc_timestamp, method, uri, protocol, host)
+    fmt_xda_device  = getFormattedXDAHeaders(self)
+    protocol        = self.request.protocol
+    method          = self.request.method
+    uri             = self.request.uri
+    host            = self.request.host
+    utc_timestamp   = datetime.utcnow()
+    signature       = 'Device: %s\n%s: "%s %s %s", host: "%s"' % (fmt_xda_device, utc_timestamp, method, uri, protocol, host)
     # Generate request traceback
     traceback_lines = ''.join(traceback.format_exception(*exc_info))
     # Write to local file

@@ -61,7 +61,7 @@ class BaseHandler(RequestHandler):
         Docs: https://www.tornadoweb.org/en/stable/_modules/tornado/web.html#RequestHandler.write_error
         '''
         if "exc_info" in kwargs:
-            requestHandlerErrorLogging(self.request, kwargs["exc_info"])
+            requestHandlerErrorLogging(self, kwargs["exc_info"])
         self.finish(
             "<html><title>%(code)d: %(message)s</title>"
             "<body>%(code)d: %(message)s</body></html>"
