@@ -5,10 +5,13 @@ var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 
-window.onload = init();
 var TRANSACTION_GRAPH = null;
+var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
+
+window.onload = init();
 
 function init() {
+    initializePurchasableCouponGroupsDetails();     // This will update the global variable "PURCHASABLE_COUPON_GROUP_DETAILS" that will later show the exams covered
     getClientsDetails();
     $('[data-toggle="tooltip"]').tooltip();
 }
@@ -123,6 +126,55 @@ function tabDetailsAction(client_id) {
     });
 }
 
+function tabCouponAction() {
+    var url = `/api/v1/global_user/ajax_clients?action=coupons_detail&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(response) {
+        var html = "", data = response.result.data;
+        if(data.length) {
+            var html = "";
+            $.each(data, function(_, row) {
+                html += `
+                    <tr>
+                        <td>${row[1]}</td>
+                        <td>${row[6]}</td>
+                        <td>${row[5]}</td>
+                        <td>
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ')}">
+                                <i class="fa fa-info-circle fa-lg"></i>
+                            </button>
+                        </td>
+                        <td>${row[2]}</td>
+                        <td>${row[3] == null ? 0 : row[3]}</td>
+                    </tr>`;
+            });
+            html = `
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Coupon Group Name</th>
+                            <th>Validity (days)</th>
+                            <th>Level Applicable</th>
+                            <th>Exams Covered</th>
+                            <th>Total Issued</th>
+                            <th>Currently Available</th>
+                        </tr>
+                    </thead>
+                    <tbody">
+                        ${html}
+                    </tbody>
+                </table>`;
+        } else {
+            html = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Coupons Allotted</div>
+                </div>`;
+        }
+        $('#tab_coupons').html(html);
+        $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
+    });
+}
+
 function tabClientRelationshipAction() {
     var url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(resp) {
@@ -221,45 +273,6 @@ function tabGraphAction() {
         }
         updateSalesGraphDS(JSON_DATA, sales_graph_ds, unit);
         createGraph(sales_graph_ds, date_format, unit);
-    });
-}
-
-function tabCouponAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=coupons_detail&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(response) {
-        var html = "";
-        if(response.result.data.length) {
-            $.each(response.result.data, function(_, row) {
-                var html_row = "";
-                $.each(row, function(_, col) {
-                    html_row += `<td>${col}</td>`;
-                });
-                html += `<tr>${html_row}</tr>`;
-            });
-            html = `
-                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>Coupon Group Name</th>
-                            <th>Group Code</th>
-                            <th>Used Coupons</th>
-                            <th>Active Coupons</th>
-                            <th>Total Coupons Issued</th>
-                        </tr>
-                    </thead>
-                    <tbody">
-                        ${html}
-                    </tbody>
-                </table>
-                `;
-        } else {
-            html = `
-                <div class="text-center">
-                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">No Coupons Allotted</div>
-                </div>`;
-        }
-        $('#tab_coupons').html(html);
     });
 }
 
@@ -410,6 +423,32 @@ function submitOwnerDetails() {
 }
 
 //######## UTILITY FUNCTIONS #################################
+
+function initializePurchasableCouponGroupsDetails() {
+    // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
+    // Currently its not obtained with the API call: loadPurchasableCouponGroups()
+    // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
+    var url = "/api/v1/global_user/ajax_clients?action=get_purchasable_coupon_groups_details";
+    $.getJSON(url, function(resp) {
+        // Update global variable for later re-use
+        $.each(resp.result.data, function(_, cg) {
+            // If id is not present create an array
+            if(!(cg['id'] in PURCHASABLE_COUPON_GROUP_DETAILS)) {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']] = {
+                    'coverage': [],
+                    'validity': cg['validity'],
+                    'level_applicable': cg['level_applicable']
+                }
+            }
+            // Either "exam_name" or "section_name" can be present, not both
+            if(cg['exam_name']) {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['exam_name']);
+            } else {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['section_name']);
+            }
+        });
+    });
+}
 
 function getDaysGapBetweenDate(from_date, to_date) {
     from_date = new Date(from_date);

@@ -2480,7 +2480,6 @@ class ajaxCoupons(BaseHandler):
 
         if action == "get_coupon_status_data":
             # this is used to get the status of the purchased coupons by wl_client
-            data = []
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''

@@ -74,87 +74,98 @@ class Clients(GlobalUser_BaseHandler):
 
         if action == 'all_clients_list':
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Get registered clients
-                    q = "SELECT ID, date_created FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY date_created;"
-                    clients = await connection.fetch(q, self.current_user)
-                    self.settings['log'].info(" ## DB_CALL: Gathering registered clients")
-                    # Get clients meta
-                    q = '''
-                        SELECT client_id, meta_key, meta_value
-                        FROM eg_whitelabel_client_meta
-                        WHERE client_id = ANY($1::int[])
-                        AND meta_key = ANY($2::text[]);
-                        '''
-                    clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
-                    self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
+                # Get registered clients
+                q = "SELECT ID, date_created FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY date_created;"
+                clients = await connection.fetch(q, self.current_user)
+                self.settings['log'].info(" ## DB_CALL: Gathering registered clients")
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = ANY($1::int[])
+                    AND meta_key = ANY($2::text[]);
+                    '''
+                clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
+                self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
             clients = [(cl['id'], str(cl['date_created'])) for cl in clients]
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
             data = {'clients': clients, 'clients_meta': clients_meta}
+            return self.write_api_response(data)
+        
+        elif action == "get_purchasable_coupon_groups_details":
+            async with self.settings['pool'].acquire() as connection:
+                # Get all the coupons location and covered Levels that are activation_keys only
+                q = '''
+                    SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id, EPMT.exam_id, EE.exam_name, EPMT.section_id, ES.section_name
+                    FROM eg_coupon_groups AS CG
+                    INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
+                    INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
+                    LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
+                    LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
+                    WHERE CG.activation_code_only = true ORDER BY EE.popularity, ES.popularity;
+                    '''
+                coupon_groups_insight = await connection.fetch(q)
+            data = [dict(cgi) for cgi in coupon_groups_insight]
             return self.write_api_response(data)
 
         elif action == 'client_detail':
             client_id = int(self.get_argument('client_id'))
             keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT meta_key, meta_value
-                        FROM eg_whitelabel_client_meta
-                        WHERE meta_key = ANY($1::text[]) AND client_id = $2;
-                        '''
-                    res = await connection.fetch(q, keys, client_id)
-                    self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = ANY($1::text[]) AND client_id = $2;
+                    '''
+                res = await connection.fetch(q, keys, client_id)
+                self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
             data = {x['meta_key']: x['meta_value'] for x in res}
             return self.write_api_response(data)
 
         elif action == 'coupons_detail':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT CG.ID, CG.group_name, CG.group_code, AC.active_count, TC.total_count
-                        FROM eg_coupon_groups AS CG
-                        INNER JOIN (
-                            SELECT coupongroup_id , COUNT(coupongroup_id) AS total_count
-                            FROM eg_%s_coupons
-                            GROUP BY coupongroup_id
-                        ) AS TC
-                        ON TC.coupongroup_id = CG.ID
-                        INNER JOIN (
-                            SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
-                            FROM eg_%s_coupons
-                            WHERE activation_count < total_issueable
-                            AND expiry_date > now() AT TIME ZONE 'UTC'
-                            GROUP BY coupongroup_id
-                        ) AS AC
-                        ON AC.coupongroup_id = CG.ID;
-                        ''' % (client_id, client_id)
-                    insight = await connection.fetch(q)
-                    self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [(ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']) for ins in insight]
+                q = '''
+                    SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.level_applicable::INTEGER, AC.active_count, TC.total_issued, CG.activation_code_only
+                    FROM eg_coupon_groups AS CG
+                    INNER JOIN (
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
+                        FROM eg_%s_coupons
+                        GROUP BY coupongroup_id
+                    ) AS TC
+                    ON TC.coupongroup_id = CG.ID
+                    LEFT JOIN (
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
+                        FROM eg_%s_coupons
+                        WHERE activation_count < total_issueable
+                        AND expiry_date > now() AT TIME ZONE 'UTC'
+                        GROUP BY coupongroup_id
+                    ) AS AC
+                    ON AC.coupongroup_id = CG.ID;
+                    ''' % (client_id, client_id)
+                insight = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
+            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
             return self.write_api_response(data)
 
         elif action == 'revenue_relationship_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_relationship';"
-                    data = await connection.fetchval(q, client_id)
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_relationship';"
+                data = await connection.fetchval(q, client_id)
             return self.write_api_response(data)
 
         elif action == 'payment_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT PT.amount, PT.date_created
-                        FROM eg_%s_payment_transactions AS PT
-                        WHERE PT.coupon_id IS NULL
-                        ORDER BY PT.date_created DESC;
-                        ''' % client_id 
-                    res = await connection.fetch(q)
-                    self.settings['log'].info(" ## DB_CALL: Gathering payment data")
+                q = '''
+                    SELECT PT.amount, PT.date_created
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE PT.coupon_id IS NULL
+                    ORDER BY PT.date_created DESC;
+                    ''' % client_id 
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering payment data")
             data = [(int(data['amount']), str(data['date_created'])) for data in res]
             return self.write_api_response(data)
     
