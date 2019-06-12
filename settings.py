@@ -490,8 +490,10 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
                 SELECT $1, $2
                 WHERE EXISTS(
                     SELECT ID FROM eg_%s_exam_subscription WHERE ID=$3 AND level=$4
+                ) AND NOT EXISTS (
+                    SELECT ID FROM eg_%s_exam_subscription WHERE ID=$1 AND level=$2
                 );
-                ''' % (wlc['id'], wlc['id'])
+                ''' % (wlc['id'], wlc['id'], wlc['id'])
             await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
     elif new_id_level == 3:
         for wlc in wl_clients:
@@ -501,8 +503,10 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
                 SELECT $1, $2
                 WHERE EXISTS(
                     SELECT ID FROM eg_%s_exam_subscription WHERE ID=$3 AND level=$4
+                ) AND NOT EXISTS (
+                    SELECT ID FROM eg_%s_section_subscription WHERE ID=$1 AND level=$2
                 );
-                ''' % (wlc['id'], wlc['id'])
+                ''' % (wlc['id'], wlc['id'], wlc['id'])
             await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
     elif new_id_level == 4:
         for wlc in wl_clients:
@@ -512,8 +516,10 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
                 SELECT $1, $2
                 WHERE EXISTS(
                     SELECT ID FROM eg_%s_section_subscription WHERE ID=$3 AND level=$4
+                ) AND NOT EXISTS (
+                    SELECT ID FROM eg_%s_section_subscription WHERE ID=$1 AND level=$2
                 );
-                ''' % (wlc['id'], wlc['id'])
+                ''' % (wlc['id'], wlc['id'], wlc['id'])
             await connection.execute(q, new_id, new_id_level, parent_id, new_id_level-1)
 
 
