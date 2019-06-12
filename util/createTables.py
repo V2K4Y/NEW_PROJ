@@ -1131,7 +1131,14 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['social_login_fb_app_id', ''],
             ['social_login_fb_secret', ''],
             ['social_login_fb_version', ''],
-            ['social_login_google_cl_id', '']
+            ['social_login_google_cl_id', ''],
+            ['json_owner_details', json.dumps({
+                'name': '',
+                'numbers': ['', ''],
+                'emails': ['', ''],
+                'address': '',
+                'birthday': ''
+            })]
     ]
 
     async with pool.acquire() as connection:
