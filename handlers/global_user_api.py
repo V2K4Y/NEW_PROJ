@@ -70,7 +70,9 @@ class Homepage(GlobalUser_BaseHandler):
 class Clients(GlobalUser_BaseHandler):
     @userLevel9
     async def get(self):
-        if self.get_argument('all_clients', None) is not None:
+        action = self.get_argument('action')
+
+        if action == 'all_clients_list':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Get registered clients
@@ -91,7 +93,7 @@ class Clients(GlobalUser_BaseHandler):
             data = {'clients': clients, 'clients_meta': clients_meta}
             return self.write_api_response(data)
 
-        elif self.get_argument('client_detail', None) is not None:
+        elif action == 'client_detail':
             client_id = int(self.get_argument('client_id'))
             keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details')
             async with self.settings['pool'].acquire() as connection:
@@ -106,7 +108,7 @@ class Clients(GlobalUser_BaseHandler):
             data = {x['meta_key']: x['meta_value'] for x in res}
             return self.write_api_response(data)
 
-        elif self.get_argument('coupons', None) is not None:
+        elif action == 'coupons_detail':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -133,7 +135,7 @@ class Clients(GlobalUser_BaseHandler):
             data = [(ins['group_name'], ins['group_code'], ins['total_count']-ins['active_count'], ins['active_count'], ins['total_count']) for ins in insight]
             return self.write_api_response(data)
 
-        elif self.get_argument('clientRelationship', None) is not None:
+        elif action == 'revenue_relationship_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -141,7 +143,7 @@ class Clients(GlobalUser_BaseHandler):
                     data = await connection.fetchval(q, client_id)
             return self.write_api_response(data)
 
-        elif self.get_argument('show_graph', None) is not None:
+        elif action == 'payment_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -155,6 +157,19 @@ class Clients(GlobalUser_BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Gathering payment data")
             data = [(int(data['amount']), str(data['date_created'])) for data in res]
             return self.write_api_response(data)
+    
+    @userLevel9
+    async def post(self):
+        action = self.get_argument('action')
+        client_id = int(self.get_argument('client_id'))
+
+        if action == 'owner_detail_submit':
+            json_data = self.request.body.decode()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
+                    await connection.execute(q, json_data, 'json_owner_details', client_id)
+            self.write_api_response(1)
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):

@@ -3,6 +3,14 @@
 {% block resources_header %}
 
 <style>
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 999999;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
 .canvasWrapper {
     position: relative;
     overflow-x: auto;
@@ -96,9 +104,19 @@
                                     </div>
                                     <hr />
                                     <div class="text-center mb-3">
-                                        <div><b>Owner Details</b></div>
+                                        <div>
+                                            <b>Owner Details</b>
+                                            <button class="btn btn-square" id="owner_detail_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit owner details" style="background-color: transparent;" onclick="ownerDetailsEdit()">
+                                                <i class="icon-pencil icons mb-1"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                     <div id="owner_details">
+                                    </div>
+                                    <div id="owner_details_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="submitOwnerDetails();">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
                                     </div>
                                 </form>
                             </div>
@@ -121,7 +139,7 @@
                                 <div id="tab_transaction_empty">
                                     <div class="text-center">
                                         <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                                        <div class="text-muted">No Activity</div>
+                                        <div class="text-muted">No Payment Activity</div>
                                     </div>
                                 </div>
                             </div>
@@ -133,6 +151,16 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
     </div>
 </div>
 {% end %}

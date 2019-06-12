@@ -10,11 +10,12 @@ var TRANSACTION_GRAPH = null;
 
 function init() {
     getClientsDetails();
+    $('[data-toggle="tooltip"]').tooltip();
 }
 
 function getClientsDetails() {
     var html = "";
-    var url = "/api/v1/global_user/ajax_clients?all_clients";
+    var url = "/api/v1/global_user/ajax_clients?action=all_clients_list";
     $.getJSON ( url, function(resp) {
         // Organize client meta by client id as key
         var clients_meta_reformed = {};
@@ -74,14 +75,14 @@ function tabDetailsAction(client_id) {
     // Get client id
     $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
     // Update remainig details
-    var url = `/api/v1/global_user/ajax_clients?client_detail&client_id=${client_id}`;
+    var url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
     $.getJSON(url, function(json_data) {
         $.each(json_data.result.data , function(key, value) {
-            $('#tab_deatils').find(`[name=${key}]`).val(value);
             if(key == 'json_owner_details') {
+                // For owner_details key
                 var owner_details = JSON.parse(value);
-                function genFormHTML(form_name, form_key_name, form_key_value, textarea=false) {
-                    var html_input = `<div class="col-md-9"><input class="form-control" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
+                function genFormHTML(form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
+                    var html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
                     var html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
                     var html = `
                     <div class="form-group row">
@@ -90,6 +91,8 @@ function tabDetailsAction(client_id) {
                     </div>`;
                     return html;
                 }
+                // The name of form keys used below are also used at submit to pick up data.
+                // If you make any change here, make sure they are reflected there as well.
                 var owner_details_html = '';
                 // Name
                 owner_details_html += genFormHTML("Name", "owner_name", owner_details['name']);
@@ -99,20 +102,23 @@ function tabDetailsAction(client_id) {
                 })
                 // Email
                 $.each(owner_details['emails'], function(idx, email) {
-                    owner_details_html += genFormHTML(`Contact E-Mail ${idx+1}`, `owner_email_${idx}`, email);
+                    owner_details_html += genFormHTML(`Contact E-Mail ${idx+1}`, `owner_email_${idx}`, email, "email");
                 })
                 // Address
-                owner_details_html += genFormHTML("Address", "owner_address", owner_details['address'], true);
+                owner_details_html += genFormHTML("Address", "owner_address", owner_details['address'], null, true);
                 // Birthday
-                owner_details_html += genFormHTML("Birthday", "owner_birthday", owner_details['birthday']);
+                owner_details_html += genFormHTML("Birthday", "owner_birthday", owner_details['birthday'], "date");
                 $('#owner_details').html(owner_details_html);
+            } else {
+                // For general keys
+                $('#tab_deatils').find(`[name=${key}]`).val(value);
             }
         });
     });
 }
 
 function tabClientRelationshipAction() {
-    var url = `/api/v1/global_user/ajax_clients?clientRelationship&client_id=${getCurrentClientId()}`;
+    var url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(resp) {
         var data = JSON.parse(resp.result.data);
         if (data['model_code'] == 1) {
@@ -166,7 +172,7 @@ function tabClientRelationshipAction() {
 
 function tabGraphAction() {
     $('#tab_transaction_empty').hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
-    var url = `/api/v1/global_user/ajax_clients?show_graph&client_id=${getCurrentClientId()}`;
+    var url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         var JSON_DATA = response.result.data;
         if(!JSON_DATA.length) {
@@ -213,7 +219,7 @@ function tabGraphAction() {
 }
 
 function tabCouponAction() {
-    var url = `/api/v1/global_user/ajax_clients?coupons&client_id=${getCurrentClientId()}`;
+    var url = `/api/v1/global_user/ajax_clients?action=coupons_detail&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         var html = "";
         if(response.result.data.length) {
@@ -241,7 +247,11 @@ function tabCouponAction() {
                 </table>
                 `;
         } else {
-            html = '<b class="text-center text-danger">No coupons alloted</b>';
+            html = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Coupons Allotted</div>
+                </div>`;
         }
         $('#tab_coupons').html(html);
     });
@@ -346,6 +356,53 @@ function updateSalesGraphDS(JSON_DATA, sales_graph_ds, unit) {
     sales_graph_ds['date'].push(prev_date);
 }
 
+function ownerDetailsEdit() {
+    // Remove diabled
+    $('#owner_details').find('input').removeAttr('disabled');
+    $('#owner_details').find('textarea').removeAttr('disabled');
+    // Fade out the pencil icon (hiding would shake elements. hence fading out
+    $('#owner_detail_edit_icon').fadeTo(400, 0).tooltip('hide');
+    // Add submit button
+    $('#owner_details_submit_button').fadeIn();
+    $('#owner_details_submit_button').fadeIn();
+}
+
+function submitOwnerDetails() {
+    // The names used for form keys were also written in update function.
+    // If you make any change here, make sure they are reflected there as well.
+    var data = {
+        'name': $('#owner_details').find('[name="owner_name"]').val(),
+        'numbers': [
+            $('#owner_details').find('[name="owner_number_0"]').val(),
+            $('#owner_details').find('[name="owner_number_1"]').val(),
+        ],
+        'emails': [
+            $('#owner_details').find('[name="owner_email_0"]').val(),
+            $('#owner_details').find('[name="owner_email_1"]').val(),
+        ],
+        'address': $('#owner_details').find('[name="owner_address"]').val(),
+        'birthday': $('#owner_details').find('[name="owner_birthday"]').val()
+    };
+    var url = `/api/v1/global_user/ajax_clients?action=owner_detail_submit&client_id=${getCurrentClientId()}`;
+    $.post(url, JSON.stringify(data), function(resp) {
+        if(resp.status) {
+            // Disable the input form fields
+            $('#owner_details').find('input').attr('disabled', true);
+            $('#owner_details').find('textarea').attr('disabled', true);
+            // Fade in the pencil icon
+            $('#owner_detail_edit_icon').fadeTo(400, 1)
+            // Hide the submit button
+            $('#owner_details_submit_button').fadeTo(1);
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    })
+}
+
 //######## UTILITY FUNCTIONS #################################
 
 function getDaysGapBetweenDate(from_date, to_date) {
@@ -379,6 +436,19 @@ function getTimeDifference(date) {
         unit_val = Math.round(difference_ms / CONST_DAY);
         return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
     }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 //############################################################
