@@ -737,8 +737,7 @@ Currently we support 2 types of settlements:
 eg_revenue_settlement = '''
 CREATE TABLE eg_%s_revenue_settlement (
     ID SERIAL NOT NULL,
-    settlement_mode NUMERIC(1) NOT NULL,
-    settlement_relationship TEXT NOT NULL,
+    revenue_relationship TEXT NOT NULL,
     settlement_breakdown TEXT NOT NULL,
     revenue NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
@@ -971,7 +970,7 @@ CREATE TABLE eg_global_login_session (
 '''
 
 '''
-This stores settlements transferred from EduGorilla to the client.
+This stores settlements transferred from EduGorilla to Affiliate.
 Currently we support 2 types of settlements:
     1. Base Price Model
         • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
@@ -984,8 +983,7 @@ eg_global_revenue_settlement = '''
 CREATE TABLE eg_global_revenue_settlement (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
-    settlement_mode NUMERIC(1) NOT NULL,
-    settlement_relationship TEXT NOT NULL,
+    revenue_relationship TEXT NOT NULL,
     settlement_breakdown TEXT NOT NULL,
     revenue NUMERIC(7, 2) NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,

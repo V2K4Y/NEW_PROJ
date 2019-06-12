@@ -17,7 +17,7 @@ function init() {
             if (!(node[0] in clients_meta_reformed)) {
                 clients_meta_reformed[node[0]] = {};
             }
-            if(node[1] == 'settlement_relationship') {
+            if(node[1] == 'revenue_relationship') {
                 node[2] = JSON.parse(node[2]);
             }
             clients_meta_reformed[node[0]][node[1]] = node[2];
@@ -51,13 +51,13 @@ function init() {
 
         // Calculate pending amounts
         $.each(clients_sales_after_last_settlement, function(client_id, sales) {
-            var settlement_relationship = clients_meta_reformed[client_id]['settlement_relationship'];
-            if(settlement_relationship['model_code'] == 1) {
+            var revenue_relationship = clients_meta_reformed[client_id]['revenue_relationship'];
+            if(revenue_relationship['model_code'] == 1) {
                 // Base value settlement
                 var is_prestigious = false, client_base_price = null, total = 0;
                 var DS = []
                 $.each(sales, function(_, node) {
-                    client_base_price = settlement_relationship['model_breakdown'][node['pack_type']][node['validity']];
+                    client_base_price = revenue_relationship['model_breakdown'][node['pack_type']][node['validity']];
                     if (client_base_price == undefined) {
                         // This happened when the non-standard old packages that didn't belong to the 1 month or 12 month type existed
                         // They will eventually be deleted, hence this is just to make it fail-proof.
@@ -76,7 +76,7 @@ function init() {
                 });
                 // Draw card
                 wrapInCard(clients_meta_reformed[client_id], total, DS);
-            } else if(settlement_relationship['model_code'] == 2) {
+            } else if(revenue_relationship['model_code'] == 2) {
                 var total = 0
                 var DS = [];
                 $.each(sales, function(_, node) {
@@ -86,9 +86,9 @@ function init() {
                         node['pack_type'],
                         node['validity'],
                         node['amount'],
-                        node['amount'] * settlement_relationship['model_breakdown'] * 0.01
+                        node['amount'] * revenue_relationship['model_breakdown'] * 0.01
                     ])
-                    total += node['amount'] * settlement_relationship['model_breakdown'] * 0.01;
+                    total += node['amount'] * revenue_relationship['model_breakdown'] * 0.01;
                 });
                 // Draw card
                 wrapInCard(clients_meta_reformed[client_id], total, DS);
@@ -102,7 +102,7 @@ function init() {
 function wrapInCard(client_meta, total, DS) {
     // Create settlement breakdown table
     var table_html = "";
-    if(client_meta['settlement_relationship']['model_code'] == 1) {
+    if(client_meta['revenue_relationship']['model_code'] == 1) {
         // Fixed price settlement
         var html = "";
         $.each(DS, function(_, node) {
@@ -136,7 +136,7 @@ function wrapInCard(client_meta, total, DS) {
                     ${html}
                 </tbody>
             </table>`;
-    } else if (client_meta['settlement_relationship']['model_code'] == 2) {
+    } else if (client_meta['revenue_relationship']['model_code'] == 2) {
         // % based settlement
         var html = "";
         $.each(DS, function(_, node) {
@@ -184,7 +184,7 @@ function wrapInCard(client_meta, total, DS) {
                         </div>
                         <div class="collapse" id="collapse_0_${CURR_CARD}" role="tabpanel" data-parent="#accordion_0_${CURR_CARD}">
                             <div class="card-body">
-                                ${drawClientRelationShipTable(client_meta['settlement_relationship'])}
+                                ${drawClientRelationShipTable(client_meta['revenue_relationship'])}
                             </div>
                         </div>
                     </div>
@@ -240,9 +240,9 @@ function getTimeDifference(date) {
     }
 }
 
-function drawClientRelationShipTable(revenue_settlement_relationship) {
+function drawClientRelationShipTable(revenue_relationship) {
     var html = "";
-    if (revenue_settlement_relationship['model_code'] == 1) {
+    if (revenue_relationship['model_code'] == 1) {
         function sortOnKeys(dict) {
             // This function is to just make sure that pack types are listed in order (PT_1, PT_2, ...)
             var sorted = [];
@@ -256,9 +256,9 @@ function drawClientRelationShipTable(revenue_settlement_relationship) {
             }
             return tempDict;
         }
-        revenue_settlement_relationship['model_breakdown'] = sortOnKeys(revenue_settlement_relationship['model_breakdown']);
+        revenue_relationship['model_breakdown'] = sortOnKeys(revenue_relationship['model_breakdown']);
         // For each table
-        $.each(revenue_settlement_relationship['model_breakdown'], function(pack_type, packs) {
+        $.each(revenue_relationship['model_breakdown'], function(pack_type, packs) {
             // For each pack type
             var temp = "";
             $.each(packs, function(duration, base_val) {
@@ -287,13 +287,13 @@ function drawClientRelationShipTable(revenue_settlement_relationship) {
                 </table>
                 `;
         });
-    } else if(revenue_settlement_relationship['model_code'] == 2) {
+    } else if(revenue_relationship['model_code'] == 2) {
         html = `
             <form class="form-horizontal">
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Revenue Share %</label>
                     <div class="col-md-9">
-                        <input class="form-control" type="text" disabled="" placeholder=${revenue_settlement_relationship['model_breakdown']}>
+                        <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
                     </div>
                 </div>
             </form>

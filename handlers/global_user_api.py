@@ -137,7 +137,7 @@ class Clients(GlobalUser_BaseHandler):
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='settlement_relationship';"
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_relationship';"
                     data = await connection.fetchval(q, client_id)
             return self.write_api_response(data)
 
@@ -189,12 +189,12 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
                             )
                             AND PT.amount > 0
                         )
-                       ''' % (cl['id'], cl['id'], cl['id'], cl['id'])
+                       ''' % (cl['id'], cl['id'], cl['id'])
                         for cl in clients]
                 q = " UNION ".join(qp1)
                 clients_sales_after_last_settlement = await connection.fetch(q)
                 # Get client settlement mode
-                qp2 = ["SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=%s AND meta_key = ANY(array['settlement_relationship', 'name_brand'])" % cl['id']
+                qp2 = ["SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=%s AND meta_key = ANY(array['revenue_relationship', 'name_brand'])" % cl['id']
                         for cl in clients]
                 q = " UNION ".join(qp2)
                 clients_meta = await connection.fetch(q)
@@ -211,14 +211,14 @@ class Revenue(GlobalUser_BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Get settlement relation
-                q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key='settlement_relationship';"
-                revenue_settlement_relationship = await connection.fetchval(q, self.current_user)
+                q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key='revenue_relationship';"
+                revenue_relationship = await connection.fetchval(q, self.current_user)
                 # Get all the settlements made
                 q = "SELECT * FROM eg_global_revenue_settlement WHERE user_id=$1 ORDER BY date_created;"
                 past_revenue_settlements = await connection.fetch(q, self.current_user)
         data = {
             'past_revenue_settlements': [(r['amount'], str(r['date_created'])) for r in past_revenue_settlements],
-            'revenue_settlement_relationship': revenue_settlement_relationship
+            'revenue_relationship': revenue_relationship
             }
         return self.write_api_response(data)
 
@@ -226,13 +226,13 @@ class Revenue(GlobalUser_BaseHandler):
 class AddClient(GlobalUser_BaseHandler):
     @userLevel9
     async def get(self):
-        if self.get_argument('settlement_relationship', None) is not None:
+        if self.get_argument('revenue_relationship', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Get the Edugorilla settlement relationship from which his current offerings can be estimated
                     q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key=$2;"
-                    settlement_relationship = await connection.fetchval(q, self.current_user, 'settlement_relationship')
-            return self.write_api_response(settlement_relationship)
+                    revenue_relationship = await connection.fetchval(q, self.current_user, 'revenue_relationship')
+            return self.write_api_response(revenue_relationship)
 
     @userLevel9
     async def post(self):

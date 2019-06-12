@@ -5,14 +5,14 @@ window.onload = init();
 function init() {
     var url = "/api/v1/global_user/revenue";
     $.getJSON (url, function(resp) {
-        updateRelationShipCard(resp.result.data['revenue_settlement_relationship']);
+        updateRelationShipCard(resp.result.data['revenue_relationship']);
         updatePreviousSettlementCard(resp.result.data['past_revenue_settlements']);
     });
 }
 
-function updateRelationShipCard(revenue_settlement_relationship) {
-    revenue_settlement_relationship = JSON.parse(revenue_settlement_relationship);
-    $('#edugorilla_settlement_relationship .card-body').html(drawClientRelationShipTable(revenue_settlement_relationship));
+function updateRelationShipCard(revenue_relationship) {
+    revenue_relationship = JSON.parse(revenue_relationship);
+    $('#edugorilla_settlement_relationship .card-body').html(drawClientRelationShipTable(revenue_relationship));
 }
 
 function updatePreviousSettlementCard(past_revenue_settlements) {
@@ -32,9 +32,9 @@ function updatePreviousSettlementCard(past_revenue_settlements) {
     // $('#previous_settlements .card-body select').html(html);
 }
 
-function drawClientRelationShipTable(revenue_settlement_relationship) {
+function drawClientRelationShipTable(revenue_relationship) {
     var html = "";
-    if (revenue_settlement_relationship['model_code'] == 1) {
+    if (revenue_relationship['model_code'] == 1) {
         function sortOnKeys(dict) {
             // This function is to just make sure that pack types are listed in order (PT_1, PT_2, ...)
             var sorted = [];
@@ -48,9 +48,9 @@ function drawClientRelationShipTable(revenue_settlement_relationship) {
             }
             return tempDict;
         }
-        revenue_settlement_relationship['model_breakdown'] = sortOnKeys(revenue_settlement_relationship['model_breakdown']);
+        revenue_relationship['model_breakdown'] = sortOnKeys(revenue_relationship['model_breakdown']);
         // For each table
-        $.each(revenue_settlement_relationship['model_breakdown'], function(pack_type, packs) {
+        $.each(revenue_relationship['model_breakdown'], function(pack_type, packs) {
             // For each pack type
             var temp = "";
             $.each(packs, function(duration, base_val) {
@@ -79,13 +79,13 @@ function drawClientRelationShipTable(revenue_settlement_relationship) {
                 </table>
                 `;
         });
-    } else if(revenue_settlement_relationship['model_code'] == 2) {
+    } else if(revenue_relationship['model_code'] == 2) {
         html = `
             <form class="form-horizontal">
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Revenue Share %</label>
                     <div class="col-md-9">
-                        <input class="form-control" type="text" disabled="" placeholder=${revenue_settlement_relationship['model_breakdown']}>
+                        <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
                     </div>
                 </div>
             </form>

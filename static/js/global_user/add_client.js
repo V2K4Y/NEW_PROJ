@@ -16,7 +16,7 @@ function init() {
 }
 
 function pageLoadUpdates() {
-    var url = "/api/v1/global_user/addClient?settlement_relationship=1";
+    var url = "/api/v1/global_user/addClient?revenue_relationship=1";
     $.getJSON(url, function(resp) {
         var data = JSON.parse(resp.result.data);
         EDUGORILLA_RELATIONSHIP = data;
@@ -396,9 +396,9 @@ function getSettlementModel_EG2_AF2_Input() {
 // General static utility functions
 
 
-function getSettlementRelationShipTable(settlement_relationship) {
+function getSettlementRelationShipTable(revenue_relationship) {
     var html = "";
-    if (settlement_relationship['model_code'] == 1) {
+    if (revenue_relationship['model_code'] == 1) {
         var html = `
             <table class="table table-sm table-hover table-bordered text-center">
                 <thead class="thead-light">
@@ -415,11 +415,11 @@ function getSettlementRelationShipTable(settlement_relationship) {
                 <tbody>
                     <tr>
                         <th>30</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_1']['30']}</th>
+                        <th>${revenue_relationship['model_breakdown']['PT_1']['30']}</th>
                     </tr>
                     <tr>
                         <th>365</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_1']['365']}</th>
+                        <th>${revenue_relationship['model_breakdown']['PT_1']['365']}</th>
                     </tr>
                 </tbody>
             </table>
@@ -438,17 +438,17 @@ function getSettlementRelationShipTable(settlement_relationship) {
                 <tbody>
                     <tr>
                         <th>30</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_2']['30']}</th>
+                        <th>${revenue_relationship['model_breakdown']['PT_2']['30']}</th>
                     </tr>
                     <tr>
                         <th>365</th>
-                        <th>${settlement_relationship['model_breakdown']['PT_2']['365']}</th>
+                        <th>${revenue_relationship['model_breakdown']['PT_2']['365']}</th>
                     </tr>
                 </tbody>
             </table>`;
         // Without table responsiveness being on the outer div block, a table with 2 columns is not occupying 100% width of the parent container
         html = `<div class="table-responsive">${html}</div>`;
-    } else if(settlement_relationship['model_code'] == 2) {
+    } else if(revenue_relationship['model_code'] == 2) {
         var html = `
             <form class="form-horizontal">
                 <div class="form-group row justify-content-center text-center">
@@ -457,7 +457,7 @@ function getSettlementRelationShipTable(settlement_relationship) {
                         <div class="small text-muted">Percentage of selling price I receive from EduGorilla</div>
                     </label>
                     <div class="col-md-6">
-                        <input class="form-control" type="text" disabled="" placeholder=${settlement_relationship['model_breakdown']}>
+                        <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
                     </div>
                 </div>
             </form>

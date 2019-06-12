@@ -14,9 +14,9 @@ function pageLoadUpdates() {
     var url = "/api/v1/wl_admin/activity/ajax_revenue";
     $.getJSON(url, function (resp) {
         // Update current settlement relationship table
-        var settlement_relationship_table = getSettlementRelationShipTable(JSON.parse(resp.result.data.settlement_relationship), false);
-        $('#settlement_relationship .card-body').html(settlement_relationship_table);
-        $('#settlement_relationship').fadeIn(500);
+        var settlement_relationship_table = getSettlementRelationShipTable(JSON.parse(resp.result.data.revenue_relationship), false);
+        $('#revenue_relationship .card-body').html(settlement_relationship_table);
+        $('#revenue_relationship').fadeIn(500);
         // Update all revenue graph
         var sales_graph_ds = { 'amount': [], 'date': [] }
         $.each(resp.result.data.settlements, function(_, node) {
@@ -133,7 +133,7 @@ function getRevenueBreakdown() {
     date = encodeURIComponent(date);
     var url = `/api/v1/wl_admin/activity/ajax_revenue?revenue_breakdown=1&date=${date}`;
     $.getJSON(url, function (resp) {
-        var settlement_relationship = JSON.parse(resp.result.data['settlement_relationship']);
+        var revenue_relationship = JSON.parse(resp.result.data['revenue_relationship']);
         var settlement_breakdown = JSON.parse(resp.result.data['settlement_breakdown']);
         var html = `
             <div class="text-center">
@@ -149,9 +149,9 @@ function getRevenueBreakdown() {
             </div><br>
             `;
         // Get settlement relationship for that period
-        html += getSettlementRelationShipTable(settlement_relationship, true);
+        html += getSettlementRelationShipTable(revenue_relationship, true);
         // Draw breakdown for that period
-        html += getSettlementBreakdownTable(settlement_relationship, settlement_breakdown);
+        html += getSettlementBreakdownTable(revenue_relationship, settlement_breakdown);
         $('#choosen_period_earning').html(html);
     });
 }
@@ -161,9 +161,9 @@ function showFormattedDate(date) {
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
 
-function getSettlementRelationShipTable(revenue_settlement_relationship, padding_after_settlement_relationship) {
+function getSettlementRelationShipTable(revenue_relationship, padding_after_settlement_relationship) {
     var html = "";
-    if (revenue_settlement_relationship['model_code'] == 1) {
+    if (revenue_relationship['model_code'] == 1) {
         function sortOnKeys(dict) {
             // This function is to just make sure that pack types are listed in order (PT_1, PT_2, ...)
             var sorted = [];
@@ -177,9 +177,9 @@ function getSettlementRelationShipTable(revenue_settlement_relationship, padding
             }
             return tempDict;
         }
-        revenue_settlement_relationship['model_breakdown'] = sortOnKeys(revenue_settlement_relationship['model_breakdown']);
+        revenue_relationship['model_breakdown'] = sortOnKeys(revenue_relationship['model_breakdown']);
         // For each table
-        $.each(revenue_settlement_relationship['model_breakdown'], function(pack_type, packs) {
+        $.each(revenue_relationship['model_breakdown'], function(pack_type, packs) {
             // For each pack type
             var temp = "";
             $.each(packs, function(duration, base_val) {
@@ -208,13 +208,13 @@ function getSettlementRelationShipTable(revenue_settlement_relationship, padding
                 </table>
                 `;
         });
-    } else if(revenue_settlement_relationship['model_code'] == 2) {
+    } else if(revenue_relationship['model_code'] == 2) {
         html = `
             <form class="form-horizontal">
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Revenue Share %</label>
                     <div class="col-md-9">
-                        <input class="form-control" type="text" disabled="" placeholder=${revenue_settlement_relationship['model_breakdown']}>
+                        <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
                     </div>
                 </div>
             </form>
@@ -240,9 +240,9 @@ function getSettlementRelationShipTable(revenue_settlement_relationship, padding
     return html;
 }
 
-function getSettlementBreakdownTable(settlement_relationship, settlement_breakdown) {
+function getSettlementBreakdownTable(revenue_relationship, settlement_breakdown) {
     var table_html = "";
-    if(settlement_relationship['model_code'] == 1) {
+    if(revenue_relationship['model_code'] == 1) {
         // Fixed price settlement
         var html = "";
         $.each(settlement_breakdown, function(_, node) {
@@ -252,7 +252,7 @@ function getSettlementBreakdownTable(settlement_relationship, settlement_breakdo
                     <td class="text-muted">${node[0]}</td>
                     <td>${node[1]}</td>
                     <td>${node[2]}</td>
-                    <td>${settlement_relationship['model_breakdown'][node[0]][node[1]]}</td>
+                    <td>${revenue_relationship['model_breakdown'][node[0]][node[1]]}</td>
                     <td>${node[3]}</td>
                 </tr>
                 `;
@@ -273,7 +273,7 @@ function getSettlementBreakdownTable(settlement_relationship, settlement_breakdo
                     ${html}
                 </tbody>
             </table>`;
-    } else if (settlement_relationship['model_code'] == 2) {
+    } else if (revenue_relationship['model_code'] == 2) {
         // % based settlement
         var html = "";
         $.each(DS, function(_, node) {
