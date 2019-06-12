@@ -66,10 +66,16 @@ function getClientsDetails() {
 }
 
 function tabDetailsAction(client_id) {
+    // ###################################################
+    // Make sure to reset to old state
+    $('#owner_details_submit_button').fadeOut();
+    $('#owner_detail_edit_icon').fadeTo(400,1).tooltip('enable');
     if (TRANSACTION_GRAPH != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
         TRANSACTION_GRAPH.destroy();
     }
+    // ###################################################
+
     // Show modal
     $("#myTab li:first-child a").tab('show');
     // Get client id
@@ -361,9 +367,9 @@ function ownerDetailsEdit() {
     $('#owner_details').find('input').removeAttr('disabled');
     $('#owner_details').find('textarea').removeAttr('disabled');
     // Fade out the pencil icon (hiding would shake elements. hence fading out
-    $('#owner_detail_edit_icon').fadeTo(400, 0).tooltip('hide');
+    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+    $('#owner_detail_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
     // Add submit button
-    $('#owner_details_submit_button').fadeIn();
     $('#owner_details_submit_button').fadeIn();
 }
 
@@ -390,9 +396,9 @@ function submitOwnerDetails() {
             $('#owner_details').find('input').attr('disabled', true);
             $('#owner_details').find('textarea').attr('disabled', true);
             // Fade in the pencil icon
-            $('#owner_detail_edit_icon').fadeTo(400, 1)
+            $('#owner_detail_edit_icon').fadeTo(400, 1).tooltip('enable');
             // Hide the submit button
-            $('#owner_details_submit_button').fadeTo(1);
+            $('#owner_details_submit_button').fadeOut();
             // Show notification
             generateAlert(true, "Updated Successfully !");
         } else {
