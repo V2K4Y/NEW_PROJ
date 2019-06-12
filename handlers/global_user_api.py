@@ -148,6 +148,7 @@ class Clients(GlobalUser_BaseHandler):
                     q = '''
                         SELECT PT.amount, PT.date_created
                         FROM eg_%s_payment_transactions AS PT
+                        WHERE PT.coupon_id IS NULL
                         ORDER BY PT.date_created DESC;
                         ''' % client_id 
                     res = await connection.fetch(q)

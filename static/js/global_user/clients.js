@@ -136,15 +136,50 @@ function tabClientRelationshipAction() {
 }
 
 function tabGraphAction() {
+    $('#tab_transaction_empty').hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
     var url = `/api/v1/global_user/ajax_clients?show_graph&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
-        var sales_graph_ds = { 'amount': [], 'date': [], 'xAxisDate': [] }
-        $.each(response.result.data, function (index, data) {
-            sales_graph_ds['amount'].push(data[0]);
-            sales_graph_ds['date'].push(data[1]);
-            sales_graph_ds['xAxisDate'].push(new Date(data[1]).toLocaleDateString());
-        });
-        createGraph(sales_graph_ds);
+        var JSON_DATA = response.result.data;
+        if(!JSON_DATA.length) {
+            if (TRANSACTION_GRAPH != null) {
+                // Destroy the graph
+                TRANSACTION_GRAPH.destroy();
+            }
+            // Hide the canvass
+            $('#tab_transaction canvas').hide();
+            // Show the empty HTML
+            $('#tab_transaction_empty').fadeIn();
+            return;
+        }
+        // dataset is sorted in reverse chronological order.
+        var to_date = JSON_DATA[0][1];
+        var from_date = JSON_DATA[JSON_DATA.length - 1][1];
+        var sales_graph_ds = {
+            'amount': [],
+            'date': [],
+            'xAxisDate': [],
+            'total_amount': 0,
+            }
+        // ###############################################
+        var date_format = null;
+        var unit = null;
+        // Get days gap between initial & final transaction to decide the unit of x-axis
+        var no_of_days = getDaysGapBetweenDate(from_date, to_date);
+        if(no_of_days > 365) {
+            // Graph will be draw according to year;
+            date_format = 'YYYY';
+            unit = 'year';
+        } else if(no_of_days > 31) {
+            // Graph will be draw according to month
+            date_format = 'MMM YYYY';
+            unit = 'month';
+        } else {
+            // Graph will be draw according to day.
+            date_format = 'MMM D';
+            unit = 'day';
+        }
+        updateSalesGraphDS(JSON_DATA, sales_graph_ds, unit);
+        createGraph(sales_graph_ds, date_format, unit);
     });
 }
 
@@ -179,16 +214,18 @@ function tabCouponAction() {
         } else {
             html = '<b class="text-center text-danger">No coupons alloted</b>';
         }
-        console.log(html);
         $('#tab_coupons').html(html);
     });
 }
 
-function createGraph(sales_graph_ds) {
+function createGraph(sales_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+    $('#tab_transaction canvas').fadeIn();      // Show canvas that could be in hidden state
     // Showing graph initially makes the graph animation visible
-    $('#tab_transaction').fadeIn(500);
-
+    if (TRANSACTION_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        TRANSACTION_GRAPH.destroy();
+    }
     /*
     Also the width of graph has to be adjusted to prevent too much cluttering of points.
     And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
@@ -229,7 +266,8 @@ function createGraph(sales_graph_ds) {
                     type: 'time',
                     distribution: 'series',
                     time: {
-                        tooltipFormat: 'll h:mm a'
+                        tooltipFormat: date_format,
+                        unit: unit,
                     },
                     ticks: {
                         autoSkip: true,
@@ -247,8 +285,45 @@ function createGraph(sales_graph_ds) {
     TRANSACTION_GRAPH = myLineChart;
 }
 
+function updateSalesGraphDS(JSON_DATA, sales_graph_ds, unit) {
+    // Function to update sales graph dataset according to unit
+    // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
+    var unit_function_map = {
+        'day': function getCurrentDate(date) {
+            return (new Date(date)).toLocaleString('en-us', { month: 'short', day: 'numeric'});
+            },
+        'month': function getCurrentMonth(date) {
+            return (new Date(date)).toLocaleString('en-us', { year: 'numeric', month: 'short' });
+            },
+        'year': function getCurrentYear(date) {
+            return (new Date(date)).toLocaleString('en-us', { year: 'numeric' });
+            }
+        }
+    var prev_amount = 0;
+    var prev_date = undefined, current_date=undefined;
+    $.each(JSON_DATA, function (_, data) {
+        current_date = unit_function_map[unit](data[1]);
+        if(prev_date != current_date) {
+            if(prev_date != undefined) {
+                sales_graph_ds['amount'].push(prev_amount);
+                sales_graph_ds['date'].push(prev_date);
+            }
+            prev_date = current_date;
+            prev_amount = 0;
+        }
+        prev_amount += data[0];     // aggregate date of same year/month/day.
+    });
+    sales_graph_ds['amount'].push(prev_amount);
+    sales_graph_ds['date'].push(prev_date);
+}
 
 //######## UTILITY FUNCTIONS #################################
+
+function getDaysGapBetweenDate(from_date, to_date) {
+    from_date = new Date(from_date);
+    to_date = new Date(to_date);
+    return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+}
 
 function getCurrentClientId() {
     return $('#tab_deatils textarea[name=client_id]').val();
