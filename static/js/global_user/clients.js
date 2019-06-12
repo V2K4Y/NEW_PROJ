@@ -71,6 +71,7 @@ function getClientsDetails() {
 function tabDetailsAction(client_id) {
     // ###################################################
     // Make sure to reset to old state
+    $('#tab_coupons').html('');
     $('#owner_details_submit_button').fadeOut();
     $('#owner_detail_edit_icon').fadeTo(400,1).tooltip('enable');
     if (TRANSACTION_GRAPH != null) {
