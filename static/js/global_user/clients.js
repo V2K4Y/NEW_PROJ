@@ -72,12 +72,41 @@ function tabDetailsAction(client_id) {
     // Show modal
     $("#myTab li:first-child a").tab('show');
     // Get client id
-    $('#tab_deatils').find("textarea[name=client_id]").val(client_id)
+    $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
     // Update remainig details
     var url = `/api/v1/global_user/ajax_clients?client_detail&client_id=${client_id}`;
     $.getJSON(url, function(json_data) {
-        $.each(json_data.result.data , function(key,value) {
-            $('#tab_deatils').find(`textarea[name=${key}]`).val(value);
+        $.each(json_data.result.data , function(key, value) {
+            $('#tab_deatils').find(`[name=${key}]`).val(value);
+            if(key == 'json_owner_details') {
+                var owner_details = JSON.parse(value);
+                function genFormHTML(form_name, form_key_name, form_key_value, textarea=false) {
+                    var html_input = `<div class="col-md-9"><input class="form-control" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
+                    var html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
+                    var html = `
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">${form_name}</label>
+                        ${textarea ? html_textarea : html_input}
+                    </div>`;
+                    return html;
+                }
+                var owner_details_html = '';
+                // Name
+                owner_details_html += genFormHTML("Name", "owner_name", owner_details['name']);
+                // Phone
+                $.each(owner_details['numbers'], function(idx, number) {
+                    owner_details_html += genFormHTML(`Contact Number ${idx+1}`, `owner_number_${idx}`, number);
+                })
+                // Email
+                $.each(owner_details['emails'], function(idx, email) {
+                    owner_details_html += genFormHTML(`Contact E-Mail ${idx+1}`, `owner_email_${idx}`, email);
+                })
+                // Address
+                owner_details_html += genFormHTML("Address", "owner_address", owner_details['address'], true);
+                // Birthday
+                owner_details_html += genFormHTML("Birthday", "owner_birthday", owner_details['birthday']);
+                $('#owner_details').html(owner_details_html);
+            }
         });
     });
 }
@@ -326,7 +355,7 @@ function getDaysGapBetweenDate(from_date, to_date) {
 }
 
 function getCurrentClientId() {
-    return $('#tab_deatils textarea[name=client_id]').val();
+    return $('#tab_deatils input[name="client_id"]').val();
 }
 
 function showFormattedDate(date) {

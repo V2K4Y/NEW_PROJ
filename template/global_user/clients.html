@@ -16,6 +16,10 @@
 .canvasAreaWrapper {
     position: relative;
 }
+
+.modal-lg {
+    max-width: 80%;
+}
 </style>
 
 {% end %}
@@ -72,33 +76,29 @@
                             <!-- Details tab -->
                             <div role="tabpanel" class="tab-pane active" id="tab_deatils" aria-labelledby="nav_details">
                                 <form class="form-horizontal">
-                                    <div class="form-group row" style="display: none;">
-                                        <label class="col-md-3 col-form-label">Client Id</label>
-                                        <div class="col-md-9">
-                                            <textarea class="form-control" id="client_id" name="client_id" disabled>
-                                            </textarea>
-                                        </div>
-                                    </div>
+                                    <!-- Below client_id will be used for awareness of other operations -->
+                                    <input class="form-control" id="client_id" name="client_id" style="display: none;" disabled>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Brand Name</label>
-                                        <div class="col-md-9">
-                                            <textarea class="form-control" name="name_brand" disabled>
-                                            </textarea>
-                                        </div>
+                                        <div class="col-md-9"><input class="form-control" name="name_brand" disabled></div>
+                                    </div>
+                                    <hr />
+                                    <div class="text-center mb-3">
+                                        <div><b>Website Details</b></div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Contact Number</label>
-                                        <div class="col-md-9">
-                                            <textarea class="form-control" name="contact_no" disabled>
-                                            </textarea>
-                                        </div>
+                                        <div class="col-md-9"><input class="form-control" name="contact_no" disabled></div>
                                     </div>
                                     <div class="form-group row">
                                         <label class="col-md-3 col-form-label">Contact E-Mail</label>
-                                        <div class="col-md-9">
-                                            <textarea class="form-control" name="contact_email" disabled>
-                                            </textarea>
-                                        </div>
+                                        <div class="col-md-9"><input class="form-control" name="contact_email" disabled></div>
+                                    </div>
+                                    <hr />
+                                    <div class="text-center mb-3">
+                                        <div><b>Owner Details</b></div>
+                                    </div>
+                                    <div id="owner_details">
                                     </div>
                                 </form>
                             </div>

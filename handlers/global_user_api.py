@@ -93,7 +93,7 @@ class Clients(GlobalUser_BaseHandler):
 
         elif self.get_argument('client_detail', None) is not None:
             client_id = int(self.get_argument('client_id'))
-            keys = ('name_brand', 'contact_no', 'contact_email')
+            keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
