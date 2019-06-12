@@ -78,35 +78,43 @@ function updateRecentSales(clients_meta_reformed, recent_sales) {
     });
     // Update table
     var html = "";
-    $.each(recent_sales, function(_, node) {
-        html += `
-            <tr>
-                <td class="text-center">
-                    <div class="avatar">
-                    <img class="img-avatar" src="https://testseries.edugorilla.com/${clients_meta_reformed[node[0]].logo_header}" onerror="this.src='https://testseries.edugorilla.com/static/images/user_profile.png'">
-                    </div>
-                </td>
-                <td>
-                    <div>${clients_meta_reformed[node[0]].name_brand}</div>
-                </td>
-                <td>${node[2]}</td>
-                <td>${getTimeDifference(node[1])}</td>
-            </tr>`;
-    });
-    html = `
-        <table class="table table-responsive-sm table-hover table-outline mb-0 text-center">
-            <thead class="thead-light">
+    if(recent_sales.length){
+        $.each(recent_sales, function(_, node) {
+            html += `
                 <tr>
-                    <th><i class="icon-people"></i></th>
-                    <th>User</th>
-                    <th>Amount</th>
-                    <th>Activity</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${html}
-            </tbody>
-        </table>`;
+                    <td class="text-center">
+                        <div class="avatar">
+                        <img class="img-avatar" src="https://testseries.edugorilla.com/${clients_meta_reformed[node[0]].logo_header}" onerror="this.src='https://testseries.edugorilla.com/static/images/user_profile.png'">
+                        </div>
+                    </td>
+                    <td>
+                        <div>${clients_meta_reformed[node[0]].name_brand}</div>
+                    </td>
+                    <td>${node[2]}</td>
+                    <td>${getTimeDifference(node[1])}</td>
+                </tr>`;
+        });
+        html = `
+            <table class="table table-responsive-sm table-hover table-outline mb-0 text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th><i class="icon-people"></i></th>
+                        <th>Client</th>
+                        <th>Amount</th>
+                        <th>Activity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html}
+                </tbody>
+            </table>`;
+    } else {
+        html = `
+            <div class="text-center">
+                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                <div class="text-muted">No sales in this duration</div>
+            </div>`;
+    }
     $('#recent_sales .card-body').html(html);
     $('#recent_sales').fadeIn(500);
 }

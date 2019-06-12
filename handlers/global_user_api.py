@@ -53,7 +53,7 @@ class Homepage(GlobalUser_BaseHandler):
                 q = " UNION ".join(qp1)
                 res_total_sales_dist = await connection.fetch(q)
                 # Calculate recent sales figures (TODO: Query design highly unoptimized. Design change needed ASAP)
-                qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE amount > 0 ORDER BY date_created DESC LIMIT 10)" % (cl['id'], cl['id'])
+                qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE coupon_id IS NULL AND date_created > NOW() - INTERVAL '6 HOURS')" % (cl['id'], cl['id'])
                         for cl in clients]
                 q = " UNION ".join(qp1)
                 res_recent_sales = await connection.fetch(q)
