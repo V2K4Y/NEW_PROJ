@@ -44,7 +44,7 @@ function getClientsDetails() {
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
-                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#myModal" onclick="tabDetailsAction(${node[0]});">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, '${clients_meta_reformed[node[0]].name_brand}');">
                         <i class="fa fa-dot-circle-o"></i> Details</button>
                     </td>
                 </tr>`;
@@ -59,16 +59,13 @@ function getClientsDetails() {
                         <th>Actions</th>
                     </tr>
                 </thead>
-                
-                <tbody>
-                    ${html}
-                </tbody>
+                <tbody>${html}</tbody>
             </table>`;
         $("#client_table").html(html);
     });
 }
 
-function tabDetailsAction(client_id) {
+function tabDetailsAction(client_id, client_name) {
     // ###################################################
     // Make sure to reset to old state
     $('#tab_coupons').html('');
@@ -81,6 +78,7 @@ function tabDetailsAction(client_id) {
     // ###################################################
 
     // Show modal
+    $('#clients_detail_modal_label').html(client_name);
     $("#myTab li:first-child a").tab('show');
     // Get client id
     $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
@@ -91,12 +89,15 @@ function tabDetailsAction(client_id) {
             if(key == 'json_owner_details') {
                 // For owner_details key
                 var owner_details = JSON.parse(value);
-                function genFormHTML(form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
+                function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
                     var html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
                     var html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
                     var html = `
                     <div class="form-group row">
-                        <label class="col-md-3 col-form-label">${form_name}</label>
+                        <label class="col-md-3 col-form-label text-center">
+                            <i class="fa fa-${fontawesome_class} fa-lg"></i>
+                            <div class="small text-muted">${form_name}</div>
+                        </label>
                         ${textarea ? html_textarea : html_input}
                     </div>`;
                     return html;
@@ -105,19 +106,17 @@ function tabDetailsAction(client_id) {
                 // If you make any change here, make sure they are reflected there as well.
                 var owner_details_html = '';
                 // Name
-                owner_details_html += genFormHTML("Name", "owner_name", owner_details['name']);
+                owner_details_html += genFormHTML("user", "Name", "owner_name", owner_details['name']);
                 // Phone
-                $.each(owner_details['numbers'], function(idx, number) {
-                    owner_details_html += genFormHTML(`Contact Number ${idx+1}`, `owner_number_${idx}`, number);
-                })
+                owner_details_html += genFormHTML("phone", "Contact Number", "owner_number_0", owner_details['numbers'][0], "tel");
+                owner_details_html += genFormHTML("phone", "Alternate Number", "owner_number_1", owner_details['numbers'][1], "tel");
                 // Email
-                $.each(owner_details['emails'], function(idx, email) {
-                    owner_details_html += genFormHTML(`Contact E-Mail ${idx+1}`, `owner_email_${idx}`, email, "email");
-                })
+                owner_details_html += genFormHTML("envelope", "Primary Email", "owner_email_0", owner_details['emails'][0], "email");
+                owner_details_html += genFormHTML("envelope", "Secondary Email", "owner_email_1", owner_details['emails'][1], "email");
                 // Address
-                owner_details_html += genFormHTML("Address", "owner_address", owner_details['address'], null, true);
+                owner_details_html += genFormHTML("address-card-o", "Address", "owner_address", owner_details['address'], null, true);
                 // Birthday
-                owner_details_html += genFormHTML("Birthday", "owner_birthday", owner_details['birthday'], "date");
+                owner_details_html += genFormHTML("birthday-cake", "Birthday", "owner_birthday", owner_details['birthday'], "date");
                 $('#owner_details').html(owner_details_html);
             } else {
                 // For general keys
@@ -209,8 +208,7 @@ function tabClientRelationshipAction() {
                         <tbody>
                             ${temp}
                         </tbody>
-                    </table>
-                    `;
+                    </table>`;
             });
             $('#tab_client_relationship').html(html);
         } else if(data['model_code'] == 2) {
@@ -222,8 +220,7 @@ function tabClientRelationshipAction() {
                             <input class="form-control" type="text" disabled="" placeholder=${data['model_breakdown']}>
                         </div>
                     </div>
-                </form>
-            `;
+                </form>`;
             $('#tab_client_relationship').html(html);
         }
     });
@@ -302,7 +299,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
         $('.canvasAreaWrapper').css('width', container_width);
     }
     // Explicit height setting
-    $('.canvasAreaWrapper canvas').prop('height', 200);
+    $('.canvasAreaWrapper canvas').prop('height', 300);
     // Prepare chart
     var myLineChart = new Chart($('#tab_transaction canvas'), {
         responsive: true,
@@ -388,6 +385,12 @@ function ownerDetailsEdit() {
 }
 
 function submitOwnerDetails() {
+    // Check form validity
+    var form_handle = $('#owner_details').parent();
+    if(!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
     // The names used for form keys were also written in update function.
     // If you make any change here, make sure they are reflected there as well.
     var data = {

@@ -54,12 +54,12 @@ th, td {
 
 <!--Modal-->
 <div class="row">
-    <div class="modal fade modal-fullscreen w-100 h-100" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true"
+    <div class="modal fade modal-fullscreen w-100 h-100" id="clients_detail_modal" tabindex="-1" role="dialog" aria-labelledby="clients_detail_modal_label" aria-hidden="true"
         style="display: none;">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel">Client Details</h4>
+                <div class="modal-header text-center" style="display: unset;">
+                    <h4 class="modal-title" id="clients_detail_modal_label" style="display: inline;"></h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -86,11 +86,11 @@ th, td {
                         <div class="tab-content">
                             <!-- Details tab -->
                             <div role="tabpanel" class="tab-pane active" id="tab_deatils" aria-labelledby="nav_details">
-                                <form class="form-horizontal">
+                                <div class="form-horizontal">
                                     <!-- Below client_id will be used for awareness of other operations -->
                                     <input class="form-control" id="client_id" name="client_id" style="display: none;" disabled>
                                     <div class="form-group row">
-                                        <label class="col-md-3 col-form-label">Brand Name</label>
+                                        <label class="col-md-3 col-form-label text-center">Brand Name</label>
                                         <div class="col-md-9"><input class="form-control" name="name_brand" disabled></div>
                                     </div>
                                     <hr />
@@ -98,11 +98,18 @@ th, td {
                                         <div><b>Website Details</b></div>
                                     </div>
                                     <div class="form-group row">
-                                        <label class="col-md-3 col-form-label">Contact Number</label>
+                                        <label class="col-md-3 col-form-label text-center">
+                                            <!-- <span>Contact Number</span>&nbsp; -->
+                                            <i class="fa fa-phone fa-lg"></i>
+                                            <div class="small text-muted">Contact Number</div>
+                                        </label>
                                         <div class="col-md-9"><input class="form-control" name="contact_no" disabled></div>
                                     </div>
                                     <div class="form-group row">
-                                        <label class="col-md-3 col-form-label">Contact E-Mail</label>
+                                        <label class="col-md-3 col-form-label text-center">
+                                            <i class="fa fa-envelope fa-lg"></i>
+                                            <div class="small text-muted">Email</div>
+                                        </label>
                                         <div class="col-md-9"><input class="form-control" name="contact_email" disabled></div>
                                     </div>
                                     <hr />
@@ -114,14 +121,17 @@ th, td {
                                             </button>
                                         </div>
                                     </div>
-                                    <div id="owner_details">
-                                    </div>
-                                    <div id="owner_details_submit_button" style="display: none; text-align: center;">
-                                        <button class="btn btn-sm btn-primary" type="button" onclick="submitOwnerDetails();">
-                                            <i class="fa fa-dot-circle-o"></i> Submit
-                                        </button>
-                                    </div>
-                                </form>
+                                    <form>
+                                        <div id="owner_details">
+                                        </div>
+                                        <div id="owner_details_submit_button" style="display: none; text-align: center;">
+                                            <button class="btn btn-sm btn-primary" type="button" onclick="submitOwnerDetails();">
+                                                <i class="fa fa-dot-circle-o"></i> Submit
+                                            </button>
+                                            <input type="submit" style="display: none;">
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
                             <!-- Client Relationship tab -->
                             <div role="tabpanel" class="tab-pane" id="tab_client_relationship" aria-labelledby="nav_client_relationship">
