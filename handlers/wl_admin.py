@@ -80,7 +80,8 @@ COUPON_GROUP_PER_COUPON_PURCHASE_PRICE = {
     "1034" : 99,
     "1035" : 99,
     "1036" : 99,
-    "1037" : 99
+    "1037" : 99,
+    "1038" : 599
 }
 
 def getNormalizedCouponGroupPricePerCoupon(eg_hosttable_prefix):
