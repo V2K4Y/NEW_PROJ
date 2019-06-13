@@ -68,9 +68,11 @@ function getClientsDetails() {
 function tabDetailsAction(client_id, client_name) {
     // ###################################################
     // Make sure to reset to old state
-    // Details Tab Reset
+    // Details Tab Reset (below can happen when user exits the modal without saving)
     $('#owner_details_submit_button').fadeOut();
-    $('#owner_detail_edit_icon').fadeTo(400,1).tooltip('enable');
+    $('#owner_details_edit_icon').fadeTo(400,1).tooltip('enable');
+    $('#bank_account_details_submit_button').fadeOut();
+    $('#bank_account_details_edit_icon').fadeTo(400,1).tooltip('enable');
     // Coupons Allotted Tab Reset
     $('#tab_allotted_coupons').html('');
     // Coupons Group Prices Reset
@@ -91,45 +93,51 @@ function tabDetailsAction(client_id, client_name) {
     $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
     // Update remainig details
     var url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
-    $.getJSON(url, function(json_data) {
-        $.each(json_data.result.data , function(key, value) {
-            if(key == 'json_owner_details') {
-                // For owner_details key
-                var owner_details = JSON.parse(value);
-                function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
-                    var html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
-                    var html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
-                    var html = `
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label text-center">
-                            <i class="fa fa-${fontawesome_class} fa-lg"></i>
-                            <div class="small text-muted">${form_name}</div>
-                        </label>
-                        ${textarea ? html_textarea : html_input}
-                    </div>`;
-                    return html;
-                }
-                // The name of form keys used below are also used at submit to pick up data.
-                // If you make any change here, make sure they are reflected there as well.
-                var owner_details_html = '';
-                // Name
-                owner_details_html += genFormHTML("user", "Name", "owner_name", owner_details['name']);
-                // Phone
-                owner_details_html += genFormHTML("phone", "Contact Number", "owner_number_0", owner_details['numbers'][0], "tel");
-                owner_details_html += genFormHTML("phone", "Alternate Number", "owner_number_1", owner_details['numbers'][1], "tel");
-                // Email
-                owner_details_html += genFormHTML("envelope", "Primary Email", "owner_email_0", owner_details['emails'][0], "email");
-                owner_details_html += genFormHTML("envelope", "Secondary Email", "owner_email_1", owner_details['emails'][1], "email");
-                // Address
-                owner_details_html += genFormHTML("address-card-o", "Address", "owner_address", owner_details['address'], null, true);
-                // Birthday
-                owner_details_html += genFormHTML("birthday-cake", "Birthday", "owner_birthday", owner_details['birthday'], "date");
-                $('#owner_details').html(owner_details_html);
+    $.getJSON(url, function(resp) {
+        var json_data = resp.result.data;
+        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
+            // This is areally awesome function
+            var html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
+            var html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
+            var html_body = '';
+            if(fontawesome_class) {
+                html_body = `<i class="fa fa-${fontawesome_class} fa-lg"></i><div class="small text-muted">${form_name}</div>`;
             } else {
-                // For general keys
-                $('#tab_deatils').find(`[name=${key}]`).val(value);
+                html_body = `<div><b>${form_name}</b></div>`;
             }
-        });
+            var html = `
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label text-center">
+                    ${html_body}
+                </label>
+                ${textarea ? html_textarea : html_input}
+            </div>`;
+            return html;
+        }
+        var website_details_html="", owner_details_html = "", account_details_html = "";
+        /* Website Details */
+        website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
+        website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
+        website_details_html += genFormHTML("envelope", "Email", "contact_email", json_data['contact_email']);
+        /* Owner Details */
+        // The name of form keys used below are also used at submit to pick up data.
+        // If you make any change here, make sure they are reflected there as well.
+        var owner_details = JSON.parse(json_data['json_owner_details']);
+        owner_details_html += genFormHTML("user", "Name", "owner_name", owner_details['name']);
+        owner_details_html += genFormHTML("phone", "Contact Number", "owner_number_0", owner_details['numbers'][0], "tel");
+        owner_details_html += genFormHTML("phone", "Alternate Number", "owner_number_1", owner_details['numbers'][1], "tel");
+        owner_details_html += genFormHTML("envelope", "Primary Email", "owner_email_0", owner_details['emails'][0], "email");
+        owner_details_html += genFormHTML("envelope", "Secondary Email", "owner_email_1", owner_details['emails'][1], "email");
+        owner_details_html += genFormHTML("address-card-o", "Address", "owner_address", owner_details['address'], null, true);
+        owner_details_html += genFormHTML("birthday-cake", "Birthday", "owner_birthday", owner_details['birthday'], "date");
+        /* Account Details */
+        account_details_html += genFormHTML(null, "A/c Holder Name", "bank_ac_holder_name", json_data['bank_ac_holder_name']);
+        account_details_html += genFormHTML(null, "A/c Number", "bank_ac_no", json_data['bank_ac_no']);
+        account_details_html += genFormHTML(null, "IFSC Code", "bank_ifsc", json_data['bank_ifsc']);
+        account_details_html += genFormHTML(null, "Bank Name", "bank_name", json_data['bank_name']);
+        $('#website_details').html(website_details_html);
+        $('#owner_details').html(owner_details_html);
+        $('#bank_account_details').html(account_details_html);
     });
 }
 
@@ -445,9 +453,19 @@ function ownerDetailsEdit() {
     $('#owner_details').find('textarea').removeAttr('disabled');
     // Fade out the pencil icon (hiding would shake elements. hence fading out
     // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
-    $('#owner_detail_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    $('#owner_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
     // Add submit button
     $('#owner_details_submit_button').fadeIn();
+}
+
+function bankAccountDetailsEdit() {
+    // Remove diabled
+    $('#bank_account_details').find('input').removeAttr('disabled');
+    // Fade out the pencil icon (hiding would shake elements. hence fading out
+    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+    $('#bank_account_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    // Add submit button
+    $('#bank_account_details_submit_button').fadeIn();
 }
 
 function couponGroupPriceEdit() {
@@ -458,30 +476,6 @@ function couponGroupPriceEdit() {
     $('#coupon_group_price_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
     // Add submit button
     $('#coupon_group_price_submit_button').fadeIn();
-}
-
-function submitCouponGroupPriceEdit() {
-    var data = {};
-    $.each($('#tab_coupon_group_prices input'), function(_, node) {
-        data[node.name] = parseFloat(node.value);
-    });
-    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
-    $.post(url, JSON.stringify(data), function(resp) {
-        if(resp.status) {
-            // Disable the input form fields
-            $('#tab_coupon_group_prices').find('input').attr('disabled', true);
-            // Fade in the pencil icon
-            $('#coupon_group_price_edit_icon').fadeTo(400, 1).tooltip('enable');
-            // Hide the submit button
-            $('#coupon_group_price_submit_button').fadeOut();
-            // Show notification
-            generateAlert(true, "Updated Successfully !");
-        } else {
-            generateAlert(false, resp.msg);
-        }
-    }).fail(function() {
-        generateAlert(false, "Something went wrong");
-    })
 }
 
 function submitOwnerDetails() {
@@ -513,9 +507,57 @@ function submitOwnerDetails() {
             $('#owner_details').find('input').attr('disabled', true);
             $('#owner_details').find('textarea').attr('disabled', true);
             // Fade in the pencil icon
-            $('#owner_detail_edit_icon').fadeTo(400, 1).tooltip('enable');
+            $('#owner_details_edit_icon').fadeTo(400, 1).tooltip('enable');
             // Hide the submit button
             $('#owner_details_submit_button').fadeOut();
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    })
+}
+
+function submitBankAccountDetails() {
+    var data = {};
+    $.each($('#bank_account_details input'), function(_, node) {
+        data[node.name] = node.value;
+    });
+    var url = `/api/v1/global_user/ajax_clients?action=bank_account_details_submit&client_id=${getCurrentClientId()}`;
+    $.post(url, JSON.stringify(data), function(resp) {
+        if(resp.status) {
+            // Disable the input form fields
+            $('#bank_account_details').find('input').attr('disabled', true);
+            // Fade in the pencil icon
+            $('#bank_account_details_edit_icon').fadeTo(400, 1).tooltip('enable');
+            // Hide the submit button
+            $('#bank_account_details_submit_button').fadeOut();
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    })
+}
+
+function submitCouponGroupPriceEdit() {
+    var data = {};
+    $.each($('#tab_coupon_group_prices input'), function(_, node) {
+        data[node.name] = parseFloat(node.value);
+    });
+    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
+    $.post(url, JSON.stringify(data), function(resp) {
+        if(resp.status) {
+            // Disable the input form fields
+            $('#tab_coupon_group_prices').find('input').attr('disabled', true);
+            // Fade in the pencil icon
+            $('#coupon_group_price_edit_icon').fadeTo(400, 1).tooltip('enable');
+            // Hide the submit button
+            $('#coupon_group_price_submit_button').fadeOut();
             // Show notification
             generateAlert(true, "Updated Successfully !");
         } else {

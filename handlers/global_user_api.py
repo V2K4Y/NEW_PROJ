@@ -110,7 +110,7 @@ class Clients(GlobalUser_BaseHandler):
 
         elif action == 'client_detail':
             client_id = int(self.get_argument('client_id'))
-            keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details')
+            keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details', 'bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_key, meta_value
@@ -193,7 +193,17 @@ class Clients(GlobalUser_BaseHandler):
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
                     await connection.execute(q, json_data, 'json_owner_details', client_id)
             self.write_api_response(1)
-        
+
+        elif action == 'bank_account_details_submit':
+            json_data = escape.json_decode(self.request.body.decode())
+            data = ['bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name']
+            data = [(json_data[key], key, client_id) for key in data]
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
+                    await connection.executemany(q, data)
+            self.write_api_response(1)
+
         elif action == 'coupon_group_prices_submit':
             json_data = self.request.body.decode()
             async with self.settings['pool'].acquire() as connection:
