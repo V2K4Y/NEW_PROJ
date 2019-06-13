@@ -5,6 +5,13 @@
     th, td {
         vertical-align: middle !important;
     }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 </style>
 {% end %}
 
@@ -80,6 +87,15 @@
                 <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
             </div>
         </div>
+    </div>
+</div>
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
     </div>
 </div>
 {% end %}

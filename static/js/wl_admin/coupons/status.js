@@ -10,6 +10,12 @@ function init() {
     initializePurchasableCouponGroupsDetails();             // Initialize the data in global variable
     getCouponStatus();
     loadPurchasableCouponGroups();
+
+    // Generate alert if timestamp is in the argument and time gap is less than 5 seconds. That can only happen after a successfull payment.
+    var tst = getUrlArgument("tst");
+    if(tst && (Date.now() - parseInt(tst)) <= 5000 ) {
+        generateAlert(true, "Coupons purchased successfully !");
+    }
 }
 
 function getCouponStatus() {
@@ -193,7 +199,7 @@ function zeroPayHandler(url, formData) {
             };
             $.post(url, formData).done(function(resp) {
                 if(resp.status) {
-                    window.location.reload();
+                    successfullPaymentRedirect();
                 } else {
                     alert(resp.msg);
                 }
@@ -247,13 +253,40 @@ function razorpay_response(result) {
     }
     $.post(url, formData).done(function(resp) {
         if(resp.status) {
-            window.location.reload();
+            successfullPaymentRedirect();
         } else {
             alert(resp.msg);
         }
     }).fail(function() {
         alert("Error in razorpay post-payment request");
     });
+}
+
+function successfullPaymentRedirect() {
+    /*
+    This function appends a timestamp before redirecting to the same page.
+    Hence the init function will use that timestamp to show a success message if the time gap is less than a threshold.
+    */
+    // Extract current url without any query string and forward slash
+    var target_url = window.location.href.split('?')[0].replace(/\/$/, "");
+    // Append current timestamp
+    target_url += `?tst=${Date.now()}`;
+    // Redirect to this page. And at page load, if the timestamp value is less than 5 seconds then it will show a success message.
+    window.location.href = target_url;
+}
+
+// #######################################################################################
+
+
+function getUrlArgument(arg) {
+    var vars = {};
+    window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+    });
+    if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+    }
+    return "";
 }
 
 function generateAlert(status, msg) {
