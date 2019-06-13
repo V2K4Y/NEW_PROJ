@@ -47,57 +47,6 @@ SETTINGS_META_KEYS = {
 
 ##################################################################################################################
 
-COUPON_GROUP_PER_COUPON_PURCHASE_PRICE = {
-    "1000": 199,
-    "1001": 699,
-    "1002": 99,
-    "1003": 499,
-    "1006": 599,
-    "1009": 199,
-    "1013": 149,
-    "1014": 249,
-    "1010": 499,
-    "1011": 199,
-    "1015": 399,
-    "1016" : 99,
-    "1017" : 99,
-    "1018" : 99,
-    "1019" : 99,
-    "1020" : 99,
-    "1021" : 99,
-    "1022" : 99,
-    "1023" : 99,
-    "1024" : 99,
-    "1025" : 99,
-    "1026" : 99,
-    "1027" : 99,
-    "1028" : 99,
-    "1029" : 99,
-    "1030" : 99,
-    "1031" : 99,
-    "1032" : 99,
-    "1033" : 99,
-    "1034" : 99,
-    "1035" : 99,
-    "1036" : 99,
-    "1037" : 99,
-    "1038" : 599
-}
-
-def getNormalizedCouponGroupPricePerCoupon(eg_hosttable_prefix):
-    # For oswaalpublishers some coupons group should be sold at 0. These are all the school level coupon groups
-    # We have an after-sales agreement with them.
-    if eg_hosttable_prefix == 33:
-        copied_data = copy.deepcopy(COUPON_GROUP_PER_COUPON_PURCHASE_PRICE)
-        # All the school packages should be sold at 0
-        for cg in range(1016, 1037):
-            copied_data[str(cg)] = 0
-        return copied_data
-    else:
-        return COUPON_GROUP_PER_COUPON_PURCHASE_PRICE
-
-##################################################################################################################
-
 class HomePage(BaseHandler):
     @userLevel7
     def get(self):
@@ -2481,25 +2430,24 @@ class ajaxCoupons(BaseHandler):
         if action == "get_coupon_status_data":
             # this is used to get the status of the purchased coupons by wl_client
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.level_applicable::INTEGER, AC.active_count, TC.total_issued, CG.activation_code_only
-                        FROM eg_coupon_groups AS CG
-                        INNER JOIN (
-                            SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
-                            FROM eg_%s_coupons
-                            GROUP BY coupongroup_id
-                        ) AS TC
-                        ON TC.coupongroup_id = CG.ID
-                        INNER JOIN (
-                            SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
-                            FROM eg_%s_coupons
-                            WHERE activation_count < total_issueable
-                            AND expiry_date > now() AT TIME ZONE 'UTC'
-                            GROUP BY coupongroup_id
-                        ) AS AC
-                        ON AC.coupongroup_id = CG.ID;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                q = '''
+                    SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.level_applicable::INTEGER, AC.active_count, TC.total_issued, CG.activation_code_only
+                    FROM eg_coupon_groups AS CG
+                    INNER JOIN (
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
+                        FROM eg_%s_coupons
+                        GROUP BY coupongroup_id
+                    ) AS TC
+                    ON TC.coupongroup_id = CG.ID
+                    INNER JOIN (
+                        SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
+                        FROM eg_%s_coupons
+                        WHERE activation_count < total_issueable
+                        AND expiry_date > now() AT TIME ZONE 'UTC'
+                        GROUP BY coupongroup_id
+                    ) AS AC
+                    ON AC.coupongroup_id = CG.ID;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
             data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
@@ -2507,30 +2455,31 @@ class ajaxCoupons(BaseHandler):
 
         elif action == "get_purchasable_coupon_groups_price":
             # This is used to fill all coupon groups available in the dropdown for purchasing.
-            # Currently only type 3 coupons should be allwoed for purchase. Even the coupon issuer function is hard-coded with
-            # values that correspond to type 3 only
+            # Only the coupons of those groups will be allowed for purchase, which are purchasable and an entry exists for them in meta table json
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT id, group_name, group_code, validity::INTEGER FROM eg_coupon_groups WHERE purchasable=true ORDER BY group_code;"
-                    res = await connection.fetch(q)
-            normalized_coupon_purchase_proce = getNormalizedCouponGroupPricePerCoupon(self.eg_hosttable_prefix)
-            data = [[dt['id'], dt['group_name'], dt['validity'], normalized_coupon_purchase_proce[dt['group_code']]] for dt in res ]
+                # Get the coupons groups whose prices were agreed
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='coupon_group_prices';"
+                coupon_groups_price_data = escape.json_decode(await connection.fetchval(q, self.eg_hosttable_prefix))
+                coupon_groups_price_data = {int(key): value for key, value in coupon_groups_price_data.items()}     # Keys are expected to be integer ids
+                # Get the details of these coupon groups
+                q = "SELECT id, group_name, group_code, validity::INTEGER FROM eg_coupon_groups WHERE ID = ANY($1::int[]) AND purchasable=true ORDER BY group_code;"
+                result = await connection.fetch(q, coupon_groups_price_data.keys())
+            data = [[dt['id'], dt['group_name'], dt['validity'], coupon_groups_price_data[dt['id']]] for dt in result ]
             self.write_api_response(data)
 
         elif action == "get_purchasable_coupon_groups_details":
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Get all the coupons location and covered Levels that are activation_keys only
-                    q = '''
-                        SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id, EPMT.exam_id, EE.exam_name, EPMT.section_id, ES.section_name
-                        FROM eg_coupon_groups AS CG
-                        INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
-                        INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
-                        LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
-                        LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
-                        WHERE CG.activation_code_only = true ORDER BY EE.popularity, ES.popularity;
-                        '''
-                    coupon_groups_insight = await connection.fetch(q)
+                # Get all the coupons location and covered Levels that are activation_keys only
+                q = '''
+                    SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id, EPMT.exam_id, EE.exam_name, EPMT.section_id, ES.section_name
+                    FROM eg_coupon_groups AS CG
+                    INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
+                    INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
+                    LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
+                    LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
+                    WHERE CG.activation_code_only = true ORDER BY EE.popularity, ES.popularity;
+                    '''
+                coupon_groups_insight = await connection.fetch(q)
             data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)
 
@@ -2549,15 +2498,15 @@ class ajaxCoupons(BaseHandler):
                     q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                     user = await connection.fetchrow(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
-                    # get coupon group from id to calculate final amount
-                    q = "SELECT group_code FROM eg_coupon_groups WHERE ID=$1;"
-                    coupongroup_code = await connection.fetchval(q, coupongroup_id)
+                    # get coupon price data json
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='coupon_group_prices';"
+                    coupon_groups_price_data = escape.json_decode(await connection.fetchval(q, self.eg_hosttable_prefix))
 
-            # Calculate final amount from coupongroup_code & quantity
+            # Calculate final amount from per coupon price & quantity
+            per_coupon_price = coupon_groups_price_data[str(coupongroup_id)]
+            final_amount = per_coupon_price * quantity
+
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
-            normalized_coupon_purchase_proce = getNormalizedCouponGroupPricePerCoupon(self.eg_hosttable_prefix)
-            final_amount = normalized_coupon_purchase_proce[coupongroup_code] * quantity
-
             if final_amount > 0:
                 # pack is just kept so that the razorpay handler defined in api.py can be re-used
                 pack = {
