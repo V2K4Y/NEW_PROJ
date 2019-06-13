@@ -116,10 +116,16 @@ async def SSOUsingCrossDomainCookie(self):
     async with self.settings['pool'].acquire() as connection:
         q = "SELECT client_login_cookie_name, client_cookie_authentication_endpoint FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
         resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
+    if not resp:
+        # This can happen if the sso feature was enabled but the client wasn't registered from oauth page
+        return
+
     client_login_cookie_name = resp['client_login_cookie_name']
     client_cookie_authentication_endpoint = resp['client_cookie_authentication_endpoint']
 
     if not client_login_cookie_name or not client_cookie_authentication_endpoint:
+        # This can happen if the client was registered from the oauth page, but its cookie authentication endpoint
+        # details haven't been configured yet
         return
 
     # Check if main domain logged in cookie exists
