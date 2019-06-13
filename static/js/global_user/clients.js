@@ -147,15 +147,22 @@ function tabAllottedCouponAction() {
     $.getJSON(url, function(response) {
         var html = "", data = response.result.data;
         if(data.length) {
-            var html = "";
+            var html = "", exams_covered=null;
             $.each(data, function(_, row) {
+                if(row[0] in PURCHASABLE_COUPON_GROUP_DETAILS) {
+                    exams_covered = PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ');
+                } else {
+                    // This may happen for some coupon groups to achieve a functionlity but are otherwise not purchasable
+                    // Such group may cover all packages, hence no point of "validity" or "level_applicable".
+                    exams_covered = '-';
+                }
                 html += `
                     <tr>
                         <td>${row[1]}</td>
-                        <td>${row[6]}</td>
-                        <td>${row[5]}</td>
+                        <td>${row[6] ? row[6] : '<span class="small text-muted">not applicable</span>'}</td>
+                        <td>${row[5] ? row[5] : '<span class="small text-muted">not applicable</span>'}</td>
                         <td>
-                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ')}">
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${exams_covered}">
                                 <i class="fa fa-info-circle fa-lg"></i>
                             </button>
                         </td>
