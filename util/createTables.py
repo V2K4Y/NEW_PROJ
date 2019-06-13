@@ -1138,7 +1138,9 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                 'emails': ['', ''],
                 'address': '',
                 'birthday': ''
-            })]
+            })],
+            # The coupon groups used below are the standard coupon groups created for priviledged client
+            ['coupon_group_prices', json.dumps({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
     ]
 
     async with pool.acquire() as connection:
