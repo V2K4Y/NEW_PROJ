@@ -62,6 +62,7 @@ function getClientsDetails() {
                 <tbody>${html}</tbody>
             </table>`;
         $("#client_table").html(html);
+        $("#client_table").parent().parent().fadeIn();
     });
 }
 
