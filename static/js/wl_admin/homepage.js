@@ -102,16 +102,17 @@ function changeToLabelPieChart(evt, id_prefix) {
 }
 
 function prepareDeviceAndTestDataset(data) {
-    // default layout of signup, payment and exam distribution is same
     function makeObject() {
+        // default layout of signup, payment and exam distribution is same
         return {
             data_names: [],
             data_values: [],
             bg_colors: [],
         };
     }
-    // below function will group same dataset by device name
+    
     function prepareDeviceData(res_data) {
+        // this function will group same dataset by device name
         var final_data = {};
         var final_label_data = {};
         var total = 0;
