@@ -68,9 +68,16 @@ function getClientsDetails() {
 function tabDetailsAction(client_id, client_name) {
     // ###################################################
     // Make sure to reset to old state
-    $('#tab_coupons').html('');
+    // Details Tab Reset
     $('#owner_details_submit_button').fadeOut();
     $('#owner_detail_edit_icon').fadeTo(400,1).tooltip('enable');
+    // Coupons Allotted Tab Reset
+    $('#tab_allotted_coupons').html('');
+    // Coupons Group Prices Reset
+    $('#tab_coupon_group_prices').html('');
+    $('#coupon_group_price_submit_button').fadeOut();
+    $('#coupon_group_price_edit_icon').fadeTo(400,1).tooltip('enable');
+    // Transaction Graph Reset
     if (TRANSACTION_GRAPH != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
         TRANSACTION_GRAPH.destroy();
@@ -126,8 +133,8 @@ function tabDetailsAction(client_id, client_name) {
     });
 }
 
-function tabCouponAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=coupons_detail&client_id=${getCurrentClientId()}`;
+function tabAllottedCouponAction() {
+    var url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         var html = "", data = response.result.data;
         if(data.length) {
@@ -170,7 +177,66 @@ function tabCouponAction() {
                     <div class="text-muted">No Coupons Allotted</div>
                 </div>`;
         }
-        $('#tab_coupons').html(html);
+        $('#tab_allotted_coupons').html(html);
+        $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
+    });
+}
+
+function tabCouponGroupPricesAction() {
+    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(response) {
+        var html = "", data = response.result.data;
+        if(data.length) {
+            var html = "";
+            $.each(data, function(_, row) {
+                html += `
+                    <tr>
+                        <td>${row[1]}</td>
+                        <td>${row[2]}</td>
+                        <td>${row[3]}</td>
+                        <td>
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ')}">
+                                <i class="fa fa-info-circle fa-lg"></i>
+                            </button>
+                        </td>
+                        <td>
+                            <input class="form-control" type="number" name="${row[0]}" value="${row[4]}" disabled>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Coupon Group Name</th>
+                            <th>Validity (days)</th>
+                            <th>Level Applicable</th>
+                            <th>Exams Covered</th>
+                            <th>
+                                <span>Price Per Coupon</span>
+                                <button class="btn btn-square" id="coupon_group_price_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit coupon group prices" style="background-color: transparent;" onclick="couponGroupPriceEdit()">
+                                    <i class="icon-pencil icons mb-1"></i>
+                                </button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody">
+                        ${html}
+                    </tbody>
+                </table>
+                <div id="coupon_group_price_submit_button" style="display: none; text-align: center;">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="submitCouponGroupPriceEdit();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                </div>`;
+        } else {
+            html = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">Price is not set for any coupons. Client will not be able to purchase any coupon from the WL Admin Dashboard</div>
+                </div>`;
+        }
+        $('#tab_coupon_group_prices').html(html);
         $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
     });
 }
@@ -384,6 +450,40 @@ function ownerDetailsEdit() {
     $('#owner_details_submit_button').fadeIn();
 }
 
+function couponGroupPriceEdit() {
+    // Remove diabled
+    $('#tab_coupon_group_prices').find('input').removeAttr('disabled');
+    // Fade out the pencil icon (hiding would shake elements. hence fading out
+    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+    $('#coupon_group_price_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    // Add submit button
+    $('#coupon_group_price_submit_button').fadeIn();
+}
+
+function submitCouponGroupPriceEdit() {
+    var data = {};
+    $.each($('#tab_coupon_group_prices input'), function(_, node) {
+        data[node.name] = parseFloat(node.value);
+    });
+    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
+    $.post(url, JSON.stringify(data), function(resp) {
+        if(resp.status) {
+            // Disable the input form fields
+            $('#tab_coupon_group_prices').find('input').attr('disabled', true);
+            // Fade in the pencil icon
+            $('#coupon_group_price_edit_icon').fadeTo(400, 1).tooltip('enable');
+            // Hide the submit button
+            $('#coupon_group_price_submit_button').fadeOut();
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    })
+}
+
 function submitOwnerDetails() {
     // Check form validity
     var form_handle = $('#owner_details').parent();
@@ -425,6 +525,7 @@ function submitOwnerDetails() {
         generateAlert(false, "Something went wrong");
     })
 }
+
 
 //######## UTILITY FUNCTIONS #################################
 

@@ -91,7 +91,7 @@ class Clients(GlobalUser_BaseHandler):
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
             data = {'clients': clients, 'clients_meta': clients_meta}
             return self.write_api_response(data)
-        
+
         elif action == "get_purchasable_coupon_groups_details":
             async with self.settings['pool'].acquire() as connection:
                 # Get all the coupons location and covered Levels that are activation_keys only
@@ -122,7 +122,7 @@ class Clients(GlobalUser_BaseHandler):
             data = {x['meta_key']: x['meta_value'] for x in res}
             return self.write_api_response(data)
 
-        elif action == 'coupons_detail':
+        elif action == 'allotted_coupon_detail':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -148,6 +148,18 @@ class Clients(GlobalUser_BaseHandler):
             data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
             return self.write_api_response(data)
 
+        elif action == 'coupon_group_prices':
+            client_id = int(self.get_argument('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='coupon_group_prices';"
+                coupon_groups_price_data = escape.json_decode(await connection.fetchval(q, client_id))
+                coupon_groups_price_data = {int(key): value for key, value in coupon_groups_price_data.items()}     # Keys are expected to be integer ids
+                # Get the details of these coupon groups
+                q = "SELECT id, group_name, level_applicable::INTEGER, validity::INTEGER FROM eg_coupon_groups WHERE ID = ANY($1::int[]) AND purchasable=true ORDER BY group_code;"
+                res = await connection.fetch(q, coupon_groups_price_data.keys())
+            data = [(_['id'], _['group_name'], _['validity'], _['level_applicable'], coupon_groups_price_data[_['id']]) for _ in res]
+            return self.write_api_response(data)
+
         elif action == 'revenue_relationship_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
@@ -166,7 +178,7 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % client_id 
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-            data = [(int(data['amount']), str(data['date_created'])) for data in res]
+            data = [(int(_['amount']), str(_['date_created'])) for _ in res]
             return self.write_api_response(data)
     
     @userLevel9
@@ -180,6 +192,14 @@ class Clients(GlobalUser_BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
                     await connection.execute(q, json_data, 'json_owner_details', client_id)
+            self.write_api_response(1)
+        
+        elif action == 'coupon_group_prices_submit':
+            json_data = self.request.body.decode()
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
+                    await connection.execute(q, json_data, 'coupon_group_prices', client_id)
             self.write_api_response(1)
 
 
