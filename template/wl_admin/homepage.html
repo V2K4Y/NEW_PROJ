@@ -9,6 +9,27 @@
         left: 50%;
         transform: translateX(-50%);
     }
+
+    /* For legend styling */
+    .chart-legend span {
+        display: inline-block;
+        width: 30px;
+        height: 10px;
+        margin-right: 5px;
+    }
+    .chart-legend {
+        height:60px;
+        overflow:auto;
+    }
+
+    /* Make left arrow attractive */
+    .left-arrow {
+        display:none;
+        float:left;
+        color:black;
+        font-weight:bold;
+        cursor:pointer;
+    }
 </style>
 {% end %}
 
@@ -38,25 +59,57 @@
     </div>
 </div>
 <div class="row justify-content-center">
-    <div class="col-md-6 col-sm-6">
+    <div class="col-md-4 col-sm-4">
         <div class="card ">
-            <div class="card-header text-center">Tests Distribution
+            <div class="card-header text-center">
+                <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
+                Signup Distribution
+            </div>
+            <div class="card-body text-center" style="float:left;">
+                <div id="signup_dist_legend" class="chart-legend text-center">
+                </div>
+                <div id="signup_label_dist_legend" class="chart-legend text-center" style="display:none;">
+                </div>
+                <div id="wrapper" style="position: relative; height: 30vh">
+                    <canvas id="signup_dist" width="717" height="400" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'signup');"></canvas>
+                    <canvas id="signup_label_dist" class="chartjs-render-monitor" style="display: none;"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-4">
+        <div class="card ">
+            <div class="card-header text-center">
+                <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
+                Payment Distribution
             </div>
             <div class="card-body text-center ">
-                    <div id="wrapper" style="position: relative; height: 50vh">
-                    <canvas id="exam_dist" width="717" height="400" class="chartjs-render-monitor" style="display: block; width: 717px; height: 400px;"></canvas>
-                    </div>
+                <div id="payment_dist_legend" class="chart-legend text-center">
+                </div>
+                <div id="payment_label_dist_legend" class="chart-legend text-center" style="display:none;">
+                </div>
+                <div id="wrapper" style="position: relative; height: 30vh" >
+                    <canvas id="payment_dist" width="717" height="400" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'payment');"></canvas>
+                    <canvas id="payment_label_dist" class="chartjs-render-monitor" style="display: none;"></canvas>
+                </div>
             </div>
         </div>
     </div>
 </div>
-<!-- Alert -->
-<div class="egAlertTop justify-content-center" style="display: none;">
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <strong></strong>
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
+<div class="row justify-content-center">
+    <div class="col-md-4 col-sm-4">
+        <div class="card ">
+            <div class="card-header text-center">Tests Distribution
+            </div>
+            <div class="card-body text-center">
+                <div id="exam_dist_legend" class="chart-legend text-center">
+                </div>
+                <div id="wrapper" style="position: relative; height: 30vh;">
+                    <canvas id="exam_dist" class="chartjs-render-monitor"></canvas>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% end %}

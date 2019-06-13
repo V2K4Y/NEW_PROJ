@@ -1918,7 +1918,24 @@ class ajaxHomePage(BaseHandler):
                ORDER BY L0.popularity;
                ''' % self.eg_hosttable_prefix
                exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])]
-        data = {'user_count': user_count, 'test_count': test_count, 'exam_dist': exam_dist}
+               
+               # extract data for signup_distribution
+               q = '''
+               SELECT xda_device, count(user_name)
+               FROM eg_%s_users 
+               GROUP BY xda_device;
+               ''' % (self.eg_hosttable_prefix)
+               signup_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q)]
+
+               # extract data for payment_distribution
+               q = '''
+               SELECT xda_device, count(user_id)
+               FROM eg_%s_payment_transactions
+               GROUP BY xda_device;
+               ''' % (self.eg_hosttable_prefix)
+               payment_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q)]
+
+        data = {'user_count': user_count, 'test_count': test_count, 'exam_dist': exam_dist, 'signup_dist': signup_dist, 'payment_dist': payment_dist}
         self.write(data)
 
 
