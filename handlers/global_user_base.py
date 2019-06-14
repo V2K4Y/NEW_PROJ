@@ -20,6 +20,24 @@ import urllib.parse
 from urllib.parse import urlencode
 
 
+USER_ROLES = {
+    # CSM TEAM
+    7: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
+                'Homepage': {'get'},
+                'Clients': {'get'}
+            },
+            'handlers.global_user_api': {
+                'Homepage': {'get'},
+                'Clients': {'get'},
+            }
+        },
+    }
+}
+
+
 class GlobalUser_BaseHandler(RequestHandler):
     async def prepare(self):
         '''
@@ -188,10 +206,12 @@ class GlobalUser_BaseHandler(RequestHandler):
             }
         self.write(resp)
 
-def userLevel9(method):
+
+def userAccessRoleManager(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        if not(self.current_user and int(self.access_level) <= 9):
+        # Check user login
+        if not self.current_user:
             url = self.settings['login_url_global_user']
             if "?" not in url:
                 if urllib.parse.urlsplit(url).scheme:
@@ -202,6 +222,11 @@ def userLevel9(method):
                     next_url = self.request.uri
                 url += "?" + urlencode(dict(next=next_url))
             self.redirect(url)
-            return None
-        return method(self, *args, **kwargs)
+        # Allow only if access is granted. Three paramerers are used to check that: "self.__module__", "self.__class__.__name__", "method.__name__"
+        if method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
+                get(self.__module__, dict()).\
+                get(self.__class__.__name__, set()):
+            return method(self, *args, **kwargs)
+        else:
+            self.write_api_response("", False, "Access not allowed")
     return wrapper

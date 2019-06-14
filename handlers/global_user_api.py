@@ -1,5 +1,5 @@
 from .global_user_base import GlobalUser_BaseHandler
-from .global_user_base import userLevel9
+from .global_user_base import userAccessRoleManager
 from tornado.web import escape, HTTPError
 from tornado.web import escape
 
@@ -32,7 +32,7 @@ class LoginHandler(GlobalUser_BaseHandler):
 
 
 class Homepage(GlobalUser_BaseHandler):
-    @userLevel9
+    @userAccessRoleManager
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -68,7 +68,7 @@ class Homepage(GlobalUser_BaseHandler):
 
 
 class Clients(GlobalUser_BaseHandler):
-    @userLevel9
+    @userAccessRoleManager
     async def get(self):
         action = self.get_argument('action')
 
@@ -181,7 +181,7 @@ class Clients(GlobalUser_BaseHandler):
             data = [(int(_['amount']), str(_['date_created'])) for _ in res]
             return self.write_api_response(data)
     
-    @userLevel9
+    @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
         client_id = int(self.get_argument('client_id'))
@@ -214,7 +214,7 @@ class Clients(GlobalUser_BaseHandler):
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
-    @userLevel9
+    @userAccessRoleManager
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -262,7 +262,7 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
 
 
 class Revenue(GlobalUser_BaseHandler):
-    @userLevel9
+    @userAccessRoleManager
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -280,7 +280,7 @@ class Revenue(GlobalUser_BaseHandler):
 
 
 class AddClient(GlobalUser_BaseHandler):
-    @userLevel9
+    @userAccessRoleManager
     async def get(self):
         if self.get_argument('revenue_relationship', None) is not None:
             async with self.settings['pool'].acquire() as connection:
@@ -290,6 +290,6 @@ class AddClient(GlobalUser_BaseHandler):
                     revenue_relationship = await connection.fetchval(q, self.current_user, 'revenue_relationship')
             return self.write_api_response(revenue_relationship)
 
-    @userLevel9
+    @userAccessRoleManager
     async def post(self):
         pass
