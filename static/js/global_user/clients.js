@@ -167,7 +167,7 @@ function tabAllottedCouponAction() {
                             </button>
                         </td>
                         <td>${row[2]}</td>
-                        <td>${row[3] != null ? 0 : row[3]}</td>
+                        <td>${row[3] != null ? row[3] : 0}</td>
                     </tr>`;
             });
             html = `
