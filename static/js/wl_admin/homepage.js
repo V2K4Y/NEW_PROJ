@@ -115,22 +115,21 @@ function prepareDeviceAndTestDataset(data) {
         // this function will group same dataset by device name
         var final_data = {};
         var final_label_data = {};
-        var total_label_data = {};
         var total = 0;
         $.each(res_data, function (_, node) {
             var device = node[0].split("|");
             if(device[0].trim() == '') {
-                return true;
+                device[0] = 'Others';
             }
             total += node[1];
             (final_data[device[0]] == undefined) ? final_data[device[0]] = node[1]: final_data[device[0]] += node[1];
-            if(device.length == 3 && device[2].trim() != '') {
-                if(final_label_data[device[0]] == undefined) {
-                    final_label_data[device[0]] = {};
-                }
-                (total_label_data[device[0]] == undefined) ? total_label_data[device[0]] = node[1]: total_label_data[device[0]] += node[1];
-                (final_label_data[device[0]][device[2]] == undefined) ? final_label_data[device[0]][device[2]] = node[1]: final_label_data[device[0]][device[2]] += node[1];
+            if(device.length < 3 || device[2].trim() == '') {
+                device[2] = 'Others'
             }
+            if(final_label_data[device[0]] == undefined) {
+                final_label_data[device[0]] = {};
+            }
+            (final_label_data[device[0]][device[2]] == undefined) ? final_label_data[device[0]][device[2]] = node[1]: final_label_data[device[0]][device[2]] += node[1];
         });
         var res_dist = {
             final_dist: makeObject(),
@@ -145,7 +144,7 @@ function prepareDeviceAndTestDataset(data) {
             res_dist.final_label_dist[device] = makeObject();
             $.each(value, function(node1, node2) {
                 res_dist.final_label_dist[device].data_names.push(node1);
-                res_dist.final_label_dist[device].data_values.push(((node2 / total_label_data[device]) * 100).toFixed(2));
+                res_dist.final_label_dist[device].data_values.push(((node2 / final_data[device]) * 100).toFixed(2));
                 res_dist.final_label_dist[device].bg_colors.push(getRandomColorHex2());
             });
         });
@@ -159,7 +158,11 @@ function prepareDeviceAndTestDataset(data) {
         total += value[1];
     });
     $.each(data.exam_dist, function(_, value) {
-        deviceAndTestData.exam_dist.data_names.push(value[0]);
+        var exam = value[0].trim();
+        if(exam == '') {
+            exam = "Others"
+        }
+        deviceAndTestData.exam_dist.data_names.push(exam);
         deviceAndTestData.exam_dist.data_values.push(((value[1] / total) * 100).toFixed(2));
         deviceAndTestData.exam_dist.bg_colors.push(getRandomColorHex2());
     });
