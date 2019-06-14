@@ -31,7 +31,7 @@ USER_ROLES = {
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
-                'Clients': {'get'},
+                'Clients': {'get', 'post'},
             }
         },
     }

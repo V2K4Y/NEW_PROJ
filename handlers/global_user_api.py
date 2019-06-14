@@ -35,29 +35,36 @@ class Homepage(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Get registered clients
+            if self.access_level == 9:
+                # AFFILIATE - Get only registered clients
                 q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
                 clients = await connection.fetch(q, self.current_user)
-                # Get clients meta
-                q = '''
-                    SELECT client_id, meta_key, meta_value
-                    FROM eg_whitelabel_client_meta
-                    WHERE client_id = ANY($1::int[])
-                    AND meta_key = ANY($2::text[]);
-                    '''
-                clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
-                # Calculate total sales figures  (TODO: Query design highly unoptimized. Design change needed ASAP)
-                qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
-                        for cl in clients]
-                q = " UNION ".join(qp1)
-                res_total_sales_dist = await connection.fetch(q)
-                # Calculate recent sales figures (TODO: Query design highly unoptimized. Design change needed ASAP)
-                qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE coupon_id IS NULL AND date_created > NOW() - INTERVAL '6 HOURS')" % (cl['id'], cl['id'])
-                        for cl in clients]
-                q = " UNION ".join(qp1)
-                res_recent_sales = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Gathering sales data")
+            elif self.access_level == 7:
+                # CSM TEAM
+                q = "SELECT ID FROM eg_whitelabel_clients;"
+                clients = await connection.fetch(q)
+            else:
+                return self.write_api_response("", False, "Invalid access level")
+
+            # Get clients meta
+            q = '''
+                SELECT client_id, meta_key, meta_value
+                FROM eg_whitelabel_client_meta
+                WHERE client_id = ANY($1::int[])
+                AND meta_key = ANY($2::text[]);
+                '''
+            clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
+            # Calculate total sales figures  (TODO: Query design highly unoptimized. Design change needed ASAP)
+            qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
+                    for cl in clients]
+            q = " UNION ".join(qp1)
+            res_total_sales_dist = await connection.fetch(q)
+            # Calculate recent sales figures (TODO: Query design highly unoptimized. Design change needed ASAP)
+            qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE coupon_id IS NULL AND date_created > NOW() - INTERVAL '6 HOURS')" % (cl['id'], cl['id'])
+                    for cl in clients]
+            q = " UNION ".join(qp1)
+            res_recent_sales = await connection.fetch(q)
+            self.settings['log'].info(" ## DB_CALL: Gathering sales data")
 
         clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
         total_sales_dist = [(row['client_id'], float(row['total'])) for row in res_total_sales_dist]
@@ -74,10 +81,17 @@ class Clients(GlobalUser_BaseHandler):
 
         if action == 'all_clients_list':
             async with self.settings['pool'].acquire() as connection:
-                # Get registered clients
-                q = "SELECT ID, date_created FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY date_created;"
-                clients = await connection.fetch(q, self.current_user)
-                self.settings['log'].info(" ## DB_CALL: Gathering registered clients")
+                if self.access_level == 9:
+                    # AFFILIATE - Get only registered clients
+                    q = "SELECT ID, date_created FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY date_created;"
+                    clients = await connection.fetch(q, self.current_user)
+                elif self.access_level == 7:
+                    # CSM TEAM
+                    q = "SELECT ID, date_created FROM eg_whitelabel_clients ORDER BY date_created;"
+                    clients = await connection.fetch(q)
+                else:
+                    return self.write_api_response("", False, "Invalid access level")
+
                 # Get clients meta
                 q = '''
                     SELECT client_id, meta_key, meta_value
@@ -180,7 +194,7 @@ class Clients(GlobalUser_BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
             data = [(int(_['amount']), str(_['date_created'])) for _ in res]
             return self.write_api_response(data)
-    
+
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
