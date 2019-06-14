@@ -20,6 +20,7 @@
         <label for="inputPassword" class="sr-only">Password</label>
         <input type="password" name="password" id="inputPassword" class="form-control" placeholder="Password" required="">
         <br>
+        <input type="submit" style="display: none;">
         <button class="btn btn-lg btn-primary btn-block" type="button" onclick="loginCheck();">Login</button>
         <br>
         <p class="text-muted">© 2019 EduGorilla Community Pvt. Ltd.</p>
@@ -39,6 +40,11 @@
         return "";
     }
     function loginCheck() {
+        var form_handle = $('form');
+        if(!form_handle[0].checkValidity()) {
+            form_handle.find(':submit').click();
+            return;
+        }
         var formData = new FormData($('form')[0]);
         var url = "/api/v1/global_user/login";
         $.ajax({
@@ -65,6 +71,17 @@
             }
         });
     }
+    $("form").submit(function(e){
+        // Prevent default submit behavious by invisible submit button
+        return false;
+    })
+    $('input').keypress(function (e) {
+        // Allow exclusive submit handler to be called on submit
+        console.log('e.which:', e.which);
+        if (e.which == 13) {
+            loginCheck();
+        }
+    });
 </script>
 
 </html>
