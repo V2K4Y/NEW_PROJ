@@ -68,7 +68,7 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
                         $(`#${id}_legend`).css('height', "130px");
                     }
                     $(chart.legend.legendItems).each(function(index, legend) {
-                        text.push(`<div style="padding:0 5px;display:inline-block;">`);
+                        text.push(`<div id="${id}_index" style="padding:0 5px;display:inline-block;">`);
                         text.push('<span style="background-color:' + legend.fillStyle + ';"></span>');
                         text.push(legend.text);
                         text.push("</div> ");
@@ -95,9 +95,11 @@ function changeToLabelPieChart(evt, id_prefix) {
     if(activePoints.length) {
         var clickedElementindex = activePoints[0]["_index"];
         var label = $(`#${id_prefix}_dist`).data('graph').data.labels[clickedElementindex];
-        toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
-        $(`#back_${id_prefix}`).show();
-        drawPieChart(deviceAndTestData[`${id_prefix}_label_dist`][label], `${id_prefix}_label_dist`);
+        if(label in deviceAndTestData[`${id_prefix}_label_dist`]) {
+            toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
+            $(`#back_${id_prefix}`).show();
+            drawPieChart(deviceAndTestData[`${id_prefix}_label_dist`][label], `${id_prefix}_label_dist`);
+        }
     }
 }
 
@@ -115,22 +117,37 @@ function prepareDeviceAndTestDataset(data) {
         // this function will group same dataset by device name
         var data_grouped_by_device = {};
         var data_grouped_by_label = {};
-        var totalDevice = 0;
+        var total_device = 0;
+        
+        // If any known device is found then Unknown devices will not be displayed on pie chart
+        // otherwise only unknown devices will be displayed with label "Unknown device"
+        var dont_consider_unknown_device = false;
+        $.each(res_data, function (_, node) {
+            if(node[0] != "") {
+                dont_consider_unknown_device = true;
+                return false;
+            }
+        });
+
         $.each(res_data, function (_, node) {
             var device = node[0].split("|");
             // device can be empty so ignore it
             if(device[0].trim() == '') {
-                return true;
+                if(dont_consider_unknown_device) {
+                    return;
+                } else {
+                    device[0] = "unknown device";
+                }
             }
-            totalDevice += node[1];
             if(device[0] in data_grouped_by_device) {
                 data_grouped_by_device[device[0]] += node[1];
             } else {
                 data_grouped_by_device[device[0]] = node[1];
             }
+            total_device += node[1];
             // device package cannot be empty, if not given there will be '-'. Ignore all these packages  
             if(device.length < 3 || device[2].trim() == '-') {
-                return true;
+                return;
             }
             if(!(device[0] in data_grouped_by_label)) {
                 data_grouped_by_label[device[0]] = {};
@@ -147,7 +164,7 @@ function prepareDeviceAndTestDataset(data) {
         };
         $.each(data_grouped_by_device, function(device, value) {
             final_device_dist.device_dist.data_names.push(device);
-            final_device_dist.device_dist.data_values.push(((value / totalDevice) * 100).toFixed(2));
+            final_device_dist.device_dist.data_values.push(((value / total_device) * 100).toFixed(2));
             final_device_dist.device_dist.bg_colors.push(getRandomColorHex2());
         });
         $.each(data_grouped_by_label, function(device, value) {
