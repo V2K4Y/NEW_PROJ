@@ -159,15 +159,15 @@ function tabAllottedCouponAction() {
                 html += `
                     <tr>
                         <td>${row[1]}</td>
-                        <td>${row[6] ? row[6] : '<span class="small text-muted">not applicable</span>'}</td>
-                        <td>${row[5] ? row[5] : '<span class="small text-muted">not applicable</span>'}</td>
+                        <td>${row[6] != null ? row[6] : '<span class="small text-muted">not applicable</span>'}</td>
+                        <td>${row[5] != null ? row[5] : '<span class="small text-muted">not applicable</span>'}</td>
                         <td>
                             <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="${exams_covered}">
                                 <i class="fa fa-info-circle fa-lg"></i>
                             </button>
                         </td>
                         <td>${row[2]}</td>
-                        <td>${row[3] == null ? 0 : row[3]}</td>
+                        <td>${row[3] != null ? 0 : row[3]}</td>
                     </tr>`;
             });
             html = `
