@@ -37,7 +37,7 @@ function drawGraph() {
 
 function drawPieChart(dataset, id, pointer_on_hover = false) {
     // Funtion to draw pie chart on Canvas
-    if (dataset.data_values.length) {
+    if (dataset != undefined && dataset.data_values.length) {
         var pieChart = new Chart($(`#${id}`), {
             type: 'pie',
             animationEnabled: true,
@@ -115,15 +115,20 @@ function prepareDeviceAndTestDataset(data) {
         // this function will group same dataset by device name
         var final_data = {};
         var final_label_data = {};
+        var total_label_data = {};
         var total = 0;
         $.each(res_data, function (_, node) {
             var device = node[0].split("|");
+            if(device[0].trim() == '') {
+                return true;
+            }
             total += node[1];
             (final_data[device[0]] == undefined) ? final_data[device[0]] = node[1]: final_data[device[0]] += node[1];
-            if(device.length == 3) {
+            if(device.length == 3 && device[2].trim() != '') {
                 if(final_label_data[device[0]] == undefined) {
                     final_label_data[device[0]] = {};
                 }
+                (total_label_data[device[0]] == undefined) ? total_label_data[device[0]] = node[1]: total_label_data[device[0]] += node[1];
                 (final_label_data[device[0]][device[2]] == undefined) ? final_label_data[device[0]][device[2]] = node[1]: final_label_data[device[0]][device[2]] += node[1];
             }
         });
@@ -140,7 +145,7 @@ function prepareDeviceAndTestDataset(data) {
             res_dist.final_label_dist[device] = makeObject();
             $.each(value, function(node1, node2) {
                 res_dist.final_label_dist[device].data_names.push(node1);
-                res_dist.final_label_dist[device].data_values.push(((node2 / final_data[device]) * 100).toFixed(2));
+                res_dist.final_label_dist[device].data_values.push(((node2 / total_label_data[device]) * 100).toFixed(2));
                 res_dist.final_label_dist[device].bg_colors.push(getRandomColorHex2());
             });
         });
@@ -174,7 +179,9 @@ function showMainPieChart(id_prefix) {
     // This function will hide signup_label and payment_label chart and display signup and payment chart according to id_prefix
     // id_prefix will be signup in case of signup chart
     // and payment in case of payment chart
-    $(`#${id_prefix}_label_dist`).data('graph').destroy();
+    if ($(`#${id_prefix}_label_dist`).data('graph')) {
+        $(`#${id_prefix}_label_dist`).data('graph').destroy();
+    }
     toggleCanvas(`#${id_prefix}_label_dist`, `#${id_prefix}_dist`);
     $(`#back_${id_prefix}`).hide();
 }
@@ -183,8 +190,11 @@ function toggleCanvas(id1, id2) {
     // funtion to decide which pie chart should be displayed on the canvas.
     $(`${id1}_legend`).hide();
     $(id1).hide();
+    $(`${id1}_wrapper`).hide();
+    
     $(`${id2}_legend`).show();
     $(id2).show();
+    $(`${id2}_wrapper`).show();
 }
 
 function getRandomColorHex1(name) {
