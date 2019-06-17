@@ -104,6 +104,32 @@ function changeToLabelPieChart(evt, id_prefix) {
 }
 
 function prepareDeviceAndTestDataset(data) {
+    function sortDeviceAndTestData(dataset, total_value) {
+        // Sort device data in non increasing order
+        var dist = [];
+        $.each(dataset, function(device, value) {
+            dist.push({
+                label: device,
+                data:  parseFloat(((value / total_value) * 100).toFixed(2)),
+            });
+        });
+        var device_data = dist.sort(function(a, b) {
+            return b.data - a.data;
+        });
+        return device_data;
+    }
+    
+    function populateDataset(dataset) {
+        // populate deviceAndTestDataset
+        var res_dataset = makeObject();
+        $.each(dataset, function() {
+            res_dataset.data_names.push(this.label);
+            res_dataset.data_values.push(this.data);
+            res_dataset.bg_colors.push(getRandomColorHex2());
+        });
+        return res_dataset;
+    }
+
     function makeObject() {
         // default layout of signup, payment and exam distribution is same
         return {
@@ -159,40 +185,31 @@ function prepareDeviceAndTestDataset(data) {
             }
         });
         var final_device_dist = {
-            device_dist: makeObject(),
+            device_dist: {},
             device_label_dist: {},
         };
-        $.each(data_grouped_by_device, function(device, value) {
-            final_device_dist.device_dist.data_names.push(device);
-            final_device_dist.device_dist.data_values.push(((value / total_device) * 100).toFixed(2));
-            final_device_dist.device_dist.bg_colors.push(getRandomColorHex2());
-        });
+        var device_data = sortDeviceAndTestData(data_grouped_by_device, total_device);
+        final_device_dist.device_dist = populateDataset(device_data);
+
         $.each(data_grouped_by_label, function(device, value) {
-            final_device_dist.device_label_dist[device] = makeObject();
-            $.each(value, function(package, value) {
-                final_device_dist.device_label_dist[device].data_names.push(package);
-                final_device_dist.device_label_dist[device].data_values.push(((value / data_grouped_by_device[device]) * 100).toFixed(2));
-                final_device_dist.device_label_dist[device].bg_colors.push(getRandomColorHex2());
-            });
+            var device_label_data = sortDeviceAndTestData(value,  data_grouped_by_device[device]);
+            final_device_dist.device_label_dist[device] = populateDataset(device_label_data);
         });
         return final_device_dist;
     }
 
     // exam dataset
-    deviceAndTestData.exam_dist = makeObject();
-    var totalTest = 0;
+    var total_test = 0;
+    var exam_dist = {}
     $.each(data.exam_dist, function(_, value) {
-        totalTest += value[1];
-    });
-    $.each(data.exam_dist, function(_, value) {
-        var exam = value[0].trim();
-        if(exam == '') {
-            exam = "Others"
+        if(value[0].trim() == '') {
+            value[0] = "Others";
         }
-        deviceAndTestData.exam_dist.data_names.push(exam);
-        deviceAndTestData.exam_dist.data_values.push(((value[1] / totalTest) * 100).toFixed(2));
-        deviceAndTestData.exam_dist.bg_colors.push(getRandomColorHex2());
+        exam_dist[value[0]] = value[1];
+        total_test += value[1];
     });
+    var exam_data = sortDeviceAndTestData(exam_dist, total_test);
+    deviceAndTestData.exam_dist = populateDataset(exam_data);
 
     // signup dataset
     var signup_dist = prepareDeviceData(data.signup_dist);
