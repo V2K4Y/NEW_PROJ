@@ -1844,7 +1844,7 @@ class ajaxHomePage(BaseHandler):
             'signup_dist': [],
             'payment_dist': [],
         }
-        if action == 'all':
+        if action == 'exams' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():

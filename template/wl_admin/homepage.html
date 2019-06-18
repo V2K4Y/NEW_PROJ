@@ -29,12 +29,6 @@
         font-weight:bold;
         cursor:pointer;
     }
-    /* For medium devices (desktops, 992px and up), select will appear on the right */
-    @media (min-width: 992px) {
-        .pull-right-md {
-            float: right;
-        }
-    }
     select {
         background-color: transparent;
         box-shadow: transparent;
@@ -74,17 +68,23 @@
     <div class="col-md-4 col-sm-4">
         <div class="card">
             <div class="card-header text-center">
-                <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
-                <strong> Device Distribution - Signup </strong>
-                <select id="signup_retrieval" class="pull-right-md" onchange="updatePieChart('signup', this.value)" required>
-                    <option value="7"> 1 Week </option>
-                    <option value="14"> 2 Week </option>
-                    <option value="30"> 1 Month </option>
-                    <option value="60"> 2 Month </option>
-                    <option value="90"> 3 Month </option>
-                    <option value="180"> 6 Month </option>
-                    <option value="365"> 1 Year </option>
-                </select>
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
+                        <strong> Device Distribution - Signup </strong>
+                    </div>
+                    <div class="col-sm-12 col-md-12 mt-1">
+                        <select id="signup_retrieval" onchange="updatePieChart('signup', this.value)" required>
+                            <option value="7"> 1 Week </option>
+                            <option value="14"> 2 Week </option>
+                            <option value="30"> 1 Month </option>
+                            <option value="60"> 2 Month </option>
+                            <option value="90"> 3 Month </option>
+                            <option value="180"> 6 Month </option>
+                            <option value="365"> 1 Year </option>
+                        </select>
+                    </div>
+                </div>
             </div>
             <div class="card-body text-center">
                 <div style="display:none;" id = "signup_no_data"> <h1> <strong> No Data </strong></h1> </div>
@@ -104,17 +104,23 @@
     <div class="col-md-4 col-sm-4">
         <div class="card">
             <div class="card-header text-center">
-                <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
-                <strong> Device Distribution - Payment </strong>
-                <select id="payment_retrieval" class="pull-right-md" onchange="updatePieChart('payment', this.value)" required>
-                    <option value="7"> 1 Week </option>
-                    <option value="14"> 2 Week </option>
-                    <option value="30"> 1 Month </option>
-                    <option value="60"> 2 Month </option>
-                    <option value="90"> 3 Month </option>
-                    <option value="180"> 6 Month </option>
-                    <option value="365"> 1 Year </option>
-                </select>
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
+                        <strong> Device Distribution - Payment </strong>
+                    </div>
+                    <div class="col-sm-12 col-md-12 mt-1">
+                        <select id="payment_retrieval" onchange="updatePieChart('payment', this.value)" required>
+                            <option value="7"> 1 Week </option>
+                            <option value="14"> 2 Week </option>
+                            <option value="30"> 1 Month </option>
+                            <option value="60"> 2 Month </option>
+                            <option value="90"> 3 Month </option>
+                            <option value="180"> 6 Month </option>
+                            <option value="365"> 1 Year </option>
+                        </select>
+                    </div>
+                </div>
             </div>
             <div class="card-body text-center">
                     <div style="display:none;" id = "payment_no_data"> <h1> <strong> No Data </strong></h1> </div>
