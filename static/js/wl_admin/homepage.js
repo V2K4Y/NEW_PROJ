@@ -23,12 +23,12 @@ function sessionStorageDataCheckAndRestore() {
 
 function drawGraph() {
     // function to draw graph on canvas
-    var url = "/api/v1/wl_admin/ajax_homepage?action=all&duration=1_week";
+    var url = "/api/v1/wl_admin/ajax_homepage?action=all&days=7";
     $.getJSON(url, function (json_data) {
         $('#user_count').html(json_data.user_count);
-        $('#test_count').html(json_data.test_count);
+        $('#exam_count').html(json_data.exam_count);
 
-        prepareDeviceAndTestDataset(json_data);
+        prepareDeviceAndExamDataset(json_data);
         drawPieChart(DEVICE_EXAM_DATA.exam_dist, 'exam_dist');
         drawPieChart(DEVICE_EXAM_DATA.signup_dist, 'signup_dist', true);
         drawPieChart(DEVICE_EXAM_DATA.payment_dist, 'payment_dist', true);
@@ -163,17 +163,17 @@ function prepareDeviceData(res_data) {
         device_dist: {},
         device_label_dist: {},
     };
-    var device_data = sortDeviceAndTestData(data_grouped_by_device, total_device);
+    var device_data = sortDeviceAndExamData(data_grouped_by_device, total_device);
     final_device_dist.device_dist = populateDataset(device_data);
 
     $.each(data_grouped_by_label, function(device, value) {
-        var device_label_data = sortDeviceAndTestData(value,  data_grouped_by_device[device]);
+        var device_label_data = sortDeviceAndExamData(value,  data_grouped_by_device[device]);
         final_device_dist.device_label_dist[device] = populateDataset(device_label_data);
     });
     return final_device_dist;
 }
 
-function sortDeviceAndTestData(dataset, total_value) {
+function sortDeviceAndExamData(dataset, total_value) {
     // Sort device data in non increasing order
     var dist = [];
     $.each(dataset, function(device, value) {
@@ -189,7 +189,7 @@ function sortDeviceAndTestData(dataset, total_value) {
 }
 
 function populateDataset(dataset) {
-    // populate deviceAndTestDataset
+    // populate DEVICE_EXAM_DATA
     var res_dataset = makeObject();
     $.each(dataset, function() {
         res_dataset.data_names.push(this.label);
@@ -208,15 +208,15 @@ function makeObject() {
     };
 }
 
-function prepareDeviceAndTestDataset(data) {
+function prepareDeviceAndExamDataset(data) {
     // exam dataset
-    var total_test = 0;
+    var total_exam = 0;
     var exam_dist = {}
     $.each(data.exam_dist, function(_, value) {
         exam_dist[value[0]] = value[1];
-        total_test += value[1];
+        total_exam += value[1];
     });
-    var exam_data = sortDeviceAndTestData(exam_dist, total_test);
+    var exam_data = sortDeviceAndExamData(exam_dist, total_exam);
     DEVICE_EXAM_DATA.exam_dist = populateDataset(exam_data);
 
     // signup dataset
@@ -253,7 +253,7 @@ function toggleCanvas(id1, id2) {
 }
 
 function updatePieChart(id, value) {
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${id}&duration=${value}`;
+    var url = `/api/v1/wl_admin/ajax_homepage?action=${id}&days=${value}`;
     $.getJSON(url, function (json_data) {
         var data = prepareDeviceData(json_data[`${id}_dist`]);
         DEVICE_EXAM_DATA[`${id}_dist`] = data.device_dist;
