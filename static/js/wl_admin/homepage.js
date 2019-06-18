@@ -1,8 +1,18 @@
-window.onload = init();
 // General quick solution just for demo, to be replaced
 var DEVICE_EXAM_DATA = {};
+var BG_COLORS = [];
+var TOTAL_BG_COLORS = 500;
+
+// store recently clicked label of signup/payment distribution graph
+var PIE_CHART_CLICK_STATE_LABEL = {
+    signup: null,
+    payment: null,
+};
+
+window.onload = init();
 
 function init() {
+    generateBGColors();
     sessionStorageDataCheckAndRestore();
     drawGraph();
 }
@@ -88,7 +98,7 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
         $(`#${id}_legend`).html(pieChart.generateLegend());
         $(`#${id}`).data('graph', pieChart);
     } else {
-        
+        PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
         $(`#${id_prefix}_dist_legend`).html('');
         $(`#${id_prefix}_lable_dist_legend`).html('');
         if ($(`#${id_prefix}_dist`).data('graph')) {
@@ -107,10 +117,14 @@ function changeToLabelPieChart(evt, id_prefix) {
     if(activePoints.length) {
         var clickedElementindex = activePoints[0]["_index"];
         var label = $(`#${id_prefix}_dist`).data('graph').data.labels[clickedElementindex];
+        PIE_CHART_CLICK_STATE_LABEL[id_prefix] = label;
         if(label in DEVICE_EXAM_DATA[`${id_prefix}_label_dist`]) {
             toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
             $(`#back_${id_prefix}`).show();
             drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_label_dist`][label], `${id_prefix}_label_dist`);
+        } else {
+            PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
+            $(`#${id_prefix}_lable_dist_legend`).html('');
         }
     }
 }
@@ -192,10 +206,10 @@ function sortDeviceAndExamData(dataset, total_value) {
 function populateDataset(dataset) {
     // populate DEVICE_EXAM_DATA
     var res_dataset = makeObject();
-    $.each(dataset, function() {
+    $.each(dataset, function(index) {
         res_dataset.data_names.push(this.label);
         res_dataset.data_values.push(this.data);
-        res_dataset.bg_colors.push(getRandomColorHex2());
+        res_dataset.bg_colors.push(BG_COLORS[index % TOTAL_BG_COLORS]);
     });
     return res_dataset;
 }
@@ -240,6 +254,7 @@ function showMainPieChart(id_prefix) {
     }
     toggleCanvas(`#${id_prefix}_label_dist`, `#${id_prefix}_dist`);
     $(`#back_${id_prefix}`).hide();
+    PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;    
 }
 
 function toggleCanvas(id1, id2) {
@@ -253,25 +268,40 @@ function toggleCanvas(id1, id2) {
     $(`${id2}_wrapper`).show();
 }
 
-function updatePieChart(id, value) {
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${id}&days=${value}`;
+function updatePieChart(id_prefix, value) {
+    var url = `/api/v1/wl_admin/ajax_homepage?action=${id_prefix}&days=${value}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
-        var data = prepareDeviceData(resp_data[`${id}_dist`]);
-        DEVICE_EXAM_DATA[`${id}_dist`] = data.device_dist;
-        DEVICE_EXAM_DATA[`${id}_label_dist`] = data.device_label_dist;
-        if ($(`#${id}_dist`).data('graph')) {
-            $(`#${id}_dist`).data('graph').destroy();
+        var data = prepareDeviceData(resp_data[`${id_prefix}_dist`]);
+        DEVICE_EXAM_DATA[`${id_prefix}_dist`] = data.device_dist;
+        DEVICE_EXAM_DATA[`${id_prefix}_label_dist`] = data.device_label_dist;
+        if ($(`#${id_prefix}_dist`).data('graph')) {
+            $(`#${id_prefix}_dist`).data('graph').destroy();
         }
-        if ($(`#${id}_label_dist`).data('graph')) {
-            $(`#${id}_label_dist`).data('graph').destroy();
+        if ($(`#${id_prefix}_label_dist`).data('graph')) {
+            $(`#${id_prefix}_label_dist`).data('graph').destroy();
         }
-        toggleCanvas(`#${id}_label_dist`, `#${id}_dist`);
-        $(`#back_${id}`).hide();
-        drawPieChart(DEVICE_EXAM_DATA[`${id}_dist`], `${id}_dist`, true);
+        toggleCanvas(`#${id_prefix}_label_dist`, `#${id_prefix}_dist`);
+        $(`#back_${id_prefix}`).hide();
+        drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_dist`], `${id_prefix}_dist`, true);
+        
+        if(PIE_CHART_CLICK_STATE_LABEL[id_prefix] != null && PIE_CHART_CLICK_STATE_LABEL[id_prefix] in DEVICE_EXAM_DATA[`${id_prefix}_label_dist`]) {
+            toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
+            $(`#back_${id_prefix}`).show();
+            drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_label_dist`][PIE_CHART_CLICK_STATE_LABEL[id_prefix]], `${id_prefix}_label_dist`);
+        } else {
+            PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
+        }
     });
 }
 
+function generateBGColors() {
+    for(var i = 0; i < TOTAL_BG_COLORS; i ++) {
+        BG_COLORS.push(getRandomColorHex2(i + 1));
+    }
+}
+
+/* Initial function for static color generation
 function getRandomColorHex1(name) {
     var hex = "",
         color = "#";
@@ -280,12 +310,20 @@ function getRandomColorHex1(name) {
     }
     return color;
 }
+*/
 
-function getRandomColorHex2() {
+function getRandomColorHex2(val) {
+    function random(val) {
+        // function to generate same random values every time
+        var seed = 1;
+        var r = Math.PI * (val ^ seed);
+        return Math.floor((r - Math.floor(r)) * 16);
+    }
     var hex = "0123456789ABCDEF",
         color = "#";
     for (var i = 1; i <= 6; i++) {
-        color += hex[Math.floor(Math.random() * 16)];
+        color += hex[random(val)];
+        val ++;
     }
     return color;
 }
