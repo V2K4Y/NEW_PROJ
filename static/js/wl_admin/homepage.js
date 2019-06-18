@@ -1,4 +1,3 @@
-window.onload = init();
 // General quick solution just for demo, to be replaced
 var DEVICE_EXAM_DATA = {};
 var BG_COLORS = [];
@@ -10,9 +9,10 @@ var PIE_CHART_CLICK_STATE_LABEL = {
     payment: null,
 };
 
-generateBGColors();
+window.onload = init();
 
 function init() {
+    generateBGColors();
     sessionStorageDataCheckAndRestore();
     drawGraph();
 }
@@ -296,13 +296,12 @@ function updatePieChart(id_prefix, value) {
 }
 
 function generateBGColors() {
-    var val = 1;
     for(var i = 0; i < TOTAL_BG_COLORS; i ++) {
-        BG_COLORS.push(getRandomColorHex2(val));
-        val += 6;
+        BG_COLORS.push(getRandomColorHex2(i + 1));
     }
 }
 
+/* Initial function for static color generation
 function getRandomColorHex1(name) {
     var hex = "",
         color = "#";
@@ -311,13 +310,14 @@ function getRandomColorHex1(name) {
     }
     return color;
 }
+*/
 
 function getRandomColorHex2(val) {
     function random(val) {
         // function to generate same random values every time
         var seed = 1;
         var r = Math.PI * (val ^ seed);
-        return Math.floor((r - Math.floor(r)) * 16)
+        return Math.floor((r - Math.floor(r)) * 16);
     }
     var hex = "0123456789ABCDEF",
         color = "#";
