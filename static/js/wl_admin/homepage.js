@@ -1,6 +1,9 @@
 window.onload = init();
 // General quick solution just for demo, to be replaced
 var DEVICE_EXAM_DATA = {};
+var BG_COLORS = [];
+var TOTAL_BG_COLORS = 500;
+generateBGColors();
 
 function init() {
     sessionStorageDataCheckAndRestore();
@@ -192,10 +195,10 @@ function sortDeviceAndExamData(dataset, total_value) {
 function populateDataset(dataset) {
     // populate DEVICE_EXAM_DATA
     var res_dataset = makeObject();
-    $.each(dataset, function() {
+    $.each(dataset, function(index) {
         res_dataset.data_names.push(this.label);
         res_dataset.data_values.push(this.data);
-        res_dataset.bg_colors.push(getRandomColorHex2());
+        res_dataset.bg_colors.push(BG_COLORS[index % TOTAL_BG_COLORS]);
     });
     return res_dataset;
 }
@@ -272,6 +275,14 @@ function updatePieChart(id, value) {
     });
 }
 
+function generateBGColors() {
+    var val = 1;
+    for(var i = 0; i < TOTAL_BG_COLORS; i ++) {
+        BG_COLORS.push(getRandomColorHex2(val));
+        val += 6;
+    }
+}
+
 function getRandomColorHex1(name) {
     var hex = "",
         color = "#";
@@ -281,11 +292,18 @@ function getRandomColorHex1(name) {
     return color;
 }
 
-function getRandomColorHex2() {
+function getRandomColorHex2(val) {
     var hex = "0123456789ABCDEF",
         color = "#";
     for (var i = 1; i <= 6; i++) {
-        color += hex[Math.floor(Math.random() * 16)];
+        color += hex[random(val)];
+        val ++;
     }
     return color;
+}
+
+function random(k) {
+    var seed = 1;
+    var r = Math.PI * (k ^ seed);
+    return Math.floor((r - Math.floor(r)) * 16)
 }
