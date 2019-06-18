@@ -29,6 +29,13 @@
         font-weight:bold;
         cursor:pointer;
     }
+    select {
+        background-color: transparent;
+        box-shadow: transparent;
+        border-radius: 0px;
+        border-color: rgb(169, 169, 169);
+        outline: none !important;
+    }
 </style>
 {% end %}
 
@@ -48,8 +55,8 @@
     <div class="col-md-2 col-sm-4">
         <div class="card text-white bg-info text-center">
             <div class="card-body">
-                <div class="text-muted small text-uppercase font-weight-bold">Tests Available</div>
-                <div class="text-value-lg py-3" id="test_count">0</div>
+                <div class="text-muted small text-uppercase font-weight-bold">Exams Available</div>
+                <div class="text-value-lg py-3" id="exam_count">0</div>
                 <div class="h1 text-muted text-center mb-4">
                     <i class="cui-file"></i>
                 </div>
@@ -61,10 +68,26 @@
     <div class="col-md-4 col-sm-4">
         <div class="card">
             <div class="card-header text-center">
-                <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
-                <strong> Device Distribution - Signup </strong>
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
+                        <strong> Device Distribution - Signup </strong>
+                    </div>
+                    <div class="col-sm-12 col-md-12 mt-1">
+                        <select id="signup_retrieval" onchange="updatePieChart('signup', this.value)" required>
+                            <option value="7"> 1 Week </option>
+                            <option value="14"> 2 Week </option>
+                            <option value="30"> 1 Month </option>
+                            <option value="60"> 2 Month </option>
+                            <option value="90"> 3 Month </option>
+                            <option value="180"> 6 Month </option>
+                            <option value="365"> 1 Year </option>
+                        </select>
+                    </div>
+                </div>
             </div>
             <div class="card-body text-center">
+                <div style="display:none;" id = "signup_no_data"> <h1> <strong> No Data </strong></h1> </div>
                 <div id="signup_dist_wrapper" style="position: relative;" >
                     <canvas id="signup_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'signup');"></canvas>
                 </div>
@@ -81,10 +104,26 @@
     <div class="col-md-4 col-sm-4">
         <div class="card">
             <div class="card-header text-center">
-                <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
-                <strong> Device Distribution - Payment </strong>
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
+                        <strong> Device Distribution - Payment </strong>
+                    </div>
+                    <div class="col-sm-12 col-md-12 mt-1">
+                        <select id="payment_retrieval" onchange="updatePieChart('payment', this.value)" required>
+                            <option value="7"> 1 Week </option>
+                            <option value="14"> 2 Week </option>
+                            <option value="30"> 1 Month </option>
+                            <option value="60"> 2 Month </option>
+                            <option value="90"> 3 Month </option>
+                            <option value="180"> 6 Month </option>
+                            <option value="365"> 1 Year </option>
+                        </select>
+                    </div>
+                </div>
             </div>
             <div class="card-body text-center">
+                    <div style="display:none;" id = "payment_no_data"> <h1> <strong> No Data </strong></h1> </div>
                 <div id="payment_dist_wrapper" style="position: relative;" >
                     <canvas id="payment_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'payment');"></canvas>
                 </div>
@@ -103,7 +142,7 @@
     <div class="col-md-4 col-sm-4">
         <div class="card ">
             <div class="card-header text-center">
-                <strong> Tests Distribution </strong>
+                <strong> Exam Distribution </strong>
             </div>
             <div class="card-body text-center">
                 <div id="wrapper" style="position: relative;">
