@@ -1836,15 +1836,15 @@ class ajaxHomePage(BaseHandler):
     async def get(self):
         action = self.get_argument('action')
         days = int(self.get_argument('days'))
-        date = datetime.now() + timedelta(days = -days)
-        data = {
+        datetime_start = datetime.now() + timedelta(days = -days)
+        response_ds = {
             'user_count': 0,
             'exam_count': 0,
             'exam_dist': [],
             'signup_dist': [],
             'payment_dist': [],
         }
-        if(action == 'all'):
+        if action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1881,9 +1881,9 @@ class ajaxHomePage(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])]
 
-            data['user_count'] = user_count
-            data['exam_count'] = exam_count
-            data['exam_dist'] = exam_dist
+            response_ds['user_count'] = user_count
+            response_ds['exam_count'] = exam_count
+            response_ds['exam_dist'] = exam_dist
         if action == 'signup' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1894,8 +1894,8 @@ class ajaxHomePage(BaseHandler):
                         WHERE date_created BETWEEN $1 AND now()
                         GROUP BY xda_device;
                         ''' % (self.eg_hosttable_prefix)
-                    signup_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, date)]
-            data['signup_dist'] = signup_dist
+                    signup_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
+            response_ds['signup_dist'] = signup_dist
         if action == 'payment' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1906,9 +1906,9 @@ class ajaxHomePage(BaseHandler):
                         WHERE date_created BETWEEN $1 AND now()
                         GROUP BY xda_device;
                         ''' % (self.eg_hosttable_prefix)
-                    payment_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, date)]
-            data['payment_dist'] = payment_dist
-        self.write_api_response(data)
+                    payment_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
+            response_ds['payment_dist'] = payment_dist
+        self.write_api_response(response_ds)
 
 
 async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, data):
