@@ -29,6 +29,19 @@
         font-weight:bold;
         cursor:pointer;
     }
+    /* For medium devices (desktops, 992px and up), select will appear on the right */
+    @media (min-width: 992px) {
+        .pull-right-md {
+            float: right;
+        }
+    }
+    select {
+        background-color: transparent;
+        box-shadow: transparent;
+        border-radius: 0px;
+        border-color: rgb(169, 169, 169);
+        outline: none !important;
+    }
 </style>
 {% end %}
 
@@ -63,7 +76,7 @@
             <div class="card-header text-center">
                 <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
                 <strong> Device Distribution - Signup </strong>
-                <select id="signup_retrieval" style = "float:right;background-color: transparent;border: none;" onchange="updatePieChart('signup', this.value)" required>
+                <select id="signup_retrieval" class="pull-right-md" onchange="updatePieChart('signup', this.value)" required>
                     <option value="7"> 1 Week </option>
                     <option value="14"> 2 Week </option>
                     <option value="30"> 1 Month </option>
@@ -93,7 +106,7 @@
             <div class="card-header text-center">
                 <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
                 <strong> Device Distribution - Payment </strong>
-                <select id="payment_retrieval" style = "float:right;background-color: transparent;border: none;" onchange="updatePieChart('payment', this.value)" required>
+                <select id="payment_retrieval" class="pull-right-md" onchange="updatePieChart('payment', this.value)" required>
                     <option value="7"> 1 Week </option>
                     <option value="14"> 2 Week </option>
                     <option value="30"> 1 Month </option>
