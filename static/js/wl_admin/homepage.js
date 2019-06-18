@@ -1,6 +1,6 @@
 window.onload = init();
 // General quick solution just for demo, to be replaced
-var deviceAndTestData = {};
+var DEVICE_EXAM_DATA = {};
 
 function init() {
     sessionStorageDataCheckAndRestore();
@@ -23,21 +23,23 @@ function sessionStorageDataCheckAndRestore() {
 
 function drawGraph() {
     // function to draw graph on canvas
-    var url = "/api/v1/wl_admin/ajax_homepage";
+    var url = "/api/v1/wl_admin/ajax_homepage?action=all&duration=1_week";
     $.getJSON(url, function (json_data) {
         $('#user_count').html(json_data.user_count);
         $('#test_count').html(json_data.test_count);
 
         prepareDeviceAndTestDataset(json_data);
-        drawPieChart(deviceAndTestData.exam_dist, 'exam_dist');
-        drawPieChart(deviceAndTestData.signup_dist, 'signup_dist', true);
-        drawPieChart(deviceAndTestData.payment_dist, 'payment_dist', true);
+        drawPieChart(DEVICE_EXAM_DATA.exam_dist, 'exam_dist');
+        drawPieChart(DEVICE_EXAM_DATA.signup_dist, 'signup_dist', true);
+        drawPieChart(DEVICE_EXAM_DATA.payment_dist, 'payment_dist', true);
     });
 }
 
 function drawPieChart(dataset, id, pointer_on_hover = false) {
     // Funtion to draw pie chart on Canvas
+    var id_prefix = id.split('_')[0];
     if (dataset != undefined && dataset.data_values.length) {
+        $(`#${id_prefix}_no_data`).hide();
         var pieChart = new Chart($(`#${id}`), {
             type: 'pie',
             animationEnabled: true,
@@ -85,7 +87,16 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
         $(`#${id}_legend`).html(pieChart.generateLegend());
         $(`#${id}`).data('graph', pieChart);
     } else {
-        $(`#${id}`).parent().html('<h2>No Data</h2>');
+        
+        $(`#${id_prefix}_dist_legend`).html('');
+        $(`#${id_prefix}_lable_dist_legend`).html('');
+        if ($(`#${id_prefix}_dist`).data('graph')) {
+            $(`#${id_prefix}_dist`).data('graph').destroy();
+        }
+        if ($(`#${id_prefix}_label_dist`).data('graph')) {
+            $(`#${id_prefix}_label_dist`).data('graph').destroy();
+        }
+        $(`#${id_prefix}_no_data`).show();
     }
 }
 
@@ -95,131 +106,128 @@ function changeToLabelPieChart(evt, id_prefix) {
     if(activePoints.length) {
         var clickedElementindex = activePoints[0]["_index"];
         var label = $(`#${id_prefix}_dist`).data('graph').data.labels[clickedElementindex];
-        if(label in deviceAndTestData[`${id_prefix}_label_dist`]) {
+        if(label in DEVICE_EXAM_DATA[`${id_prefix}_label_dist`]) {
             toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
             $(`#back_${id_prefix}`).show();
-            drawPieChart(deviceAndTestData[`${id_prefix}_label_dist`][label], `${id_prefix}_label_dist`);
+            drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_label_dist`][label], `${id_prefix}_label_dist`);
         }
     }
 }
 
-function prepareDeviceAndTestDataset(data) {
-    function sortDeviceAndTestData(dataset, total_value) {
-        // Sort device data in non increasing order
-        var dist = [];
-        $.each(dataset, function(device, value) {
-            dist.push({
-                label: device,
-                data:  parseFloat(((value / total_value) * 100).toFixed(2)),
-            });
-        });
-        var device_data = dist.sort(function(a, b) {
-            return b.data - a.data;
-        });
-        return device_data;
-    }
+function prepareDeviceData(res_data) {
+    // this function will group same dataset by device name
+    var data_grouped_by_device = {};
+    var data_grouped_by_label = {};
+    var total_device = 0;
     
-    function populateDataset(dataset) {
-        // populate deviceAndTestDataset
-        var res_dataset = makeObject();
-        $.each(dataset, function() {
-            res_dataset.data_names.push(this.label);
-            res_dataset.data_values.push(this.data);
-            res_dataset.bg_colors.push(getRandomColorHex2());
-        });
-        return res_dataset;
-    }
+    // If any known device is found then Unknown devices will not be displayed on pie chart
+    // otherwise only unknown devices will be displayed with label "Unknown device"
+    var dont_consider_unknown_device = false;
+    $.each(res_data, function (_, node) {
+        if(node[0] != "") {
+            dont_consider_unknown_device = true;
+            return false;
+        }
+    });
 
-    function makeObject() {
-        // default layout of signup, payment and exam distribution is same
-        return {
-            data_names: [],
-            data_values: [],
-            bg_colors: [],
-        };
-    }
-    
-    function prepareDeviceData(res_data) {
-        // this function will group same dataset by device name
-        var data_grouped_by_device = {};
-        var data_grouped_by_label = {};
-        var total_device = 0;
-        
-        // If any known device is found then Unknown devices will not be displayed on pie chart
-        // otherwise only unknown devices will be displayed with label "Unknown device"
-        var dont_consider_unknown_device = false;
-        $.each(res_data, function (_, node) {
-            if(node[0] != "") {
-                dont_consider_unknown_device = true;
-                return false;
-            }
-        });
-
-        $.each(res_data, function (_, node) {
-            var device = node[0].split("|");
-            // device can be empty so ignore it
-            if(device[0].trim() == '') {
-                if(dont_consider_unknown_device) {
-                    return;
-                } else {
-                    device[0] = "unknown device";
-                }
-            }
-            if(device[0] in data_grouped_by_device) {
-                data_grouped_by_device[device[0]] += node[1];
-            } else {
-                data_grouped_by_device[device[0]] = node[1];
-            }
-            total_device += node[1];
-            // device package cannot be empty, if not given there will be '-'. Ignore all these packages  
-            if(device.length < 3 || device[2].trim() == '-') {
+    $.each(res_data, function (_, node) {
+        var device = node[0].split("|");
+        // device can be empty so ignore it
+        if(device[0].trim() == '') {
+            if(dont_consider_unknown_device) {
                 return;
-            }
-            if(!(device[0] in data_grouped_by_label)) {
-                data_grouped_by_label[device[0]] = {};
-            }
-            if(device[2] in data_grouped_by_label[device[0]]) {
-                data_grouped_by_label[device[0]][device[2]] += node[1];
             } else {
-                data_grouped_by_label[device[0]][device[2]] = node[1];
+                device[0] = "unknown device";
             }
-        });
-        var final_device_dist = {
-            device_dist: {},
-            device_label_dist: {},
-        };
-        var device_data = sortDeviceAndTestData(data_grouped_by_device, total_device);
-        final_device_dist.device_dist = populateDataset(device_data);
+        }
+        if(device[0] in data_grouped_by_device) {
+            data_grouped_by_device[device[0]] += node[1];
+        } else {
+            data_grouped_by_device[device[0]] = node[1];
+        }
+        total_device += node[1];
+        // device package cannot be empty, if not given there will be '-'. Ignore all these packages  
+        if(device.length < 3 || device[2].trim() == '-') {
+            return;
+        }
+        if(!(device[0] in data_grouped_by_label)) {
+            data_grouped_by_label[device[0]] = {};
+        }
+        if(device[2] in data_grouped_by_label[device[0]]) {
+            data_grouped_by_label[device[0]][device[2]] += node[1];
+        } else {
+            data_grouped_by_label[device[0]][device[2]] = node[1];
+        }
+    });
+    var final_device_dist = {
+        device_dist: {},
+        device_label_dist: {},
+    };
+    var device_data = sortDeviceAndTestData(data_grouped_by_device, total_device);
+    final_device_dist.device_dist = populateDataset(device_data);
 
-        $.each(data_grouped_by_label, function(device, value) {
-            var device_label_data = sortDeviceAndTestData(value,  data_grouped_by_device[device]);
-            final_device_dist.device_label_dist[device] = populateDataset(device_label_data);
-        });
-        return final_device_dist;
-    }
+    $.each(data_grouped_by_label, function(device, value) {
+        var device_label_data = sortDeviceAndTestData(value,  data_grouped_by_device[device]);
+        final_device_dist.device_label_dist[device] = populateDataset(device_label_data);
+    });
+    return final_device_dist;
+}
 
+function sortDeviceAndTestData(dataset, total_value) {
+    // Sort device data in non increasing order
+    var dist = [];
+    $.each(dataset, function(device, value) {
+        dist.push({
+            label: device,
+            data:  parseFloat(((value / total_value) * 100).toFixed(2)),
+        });
+    });
+    var device_data = dist.sort(function(a, b) {
+        return b.data - a.data;
+    });
+    return device_data;
+}
+
+function populateDataset(dataset) {
+    // populate deviceAndTestDataset
+    var res_dataset = makeObject();
+    $.each(dataset, function() {
+        res_dataset.data_names.push(this.label);
+        res_dataset.data_values.push(this.data);
+        res_dataset.bg_colors.push(getRandomColorHex2());
+    });
+    return res_dataset;
+}
+
+function makeObject() {
+    // default layout of signup, payment and exam distribution is same
+    return {
+        data_names: [],
+        data_values: [],
+        bg_colors: [],
+    };
+}
+
+function prepareDeviceAndTestDataset(data) {
     // exam dataset
     var total_test = 0;
     var exam_dist = {}
     $.each(data.exam_dist, function(_, value) {
-        if(value[0].trim() == '') {
-            value[0] = "Others";
-        }
         exam_dist[value[0]] = value[1];
         total_test += value[1];
     });
     var exam_data = sortDeviceAndTestData(exam_dist, total_test);
-    deviceAndTestData.exam_dist = populateDataset(exam_data);
+    DEVICE_EXAM_DATA.exam_dist = populateDataset(exam_data);
 
     // signup dataset
     var signup_dist = prepareDeviceData(data.signup_dist);
-    deviceAndTestData.signup_dist = signup_dist.device_dist;
-    deviceAndTestData.signup_label_dist = signup_dist.device_label_dist;
+    DEVICE_EXAM_DATA.signup_dist = signup_dist.device_dist;
+    DEVICE_EXAM_DATA.signup_label_dist = signup_dist.device_label_dist;
 
     // payment dataset
     var payment_dist = prepareDeviceData(data.payment_dist);
-    deviceAndTestData.payment_dist = payment_dist.device_dist;
-    deviceAndTestData.payment_label_dist = payment_dist.device_label_dist;
+    DEVICE_EXAM_DATA.payment_dist = payment_dist.device_dist;
+    DEVICE_EXAM_DATA.payment_label_dist = payment_dist.device_label_dist;
 }
 
 function showMainPieChart(id_prefix) {
@@ -242,6 +250,24 @@ function toggleCanvas(id1, id2) {
     $(`${id2}_legend`).show();
     $(id2).show();
     $(`${id2}_wrapper`).show();
+}
+
+function updatePieChart(id, value) {
+    var url = `/api/v1/wl_admin/ajax_homepage?action=${id}&duration=${value}`;
+    $.getJSON(url, function (json_data) {
+        var data = prepareDeviceData(json_data[`${id}_dist`]);
+        DEVICE_EXAM_DATA[`${id}_dist`] = data.device_dist;
+        DEVICE_EXAM_DATA[`${id}_label_dist`] = data.device_label_dist;
+        if ($(`#${id}_dist`).data('graph')) {
+            $(`#${id}_dist`).data('graph').destroy();
+        }
+        if ($(`#${id}_label_dist`).data('graph')) {
+            $(`#${id}_label_dist`).data('graph').destroy();
+        }
+        toggleCanvas(`#${id}_label_dist`, `#${id}_dist`);
+        $(`#back_${id}`).hide();
+        drawPieChart(DEVICE_EXAM_DATA[`${id}_dist`], `${id}_dist`, true);
+    });
 }
 
 function getRandomColorHex1(name) {

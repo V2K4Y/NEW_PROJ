@@ -63,8 +63,18 @@
             <div class="card-header text-center">
                 <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
                 <strong> Device Distribution - Signup </strong>
+                <select id="signup_retrieval" style = "float:right;background-color: transparent;border: none;" onchange="updatePieChart('signup', this.value)" required>
+                    <option value="1_week"> 1 Week </option>
+                    <option value="2_week"> 2 Week </option>
+                    <option value="1_month"> 1 Month </option>
+                    <option value="2_month"> 2 Month </option>
+                    <option value="3_month"> 3 Month </option>
+                    <option value="6_month"> 6 Month </option>
+                    <option value="1_year"> 1 Year </option>
+                </select>
             </div>
             <div class="card-body text-center">
+                <div style="display:none;" id = "signup_no_data"> <h1> <strong> No Data </strong></h1> </div>
                 <div id="signup_dist_wrapper" style="position: relative;" >
                     <canvas id="signup_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'signup');"></canvas>
                 </div>
@@ -83,8 +93,18 @@
             <div class="card-header text-center">
                 <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
                 <strong> Device Distribution - Payment </strong>
+                <select id="payment_retrieval" style = "float:right;background-color: transparent;border: none;" onchange="updatePieChart('payment', this.value)" required>
+                    <option value="1_week"> 1 Week </option>
+                    <option value="2_week"> 2 Week </option>
+                    <option value="1_month"> 1 Month </option>
+                    <option value="2_month"> 2 Month </option>
+                    <option value="3_month"> 3 Month </option>
+                    <option value="6_month"> 6 Month </option>
+                    <option value="1_year"> 1 Year </option>
+                </select>
             </div>
             <div class="card-body text-center">
+                    <div style="display:none;" id = "payment_no_data"> <h1> <strong> No Data </strong></h1> </div>
                 <div id="payment_dist_wrapper" style="position: relative;" >
                     <canvas id="payment_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'payment');"></canvas>
                 </div>
