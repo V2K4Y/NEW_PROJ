@@ -24,11 +24,12 @@ function sessionStorageDataCheckAndRestore() {
 function drawGraph() {
     // function to draw graph on canvas
     var url = "/api/v1/wl_admin/ajax_homepage?action=all&days=7";
-    $.getJSON(url, function (json_data) {
-        $('#user_count').html(json_data.user_count);
-        $('#exam_count').html(json_data.exam_count);
+    $.get(url, function (resp) {
+        var resp_data = resp.result.data;
+        $('#user_count').html(resp_data.user_count);
+        $('#exam_count').html(resp_data.exam_count);
 
-        prepareDeviceAndExamDataset(json_data);
+        prepareDeviceAndExamDataset(resp_data);
         drawPieChart(DEVICE_EXAM_DATA.exam_dist, 'exam_dist');
         drawPieChart(DEVICE_EXAM_DATA.signup_dist, 'signup_dist', true);
         drawPieChart(DEVICE_EXAM_DATA.payment_dist, 'payment_dist', true);
@@ -254,8 +255,9 @@ function toggleCanvas(id1, id2) {
 
 function updatePieChart(id, value) {
     var url = `/api/v1/wl_admin/ajax_homepage?action=${id}&days=${value}`;
-    $.getJSON(url, function (json_data) {
-        var data = prepareDeviceData(json_data[`${id}_dist`]);
+    $.get(url, function (resp) {
+        var resp_data = resp.result.data;
+        var data = prepareDeviceData(resp_data[`${id}_dist`]);
         DEVICE_EXAM_DATA[`${id}_dist`] = data.device_dist;
         DEVICE_EXAM_DATA[`${id}_label_dist`] = data.device_label_dist;
         if ($(`#${id}_dist`).data('graph')) {
