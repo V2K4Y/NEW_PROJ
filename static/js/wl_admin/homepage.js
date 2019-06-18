@@ -293,6 +293,12 @@ function getRandomColorHex1(name) {
 }
 
 function getRandomColorHex2(val) {
+    function random(k) {
+        // function to generate same random values every time
+        var seed = 1;
+        var r = Math.PI * (k ^ seed);
+        return Math.floor((r - Math.floor(r)) * 16)
+    }
     var hex = "0123456789ABCDEF",
         color = "#";
     for (var i = 1; i <= 6; i++) {
@@ -300,10 +306,4 @@ function getRandomColorHex2(val) {
         val ++;
     }
     return color;
-}
-
-function random(k) {
-    var seed = 1;
-    var r = Math.PI * (k ^ seed);
-    return Math.floor((r - Math.floor(r)) * 16)
 }
