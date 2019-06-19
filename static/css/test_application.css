@@ -244,7 +244,7 @@ ul.ques_paper_breadcrumb li+li::before{
   font-weight:400
 }
 .NwQsSelect_Lang .form-control{
-  width:60%;
+  width:25%;
   display:inline-block
 }
 .NwQs_ExamNameTab button{
@@ -467,7 +467,7 @@ ul.quest_ans_click li:hover{
 .NwIns_genIns {
   border: none;
   background: none;
-  padding: 9px 2px;
+  padding: 4px 2px;
 }
 .ts_inst_list {
   padding-left: 15px;
@@ -510,7 +510,8 @@ overflow-x: auto;
 }
 .default_lang_text {
 color: #f23f3b !important;
-margin-top: 14px;
+margin-top: 5px;
+margin-bottom: 5px;
 }
 /*checkbox*/
 .ts_inst_cnfrm_text {
@@ -598,9 +599,9 @@ background-color: #6894f7;
 }
 .Second_pgInstruction {
   overflow-y: auto;
-  height: -moz-calc(100vh - (82px + 386px));
-  height: -webkit-calc(100vh - (82px + 386px));
-  height: calc(100vh - (82px + 386px));
+  height: -moz-calc(100vh - (40px + 386px));
+  height: -webkit-calc(100vh - (40px + 386px));
+  height: calc(100vh - (40px + 386px));
 }
 /*instruction end css*/
 @media (min-width:768px) and (max-width:1024px){
@@ -1170,4 +1171,26 @@ img.ins_image {
 }
 .Second_pgInstruction::-webkit-scrollbar-thumb {
   background-color: #b3b3b3;
+}
+.NwIns_scroll_Section {
+  padding: 5px 30px;
+}
+/* .NwQs_instHeading h4 {
+  margin: 0 0 0 0;
+  font-size: 16px;
+} */
+.NwIns_genIns .NwQs_ExamNameTab {
+  width: 54%;
+}
+.NwIns_genIns .NwQs_langSelectOption {
+  width: 42% !important;
+}
+.NwIns_startExam {
+  padding: 8px 15px;
+}
+.ts_inst_cnfrm_text {
+  margin-bottom: 5px;
+}
+.NwQs_ExamNameTab p {
+  margin: 0;
 }
