@@ -15,6 +15,7 @@ var CONST_MONTH = CONST_DAY*30;
 window.onload = init();
 
 function init() {
+    $("#search_text").val("");
     getAllDevice();
     getStudentsDetails();
 }
@@ -187,19 +188,6 @@ function getTestDetails(user, user_name) {
         });
     }
 }
-
-$("#resetBtn").click(function () {
-    // Click event for reset button
-    $("#search_text").val("");
-    $('#select_device option').each(function () {
-        if (this.defaultSelected) {
-            this.selected = true;
-            return false;
-        }
-    });
-    getStudentsDetails();
-});
-
 
 //pagination system with dot
 function pagination(current, last) {
