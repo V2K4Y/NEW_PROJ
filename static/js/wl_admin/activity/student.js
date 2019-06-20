@@ -15,7 +15,7 @@ var CONST_MONTH = CONST_DAY*30;
 window.onload = init();
 
 function init() {
-    $("#search_text").val("");
+    $("#search_text").val("");          // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
     getAllDevice();
     getStudentsDetails();
 }
@@ -24,14 +24,23 @@ function getAllDevice() {
     var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
     $.getJSON(url, function(response) {
         if(response.status) {
-            var device_info_array=null, device_info=null, html="";
+            // Extract device names into set (will prevent duplicates)
+            var device_names_set = new Set();
             $.each(response.result.data, function(_, device) {
-                device_info_array = device.split('|');
-                device_info = device_info_array[0];
-                if(device_info_array.length > 2 && device_info_array[2] != '-') {
-                    device_info = device_info_array[2];
+                var device_info_array = device.split('|');
+                var device_name = device_info_array[0].trim();
+                // If device name is empty, exclude
+                if(!device_name) return;
+                // If device name can be further refined, take the most appropriate name
+                if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+                    device_name = device_info_array[2];
                 }
-                html += `<option value="${device_info}"> ${device_info} </option>`;
+                device_names_set.add(device_name);
+            });
+            // Sort name and Generate HTML
+            var html = "";
+            $.each(Array.from(device_names_set).sort(), function(_, device_name) {
+                html += `<option value="${device_name}">${device_name}</option>`;
             });
             $("#select_device").html(html);
             $("#select_device")[0].selectedIndex = -1;
@@ -43,7 +52,7 @@ function getStudentsDetails(page_id = null) {
     var user = $("#search_text").val();
     var device = $("#select_device").val();
     var html = "";
-    var args = [];
+    var args = ["action=search"];
     if(page_id != null) {
         args.push("page="+page_id);
     }
@@ -54,7 +63,7 @@ function getStudentsDetails(page_id = null) {
         args.push("device="+device);
     }
     args = args.join('&');
-    var url = `/api/v1/wl_admin/ajax_student_activity?action=search&${args}`;
+    var url = `/api/v1/wl_admin/ajax_student_activity?${args}`;
     var current_page = page_id ? page_id : 1;
     $.getJSON(url, function (response) {
         var json_data = response.result.data;
@@ -62,7 +71,7 @@ function getStudentsDetails(page_id = null) {
             $.each(json_data.data, function (index, data) {
                 var device_info_array = data[7].split('|');
                 var device_name = device_info_array[0];
-                if(device_info_array.length > 2) {
+                if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
                     device_name += " : " + device_info_array[2];
                 }
                 html += `
