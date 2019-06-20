@@ -20,20 +20,15 @@ function init() {
 
 function getStusentsDetails(page_id = null, user = null) {
     var html = "";
-    var ext = "";
-    if (user == null && page_id == null) {
-        ext = "";
+    var args = [];
+    if(page_id != null) {
+        args.push("page="+page_id);
     }
-    else if (user == null) {
-        ext = "page="+page_id;
+    if(user != null) {
+        args.push("user="+user);
     }
-    else if (page_id == null) {
-        ext = "page="+user;
-    }
-    else if (user != null && page_id != null) {
-        ext = "page="+page_id+"&user="+user;
-    }
-    var url = "/api/v1/wl_admin/ajax_student_activity?" + ext;
+    args = args.join('&');
+    var url = `/api/v1/wl_admin/ajax_student_activity?${args}`;
     var current_page = page_id ? page_id : 1;
     $.getJSON(url, function (response) {
         var json_data = response.result.data;
@@ -86,20 +81,12 @@ function getStusentsDetails(page_id = null, user = null) {
             var pages_with_pagination = pagination(page_id, no_of_pages);
             $.each(pages_with_pagination, function(_, data){
                 if(isNaN(data)) {
-                    html += `
-                        <li class="page-item"><a class="page-link dot-pagination">${data}</a></li>
-                    `;
-                }
-                else {
+                    html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                } else {
                     if (user) {
-                        html += `
-                            <li onclick="getStusentsDetails(${data}, '${user}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
-                        `;        
-                    }
-                    else {
-                        html += `
-                            <li onclick="getStusentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>
-                        `; 
+                        html += `<li onclick="getStusentsDetails(${data}, '${user}', ${device_search});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`;        
+                    } else {
+                        html += `<li onclick="getStusentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`; 
                     }
                 }
             });
