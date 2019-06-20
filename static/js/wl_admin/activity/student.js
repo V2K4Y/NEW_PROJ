@@ -20,7 +20,7 @@ function init() {
 }
 
 function getAllDevice() {
-    var url = "/api/v1/wl_admin/ajax_student_activity?action=page_load";
+    var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
     $.getJSON(url, function(response) {
         if(response.status) {
             var device_info_array=null, device_info=null, html="";
