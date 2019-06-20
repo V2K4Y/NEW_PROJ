@@ -39,10 +39,10 @@ function getStusentsDetails(page_id = null, user = null) {
         var json_data = response.result.data;
         if (json_data.user_count) {
             $.each(json_data.data, function (index, data) {
-                var device_array = data[7].split('|');
-                var device = device_array[0];
-                if(device_array.length > 2) {
-                    device += " : " + device_array[2];
+                var device_info_array = data[7].split('|');
+                var device_name = device_info_array[0];
+                if(device_info_array.length > 2) {
+                    device_name += " : " + device_info_array[2];
                 }
                 html += `
                     <tr>
@@ -57,7 +57,7 @@ function getStusentsDetails(page_id = null, user = null) {
                             <div class="small text-muted">${getTimeDifference(data[5])}</div>
                         </td>
                         <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
-                        <td class="align-middle">${device}</td>
+                        <td class="align-middle">${device_name}</td>
                     </tr>`;
             });
             html = `
@@ -72,7 +72,7 @@ function getStusentsDetails(page_id = null, user = null) {
                             <th class="align-middle">No of Test Attempted</th>
                             <th class="align-middle">Date Joined</th>
                             <th class="align-middle">Tests Details</th>
-                            <th class="align-middle">Device</th>
+                            <th class="align-middle">Signup Device</th>
                         </tr>
                     </thead>
                     <tbody>
