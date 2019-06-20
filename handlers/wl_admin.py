@@ -2928,8 +2928,18 @@ class ajaxStudentActivity(BaseHandler):
         # Initialize the pagination details
         page_no = int(self.get_argument('page', 1))
         offset = (page_no - 1) * 50
-        if action is None:
-            count_q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
+        if action == "xda_device_types":
+            async with self.settings['pool'].acquire() as connection:
+                data_q = "SELECT DISTINCT xda_device FROM eg_%s_users" % self.eg_hosttable_prefix
+                res = await connection.fetch(data_q)
+                DS = [str(x['xda_device']) for x in res]
+                self.settings['log'].info(" ## DB_CALL: Gathering xda_device")
+
+        elif action == "search":
+            user = self.get_argument('user', None)
+            device = self.get_argument('device', None)
+            query_condition = ""
+            count_q = "SELECT COUNT(1) FROM eg_%s_users %s" % (self.eg_hosttable_prefix, "%s")
             data_q = '''
                 SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
                 FROM eg_%s_users AS U
@@ -2937,55 +2947,57 @@ class ajaxStudentActivity(BaseHandler):
                 (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                 LEFT JOIN
                 (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
-                ORDER BY U.id DESC LIMIT $1 OFFSET $2
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                %s
+                ORDER BY U.id DESC LIMIT %s OFFSET %s
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, "%s", 50, offset)
 
-        elif action == "user_search":
-            user = self.get_argument('user')
-            keyword = '%'+user+'%'
-            if user:
-                if user.isdigit():
-                    count_q = '''
-                        SELECT COUNT(1) FROM eg_%s_users
-                        WHERE user_phone ILIKE $1
-                        ''' % self.eg_hosttable_prefix
-                    data_q = '''
-                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
-                        FROM eg_%s_users AS U
-                        LEFT JOIN 
-                        (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
-                        LEFT JOIN
-                        (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
-                        WHERE user_phone ILIKE $1
-                        ORDER BY U.id DESC LIMIT $2 OFFSET $3
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
+            async with self.settings['pool'].acquire() as connection:
+                if user and device:
+                    user_keyword = '%'+user+'%'
+                    device_keyword = '%'+device+'%'
+                    if user.isdigit():
+                        query_condition = "WHERE user_phone ILIKE $1 AND xda_device ILIKE $2"
+                        data_q = data_q % query_condition
+                        count_q = count_q % query_condition
+
+                    else:
+                        query_condition = "WHERE (user_name ILIKE $1 OR user_email ILIKE $1)  AND xda_device ILIKE $2"
+                        data_q = data_q % query_condition
+                        count_q = count_q % query_condition
+                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, device_keyword)
+                    res = await connection.fetch(data_q, user_keyword, device_keyword)
+
+                elif device:
+                    device_keyword = '%'+device+'%'
+                    query_condition = "WHERE xda_device ILIKE $1"
+                    data_q = data_q % query_condition
+                    count_q = count_q % query_condition
+                    DS['user_count'] = await connection.fetchval(count_q, device_keyword)
+                    res = await connection.fetch(data_q, device_keyword)
+
+                elif user:
+                    user_keyword = '%'+user+'%'
+                    if user.isdigit():
+                        query_condition = "WHERE user_phone ILIKE $1"
+                    else:
+                        query_condition = "WHERE user_name ILIKE $1 OR user_email ILIKE $1"
+                    data_q = data_q % query_condition
+                    count_q = count_q % query_condition
+                    DS['user_count'] = await connection.fetchval(count_q, user_keyword)
+                    res = await connection.fetch(data_q, user_keyword)
+
                 else:
-                    count_q = '''
-                        SELECT COUNT(1) FROM eg_%s_users
-                        WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                        ''' % self.eg_hosttable_prefix
-                    data_q = '''
-                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
-                        FROM eg_%s_users AS U
-                        LEFT JOIN 
-                        (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
-                        LEFT JOIN
-                        (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
-                        WHERE user_name ILIKE $1 OR user_email ILIKE $1
-                        ORDER BY U.id DESC LIMIT $2 OFFSET $3
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-
-        async with self.settings['pool'].acquire() as connection:
-            if action == "user_search":
-                DS['user_count'] = await connection.fetchval(count_q, keyword, keyword)
-                res = await connection.fetch(data_q, keyword, 50, offset)
-            else:
-                DS['user_count'] = await connection.fetchval(count_q)
-                res = await connection.fetch(data_q, 50, offset)
+                    data_q = data_q % query_condition
+                    count_q = count_q % query_condition
+                    DS['user_count'] = await connection.fetchval(count_q)
+                    res = await connection.fetch(data_q)
+                    
+            DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
             self.settings['log'].info(" ## DB_CALL: Gathering data")
-
-        DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
+                
         self.write_api_response(DS)
+
 
 
 class ajaxStudentActivityTestDetails(BaseHandler):

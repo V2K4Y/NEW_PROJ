@@ -15,25 +15,46 @@ var CONST_MONTH = CONST_DAY*30;
 window.onload = init();
 
 function init() {
-    getStusentsDetails();
+    $("#search_text").val("");
+    getAllDevice();
+    getStudentsDetails();
 }
 
-function getStusentsDetails(page_id = null, user = null) {
+function getAllDevice() {
+    var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
+    $.getJSON(url, function(response) {
+        if(response.status) {
+            var device_info_array=null, device_info=null, html="";
+            $.each(response.result.data, function(_, device) {
+                device_info_array = device.split('|');
+                device_info = device_info_array[0];
+                if(device_info_array.length > 2 && device_info_array[2] != '-') {
+                    device_info = device_info_array[2];
+                }
+                html += `<option value="${device_info}"> ${device_info} </option>`;
+            });
+            $("#select_device").html(html);
+            $("#select_device")[0].selectedIndex = -1;
+        }
+    });
+}
+
+function getStudentsDetails(page_id = null) {
+    var user = $("#search_text").val();
+    var device = $("#select_device").val();
     var html = "";
     var args = [];
     if(page_id != null) {
         args.push("page="+page_id);
     }
-    if(user != null) {
+    if(user != null && user.trim() != '') {
         args.push("user="+user);
     }
-    args = args.join('&');
-    var url = '';
-    if(user != null) {
-        url = `/api/v1/wl_admin/ajax_student_activity?action=user_search&${args}`;
-    } else {
-        url = `/api/v1/wl_admin/ajax_student_activity?${args}`;
+    if(device != null && device.trim() != '') {
+        args.push("device="+device);
     }
+    args = args.join('&');
+    var url = `/api/v1/wl_admin/ajax_student_activity?action=search&${args}`;
     var current_page = page_id ? page_id : 1;
     $.getJSON(url, function (response) {
         var json_data = response.result.data;
