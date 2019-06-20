@@ -2931,12 +2931,12 @@ class ajaxStudentActivity(BaseHandler):
         if action is None:
             count_q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
             data_q = '''
-                SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(no_pack, 0) AS no_pack, COALESCE(no_test, 0) AS no_test, U.xda_device
+                SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
                 FROM eg_%s_users AS U
                 LEFT JOIN 
-                (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
+                (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                 LEFT JOIN
-                (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                 ORDER BY U.id DESC LIMIT $1 OFFSET $2
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
@@ -2950,12 +2950,12 @@ class ajaxStudentActivity(BaseHandler):
                         WHERE user_phone ILIKE $1
                         ''' % self.eg_hosttable_prefix
                     data_q = '''
-                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(no_pack, 0) AS no_pack, COALESCE(no_test, 0) AS no_test, U.xda_device
+                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
                         FROM eg_%s_users AS U
                         LEFT JOIN 
-                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
+                        (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                         LEFT JOIN
-                        (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                        (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                         WHERE user_phone ILIKE $1
                         ORDER BY U.id DESC LIMIT $2 OFFSET $3
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -2965,12 +2965,12 @@ class ajaxStudentActivity(BaseHandler):
                         WHERE user_name ILIKE $1 OR user_email ILIKE $2
                         ''' % self.eg_hosttable_prefix
                     data_q = '''
-                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(no_pack, 0) AS no_pack, COALESCE(no_test, 0) AS no_test, U.xda_device
+                        SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
                         FROM eg_%s_users AS U
                         LEFT JOIN 
-                        (SELECT user_id, count(package_id) AS no_pack FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
+                        (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                         LEFT JOIN
-                        (SELECT user_id, count(id) AS no_test FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                        (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                         WHERE user_name ILIKE $1 OR user_email ILIKE $1
                         ORDER BY U.id DESC LIMIT $2 OFFSET $3
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -2984,7 +2984,7 @@ class ajaxStudentActivity(BaseHandler):
                 res = await connection.fetch(data_q, 50, offset)
             self.settings['log'].info(" ## DB_CALL: Gathering data")
 
-        DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], data['no_pack'], data['no_test'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
+        DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
         self.write_api_response(DS)
 
 

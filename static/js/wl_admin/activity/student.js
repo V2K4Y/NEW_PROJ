@@ -37,7 +37,6 @@ function getStusentsDetails(page_id = null, user = null) {
     var current_page = page_id ? page_id : 1;
     $.getJSON(url, function (response) {
         var json_data = response.result.data;
-        console.log(json_data);
         if (json_data.user_count) {
             $.each(json_data.data, function (index, data) {
                 var device_info_array = data[7].split('|');
