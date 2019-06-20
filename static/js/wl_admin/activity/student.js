@@ -119,9 +119,9 @@ function getStudentsDetails(page_id = null) {
                     html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     if (user) {
-                        html += `<li onclick="getStusentsDetails(${data}, '${user}', ${device_search});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`;        
+                        html += `<li onclick="getStudentsDetails(${data}, '${user}', ${device_search});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`;
                     } else {
-                        html += `<li onclick="getStusentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`; 
+                        html += `<li onclick="getStudentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`;
                     }
                 }
             });
