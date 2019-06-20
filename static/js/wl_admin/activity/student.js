@@ -28,7 +28,12 @@ function getStusentsDetails(page_id = null, user = null) {
         args.push("user="+user);
     }
     args = args.join('&');
-    var url = `/api/v1/wl_admin/ajax_student_activity?${args}`;
+    var url = '';
+    if(user != null) {
+        url = `/api/v1/wl_admin/ajax_student_activity?action=user_search&${args}`;
+    } else {
+        url = `/api/v1/wl_admin/ajax_student_activity?${args}`;
+    }
     var current_page = page_id ? page_id : 1;
     $.getJSON(url, function (response) {
         var json_data = response.result.data;
