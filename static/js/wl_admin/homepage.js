@@ -33,7 +33,7 @@ function sessionStorageDataCheckAndRestore() {
 
 function drawGraph() {
     // function to draw graph on canvas
-    var url = "/api/v1/wl_admin/ajax_homepage?action=all&days=7";
+    var url = "/api/v1/wl_admin/ajax_homepage?action=all&days=1";
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
         $('#user_count').html(resp_data.user_count);
