@@ -22,7 +22,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=None):
+async def sendMailNotification(Mail_Notification, pool, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=None):
     '''
     Runs the slave function as "Task".
     This will take care of executing it with current event loop, returning response to current function call immediately.
@@ -36,10 +36,30 @@ async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_n
     asyncio.ensure_future(slave())
 
 
+async def sendMailMaster(pool, eg_hosttable_prefix, transaction_id, amount):
+    #############################################################################
+    # Make dirctory changes for importing Mail_Notification
+    chdir('../..')
+    sys.path.append('.')
+    from handlers.services.notifications.main import Mail_Notification
+    #############################################################################
+    # If mail notification is not sent explicitly. Its doesn't recognizes.
+    # Send notification to user
+    await sendMailNotification(Mail_Notification, pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
+    # Send notification to admin
+    await sendMailNotification(Mail_Notification, pool, eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
+    if float(amount) > 0:
+        # Send notification to affiliate only if amount is greater than 0
+        await sendMailNotification(Mail_Notification, pool, eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
+        # Wait for 10 seconds to make sure all the awaited tasks are completed by event loop
+        await asyncio.sleep(10)
+    #############################################################################
+
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
-    gateway_txnid = 'order_CenJPOdeQztWHu'  # Required
+    gateway_txnid = 'order_CjLoIrF1kz970F'  # Required
     amount = 149                            # Required
     eg_hosttable_prefix = None              # When its None, the program automatically finds the correct client id using the "gateway_txnid" from "eg_payment_temp_session"
 
@@ -80,20 +100,9 @@ async def main():
             else:
                 print(">> Temp session not found")
 
-    #############################################################################
-    # Make dirctory changes for importing Mail_Notification
-    chdir('../..')
-    sys.path.append('.')
-    from handlers.services.notifications.main import Mail_Notification
-    #############################################################################
-    # Send notification to user
-    await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
-    # Send notification to admin
-    await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
-    if float(amount) > 0:
-        # Send notification to affiliate only if amount is greater than 0
-        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
-    #############################################################################
+    # Send notification to users the various parties defined in api.py on successfull payments
+    await sendMailMaster(pool, eg_hosttable_prefix, transaction_id, amount)
+
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
