@@ -15,12 +15,18 @@ var CONST_MONTH = CONST_DAY*30;
 window.onload = init();
 
 function init() {
-    $("#search_text").val("");          // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
+    // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
+    $("#search_text").val("");
+    $("#select_device")[0].selectedIndex = -1;
+    $("#select_days")[0].selectedIndex = -1;
     getAllDevice();
     getStudentsDetails();
 }
 
 function getAllDevice() {
+    if($('#select_device > option').length) {
+        return;
+    } 
     var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
     $.getJSON(url, function(response) {
         if(response.status) {
@@ -51,6 +57,7 @@ function getAllDevice() {
 function getStudentsDetails(page_id = null) {
     var user = $("#search_text").val();
     var device = $("#select_device").val();
+    var days = $("#select_days").val();
     var html = "";
     var args = ["action=search"];
     if(page_id != null) {
@@ -61,6 +68,9 @@ function getStudentsDetails(page_id = null) {
     }
     if(device != null && device.trim() != '') {
         args.push("device="+device);
+    }
+    if(days != null && days.trim() != '') {
+        args.push("days="+days);
     }
     args = args.join('&');
     var url = `/api/v1/wl_admin/ajax_student_activity?${args}`;
