@@ -743,6 +743,8 @@ def getFormattedXDAHeaders(self):
     '''
     This function encapsulates the task of extracting the device data headers present in the request.
     Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
+
+    Also a mapping is used in api.py that converts these names into their friendly version. So if you change anything here, do update it in api.py as well.
     '''
     xda = self.request.headers.get('X-Device-Accept', None)
     if xda == 'android':

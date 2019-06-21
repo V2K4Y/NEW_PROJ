@@ -189,6 +189,9 @@ class Application(tornado.web.Application):
             (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
             (r"/admin/generic_handler", handlers.admin.GenericHandler),
             ##########################################################################################
+            # Android popup form submit
+            (r"/api/v1/leads/form_1_submit", handlers.api.LeadsForm1Submit),
+            ##########################################################################################
             # Global users
             (r"/global_user/login", handlers.global_user_common.Login),
             (r"/global_user/logout", handlers.global_user_common.Logout),

@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from hashlib import sha256, sha512
 from uuid import uuid4
 
-import aiohttp
+import aiohttp, asyncio
 from Crypto.Cipher import AES
 from dateutil import tz
 from tornado import escape
@@ -2632,3 +2632,100 @@ class TakeFeedBack_FromUsers(BaseHandler):
         else:
             DS['msg'] = 'Incomplete details'
         self.write_api_response(DS)
+
+
+# Leads form submit
+class LeadsForm1Submit(BaseHandler):
+    @authenticated
+    async def post(self):
+        '''
+        Current android lead form submit logic is that when a user signs up, automatically his data will be sent to LeadGen Project.
+        Next when the user completes the form, we notify the LeadGen service to update the user details.
+
+        If the request body is not empty, then the below keys are manadory
+        For android below keys can be submitted:
+            course_category     :   Array
+            query               :   Array
+            study_type          :   String
+            location            :   Array
+        '''
+
+        if self.x_device_auth_mech != 'header_based':
+            return self.write_api_response("", False, "Device not supported")
+
+        form_data, is_auto_submit_on_signup = dict(), True
+        request_post_data = self.request.body.decode(encoding='utf-8').strip()
+        if request_post_data:
+            # Below implies it was submitted with user intent
+            is_auto_submit_on_signup = False
+            # Handle exception in case of invalid JSON
+            try:
+                form_data = escape.json_decode(request_post_data)
+            except ValueError:
+                return self.write_api_response("", False, "Invalid JSON")
+            # Keys verification
+            mandatory_keys = {'course_category', 'query', 'study_type', 'location'}
+            # Ensure that manadatory keys are present
+            if not all(map(lambda x: x in mandatory_keys, form_data.keys())):
+                return self.write_api_response("", False, "Mandatory arguments not present")
+            # Ensure datatype of incoming keys is correct
+            if not all(map(lambda x: isinstance(form_data[x], list), ['course_category', 'query', 'location'])):
+                return self.write_api_response("", False, "Invalid argument datatype")
+            if not all(map(lambda x: isinstance(form_data[x], str), ['study_type'])):
+                return self.write_api_response("", False, "Invalid argument datatype")
+            # Ensure that the values are not empty
+            if not all(map(lambda x: bool(x), form_data.values())):
+                return self.write_api_response("", False, "Arguments value cannot be empty")
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+            user_data = await connection.fetchrow(q, self.current_user)
+
+        xda_device_namesplits = user_data['xda_device'].split('|')
+        xda_device_primary_names_mapping = {                                                               # Friendly names mapping as expected by the Leadgen Team
+            'web_mobile': 'mobile',
+            'web_desktop': 'desktop',
+            'android': 'android'
+        }
+        xda_device_primary_name = xda_device_namesplits[0].strip()                                         # Ensure that only the primary name signifying the device is present
+        device = xda_device_primary_names_mapping.get(xda_device_primary_name, xda_device_primary_name)
+        source = "eg_testseries"
+        signup_date = user_data['date_created'].strftime("%Y-%m-%d %H:%M:%S")
+
+        # Below are Header Based Device Keys. Its behavious is bound to change when xda_device changes.
+        # Because later this can be extended to form submit from Webpages.
+        submit_url = self.eg_hosttable_meta['fqdn']         # Make this the URL of webpage when submission is made by web lead form
+        user_agent = ''                                     # Make this the browser user agent when submission is made by web lead form
+        if len(xda_device_namesplits) >= 3:
+            user_agent = xda_device_namesplits[2].strip()   # Put the android package name as user_agent. Otherwise in case of Web use the browser agent name.
+        verified = True                                     # Might be changed if the autheticated decorator is removed
+
+        leadgen_data = {
+            # Bound to be present in all cases
+            'name': user_data['user_name'],
+            'number': user_data['user_phone'],
+            'email': user_data['user_email'],
+            'date_time': signup_date,
+            'leadform_filled': not is_auto_submit_on_signup,
+            'device': device,
+            'source': source,
+            'verified': verified,
+            # XDA Device Specific headers
+            'url': submit_url,
+            'user_agent': user_agent,
+            # When lead form is submitted exclusively
+            'category': form_data.get('course_category', ''),
+            'location': form_data.get('location', ''),
+            'query': form_data.get('query', ''),
+            'study_type': form_data.get('study_type', '')
+        }
+
+        # Submit to server in a non-blocking way to return response immediately.
+        # Also the below request is supposed to timeout in 10 sec, to avoid accumulating connections, in case edugorilla serever is down.
+        async def slave():
+            async with aiohttp.ClientSession() as session:
+                await session.post(os.getenv('LEADGEN_FORMSUBMIT_URL'), json=leadgen_data, timeout=10)
+        asyncio.ensure_future(slave())
+
+        # Return response
+        self.write_api_response(1)
