@@ -2942,7 +2942,6 @@ class ajaxStudentActivity(BaseHandler):
             if days == 0:
                 datetime_start = "1998/05/05 00:00:00+0000"
                 datetime_start= datetime.strptime(datetime_start, "%Y/%m/%d %H:%M:%S%z")
-
             else:
                 datetime_start = datetime.now() - timedelta(days = days)
 
