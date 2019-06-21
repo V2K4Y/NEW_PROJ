@@ -2938,6 +2938,14 @@ class ajaxStudentActivity(BaseHandler):
         elif action == "search":
             user = self.get_argument('user', None)
             device = self.get_argument('device', None)
+            days = int(self.get_argument('days', 0))
+            if days == 0:
+                datetime_start = "1998/05/05 00:00:00+0000"
+                datetime_start= datetime.strptime(datetime_start, "%Y/%m/%d %H:%M:%S%z")
+
+            else:
+                datetime_start = datetime.now() - timedelta(days = days)
+
             query_condition = ""
             count_q = "SELECT COUNT(1) FROM eg_%s_users %s" % (self.eg_hosttable_prefix, "%s")
             data_q = '''
@@ -2957,41 +2965,42 @@ class ajaxStudentActivity(BaseHandler):
                     user_keyword = '%'+user+'%'
                     device_keyword = '%'+device+'%'
                     if user.isdigit():
-                        query_condition = "WHERE user_phone ILIKE $1 AND xda_device ILIKE $2"
+                        query_condition = "WHERE user_phone ILIKE $1 AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND now()"
                         data_q = data_q % query_condition
                         count_q = count_q % query_condition
 
                     else:
-                        query_condition = "WHERE (user_name ILIKE $1 OR user_email ILIKE $1)  AND xda_device ILIKE $2"
+                        query_condition = "WHERE (user_name ILIKE $1 OR user_email ILIKE $1) AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND now()"
                         data_q = data_q % query_condition
                         count_q = count_q % query_condition
-                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, device_keyword)
-                    res = await connection.fetch(data_q, user_keyword, device_keyword)
+                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, device_keyword, datetime_start)
+                    res = await connection.fetch(data_q, user_keyword, device_keyword, datetime_start)
 
                 elif device:
                     device_keyword = '%'+device+'%'
-                    query_condition = "WHERE xda_device ILIKE $1"
+                    query_condition = "WHERE xda_device ILIKE $1 AND date_created BETWEEN $2 AND now()"
                     data_q = data_q % query_condition
                     count_q = count_q % query_condition
-                    DS['user_count'] = await connection.fetchval(count_q, device_keyword)
-                    res = await connection.fetch(data_q, device_keyword)
+                    DS['user_count'] = await connection.fetchval(count_q, device_keyword, datetime_start)
+                    res = await connection.fetch(data_q, device_keyword, datetime_start)
 
                 elif user:
                     user_keyword = '%'+user+'%'
                     if user.isdigit():
-                        query_condition = "WHERE user_phone ILIKE $1"
+                        query_condition = "WHERE user_phone ILIKE $1 AND date_created BETWEEN $2 AND now()"
                     else:
-                        query_condition = "WHERE user_name ILIKE $1 OR user_email ILIKE $1"
+                        query_condition = "WHERE user_name ILIKE $1 OR user_email ILIKE $1 AND date_created BETWEEN $2 AND now()"
                     data_q = data_q % query_condition
                     count_q = count_q % query_condition
-                    DS['user_count'] = await connection.fetchval(count_q, user_keyword)
-                    res = await connection.fetch(data_q, user_keyword)
+                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, datetime_start)
+                    res = await connection.fetch(data_q, user_keyword, datetime_start)
 
                 else:
+                    query_condition = "WHERE date_created BETWEEN $1 AND now()"
                     data_q = data_q % query_condition
                     count_q = count_q % query_condition
-                    DS['user_count'] = await connection.fetchval(count_q)
-                    res = await connection.fetch(data_q)
+                    DS['user_count'] = await connection.fetchval(count_q, datetime_start)
+                    res = await connection.fetch(data_q, datetime_start)
                     
             DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
             self.settings['log'].info(" ## DB_CALL: Gathering data")
