@@ -44,6 +44,7 @@
 		    restrict: 'A',
 		    link: function(scope, element, attrs){
 		        element.on('load', function(){
+					setTimeout(function() {
 		               var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
 		               var iFrameWidth = '100%';
 		               element.css('width', iFrameWidth);
@@ -68,6 +69,7 @@
 						var script_data = 'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;}};';
 						scriptObj.innerHTML = script_data;
 						body.appendChild(scriptObj);
+					}, 500);
 				});
 		    }
 		}
