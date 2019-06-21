@@ -15,13 +15,18 @@ var CONST_MONTH = CONST_DAY*30;
 window.onload = init();
 
 function init() {
-    $("#search_text").val("");          // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
+    // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
+    $("#search_text").val("");
+    $("#select_device")[0].selectedIndex = -1;
     $("#select_days")[0].selectedIndex = -1;
     getAllDevice();
     getStudentsDetails();
 }
 
 function getAllDevice() {
+    if($('#select_device > option').length) {
+        return;
+    } 
     var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
     $.getJSON(url, function(response) {
         if(response.status) {
@@ -44,7 +49,7 @@ function getAllDevice() {
                 html += `<option value="${device_name}">${device_name}</option>`;
             });
             $("#select_device").html(html);
-            $("#select_device")[0].selectedIndex = -1;
+            
         }
     });
 }
