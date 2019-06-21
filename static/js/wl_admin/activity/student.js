@@ -49,7 +49,7 @@ function getAllDevice() {
                 html += `<option value="${device_name}">${device_name}</option>`;
             });
             $("#select_device").html(html);
-            
+            $("#select_device")[0].selectedIndex = -1;
         }
     });
 }
