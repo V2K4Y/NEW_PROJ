@@ -2966,13 +2966,11 @@ class ajaxStudentActivity(BaseHandler):
                     device_keyword = '%'+device+'%'
                     if user.isdigit():
                         query_condition = "WHERE user_phone ILIKE $1 AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND now()"
-                        data_q = data_q % query_condition
-                        count_q = count_q % query_condition
-
                     else:
                         query_condition = "WHERE (user_name ILIKE $1 OR user_email ILIKE $1) AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND now()"
-                        data_q = data_q % query_condition
-                        count_q = count_q % query_condition
+                        
+                    data_q = data_q % query_condition
+                    count_q = count_q % query_condition    
                     DS['user_count'] = await connection.fetchval(count_q, user_keyword, device_keyword, datetime_start)
                     res = await connection.fetch(data_q, user_keyword, device_keyword, datetime_start)
 
