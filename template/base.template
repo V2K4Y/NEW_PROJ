@@ -291,7 +291,7 @@
     </header>
     <content>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
-            <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+            <img src="{{ static_url('images/gif/loading.gif') }}" />
         </div>
         {% block body %}{% end %}
     </content>

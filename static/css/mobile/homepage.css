@@ -706,6 +706,7 @@ h3.mbH_tst_banner_text {
   z-index: 9999;
   margin: auto;
   transition: all 1s;
+  text-align: center;
 }
 .update_loading.ng-enter-active {
   opacity: 1;

@@ -87,7 +87,7 @@
 						<div class="col-xs-12 col-sm-8 col-md-9 ">
 							<div class="exam_course_test_section" ng-if="FirstElement.length > 0">
 								<div class="getTs_About_div" id="{{!transformSpace(FirstElement[0])}}">
-									<h3 class="getTs_AbtHeading" ng-bind="FirstElement[1]"></h3>
+									<h2 class="getTs_AbtHeading" ng-bind="FirstElement[1]"></h2>
 									<p id="firstAbout" class="getTs_AbtText mobile_ContentTab" ng-bind-html="toTrustedHTML(FirstElement[2])"></p>
 								</div>
 							</div>
@@ -149,7 +149,7 @@
 							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
 								<div class="getTs_About_div">
 									<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
-										<h3 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h3>
+										<h2 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h2>
 										<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
 									</div>
 								</div>

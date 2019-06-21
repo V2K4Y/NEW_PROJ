@@ -443,11 +443,15 @@ ul.TS_breadcrumb_div li a:hover {
   margin: auto;
   top: 0;
 } */
+.update_loading {
+  text-align: center;
+}
 .update_loading center {
   margin-top: 25%;
 }
 .update_loading img {
   width: 4%;
+  margin-top: 25%;
 }
 
 /* new */

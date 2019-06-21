@@ -217,6 +217,7 @@
 	vertical-align: middle;
 	display: none;
 	width: 100%;
+	text-align: center;
 }
 .alert_cell{
   	display:inline-block;
