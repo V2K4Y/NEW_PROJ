@@ -45,7 +45,8 @@
 		    link: function(scope, element, attrs){
 		        element.on('load', function(){
 					setTimeout(function() {
-		               var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
+					   var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
+					   iFrameHeight = '330px';
 		               var iFrameWidth = '100%';
 		               element.css('width', iFrameWidth);
 					   element.css('height', iFrameHeight);
