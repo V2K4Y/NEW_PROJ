@@ -12,9 +12,12 @@ var PIE_CHART_CLICK_STATE_LABEL = {
 window.onload = init();
 
 function init() {
-    generateBGColors();
-    sessionStorageDataCheckAndRestore();
-    drawGraph();
+    var default_days = 7;
+    $("#signup_retrieval").val(`${default_days}`);
+    $("#payment_retrieval").val(`${default_days}`);
+    generateBGColors();                                 // generate colors which later be used
+    sessionStorageDataCheckAndRestore();                // store and restore session
+    drawGraph(default_days);                            // draw pie chart for various distribution
 }
 
 function sessionStorageDataCheckAndRestore() {
@@ -31,9 +34,9 @@ function sessionStorageDataCheckAndRestore() {
     }
 }
 
-function drawGraph() {
+function drawGraph(days) {
     // function to draw graph on canvas
-    var url = "/api/v1/wl_admin/ajax_homepage?action=all&days=7";
+    var url = `/api/v1/wl_admin/ajax_homepage?action=all&days=${days}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
         $('#user_count').html(resp_data.user_count);
