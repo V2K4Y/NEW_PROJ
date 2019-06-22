@@ -60,7 +60,7 @@ function showQuestions(l5_id, section_id) {
 
     var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id]);
     var html = "";
-    $('#step_question_description .card-header strong').html(json_data).test_name;
+    $('#step_question_description .card-header strong').html(json_data.test_name);
     $.each(json_data['sec_details'], function(_, sec) {
         if(sec['sec_id'] == section_id) {
             $.each(sec.sec_questions, function(idx, question_details) {
