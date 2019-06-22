@@ -28,9 +28,9 @@ function showSelectedL5OverviewPage() {
                     row_html += `
                         <td>${sec_name}</td>
                         <td>${sec['sec_questions'].length}</td>
-                        <td>0</td>
+                        <td id="${sec['sec_id']}">0</td>
                         <td>
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" onclick="showQuestions(${l5_id}, ${sec['sec_id']})">Select / Remove Questions</button>
+                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" onclick="showQuestions(${l5_id}, '${sec['sec_id']}')">Select / Remove Questions</button>
                         </td>`;
                     html += `<tr>${row_html}</tr>`;
                 });
@@ -52,6 +52,124 @@ function showSelectedL5OverviewPage() {
             $('#step_selected_l5_overview').fadeIn();
         });
     });
+}
+
+function showQuestions(l5_id, section_id) {
+    $("#step_selected_l5_overview").hide();
+    $("#step_question_description").show();
+
+    var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id]);
+    var html = "";
+    $('#step_question_description .card-header strong').html(json_data).test_name;
+    $.each(json_data['sec_details'], function(_, sec) {
+        if(sec['sec_id'] == section_id) {
+            $.each(sec.sec_questions, function(idx, question_details) {
+                var checked = "";
+                var question_id = question_details.qid;
+                if(l5_id in L5_SELECTION_DS && section_id in L5_SELECTION_DS[l5_id]) {
+                    var idx = $.inArray(question_id, L5_SELECTION_DS[l5_id][section_id]);
+                    if(idx >= 0) {
+                        checked = "checked";
+                    }
+                }
+                var q_string = Object.values(question_details.que)[0].q_string;
+                html += `
+                    <tr>
+                        <td class="align-middle text-center">
+                            <div class="form-check">
+                            <input class="form-check-input checkboxall" id="${l5_id}_${section_id}_${question_id}" name="${question_id}" type="checkbox" value="${question_id}" onclick="handleSelectAllCheckbox(this)" ${checked}>
+                            </div>
+                        </td>
+                        <td id="${question_id}">${q_string}</td>
+                    </tr>
+                `;
+            });
+        }
+    });
+    var all_checked = "";
+    if(isAllChecked()) {
+        all_checked = "checked";
+    }
+    html = `
+        <table class="table table-smtable-responsive-sm table-bordered mb-0">
+            <thead class="thead-light">
+                <tr>
+                    <th class="align-middle text-center">
+                        <div class="form-check" style="float:left";>
+                            <input class="form-check-input" id="select_all_question" name="select_all_question" type="checkbox" value="select_all_question" onclick="selectAllCheckbox(this)" ${all_checked}>
+                            Select
+                        </div>
+                    </th>
+                <th class="align-middle text-center">Questions</th>
+                </tr>
+            </thead>
+            <tbody >${html}</tbody>
+        </table>`;
+    $('#step_question_description .card-body').html(html);
+}
+
+function submitQuestions() {
+    var total_selected_question = 0, l5_id, section_id;
+    $('.checkboxall').each(function() {
+        var id = $(this)[0].id.split('_');
+        l5_id = id[0];
+        section_id = id[1];
+        var question_id = id[2];
+        if(!(l5_id in L5_SELECTION_DS)) {
+            L5_SELECTION_DS[l5_id] = {};
+        }
+        if(!(section_id in L5_SELECTION_DS[l5_id])) {
+            L5_SELECTION_DS[l5_id][section_id] = [];
+        }
+        var idx = $.inArray(question_id, L5_SELECTION_DS[l5_id][section_id]);
+        if($(this).prop('checked')) {
+            total_selected_question ++;
+            if(idx == -1) {
+                L5_SELECTION_DS[l5_id][section_id].push(question_id);
+            }
+        } else {
+            if(idx >= 0) {;
+                L5_SELECTION_DS[l5_id][section_id].splice(idx, 1);
+            }
+        }
+    });
+    $(`#${section_id}`).text(total_selected_question);
+}
+
+function goToSelectedL5OverviewPage() {
+    $("#step_question_description").hide();
+    $("#step_selected_l5_overview").show();
+}
+
+function handleSelectAllCheckbox(el) {
+    if(!$(el).prop('checked')) {
+        $("#select_all_question").prop("checked", false);
+    } else {
+        if(isAllChecked()) {
+            $("#select_all_question").prop("checked", true);
+        }
+    }
+}
+
+function selectAllCheckbox(el) {
+    if($(el)[0].checked) {
+        $('.checkboxall').each(function() {
+            $(this).prop('checked', true);
+        });
+    } else {
+        $('.checkboxall').each(function() {
+            $(this).prop('checked', false);
+        });
+    }
+}
+
+function isAllChecked() {
+    var total_checked_checkbox = $('input.checkboxall[type="checkbox"]:checked').length;
+    var total_checkbox = $('input.checkboxall[type="checkbox"]').length;
+    if(total_checkbox == total_checked_checkbox && total_checkbox > 0) {
+        return true;
+    } 
+    return false;
 }
 
 // ########################## EVENT LISTENERS #################################
