@@ -159,7 +159,6 @@ class ClassroomAssistGroups(BaseHandler):
     def get(self):
         self.render("wl_admin/classroom_assist/groups.html", rdata=self.eg_hosttable_meta)
 
-
 ##############################################################################################
 
 class Revenue(BaseHandler):
@@ -928,6 +927,34 @@ class SocialLogin_SSO(BaseHandler):
                         '''
                     await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, self.eg_hosttable_prefix)
             self.write_api_response(1)
+
+
+class DynamicTestCreation(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("wl_admin/content/dynamic_test_creation.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'get_l5_data':
+            l5_id = int(self.get_argument('l5_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT qdata FROM eg_tests WHERE id=$1;"
+                res = await connection.fetchval(q, l5_id)
+            self.write_api_response(res)
+    
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'get_l5_data':
+            l5_ids = escape.json_decode(self.request.body)
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID, qdata FROM eg_tests WHERE id = ANY($1::int[]);"
+                results = await connection.fetch(q, l5_ids)
+            data = {res['id']: res['qdata'] for res in results}
+            self.write_api_response(data)
 
 
 ##################################################################################################
