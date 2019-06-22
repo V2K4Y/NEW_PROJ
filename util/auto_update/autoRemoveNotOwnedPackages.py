@@ -17,6 +17,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 
 def getRange(x):
+    if x is None:  return []                    # None will be in cases when a client has no specific "package_owned_ranges"
     data_ids = []
     for _ in x:
         data_ids.extend(range(_[0], _[1]+1))
@@ -26,14 +27,25 @@ def getRange(x):
 async def deleteNotOwnedPackagesByConfig(db_commit=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
-    # Below packages are exclusively owned.
-    # The idea is that:
-    #   >> if a client id is present in the below dictionary they should only contain the packages owned by them
-    #   >> if a client id is not present in the below dictionary, they should only contain the packages owned by priviledge client
+    '''
+    The idea of various variable found below is:
+        • allow_only_owned_packs
+            If this is set to "True" only the packages defined in 'package_owned_ranges' will be exist
+            If this is set to "False", packages will be imported with follwing idea: 'package_owned_ranges' + 'priviledged_client_package' - 'exclude_packages'
+
+        • package_owned_ranges
+            Package ranges exclusively owned by the client
+
+        • exclude_packages
+            Packages to be excluded. This column is helpful in cases when we need all the 'priviledged_client_package' excluding one.
+            Hence instead of mentioning all, we go with a list of exclusions.
+    '''
+
     package_owners = {
         # EduGorilla (priviledged client)
         1:  {
             'allow_only_owned_packs': True,
+            'exclude_packages': [],
             'package_owned_ranges': [
                     [937, 1005],                    # Normal L0 packages
                     [1018, 1018],                   # Mega package
@@ -41,11 +53,18 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1270, 1272]                    # Prestigious 90 days
             ]
         },
+        # Shortnotes
+        10: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018],   # Exclude Mega Packs
+            'package_owned_ranges': None,
+        },
         # Oswal Publishers
         33: {
             'allow_only_owned_packs': False,
+            'exclude_packages': [],
             'package_owned_ranges': [
-                [1006, 1017],                   # School level 
+                [1006, 1017],                       # School level 
                 [1022, 1078],
                 [1230, 1269]
             ]
@@ -53,22 +72,25 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # Oswaal Books
         34: {
             'allow_only_owned_packs': False,
+            'exclude_packages': [],
             'package_owned_ranges': [
-                [1164, 1164]                    # Specimen Copy
+                [1164, 1164]                        # Specimen Copy
             ]
         },
         # Kendrika
         40: {
             'allow_only_owned_packs': False,
+            'exclude_packages': [],
             'package_owned_ranges': [
-                [1019, 1020],                   # Teaching  -> NTA UGC NET  -> English
-                [1080, 1163],                   # Teaching  -> NTA UGC NET  -> ...
-                [1169, 1188]                    # Teaching	-> CSIR NET -> ...
+                [1019, 1020],                       # Teaching  -> NTA UGC NET  -> English
+                [1080, 1163],                       # Teaching  -> NTA UGC NET  -> ...
+                [1169, 1188]                        # Teaching	-> CSIR NET -> ...
             ]
         },
         # BSC Academy
         69: {
             'allow_only_owned_packs': True,
+            'exclude_packages': [],
             'package_owned_ranges': [
                 [1315, 1487]
             ]
@@ -76,8 +98,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # Studybuzz
         72: {
             'allow_only_owned_packs': True,
+            'exclude_packages': [],
             'package_owned_ranges': [
-                [958, 958]                      # 1 year "Law, Arts, Commerce"
+                [958, 958]                          # 1 year "Law, Arts, Commerce"
             ]
         }
     }
@@ -113,6 +136,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                         allowed_packages = getRange(package_owners[wid]['package_owned_ranges'])
                     else:
                         allowed_packages = getRange(package_owners[wid]['package_owned_ranges']) + priviledge_client_packages
+                        # Remove excluded packages
+                        allowed_packages = list(filter(lambda x: x not in package_owners[wid]['exclude_packages'], allowed_packages))
                 else:
                     allowed_packages = priviledge_client_packages
                 # Delete packages not belonging to "allowed_packages"
