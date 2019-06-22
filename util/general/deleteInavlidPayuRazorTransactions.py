@@ -74,7 +74,11 @@ def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txni
         else:
             # Make API call
             params['merchantTransactionIds'] =  gtxnid
-            resp = requests.post(url, params=params, headers=headers).json()
+            resp = requests.post(url, params=params, headers=headers)
+            if resp.status_code != 200:
+                # This might happen if the Auth Headers got changed than the one we had saved
+                raise Exception("Invalid Credentials: Possibly the Auth Headers have changed !!!")
+            resp = resp.json()
             # Update local cache otherwise
             cache[gtxnid] = resp
         # Match status message and amount
@@ -186,7 +190,7 @@ async def main(db_commit):
             print('\n @@ Ignoring PayU Exclusive Client:', client_domain_name)
             shutil.rmtree(client_path)
             continue
-        # This will update the "client_path" folder from the cache  generated from previous runs the same program
+        # This will update the "client_path" folder from the cache generated from previous runs of the same program
         copyOldCacheFiles(client_path)
         # Start the process
         client_data_dict = OrderedDict()
