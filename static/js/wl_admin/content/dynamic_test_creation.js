@@ -1,18 +1,39 @@
 "use strict";
 
+var DESTINATION_L5_IDS = [];
 var BUCKET_L5_QDATA_MAP = {};           // GLobal variable to hold the QDATA of L5 slected in the bucket
 var L5_SELECTION_DS = {};               // GLobal Varibale to capture the selection made for each L5
+var LANG_MAP = {}
+var SELECTED_LANGUAGES = [];
 
 window.onload = init();
 
 function init() {
     updateL0("L4");
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var key in json_data)
+            LANG_MAP[key] = json_data[key]['fullname'];
+        updateLanguage();
+    });
+}
+
+function updateLanguage() {
+    // Initialize the select options with supported languages. Later it is to be obtained through API call.
+    var html = "";
+    for (var key in LANG_MAP) {
+        html += `<option value="${key}">${LANG_MAP[key]}</option>`;
+    }
+    $('#lang_supported').html(html);
 }
 
 function showSelectedL5OverviewPage() {
+    // Get all the selected L5 ids
+    var selected_l5_ids = Array.from($('#selected_l5_bucket_card .card-body button').map(function(_, node) { return parseInt(node.value) }));
+    if(selected_l5_ids.length == 0) {
+        generateAlert(false, "Please select any test");
+        return;
+    }
     $("#step_select_l5_from_taxonomy").fadeOut(400, function() {
-        // Get all the selected L5 ids
-        var selected_l5_ids = Array.from($('#selected_l5_bucket_card .card-body button').map(function(_, node) { return parseInt(node.value) }));
         var url = '/wl_admin/content/dynamic_test_creation?action=get_l5_data';
         $.post(url, JSON.stringify(selected_l5_ids), function(resp) {
             BUCKET_L5_QDATA_MAP = resp.result.data;
@@ -136,6 +157,34 @@ function submitQuestions() {
     $(`#${section_id}`).text(total_selected_question);
 }
 
+function getSelectLanguages() {
+    // Function to get selected language values
+    var obj = document.getElementById('lang_supported');
+    var result = [];
+    var options = obj && obj.options;
+    var opt;
+    for (var i = 0, iLen = options.length; i < iLen; i++) {
+        opt = options[i];
+        if (opt.selected) {
+            result.push(opt.value || opt.text);
+        }
+    }
+    return result;
+}
+function goToTaxonomyPage() {
+    if ( !$('form')[0].checkValidity() ) {
+        $("form input[type='submit']").click();
+        return;
+    }
+    $("#step_create_test").hide();
+    $("#step_select_l5_from_taxonomy").show();
+}
+
+function goToCreateTest() {
+    $("#step_select_l5_from_taxonomy").hide();
+    $("#step_create_test").show();
+}
+
 function goToSelectedL5OverviewPage() {
     $("#step_question_description").hide();
     $("#step_selected_l5_overview").show();
@@ -195,15 +244,28 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
 
 function addL5ToBucket(obj) {
     // this add exams button in selected exams card
-    var html = `
-        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
-            <span style="vertical-align: middle;">${obj.name}</span>
-            <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromBucket(this)" style="vertical-align: middle;"></i>
-        </button>`;
-    $('#selected_l5_bucket_card').fadeIn(500);
-    $('#selected_l5_bucket_card .card-body').append(html);
-    $(obj).parent().fadeOut(500);
-    $(obj).prop('checked', false);
+    SELECTED_LANGUAGES = getSelectLanguages();
+    var url = `/wl_admin/content/dynamic_test_creation?action=get_l5_lang&l5_id=${obj.value}`;
+    var already_included = false;
+    $.getJSON(url, function(json_data) {
+        var l5_lang_id =JSON.parse(json_data.result.data); 
+        $.each(l5_lang_id, function(_, value) {
+            $.each(SELECTED_LANGUAGES, function(_, lang) {
+                if(value == lang && !already_included ) {
+                    var html = `
+                        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
+                            <span style="vertical-align: middle;">${obj.name}</span>
+                            <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromBucket(this)" style="vertical-align: middle;"></i>
+                        </button>`;
+                    $('#selected_l5_bucket_card').fadeIn(500);
+                    $('#selected_l5_bucket_card .card-body').append(html);
+                    $(obj).parent().fadeOut(500);
+                    $(obj).prop('checked', false);
+                    already_included = true;
+                }
+            })
+        });
+    });
 }
 
 function removeL5FromBucket(obj) {
