@@ -1728,3 +1728,7 @@ padding: 0 0 0 27px;
   background: #45c35f;
   border: 1px solid #45c35f;
 }
+#firstAbout {
+  max-height: 64px;
+  overflow: hidden;
+}

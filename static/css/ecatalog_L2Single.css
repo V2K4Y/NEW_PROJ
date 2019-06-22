@@ -303,7 +303,7 @@ body{
 }
 #sidebar.fixed {
     position: fixed;
-    top: 25px;
+    top: 62px;
 }
 /*new css end*/
 @media (min-width: 280px) and (max-width: 767px) {
@@ -1370,4 +1370,8 @@ cursor: pointer;
 .test_series_signup_btn:hover, .test_series_signup_btn:active, .test_series_signup_btn:active:hover, .test_series_signup_btn:focus {
   background: #45c35f;
   border: 1px solid #45c35f;
+}
+.intro_div {
+  max-height: 100px;
+  overflow: hidden;
 }

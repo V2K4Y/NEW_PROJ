@@ -684,5 +684,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	var getRangeValue = function (min, max) {
 		return Math.floor(Math.random()*(max-min+1)+min);
 	};
+	$scope.readMore = function () {
+		// var divHeight = $(".intro_div").height();
+		$("#firstAbout").css('max-height', 'unset');
+		$('#read_more').hide();
+	};
 }]);
 })(angular);

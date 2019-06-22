@@ -9,6 +9,7 @@
 		this.scrollTo = function(eID) {
 			var startY = currentYPosition();
 			var stopY = elmYPosition(eID);
+			stopY = stopY - 100;
 			var distance = stopY > startY ? stopY - startY : startY - stopY;
 			if (distance < 100) {
 				scrollTo(0, stopY); return;
@@ -142,9 +143,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.load = function() {
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
-		// if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
-		// 	// $scope.show_pk();
-		// }
 	}
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
@@ -521,7 +519,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
 			$(window).scroll(function(evt) {
-				var y = $(this).scrollTop();
+				var y = $(this).scrollTop() + 62;
 				if (y > $scope.top) {
 					if (y < $scope.maxY) {
 						$('#sidebar').addClass('fixed').removeAttr('style');
@@ -673,6 +671,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	var getRangeValue = function (min, max) {
 		return Math.floor(Math.random()*(max-min+1)+min);
+	};
+	$scope.readMore = function () {
+		// var divHeight = $(".intro_div").height();
+		$(".intro_div").css('max-height', 'unset');
+		$('#read_more').hide();
+		$scope.setSideBarPosition();
 	};
 }]);
 })(angular);

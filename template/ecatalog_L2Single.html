@@ -85,7 +85,8 @@
 					<div class="exam_course_test_section" ng-if="FirstElement.length > 0">
 						<div class="getTs_About_div" id="{{!transformSpace(FirstElement[0])}}">
 							<h2 class="getTs_AbtHeading" ng-bind="FirstElement[1]"></h2>
-							<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(FirstElement[2])"></p>
+							<p class="getTs_AbtText intro_div" ng-bind-html="toTrustedHTML(FirstElement[2])"></p>
+							<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()">Read More</a></span>
 						</div>
 					</div>
 					<div class="exam_course_test_section">
