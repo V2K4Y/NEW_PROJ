@@ -936,6 +936,13 @@ class DynamicTestCreation(BaseHandler):
         if action is None:
             self.render("wl_admin/content/dynamic_test_creation.html", rdata=self.eg_hosttable_meta)
 
+        elif action == 'get_l5_lang':
+            l5_id = int(self.get_argument('l5_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT lang_supported FROM eg_test_meta WHERE id=$1;"
+                res = await connection.fetchval(q, l5_id)
+            self.write_api_response(res)
+
     @userLevel5
     async def post(self):
         action = self.get_argument('action')

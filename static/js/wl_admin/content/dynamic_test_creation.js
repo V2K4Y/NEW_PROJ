@@ -4,7 +4,6 @@ var NEW_CREATED_L5_DS = {};             // Used to capture the configuration of 
 var BUCKET_L5_QDATA_MAP = {};           // Hold the store the raw QDATA string for the selected L5
 var L5_SELECTION_DS = {};               // Used to capture the question selection made for each L5
 var SEC_COUNT = 0                       // Keep a Count of number of Section
-var LANG_MAP = {};                      // Store the mapping of language name with its id
 
 window.onload = init();
 
@@ -48,29 +47,36 @@ function addSection() {
                 </div>
                 `;
         }
-        var selected_languages = getSelectLanguages();
-        // Incrementally ask for all languages section name
-        var html = "";
-        var input_name = ""; var text_visible = ""; var text_placeholder = "";
-        for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
-            input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
-            text_visible = `${LANG_MAP[selected_languages[idx_lang]]} Sect. Name`;
-            text_placeholder = "Enter name";
+        var url = '/static/json/languages_map.json';
+        $.getJSON(url, function(json_data) {
+            var LANG_MAP = {};
+            $.each(json_data, function(key, value) {
+                LANG_MAP[key] = value['fullname'];
+            });
+            // Incrementally ask for all languages section name
+            var selected_languages = getNewL5SelectedLanguages();
+            var html = "";
+            var input_name = ""; var text_visible = ""; var text_placeholder = "";
+            for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
+                input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
+                text_visible = `${LANG_MAP[selected_languages[idx_lang]]} Sect. Name`;
+                text_placeholder = "Enter name";
+                html += getInputBox(input_name, text_visible, text_placeholder);
+            }
+            // +ve marks
+            text_placeholder = "Enter Marks";
+            input_name = `mark_pos_${SEC_COUNT}`;
+            text_visible = `+ve Mark variations (per question)`;
             html += getInputBox(input_name, text_visible, text_placeholder);
-        }
-        // +ve marks
-        text_placeholder = "Enter Marks";
-        input_name = `mark_pos_${SEC_COUNT}`;
-        text_visible = `+ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder);
-        // -ve marks
-        text_placeholder = "Enter Marks";
-        input_name = `mark_neg_${SEC_COUNT}`;
-        text_visible = `-ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder);
-        // append html
-        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
-        $('.test_detail').append(html);
+            // -ve marks
+            text_placeholder = "Enter Marks";
+            input_name = `mark_neg_${SEC_COUNT}`;
+            text_visible = `-ve Mark variations (per question)`;
+            html += getInputBox(input_name, text_visible, text_placeholder);
+            // append html
+            html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
+            $('.test_detail').append(html);
+        });
     } else {
         alert("Max allowed section is 10");
     }
@@ -137,7 +143,7 @@ function showSelectedL5OverviewPage() {
                 row_html += `
                     <td>${sec_name}</td>
                     <td>${sec['sec_questions'].length}</td>
-                    <td>${sec_question_selection_count}</td>
+                    <td id="${sec['sec_id']}">${sec_question_selection_count}</td>
                     <td>
                         <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" onclick="showQuestionsOverviewPage('${l5_id}', '${sec['sec_id']}')">Select / Remove Questions</button>
                     </td>`;
@@ -262,21 +268,6 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
 
 // ####################### UTILITY FUNCTIONS ##################################
 
-function getSelectLanguages() {
-    // Function to get selected language values
-    var obj = document.getElementById('lang_supported');
-    var result = [];
-    var options = obj && obj.options;
-    var opt;
-    for (var i = 0, iLen = options.length; i < iLen; i++) {
-        opt = options[i];
-        if (opt.selected) {
-            result.push(opt.value || opt.text);
-        }
-    }
-    return result;
-}
-
 function showInfo() {
     $('#infoModal').modal("show");
 }
@@ -287,7 +278,6 @@ function updateSupportedLanguageList() {
     $.getJSON(url, function(json_data) {
         var html = "";
         $.each(json_data, function(key, value) {
-            LANG_MAP[key] = value['fullname'];
             html += `<option value="${key}">${value['fullname']}</option>`;
         });
         $('#lang_supported').html(html);
@@ -296,7 +286,7 @@ function updateSupportedLanguageList() {
 
 function addL5ToBucket(obj) {
     // this add exams button in selected exams card
-    var selected_languages = getSelectLanguages();
+    var selected_languages = getNewL5SelectedLanguages();
     var url = `/wl_admin/content/dynamic_test_creation?action=get_l5_lang&l5_id=${obj.value}`;
     $.getJSON(url, function(json_data) {
         var l5_lang_id =JSON.parse(json_data.result.data);

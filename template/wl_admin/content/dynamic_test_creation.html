@@ -24,36 +24,29 @@
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <!-- STEP 1: Create Tests -->
         <div id="step_create_test">
-            <form id="myForm">
+            <form>
                 <div class="card">
                     <div class="card-header text-center card_heading_style">
                         <u>STEP 1</u> - CREATE TEST
                     </div>
                     <div class="card-body">
-                        <div class="card text-center">
-                            <div class="card-header">
-                                <i class="fa fa-edit"></i> Test Details
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Test Name</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
                             </div>
-                            <div class="card-body">
-                                <div class="form-group row">
-                                    <label class="col-md-3 col-form-label">Test Name</label>
-                                    <div class="col-md-9">
-                                        <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-md-3 col-form-label">Test Duration</label>
-                                    <div class="col-md-9">
-                                        <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in seconds" required>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-md-3 col-form-label">Language(s) Supported</label>
-                                    <div class="col-md-9">
-                                        <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
-                                        </select>
-                                    </div>
-                                </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Test Duration</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in seconds" required>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Language(s) Supported</label>
+                            <div class="col-md-9">
+                                <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
+                                </select>
                             </div>
                         </div>
                     </div>
