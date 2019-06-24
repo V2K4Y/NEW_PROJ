@@ -58,7 +58,7 @@
                 </div>
                 <div class="card-footer text-center">
                     <input type="submit" style="display:none;">
-                    <button type="button" class="btn btn-sm btn-primary" onclick ="goToTaxonomyPage();">
+                    <button type="button" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_create_test');">
                         Next <i class="fa fa-arrow-right"></i>
                     </button>
                 </div>
@@ -143,11 +143,10 @@
                 </div>
             </div>
             <div class="card-footer text-center">
-                <input id="update_sch_id" name="update_sch_id" style="display: none;">
-                <button class="btn btn-sm btn-primary" type="button" onclick="goToCreateTest()">
+                <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_select_l5_from_taxonomy')">
                     <i class="fa fa-arrow-left"></i> Back
                 </button>
-                <button type="submit" class="btn btn-sm btn-primary" onclick ="showSelectedL5OverviewPage();">
+                <button type="submit" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_select_l5_from_taxonomy');">
                     <i class="fa fa-dot-circle-o"></i> Next
                 </button>
             </div>
@@ -162,18 +161,18 @@
             </div>
         </div>
 
-        <!-- STEP 4: SELECTED Section Question -->
-        <div class="card" id="step_question_description" style = "display:none;">
+        <!-- STEP 4: QUESTION SELECTION IN A L5 SECTION -->
+        <div class="card" id="step_question_selection" style = "display:none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i><strong>Questions</strong>
             </div>
             <div class="card-body">
             </div>
             <div class="card-footer text-center">
-                <button class="btn btn-sm btn-primary" type="button" onclick="goToSelectedL5OverviewPage()">
+                <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_question_selection')">
                     <i class="fa fa-arrow-left"></i> Back
                 </button>
-                <button type="button" class="btn btn-sm btn-primary" onclick ="submitQuestions();">
+                <button type="button" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_question_selection')">
                     Next <i class="fa fa-arrow-right"></i>
                 </button>
             </div>
