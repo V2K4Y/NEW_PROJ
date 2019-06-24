@@ -958,9 +958,9 @@ class DynamicTestCreation(BaseHandler):
         if action == 'get_l5_data':
             l5_ids = escape.json_decode(self.request.body)
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT ID, qdata FROM eg_tests WHERE id = ANY($1::int[]);"
+                q = "SELECT ID, test_name, qdata FROM eg_tests WHERE id = ANY($1::int[]);"
                 results = await connection.fetch(q, l5_ids)
-            data = {res['id']: res['qdata'] for res in results}
+            data = {res['id']: [res['test_name'], res['qdata']] for res in results}
             self.write_api_response(data)
 
 
