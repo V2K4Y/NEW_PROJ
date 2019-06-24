@@ -40,7 +40,8 @@
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Test Duration</label>
                             <div class="col-md-9">
-                                <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in seconds" required>
+                                <input class="form-control" type="number" name="duration" min="0" max="240" step="1" placeholder="Enter time in minutes" required>
+                                <span class="text-muted small">Time in minutes</span>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -59,7 +60,7 @@
                 </div>
 
                 <!-- Add Section Card -->
-                <div class="card text-center" id="new_l5_add_sections" style="display: none;">
+                <div class="card text-center" id="new_l5_added_sections" style="display: none;">
                     <div class="card-header">
                         <i class="fa fa-edit"></i>Section Details
                         <div class="card-header-actions">
@@ -196,6 +197,20 @@
                 </button>
                 <button type="button" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_question_selection')">
                     Next <i class="fa fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 5: FINAL TEST OVERVIEW PAGE -->
+        <div class="card" id="step_final_test_overview" style = "display: none;">
+            <div class="card-header card_heading_style">
+                <u>STEP 4</u> - FINAL PREVIEW
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_final_test_overview')">
+                    <i class="fa fa-arrow-left"></i> Back
                 </button>
             </div>
         </div>

@@ -25,6 +25,8 @@ function nextButtonClick(curr_card_id) {
         });
     }
     else if(curr_card_id == 'step_select_l5_from_taxonomy') {
+        // Ensure that some L5 is selected before proceeding ahead
+        if(!checkTestExistInBucket()) return;
         $(`#${curr_card_id}`).fadeOut(400, function() {
             showSelectedL5OverviewPage();
         });
@@ -43,6 +45,7 @@ function nextButtonClick(curr_card_id) {
             return;
         }
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            showFinalTestOverview();
         });
     }
 }
@@ -64,6 +67,11 @@ function backButtonClick(curr_card_id) {
             $("#step_selected_l5_overview").fadeIn();
         });
     }
+    else if(curr_card_id == 'step_final_test_overview') {
+        $(`#${curr_card_id}`).fadeOut(400, function() {
+            $("#step_selected_l5_overview").fadeIn();
+        });
+    }
 }
 
 function addNewL5Section() {
@@ -72,14 +80,14 @@ function addNewL5Section() {
         $('form').find(':submit').click();
         return; 
     }
-    var sec_count = $('#new_l5_add_sections .card-body .row').length;
+    var sec_count = $('#new_l5_added_sections .card-body .row').length;
     var max_allowed_sections = 10;
     // First section click actions
     if (sec_count == 0) {
         $('#infoModal').modal("show");                          // Show instructions in modal
         $('#lang_supported').attr("disabled", true);            // Disable further language selection
         $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
-        $('#new_l5_add_sections').fadeIn();                     // Unhide section card
+        $('#new_l5_added_sections').fadeIn();                     // Unhide section card
     }
     // General section add
     if (sec_count < max_allowed_sections) {
@@ -115,16 +123,16 @@ function addNewL5Section() {
         // +ve marks
         text_placeholder = "Enter Marks";
         input_name = `mark_pos_${sec_count}`;
-        text_visible = `+ve Mark variations (per question)`;
+        text_visible = `+ve Mark (per question)`;
         html += getInputBox('new_sect_pos_marks', input_name, text_visible, text_placeholder, "number");
         // -ve marks
         text_placeholder = "Enter Marks";
         input_name = `mark_neg_${sec_count}`;
-        text_visible = `-ve Mark variations (per question)`;
+        text_visible = `-ve Mark (per question)`;
         html += getInputBox('new_sect_neg_marks', input_name, text_visible, text_placeholder, "number");
         // append html
         html = `<div class="form-group row" id="sec_detail_${sec_count}" style="padding: 1em 0; border: 1px dashed;">${html}</div>`;
-        $('#new_l5_add_sections .card-body').append(html);
+        $('#new_l5_added_sections .card-body').append(html);
     } else {
         alert(`Max allowed section is ${max_allowed_sections}`);
     }
@@ -155,10 +163,8 @@ function showSelectedL5OverviewPage() {
                This class will be later used to either select an option, or remove default selection.
         */
         var destination_dropdown_html = "";
-        $.each($('#new_l5_add_sections .card-body .row'), function(_, sec) {
-            var handle = $(sec).find('.new_sect_name')[0];
-            var destination_section_id = /sect_name_(\d)+_\d+/.exec(handle.name)[1];
-            destination_dropdown_html += `<option value=${destination_section_id} ${destination_section_id == pre_selecetd_destination_section_id ? "class='select_me_please'": ""}>${handle.value}</option>`
+        $.each(getNewlyAddedL5SectionData(), function(_, sec_data) {
+            destination_dropdown_html += `<option value=${sec_data['sec_id']} ${sec_data['sec_id'] == pre_selecetd_destination_section_id ? "class='select_me_please'": ""}>${sec_data['readable_name']}</option>`;
         });
         destination_dropdown_html = `
             <select class="form-control" onchange="destinationSectionUpdated('${curr_l5_id}', '${curr_sec_id}', this.value)" ${sec_question_selection_count ? "required" : "disabled"}>
@@ -201,7 +207,7 @@ function showSelectedL5OverviewPage() {
         });
         html = `
             <form>
-                <table class="table table-smtable-responsive-sm table-bordered text-center mb-0">
+                <table class="table table-responsive-sm table-bordered text-center mb-0">
                     <thead class="thead-light">
                         <tr>
                             <th>Selected Tests</th>
@@ -267,13 +273,12 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
             }
         });
         html = `
-            <table class="table table-smtable-responsive-sm table-bordered mb-0">
+            <table class="table table-responsive-sm table-bordered mb-0">
                 <thead class="thead-light">
                     <tr>
                         <th class="text-center">
-                            <div>
-                                <input type="checkbox" onclick="toggleQuestionSelection()"> Toggle Selection
-                            </div>
+                            <div><input type="checkbox" onclick="toggleQuestionSelection()"></div>
+                            <div>Toggle Selection</div>
                         </th>
                         <th>Questions</th>
                     </tr>
@@ -283,6 +288,81 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
         $('#step_question_selection .card-body').html(html);
         $("#step_question_selection").fadeIn();
     });
+}
+
+function showFinalTestOverview() {
+    //####################################################
+    var selected_languages_html = "";
+    $.each(getL5SelectedLanguages(), function(_, lang_code) {
+        selected_languages_html += `<option>${LANG_MAP[lang_code]['fullname']}</option>`;
+    });
+    selected_languages_html = `
+        <select class="form-control" size="3" multiple="" disabled>
+            ${selected_languages_html}
+        </select>`;
+    //####################################################
+    /*
+    Here we do following tasks:
+        1. As the destination section id was kept as a value. We are reformulating the DS here so that
+           we can show the net questions accumlated on the final section basis
+    */
+    var sec_id_que_organization_ds = {};
+    $.each(getNewlyAddedL5SectionData(), function(_, sec) {
+        sec_id_que_organization_ds[sec['sec_id']] = 0;
+    })
+    $.each(L5_SELECTION_DS, function(l5_id, l5_data){
+        $.each(l5_data, function(sec_id, sec_data) {
+            sec_id_que_organization_ds[sec_data['destination_section_id']] += sec_data['qid'].size;
+        });
+    });
+
+    var sections_html = "";
+    $.each(getNewlyAddedL5SectionData(), function(_, sec) {
+        sections_html += `
+            <tr>
+                <td>${sec['readable_name']}</td>
+                <td>${sec_id_que_organization_ds[sec['sec_id']]}</td>
+                <td><input class="form-control" value="${sec['pos_marks']}" disabled></td>
+                <td><input class="form-control" value="${sec['neg_marks']}" disabled></td>
+            </tr>`;
+    });
+    sections_html = `
+        <table class="table table-responsive-sm table-bordered text-center mb-0">
+            <thead class="thead-light">
+                <tr>
+                    <th>Section Name</th>
+                    <th>Questions</th>
+                    <th>+ve Mark variations (per question)</th>
+                    <th>-ve Mark variations (per question)</th>
+                </tr>
+            </thead>
+            <tbody>${sections_html}</tbody>
+        </table>`;
+    //####################################################
+    var test_name = $('#step_create_test input[name="test_name"').val();
+    var test_duration = $('#step_create_test input[name="duration"').val();
+    var html = `
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label">Test Name</label>
+            <div class="col-md-9">
+                <input class="form-control" type="text" value="${test_name}" disabled>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label">Test Duration</label>
+            <div class="col-md-9">
+                <input class="form-control" type="number" value="${test_duration}" disabled>
+                <span class="text-muted small">Time in minutes</span>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label">Language(s) Supported</label>
+            <div class="col-md-9">${selected_languages_html}</div>
+        </div>
+        <hr/>
+        ${sections_html}`;
+    $('#step_final_test_overview .card-body').html(html);
+    $('#step_final_test_overview').fadeIn();
 }
 
 function updateQuestionSelectionDS() {
@@ -325,11 +405,10 @@ function destinationSectionUpdated(curr_l5_id, curr_sec_id, destination_sec_id) 
 
 function checkTestExistInBucket() {
     if($('#selected_l5_bucket_card .card-body button').length == 0) {
-        generateAlert(false, "Please Select Any Test");
-        return;
-    } else {
-        showSelectedL5OverviewPage();
+        generateAlert(false, "Please select any test to proceed next !");
+        return false;
     }
+    return true;
 }
 
 // ########################## EVENT LISTENERS #################################
@@ -370,29 +449,32 @@ function updateSupportedLanguageList() {
 }
 
 function addL5ToBucket(obj) {
-    // this add exams button in selected exams card
-    var selected_languages = getL5SelectedLanguages();
+    function isArrayEquivalent(a1, a2) {
+        return a1.map(function(val) { return a2.includes(val) }).every(Boolean) && 
+                a2.map(function(val) { return a1.includes(val) }).every(Boolean);
+    }
+    // Before adding exam make sure that the language of test matches with the one choosen
+    var new_test_languages = getL5SelectedLanguages().sort();
     var url = `/wl_admin/content/dynamic_test_creation?action=get_l5_lang&l5_id=${obj.value}`;
     $.getJSON(url, function(json_data) {
-        var l5_lang_id =JSON.parse(json_data.result.data);
+        var choosen_test_languages = JSON.parse(json_data.result.data).sort();
         var html;
-        $.each(l5_lang_id, function(_, lang) {
-            if($.inArray(lang, selected_languages) > -1) {
-                html = `
-                    <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
-                        <span style="vertical-align: middle;">${obj.name}</span>
-                        <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromBucket(this)" style="vertical-align: middle;"></i>
-                    </button>`;
-                return;
-            }
-        });
-        if(html) {
-            $('#selected_l5_bucket_card').fadeIn(500);
-            $('#selected_l5_bucket_card .card-body').append(html);
-            $(obj).parent().fadeOut(500);
-            $(obj).prop('checked', false);
+        if(isArrayEquivalent(new_test_languages, choosen_test_languages)) {
+            html = `
+                <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
+                    <span style="vertical-align: middle;">${obj.name}</span>
+                    <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromBucket(this)" style="vertical-align: middle;"></i>
+                </button>`;
+            $(obj).parent().fadeOut(400,function() {
+                $(obj).prop('checked', false);
+                $('#selected_l5_bucket_card').fadeIn(500);
+                $('#selected_l5_bucket_card .card-body').append(html);    
+            });
         } else {
-            generateAlert(false, "Sorry, This Test doesn't contain any question of selected language(s). Please Select another Test.");
+            $(obj).prop('checked', false);
+            var choosen_test_language_names = Array.from(choosen_test_languages.map(function(lang_code) { return LANG_MAP[lang_code]['fullname'] }));
+            var new_test_language_names = Array.from(new_test_languages.map(function(lang_code) { return LANG_MAP[lang_code]['fullname'] }));
+            generateAlert(false, `Cannot add this test. Its language is: ${choosen_test_language_names.join(', ')}<br>Whereas the newly created test language is: ${new_test_language_names.join(', ')}`);
         }
     });
 }
@@ -405,8 +487,24 @@ function removeL5FromBucket(obj) {
 
 function toggleQuestionSelection() {
     $('#step_question_selection .question_checkbox').each(function(_, checkbox) {
-        $(checkbox).attr("checked", !$(checkbox).attr("checked"));
+        $(checkbox).prop("checked", !$(checkbox).prop("checked"));
     });
+}
+
+function getNewlyAddedL5SectionData() {
+    var data = [];
+    $.each($('#new_l5_added_sections .card-body .row'), function(_, sec) {
+        var sec_name_handle = $(sec).find('.new_sect_name')[0];
+        var section_id = /sect_name_(\d)+_\d+/.exec(sec_name_handle.name)[1];
+        data.push({
+            'full_identifier': sec_name_handle.name,
+            'sec_id': section_id,                                       // sec_id is part of full_identifier
+            'readable_name': sec_name_handle.value,
+            'pos_marks': $(sec).find('.new_sect_pos_marks').val(),
+            'neg_marks': $(sec).find('.new_sect_neg_marks').val()
+        });
+    });
+    return data;
 }
 
 function getL5SelectedLanguages() {
