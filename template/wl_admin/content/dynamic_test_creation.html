@@ -23,44 +23,58 @@
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <!-- STEP 1: Create Tests -->
-        <div class="card" id="step_create_test">
-            <div class="card-header text-center card_heading_style">
-                <u>STEP 1</u> - CREATE TEST
-            </div>
+        <div id="step_create_test">
             <form>
-                <div class="card-body">
-                    <div class="card text-center">
-                        <div class="card-header">
-                            <i class="fa fa-edit"></i> Test Details
+                <div class="card">
+                    <div class="card-header text-center card_heading_style">
+                        <u>STEP 1</u> - CREATE TEST
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Test Name</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label">Test Name</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
-                                </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Test Duration</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in seconds" required>
                             </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label">Test Duration</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in seconds" required>
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label">Language(s) Supported</label>
-                                <div class="col-md-9">
-                                    <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
-                                    </select>
-                                </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Language(s) Supported</label>
+                            <div class="col-md-9">
+                                <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
+                                </select>
                             </div>
                         </div>
                     </div>
+                    <div class="card-footer text-center">
+                        <button class="btn btn-sm btn-warning" type="button" onclick="addSection()">
+                            <i class="fa fa-plus-circle"></i>&nbsp; <span id="add_section_btn_txt">Add Section</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="card-footer text-center">
-                    <input type="submit" style="display:none;">
-                    <button type="button" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_create_test');">
-                        Next <i class="fa fa-arrow-right"></i>
-                    </button>
+
+                <!-- Add Section Card -->
+                <div class="card text-center card_003" style="display: none;">
+                    <div class="card-header">
+                        <i class="fa fa-edit"></i>Section Details
+                        <div class="card-header-actions">
+                            <span class="card-header-action" style="cursor:pointer;" onclick="showInfo()">
+                                <small class="text-muted">DOCS</small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body test_detail">
+                    </div>
+                    <div class="card-footer text-center">
+                        <input type="submit" style="display:none;">
+                        <button type="button" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_create_test');">
+                            Next <i class="fa fa-arrow-right"></i>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -209,6 +223,39 @@
                         <div class="col-sm-12 col-md-12 mt-2" id="schedule_report_page">
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
+        aria-hidden="true">
+        <div class="modal-dialog modal-info" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Section Input Instructions</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        <li>
+                            <div style="font-weight: bold;">Negative marks shouldn't be negative. They should be absolute.</div>
+                            <table border="1" style="margin-top: 6px;">
+                                <tr>
+                                    <th style="padding:0 20px; color: #4dbd74;">Correct</th>
+                                    <th style="padding:0 20px; color: #f86c6b;">Wrong</th>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0 20px;">0.75</td>
+                                    <td style="padding:0 20px;">-0.75</td>
+                                </tr>
+                            </table>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>

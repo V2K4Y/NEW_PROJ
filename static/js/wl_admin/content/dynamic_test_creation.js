@@ -3,12 +3,84 @@
 var NEW_CREATED_L5_DS = {};             // Used to capture the configuration of the newly created L5 at first step
 var BUCKET_L5_QDATA_MAP = {};           // Hold the store the raw QDATA string for the selected L5
 var L5_SELECTION_DS = {};               // Used to capture the question selection made for each L5
+var SEC_COUNT = 0                       // Keep a Count of number of Section
 
 window.onload = init();
 
 function init() {
     updateL0("L4");
     updateSupportedLanguageList();
+}
+
+function addSection() {
+    // General existing form checks
+    if (!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return; 
+    }
+    // First section click actions
+    if (SEC_COUNT == 0) {
+        $('#infoModal').modal("show");                          // Show instructions in modal
+        $('#lang_supported').attr("disabled", true);            // Disable further language selection
+        $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
+        $('.card_003').show();                                  // Unhide section card
+    }
+    // Geneal section add
+    if (SEC_COUNT < 10) {
+        function getInputBox(input_name, text_visible, text_placeholder, type = 'text') {
+            var elem = "";
+            if (type == 'text') {
+                // Required
+                elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+            } else if (type == 'number') {
+                // Required
+                elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="0" max="10800" required>`;
+            } else if (type == 'checkbox') {
+                // Optional
+                elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
+            }
+            // For checkbox type, below construct update "for" attribute of label, to increase the area of click
+            return `
+                <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                <div class="col-md-8">
+                    ${elem}
+                </div>
+                `;
+        }
+        var url = '/static/json/languages_map.json';
+        $.getJSON(url, function(json_data) {
+            var LANG_MAP = {};
+            $.each(json_data, function(key, value) {
+                LANG_MAP[key] = value['fullname'];
+            });
+            // Incrementally ask for all languages section name
+            var selected_languages = getNewL5SelectedLanguages();
+            var html = "";
+            var input_name = ""; var text_visible = ""; var text_placeholder = "";
+            for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
+                input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
+                text_visible = `${LANG_MAP[selected_languages[idx_lang]]} Sect. Name`;
+                text_placeholder = "Enter name";
+                html += getInputBox(input_name, text_visible, text_placeholder);
+            }
+            // +ve marks
+            text_placeholder = "Enter Marks";
+            input_name = `mark_pos_${SEC_COUNT}`;
+            text_visible = `+ve Mark variations (per question)`;
+            html += getInputBox(input_name, text_visible, text_placeholder);
+            // -ve marks
+            text_placeholder = "Enter Marks";
+            input_name = `mark_neg_${SEC_COUNT}`;
+            text_visible = `-ve Mark variations (per question)`;
+            html += getInputBox(input_name, text_visible, text_placeholder);
+            // append html
+            html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
+            $('.test_detail').append(html);
+        });
+    } else {
+        alert("Max allowed section is 10");
+    }
+    SEC_COUNT += 1;
 }
 
 function nextButtonClick(curr_card_id) {
@@ -57,12 +129,13 @@ function showSelectedL5OverviewPage() {
         BUCKET_L5_QDATA_MAP = resp.result.data;
         var html = '';
         $.each(BUCKET_L5_QDATA_MAP, function(l5_id, qdata) {
-            var json_data = JSON.parse(qdata);
+            var json_data = JSON.parse(qdata[1]);
+            var test_name = qdata[0];
             $.each(json_data['sec_details'], function(idx_sec, sec) {
                 var sec_name = Object.values(sec['sec_name'])[0], sec_id = sec['sec_id'], sec_question_selection_count = 0;
                 var row_html = "";
                 if(idx_sec == 0) {
-                    row_html += `<td class="align-middle" rowspan="${json_data['sec_details'].length}">${json_data['test_name']}</td>`;
+                    row_html += `<td class="align-middle" rowspan="${json_data['sec_details'].length}">${test_name}</td>`;
                 }
                 if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id])) {
                     sec_question_selection_count = L5_SELECTION_DS[l5_id][sec_id].size;
@@ -70,7 +143,7 @@ function showSelectedL5OverviewPage() {
                 row_html += `
                     <td>${sec_name}</td>
                     <td>${sec['sec_questions'].length}</td>
-                    <td>${sec_question_selection_count}</td>
+                    <td id="${sec['sec_id']}">${sec_question_selection_count}</td>
                     <td>
                         <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" onclick="showQuestionsOverviewPage('${l5_id}', '${sec['sec_id']}')">Select / Remove Questions</button>
                     </td>`;
@@ -98,9 +171,10 @@ function showSelectedL5OverviewPage() {
 function showQuestionsOverviewPage(l5_id, sec_id) {
     // Present all question of selected sec_id in new card
     $("#step_selected_l5_overview").fadeOut(400, function() {
-        var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id]);
+        var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id][1]);
         var html = "";
-        $('#step_question_selection .card-header strong').html(json_data.test_name); // Card header will show test name of selected l5_id
+        var test_name = BUCKET_L5_QDATA_MAP[l5_id][0];
+        $('#step_question_selection .card-header strong').html(test_name); // Card header will show test name of selected l5_id
         $.each(json_data['sec_details'], function(_, sec) {
             if(sec['sec_id'] == sec_id) {
                 $.each(sec.sec_questions, function(idx, question_details) {
@@ -166,6 +240,14 @@ function updateQuestionSelectionDS() {
     });
 }
 
+function checkTestExistInBucket() {
+    if($('#selected_l5_bucket_card .card-body button').length == 0) {
+        generateAlert(false, "Please Select Any Test");
+        return;
+    } else {
+        showSelectedL5OverviewPage();
+    }
+}
 // ########################## EVENT LISTENERS #################################
 
 $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
@@ -186,6 +268,10 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
 
 // ####################### UTILITY FUNCTIONS ##################################
 
+function showInfo() {
+    $('#infoModal').modal("show");
+}
+
 function updateSupportedLanguageList() {
     // Initialize the select options with supported languages. Later it is to be obtained through API call.
     var url = '/static/json/languages_map.json';
@@ -200,15 +286,30 @@ function updateSupportedLanguageList() {
 
 function addL5ToBucket(obj) {
     // this add exams button in selected exams card
-    var html = `
-        <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
-            <span style="vertical-align: middle;">${obj.name}</span>
-            <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromBucket(this)" style="vertical-align: middle;"></i>
-        </button>`;
-    $('#selected_l5_bucket_card').fadeIn(500);
-    $('#selected_l5_bucket_card .card-body').append(html);
-    $(obj).parent().fadeOut(500);
-    $(obj).prop('checked', false);
+    var selected_languages = getNewL5SelectedLanguages();
+    var url = `/wl_admin/content/dynamic_test_creation?action=get_l5_lang&l5_id=${obj.value}`;
+    $.getJSON(url, function(json_data) {
+        var l5_lang_id =JSON.parse(json_data.result.data);
+        var html;
+        $.each(l5_lang_id, function(_, lang) {
+            if($.inArray(lang, selected_languages) > -1) {
+                html = `
+                    <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
+                        <span style="vertical-align: middle;">${obj.name}</span>
+                        <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5FromBucket(this)" style="vertical-align: middle;"></i>
+                    </button>`;
+                return;
+            }
+        });
+        if(html) {
+            $('#selected_l5_bucket_card').fadeIn(500);
+            $('#selected_l5_bucket_card .card-body').append(html);
+            $(obj).parent().fadeOut(500);
+            $(obj).prop('checked', false);
+        } else {
+            generateAlert(false, "Sorry, This Test doesn't contain any question of selected language(s). Please Select another Test.");
+        }
+    });
 }
 
 function removeL5FromBucket(obj) {
