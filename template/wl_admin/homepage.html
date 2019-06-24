@@ -70,11 +70,11 @@
             <div class="card-header text-center">
                 <div class="row">
                     <div class="col-sm-12 col-md-12">
-                        <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
+                        <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="getSignupPieChart();"> </i>
                         <strong> Device Distribution - Signup </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
-                        <select id="signup_retrieval" onchange="updatePieChart('signup', this.value)" required>
+                        <select id="signup_retrieval" onchange="updateSignupPieChart(this.value)" required>
                             <option value="1"> 1 Day </option>
                             <option value="3"> 3 Days </option>
                             <option value="7"> 1 Week </option>
@@ -91,7 +91,7 @@
             <div class="card-body text-center">
                 <div style="display:none;" id = "signup_no_data"> <h1> <strong> No Data </strong></h1> </div>
                 <div id="signup_dist_wrapper" style="position: relative;" >
-                    <canvas id="signup_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'signup');"></canvas>
+                    <canvas id="signup_dist" class="chartjs-render-monitor" onclick="getSignupDeviceLabelPieChart(event);"></canvas>
                 </div>
                 <div id="signup_label_dist_wrapper" style="position: relative; display: none;" >
                     <canvas id="signup_label_dist" class="chartjs-render-monitor" style="display: none;"></canvas>
@@ -108,11 +108,11 @@
             <div class="card-header text-center">
                 <div class="row">
                     <div class="col-sm-12 col-md-12">
-                        <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
+                        <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="getPaymentPieChart();"> </i>
                         <strong> Device Distribution - Payment </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
-                        <select id="payment_retrieval" onchange="updatePieChart('payment', this.value)" required>
+                        <select id="payment_retrieval" onchange="updatePaymentPieChart(this.value)" required>
                             <option value="1"> 1 Day </option>
                             <option value="3"> 3 Days </option>
                             <option value="7"> 1 Week </option>
@@ -129,7 +129,7 @@
             <div class="card-body text-center">
                     <div style="display:none;" id = "payment_no_data"> <h1> <strong> No Data </strong></h1> </div>
                 <div id="payment_dist_wrapper" style="position: relative;" >
-                    <canvas id="payment_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'payment');"></canvas>
+                    <canvas id="payment_dist" class="chartjs-render-monitor" onclick="getPaymentDeviceLabelPieChart(event);"></canvas>
                 </div>
                 <div id="payment_label_dist_wrapper" style="position: relative; display: none;" >
                     <canvas id="payment_label_dist" class="chartjs-render-monitor" style="display: none;"></canvas>

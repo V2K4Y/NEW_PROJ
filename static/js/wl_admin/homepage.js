@@ -114,6 +114,16 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
     }
 }
 
+function getSignupDeviceLabelPieChart(evt) {
+    // show distribution of clicked label of signup device pie chart
+    changeToLabelPieChart(evt, 'signup');
+}
+
+function getPaymentDeviceLabelPieChart(evt) {
+    // show distribution of clicked label of payment device pie chart
+    changeToLabelPieChart(evt, 'payment');
+}
+
 function changeToLabelPieChart(evt, id_prefix) {
     // render new pie chart for the label of existing pie chart. It will replace the existing pie chart.
     var activePoints = $(`#${id_prefix}_dist`).data('graph').getElementsAtEvent(evt);
@@ -248,6 +258,16 @@ function prepareDeviceAndExamDataset(data) {
     DEVICE_EXAM_DATA.payment_label_dist = payment_dist.device_label_dist;
 }
 
+function getSignupPieChart() {
+    // show signup device distribution
+    showMainPieChart('signup');
+}
+
+function getPaymentPieChart() {
+    // show payment device distribution
+    showMainPieChart('payment');
+}
+
 function showMainPieChart(id_prefix) {
     // This function will hide signup_label and payment_label chart and display signup and payment chart according to id_prefix
     // id_prefix will be signup in case of signup chart
@@ -269,6 +289,16 @@ function toggleCanvas(id1, id2) {
     $(`${id2}_legend`).show();
     $(id2).show();
     $(`${id2}_wrapper`).show();
+}
+
+function updateSignupPieChart(value) {
+    // Update Pie Chart of Signup device distribution based on given time interval as value
+    updatePieChart('signup', value)
+}
+
+function updatePaymentPieChart(value) {
+    // Update Pie Chart of Signup device distribution based on given time interval as value
+    updatePieChart('payment', value)
 }
 
 function updatePieChart(id_prefix, value) {
