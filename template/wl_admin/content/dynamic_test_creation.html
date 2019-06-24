@@ -8,6 +8,7 @@
     }
     .card_heading_style {
         font-weight: bold;
+        text-align: center;
     }
     .egAlertTop {
         position: fixed;
@@ -26,7 +27,7 @@
         <div id="step_create_test">
             <form>
                 <div class="card">
-                    <div class="card-header text-center card_heading_style">
+                    <div class="card-header card_heading_style">
                         <u>STEP 1</u> - NEW TEST DETAILS
                     </div>
                     <div class="card-body">
@@ -51,7 +52,7 @@
                         </div>
                     </div>
                     <div class="card-footer text-center">
-                        <button class="btn btn-sm btn-warning" type="button" onclick="addSection()">
+                        <button class="btn btn-sm btn-warning" type="button" onclick="addNewL5Section()">
                             <i class="fa fa-plus-circle"></i>&nbsp; <span id="add_section_btn_txt">Add Section</span>
                         </button>
                     </div>
@@ -81,8 +82,8 @@
 
         <!-- STEP 2: SELECT TESTS -->
         <div class="card" id="step_select_l5_from_taxonomy" style="display: none;">
-            <div class="card-header text-center card_heading_style">
-                <u>STEP 2</u> - SELECT TESTS
+            <div class="card-header card_heading_style">
+                <u>STEP 2</u> - CHOOSE TESTS FROM WHICH QUESTIONS WILL BE SELECTED
             </div>
             <div class="card-body">
                 <div class="card text-center">
@@ -140,7 +141,7 @@
                         </div>
                         <br>
                         <!-- New display style for the L5 using the taxonomy data obtained in API call -->
-                        <div class="mt-3" id="new_taxonomy_l5_ui_to_select" style="display:none;">
+                        <div class="mt-3" id="new_taxonomy_l5_ui_to_select" style="display: none;">
                         </div>
                     </div>
                 </div>
@@ -167,18 +168,25 @@
         </div>
         
         <!-- STEP 3: SELECTED L5 OVERVIEW PAGE -->
-        <div class="card" id="step_selected_l5_overview" style = "display:none;">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i><strong>Exams</strong>
+        <div class="card" id="step_selected_l5_overview" style = "display: none;">
+            <div class="card-header card_heading_style">
+                <u>STEP 3</u> - CHOOSE QUESTIONS FROM SELECTED TESTS
             </div>
             <div class="card-body">
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_selected_l5_overview')">
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button class="btn btn-sm btn-success next_button" type="button" onclick="nextButtonClick('step_selected_l5_overview')" disabled>
+                    <i class="fa fa-dot-circle-o"></i> Preview & Finalise
+                </button>
             </div>
         </div>
 
         <!-- STEP 4: QUESTION SELECTION IN A L5 SECTION -->
-        <div class="card" id="step_question_selection" style = "display:none;">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i><strong>Questions</strong>
+        <div class="card" id="step_question_selection" style = "display: none;">
+            <div class="card-header card_heading_style">
             </div>
             <div class="card-body">
             </div>
@@ -191,7 +199,6 @@
                 </button>
             </div>
         </div>
-
     </div>
 </div>
 

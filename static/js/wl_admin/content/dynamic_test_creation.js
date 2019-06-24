@@ -12,75 +12,12 @@ function init() {
     updateSupportedLanguageList();
 }
 
-function addSection() {
-    // General existing form checks
-    if (!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
-        return; 
-    }
-    var sec_count = $('#new_l5_add_sections .card-body .row').length;
-    var max_allowed_sections = 10;
-    // First section click actions
-    if (sec_count == 0) {
-        $('#infoModal').modal("show");                          // Show instructions in modal
-        $('#lang_supported').attr("disabled", true);            // Disable further language selection
-        $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
-        $('#new_l5_add_sections').fadeIn();                     // Unhide section card
-    }
-    // General section add
-    if (sec_count < max_allowed_sections) {
-        function getInputBox(input_name, text_visible, text_placeholder, type = 'text', min_val=0, max_val=5) {
-            var elem = "";
-            if (type == 'text') {
-                // Required
-                elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
-            } else if (type == 'number') {
-                // Required
-                elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" required>`;
-            } else if (type == 'checkbox') {
-                // Optional
-                elem = `<input class="pull-left-md" type="checkbox" id="${input_name}" name="${input_name}" value="1">`;
-            }
-            // For checkbox type, below construct update "for" attribute of label, to increase the area of click
-            return `
-                <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
-                <div class="col-md-8">
-                    ${elem}
-                </div>`;
-        }
-        var selected_languages = getL5SelectedLanguages();
-        var html = "";
-        var input_name = null; var text_visible = null; var text_placeholder = null;
-        $.each(selected_languages, function(_, lang_code) {
-            input_name = `sect_name_${sec_count}_${lang_code}`;
-            text_visible = `${LANG_MAP[lang_code]['fullname']} Sect. Name`;
-            text_placeholder = "Enter name";
-            html += getInputBox(input_name, text_visible, text_placeholder);
-        });
-
-        // +ve marks
-        text_placeholder = "Enter Marks";
-        input_name = `mark_pos_${sec_count}`;
-        text_visible = `+ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder, "number");
-        // -ve marks
-        text_placeholder = "Enter Marks";
-        input_name = `mark_neg_${sec_count}`;
-        text_visible = `-ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder, "number");
-        // append html
-        html = `<div class="form-group row" id="sec_detail_${sec_count}" style="padding: 1em 0; border: 1px dashed;">${html}</div>`;
-        $('#new_l5_add_sections .card-body').append(html);
-    } else {
-        alert(`Max allowed section is ${max_allowed_sections}`);
-    }
-}
-
 function nextButtonClick(curr_card_id) {
     if(curr_card_id == 'step_create_test') {
         // Ensure form check before proceeding
-        if ( !$('form')[0].checkValidity() ) {
-            $("form input[type='submit']").click();
+        var form_handle = $(`#${curr_card_id} form`);
+        if (!form_handle[0].checkValidity() ) {
+            form_handle.find(':submit').click();
             return;
         }
         $(`#${curr_card_id}`).fadeOut(400, function() {
@@ -98,12 +35,27 @@ function nextButtonClick(curr_card_id) {
             showSelectedL5OverviewPage();
         });
     }
+    else if(curr_card_id == 'step_selected_l5_overview') {
+        // Ensure form check before proceeding
+        var form_handle = $(`#${curr_card_id} form`);
+        if (!form_handle[0].checkValidity() ) {
+            form_handle.find(':submit').click();
+            return;
+        }
+        $(`#${curr_card_id}`).fadeOut(400, function() {
+        });
+    }
 }
 
 function backButtonClick(curr_card_id) {
     if(curr_card_id == 'step_select_l5_from_taxonomy') {
         $(`#${curr_card_id}`).fadeOut(400, function() {
             $("#step_create_test").fadeIn();
+        });
+    }
+    else if(curr_card_id == 'step_selected_l5_overview') {
+        $(`#${curr_card_id}`).fadeOut(400, function() {
+            $("#step_select_l5_from_taxonomy").fadeIn();
         });
     }
     else if(curr_card_id == 'step_question_selection') {
@@ -114,67 +66,193 @@ function backButtonClick(curr_card_id) {
     }
 }
 
+function addNewL5Section() {
+    // General existing form checks
+    if (!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return; 
+    }
+    var sec_count = $('#new_l5_add_sections .card-body .row').length;
+    var max_allowed_sections = 10;
+    // First section click actions
+    if (sec_count == 0) {
+        $('#infoModal').modal("show");                          // Show instructions in modal
+        $('#lang_supported').attr("disabled", true);            // Disable further language selection
+        $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
+        $('#new_l5_add_sections').fadeIn();                     // Unhide section card
+    }
+    // General section add
+    if (sec_count < max_allowed_sections) {
+        function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val=0, max_val=5) {
+            var elem = "";
+            if (type == 'text') {
+                // Required
+                elem = `<input class="form-control ${class_name}" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+            } else if (type == 'number') {
+                // Required
+                elem = `<input class="form-control ${class_name}" type="number" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" required>`;
+            } else if (type == 'checkbox') {
+                // Optional
+                elem = `<input class="pull-left-md ${class_name}" type="checkbox" name="${input_name}" value="1">`;
+            }
+            // For checkbox type, below construct update "for" attribute of label, to increase the area of click
+            return `
+                <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                <div class="col-md-8">
+                    ${elem}
+                </div>`;
+        }
+        var selected_languages = getL5SelectedLanguages();
+        var html = "";
+        var input_name = null; var text_visible = null; var text_placeholder = null;
+        $.each(selected_languages, function(_, lang_code) {
+            input_name = `sect_name_${sec_count}_${lang_code}`;
+            text_visible = `${LANG_MAP[lang_code]['fullname']} Sect. Name`;
+            text_placeholder = "Enter name";
+            html += getInputBox('new_sect_name', input_name, text_visible, text_placeholder);
+        });
+
+        // +ve marks
+        text_placeholder = "Enter Marks";
+        input_name = `mark_pos_${sec_count}`;
+        text_visible = `+ve Mark variations (per question)`;
+        html += getInputBox('new_sect_pos_marks', input_name, text_visible, text_placeholder, "number");
+        // -ve marks
+        text_placeholder = "Enter Marks";
+        input_name = `mark_neg_${sec_count}`;
+        text_visible = `-ve Mark variations (per question)`;
+        html += getInputBox('new_sect_neg_marks', input_name, text_visible, text_placeholder, "number");
+        // append html
+        html = `<div class="form-group row" id="sec_detail_${sec_count}" style="padding: 1em 0; border: 1px dashed;">${html}</div>`;
+        $('#new_l5_add_sections .card-body').append(html);
+    } else {
+        alert(`Max allowed section is ${max_allowed_sections}`);
+    }
+}
+
+
 function showSelectedL5OverviewPage() {
     // Get all the selected L5 ids
     var selected_l5_ids = Array.from($('#selected_l5_bucket_card .card-body button').map(function(_, node) { return parseInt(node.value) }));
     var url = '/wl_admin/content/dynamic_test_creation?action=get_l5_data';
+    // Delete any L5 that is in L5_SELECTION_DS but not in selected_l5_ids. Can happen if user went back and removed any previously choosen L5
+    $.each(Object.keys(L5_SELECTION_DS), function(_, l5_id) {
+        if(!(selected_l5_ids.includes(parseInt(l5_id)))) {
+            delete L5_SELECTION_DS[l5_id];
+        }
+    });
+    // Diable the finalize button in general. Prviously enable state can become obsolte if user went inside and removed all the selections
+    $('#step_selected_l5_overview .card-footer .next_button').prop("disabled", true);
+
+
+    function getDestinationSectionDropdown(curr_l5_id, curr_sec_id, sec_question_selection_count, pre_selecetd_destination_section_id=null) {
+        /*
+        This function ahs following responsibilities:
+            1. If the variable "sec_question_selection_count" is non-zero, only then the select tag is enabled
+               Otherwise it won't be open to make selection
+
+            2. If the variable "pre_selecetd_destination_section_id" is choosen, it will add a class 'select_me_please' to the correct option
+               This class will be later used to either select an option, or remove default selection.
+        */
+        var destination_dropdown_html = "";
+        $.each($('#new_l5_add_sections .card-body .row'), function(_, sec) {
+            var handle = $(sec).find('.new_sect_name')[0];
+            var destination_section_id = /sect_name_(\d)+_\d+/.exec(handle.name)[1];
+            destination_dropdown_html += `<option value=${destination_section_id} ${destination_section_id == pre_selecetd_destination_section_id ? "class='select_me_please'": ""}>${handle.value}</option>`
+        });
+        destination_dropdown_html = `
+            <select class="form-control" onchange="destinationSectionUpdated('${curr_l5_id}', '${curr_sec_id}', this.value)" ${sec_question_selection_count ? "required" : "disabled"}>
+                ${destination_dropdown_html}
+            </select>`;
+        return destination_dropdown_html;
+    }
+
+    // Generate the overview page
     $.post(url, JSON.stringify(selected_l5_ids), function(resp) {
         BUCKET_L5_QDATA_MAP = resp.result.data;
-        var html = '';
+        var html = '', enable_paper_finalize_button = false;
         $.each(BUCKET_L5_QDATA_MAP, function(l5_id, qdata) {
             var json_data = JSON.parse(qdata[1]);
             var test_name = qdata[0];
             $.each(json_data['sec_details'], function(idx_sec, sec) {
                 var sec_name = Object.values(sec['sec_name'])[0], sec_id = sec['sec_id'], sec_question_selection_count = 0;
-                var row_html = "";
+                var row_html = "", destination_section_id = null;
                 if(idx_sec == 0) {
                     row_html += `<td class="align-middle" rowspan="${json_data['sec_details'].length}">${test_name}</td>`;
                 }
                 if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id])) {
-                    sec_question_selection_count = L5_SELECTION_DS[l5_id][sec_id].size;
+                    sec_question_selection_count = L5_SELECTION_DS[l5_id][sec_id]['qid'].size;
+                    destination_section_id = L5_SELECTION_DS[l5_id][sec_id]['destination_section_id'];
+                    // If any section's question count is non-zero, enable the finalize button
+                    if(sec_question_selection_count) {
+                        enable_paper_finalize_button = true;
+                    }
                 }
                 row_html += `
                     <td>${sec_name}</td>
                     <td>${sec['sec_questions'].length}</td>
                     <td id="${sec['sec_id']}">${sec_question_selection_count}</td>
                     <td>
-                        <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" onclick="showQuestionsOverviewPage('${l5_id}', '${sec['sec_id']}')">Select / Remove Questions</button>
-                    </td>`;
+                        <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" onclick="showQuestionsOverviewPage('${l5_id}', '${sec['sec_id']}', '${sec_name}')">Add / Remove Questions</button>
+                    </td>
+                    <td>${getDestinationSectionDropdown(l5_id, sec_id, sec_question_selection_count, destination_section_id)}</td>`;
                 html += `<tr>${row_html}</tr>`;
             });
         });
         html = `
-            <table class="table table-smtable-responsive-sm table-bordered text-center mb-0">
-                <thead class="thead-light">
-                    <tr>
-                        <th>Exams</th>
-                        <th>Sections</th>
-                        <th>Total Question</th>
-                        <th>Selected Question</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>${html}</tbody>
-            </table>`;
+            <form>
+                <table class="table table-smtable-responsive-sm table-bordered text-center mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Selected Tests</th>
+                            <th>Sections</th>
+                            <th>Total Questions</th>
+                            <th>Selected Questions</th>
+                            <th>Edit Question Selection</th>
+                            <th>Destination Section</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+                <input type="submit" style="display: none;">
+            </form>`;
         $('#step_selected_l5_overview .card-body').html(html);
+        // Remove default selection for select options which were not explicitly selected and select the options meant to be selected
+        $.each($('#step_selected_l5_overview tbody select'), function(_, node) {
+            var select_me_node = $(node).find('.select_me_please');
+            if(select_me_node.length) {
+                // Make a selection if flag class found
+                $(node).find('.select_me_please').prop('selected', true);
+            } else {
+                // Remove default highlight behaviour
+                node.selectedIndex = -1;
+            }
+        });
+        // Enable the paper finalize button if needed
+        if(enable_paper_finalize_button) {
+            $('#step_selected_l5_overview .card-footer .next_button').prop("disabled", false)
+        }
+        // Fade in HTML
         $('#step_selected_l5_overview').fadeIn();
     });
 }
 
-function showQuestionsOverviewPage(l5_id, sec_id) {
+function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
     // Present all question of selected sec_id in new card
     $("#step_selected_l5_overview").fadeOut(400, function() {
         var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id][1]);
-        var html = "";
+        // Generate card-header
         var test_name = BUCKET_L5_QDATA_MAP[l5_id][0];
-        $('#step_question_selection .card-header strong').html(test_name); // Card header will show test name of selected l5_id
+        $('#step_question_selection .card-header').html(`${test_name} <i class="icons cui-chevron-right"></i> ${sec_name}`);
+        // Generate card-body
+        var html = "";
         $.each(json_data['sec_details'], function(_, sec) {
             if(sec['sec_id'] == sec_id) {
                 $.each(sec.sec_questions, function(idx, question_details) {
                     var checked = "";
                     var question_id = question_details.qid;
                     // Check if question is already selected, if so mark it checked.
-                    if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id]) && (L5_SELECTION_DS[l5_id][sec_id].has(question_id))) {
+                    if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id]) && (L5_SELECTION_DS[l5_id][sec_id]['qid'].has(question_id))) {
                         checked = "checked";
                     }
                     var q_string = Object.values(question_details.que)[0].q_string;
@@ -220,16 +298,29 @@ function updateQuestionSelectionDS() {
         }
         // Add section id if not already existed
         if(!(sec_id in L5_SELECTION_DS[l5_id])) {
-            L5_SELECTION_DS[l5_id][sec_id] = new Set();
+            L5_SELECTION_DS[l5_id][sec_id] = {
+                'destination_section_id': null,
+                'qid': new Set()
+            };
         }
         // Update question id
         if($(checkbox).prop('checked')) {
-            L5_SELECTION_DS[l5_id][sec_id].add(question_id);
-        }
-        else {
-            L5_SELECTION_DS[l5_id][sec_id].delete(question_id);
+            L5_SELECTION_DS[l5_id][sec_id]['qid'].add(question_id);
+        } else {
+            L5_SELECTION_DS[l5_id][sec_id]['qid'].delete(question_id);
         }
     });
+    // Remove the sec_id if it doesn't contains questions.
+    // This is helpful when after selecting questions, in the next roud of editing those selection are removed.
+    // In such cases "destination_section_id" would still be carrying the old "destination_section_id" which will be of no use
+    if(!L5_SELECTION_DS[l5_id][sec_id]['qid'].size) {
+        delete L5_SELECTION_DS[l5_id][sec_id];
+    }
+}
+
+function destinationSectionUpdated(curr_l5_id, curr_sec_id, destination_sec_id) {
+    // Update the global variable
+    L5_SELECTION_DS[curr_l5_id][curr_sec_id]['destination_section_id'] = destination_sec_id;
 }
 
 function checkTestExistInBucket() {
@@ -240,6 +331,7 @@ function checkTestExistInBucket() {
         showSelectedL5OverviewPage();
     }
 }
+
 // ########################## EVENT LISTENERS #################################
 
 $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
