@@ -137,7 +137,7 @@ function showSelectedL5OverviewPage() {
                 row_html += `
                     <td>${sec_name}</td>
                     <td>${sec['sec_questions'].length}</td>
-                    <td id="${sec['sec_id']}">${sec_question_selection_count}</td>
+                    <td>${sec_question_selection_count}</td>
                     <td>
                         <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" onclick="showQuestionsOverviewPage('${l5_id}', '${sec['sec_id']}')">Select / Remove Questions</button>
                     </td>`;
