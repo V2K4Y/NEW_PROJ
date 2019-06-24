@@ -76,62 +76,73 @@ function showSelectedL5OverviewPage() {
 }
 
 function showQuestions(l5_id, section_id) {
-    $("#step_selected_l5_overview").hide();
-    $("#step_question_description").show();
-
-    var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id]);
-    var html = "";
-    $('#step_question_description .card-header strong').html(json_data.test_name);
-    $.each(json_data['sec_details'], function(_, sec) {
-        if(sec['sec_id'] == section_id) {
-            $.each(sec.sec_questions, function(idx, question_details) {
-                var checked = "";
-                var question_id = question_details.qid;
-                if(l5_id in L5_SELECTION_DS && section_id in L5_SELECTION_DS[l5_id]) {
-                    var idx = $.inArray(question_id, L5_SELECTION_DS[l5_id][section_id]);
-                    if(idx >= 0) {
-                        checked = "checked";
+    // Present all question of selected section_id in new card
+    $("#step_selected_l5_overview").fadeOut(400, function() {
+        var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id]);
+        var html = "";
+        $('#step_question_description .card-header strong').html(json_data.test_name); // Card header will show test name of selected l5_id
+        $.each(json_data['sec_details'], function(_, sec) {
+            if(sec['sec_id'] == section_id) {
+                $.each(sec.sec_questions, function(idx, question_details) {
+                    var checked = "";
+                    var question_id = question_details.qid;
+                    // Check if question is already selected, if so mark it checked.
+                    if(l5_id in L5_SELECTION_DS && section_id in L5_SELECTION_DS[l5_id]) {
+                        var idx = $.inArray(question_id, L5_SELECTION_DS[l5_id][section_id]);
+                        if(idx >= 0) {
+                            checked = "checked";
+                        }
                     }
-                }
-                var q_string = Object.values(question_details.que)[0].q_string;
-                html += `
-                    <tr>
-                        <td class="align-middle text-center">
-                            <div class="form-check">
-                            <input class="form-check-input checkboxall" id="${l5_id}_${section_id}_${question_id}" name="${question_id}" type="checkbox" value="${question_id}" onclick="handleSelectAllCheckbox(this)" ${checked}>
-                            </div>
-                        </td>
-                        <td id="${question_id}">${q_string}</td>
-                    </tr>
-                `;
-            });
+                    var q_string = Object.values(question_details.que)[0].q_string;
+                    html += `
+                        <tr>
+                            <td class="align-middle text-center">
+                                <div class="form-check">
+                                <input class="form-check-input checkboxall" id="${l5_id}_${section_id}_${question_id}" name="${question_id}" type="checkbox" value="${question_id}" onclick="handleSelectAllCheckbox(this)" ${checked}>
+                                </div>
+                            </td>
+                            <td id="${question_id}">${q_string}</td>
+                        </tr>
+                    `;
+                });
+            }
+        });
+        // if all questions are selected make "Select All" checkbox checked 
+        var all_checked = "";
+        if(isAllChecked()) {
+            all_checked = "checked";
         }
+        html = `
+            <table class="table table-smtable-responsive-sm table-bordered mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="align-middle text-center">
+                            <div class="form-check" style="float:left";>
+                                <input class="form-check-input" id="select_all_question" name="select_all_question" type="checkbox" value="select_all_question" onclick="selectAllCheckbox(this)" ${all_checked}>
+                                Select
+                            </div>
+                        </th>
+                    <th class="align-middle text-center">Questions</th>
+                    </tr>
+                </thead>
+                <tbody >${html}</tbody>
+            </table>`;
+        $('#step_question_description .card-body').html(html);
+        $("#step_question_description").fadeIn();
     });
-    var all_checked = "";
-    if(isAllChecked()) {
-        all_checked = "checked";
-    }
-    html = `
-        <table class="table table-smtable-responsive-sm table-bordered mb-0">
-            <thead class="thead-light">
-                <tr>
-                    <th class="align-middle text-center">
-                        <div class="form-check" style="float:left";>
-                            <input class="form-check-input" id="select_all_question" name="select_all_question" type="checkbox" value="select_all_question" onclick="selectAllCheckbox(this)" ${all_checked}>
-                            Select
-                        </div>
-                    </th>
-                <th class="align-middle text-center">Questions</th>
-                </tr>
-            </thead>
-            <tbody >${html}</tbody>
-        </table>`;
-    $('#step_question_description .card-body').html(html);
 }
 
 function submitQuestions() {
+    /*
+        Maintain a data structure which will store question ids
+        structure of data structure will be like
+        {
+            l5_id: section_id: [question_id1, question_id2, .....]
+        }
+    */
     var total_selected_question = 0, l5_id, section_id;
     $('.checkboxall').each(function() {
+        // get l5_id, section_id, and question_id
         var id = $(this)[0].id.split('_');
         l5_id = id[0];
         section_id = id[1];
@@ -144,12 +155,14 @@ function submitQuestions() {
         }
         var idx = $.inArray(question_id, L5_SELECTION_DS[l5_id][section_id]);
         if($(this).prop('checked')) {
+            // if question_id is already marked, do nothhing otherwise push it into the DS
             total_selected_question ++;
             if(idx == -1) {
                 L5_SELECTION_DS[l5_id][section_id].push(question_id);
             }
         } else {
-            if(idx >= 0) {;
+            if(idx >= 0) {
+                // if marked question is unmarked now then remove it from the array
                 L5_SELECTION_DS[l5_id][section_id].splice(idx, 1);
             }
         }
@@ -201,6 +214,7 @@ function handleSelectAllCheckbox(el) {
 }
 
 function selectAllCheckbox(el) {
+    // if "Select All" is marked, make all checkbox marked or vice versa
     if($(el)[0].checked) {
         $('.checkboxall').each(function() {
             $(this).prop('checked', true);
