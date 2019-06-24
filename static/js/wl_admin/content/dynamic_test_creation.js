@@ -1,39 +1,20 @@
 "use strict";
 
-var DESTINATION_L5_IDS = [];
+var NEW_CREATED_L5_DS = {};             // The newly created L5 DS. It will be later used to decide where the questions will go for the selections made in "L5_SELECTION_DS"
 var BUCKET_L5_QDATA_MAP = {};           // GLobal variable to hold the QDATA of L5 slected in the bucket
 var L5_SELECTION_DS = {};               // GLobal Varibale to capture the selection made for each L5
-var LANG_MAP = {}
-var SELECTED_LANGUAGES = [];
 
 window.onload = init();
 
 function init() {
     updateL0("L4");
-    $.getJSON('/static/json/languages_map.json', function(json_data) {
-        for(var key in json_data)
-            LANG_MAP[key] = json_data[key]['fullname'];
-        updateLanguage();
-    });
-}
-
-function updateLanguage() {
-    // Initialize the select options with supported languages. Later it is to be obtained through API call.
-    var html = "";
-    for (var key in LANG_MAP) {
-        html += `<option value="${key}">${LANG_MAP[key]}</option>`;
-    }
-    $('#lang_supported').html(html);
+    updateSupportedLanguageList();
 }
 
 function showSelectedL5OverviewPage() {
-    // Get all the selected L5 ids
-    var selected_l5_ids = Array.from($('#selected_l5_bucket_card .card-body button').map(function(_, node) { return parseInt(node.value) }));
-    if(selected_l5_ids.length == 0) {
-        generateAlert(false, "Please select any test");
-        return;
-    }
     $("#step_select_l5_from_taxonomy").fadeOut(400, function() {
+        // Get all the selected L5 ids
+        var selected_l5_ids = Array.from($('#selected_l5_bucket_card .card-body button').map(function(_, node) { return parseInt(node.value) }));
         var url = '/wl_admin/content/dynamic_test_creation?action=get_l5_data';
         $.post(url, JSON.stringify(selected_l5_ids), function(resp) {
             BUCKET_L5_QDATA_MAP = resp.result.data;
@@ -255,6 +236,18 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
 
 
 // ####################### UTILITY FUNCTIONS ##################################
+
+function updateSupportedLanguageList() {
+    // Initialize the select options with supported languages. Later it is to be obtained through API call.
+    var url = '/static/json/languages_map.json';
+    $.getJSON(url, function(json_data) {
+        var html = "";
+        $.each(json_data, function(key, value) {
+            html += `<option value="${key}">${value['fullname']}</option>`;
+        });
+        $('#lang_supported').html(html);
+    });
+}
 
 function addL5ToBucket(obj) {
     // this add exams button in selected exams card
