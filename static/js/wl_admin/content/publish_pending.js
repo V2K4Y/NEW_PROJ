@@ -3,6 +3,13 @@
 window.onload = init();
 
 function init() {
+    // Generate alert if timestamp is in the argument and time gap is less than 5 seconds. That can only happen after a successfull payment.
+    var tst = getUrlArgument("tst");
+    if(tst && (Date.now() - parseInt(tst)) <= 5000 ) {
+        if(!getUrlArgument("msg")) return;
+        var msg = atob(getUrlArgument("msg"));
+        generateAlert(true, msg, 10000);
+    }
     getPendingData();
 }
 
@@ -42,31 +49,39 @@ function publish(obj) {
     var id = $(obj).attr('id').split('_')[1];
     var url = "/api/v1/wl_admin/ajax_content_publish_pending"
     $.post(url, {'l5_id': id}).done(function() {
-        alertUpdate(1, "Successfully Updated");
+        generateAlert(true, "Successfully Updated");
         if($('table tbody tr:visible').length == 1) {
             noDataAction();
         } else {
             $(obj).parent().parent().fadeOut(500);
         }
     }).fail(function() {
-        alertUpdate(0, "You are not authorized to publish");
+        generateAlert(false, "You are not authorized to publish");
     });
 }
 
-function alertUpdate(status, msg) {
-    // Remove existing classes
+function getUrlArgument(arg) {
+    var vars = {};
+    window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+    });
+    if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+    }
+    return "";
+}
+
+function generateAlert(status, msg, delay=2000) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
-    // Update class
-    if(status == 1) {
+    if (status) {
         $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
     } else {
         $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
     }
-    // Update message
-    $('.egAlertTop strong').html(msg);
-    // Alert
-    $(".egAlertTop").fadeIn(500).delay(2000).fadeOut();
+    $(".egAlertTop").fadeIn(1000).delay(delay).fadeOut();
 }
 
 function noDataAction() {

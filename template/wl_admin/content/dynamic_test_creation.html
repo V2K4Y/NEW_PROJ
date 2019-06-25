@@ -1,0 +1,232 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<style>
+    th, td {
+        vertical-align: middle !important;
+    }
+    .card_heading_style {
+        font-weight: bold;
+        text-align: center;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .taxonomy_band {
+        text-align: center;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <!-- STEP 1: Create Tests -->
+        <div id="step_create_test">
+            <form>
+                <div class="card">
+                    <div class="card-header card_heading_style">
+                        <u>STEP 1</u> - NEW TEST DETAILS
+                    </div>
+                    <div class="card-body">
+                        <div class="taxonomy_band">
+                        </div>
+                        <hr class="mb-4 mt-4" />
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Test Name</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Test Duration</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="number" name="duration" min="0" max="240" step="1" placeholder="Enter time in minutes" required>
+                                <span class="text-muted small">Time in minutes</span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Language(s) Supported</label>
+                            <div class="col-md-9">
+                                <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center">
+                        <button class="btn btn-sm btn-warning" type="button" onclick="addNewL5Section()">
+                            <i class="fa fa-plus-circle"></i>&nbsp; <span id="add_section_btn_txt">Add Section</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Section Card -->
+                <div class="card text-center" id="new_l5_added_sections" style="display: none;">
+                    <div class="card-header">
+                        <i class="fa fa-edit"></i>Section Details
+                        <div class="card-header-actions">
+                            <span class="card-header-action" style="cursor:pointer;" onclick="showInfoModal()">
+                                <small class="text-muted">DOCS</small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                    </div>
+                    <div class="card-footer text-center">
+                        <input type="submit" style="display:none;">
+                        <button type="button" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_create_test');">
+                            Next <i class="fa fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 2: SELECT TESTS -->
+        <div class="card" id="step_select_l5_from_taxonomy" style="display: none;">
+            <div class="card-header card_heading_style">
+                <u>STEP 2</u> - CHOOSE TESTS FROM WHICH QUESTIONS WILL BE SELECTED
+            </div>
+            <div class="card-body">
+                <div class="card text-center">
+                    <div class="card-header">
+                        <i class="icons cui-options font-lg" style="vertical-align: middle;"></i>
+                        <span style="vertical-align: middle;">Create Tests Using Dropdowns</span>
+                    </div>
+                    <div class="card-body" style="overflow-x: auto;">
+                        <div class="taxonomy_band">
+                        </div>
+                        <br>
+                        <!-- New display style for the L5 using the taxonomy data obtained in API call -->
+                        <div id="new_taxonomy_l5_ui_to_select" style="display: none;">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                </div>
+                <!-- Selected L5 bucket area -->
+                <div class="card text-center" id="selected_l5_bucket_card" style="display: none;">
+                    <div class="card-header">
+                        <i class="icons cui-layers font-lg" style="vertical-align: middle;"></i>
+                        <span style="vertical-align: middle;">Currently Added Tests</span>
+                    </div>
+                    <div class="card-body" style="overflow-x: auto;">
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_select_l5_from_taxonomy')">
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button type="submit" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_select_l5_from_taxonomy');">
+                    <i class="fa fa-dot-circle-o"></i> Next
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 3: SELECTED L5 OVERVIEW PAGE -->
+        <div class="card" id="step_selected_l5_overview" style = "display: none;">
+            <div class="card-header card_heading_style">
+                <u>STEP 3</u> - CHOOSE QUESTIONS FROM SELECTED TESTS
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_selected_l5_overview')">
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button class="btn btn-sm btn-success next_button" type="button" onclick="nextButtonClick('step_selected_l5_overview')" disabled>
+                    <i class="fa fa-dot-circle-o"></i> Preview & Finalise
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 4: QUESTION SELECTION IN A L5 SECTION -->
+        <div class="card" id="step_question_selection" style = "display: none;">
+            <div class="card-header card_heading_style">
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_question_selection')">
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" onclick ="nextButtonClick('step_question_selection')">
+                    Next <i class="fa fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 5: FINAL TEST OVERVIEW PAGE -->
+        <div class="card" id="step_final_test_overview" style = "display: none;">
+            <div class="card-header card_heading_style">
+                <u>STEP 4</u> - FINAL PREVIEW
+            </div>
+            <div class="card-body">
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary back_button" type="button" onclick="backButtonClick('step_final_test_overview')">
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button class="btn btn-sm btn-success next_button" type="button" onclick="nextButtonClick('step_final_test_overview')">
+                    <i class="fa fa-dot-circle-o"></i> Create Test
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+
+<!--Modal-->
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
+        aria-hidden="true">
+        <div class="modal-dialog modal-info" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Section Input Instructions</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        <li>
+                            <div style="font-weight: bold;">Negative marks shouldn't be negative. They should be absolute.</div>
+                            <table border="1" style="margin-top: 6px;">
+                                <tr>
+                                    <th style="padding:0 20px; color: #4dbd74;">Correct</th>
+                                    <th style="padding:0 20px; color: #f86c6b;">Wrong</th>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0 20px;">0.75</td>
+                                    <td style="padding:0 20px;">-0.75</td>
+                                </tr>
+                            </table>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/dynamic_test_creation.js') }}"></script>
+{% end %}
