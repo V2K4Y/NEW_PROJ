@@ -8,8 +8,11 @@ var LANG_MAP = {};                      // Keeps the JSON data of language map o
 window.onload = init();
 
 function init() {
-    updateL0("L4");
-    updateSupportedLanguageList();
+    generateTaxonomyBand('step_create_test');               // Generate teaxonomy band for New Test creation location
+    generateTaxonomyBand('step_select_l5_from_taxonomy');   // Generate teaxonomy band to help pick tests from different locations
+    initializeTaxonomyBand('step_create_test');             // Ids are removed in general from taxonomy bands as we have multiple in the same page. Its documented properly in this function.
+    attachL5UpdateEventListener();                          // Attach event listener after updating taxonomy band for test selection
+    updateSupportedLanguageList();                          // Update the supported languages that will be displayed in new Test creation
 }
 
 function nextButtonClick(curr_card_id) {
@@ -21,6 +24,12 @@ function nextButtonClick(curr_card_id) {
             return;
         }
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            // Disable the first page taxonomy band. As it might lead to invalid behaviour like value change being driven by the cookie ids "set" from the second taxonomy band.
+            // So in future if its decided to use both at same time, make sure to remove the Cookies in general when switching between different taxonomy bands.
+            $(`#${curr_card_id} .taxonomy_band select`).attr('disabled', true);
+            // Ids are removed in general from taxonomy bands as we have multiple in the same page. Its documented properly in this function.
+            initializeTaxonomyBand('step_select_l5_from_taxonomy');
+            // Fade in the card
             $('#step_select_l5_from_taxonomy').fadeIn();
         });
     }
@@ -47,6 +56,9 @@ function nextButtonClick(curr_card_id) {
         $(`#${curr_card_id}`).fadeOut(400, function() {
             showFinalTestOverview();
         });
+    }
+    else if(curr_card_id == 'step_final_test_overview') {
+        submitTestCreation();
     }
 }
 
@@ -87,7 +99,7 @@ function addNewL5Section() {
         $('#infoModal').modal("show");                          // Show instructions in modal
         $('#lang_supported').attr("disabled", true);            // Disable further language selection
         $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
-        $('#new_l5_added_sections').fadeIn();                     // Unhide section card
+        $('#new_l5_added_sections').fadeIn();                   // Unhide section card
     }
     // General section add
     if (sec_count < max_allowed_sections) {
@@ -167,7 +179,7 @@ function showSelectedL5OverviewPage() {
             destination_dropdown_html += `<option value=${sec_data['sec_id']} ${sec_data['sec_id'] == pre_selecetd_destination_section_id ? "class='select_me_please'": ""}>${sec_data['readable_name']}</option>`;
         });
         destination_dropdown_html = `
-            <select class="form-control" onchange="destinationSectionUpdated('${curr_l5_id}', '${curr_sec_id}', this.value)" ${sec_question_selection_count ? "required" : "disabled"}>
+            <select class="form-control" onchange="destinationSectionUpdate('${curr_l5_id}', '${curr_sec_id}', this.value)" ${sec_question_selection_count ? "required" : "disabled"}>
                 ${destination_dropdown_html}
             </select>`;
         return destination_dropdown_html;
@@ -261,7 +273,7 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                     if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id]) && (L5_SELECTION_DS[l5_id][sec_id]['qid'].has(question_id))) {
                         checked = "checked";
                     }
-                    var q_string = Object.values(question_details.que)[0].q_string;
+                    var q_string = Object.values(question_details.que).sort()[0].q_string;
                     html += `
                         <tr>
                             <td class="text-center">
@@ -324,6 +336,7 @@ function showFinalTestOverview() {
                 <td>${sec_id_que_organization_ds[sec['sec_id']]}</td>
                 <td><input class="form-control" value="${sec['pos_marks']}" disabled></td>
                 <td><input class="form-control" value="${sec['neg_marks']}" disabled></td>
+                <td><input class="form-control" value="${sec_id_que_organization_ds[sec['sec_id']]*sec['pos_marks']}" disabled></td>
             </tr>`;
     });
     sections_html = `
@@ -334,6 +347,7 @@ function showFinalTestOverview() {
                     <th>Questions</th>
                     <th>+ve Mark variations (per question)</th>
                     <th>-ve Mark variations (per question)</th>
+                    <th>Total Marks</th>
                 </tr>
             </thead>
             <tbody>${sections_html}</tbody>
@@ -359,10 +373,63 @@ function showFinalTestOverview() {
             <label class="col-md-3 col-form-label">Language(s) Supported</label>
             <div class="col-md-9">${selected_languages_html}</div>
         </div>
-        <hr/>
+        <hr class="mb-4 mt-4"/>
         ${sections_html}`;
     $('#step_final_test_overview .card-body').html(html);
     $('#step_final_test_overview').fadeIn();
+}
+
+function submitTestCreation() {
+    if(!confirm("Are you sure ?")) {
+        return;
+    }
+    // Remove the disabled input like taxonomy band (they were disabled to prevent conflicting with the other taxonomy band)
+    // and language selection. Otherwise its form elements won't be submitted with the form
+    $('#step_create_test .taxonomy_band select').removeAttr('disabled');
+    $('#lang_supported').removeAttr("disabled");
+    // Convert the Set() object into Array before submit. Otherwise JSON.stringify will ignore it/
+    // Then revert back the changes as well to prevent corrupting the global variable
+    $.each(L5_SELECTION_DS, function(l5_id, l5_data) {
+        $.each(l5_data, function(sec_id, sec_data) { sec_data['qid'] = Array.from(sec_data['qid']) });
+    });
+    var que_dist_data_json = JSON.stringify(L5_SELECTION_DS);
+    $.each(L5_SELECTION_DS, function(l5_id, l5_data) {
+        $.each(l5_data, function(sec_id, sec_data) { sec_data['qid'] = new Set(sec_data['qid']) });
+    });
+    // Convert the time captured in seconds to minutes
+    var curr_duration_min_value = parseInt($('#step_create_test input[name="duration"]').val());
+    $('#step_create_test input[name="duration"]').val(curr_duration_min_value * 60);
+    // Form submit
+    var formData = new FormData($('#step_create_test form')[0]);
+    formData.append('que_dist_data_json', que_dist_data_json);
+    var url = '/wl_admin/content/dynamic_test_creation?action=test_create';
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (resp) {
+            // Generate Alert
+            if(resp.status) {
+                generateAlert(true, "Saved successfully");
+            } else {
+                generateAlert(false, resp.msg);
+            }
+            // Again disable in general and undo time change
+            $('#step_create_test .taxonomy_band select').attr('disabled', true);
+            $('#lang_supported').attr('disabled', true);
+            $('#step_create_test input[name="duration"]').val(curr_duration_min_value);
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Somethinhg went wrong");
+            // Again disable in general
+            $('#step_create_test .taxonomy_band select').attr('disabled', true);
+            $('#lang_supported').attr('disabled', true);
+            $('#step_create_test input[name="duration"]').val(curr_duration_min_value);
+        }
+    });
 }
 
 function updateQuestionSelectionDS() {
@@ -380,6 +447,8 @@ function updateQuestionSelectionDS() {
         if(!(sec_id in L5_SELECTION_DS[l5_id])) {
             L5_SELECTION_DS[l5_id][sec_id] = {
                 'destination_section_id': null,
+                // Set is used for quick key serach & easy removal of element by value.
+                // Later it will be converted to array, otherwise it will be ignored by JSON.stringify
                 'qid': new Set()
             };
         }
@@ -398,9 +467,9 @@ function updateQuestionSelectionDS() {
     }
 }
 
-function destinationSectionUpdated(curr_l5_id, curr_sec_id, destination_sec_id) {
+function destinationSectionUpdate(curr_l5_id, curr_sec_id, destination_sec_id) {
     // Update the global variable
-    L5_SELECTION_DS[curr_l5_id][curr_sec_id]['destination_section_id'] = destination_sec_id;
+    L5_SELECTION_DS[curr_l5_id][curr_sec_id]['destination_section_id'] = parseInt(destination_sec_id);
 }
 
 function checkTestExistInBucket() {
@@ -413,26 +482,54 @@ function checkTestExistInBucket() {
 
 // ########################## EVENT LISTENERS #################################
 
-$('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
-    $('#new_taxonomy_l5_ui_to_select').fadeIn();
-    var html = "";
-    $("#L5 option").each(function()
-    {
-        var vl = $(this).val();
-        var nm = $(this).text();
-        html +=
-            `<label class="btn btn-light" style="margin-bottom: 0; margin: 1px;">
-                <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5ToBucket(this)" style="vertical-align: middle;">
-                <span style="vertical-align: middle;"> ${nm}</span>
-            </label>`;
+function attachL5UpdateEventListener() {
+    $('#step_select_l5_from_taxonomy select[name="L5"')[0].addEventListener('taxonomy_dropdown_updated', function() {
+        $('#new_taxonomy_l5_ui_to_select').fadeIn();
+        var html = "";
+        $("#L5 option").each(function() {
+            var vl = $(this).val();
+            var nm = $(this).text();
+            // Show HTML only if this L5 id is not already added in bucket
+            if($(`#selected_l5_bucket_card button[value="${vl}"]`).length) {
+                generateAlert(true, "Some tests from this list are already added below !", 'alert-warning');
+                return;
+            }
+            html +=
+                `<label class="btn btn-light" style="margin-bottom: 0; margin: 1px;">
+                    <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5ToBucket(this)" style="vertical-align: middle;">
+                    <span style="vertical-align: middle;"> ${nm}</span>
+                </label>`;
+        });
+        $('#new_taxonomy_l5_ui_to_select').html(html);
     });
-    $('#new_taxonomy_l5_ui_to_select').html(html);
-});
+}
 
 // ####################### UTILITY FUNCTIONS ##################################
 
-function showInfo() {
-    $('#infoModal').modal("show");
+function initializeTaxonomyBand(card_id) {
+    /*
+    This function has following responsibilities:
+        1. Remove L0, L1, L2 ... ids from all taxonomy bands "select" tags defined in "taxonomy_band_card_ids" except "card_id"
+        2. Add L0, L1, L2 ... id to the "select" tag of "card_id"
+        3. Initialize the "card_id" taxonomy band
+    
+    This is done because we have when the update logic was written in ""qs_taxonomy_update.js", it didn't consider the situation,
+    when multiple taxonomy bands could be present in the same page.
+    So we keep "ID" attributes on the currently active taxonomy band only and remove from others.
+    */
+    var taxonomy_band_card_ids = ['step_create_test', 'step_select_l5_from_taxonomy'];
+    $.each(taxonomy_band_card_ids, function(_, curr_card_id) {
+        if(curr_card_id == card_id) {
+            $(`#${curr_card_id} .taxonomy_band select`).each(function(_, select_node) {
+                $(select_node).attr('id', select_node.name);
+            });
+        } else {
+            $(`#${curr_card_id} .taxonomy_band select`).removeAttr('id');
+        }
+    });
+    // Start the chain update process as programmed in "qs_taxonomy_update.js"
+    // It will now automatically pick the right taxonomy band
+    updateL0("L4");
 }
 
 function updateSupportedLanguageList() {
@@ -449,6 +546,7 @@ function updateSupportedLanguageList() {
 }
 
 function addL5ToBucket(obj) {
+    // Below array function just compares that the two language array contain the same values or not
     function isArrayEquivalent(a1, a2) {
         return a1.map(function(val) { return a2.includes(val) }).every(Boolean) && 
                 a2.map(function(val) { return a1.includes(val) }).every(Boolean);
@@ -522,11 +620,72 @@ function getL5SelectedLanguages() {
     return result;
 }
 
-function generateAlert(status, msg) {
+function generateTaxonomyBand(card_id) {
+    var html = `
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                    <select name='L0' onchange="Order(this.value, 'qs_L0');" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <select name='L1' onchange="Order(this.value, 'qs_L1');" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <select name='L2' onchange="Order(this.value, 'qs_L2');" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
+                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <select name='L3' onchange="Order(this.value, 'qs_L3');" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
+                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <select name='L4' onchange="Order(this.value, 'qs_L4')" required>
+                    </select>
+                    <select name='L5' style="display: none;">
+                    </select>
+                </button>
+            </div>
+        </div>`;
+    $(`#${card_id} .taxonomy_band`).html(html);
+}
+
+function showInfoModal() {
+    $('#infoModal').modal("show");
+}
+
+function generateAlert(status, msg, neutral_class_name=null) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
+    $('.egAlertTop div').removeClass(neutral_class_name);
     if (status) {
-        $('.egAlertTop div').addClass('alert-success');
+        if(neutral_class_name) {
+            $('.egAlertTop div').addClass(neutral_class_name);
+        } else {
+            $('.egAlertTop div').addClass('alert-success');
+        }
         $('.egAlertTop div strong').html(msg);
     } else {
         $('.egAlertTop div').addClass('alert-danger');

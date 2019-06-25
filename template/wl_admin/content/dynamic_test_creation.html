@@ -17,6 +17,9 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .taxonomy_band {
+        text-align: center;
+    }
 </style>
 {% end %}
 
@@ -31,6 +34,9 @@
                         <u>STEP 1</u> - NEW TEST DETAILS
                     </div>
                     <div class="card-body">
+                        <div class="taxonomy_band">
+                        </div>
+                        <hr class="mb-4 mt-4" />
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Test Name</label>
                             <div class="col-md-9">
@@ -64,7 +70,7 @@
                     <div class="card-header">
                         <i class="fa fa-edit"></i>Section Details
                         <div class="card-header-actions">
-                            <span class="card-header-action" style="cursor:pointer;" onclick="showInfo()">
+                            <span class="card-header-action" style="cursor:pointer;" onclick="showInfoModal()">
                                 <small class="text-muted">DOCS</small>
                             </span>
                         </div>
@@ -93,56 +99,11 @@
                         <span style="vertical-align: middle;">Create Tests Using Dropdowns</span>
                     </div>
                     <div class="card-body" style="overflow-x: auto;">
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                                <button class="btn btn-sm btn-light taxonomy_body " type="button">
-                                    <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
-                                    </select>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
-                                <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4')" required>
-                                    </select>
-                                    <select id='L5' name='L5' style="display: none;">
-                                    </select>
-                                </button>
-                            </div>
+                        <div class="taxonomy_band">
                         </div>
                         <br>
                         <!-- New display style for the L5 using the taxonomy data obtained in API call -->
-                        <div class="mt-3" id="new_taxonomy_l5_ui_to_select" style="display: none;">
+                        <div id="new_taxonomy_l5_ui_to_select" style="display: none;">
                         </div>
                     </div>
                 </div>
@@ -167,7 +128,7 @@
                 </button>
             </div>
         </div>
-        
+
         <!-- STEP 3: SELECTED L5 OVERVIEW PAGE -->
         <div class="card" id="step_selected_l5_overview" style = "display: none;">
             <div class="card-header card_heading_style">
@@ -212,6 +173,9 @@
                 <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_final_test_overview')">
                     <i class="fa fa-arrow-left"></i> Back
                 </button>
+                <button class="btn btn-sm btn-success next_button" type="button" onclick="nextButtonClick('step_final_test_overview')">
+                    <i class="fa fa-dot-circle-o"></i> Create Test
+                </button>
             </div>
         </div>
     </div>
@@ -220,7 +184,7 @@
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <strong>Succesfully Updated</strong>
+        <strong></strong>
         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
             <span aria-hidden="true">&times;</span>
         </button>
@@ -228,29 +192,6 @@
 </div>
 
 <!--Modal-->
-<div class="row">
-    <div class="modal fade order-modal-lg" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-info modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Details / Reports</h4>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-body justify-content-center">
-                    <div class="form-group row">
-                        <div class="col-sm-12 col-md-12" id="sch_tests_table">
-                        </div>
-                        <div class="col-sm-12 col-md-12 mt-2" id="schedule_report_page">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="row" style="z-index: 1;">
     <div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
         aria-hidden="true">
