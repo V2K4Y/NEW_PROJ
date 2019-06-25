@@ -383,6 +383,8 @@ function submitTestCreation() {
     if(!confirm("Are you sure ?")) {
         return;
     }
+    // Disable the back button
+    $('#step_final_test_overview .card-footer .back_button').attr('disabled', true);
     // Remove the disabled input like taxonomy band (they were disabled to prevent conflicting with the other taxonomy band)
     // and language selection. Otherwise its form elements won't be submitted with the form
     $('#step_create_test .taxonomy_band select').removeAttr('disabled');
@@ -413,7 +415,7 @@ function submitTestCreation() {
         success: function (resp) {
             // Generate Alert
             if(resp.status) {
-                generateAlert(true, "Saved successfully");
+                generateAlert(true, resp.msg);
             } else {
                 generateAlert(false, resp.msg);
             }
@@ -491,7 +493,7 @@ function attachL5UpdateEventListener() {
             var nm = $(this).text();
             // Show HTML only if this L5 id is not already added in bucket
             if($(`#selected_l5_bucket_card button[value="${vl}"]`).length) {
-                generateAlert(true, "Some tests from this list are already added below !", 'alert-warning');
+                generateAlert(true, "Some tests from this list are already added below !", true);
                 return;
             }
             html +=
@@ -566,6 +568,10 @@ function addL5ToBucket(obj) {
             $(obj).parent().fadeOut(400,function() {
                 $(obj).prop('checked', false);
                 $('#selected_l5_bucket_card').fadeIn(500);
+                // Make sure this button deosn't already exists. It can happen that a user might click multiple times, before its faded out
+                if($(`#selected_l5_bucket_card button[value="${obj.value}"]`).length) {
+                    return;
+                }
                 $('#selected_l5_bucket_card .card-body').append(html);    
             });
         } else {
@@ -676,13 +682,13 @@ function showInfoModal() {
     $('#infoModal').modal("show");
 }
 
-function generateAlert(status, msg, neutral_class_name=null) {
+function generateAlert(status, msg, neutral_class_name=false) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
-    $('.egAlertTop div').removeClass(neutral_class_name);
+    $('.egAlertTop div').removeClass('alert-warning');
     if (status) {
         if(neutral_class_name) {
-            $('.egAlertTop div').addClass(neutral_class_name);
+            $('.egAlertTop div').addClass('alert-warning');
         } else {
             $('.egAlertTop div').addClass('alert-success');
         }
