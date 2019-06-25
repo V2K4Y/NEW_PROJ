@@ -1048,7 +1048,7 @@ class DynamicTestCreation(BaseHandler):
                     async with connection.transaction():
                         q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
                         await connection.execute(q, new_l5['qdata'], new_l5['answer'], new_l5['sect_data'], new_l5['id'])
-                    return self.write_api_response(1, True, "Test Created Successfully !")
+                    return self.write_api_response(1, True, "Test Created Successfully !<br>Your newly created test is listed here. Click on render to check & then publish to make it visible on website.")
                 except Exception:
                     # Delete newly created test in case of any exception
                     async with connection.transaction():

@@ -415,12 +415,11 @@ function submitTestCreation() {
         success: function (resp) {
             // Generate Alert
             if(resp.status) {
-                generateAlert(true, resp.msg);
+                window.location = `/wl_admin/content/publish_pending?tst=${Date.now()}&msg=${btoa(resp.msg)}`;
             } else {
                 generateAlert(false, resp.msg);
             }
             // Again disable in general and undo time change
-            $('#step_create_test .taxonomy_band select').attr('disabled', true);
             $('#lang_supported').attr('disabled', true);
             $('#step_create_test input[name="duration"]').val(curr_duration_min_value);
         },
