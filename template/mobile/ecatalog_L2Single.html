@@ -2,6 +2,12 @@
 
 {% block head %}
 	<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	<meta property="og:title" content="{{ data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
+	<meta property="og:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
+	
+	<meta name="twitter:title" content="{{ data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
+
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
 	<script src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
 	<link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
