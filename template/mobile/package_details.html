@@ -122,7 +122,8 @@
 															</div>
 															<div class="form-group">
 																<label>Password</label>
-																<input autocomplete="password" type="password" class="form-control" ng-model="loginPassword" required>
+																<input autocomplete="password" type="{{! togglePass ? 'text' : 'password' }}" class="form-control" ng-model="loginPassword" required>
+																<span ng-class="togglePass ? 'fa-eye': 'fa-eye-slash'" class="fa tsEyefield-icon" ng-click="passToggle()"></span>
 															</div>
 															<div class="Ts_payButton">
 																<button class="btn center-block Ts_paylogin_btn">Login</button>

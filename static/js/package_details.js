@@ -23,6 +23,7 @@
 		$scope.productDescription = "";
 		$scope.productDescriptionText = "";
 		$scope.productDescriptionMobile = "";
+		$scope.togglePass = false;
 
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
@@ -517,5 +518,8 @@
 				});
 			}, 500);
 		};
+		$scope.passToggle = function () {
+			$scope.togglePass = !$scope.togglePass;
+		}
 	}]);
 })(angular);
