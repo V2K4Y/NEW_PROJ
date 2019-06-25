@@ -599,7 +599,7 @@ class TaxonomyCreateL5(BaseHandler):
             if mn_non_comp is None or not mn_non_comp.isdigit():
                 return self.write("<h1>Invalid minimum non-compulsory section</h1>")
             if mx_non_comp is None or not mx_non_comp.isdigit():
-                return self.write("<h1>Invalid minimum non-compulsory section</h1>")
+                return self.write("<h1>Invalid maximum non-compulsory section</h1>")
             mn_non_comp = int(mn_non_comp)
             mx_non_comp = int(mx_non_comp)
 
@@ -609,7 +609,7 @@ class TaxonomyCreateL5(BaseHandler):
         # CHECK 4: Verify all the keys in languages supported, with existing allowed
         if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
             return self.write("<h1>Invalid language choosen</h1>")
-        # CHECK 5: Test name should be unique in that L4
+        # CHECK 5: Test name should be unique in that L4. Uniqueness of test in a L4 is also used in "DynamicTestCreation" to get the test ID using name
         L4_id = int(L4_id)
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -733,7 +733,6 @@ class TaxonomyCreateL5(BaseHandler):
             # Update answer
             L5_DATA['answer'][sec_id] = dict()
 
-
         # Update in database
         L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])
         L5_DATA['sect_data'] = escape.json_encode(L5_DATA['sect_data'])
@@ -749,6 +748,8 @@ class TaxonomyCreateL5(BaseHandler):
                 q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visible, lang_supported) VALUES($1, $2, $3, $4, $5);"
                 await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visible, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
+        # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.
+        # In case you modify it please update the logic in that place as well.
         self.redirect("/wl_admin/content/add_test")
 
 
@@ -953,7 +954,109 @@ class DynamicTestCreation(BaseHandler):
                 q = "SELECT ID, test_name, qdata FROM eg_tests WHERE id = ANY($1::int[]);"
                 results = await connection.fetch(q, l5_ids)
             data = {res['id']: [res['test_name'], res['qdata']] for res in results}
-            self.write_api_response(data)
+            return self.write_api_response(data)
+
+        elif action == 'test_create':
+            que_dist_data_json = escape.json_decode(self.get_body_argument('que_dist_data_json'))
+            # Create the test by callingexisting handler
+            test_creation_url = "%s/wl_admin/content/add_test" % self.eg_hosttable_meta['fqdn']
+            async with aiohttp.ClientSession() as session:
+                # We are explicitly preventing redirects as errors are also sent back with 200.
+                # Hence 302 will indirectly signify that test creation was a success
+                resp = await session.post(test_creation_url, data=self.request.body, headers=self.request.headers, allow_redirects=False)
+                if resp.status != 302:
+                    return self.write_api_response("", False, "Something went wring while creating test !")
+            # Insert the questions as per the distribution
+            # As of now we don't have the id of the newly created test. We depend on the fact that if a test was successfully created,
+            # Its name is guaranteed to be unique in that L4. We also narrow down using the "user_id" & "origin_wl_id", and time of creation in past 20 seconds
+            l4_id = int(self.get_body_argument('L4'))
+            test_name = self.get_body_argument('test_name')
+
+            async with self.settings['pool'].acquire() as connection:
+                # Get ID of newly created test as we don't know it explicitly
+                datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
+                q = '''
+                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.section_id=$1 AND ET.test_name=$2 AND
+                    ETM.origin_wl_id=$3 AND ETM.origin_source=$4
+                    AND date_created >= $5;
+                    '''
+                new_l5 = await connection.fetchrow(q, l4_id, test_name, self.eg_hosttable_prefix, str(self.current_user), datecreated_range)
+                if not new_l5:
+                    return self.write_api_response("", False, "Created test not found !")
+
+                try:
+                    new_l5 = {
+                        'id': new_l5['id'],
+                        'qdata': escape.json_decode(new_l5['qdata']),
+                        'answer': escape.json_decode(new_l5['answer']),
+                        'sect_data': escape.json_decode(new_l5['sect_data'])
+                    }
+                    # Get qdata of tests that were referenced and organize them for quick data access
+                    q = "SELECT ID, qdata, sect_data, answer FROM eg_tests WHERE ID=ANY($1::int[]);"
+                    res = await connection.fetch(q, list(map(int, que_dist_data_json.keys())))
+                    marked_l5s_for_duplication = dict()
+                    for l5 in res:
+                        qdata_reformed = {
+                            sec['sec_id']: {que['qid']: que for que in sec['sec_questions']}
+                            for sec in escape.json_decode(l5['qdata'])['sec_details']
+                        }
+                        marked_l5s_for_duplication[str(l5['id'])] = {
+                            'qdata_reformed': qdata_reformed,
+                            'answer': escape.json_decode(l5['answer']),
+                        }
+                    # Copy questions from original references to destination
+                    for l5_id, sec_distribution in que_dist_data_json.items():
+                        for origin_sec_id, dist_data in sec_distribution.items():
+                            # Check destination section index. Section were created in order of index by the test creation function
+                            # Hence we can be certain that questions will be dumped in the correct sections
+                            print('>> dist_data', dist_data)
+                            dest_sec_index = dist_data['destination_section_id']
+                            dest_sec_id = new_l5['qdata']['sec_details'][dest_sec_index]['sec_id']
+                            dest_sec_handle = new_l5['qdata']['sec_details'][dest_sec_index]
+                            dest_pos_marks_per_que = new_l5['sect_data'][dest_sec_id]['slug_pos'][0]
+                            dest_neg_marks_per_que = new_l5['sect_data'][dest_sec_id]['slug_neg'][0]
+                            for qid in dist_data['qid']:
+                                # Extract que & ans from origin
+                                raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id][qid]
+                                raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
+                                # Update max marks, negative marks, and order sign in destination
+                                raw_que['max_marks'] = dest_pos_marks_per_que
+                                raw_que['neg_marks'] = dest_neg_marks_per_que
+                                if len(dest_sec_handle['sec_questions']):
+                                    prev_group_code = dest_sec_handle['sec_questions'][-1]['order_sign'][1]
+                                    order_sign = [len(dest_sec_handle['sec_questions']), prev_group_code]
+                                else:
+                                    order_sign = [0, 0]
+                                raw_que['order_sign'] = order_sign
+                                # Update que & ans in destination
+                                dest_sec_handle['sec_questions'].append(raw_que)
+                                new_l5['answer'][dest_sec_id][qid] = raw_ans
+                    # Ones everything is done. Update the sec_data
+                    for sec in new_l5['qdata']['sec_details']:
+                        sec_handle = new_l5['sect_data'][sec['sec_id']]
+                        sec_handle['q_count'] = len(sec['sec_questions'])
+                        sec_handle['dist_pos'] = [[1, sec_handle['q_count'], sec_handle['slug_pos'][0]]]
+                        sec_handle['dist_neg'] = [[1, sec_handle['q_count'], sec_handle['slug_neg'][0]]]
+                        sec_handle['max_marks'] = sec_handle['q_count']*sec_handle['slug_pos'][0]
+                    # Update database
+                    new_l5['qdata'] = escape.json_encode(new_l5['qdata'])
+                    new_l5['answer'] = escape.json_encode(new_l5['answer'])
+                    new_l5['sect_data'] = escape.json_encode(new_l5['sect_data'])
+                    async with connection.transaction():
+                        q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                        await connection.execute(q, new_l5['qdata'], new_l5['answer'], new_l5['sect_data'], new_l5['id'])
+                    return self.write_api_response(1, True, "Test Created Successfully !")
+                except Exception:
+                    # Delete newly created test in case of any exception
+                    async with connection.transaction():
+                        q = "DELETE FROM eg_test_meta WHERE ID=$1;"
+                        await connection.execute(q, new_l5['id'])
+                        q = "DELETE FROM eg_tests WHERE ID=$1;"
+                        await connection.execute(q, new_l5['id'])
+                    return self.write_api_response("", False, "Something went wrong while duplicating question. Deleted temporary created tests !")
 
 
 ##################################################################################################
