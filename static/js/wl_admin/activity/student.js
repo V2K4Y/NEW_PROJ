@@ -14,19 +14,19 @@ var CONST_MONTH = CONST_DAY*30;
 
 window.onload = init();
 
-function init(reset = false) {
+function init(resetStudentTable = false) {
     // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
     $("#search_text").val("");
     $("#select_device")[0].selectedIndex = -1;
     $("#select_days")[0].selectedIndex = -1;
 
-    if(reset) {
+    if(resetStudentTable) {
         // remove query arguments (if any) from the url without page refresh
         window.history.pushState({}, document.title, window.location.pathname);
         // update student details table
         initializeStudentTable();
     } else {
-        getAllDevice();
+        simplePageLoad();
     }
 }
 
@@ -37,7 +37,7 @@ function initializeStudentTable() {
     getStudentsDetails();
 }
 
-function getAllDevice() {
+function simplePageLoad() {
     if($('#select_device > option').length) {
         return;
     } 
