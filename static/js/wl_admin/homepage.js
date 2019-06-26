@@ -13,8 +13,8 @@ window.onload = init();
 
 function init() {
     var default_days = 7;
-    $("#signup_retrieval").val(`${default_days}`);
-    $("#payment_retrieval").val(`${default_days}`);
+    $("#signup .time_interval").val(`${default_days}`);
+    $("#payment .time_interval").val(`${default_days}`);
     generateBGColors();                                 // generate colors which later be used
     sessionStorageDataCheckAndRestore();                // store and restore session
     drawGraph(default_days);                            // draw pie chart for various distribution
@@ -43,18 +43,17 @@ function drawGraph(days) {
         $('#exam_count').html(resp_data.exam_count);
 
         prepareDeviceAndExamDataset(resp_data);
-        drawPieChart(DEVICE_EXAM_DATA.exam_dist, 'exam_dist');
-        drawPieChart(DEVICE_EXAM_DATA.signup_dist, 'signup_dist', true);
-        drawPieChart(DEVICE_EXAM_DATA.payment_dist, 'payment_dist', true);
+        drawPieChart(DEVICE_EXAM_DATA.exam_dist, 'exams', 'outer_canvas_wrapper');
+        drawPieChart(DEVICE_EXAM_DATA.signup_dist, 'signup', 'outer_canvas_wrapper', true);
+        drawPieChart(DEVICE_EXAM_DATA.payment_dist, 'payment', 'outer_canvas_wrapper', true);
     });
 }
 
-function drawPieChart(dataset, id, pointer_on_hover = false) {
+function drawPieChart(dataset, id, canvas_wrapper_class, pointer_on_hover = false) {
     // Funtion to draw pie chart on Canvas
-    var id_prefix = id.split('_')[0];
     if (dataset != undefined && dataset.data_values.length) {
-        $(`#${id_prefix}_no_data`).hide();
-        var pieChart = new Chart($(`#${id}`), {
+        $(`#${id} .no_data`).hide();
+        var pieChart = new Chart($(`#${id} .${canvas_wrapper_class} canvas`), {
             type: 'pie',
             animationEnabled: true,
             data: {
@@ -81,7 +80,7 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
                 legendCallback: function(chart) {
                     var text = [];
                     if(chart.legend.legendItems.length > 8) {
-                        $(`#${id}_legend`).css('height', "130px");
+                        $(`#${id} .${canvas_wrapper_class} div`).css('height', "130px");
                     }
                     $(chart.legend.legendItems).each(function(index, legend) {
                         text.push(`<div id="${id}_index" style="padding:0 5px;display:inline-block;">`);
@@ -93,51 +92,42 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
                 },
                 hover: {
                     onHover: function(e, el) {
-                        if(pointer_on_hover) $(`#${id}`).css("cursor", el[0] ? "pointer" : "default");
+                        if(pointer_on_hover) $(`#${id} .${canvas_wrapper_class} canvas`).css("cursor", el[0] ? "pointer" : "default");
                     }
                 }
             }
         });
-        $(`#${id}_legend`).html(pieChart.generateLegend());
-        $(`#${id}`).data('graph', pieChart);
+        $(`#${id} .${canvas_wrapper_class} div`).html(pieChart.generateLegend());
+        $(`#${id} .${canvas_wrapper_class} canvas`).data('graph', pieChart);
     } else {
-        PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
-        $(`#${id_prefix}_dist_legend`).html('');
-        $(`#${id_prefix}_lable_dist_legend`).html('');
-        if ($(`#${id_prefix}_dist`).data('graph')) {
-            $(`#${id_prefix}_dist`).data('graph').destroy();
+        PIE_CHART_CLICK_STATE_LABEL[id] = null;
+        $(`#${id} .${canvas_wrapper_class} div`).html('');
+        $(`#${id} .inner_canvas_wrapper div`).html('');
+        if($(`#${id} .${canvas_wrapper_class} canvas`).data('graph')) {
+            $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').destroy();
         }
-        if ($(`#${id_prefix}_label_dist`).data('graph')) {
-            $(`#${id_prefix}_label_dist`).data('graph').destroy();
+        if($(`#${id} .inner_canvas_wrapper canvas`).data('graph')) {
+            $(`#${id} .inner_canvas_wrapper canvas`).data('graph').destroy();
         }
-        $(`#${id_prefix}_no_data`).show();
+        $(`#${id} .no_data`).show();
     }
 }
 
-function getSignupDeviceLabelPieChart(evt) {
-    // show distribution of clicked label of signup device pie chart
-    changeToLabelPieChart(evt, 'signup');
-}
-
-function getPaymentDeviceLabelPieChart(evt) {
-    // show distribution of clicked label of payment device pie chart
-    changeToLabelPieChart(evt, 'payment');
-}
-
-function changeToLabelPieChart(evt, id_prefix) {
+function changeToLabelPieChart(evt, el) {
+    var id = $(el).parents('.card').attr('id');
     // render new pie chart for the label of existing pie chart. It will replace the existing pie chart.
-    var activePoints = $(`#${id_prefix}_dist`).data('graph').getElementsAtEvent(evt);
+    var activePoints = $(`#${id} .outer_canvas_wrapper canvas`).data('graph').getElementsAtEvent(evt);
     if(activePoints.length) {
         var clickedElementindex = activePoints[0]["_index"];
-        var label = $(`#${id_prefix}_dist`).data('graph').data.labels[clickedElementindex];
-        PIE_CHART_CLICK_STATE_LABEL[id_prefix] = label;
-        if(label in DEVICE_EXAM_DATA[`${id_prefix}_label_dist`]) {
-            toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
-            $(`#back_${id_prefix}`).show();
-            drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_label_dist`][label], `${id_prefix}_label_dist`);
+        var label = $(`#${id} .outer_canvas_wrapper canvas`).data('graph').data.labels[clickedElementindex];
+        PIE_CHART_CLICK_STATE_LABEL[id] = label;
+        if(label in DEVICE_EXAM_DATA[`${id}_label_dist`]) {
+            toggleCanvas(`#${id} .outer_canvas_wrapper`, `#${id} .inner_canvas_wrapper`);
+            $(`#${id} .left-arrow`).show();
+            drawPieChart(DEVICE_EXAM_DATA[`${id}_label_dist`][label], id, 'inner_canvas_wrapper');
         } else {
-            PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
-            $(`#${id_prefix}_lable_dist_legend`).html('');
+            PIE_CHART_CLICK_STATE_LABEL[id] = null;
+            $(`#${id} .inner_canvas_wrapper div`).html('');
         }
     }
 }
@@ -258,72 +248,49 @@ function prepareDeviceAndExamDataset(data) {
     DEVICE_EXAM_DATA.payment_label_dist = payment_dist.device_label_dist;
 }
 
-function getSignupPieChart() {
-    // show signup device distribution
-    showMainPieChart('signup');
-}
-
-function getPaymentPieChart() {
-    // show payment device distribution
-    showMainPieChart('payment');
-}
-
-function showMainPieChart(id_prefix) {
+function showMainPieChart(el) {
     // This function will hide signup_label and payment_label chart and display signup and payment chart according to id_prefix
     // id_prefix will be signup in case of signup chart
     // and payment in case of payment chart
-    if ($(`#${id_prefix}_label_dist`).data('graph')) {
-        $(`#${id_prefix}_label_dist`).data('graph').destroy();
+    var id = $(el).parents('.card').attr('id');
+    if ($(`#${id} .inner_canvas_wrapper canvas`).data('graph')) {
+        $(`#${id} .inner_canvas_wrapper canvas`).data('graph').destroy();
     }
-    toggleCanvas(`#${id_prefix}_label_dist`, `#${id_prefix}_dist`);
-    $(`#back_${id_prefix}`).hide();
-    PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;    
+    toggleCanvas(`#${id} .inner_canvas_wrapper`, `#${id} .outer_canvas_wrapper`);
+    $(`#${id} .left-arrow`).hide();
+    PIE_CHART_CLICK_STATE_LABEL[id] = null;    
 }
 
 function toggleCanvas(id1, id2) {
-    // funtion to decide which pie chart should be displayed on the canvas.
-    $(`${id1}_legend`).hide();
-    $(id1).hide();
-    $(`${id1}_wrapper`).hide();
-    
-    $(`${id2}_legend`).show();
-    $(id2).show();
-    $(`${id2}_wrapper`).show();
+    $(`${id1}`).hide();
+    $(`${id2}`).show();
 }
 
-function updateSignupPieChart(value) {
-    // Update Pie Chart of Signup device distribution based on given time interval as value
-    updatePieChart('signup', value)
-}
-
-function updatePaymentPieChart(value) {
-    // Update Pie Chart of Signup device distribution based on given time interval as value
-    updatePieChart('payment', value)
-}
-
-function updatePieChart(id_prefix, value) {
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${id_prefix}&days=${value}`;
+function updatePieChart(el) {
+    var id = $(el).parents('.card').attr('id');
+    var value = $(el)[0].value;
+    var url = `/api/v1/wl_admin/ajax_homepage?action=${id}&days=${value}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
-        var data = prepareDeviceData(resp_data[`${id_prefix}_dist`]);
-        DEVICE_EXAM_DATA[`${id_prefix}_dist`] = data.device_dist;
-        DEVICE_EXAM_DATA[`${id_prefix}_label_dist`] = data.device_label_dist;
-        if ($(`#${id_prefix}_dist`).data('graph')) {
-            $(`#${id_prefix}_dist`).data('graph').destroy();
+        var data = prepareDeviceData(resp_data[`${id}_dist`]);
+        DEVICE_EXAM_DATA[`${id}_dist`] = data.device_dist;
+        DEVICE_EXAM_DATA[`${id}_label_dist`] = data.device_label_dist;
+        if ($(`#${id} .outer_canvas_wrapper canvas`).data('graph')) {
+            $(`#${id} .outer_canvas_wrapper canvas`).data('graph').destroy();
         }
-        if ($(`#${id_prefix}_label_dist`).data('graph')) {
-            $(`#${id_prefix}_label_dist`).data('graph').destroy();
+        if ($(`#${id} .inner_canvas_wrapper canvas`).data('graph')) {
+            $(`#${id} .inner_canvas_wrapper canvas`).data('graph').destroy();
         }
-        toggleCanvas(`#${id_prefix}_label_dist`, `#${id_prefix}_dist`);
-        $(`#back_${id_prefix}`).hide();
-        drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_dist`], `${id_prefix}_dist`, true);
+        toggleCanvas(`#${id} .inner_canvas_wrapper`, `#${id} .outer_canvas_wrapper`);
+        $(`#${id} .left-arrow`).hide();
+        drawPieChart(DEVICE_EXAM_DATA[`${id}_dist`], id, 'outer_canvas_wrapper', true);
         
-        if(PIE_CHART_CLICK_STATE_LABEL[id_prefix] != null && PIE_CHART_CLICK_STATE_LABEL[id_prefix] in DEVICE_EXAM_DATA[`${id_prefix}_label_dist`]) {
-            toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
-            $(`#back_${id_prefix}`).show();
-            drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_label_dist`][PIE_CHART_CLICK_STATE_LABEL[id_prefix]], `${id_prefix}_label_dist`);
+        if(PIE_CHART_CLICK_STATE_LABEL[id] != null && PIE_CHART_CLICK_STATE_LABEL[id] in DEVICE_EXAM_DATA[`${id}_label_dist`]) {
+            toggleCanvas(`#${id} .outer_canvas_wrapper`, `#${id} .inner_canvas_wrapper`);
+            $(`#${id} .left-arrow`).show();
+            drawPieChart(DEVICE_EXAM_DATA[`${id}_label_dist`][PIE_CHART_CLICK_STATE_LABEL[id]], id, 'inner_canvas_wrapper', false);
         } else {
-            PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
+            PIE_CHART_CLICK_STATE_LABEL[id] = null;
         }
     });
 }
