@@ -5,7 +5,10 @@ var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 
-var GRAPH = {};                                     // Store Instance of Transaction and Coupon Usage Graph
+var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
+    'tab_transaction': null,
+    'coupon_usage': null,
+};
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
 
 window.onload = init();
@@ -330,8 +333,8 @@ function tabGraphAction() {
             return;
         }
         // dataset is sorted in reverse chronological order.
-        var to_date = JSON_DATA[0][1];
-        var from_date = JSON_DATA[JSON_DATA.length - 1][1];
+        var to_date = JSON_DATA[0][0];
+        var from_date = JSON_DATA[JSON_DATA.length - 1][0];
         var sales_graph_ds = {
             'amount': [],
             'date': [],
@@ -379,8 +382,8 @@ function tabCouponUsage() {
             return;
         }
         // dataset is sorted in reverse chronological order.
-        var to_date = JSON_DATA.coupon_usage[0][1];
-        var from_date = JSON_DATA.coupon_usage[JSON_DATA.coupon_usage.length - 1][1];
+        var to_date = JSON_DATA.coupon_usage[0][0];
+        var from_date = JSON_DATA.coupon_usage[JSON_DATA.coupon_usage.length - 1][0];
         var coupon_usage_ds = {
             'coupon': [],
             'date': [],
@@ -406,11 +409,11 @@ function tabCouponUsage() {
             unit = 'day';
         }
         updateGraphDS(JSON_DATA.coupon_usage, coupon_usage_ds, unit, 'coupon');
-        createGraph(coupon_usage_ds, date_format, unit, tab_id, 'coupon');
+        createGraph(coupon_usage_ds, date_format, unit, tab_id, 'coupon', false);
     });
 }
 
-function createGraph(dataset, date_format, unit, tab_id, value) {
+function createGraph(dataset, date_format, unit, tab_id, value, transaction_graph = true) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     $(`#${tab_id} canvas`).fadeIn();      // Show canvas that could be in hidden state
     // Showing graph initially makes the graph animation visible
@@ -437,10 +440,10 @@ function createGraph(dataset, date_format, unit, tab_id, value) {
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 300);
     var label = null;
-    if(tab_id == 'tab_transaction') {
-        label = 'Transaction Amount'
+    if(transaction_graph) {
+        label = 'Transaction Amount';
     } else {
-        label = 'Coupon Usage'
+        label = 'Coupon Usage';
     }
     // Prepare chart
     var myLineChart = new Chart($(`#${tab_id} canvas`), {
@@ -501,7 +504,7 @@ function updateGraphDS(JSON_DATA, dataset, unit, value) {
     var prev_value = 0;
     var prev_date = undefined, current_date=undefined;
     $.each(JSON_DATA, function (_, data) {
-        current_date = unit_function_map[unit](data[1]);
+        current_date = unit_function_map[unit](data[0]);
         if(prev_date != current_date) {
             if(prev_date != undefined) {
                 dataset[value].push(prev_value);
@@ -510,7 +513,7 @@ function updateGraphDS(JSON_DATA, dataset, unit, value) {
             prev_date = current_date;
             prev_value = 0;
         }
-        prev_value += data[0];     // aggregate date of same year/month/day.
+        prev_value += (data[1] || 1);     // aggregate date of same year/month/day.
     });
     dataset[value].push(prev_value);
     dataset['date'].push(prev_date);
