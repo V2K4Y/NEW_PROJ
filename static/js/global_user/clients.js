@@ -7,7 +7,7 @@ var CONST_DAY = CONST_HOUR*24;
 
 var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
     'tab_transaction': null,
-    'coupon_usage': null,
+    'tab_coupon_usage': null,
 };
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
 
