@@ -84,6 +84,9 @@ th, td {
                             <li class="nav-item" onclick="tabGraphAction()">
                                 <a class="nav-link" id="nav_transaction" href="#tab_transaction" aria-controls="tab_transaction" role="tab" data-toggle="tab" aria-selected="true">Sales Graph</a>
                             </li>
+                            <li class="nav-item" onclick="tabCouponUsage()">
+                                <a class="nav-link" id="nav_coupon_usage" href="#tab_coupon_usage" aria-controls="tab_coupon_usage" role="tab" data-toggle="tab" aria-selected="true">Coupon Usage</a>
+                            </li>
                         </ul>
                         <!-- Tab panes -->
                         <div class="tab-content">
@@ -160,6 +163,23 @@ th, td {
                                     <div class="text-center">
                                         <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                                         <div class="text-muted">No Payment Activity</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Coupon Usage -->
+                            <div role="tabpanel" class="tab-pane" id="tab_coupon_usage" aria-labelledby="nav_coupon_usage">
+                                <!-- This construct allows for scrolling -->
+                                <div class="canvasWrapper">
+                                    <div class="canvasAreaWrapper">
+                                        <canvas class="chartjs-render-monitor">
+                                        </canvas>
+                                    </div>
+                                </div>
+                                <!-- Empty case -->
+                                <div id="tab_coupon_usage_empty">
+                                    <div class="text-center">
+                                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                        <div class="text-muted">No Coupon Usage</div>
                                     </div>
                                 </div>
                             </div>
