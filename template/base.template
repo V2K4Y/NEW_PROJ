@@ -14,10 +14,10 @@
         {% if r_data.get('whitelabel_priviledge_client') %}
         <meta property="og:locale" content="en_US" />
         <meta property="og:type" content="website"/>
-        <meta property="og:url" content="{{ request.protocol + '://' + request.host + request.uri }}"/>
+        <meta property="og:url" content="{{ 'https://' + request.host + request.uri }}"/>
         <meta property="og:site_name" content="{{ r_data['name_brand'] }} Test Series"/>
-        <meta property="og:image" content="{{ request.protocol + '://' + request.host + static_url('images/og_image.png') }}"/>
-        <meta property="og:image:secure_url" content="{{ request.protocol + '://' + request.host + static_url('images/og_image.png') }}" />
+        <meta property="og:image" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}"/>
+        <meta property="og:image:secure_url" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="{{ r_data['name_brand'] }} Test Series" />
@@ -30,7 +30,7 @@
         {% if r_data.get('whitelabel_priviledge_client') %}
         <meta name="twitter:card" content="summary"/>
         <meta name="twitter:site" content="@edugorilla" />
-        <meta name="twitter:image:src" content="{{ request.protocol + '://' + request.host + static_url('images/og_image.png') }}" />
+        <meta name="twitter:image:src" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
         <meta name="twitter:creator" content="@rohitmanglik" />
         {% end %}
         <!-- twitter meta end -->
