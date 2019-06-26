@@ -192,7 +192,23 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % client_id 
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-            data = [(int(_['amount']), str(_['date_created'])) for _ in res]
+            data = [(str(_['date_created']), int(_['amount'])) for _ in res]
+            return self.write_api_response(data)
+        
+        elif action == 'coupon_usage':
+            client_id = int(self.get_argument('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT date_created
+                    FROM eg_%s_payment_transactions 
+                    WHERE coupon_id IS NOT NULL
+                    ORDER BY date_created DESC;
+                    ''' % client_id
+                res = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering Data for Coupon Usage")
+                coupon_usage = [(str(_['date_created']),) for _ in res]
+
+            data = {'coupon_usage': coupon_usage}
             return self.write_api_response(data)
 
     @userAccessRoleManager

@@ -5,7 +5,10 @@ var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 
-var TRANSACTION_GRAPH = null;
+var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
+    'tab_transaction': null,
+    'tab_coupon_usage': null,
+};
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
 
 window.onload = init();
@@ -81,9 +84,13 @@ function tabDetailsAction(client_id, client_name) {
     $('#coupon_group_price_submit_button').fadeOut();
     $('#coupon_group_price_edit_icon').fadeTo(400,1).tooltip('enable');
     // Transaction Graph Reset
-    if (TRANSACTION_GRAPH != null) {
+    if (GRAPH['tab_transaction'] != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
-        TRANSACTION_GRAPH.destroy();
+        GRAPH['tab_transaction'].destroy();
+    }
+    if (GRAPH['tab_coupon_usage'] != null) {
+        // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
+        GRAPH['tab_coupon_usage'].destroy();
     }
     // ###################################################
 
@@ -309,14 +316,15 @@ function tabClientRelationshipAction() {
 }
 
 function tabGraphAction() {
+    var tab_id = 'tab_transaction';
     $('#tab_transaction_empty').hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
     var url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         var JSON_DATA = response.result.data;
         if(!JSON_DATA.length) {
-            if (TRANSACTION_GRAPH != null) {
+            if (GRAPH[tab_id] != null) {
                 // Destroy the graph
-                TRANSACTION_GRAPH.destroy();
+                GRAPH[tab_id].destroy();
             }
             // Hide the canvass
             $('#tab_transaction canvas').hide();
@@ -325,8 +333,8 @@ function tabGraphAction() {
             return;
         }
         // dataset is sorted in reverse chronological order.
-        var to_date = JSON_DATA[0][1];
-        var from_date = JSON_DATA[JSON_DATA.length - 1][1];
+        var to_date = JSON_DATA[0][0];
+        var from_date = JSON_DATA[JSON_DATA.length - 1][0];
         var sales_graph_ds = {
             'amount': [],
             'date': [],
@@ -351,18 +359,67 @@ function tabGraphAction() {
             date_format = 'MMM D';
             unit = 'day';
         }
-        updateSalesGraphDS(JSON_DATA, sales_graph_ds, unit);
-        createGraph(sales_graph_ds, date_format, unit);
+        updateGraphDS(JSON_DATA, sales_graph_ds, unit, 'amount');
+        createGraph(sales_graph_ds, date_format, unit, tab_id, 'amount');
     });
 }
 
-function createGraph(sales_graph_ds, date_format, unit) {
+function tabCouponUsage() {
+    var tab_id = 'tab_coupon_usage';
+    $('#tab_coupon_usage_empty').hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
+    var url = `/api/v1/global_user/ajax_clients?action=coupon_usage&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(response) {
+        var JSON_DATA = response.result.data;
+        if(!JSON_DATA.coupon_usage.length) {
+            if (GRAPH[tab_id] != null) {
+                // Destroy the graph
+                GRAPH[tab_id].destroy();
+            }
+            // Hide the canvass
+            $('#tab_coupon_usage canvas').hide();
+            // Show the empty HTML
+            $('#tab_coupon_usage_empty').fadeIn();
+            return;
+        }
+        // dataset is sorted in reverse chronological order.
+        var to_date = JSON_DATA.coupon_usage[0][0];
+        var from_date = JSON_DATA.coupon_usage[JSON_DATA.coupon_usage.length - 1][0];
+        var coupon_usage_ds = {
+            'coupon': [],
+            'date': [],
+            'xAxisDate': [],
+            'total_coupon': 0,
+            };
+        // ###############################################
+        var date_format = null;
+        var unit = null;
+        // Get days gap between initial & final transaction to decide the unit of x-axis
+        var no_of_days = getDaysGapBetweenDate(from_date, to_date);
+        if(no_of_days > 365) {
+            // Graph will be draw according to year;
+            date_format = 'YYYY';
+            unit = 'year';
+        } else if(no_of_days > 31) {
+            // Graph will be draw according to month
+            date_format = 'MMM YYYY';
+            unit = 'month';
+        } else {
+            // Graph will be draw according to day.
+            date_format = 'MMM D';
+            unit = 'day';
+        }
+        updateGraphDS(JSON_DATA.coupon_usage, coupon_usage_ds, unit, 'coupon');
+        createGraph(coupon_usage_ds, date_format, unit, tab_id, 'coupon', false);
+    });
+}
+
+function createGraph(dataset, date_format, unit, tab_id, value, transaction_graph = true) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-    $('#tab_transaction canvas').fadeIn();      // Show canvas that could be in hidden state
+    $(`#${tab_id} canvas`).fadeIn();      // Show canvas that could be in hidden state
     // Showing graph initially makes the graph animation visible
-    if (TRANSACTION_GRAPH != null) {
+    if (GRAPH[tab_id] != null) {
         // To update the current graph, its important to destroy the original
-        TRANSACTION_GRAPH.destroy();
+        GRAPH[tab_id].destroy();
     }
     /*
     Also the width of graph has to be adjusted to prevent too much cluttering of points.
@@ -372,8 +429,8 @@ function createGraph(sales_graph_ds, date_format, unit) {
     Regarding height we explicitly set it, to ensure a consistent look.
     */
     var points_area_constant = 10;
-    var canvass_width = points_area_constant*sales_graph_ds['amount'].length;
-    var container_width = $('#tab_transaction').width();
+    var canvass_width = points_area_constant*dataset[value].length;
+    var container_width = $(`#${tab_id}`).width();
     if (canvass_width > container_width) {
         $('.canvasAreaWrapper').css('width', canvass_width);
     } else {
@@ -382,15 +439,21 @@ function createGraph(sales_graph_ds, date_format, unit) {
     }
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 300);
+    var label = null;
+    if(transaction_graph) {
+        label = 'Transaction Amount';
+    } else {
+        label = 'Coupon Usage';
+    }
     // Prepare chart
-    var myLineChart = new Chart($('#tab_transaction canvas'), {
+    var myLineChart = new Chart($(`#${tab_id} canvas`), {
         responsive: true,
         type: 'line',
         data: {
-            labels: sales_graph_ds['date'],
+            labels: dataset['date'],
             datasets: [{
-                "label": "Transaction amount",
-                "data": sales_graph_ds['amount'],
+                "label": label,
+                "data": dataset[value],
                 "fill": false,
                 "borderColor": "rgb(75, 192, 192)",
                 //"lineTension": 1,
@@ -420,12 +483,13 @@ function createGraph(sales_graph_ds, date_format, unit) {
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
-    TRANSACTION_GRAPH = myLineChart;
+    GRAPH[tab_id] = myLineChart;
 }
 
-function updateSalesGraphDS(JSON_DATA, sales_graph_ds, unit) {
-    // Function to update sales graph dataset according to unit
-    // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
+function updateGraphDS(JSON_DATA, dataset, unit, value) {
+    // Function to update sales graph dataset and coupon usage dataset according to unit
+    // Based on the unit passed it aggregates the value for that period, for meaningful data plotting
+    // value is amount for sales graph and coupon for coupon usage dataset
     var unit_function_map = {
         'day': function getCurrentDate(date) {
             return (new Date(date)).toLocaleString('en-us', { month: 'short', day: 'numeric'});
@@ -437,22 +501,22 @@ function updateSalesGraphDS(JSON_DATA, sales_graph_ds, unit) {
             return (new Date(date)).toLocaleString('en-us', { year: 'numeric' });
             }
         }
-    var prev_amount = 0;
+    var prev_value = 0;
     var prev_date = undefined, current_date=undefined;
     $.each(JSON_DATA, function (_, data) {
-        current_date = unit_function_map[unit](data[1]);
+        current_date = unit_function_map[unit](data[0]);
         if(prev_date != current_date) {
             if(prev_date != undefined) {
-                sales_graph_ds['amount'].push(prev_amount);
-                sales_graph_ds['date'].push(prev_date);
+                dataset[value].push(prev_value);
+                dataset['date'].push(prev_date);
             }
             prev_date = current_date;
-            prev_amount = 0;
+            prev_value = 0;
         }
-        prev_amount += data[0];     // aggregate date of same year/month/day.
+        prev_value += (data[1] || 1);     // aggregate date of same year/month/day.
     });
-    sales_graph_ds['amount'].push(prev_amount);
-    sales_graph_ds['date'].push(prev_date);
+    dataset[value].push(prev_value);
+    dataset['date'].push(prev_date);
 }
 
 function ownerDetailsEdit() {
