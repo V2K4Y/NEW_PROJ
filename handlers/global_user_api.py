@@ -206,7 +206,9 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % client_id
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering Data for Coupon Usage")
-                coupon_usage = [(str(_['date_created']),) for _ in res]
+                # tuple of length 2 is used so that inner functionality does not break and to
+                # oppose extra overhead on client side. Second index will be treated as 1 always there.
+                coupon_usage = [(str(_['date_created']),) for _ in res] 
 
             data = {'coupon_usage': coupon_usage}
             return self.write_api_response(data)
@@ -248,14 +250,14 @@ class Clients(GlobalUser_BaseHandler):
             available_coupon = []
 
             q = '''
-                SELECT COUNT(Coupon.id), coupon.date_created 
+                SELECT COUNT(Coupon.id)
                 FROM eg_%s_coupons AS coupon 
                 WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
                 coupon.id NOT IN (
                     SELECT coupon_id 
                     FROM eg_%s_payment_transactions AS payment
                     WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
-                ) GROUP BY date_created;
+                );
             ''' % (client_id, client_id)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
