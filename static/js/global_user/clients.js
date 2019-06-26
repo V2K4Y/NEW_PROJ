@@ -416,7 +416,7 @@ function createGraph(dataset, date_format, unit, tab_id, value) {
     // Showing graph initially makes the graph animation visible
     if (GRAPH[tab_id] != null) {
         // To update the current graph, its important to destroy the original
-        TRANSACTION_GRAPH.destroy();
+        GRAPH[tab_id].destroy();
     }
     /*
     Also the width of graph has to be adjusted to prevent too much cluttering of points.
