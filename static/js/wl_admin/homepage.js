@@ -114,8 +114,8 @@ function drawPieChart(dataset, id, canvas_wrapper_class, pointer_on_hover = fals
 }
 
 function changeToLabelPieChart(evt, el) {
-    var id = $(el).parents('.card').attr('id');
     // render new pie chart for the label of existing pie chart. It will replace the existing pie chart.
+    var id = $(el).parents('.card').attr('id');
     var activePoints = $(`#${id} .outer_canvas_wrapper canvas`).data('graph').getElementsAtEvent(evt);
     if(activePoints.length) {
         var clickedElementindex = activePoints[0]["_index"];
