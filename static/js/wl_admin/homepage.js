@@ -128,6 +128,10 @@ function changeToLabelPieChart(evt, el) {
         } else {
             PIE_CHART_CLICK_STATE_LABEL[id] = null;
             $(`#${id} .inner_canvas_wrapper div`).html('');
+            if(id == 'signup') {
+                // only signup device should be redirected
+                redirectToStudentActivityPage(evt, el);
+            }
         }
     }
 }
@@ -293,6 +297,24 @@ function updatePieChart(el) {
             PIE_CHART_CLICK_STATE_LABEL[id] = null;
         }
     });
+}
+
+function redirectToStudentActivityPage(evt, el) {
+    // this function will redirect to student activity page with query arguments device and days
+    // this will be called by event handler of singup device distribution only, but it has been generalized for future changes
+
+    var id = $(el).parents('.card').attr('id'); 
+    var canvas_wrapper_class = $(el).parent()[0].className; 
+    var no_of_days = $(`#${id} .time_interval`).val();
+    var activePoints = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').getElementsAtEvent(evt);
+    var label = null;
+    if(activePoints.length) {
+        var clickedElementindex = activePoints[0]["_index"];
+        label = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.labels[clickedElementindex];
+    } else {
+        label = activePoints[0]._view.label;
+    }
+    window.location = `/wl_admin/activity/student?device=${label}&days=${no_of_days}`;
 }
 
 function generateBGColors() {
