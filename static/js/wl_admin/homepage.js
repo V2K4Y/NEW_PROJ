@@ -113,7 +113,7 @@ function drawPieChart(dataset, id, canvas_wrapper_class, pointer_on_hover = fals
     }
 }
 
-function changeToLabelPieChart(evt, el) {
+function changeToLabelPieChart(evt, el, redirect_allow = false) {
     // render new pie chart for the label of existing pie chart. It will replace the existing pie chart.
     var id = $(el).parents('.card').attr('id');
     var activePoints = $(`#${id} .outer_canvas_wrapper canvas`).data('graph').getElementsAtEvent(evt);
@@ -128,7 +128,7 @@ function changeToLabelPieChart(evt, el) {
         } else {
             PIE_CHART_CLICK_STATE_LABEL[id] = null;
             $(`#${id} .inner_canvas_wrapper div`).html('');
-            if(id == 'signup') {
+            if(redirect_allow) {
                 // only signup device should be redirected
                 redirectToStudentActivityPage(evt, el);
             }
