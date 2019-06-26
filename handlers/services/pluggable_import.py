@@ -633,8 +633,10 @@ def remove_testbook_watermark( image ):
 	grayscale = rgb_to_gray(im) # converting image to grayscale
 	for i in range( 0, im.shape[0] )  :
 		for j in range( 0,  im.shape[1] ) :
-			if grayscale[i][j] > 220 : # As Watermark of testbook was very light checking and removing light pixels
+			if grayscale[i][j] > 216 : # As Watermark of testbook was very light checking and removing light pixels
 				im[i][j] = [255, 255, 255] # Replacing the checked pixel with white pixels
+			if grayscale[i][j] >= 125 and grayscale[i][j] <= 127 :
+				im[i][j] = [195, 182, 0 ]
 	print( "▄▄watermark removed" )
 	return BytesIO( cv2.imencode( ".png", im )[1] )
 
