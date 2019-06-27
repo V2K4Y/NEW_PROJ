@@ -17,6 +17,18 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
     $rootScope.setAlertBoxTimeoutClose = function () {
         $rootScope.boughtPackageExpired = false;
     }
+    $rootScope.adjustStudentCount = function (no) {
+        if (no > 10000000) {
+            no = Math.floor(no/10000000) + ' Crore+'
+        }
+        else if (no > 10000000) {
+            no = Math.floor(no/100000) + ' Lakh+'
+        }
+        else if (no) {
+            no = no.toLocaleString('en-IN') + '+';
+        }
+        return no;
+    }
 }]);
 (function () {
     jQuery(document).ready(function($) {

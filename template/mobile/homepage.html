@@ -231,11 +231,7 @@
       <div class="container">
          <div class="row mbH_tst_user_exam">
             <div class="col-xs-3 col-sm-3 col-md-3  mbH_tst_user_exam_nob  mbH_tst_user_exam_seprator">
-               {% if r_data.get('whitelabel_priviledge_client') %}
-               <h2 ng-bind="(allData.users_month/10000000)+' Crore+'"></h2>
-               {% else %}
-               <h2 ng-bind="allData.users_month.toLocaleString('en-IN')+'+'"></h2>
-               {% end %}
+               <h2 ng-bind="adjustStudentCount(allData.users_month)"></h2>
                <p>Users</p>
             </div>
             <div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob mbH_tst_user_exam_seprator">
@@ -247,11 +243,7 @@
                <p>Tests Available</p>
             </div>
             <div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob">
-               {% if r_data.get('whitelabel_priviledge_client') %}
-               <h2 ng-bind="(allData.questions_attempted/10000000)+' Crore+'"></h2>
-               {% else %}
-               <h2 ng-bind="allData.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
-               {% end %}
+               <h2 ng-bind="adjustStudentCount(allData.questions_attempted)"></h2>
                <p>Questions Attempted</p>
             </div>
          </div>
