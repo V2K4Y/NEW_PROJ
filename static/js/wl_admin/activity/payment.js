@@ -15,7 +15,7 @@ function init() {
 }
 
 function getPaymentDetails(date_data = null, amount_data = null) {
-    var url = "/api/v1/wl_admin/ajax_payment_activity";
+    var url = "/api/v1/wl_admin/ajax_payment_activity?action=get_payment_details"
     if (date_data != null && amount_data != null) {
         // Default at page load
         var data = {
@@ -24,19 +24,10 @@ function getPaymentDetails(date_data = null, amount_data = null) {
             "min_amount": amount_data.min_amount,
             "max_amount": amount_data.max_amount
         };
-        var ajaxType = $.ajax({
-            url: url,
-            method: 'POST',
-            data: JSON.stringify(data),
-            headers: { 'Content-Type': 'application/json' }
-        });
+        var ajaxType = $.post(url, JSON.stringify(data));
     } else {
         // When user explicitly chooses a filter
-        var ajaxType = $.ajax({
-            url: url,
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' }
-        });
+        var ajaxType = $.getJSON(url);
     }
     ajaxType.done(function (response) {
         // ###### INITIAL DEFAULT VALUES ################
@@ -45,7 +36,7 @@ function getPaymentDetails(date_data = null, amount_data = null) {
         var from_date = (date_data == null) ? 0 : stdDate(date_data.from_date);
         var to_date = (date_data == null) ? 0 : stdDate(date_data.to_date);
         
-        JSON_DATA = response.result.data;
+        JSON_DATA = response.result.data.data;
 
         if(JSON_DATA.length) {
             var sales_graph_ds = {

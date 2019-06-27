@@ -2947,13 +2947,13 @@ class ajaxPublishPending(BaseHandler):
 class ajaxPaymentActivity(BaseHandler):
     @userLevel5
     async def get(self):
-        if self.request.body:
-            if self.get_body_argument('date_data') and self.get_body_argument('amount_data'):
-                date_data = self.get_body_argument('date_data')
-                print(date_data)
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
+        DS = {
+            'data': [],
+        }
+        action = self.get_argument('action')
+        if action == 'get_payment_details':
+            async with self.settings['pool'].acquire() as connection:
+                data_q = '''
                     SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEPWC.pack_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
@@ -2961,19 +2961,23 @@ class ajaxPaymentActivity(BaseHandler):
                     WHERE PT.coupon_id IS NULL
                     ORDER BY PT.date_created DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q)
+                res = await connection.fetch(data_q)
                 self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
-        self.write_api_response(data)
+            DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
+            self.write_api_response(DS)
 
     @userLevel5
     async def post(self):
-        data = escape.json_decode(self.request.body.decode('utf-8'))
-        from_date = datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S")
-        to_date = datetime.strptime(data['to_date'], "%Y-%m-%d %H:%M:%S")
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
+        DS = {
+            'data': [],
+        }
+        action = self.get_argument('action')
+        if action == 'get_payment_details':
+            data = escape.json_decode(self.request.body.decode('utf-8'))
+            from_date = datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S")
+            to_date = datetime.strptime(data['to_date'], "%Y-%m-%d %H:%M:%S")
+            async with self.settings['pool'].acquire() as connection:
+                data_q = '''
                     SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEP.pack_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
@@ -2981,10 +2985,10 @@ class ajaxPaymentActivity(BaseHandler):
                     WHERE (PT.coupon_id IS NULL) AND (PT.date_created BETWEEN $1 AND $2) AND (PT.amount BETWEEN $3 AND $4)
                     ORDER BY PT.date_created DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q, from_date, to_date, data['min_amount'], data['max_amount'])
+                res = await connection.fetch(data_q, from_date, to_date, data['min_amount'], data['max_amount'])
                 self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
-        data = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
-        self.write_api_response(data)
+            DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
+            self.write_api_response(DS)
 
 
 class ajaxPaymentOfflineActivity(BaseHandler):
