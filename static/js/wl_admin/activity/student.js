@@ -14,16 +14,30 @@ var CONST_MONTH = CONST_DAY*30;
 
 window.onload = init();
 
-function init() {
+function init(resetStudentTable = false) {
     // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
     $("#search_text").val("");
     $("#select_device")[0].selectedIndex = -1;
     $("#select_days")[0].selectedIndex = -1;
-    getAllDevice();
+
+    if(resetStudentTable) {
+        // remove query arguments (if any) from the url without page refresh
+        window.history.pushState({}, document.title, window.location.pathname);
+        // update student details table
+        initializeStudentTable();
+    } else {
+        simplePageLoad();
+    }
+}
+
+function initializeStudentTable() {
+    // if every DOM element has been initialized, update fields by URL Arguments
+    updateFieldsByUrlArguments();
+    // if everything has been done, get students details
     getStudentsDetails();
 }
 
-function getAllDevice() {
+function simplePageLoad() {
     if($('#select_device > option').length) {
         return;
     } 
@@ -51,7 +65,7 @@ function getAllDevice() {
             $("#select_device").html(html);
             $("#select_device")[0].selectedIndex = -1;
         }
-    });
+    }).done(initializeStudentTable);
 }
 
 function getStudentsDetails(page_id = null) {
@@ -251,5 +265,22 @@ function getTimeDifference(date) {
         return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
     }
 }
-
+function updateFieldsByUrlArguments() {
+    function getUrlArgument(arg) {
+        var vars = {};
+        window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+            vars[key] = value;
+        });
+        if (arg in vars) {
+            return decodeURIComponent(vars[arg]);
+        }
+        return "";
+    }
+    var user = getUrlArgument('user');
+    var device = getUrlArgument('device');
+    var days = getUrlArgument('days');
+    $("#search_text").val(user);
+    $("#select_device").val(device);
+    $("#select_days").val(days);
+}
 //#######################################################################################
