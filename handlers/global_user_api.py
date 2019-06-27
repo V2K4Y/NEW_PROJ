@@ -202,15 +202,15 @@ class Clients(GlobalUser_BaseHandler):
                 # Some of the days for the first week of the month can get approximated to previous month because the effective week count is done from 1st Jan.
                 # as used in the DATE_TRUNC parameter "week" on server
                 q = '''
-                    SELECT DATE_TRUNC('week', date_created) AS date_created, COUNT(coupon_id)
-                    FROM eg_%s_payment_transactions 
-                    WHERE coupon_id IS NOT NULL
-                    GROUP BY  DATE_TRUNC('week', date_created)
-                    ORDER BY DATE_TRUNC('week', date_created) DESC;
+                    SELECT DATE_TRUNC('week', PT.date_created) AS date, COUNT(PT.coupon_id)
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE PT.coupon_id IS NOT NULL
+                    GROUP BY  date
+                    ORDER BY date DESC;
                     ''' % client_id
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering Data for Coupon Usage")
-                coupon_usage = [(str(_['date_created']), int(_['count'])) for _ in res] 
+                coupon_usage = [(str(_['date']), int(_['count'])) for _ in res] 
 
             data = {'coupon_usage': coupon_usage}
             return self.write_api_response(data)
