@@ -2162,7 +2162,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'paypl']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         # Validate coupon & discout if applicable
@@ -2204,6 +2204,8 @@ class PaymentHandler(BaseHandler):
                     gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'paytm':
                     gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user)
+                elif gateway_type == 'paypl':
+                    gateway_txnid = await payPalPrePayment(self, txnid, package, final_amount, user)
                 if not gateway_txnid:
                     return self.write_api_response("", False, "No gateway_txnid received")
             else:
@@ -2368,6 +2370,49 @@ async def payTmPrePayment(self, txnid, package, final_amount, user):
     return txnid
 
 
+async def payPalPrePayment(self, txnid, package, final_amount, user):
+    PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
+    PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
+    basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
+    headers = {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
+    }
+    auth_data = 'grant_type=client_credentials'
+    async with aiohttp.ClientSession() as session:
+        auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
+    if auth:
+        auth_response = await auth.json()
+        # print(auth_response)
+        if 'error' in auth_response:
+            return None
+        headers = {
+            'Authorization': 'Bearer %s' % auth_response['access_token'],
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+        }
+        order_data = {
+            'intent': 'CAPTURE',
+            'purchase_units': [{
+                'reference_id': txnid,
+                'amount': {
+                    'currency_code': 'INR',
+                    'value': str(final_amount)
+                }
+            }]
+        }
+        async with aiohttp.ClientSession() as session:
+            order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
+        if order:
+            order_response = await order.json()
+            if 'error' in order_response:
+                return None
+            self.write_api_response({'orderId':order_response['id']})
+            # print( order_response['id'])
+            # return None
+            return order_response['id']
+
+
 class ZeroAmountPostPayment(BaseHandler):
     async def post(self):
         gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
@@ -2491,6 +2536,46 @@ class PayTMPostPayment(BaseHandler):
                 return self.write_api_response("", False, "paytm error")
 
 
+class PaypalPostPayment(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        order_id = data['order_id']
+        payment_id = data['order_id']
+
+        PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
+        PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
+        basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
+        headers = {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
+        }
+        auth_data = 'grant_type=client_credentials'
+        async with aiohttp.ClientSession() as session:
+            auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
+        if auth:
+            auth_response = await auth.json()
+            if 'error' in auth_response:
+                return self.write_api_response(0)
+            headers = {
+                'Authorization': 'Bearer %s' % auth_response['access_token'],
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+            }
+            async with aiohttp.ClientSession() as session:
+                payment = await session.post(os.getenv('PAYPAL_ORDER_API') + order_id +'/capture', headers=headers)
+            if payment:
+                payment_response = await payment.json()
+                if 'name' in payment_response:
+                    return self.write_api_response(0)
+                if payment_response['status'] == 'COMPLETED':
+                    return await awaitPaymentSuccess(self, payment_response['id'], payment_response['purchase_units'][0]['payments']['captures'][0]['amount']['value'])
+                else:
+                    # Response according to device mechanism on failure
+                    if self.x_device_auth_mech == 'header_based':
+                        return self.write_api_response("", False, 'Failed!')
+                    else:
+                        return self.write_api_response(0)
+
 async def awaitPaymentSuccess(self, gateway_txnid, amount):
     '''
     Once the payment succeeds, below is the followed algorithm:
@@ -2537,7 +2622,7 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
                 self.write_api_response(1)
             else:
                 self.redirect("/payment/success")
-        elif gateway_type == 'razor':
+        elif gateway_type == 'razor' or gateway_type == 'paypl':
             self.write_api_response(1)
         elif gateway_type == 'COD':
             # Control comes here from wl_admin.py by explicitly calling this function. As of now it doesn't needs any explicitlt response

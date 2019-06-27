@@ -12,7 +12,7 @@
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-	<!-- <script src="https://www.paypal.com/sdk/js?client-id=AV1LsviYuopYFKp0swLYMgvBTmllsjA1xtGpqFL2h09lNGskzVFYKONND71tH88s8ekFwnbwfZUSetBC&buyer-country=IN"></script> -->
+	<script src="https://www.paypal.com/sdk/js?client-id=AV1LsviYuopYFKp0swLYMgvBTmllsjA1xtGpqFL2h09lNGskzVFYKONND71tH88s8ekFwnbwfZUSetBC&buyer-country=IN&currency=INR"></script>
 {% end %}
 
 {% block body %}
@@ -242,7 +242,9 @@
 														e-Pay Later
 												</a>
 											</li>
-											<!-- <li id="paypal-button-container"></li> -->
+											{% if r_data['id'] == 2 %}
+											<li id="paypal-button-container"></li>
+											{% end %}
 										</ul>
 										<div class="Ts_payTabs_Open">
 											<div class="tab-content">
@@ -330,6 +332,53 @@
 	<script src="{{static_url('js/select2.min.js')}}"></script>	
 	<script type="text/javascript">
 		$(document).ready(function() {
+			{% if r_data['id'] == 2 %}
+			paypal.Buttons({
+				createOrder: function (data, actions) {
+					return fetch('/payment', {
+						method: 'post',
+						body: JSON.stringify({
+							'coupon_code': $("#coupon_code").val(),
+							'pack_id': $("#pack_id").val(),
+							'gateway_type': 'paypl'
+						})
+					}).then(function(res) {
+						return res.json();
+					}).then(function(data) {
+						return data.result.data.orderId;
+					});
+				},
+				onApprove: function (data, actions) {
+					$("#signupLoadingPayment").show();
+					return fetch('/payment/gateways/paypal', {
+						method: 'post',
+						body: JSON.stringify({
+							'gateway_type': 'paypl',
+							'order_id': data.orderID,
+							'payer_id': data.payerID
+						})
+					}).then(function(res) {
+						return res.json();
+					}).then(function(data) {
+						$("#signupLoadingPayment").hide();
+						if(data.status) {
+							if(data.result.data == 1) {
+								location.href = '/payment/success';
+							}
+							else {
+								$('body').append(`
+									<form method='post' id='paypal_pay_form' action='/payment/failure' hidden>
+										<input type='submit'>
+									</form>
+								`);
+								$("#paypal_pay_form").submit();
+							}
+						}
+					});
+				}
+			}).render('#paypal-button-container');
+			{% end %}
+
 			$('.Coach_select').select2();
 			$(".tsPay_profSetOpen").hide();
 			$(".tsPay_profSetClose").show();
