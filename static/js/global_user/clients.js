@@ -557,7 +557,7 @@ function updateGraphDS(JSON_DATA, dataset, unit, value) {
             prev_date = current_date;
             prev_value = 0;
         }
-        prev_value += (data[1] || 1);     // aggregate date of same year/month/day.
+        prev_value += data[1];     // aggregate date of same year/month/day.
     });
     dataset[value].push(prev_value);
     dataset['date'].push(prev_date);

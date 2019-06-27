@@ -198,17 +198,19 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'coupon_usage':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
+                # In order to reduce size of dataset, dataset is filtered by week but it has a side-effect.
+                # Some of the days for the first week of the month can get approximated to previous month because the effective week count is done from 1st Jan.
+                # as used in the DATE_TRUNC parameter "week" on server
                 q = '''
-                    SELECT date_created
-                    FROM eg_%s_payment_transactions 
-                    WHERE coupon_id IS NOT NULL
-                    ORDER BY date_created DESC;
+                    SELECT DATE_TRUNC('week', PT.date_created) AS truncated_date, COUNT(PT.coupon_id)::integer
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE PT.coupon_id IS NOT NULL
+                    GROUP BY  truncated_date
+                    ORDER BY truncated_date DESC;
                     ''' % client_id
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering Data for Coupon Usage")
-                # tuple of length 2 is used so that inner functionality does not break and to
-                # oppose extra overhead on client side. Second index will be treated as 1 always there.
-                coupon_usage = [(str(_['date_created']),) for _ in res] 
+                coupon_usage = [(str(_['truncated_date']), _['count']) for _ in res] 
 
             data = {'coupon_usage': coupon_usage}
             return self.write_api_response(data)
