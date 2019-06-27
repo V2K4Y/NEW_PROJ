@@ -208,6 +208,7 @@ class EC_L0(BaseHandler):
             'L0': []
         }
         ##############################################################
+        # Calculate total users based on wl_admin choice
         if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
             data['users_month'] = stats['total_users']
             data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
@@ -254,7 +255,7 @@ class EC_L3(BaseHandler):
             'name': '',
             'tests_taken': 0,
             'tests_available': 0,
-            'students': 1200,
+            'students': 0,
             'L3': []
         }
         async with self.settings['pool'].acquire() as connection:
@@ -270,9 +271,9 @@ class EC_L3(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 L3s = await connection.fetch(q, L2_id)
                 # Getting stats data for tests_available & tests_taken
-                stat = [0, 0] # [tests_available, tests_taken]
+                stat = [0, 0, 0] # [tests_available, tests_taken, total users]
                 q = '''
-                SELECT x1.tests_available, x2.tests_taken FROM
+                SELECT x1.tests_available::INTEGER, x2.tests_taken::INTEGER, x3.total_users::INTEGER FROM
                     (
                         SELECT SUM(L5.total) AS tests_available
                         FROM eg_sections AS L4
@@ -300,14 +301,26 @@ class EC_L3(BaseHandler):
                                 WHERE ES.exam_id=$1 AND ES.level=4
                             ) AS ES_x ON ET.section_id = ES_x.ID
                         )
-                    ) AS x2;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ) AS x2,
+                    (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res_stat = await connection.fetchrow(q, L2_id)
-                stat[0] = int(res_stat['tests_available'])
-                stat[1] = int(res_stat['tests_taken'])
+                stat[0] = res_stat['tests_available']
+                stat[1] = res_stat['tests_taken']
+                stat[2] = res_stat['total_users']
+
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
         data['tests_available'] = stat[0]
-        data['tests_taken'] = (10000+7*stat[1]) if stat[1] != 0 else 5028
+        data['tests_taken'] = (5000+7*stat[1]) if stat[1] != 0 else 5028
+        ##############################################################
+        # Calculate total users based on wl_admin choice
+        if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
+            data['students'] = stat[2]
+        elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
+            count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
+            data['students'] = count
+        ##############################################################
         for L3 in L3s:
             data['L3'].append({
                 'name': L3['l3_name'],
@@ -681,9 +694,9 @@ class TestEvaluation(BaseHandler):
         ##########################
         '''
         >> Updating eg_ranker to later help in rank calculation.
-        Here we can 2 things
-            1. Either use the best score for a test by that user to calculate the rank.
-            2. Use the lastest score for that test to calculate the rank.
+        Here we have 2 options to consider the score of a test for a user:
+            1. Best score
+            2. Latest score
         We are going by the 2nd because a user wants to evaluate himself on the current given version of a test.
         Also this will make the AIR more dynamic, because even a 1 time topper if scores badly for that test will reduce his rank.
         '''
@@ -2642,7 +2655,7 @@ class LeadsForm1Submit(BaseHandler):
         Current android lead form submit logic is that when a user signs up, automatically his data will be sent to LeadGen Project.
         Next when the user completes the form, we notify the LeadGen service to update the user details.
 
-        If the request body is not empty, then the below keys are manadory
+        If the request body is not empty, then the below keys are mandatory
         For android below keys can be submitted:
             course_category     :   Array
             query               :   Array
