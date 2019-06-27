@@ -7,6 +7,7 @@ var TOTAL_BG_COLORS = 500;
 var PIE_CHART_CLICK_STATE_LABEL = {
     signup: null,
     payment: null,
+    free_test: null,
 };
 
 window.onload = init();
@@ -46,6 +47,7 @@ function drawGraph(days) {
         drawPieChart(DEVICE_EXAM_DATA.exam_dist, 'exams', 'outer_canvas_wrapper');
         drawPieChart(DEVICE_EXAM_DATA.signup_dist, 'signup', 'outer_canvas_wrapper', true);
         drawPieChart(DEVICE_EXAM_DATA.payment_dist, 'payment', 'outer_canvas_wrapper', true);
+        drawPieChart(DEVICE_EXAM_DATA.free_test_dist, 'free_test', 'outer_canvas_wrapper', true);
     });
 }
 
@@ -113,18 +115,32 @@ function drawPieChart(dataset, id, canvas_wrapper_class, pointer_on_hover = fals
     }
 }
 
-function changeToLabelPieChart(evt, el, redirect_allow = false) {
+function changeToLabelPieChart(evt, el, redirect_allow = false, free_test = false) {
     // render new pie chart for the label of existing pie chart. It will replace the existing pie chart.
     var id = $(el).parents('.card').attr('id');
     var activePoints = $(`#${id} .outer_canvas_wrapper canvas`).data('graph').getElementsAtEvent(evt);
     if(activePoints.length) {
         var clickedElementindex = activePoints[0]["_index"];
         var label = $(`#${id} .outer_canvas_wrapper canvas`).data('graph').data.labels[clickedElementindex];
-        PIE_CHART_CLICK_STATE_LABEL[id] = label;
+        if(free_test) {
+            PIE_CHART_CLICK_STATE_LABEL[id] = {
+                exam: label,
+                device: null,
+            };
+        } else {
+            PIE_CHART_CLICK_STATE_LABEL[id] = label;
+        }
+        
         if(label in DEVICE_EXAM_DATA[`${id}_label_dist`]) {
             toggleCanvas(`#${id} .outer_canvas_wrapper`, `#${id} .inner_canvas_wrapper`);
             $(`#${id} .left-arrow`).show();
-            drawPieChart(DEVICE_EXAM_DATA[`${id}_label_dist`][label], id, 'inner_canvas_wrapper');
+            var dataset = DEVICE_EXAM_DATA[`${id}_label_dist`][label];
+            var pointer_on_hover = false;
+            if(free_test) {
+                dataset = dataset['device_dist'];
+                pointer_on_hover = true;
+            }
+            drawPieChart(dataset, id, 'inner_canvas_wrapper', pointer_on_hover);
         } else {
             PIE_CHART_CLICK_STATE_LABEL[id] = null;
             $(`#${id} .inner_canvas_wrapper div`).html('');
@@ -132,6 +148,29 @@ function changeToLabelPieChart(evt, el, redirect_allow = false) {
                 // only signup device should be redirected
                 redirectToStudentActivityPage(evt, el);
             }
+        }
+    }
+}
+
+function changeToFreeTestDeviceLabelPieChart(evt, el) {
+    // render new pie chart for the label of existing pie chart. It will replace the existing pie chart.
+    // This is basically used by Free Test Distribution
+    var id = $(el).parents('.card').attr('id');
+    var activePoints = $(`#${id} .inner_canvas_wrapper canvas`).data('graph').getElementsAtEvent(evt);
+    if(activePoints.length) {
+        var clickedElementindex = activePoints[0]["_index"];
+        var label = $(`#${id} .inner_canvas_wrapper canvas`).data('graph').data.labels[clickedElementindex];
+        
+        var exam = PIE_CHART_CLICK_STATE_LABEL[id]['exam'];
+        PIE_CHART_CLICK_STATE_LABEL[id]['device'] = label;
+        if(label in DEVICE_EXAM_DATA[`${id}_label_dist`][exam]['device_label_dist']) {
+            toggleCanvas(`#${id} .inner_canvas_wrapper`, `#${id} .innermost_canvas_wrapper`);
+            $(`#${id} .left-arrow`).hide();
+            $(`#${id} .inner-left-arrow`).show();
+            drawPieChart(DEVICE_EXAM_DATA[`${id}_label_dist`][exam]['device_label_dist'][label], id, 'innermost_canvas_wrapper');
+        } else {
+            PIE_CHART_CLICK_STATE_LABEL[id][exam] = null;
+            $(`#${id} .innermost_canvas_wrapper div`).html('');
         }
     }
 }
@@ -195,6 +234,50 @@ function prepareDeviceData(res_data) {
     return final_device_dist;
 }
 
+function prepareFreeTestData(res_data) {
+    // this function is used to prepare dataset for free test distribution
+    var free_test_detail = {};
+    var free_test_dist = {};
+    var free_test_label_data = {};
+    $.each(res_data.user_count_for_free_test, function(_, node) {
+        if(!(node[0] in free_test_detail)) {
+            free_test_detail[node[0]] = [];
+            free_test_dist[node[0]] = 0;
+        }
+        free_test_dist[node[0]] += node[2];
+        free_test_detail[node[0]].push([node[1], node[2]]);
+    });
+    
+    $.each(res_data.l2_exams_name, function(_, exam) {
+        var user_count_for_free_test = free_test_dist[exam] || 0;
+        var user_count_for_purchased_test = res_data.user_count_for_purchased_test[exam] || 0;
+        var value = 0;
+        if(user_count_for_free_test == 0) {
+            value = 0;
+        } else if(user_count_for_purchased_test == 0) {
+            value = 100;
+        } else {
+            value = parseFloat(((user_count_for_free_test / user_count_for_purchased_test) * 100).toFixed(2));
+        }
+        free_test_dist[exam] = value;
+        free_test_label_data[exam] = [];
+        // var total_device = 0;
+        $.each(free_test_detail[exam], function(_, device) {
+            free_test_label_data[exam].push([device[0], device[1]]);
+            // total_device += device[1];
+        });
+        if(free_test_label_data[exam].length > 0) {
+            free_test_label_data[exam] = prepareDeviceData(free_test_label_data[exam]);
+        }
+    });
+
+    var final_free_test_dist = {
+        free_test_dist: free_test_dist,
+        free_test_label_dist: free_test_label_data,
+    };
+    return final_free_test_dist;
+}
+
 function sortDeviceAndExamData(dataset, total_value) {
     // Sort device data in non increasing order
     var dist = [];
@@ -241,6 +324,12 @@ function prepareDeviceAndExamDataset(data) {
     var exam_data = sortDeviceAndExamData(exam_dist, total_exam);
     DEVICE_EXAM_DATA.exam_dist = populateDataset(exam_data);
 
+    // free test dataset
+    var free_test_dist = prepareFreeTestData(data.free_test);
+    var free_test_data = sortDeviceAndExamData(free_test_dist.free_test_dist, 100);
+    DEVICE_EXAM_DATA.free_test_dist = populateDataset(free_test_data);
+    DEVICE_EXAM_DATA.free_test_label_dist = free_test_dist.free_test_label_dist;
+
     // signup dataset
     var signup_dist = prepareDeviceData(data.signup_dist);
     DEVICE_EXAM_DATA.signup_dist = signup_dist.device_dist;
@@ -252,17 +341,32 @@ function prepareDeviceAndExamDataset(data) {
     DEVICE_EXAM_DATA.payment_label_dist = payment_dist.device_label_dist;
 }
 
-function showMainPieChart(el) {
-    // This function will hide signup_label and payment_label chart and display signup and payment chart according to id_prefix
-    // id_prefix will be signup in case of signup chart
-    // and payment in case of payment chart
+function showInnerMainPieChart(el) {
+    // This function will hide innermost free test chart and display inner free test
+    showMainPieChart(el, true);
+}
+
+function showMainPieChart(el, innermost=false) {
+    // This function will hide signup_label and payment_label chart and display signup and payment chart
+    // It is also used as a utility funciton for showInnerMainPieChart
     var id = $(el).parents('.card').attr('id');
-    if ($(`#${id} .inner_canvas_wrapper canvas`).data('graph')) {
-        $(`#${id} .inner_canvas_wrapper canvas`).data('graph').destroy();
+    var canvas_wrapper_to_hide = 'inner_canvas_wrapper';
+    var canvas_wrapper_to_show = 'outer_canvas_wrapper';
+    if(innermost) {
+        $(`#${id} .inner-left-arrow`).hide();
+        $(`#${id} .left-arrow`).show();
+        canvas_wrapper_to_hide = 'innermost_canvas_wrapper';
+        canvas_wrapper_to_show = 'inner_canvas_wrapper';
+        PIE_CHART_CLICK_STATE_LABEL[id]['device'] = null;
+    } else {
+        $(`#${id} .left-arrow`).hide();
+        PIE_CHART_CLICK_STATE_LABEL[id]['exam'] = null;
     }
-    toggleCanvas(`#${id} .inner_canvas_wrapper`, `#${id} .outer_canvas_wrapper`);
-    $(`#${id} .left-arrow`).hide();
-    PIE_CHART_CLICK_STATE_LABEL[id] = null;    
+    
+    if ($(`#${id} .${canvas_wrapper_to_hide} canvas`).data('graph')) {
+        $(`#${id} .${canvas_wrapper_to_hide} canvas`).data('graph').destroy();
+    }
+    toggleCanvas(`#${id} .${canvas_wrapper_to_hide}`, `#${id} .${canvas_wrapper_to_show}`);
 }
 
 function toggleCanvas(id1, id2) {

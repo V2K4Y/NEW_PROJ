@@ -1972,7 +1972,13 @@ class ajaxHomePage(BaseHandler):
             'exam_dist': [],
             'signup_dist': [],
             'payment_dist': [],
+            'free_test': {
+                'user_count_for_free_test': [],
+                'user_count_for_purchased_test': {},
+                'l2_exams_name': [],
+            },
         }
+
         if action == 'exams' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
@@ -2013,6 +2019,7 @@ class ajaxHomePage(BaseHandler):
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
             response_ds['exam_dist'] = exam_dist
+
         if action == 'signup' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -2025,6 +2032,7 @@ class ajaxHomePage(BaseHandler):
                         ''' % (self.eg_hosttable_prefix)
                     signup_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
             response_ds['signup_dist'] = signup_dist
+
         if action == 'payment' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -2037,8 +2045,52 @@ class ajaxHomePage(BaseHandler):
                         ''' % (self.eg_hosttable_prefix)
                     payment_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
             response_ds['payment_dist'] = payment_dist
-        self.write_api_response(response_ds)
 
+        if action == 'free_test' or action == 'all':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT exams.exam_name AS exam_name, user_signup.xda_device, COUNT(DISTINCT user_signup.id) AS user_count
+                        FROM eg_%s_users AS user_signup 
+                        INNER JOIN eg_%s_user_report AS reports ON user_signup.id = reports.user_id
+                        INNER JOIN eg_tests AS tests ON tests.id = reports.test_id
+                        INNER JOIN eg_sections AS sections ON sections.id = tests.section_id
+                        INNER JOIN eg_exams AS exams ON exams.id = sections.exam_id 
+                        INNER JOIN eg_test_meta AS meta ON reports.test_id = meta.id
+                        WHERE meta.test_free::integer = 1 
+                        AND exams.id != ANY (
+                                    SELECT exam_map.exam_id 
+                                    FROM eg_examid_package_map_theoretical AS exam_map
+                                    INNER JOIN eg_%s_payment_transactions AS payment 
+                                    ON payment.package_id = exam_map.package_id 
+                                    where payment.user_id = reports.user_id
+                                )
+                        GROUP BY (exams.exam_name, user_signup.xda_device);
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
+                    user_count_for_free_test = [ (x['exam_name'], x['xda_device'], int(x['user_count'])) for x in await connection.fetch(q)]
+
+                    q = '''
+                        SELECT exams.exam_name AS exam_name, COUNT(DISTINCT reports.user_id) AS user_count
+                        FROM eg_%s_user_report AS reports 
+                        INNER JOIN eg_test_meta AS meta ON reports.test_id = meta.id
+                        INNER JOIN eg_tests AS tests ON tests.id = reports.test_id
+                        INNER JOIN eg_sections AS sections ON sections.id = tests.section_id
+                        INNER JOIN eg_exams AS exams ON exams.id = sections.exam_id 
+                        WHERE meta.test_free::integer = 0
+                        GROUP BY exams.exam_name;
+                        ''' % (self.eg_hosttable_prefix)
+
+                    user_count_for_purchased_test = { x['exam_name']: int(x['user_count']) for x in await connection.fetch(q)}
+
+                    q = "SELECT exam_name FROM eg_exams WHERE level=2;" 
+                    l2_exam_name = [x['exam_name'] for x in await connection.fetch(q)]
+
+            response_ds['free_test']['user_count_for_free_test'] = user_count_for_free_test
+            response_ds['free_test']['user_count_for_purchased_test'] = user_count_for_purchased_test
+            response_ds['free_test']['l2_exams_name'] = l2_exam_name
+            
+        self.write_api_response(response_ds)
 
 async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, data):
     '''
