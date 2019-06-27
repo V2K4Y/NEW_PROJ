@@ -206,7 +206,9 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % client_id
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering Data for Coupon Usage")
-                coupon_usage = [(str(_['date_created']),) for _ in res]
+                # tuple of length 2 is used so that inner functionality does not break and to
+                # oppose extra overhead on client side. Second index will be treated as 1 always there.
+                coupon_usage = [(str(_['date_created']),) for _ in res] 
 
             data = {'coupon_usage': coupon_usage}
             return self.write_api_response(data)
@@ -242,6 +244,28 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, json_data, 'coupon_group_prices', client_id)
             self.write_api_response(1)
 
+        elif action == 'available_coupon':
+            dates = escape.json_decode(self.request.body)
+            date_format = 'MON YYYY, DD'
+            available_coupon = []
+
+            q = '''
+                SELECT COUNT(Coupon.id)
+                FROM eg_%s_coupons AS coupon 
+                WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
+                coupon.id NOT IN (
+                    SELECT coupon_id 
+                    FROM eg_%s_payment_transactions AS payment
+                    WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
+                );
+            ''' % (client_id, client_id)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    for date in dates:
+                        res = await connection.fetchval(q, date, date_format)
+                        available_coupon.append(res or 0)
+            data = {'available_coupon': available_coupon}
+            self.write_api_response(data)
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager

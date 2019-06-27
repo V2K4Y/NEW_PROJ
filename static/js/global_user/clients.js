@@ -360,7 +360,7 @@ function tabGraphAction() {
             unit = 'day';
         }
         updateGraphDS(JSON_DATA, sales_graph_ds, unit, 'amount');
-        createGraph(sales_graph_ds, date_format, unit, tab_id, 'amount');
+        createGraph(sales_graph_ds, date_format, unit, tab_id);
     });
 }
 
@@ -408,12 +408,43 @@ function tabCouponUsage() {
             date_format = 'MMM D';
             unit = 'day';
         }
+
         updateGraphDS(JSON_DATA.coupon_usage, coupon_usage_ds, unit, 'coupon');
-        createGraph(coupon_usage_ds, date_format, unit, tab_id, 'coupon', false);
+        var coupon_ds = {
+            'coupon_usage_ds': coupon_usage_ds,
+        };
+        // Server will accept dates of format like 'MON YYYY, DD', hence preprocessing dates in order to make dates acceptable there.
+        var formatted_dates = [...coupon_usage_ds['date']]; // make a shallow copy of coupon_usage_ds['date']
+        $.each(formatted_dates, function(idx, value) {
+            if(date_format == 'YYYY') {
+                formatted_dates[idx] = 'DEC ' + value + ", 30";
+            } else if(date_format == 'MMM YYYY') {
+                formatted_dates[idx] = value + ", 30";
+            } else {
+                var date = value.trim().split(' ')
+                var year = new Date().getFullYear();
+                var month = date[0];
+                var day = date[1];
+                formatted_dates[idx] = month + " " + year + ", " + day;
+            }
+        });
+
+        // Getting data for available coupon
+        url = `/api/v1/global_user/ajax_clients?action=available_coupon&client_id=${getCurrentClientId()}`;
+        $.post(url, JSON.stringify(formatted_dates), function(resp) {
+            if(resp.status) {
+                var available_coupon_ds = {
+                    'available_coupon': resp.result.data.available_coupon,
+                    'xAxisDate': [],
+                }
+                coupon_ds['available_coupon_ds'] = available_coupon_ds;
+                createGraph(coupon_ds, date_format, unit, tab_id, false);
+            }
+        });
     });
 }
 
-function createGraph(dataset, date_format, unit, tab_id, value, transaction_graph = true) {
+function createGraph(dataset, date_format, unit, tab_id, transaction_graph = true) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     $(`#${tab_id} canvas`).fadeIn();      // Show canvas that could be in hidden state
     // Showing graph initially makes the graph animation visible
@@ -428,8 +459,35 @@ function createGraph(dataset, date_format, unit, tab_id, value, transaction_grap
         2. Prevents adding scrollbar when not required
     Regarding height we explicitly set it, to ensure a consistent look.
     */
+    var datasets = [], labels = [], width = 0;
+    if(transaction_graph) {
+        width = dataset['amount'].length;
+        labels = dataset['date'];
+        datasets = [{
+            "label": 'Transaction Amount',
+            "data": dataset['amount'],
+            "fill" : false,
+            "borderColor": "rgb(75, 192, 192)",
+        }];
+    } else {
+        width = dataset.coupon_usage_ds['coupon'].length;
+        labels = dataset.coupon_usage_ds['date'];
+        datasets =  [{
+            "label": "Coupon Usage",
+            "data": dataset.coupon_usage_ds['coupon'],
+            "fill": false,
+            "borderColor": "rgb(75, 192, 192)",
+        }, 
+        {
+            "label": "Available Coupons",
+            "data":  dataset.available_coupon_ds["available_coupon"],
+            "fill": false,
+            "borderColor": "#fe5a1d",
+        }];
+    }
+
     var points_area_constant = 10;
-    var canvass_width = points_area_constant*dataset[value].length;
+    var canvass_width = points_area_constant * width;
     var container_width = $(`#${tab_id}`).width();
     if (canvass_width > container_width) {
         $('.canvasAreaWrapper').css('width', canvass_width);
@@ -439,27 +497,13 @@ function createGraph(dataset, date_format, unit, tab_id, value, transaction_grap
     }
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 300);
-    var label = null;
-    if(transaction_graph) {
-        label = 'Transaction Amount';
-    } else {
-        label = 'Coupon Usage';
-    }
     // Prepare chart
     var myLineChart = new Chart($(`#${tab_id} canvas`), {
         responsive: true,
         type: 'line',
         data: {
-            labels: dataset['date'],
-            datasets: [{
-                "label": label,
-                "data": dataset[value],
-                "fill": false,
-                "borderColor": "rgb(75, 192, 192)",
-                //"lineTension": 1,
-                //cubicInterpolationMode: 'default',
-                //"showLine": false
-            }]
+            labels: labels,
+            datasets: datasets,
         },
         options: {
             scales: {
