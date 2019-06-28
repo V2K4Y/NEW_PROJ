@@ -33,6 +33,7 @@
             return keyValue ? keyValue[2] : null;
         }
 		$scope.load = function () {
+			fbq('track', 'AddToCart');
 			// paypal.Buttons({
 			// 	createOrder: paypalCreateOrder,
 			// 	onApprove: paypalDoPayment
@@ -181,6 +182,7 @@
 						$(".myaccountbtn").show();
 						$scope.loggedin = true;
 					}, 1500);
+					fbq('track', 'CompleteRegistration');
 				}
 				else {
 					$scope.verifyMSG = "<p class='text-danger'>Invalid OTP!</p>";
@@ -222,6 +224,7 @@
 			},1000);
 		}
 		$scope.send_payment = function (arg) {
+			fbq('track', 'InitiateCheckout');
 			gateway_type = arg;
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
@@ -286,6 +289,7 @@
 			});
 		};
 		$scope.razorpay_st1 = function () {
+			fbq('track', 'InitiateCheckout');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -325,7 +329,6 @@
 			});
 		};
 		var razorpay_response = function (result) {
-			console.log(result);
 			var req = {
 				method: 'POST',
 				url: '/payment/gateways/razor',
@@ -343,8 +346,8 @@
 			};
 			$http(req).then(function(response){
 				if(response.data.status) {
-					if(response.data.result.data == 1) {
-						location.href = '/payment/success';
+					if(response.data.result.data.status == 1) {
+						location.href = '/payment/success?q=' + response.data.result.data.uri;
 					}
 				}
 			},
@@ -431,6 +434,7 @@
 			});
 		};
 		$scope.init_COD = function(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone) {
+			fbq('track', 'InitiateCheckout');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();

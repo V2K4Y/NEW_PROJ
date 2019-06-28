@@ -370,6 +370,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
 				};
 				$http(req).then(function(response){
                     if(response.data.status) {
+                        fbq('track', 'CompleteRegistration');
                         $scope.go_fb_login = 3;
                         $timeout(function(){
                             next = getUrlArgument("next");
