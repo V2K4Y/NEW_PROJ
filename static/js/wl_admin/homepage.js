@@ -19,6 +19,7 @@ window.onload = init();
 
 function init() {
     var default_days = 7;
+    updateNoActivityHTML();                                                 // Update the no data HTML case
     updateDaysDropdown();                                                   // Update the select dropdown values
     $(".time_interval").val(`${default_days}`);                             // Choose defalut value on all
     generateBGColors();                                                     // generate colors which later be used
@@ -358,8 +359,14 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
                 }
             }
         });
-        canvas_wrapper_node.find('div').html(drawPieChart.generateLegend());
-        canvas_node.data('graph', drawPieChart);
+        canvas_wrapper_node.parent().find('.no_data').fadeOut();                // Fade out in case it was visible in previus step
+        canvas_wrapper_node.show();                                             // Show is used instead of fade as it has a default animation
+        canvas_wrapper_node.find('div').html(drawPieChart.generateLegend());    // Update legend
+        canvas_node.data('graph', drawPieChart);                                // Draw chart
+    } else {
+        canvas_wrapper_node.fadeOut(400, function() {
+            canvas_wrapper_node.parent().find('.no_data').fadeIn();
+        });
     }
 }
 
@@ -409,6 +416,15 @@ function updateDaysDropdown() {
         <option value="365"> 1 Year </option>
     `;
     $('.time_interval').html(html);
+}
+
+function updateNoActivityHTML() {
+    var html = `
+        <div class="text-center">
+            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+            <div class="text-muted">No Activity</div>
+        </div>`;
+    $('.no_data').html(html);
 }
 
 /* Initial function for static color generation
