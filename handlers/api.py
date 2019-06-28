@@ -2532,12 +2532,12 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
 
     # Response back
     if gateway_type is not None:
-        success_uri_data = b64encode((str(amount) + '+' + str(datetime.timestamp(getCurrentTime()))).encode()).decode()
+        success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
         if gateway_type in ['payu', 'paytm']:
             if self.x_device_auth_mech == 'header_based':
                 self.write_api_response(1)
             else:
-                self.redirect("/payment/success?q= %s" % success_uri_data)
+                self.redirect("/payment/success?q=%s" % success_uri_data)
         elif gateway_type == 'razor':
             if self.x_device_auth_mech == 'header_based':
                 self.write_api_response(1)
@@ -2550,7 +2550,7 @@ async def awaitPaymentSuccess(self, gateway_txnid, amount):
             if self.x_device_auth_mech == 'header_based':
                 self.write_api_response(1)
             else:
-                self.redirect("/payment/success?q= %s" % success_uri_data)
+                self.redirect("/payment/success?q=%s" % success_uri_data)
         else:
             self.settings['log'].info(" >> Inavlid gateway type: %s" % gateway_type)
             self.write_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
