@@ -1964,7 +1964,7 @@ class ajaxHomePage(BaseHandler):
     @userLevel7
     async def get(self):
         action = self.get_argument('action')
-        days = int(self.get_argument('days'))
+        days = self.get_argument('days')
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
@@ -1973,9 +1973,15 @@ class ajaxHomePage(BaseHandler):
             'payment_distribution': None,
             'free_test_without_packpurchase': None
         }
-        # Current day starts at midnight
-        datetime_start = getCurrentTime().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(tz.gettz('Asia/Kolkata'))
-        datetime_start -= timedelta(days=days)
+        # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+        datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+        if days == 'yesterday':
+            datetime_end = datetime_start               # Today 12 am at local timezone
+            datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
+        else:
+            days = int(days)
+            datetime_end = getCurrentTime()             # Now at UTC timezone
+            datetime_start -= timedelta(days=days)      # Any previous date at 12 am
 
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
@@ -2011,11 +2017,11 @@ class ajaxHomePage(BaseHandler):
                     ) AS L1_x ON L1_x.parent_id = L0.id 
                     ORDER BY L0.popularity;
                     ''' % self.eg_hosttable_prefix
-                exam_distribution = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])]
+                resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
 
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
-            response_ds['exam_distribution'] = exam_distribution
+            response_ds['exam_distribution'] = [(_['exam_name'], int(_['total'])) for _ in resp]
 
         if action == 'signup_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
@@ -2023,11 +2029,11 @@ class ajaxHomePage(BaseHandler):
                 q = '''
                     SELECT xda_device, COUNT(user_name) 
                     FROM eg_%s_users 
-                    WHERE date_created BETWEEN $1 AND now()
+                    WHERE date_created BETWEEN $1 AND $2
                     GROUP BY xda_device;
                     ''' % (self.eg_hosttable_prefix)
-                signup_distribution = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
-            response_ds['signup_distribution'] = signup_distribution
+                resp = await connection.fetch(q, datetime_start, datetime_end)
+            response_ds['signup_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
 
         if action == 'payment_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
@@ -2035,11 +2041,11 @@ class ajaxHomePage(BaseHandler):
                 q = '''
                     SELECT xda_device, COUNT(user_id) 
                     FROM eg_%s_payment_transactions 
-                    WHERE date_created BETWEEN $1 AND now()
+                    WHERE date_created BETWEEN $1 AND $2
                     GROUP BY xda_device;
                     ''' % (self.eg_hosttable_prefix)
-                payment_distribution = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
-            response_ds['payment_distribution'] = payment_distribution
+                resp = await connection.fetch(q, datetime_start, datetime_end)
+            response_ds['payment_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
 
         if action == 'free_test_without_packpurchase' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
@@ -2052,11 +2058,11 @@ class ajaxHomePage(BaseHandler):
                     INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    WHERE PT.user_id IS NULL AND UR.date_submitted BETWEEN $1 AND now()
+                    WHERE PT.user_id IS NULL AND UR.date_submitted BETWEEN $1 AND $2
                     GROUP BY(L2.ID, EU.xda_device);
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                free_test_without_packpurchase = await connection.fetch(q, datetime_start)
-            response_ds['free_test_without_packpurchase'] = [(x['exam_name'], x['xda_device'], x['count']) for x in free_test_without_packpurchase]
+                resp = await connection.fetch(q, datetime_start, datetime_end)
+            response_ds['free_test_without_packpurchase'] = [(_['exam_name'], _['xda_device'], _['count']) for _ in resp]
 
         self.write_api_response(response_ds)
 
@@ -3094,13 +3100,19 @@ class ajaxStudentActivity(BaseHandler):
             device = self.get_argument('device', None)
             days = self.get_argument('days', None)
             if days is None:
+                datetime_end = getCurrentTime()                                             # Now at UTC timezone
                 datetime_start = "1998/05/05 00:00:00+0000"
-                datetime_start= datetime.strptime(datetime_start, "%Y/%m/%d %H:%M:%S%z")
+                datetime_start= datetime.strptime(datetime_start, "%Y/%m/%d %H:%M:%S%z")    # End date at UTC (Harshit's Birthday)
             else:
-                days = int(days)
-                # Current day starts at midnight
-                datetime_start = getCurrentTime().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(tz.gettz('Asia/Kolkata'))
-                datetime_start -= timedelta(days=days)
+                # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+                datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+                if days == 'yesterday':
+                    datetime_end = datetime_start               # Today 12 am at local timezone         (Postgres will evenout the timezone differences. Idea was obtain date-time easily.)
+                    datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone    (Postgres will evenout the timezone differences. Idea was obtain date-time easily.)
+                else:
+                    days = int(days)
+                    datetime_end = getCurrentTime()             # Now at UTC timezone                   (Postgres will evenout the timezone differences. Idea was obtain date-time easily.)
+                    datetime_start -= timedelta(days=days)      # Any previous date at 12 am            (Postgres will evenout the timezone differences. Idea was obtain date-time easily.)
 
             query_condition = ""
             count_q = "SELECT COUNT(1) FROM eg_%s_users %s" % (self.eg_hosttable_prefix, "%s")
@@ -3115,46 +3127,45 @@ class ajaxStudentActivity(BaseHandler):
                 ORDER BY U.id DESC LIMIT %s OFFSET %s
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, "%s", 50, offset)
 
-
             async with self.settings['pool'].acquire() as connection:
                 if user and device:
                     user_keyword = '%'+user+'%'
                     device_keyword = '%'+device+'%'
                     if user.isdigit():
-                        query_condition = "WHERE user_phone ILIKE $1 AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND now()"
+                        query_condition = "WHERE user_phone ILIKE $1 AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND $4"
                     else:
-                        query_condition = "WHERE (user_name ILIKE $1 OR user_email ILIKE $1) AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND now()"
+                        query_condition = "WHERE (user_name ILIKE $1 OR user_email ILIKE $1) AND xda_device ILIKE $2 AND date_created BETWEEN $3 AND $4"
                         
                     data_q = data_q % query_condition
                     count_q = count_q % query_condition    
-                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, device_keyword, datetime_start)
-                    res = await connection.fetch(data_q, user_keyword, device_keyword, datetime_start)
+                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, device_keyword, datetime_start, datetime_end)
+                    res = await connection.fetch(data_q, user_keyword, device_keyword, datetime_start, datetime_end)
 
                 elif device:
                     device_keyword = '%'+device+'%'
-                    query_condition = "WHERE xda_device ILIKE $1 AND date_created BETWEEN $2 AND now()"
+                    query_condition = "WHERE xda_device ILIKE $1 AND date_created BETWEEN $2 AND $3"
                     data_q = data_q % query_condition
                     count_q = count_q % query_condition
-                    DS['user_count'] = await connection.fetchval(count_q, device_keyword, datetime_start)
-                    res = await connection.fetch(data_q, device_keyword, datetime_start)
+                    DS['user_count'] = await connection.fetchval(count_q, device_keyword, datetime_start, datetime_end)
+                    res = await connection.fetch(data_q, device_keyword, datetime_start, datetime_end)
 
                 elif user:
                     user_keyword = '%'+user+'%'
                     if user.isdigit():
                         query_condition = "WHERE user_phone ILIKE $1 AND date_created BETWEEN $2 AND now()"
                     else:
-                        query_condition = "WHERE user_name ILIKE $1 OR user_email ILIKE $1 AND date_created BETWEEN $2 AND now()"
+                        query_condition = "WHERE user_name ILIKE $1 OR user_email ILIKE $1 AND date_created BETWEEN $2 AND $3"
                     data_q = data_q % query_condition
                     count_q = count_q % query_condition
-                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, datetime_start)
-                    res = await connection.fetch(data_q, user_keyword, datetime_start)
+                    DS['user_count'] = await connection.fetchval(count_q, user_keyword, datetime_start, datetime_end)
+                    res = await connection.fetch(data_q, user_keyword, datetime_start, datetime_end)
 
                 else:
-                    query_condition = "WHERE date_created BETWEEN $1 AND now()"
+                    query_condition = "WHERE date_created BETWEEN $1 AND $2"
                     data_q = data_q % query_condition
                     count_q = count_q % query_condition
-                    DS['user_count'] = await connection.fetchval(count_q, datetime_start)
-                    res = await connection.fetch(data_q, datetime_start)
+                    DS['user_count'] = await connection.fetchval(count_q, datetime_start, datetime_end)
+                    res = await connection.fetch(data_q, datetime_start, datetime_end)
                     
             DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
             self.settings['log'].info(" ## DB_CALL: Gathering data")

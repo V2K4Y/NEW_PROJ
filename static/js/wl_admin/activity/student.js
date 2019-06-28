@@ -100,33 +100,33 @@ function getStudentsDetails(page_id = null) {
                 }
                 html += `
                     <tr>
-                        <td class="align-middle">${index + 1 + (current_page - 1) * 50}</td>
-                        <td class="align-middle">${data[0]}</td>
-                        <td class="align-middle">${data[1]}</td>
-                        <td class="align-middle">${data[2]}</td>
-                        <td class="align-middle">${data[3]}</td>
-                        <td class="align-middle">${data[4]}</td>
-                        <td class="align-middle" style="min-width: 8em;">
+                        <td>${index + 1 + (current_page - 1) * 50}</td>
+                        <td>${data[0]}</td>
+                        <td>${data[1]}</td>
+                        <td>${data[2]}</td>
+                        <td>${data[3]}</td>
+                        <td>${data[4]}</td>
+                        <td style="min-width: 8em;">
                             <div>${nonDevReadableDateTime(data[5])}</div>
                             <div class="small text-muted">${getTimeDifference(data[5])}</div>
                         </td>
                         <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
-                        <td class="align-middle">${device_name}</td>
+                        <td>${device_name}</td>
                     </tr>`;
             });
             html = `
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th class="align-middle">#</th>
-                            <th class="align-middle">Name</th>
-                            <th class="align-middle">Phone</th>
-                            <th class="align-middle">Email</th>
-                            <th class="align-middle">No of Packages Bought</th>
-                            <th class="align-middle">No of Test Attempted</th>
-                            <th class="align-middle">Date Joined</th>
-                            <th class="align-middle">Tests Details</th>
-                            <th class="align-middle">Signup Device</th>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>No of Packages Bought</th>
+                            <th>No of Test Attempted</th>
+                            <th>Date Joined</th>
+                            <th>Tests Details</th>
+                            <th>Signup Device</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -184,15 +184,15 @@ function getTestDetails(user, user_name) {
                 $.each(response.result.data, function(index, data) {
                     html += `
                         <tr>
-                            <td class="align-middle">${index + 1}</td>
-                            <td class="align-middle" style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
-                            <td class="align-middle">${data[1]}</td>
-                            <td class="align-middle">${data[2]}</td>
-                            <td class="align-middle" style="min-width: 8em;">
+                            <td>${index + 1}</td>
+                            <td style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
+                            <td>${data[1]}</td>
+                            <td>${data[2]}</td>
+                            <td style="min-width: 8em;">
                                 <div>${nonDevReadableDateTime(data[3])}</div>
                                 <div class="small text-muted">${getTimeDifference(data[3])}</div>
                             </td>
-                            <td class="align-middle">
+                            <td>
                                 <a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a>
                             </td>
                         </tr>`;
@@ -201,12 +201,12 @@ function getTestDetails(user, user_name) {
                     <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                         <thead class="thead-light">
                             <tr>
-                                <th class="align-middle">#</th>
-                                <th class="align-middle">Test Location</th>
-                                <th class="align-middle">Student Score</th>
-                                <th class="align-middle">Topper Score</th>
-                                <th class="align-middle">Test Date</th>
-                                <th class="align-middle">Report</th>
+                                <th>#</th>
+                                <th>Test Location</th>
+                                <th>Student Score</th>
+                                <th>Topper Score</th>
+                                <th>Test Date</th>
+                                <th>Report</th>
                             </tr>
                         </thead>
                         <tbody>

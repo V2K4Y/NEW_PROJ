@@ -2,6 +2,9 @@
 
 {% block resources_header %}
 <style>
+    th, td {
+        vertical-align: middle !important;
+    }
     .filter-icon {
         font-size: 1.8em;
         cursor: pointer;
@@ -56,7 +59,7 @@
                                     <small class="text-muted">Select Time Interval</small><br>
                                     <select class="form-control" id="select_days" name="select_days">
                                         <option value="0"> Today </option>
-                                        <option value="2"> 2 Days </option>
+                                        <option value="yesterday"> Yesterday </option>
                                         <option value="3"> 3 Days </option>
                                         <option value="7"> 1 Week </option>
                                         <option value="14"> 2 Weeks </option>
