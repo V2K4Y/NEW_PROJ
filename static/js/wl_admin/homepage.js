@@ -361,8 +361,12 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
                 }
             }
         });
-        canvas_wrapper_node.parent().find('.no_data').fadeOut();                // Fade out in case it was visible in previus step
-        canvas_wrapper_node.show();                                             // Show is used instead of fade as it has a default animation
+        if(canvas_wrapper_node.parent().find('.no_data').is(':visible')) {
+            // Only make the graph visible when it was hidden out due to absence of data.
+            // Because a graph may also be in hidden state when user choose to enter inside it
+            canvas_wrapper_node.parent().find('.no_data').fadeOut();
+            canvas_wrapper_node.show();
+        }
         canvas_wrapper_node.find('div').html(drawPieChart.generateLegend());    // Update legend
         canvas_node.data('graph', drawPieChart);                                // Draw chart
     } else {
