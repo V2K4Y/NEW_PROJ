@@ -10,7 +10,7 @@ from dateutil import tz
 from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
-                      privilegeClientL1L2L3L4Creation, replaceImage,
+                      privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
                       replaceSupSub, saveFileUsingFileHandle, seo_transform,
                       updateCouponPopupJSON, updateNewL3packageMap,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders)
@@ -1965,15 +1965,17 @@ class ajaxHomePage(BaseHandler):
     async def get(self):
         action = self.get_argument('action')
         days = int(self.get_argument('days'))
-        datetime_start = datetime.now() + timedelta(days = -days)
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
-            'exam_distribution': [],
-            'signup_distribution': [],
-            'payment_distribution': [],
-            'free_test_without_packpurchase': []
+            'exam_distribution': None,
+            'signup_distribution': None,
+            'payment_distribution': None,
+            'free_test_without_packpurchase': None
         }
+        # Current day starts at midnight
+        datetime_start = getCurrentTime().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(tz.gettz('Asia/Kolkata'))
+        datetime_start -= timedelta(days=days)
 
         if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
@@ -3090,12 +3092,15 @@ class ajaxStudentActivity(BaseHandler):
         elif action == "search":
             user = self.get_argument('user', None)
             device = self.get_argument('device', None)
-            days = int(self.get_argument('days', 0))
-            if days == 0:
+            days = self.get_argument('days', None)
+            if days is None:
                 datetime_start = "1998/05/05 00:00:00+0000"
                 datetime_start= datetime.strptime(datetime_start, "%Y/%m/%d %H:%M:%S%z")
             else:
-                datetime_start = datetime.now() - timedelta(days = days)
+                days = int(days)
+                # Current day starts at midnight
+                datetime_start = getCurrentTime().replace(hour=0, minute=0, second=0, microsecond=0).astimezone(tz.gettz('Asia/Kolkata'))
+                datetime_start -= timedelta(days=days)
 
             query_condition = ""
             count_q = "SELECT COUNT(1) FROM eg_%s_users %s" % (self.eg_hosttable_prefix, "%s")

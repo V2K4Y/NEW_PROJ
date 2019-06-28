@@ -181,7 +181,7 @@ function updateGlobalPieChartDataset(api_response) {
     In such cases data is retrieved only for those cards only and other keys are empty. Hence it prevents un-necessary over-writes.
     */
     // Exam Dataset
-    if(api_response['exam_distribution'].length) {
+    if(api_response['exam_distribution'] != null) {
         var total_exam = 0;
         var exam_distribution = {}
         $.each(api_response['exam_distribution'], function(_, value) {
@@ -192,17 +192,17 @@ function updateGlobalPieChartDataset(api_response) {
     }
 
     // Signup Dataset
-    if(api_response['signup_distribution'].length) {
+    if(api_response['signup_distribution'] != null) {
         PIE_CHART_DATASETS['signup_distribution'] = prepareDevicePieChartDS(api_response['signup_distribution']);
     }
 
     // Payment Dataset
-    if(api_response['payment_distribution'].length) {
+    if(api_response['payment_distribution'] != null) {
         PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(api_response['payment_distribution']);
     }
 
     // Free Test Dataset
-    if(api_response['free_test_without_packpurchase'].length) {
+    if(api_response['free_test_without_packpurchase'] != null) {
         PIE_CHART_DATASETS['free_test_without_packpurchase'] = prepareFreeTestPieChartDS(api_response['free_test_without_packpurchase']);
     }
 }
@@ -238,6 +238,7 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
         }
     }
     if(curr_label) {
+        var hover=false;
         // ###########################################################
         var card_id = $(el).parents('.card').attr('id');                            // Get current card_id
         PIE_CHART_CLICK_STATE_LABEL[card_id][chart_level] = curr_label;             // Save the current selection label for later use
@@ -247,6 +248,7 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
             if(chart_level == 0) {
                 dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][curr_label]['device_dist'];
                 if(!dataset) return;
+                hover=true;
             } else {
                 var previous_level_label = PIE_CHART_CLICK_STATE_LABEL[card_id][chart_level-1];
                 dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][previous_level_label]['device_label_dist'][curr_label];
@@ -266,7 +268,7 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
             toggleNodes($(el).parent(), next_chart_node);                           // Hide current Pie-chart wrapper, and make the next one visible
         }
         // Draw pie charts
-        drawPieChart(dataset, next_chart_node);                                     // Draw next pie chart, as it gets destroyed
+        drawPieChart(dataset, next_chart_node, hover);                              // Draw next pie chart, as it gets destroyed
     }
 }
 
@@ -405,7 +407,8 @@ function generateBGColors() {
 
 function updateDaysDropdown() {
     var html = `
-        <option value="1"> 1 Day </option>
+        <option value="0"> Today </option>
+        <option value="2"> 2 Days </option>
         <option value="3"> 3 Days </option>
         <option value="7"> 1 Week </option>
         <option value="14"> 2 Weeks </option>
