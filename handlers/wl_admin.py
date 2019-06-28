@@ -3151,7 +3151,7 @@ class ajaxStudentActivity(BaseHandler):
                 elif user:
                     user_keyword = '%'+user+'%'
                     if user.isdigit():
-                        query_condition = "WHERE user_phone ILIKE $1 AND date_created BETWEEN $2 AND now()"
+                        query_condition = "WHERE user_phone ILIKE $1 AND date_created BETWEEN $2 AND $3"
                     else:
                         query_condition = "WHERE user_name ILIKE $1 OR user_email ILIKE $1 AND date_created BETWEEN $2 AND $3"
                     data_q = data_q % query_condition
