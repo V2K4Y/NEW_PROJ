@@ -1969,128 +1969,95 @@ class ajaxHomePage(BaseHandler):
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
-            'exam_dist': [],
-            'signup_dist': [],
-            'payment_dist': [],
-            'free_test': {
-                'user_count_for_free_test': [],
-                'user_count_for_purchased_test': {},
-                'l2_exams_name': [],
-            },
+            'exam_distribution': [],
+            'signup_distribution': [],
+            'payment_distribution': [],
+            'free_test_without_packpurchase': []
         }
 
-        if action == 'exams' or action == 'all':
+        if action == 'exam_distribution' or action == 'all':
             exam_count, user_count = 0, 0
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4);" % self.eg_hosttable_prefix
-                    exam_count = await connection.fetchval(q)
-                    q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
-                    user_count = await connection.fetchval(q)
-                    q = '''
-                        SELECT L0.exam_name, L1_x.total 
-                        FROM eg_exams AS L0 
-                        INNER JOIN (
-                                SELECT L1.parent_id, SUM(L1_x.total) AS total 
-                                FROM eg_exams AS L1 
+                q = "SELECT COUNT(1) FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4);" % self.eg_hosttable_prefix
+                exam_count = await connection.fetchval(q)
+                q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
+                user_count = await connection.fetchval(q)
+                q = '''
+                    SELECT L0.exam_name, L1_x.total 
+                    FROM eg_exams AS L0 
+                    INNER JOIN (
+                            SELECT L1.parent_id, SUM(L1_x.total) AS total 
+                            FROM eg_exams AS L1 
+                            INNER JOIN (
+                                SELECT L2.parent_id, SUM(L3.total) AS total 
+                                FROM eg_exams AS L2 
                                 INNER JOIN (
-                                    SELECT L2.parent_id, SUM(L3.total) AS total 
-                                    FROM eg_exams AS L2 
-                                    INNER JOIN (
-                                        SELECT L4.exam_id, SUM(L5.total) AS total 
-                                        FROM eg_sections AS L4
-                                        INNER JOIN(
-                                            SELECT section_id, COUNT(*) AS total 
-                                            FROM eg_tests 
-                                            GROUP BY section_id
-                                        ) AS L5 ON L4.ID = L5.section_id 
-                                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                                        WHERE L4.origin_wl_id = ANY($1::int[])
-                                        GROUP BY L4.exam_id
-                                    ) AS L3 ON L2.ID = L3.exam_id 
-                                    GROUP BY L2.parent_id
-                                ) AS L1_x ON L1_x.parent_id = L1.ID 
-                                GROUP BY L1.parent_id
-                        ) AS L1_x ON L1_x.parent_id = L0.id 
-                        ORDER BY L0.popularity;
-                        ''' % self.eg_hosttable_prefix
-                    exam_dist = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])]
+                                    SELECT L4.exam_id, SUM(L5.total) AS total 
+                                    FROM eg_sections AS L4
+                                    INNER JOIN(
+                                        SELECT section_id, COUNT(*) AS total 
+                                        FROM eg_tests 
+                                        GROUP BY section_id
+                                    ) AS L5 ON L4.ID = L5.section_id 
+                                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                                    WHERE L4.origin_wl_id = ANY($1::int[])
+                                    GROUP BY L4.exam_id
+                                ) AS L3 ON L2.ID = L3.exam_id 
+                                GROUP BY L2.parent_id
+                            ) AS L1_x ON L1_x.parent_id = L1.ID 
+                            GROUP BY L1.parent_id
+                    ) AS L1_x ON L1_x.parent_id = L0.id 
+                    ORDER BY L0.popularity;
+                    ''' % self.eg_hosttable_prefix
+                exam_distribution = [(x['exam_name'], int(x['total'])) for x in await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])]
 
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
-            response_ds['exam_dist'] = exam_dist
+            response_ds['exam_distribution'] = exam_distribution
 
-        if action == 'signup' or action == 'all':
+        if action == 'signup_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # extract data for signup_distribution
-                    q = '''
-                        SELECT xda_device, COUNT(user_name) 
-                        FROM eg_%s_users 
-                        WHERE date_created BETWEEN $1 AND now()
-                        GROUP BY xda_device;
-                        ''' % (self.eg_hosttable_prefix)
-                    signup_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
-            response_ds['signup_dist'] = signup_dist
+                # extract data for signup_distribution
+                q = '''
+                    SELECT xda_device, COUNT(user_name) 
+                    FROM eg_%s_users 
+                    WHERE date_created BETWEEN $1 AND now()
+                    GROUP BY xda_device;
+                    ''' % (self.eg_hosttable_prefix)
+                signup_distribution = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
+            response_ds['signup_distribution'] = signup_distribution
 
-        if action == 'payment' or action == 'all':
+        if action == 'payment_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # extract data for payment_distribution
-                    q = '''
-                        SELECT xda_device, COUNT(user_id) 
-                        FROM eg_%s_payment_transactions 
-                        WHERE date_created BETWEEN $1 AND now()
-                        GROUP BY xda_device;
-                        ''' % (self.eg_hosttable_prefix)
-                    payment_dist = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
-            response_ds['payment_dist'] = payment_dist
+                # extract data for payment_distribution
+                q = '''
+                    SELECT xda_device, COUNT(user_id) 
+                    FROM eg_%s_payment_transactions 
+                    WHERE date_created BETWEEN $1 AND now()
+                    GROUP BY xda_device;
+                    ''' % (self.eg_hosttable_prefix)
+                payment_distribution = [(x['xda_device'], x['count']) for x in await connection.fetch(q, datetime_start)]
+            response_ds['payment_distribution'] = payment_distribution
 
-        if action == 'free_test' or action == 'all':
+        if action == 'free_test_without_packpurchase' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT exams.exam_name AS exam_name, user_signup.xda_device, COUNT(DISTINCT user_signup.id) AS user_count
-                        FROM eg_%s_users AS user_signup 
-                        INNER JOIN eg_%s_user_report AS reports ON user_signup.id = reports.user_id
-                        INNER JOIN eg_tests AS tests ON tests.id = reports.test_id
-                        INNER JOIN eg_sections AS sections ON sections.id = tests.section_id
-                        INNER JOIN eg_exams AS exams ON exams.id = sections.exam_id 
-                        INNER JOIN eg_test_meta AS meta ON reports.test_id = meta.id
-                        WHERE meta.test_free::integer = 1 
-                        AND exams.id != ANY (
-                                    SELECT exam_map.exam_id 
-                                    FROM eg_examid_package_map_theoretical AS exam_map
-                                    INNER JOIN eg_%s_payment_transactions AS payment 
-                                    ON payment.package_id = exam_map.package_id 
-                                    where payment.user_id = reports.user_id
-                                )
-                        GROUP BY (exams.exam_name, user_signup.xda_device);
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                # Idea of this query is to get all the users who give test without purchasing package
+                q = '''
+                    SELECT L2.exam_name, EU.xda_device, COUNT(L2.ID) AS count
+                    FROM eg_%s_user_report AS UR
+                    LEFT OUTER JOIN eg_%s_payment_transactions AS PT ON PT.user_id = UR.user_id
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = UR.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    WHERE PT.user_id IS NULL AND UR.date_submitted BETWEEN $1 AND now()
+                    GROUP BY(L2.ID, EU.xda_device);
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                free_test_without_packpurchase = await connection.fetch(q, datetime_start)
+            response_ds['free_test_without_packpurchase'] = [(x['exam_name'], x['xda_device'], x['count']) for x in free_test_without_packpurchase]
 
-                    user_count_for_free_test = [ (x['exam_name'], x['xda_device'], int(x['user_count'])) for x in await connection.fetch(q)]
-
-                    q = '''
-                        SELECT exams.exam_name AS exam_name, COUNT(DISTINCT reports.user_id) AS user_count
-                        FROM eg_%s_user_report AS reports 
-                        INNER JOIN eg_test_meta AS meta ON reports.test_id = meta.id
-                        INNER JOIN eg_tests AS tests ON tests.id = reports.test_id
-                        INNER JOIN eg_sections AS sections ON sections.id = tests.section_id
-                        INNER JOIN eg_exams AS exams ON exams.id = sections.exam_id 
-                        WHERE meta.test_free::integer = 0
-                        GROUP BY exams.exam_name;
-                        ''' % (self.eg_hosttable_prefix)
-
-                    user_count_for_purchased_test = { x['exam_name']: int(x['user_count']) for x in await connection.fetch(q)}
-
-                    q = "SELECT exam_name FROM eg_exams WHERE level=2;" 
-                    l2_exam_name = [x['exam_name'] for x in await connection.fetch(q)]
-
-            response_ds['free_test']['user_count_for_free_test'] = user_count_for_free_test
-            response_ds['free_test']['user_count_for_purchased_test'] = user_count_for_purchased_test
-            response_ds['free_test']['l2_exams_name'] = l2_exam_name
-            
         self.write_api_response(response_ds)
+
 
 async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, data):
     '''
