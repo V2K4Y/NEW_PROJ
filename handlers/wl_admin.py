@@ -1971,7 +1971,7 @@ class ajaxHomePage(BaseHandler):
             'exam_distribution': None,
             'signup_distribution': None,
             'payment_distribution': None,
-            'free_test_without_packpurchase': None
+            'free_tests_attempted_distribution': None
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -2047,22 +2047,21 @@ class ajaxHomePage(BaseHandler):
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['payment_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
 
-        if action == 'free_test_without_packpurchase' or action == 'all':
+        if action == 'free_tests_attempted_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = '''
                     SELECT L2.exam_name, EU.xda_device, COUNT(L2.ID) AS count
                     FROM eg_%s_user_report AS UR
-                    LEFT OUTER JOIN eg_%s_payment_transactions AS PT ON PT.user_id = UR.user_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = UR.user_id
                     INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    WHERE PT.user_id IS NULL AND UR.date_submitted BETWEEN $1 AND $2
+                    WHERE UR.date_submitted BETWEEN $1 AND $2
                     GROUP BY(L2.ID, EU.xda_device);
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['free_test_without_packpurchase'] = [(_['exam_name'], _['xda_device'], _['count']) for _ in resp]
+            response_ds['free_tests_attempted_distribution'] = [(_['exam_name'], _['xda_device'], _['count']) for _ in resp]
 
         self.write_api_response(response_ds)
 

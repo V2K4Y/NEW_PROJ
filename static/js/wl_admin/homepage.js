@@ -5,14 +5,14 @@ var TOTAL_BG_COLORS = 500;
 var PIE_CHART_DATASETS = {
     'signup_distribution': {},
     'payment_distribution': {},
-    'free_test_without_packpurchase': {}
+    'free_tests_attempted_distribution': {}
 };
 
 // store recently clicked label of signup/payment distribution graph
 var PIE_CHART_CLICK_STATE_LABEL = {
     'signup_distribution': {},
     'payment_distribution': {},
-    'free_test_without_packpurchase': {}
+    'free_tests_attempted_distribution': {}
 };
 
 window.onload = init();
@@ -40,7 +40,7 @@ function updateHomepageElements(days) {
         directDrawPieChart('exam_distribution');
         directDrawPieChart('signup_distribution');
         directDrawPieChart('payment_distribution');
-        directDrawPieChart('free_test_without_packpurchase');
+        directDrawPieChart('free_tests_attempted_distribution');
     });
 }
 
@@ -53,25 +53,31 @@ function updateGlobalPieChartDataset(api_response) {
         The standatd device distribution dataset looks like: [["L2 name", "device_name_in_standard_format", count], ..., ...]
         where "device_name_in_standard_format" is = 'label_1' - 'label_2' - 'label_3'
         */
-        var total_l2 = 0;
-        var l2_distribution = {};
-        var data_grouped_by_l2 = {};
-
+        
+        var data_grouped_by_platform = {};
+        var data_grouped_by_exam = {};
+        var total = 0;
         $.each(data, function(idx, node) {
-            if(!(node[0] in data_grouped_by_l2)) {
-                l2_distribution[node[0]] = 0
-                data_grouped_by_l2[node[0]] = []
+            var platform = node[1].split("|")[0].trim();
+            if(!platform) return;
+
+            if(!(platform in data_grouped_by_platform)) {
+                data_grouped_by_platform[platform] = 0
+                data_grouped_by_exam[platform] = {};
             }
-            l2_distribution[node[0]] += node[2];
-            data_grouped_by_l2[node[0]].push([node[1], node[2]]);
-            total_l2 += node[2];
+            data_grouped_by_platform[platform] += node[2]
+            total += node[2];
+            if(!(node[0] in data_grouped_by_exam[platform])) {
+                data_grouped_by_exam[platform][node[0]] = 0
+            }
+            data_grouped_by_exam[platform][node[0]] += node[2];
         });
-        $.each(data_grouped_by_l2, function(l2_name, node) {
-            data_grouped_by_l2[l2_name] = prepareDevicePieChartDS(node);
+        $.each(data_grouped_by_exam, function(platform, node) {
+            data_grouped_by_exam[platform] = generateSortedPieChartDS(node, data_grouped_by_platform[platform]);
         });
         var final_device_dist = {
-            'l2_distribution': generateSortedPieChartDS(l2_distribution, total_l2),
-            'data_grouped_by_l2': data_grouped_by_l2
+            'data_grouped_by_platform': generateSortedPieChartDS(data_grouped_by_platform, total),
+            'data_grouped_by_l2': data_grouped_by_exam
         };
         return final_device_dist;
     }
@@ -202,8 +208,8 @@ function updateGlobalPieChartDataset(api_response) {
     }
 
     // Free Test Dataset
-    if(api_response['free_test_without_packpurchase'] != null) {
-        PIE_CHART_DATASETS['free_test_without_packpurchase'] = prepareFreeTestPieChartDS(api_response['free_test_without_packpurchase']);
+    if(api_response['free_tests_attempted_distribution'] != null) {
+        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
     }
 }
 
@@ -216,8 +222,8 @@ function directDrawPieChart(card_id) {
         drawPieChart(PIE_CHART_DATASETS[card_id]['device_dist'], canvas_wrapper_node, true);
     } else if(card_id == 'payment_distribution') {
         drawPieChart(PIE_CHART_DATASETS[card_id]['device_dist'], canvas_wrapper_node, true);
-    } else if(card_id == 'free_test_without_packpurchase') {
-        drawPieChart(PIE_CHART_DATASETS[card_id]['l2_distribution'], canvas_wrapper_node, true);
+    } else if(card_id == 'free_tests_attempted_distribution') {
+        drawPieChart(PIE_CHART_DATASETS[card_id]['data_grouped_by_platform'], canvas_wrapper_node, true);
     }
 }
 
@@ -243,15 +249,9 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
         var card_id = $(el).parents('.card').attr('id');                            // Get current card_id
         PIE_CHART_CLICK_STATE_LABEL[card_id][chart_level] = curr_label;             // Save the current selection label for later use
         // ###########################################################
-        var dataset = null;
-        if(card_id == 'free_test_without_packpurchase') {
+        if(card_id == 'free_tests_attempted_distribution') {
             if(chart_level == 0) {
-                dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][curr_label]['device_dist'];
-                if(!dataset) return;
-                hover=true;
-            } else {
-                var previous_level_label = PIE_CHART_CLICK_STATE_LABEL[card_id][chart_level-1];
-                dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][previous_level_label]['device_label_dist'][curr_label];
+                dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][curr_label];
                 if(!dataset) return;
             }
         } else {
@@ -294,6 +294,7 @@ function durationChangeUpdatePieChart(el) {
     var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
+        console.log('resp_data', resp_data);
         updateGlobalPieChartDataset(resp_data);
         // Redraw all graphs in the card
         var curr_level = chart_level;
@@ -311,6 +312,7 @@ function durationChangeUpdatePieChart(el) {
 }
 
 function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
+    console.log(dataset);
     var canvas_node = canvas_wrapper_node.find('canvas')
     // Destroy existing chart of already exists
     if(canvas_node.data('graph')) {
