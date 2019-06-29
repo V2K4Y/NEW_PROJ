@@ -28,13 +28,14 @@ function getPaymentDetails(page_id=1) {
     // #########################################################################
     if(page_id == 1) {
         // Update graph only if its page 1
-        function getDaysGapBetweenDate(from_date, to_date) {
-            from_date = new Date(from_date);
-            to_date = new Date(to_date);
-            return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
-        }
        $.post(url+"?action=get_graph_data", JSON.stringify(request_ds), function(response) {
+            function getDaysGapBetweenDate(from_date, to_date) {
+                from_date = new Date(from_date);
+                to_date = new Date(to_date);
+                return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+            }
             var dataset = response.result.data;
+            var total_amount = 0
             if(dataset.length) {
                 var sales_graph_ds = {
                     'total_amount': 0,
@@ -63,6 +64,7 @@ function getPaymentDetails(page_id=1) {
                 updateSalesGraphDS(sales_graph_ds, unit, dataset);
                 // Draw graph
                 createGraph(sales_graph_ds, date_format, unit);
+                total_amount = sales_graph_ds['total_amount']
             } else {
                 if (TRANSACTION_GRAPH != null) {
                     // Destroy previous graph if exist 
@@ -70,6 +72,7 @@ function getPaymentDetails(page_id=1) {
                     $('#transactions_graph').fadeOut(500);
                 }
             }
+            $("#total_amount").html('&#8377; ' + total_amount);
        });
     }
 
@@ -115,8 +118,9 @@ function getPaymentDetails(page_id=1) {
 
 function applyFilters() {
     var request_ds = generateRequestDS();
+    // Make sure that at-least 1 filter is filled before initiating API call
     if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
-        generateAlert(false, "Please add data in filters !");
+        generateAlert(false, "Please choose at-least 1 filter !");
     } else {
         getPaymentDetails();
     }
@@ -149,7 +153,7 @@ function createTable(FILTER_DATA, page_id = null) {
                 <td>${da[4]}</td>
                 <td>
                     <div>${localDatetimeString(da[5])}</div>
-                    <div class="small text-muted">${getTimeDifference(da[5])}</div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[5])}</div>
                 </td>
             </tr>`;
     });
@@ -194,9 +198,6 @@ function createGraph(sales_graph_ds, date_format, unit) {
                 "data": sales_graph_ds['amount'],
                 "fill": false,
                 "borderColor": "rgb(75, 192, 192)",
-                //"lineTension": 1,
-                //cubicInterpolationMode: 'default',
-                //"showLine": false
             }]
         },
         options: {
@@ -225,6 +226,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
 }
 
 function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request
     var request_ds = {};
     $.each(['from_date', 'to_date', 'min_amount', 'max_amount'], function(_, html_id) {
         var cleaned_val = $(`#${html_id}`).val().trim();
@@ -321,11 +323,12 @@ function getPaginationArrayWithDots(current, last) {
 }
 
 function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
 
-function getTimeDifference(date) {
+function getTimeDifferenceFromCurrentTime(date) {
     var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
