@@ -14,88 +14,98 @@ function init() {
     getPaymentDetails();
 }
 
-function getPaymentDetails(date_data = null, amount_data = null) {
-    var url = "/api/v1/wl_admin/ajax_payment_activity?action=get_payment_details"
-    if (date_data != null && amount_data != null) {
-        // Default at page load
-        var data = {
-            "from_date": date_data.from_date,
-            "to_date": date_data.to_date,
-            "min_amount": amount_data.min_amount,
-            "max_amount": amount_data.max_amount
-        };
-        var ajaxType = $.post(url, JSON.stringify(data));
-    } else {
-        // When user explicitly chooses a filter
-        var ajaxType = $.getJSON(url);
+function getPaymentDetails(page_id=1) {
+    var url = "/api/v1/wl_admin/ajax_payment_activity";
+    // #########################################################################
+    var request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
+    var form_handle = $('form');
+    if (!form_handle[0].checkValidity() ) {
+        form_handle.find(':submit').click();
+        generateAlert(false, "Invalid filter data !");
+        return;
     }
-    ajaxType.done(function (response) {
-        // ###### INITIAL DEFAULT VALUES ################
-        var min_amount = (amount_data == null) ? 0 : amount_data.min_amount;
-        var max_amount = (amount_data == null) ? 0 : amount_data.max_amount;
-        var from_date = (date_data == null) ? 0 : stdDate(date_data.from_date);
-        var to_date = (date_data == null) ? 0 : stdDate(date_data.to_date);
-        
-        JSON_DATA = response.result.data.data;
-
-        if(JSON_DATA.length) {
-            var sales_graph_ds = {
-                'amount': [],
-                'date': [],
-                'xAxisDate': [],
-                'total_amount': 0,
-                'min_amount': min_amount,
-                'max_amount': max_amount,
+    // #########################################################################
+    if(page_id == 1) {
+        // Update graph only if its page 1
+        function getDaysGapBetweenDate(from_date, to_date) {
+            from_date = new Date(from_date);
+            to_date = new Date(to_date);
+            return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+        }
+       $.post(url+"?action=get_graph_data", JSON.stringify(request_ds), function(response) {
+            var dataset = response.result.data;
+            if(dataset.length) {
+                var sales_graph_ds = {
+                    'total_amount': 0,
+                    'amount': [],
+                    'date': [],
+                };
+                // ################################################################################
+                var date_format = null;
+                var unit = null;
+                // Get days gap between initial & final transaction to decide the unit of x-axis
+                var no_of_days = getDaysGapBetweenDate(dataset[0][0], dataset[dataset.length-1][0]);
+                if(no_of_days > 365) {
+                    // Graph will be draw according to year;
+                    date_format = 'YYYY';
+                    unit = 'year';
+                } else if(no_of_days > 31) {
+                    // Graph will be draw according to month
+                    date_format = 'MMM YYYY';
+                    unit = 'month';
+                } else {
+                    // Graph will be draw according to day.
+                    date_format = 'MMM D';
+                    unit = 'day';
                 }
-            if(date_data == null) {
-                // dataset is sorted in reverse chronological order.
-                to_date = JSON_DATA[0][5];
-                from_date = JSON_DATA[JSON_DATA.length - 1][5];
-            }
-            from_date = stdDate(from_date);
-            to_date = stdDate(to_date);
-            // ################################################################################
-            var date_format = null;
-            var unit = null;
-            // Get days gap between initial & final transaction to decide the unit of x-axis
-            var no_of_days = getDaysGapBetweenDate(from_date, to_date);
-            if(no_of_days > 365) {
-                // Graph will be draw according to year;
-                date_format = 'YYYY';
-                unit = 'year';
-            } else if(no_of_days > 31) {
-                // Graph will be draw according to month
-                date_format = 'MMM YYYY';
-                unit = 'month';
+                // Update the DS that will be used by createGraph
+                updateSalesGraphDS(sales_graph_ds, unit, dataset);
+                // Draw graph
+                createGraph(sales_graph_ds, date_format, unit);
             } else {
-                // Graph will be draw according to day.
-                date_format = 'MMM D';
-                unit = 'day';
+                if (TRANSACTION_GRAPH != null) {
+                    // Destroy previous graph if exist 
+                    TRANSACTION_GRAPH.destroy();
+                    $('#transactions_graph').fadeOut(500);
+                }
             }
-            // Update the DS that will be used by createGraph
-            updateSalesGraphDS(sales_graph_ds, unit);
-            // Update the form data values based on results obtained
-            $("#total_amount").html('&#8377; ' + sales_graph_ds['total_amount']);
-            $("#min_amount").val(sales_graph_ds['min_amount']);
-            $("#max_amount").val(sales_graph_ds['max_amount']);
-            $("#from_date").val(from_date);
-            $("#to_date").val(to_date);
-            // Draw graph
-            createTable(JSON_DATA);
-            createGraph(sales_graph_ds, date_format, unit);
+       });
+    }
+
+    // Update table data
+    $.post(url+"?action=get_table_data", JSON.stringify(request_ds), function(response) {
+        JSON_DATA = response.result.data;
+
+        if(JSON_DATA['paged_results'].length) {
+            // Draw paginated data on table
+            createTable(JSON_DATA['paged_results'], page_id);
+            // Update pagination numbers at with correct URLs
+            html = "";
+            var no_of_pages = Math.ceil(JSON_DATA['count'] / 50);
+            var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+            $.each(pages_with_pagination, function(_, data){
+                if(isNaN(data)) {
+                    html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                } else {
+                    html += `
+                        <li onclick="getPaymentDetails(${page_id});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                            <a class="page-link">${data}</a>
+                        </li>`;
+                }
+            });
+            html = `
+                <nav aria-label="..." style="float:right;">
+                    <ul class="pagination">
+                        ${html}
+                    </ul>
+                </nav>`;
+            $("#card_transactions_table .card-footer").html(html);
         } else {
-            if (TRANSACTION_GRAPH != null) {
-                TRANSACTION_GRAPH.destroy();
-                $('#transactions_graph').fadeOut(500);
-            }
             var html = `
                 <div class="text-center">
-                    <div>
-                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                    </div>
-                    <div class="text-muted">
-                        No Activity
-                    </div>
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Activity</div>
                 </div>`;
             $('#card_transactions_table table').html(html);
         }
@@ -103,97 +113,42 @@ function getPaymentDetails(date_data = null, amount_data = null) {
     });
 }
 
-$("#applytBtn").click(function () {
-    // Click event for apply button
-    var from_date = $("#from_date").val();
-    var to_date = $("#to_date").val();
-    var min_amount = $("#min_amount").val();
-    var max_amount = $("#max_amount").val();
-    if (from_date && to_date && min_amount && max_amount && compareDate(from_date, to_date)) {
-        var date_data = {
-            "from_date": from_date + " 00:0:00",
-            "to_date": to_date + " 23:59:59"
-        };
-        var amount_data = {
-            "min_amount": min_amount,
-            "max_amount": max_amount
-        };
-        getPaymentDetails(date_data, amount_data);
-    }
-});
-
-function openOneFilter(filterID) {
-    $(`#${filterID}`).toggle();
-    $(`#${filterID}_span`).toggle();
-    $(`#${filterID}_icon`).toggleClass('fa-filter');
-    $(`#${filterID}_icon`).toggleClass('fa-close');
-    $(`#${filterID}_data`).val("");
-    if ($(`#${filterID}_icon`).hasClass('fa-filter')) {
-        jsFilter();
+function applyFilters() {
+    var request_ds = generateRequestDS();
+    if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
+        generateAlert(false, "Please add data in filters !");
+    } else {
+        getPaymentDetails();
     }
 }
 
-function jsFilter() {
-    var table_search_heading = {
-        'name': $("#name_filter_data").val(),
-        'phone': $("#phone_filter_data").val(),
-        'email': $("#email_filter_data").val(),
-        'txnid': $("#txnid_filter_data").val()
-    }
-    var table_row_data = {
-        'name': table_search_heading.name.length > 0 ? [] : JSON_DATA,
-        'phone': table_search_heading.phone.length > 0 ? [] : JSON_DATA,
-        'email': table_search_heading.email.length > 0 ? [] : JSON_DATA,
-        'txnid': table_search_heading.txnid.length > 0 ? [] : JSON_DATA
-    }
+function resetFilters() {
+    // Reset form values
+    $.each(['from_date', 'to_date', 'min_amount', 'max_amount'], function(_, html_id) {
+        $(`#${html_id}`).val('');
+    });
+    // Undo the min, max attributes that were set on forms
+    $.each(['from_date', 'to_date', 'min_amount', 'max_amount'], function(_, html_id) {
+        $(`#${html_id}`).removeAttr('min').removeAttr('max');
+    });
+    getPaymentDetails();
+};
 
-    if (table_search_heading.name.length > 0 || table_search_heading.phone.length > 0 || table_search_heading.email.length > 0 || table_search_heading.txnid.length > 0) {
-        $.each(JSON_DATA, function (_, data) {
-            if (table_search_heading.name) {
-                if (data[0].toLowerCase().search(table_search_heading.name.toLowerCase()) > -1) {
-                    table_row_data.name.push(data);
-                }
-            }
-            if (table_search_heading.phone) {
-                if (data[1].toLowerCase().search(table_search_heading.phone.toLowerCase()) > -1) {
-                    table_row_data.phone.push(data);
-                }
-            }
-            if (table_search_heading.email) {
-                if (data[2].toLowerCase().search(table_search_heading.email.toLowerCase()) > -1) {
-                    table_row_data.email.push(data);
-                }
-            }
-            if (table_search_heading.txnid) {
-                if (data[4].toLowerCase().search(table_search_heading.txnid.toLowerCase()) > -1) {
-                    table_row_data.txnid.push(data);
-                }
-            }
-        });
-        FILTER_DATA = intersection(table_row_data.name, table_row_data.phone);
-        FILTER_DATA = intersection(FILTER_DATA, table_row_data.email);
-        FILTER_DATA = intersection(FILTER_DATA, table_row_data.txnid);
-    }
-    else {
-        FILTER_DATA = JSON_DATA;
-    }
-    createTable(FILTER_DATA);
-}
-
-function createTable(FILTER_DATA) {
+function createTable(FILTER_DATA, page_id = null) {
     var html = "";
+    var current_page = page_id || 1;
     $.each(FILTER_DATA, function (index, da) {
         html += `
             <tr>
-                <td class="align-middle">${index + 1}</td>
-                <td class="align-middle">${da[0]}</td>
-                <td class="align-middle">${da[1]}</td>
-                <td class="align-middle">${da[2]}</td>
-                <td class="align-middle">${da[6]}</td>
-                <td class="align-middle">${da[3]}</td>
-                <td class="align-middle">${da[4]}</td>
-                <td class="align-middle">
-                    <div>${nonDevReadableDateTime(da[5])}</div>
+                <td>${index + 1 + (current_page - 1) * 50}</td>
+                <td>${da[0]}</td>
+                <td>${da[1]}</td>
+                <td>${da[2]}</td>
+                <td>${da[6]}</td>
+                <td>${da[3]}</td>
+                <td>${da[4]}</td>
+                <td>
+                    <div>${localDatetimeString(da[5])}</div>
                     <div class="small text-muted">${getTimeDifference(da[5])}</div>
                 </td>
             </tr>`;
@@ -269,15 +224,55 @@ function createGraph(sales_graph_ds, date_format, unit) {
     TRANSACTION_GRAPH = myLineChart;
 }
 
-$("#resetBtn").click(function () {
-    // Click event for reset button
-    getPaymentDetails();
-    $("#search_name").val("");
+function generateRequestDS() {
+    var request_ds = {};
+    $.each(['from_date', 'to_date', 'min_amount', 'max_amount'], function(_, html_id) {
+        var cleaned_val = $(`#${html_id}`).val().trim();
+        if(!cleaned_val) {
+            // empty should always be null
+            cleaned_val = null;
+        } else {
+            // data awareness before sending to server
+            if(html_id == 'from_date') {
+                cleaned_val += ' 00:00:00 +0530';
+            } else if(html_id == 'to_date') {
+                cleaned_val += ' 23:59:59 +0530';
+            } else if(html_id == 'min_amount' || html_id == 'max_amount') {
+                cleaned_val = parseFloat(cleaned_val);
+            }
+        }
+        request_ds[html_id] = cleaned_val;
+    });
+    return request_ds
+}
+
+// ##################################### EVENT LISTENERS ##############################################
+
+// Safety precautions for values
+$("#min_amount").change(function () {
+    // Make sure "max amount" is not less than "min_amount"
+    $("#max_amount").attr('min', $("#min_amount").val());
+});
+$("#max_amount").change(function () {
+    // Make sure "min_amount" is not more than "max_amount"
+    $("#min_amount").attr('max', $("#max_amount").val());
 });
 
-//######## UTILITY FUNCTIONS #################################
+$("#from_date").change(function () {
+    // Make sure "to date" is not less than "from date"
+    $("#to_date").attr('min', $("#from_date").val());
+});
+$("#to_date").change(function () {
+    // Make sure "from date" is not more than "start date"
+    $("#from_date").attr('max', $("#to_date").val());
+});
 
-function updateSalesGraphDS(sales_graph_ds, unit) {
+// ####################################################################################################
+
+
+// ################################### UTILITY FUNCTIONS ##############################################
+
+function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     // Function to update sales graph dataset according to unit
     // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
     var unit_function_map = {
@@ -293,13 +288,9 @@ function updateSalesGraphDS(sales_graph_ds, unit) {
         }
     var prev_amount = 0;
     var prev_date = undefined, current_date=undefined;
-    $.each(JSON_DATA, function (_, data) {
-        // #########################################
-        sales_graph_ds['min_amount'] = data[3] < sales_graph_ds['min_amount'] ? data[3] : sales_graph_ds['min_amount'];
-        sales_graph_ds['max_amount'] = data[3] > sales_graph_ds['max_amount'] ? data[3] : sales_graph_ds['max_amount'];
-        sales_graph_ds['total_amount'] += data[3];
-        // #########################################
-        current_date = unit_function_map[unit](data[5]);
+    $.each(dataset, function (_, data) {
+        sales_graph_ds['total_amount'] += data[1];
+        current_date = unit_function_map[unit](data[0]);
         if(prev_date != current_date) {
             if(prev_date != undefined) {
                 sales_graph_ds['amount'].push(prev_amount);
@@ -308,36 +299,28 @@ function updateSalesGraphDS(sales_graph_ds, unit) {
             prev_date = current_date;
             prev_amount = 0;
         }
-        prev_amount += data[3];     // aggregate date of same year/month/day.
+        prev_amount += data[1];     // aggregate date of same year/month/day.
     });
     sales_graph_ds['amount'].push(prev_amount);
     sales_graph_ds['date'].push(prev_date);
 }
 
-function getDaysGapBetweenDate(from_date, to_date) {
-    from_date = new Date(from_date);
-    to_date = new Date(to_date);
-    return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
-}
-
-function compareDate(from_date, to_date) {
-    from_date = new Date(from_date);
-    to_date = new Date(to_date);
-    if(from_date > to_date) {
-        generateAlert(false, "Dates are Incosistent!");
-        return false;
-    } else {
-        return true;
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
     }
+    return paginationData;
 }
 
-function stdDate(date) {
-    date = new Date(date);
-    var localDate = date.getFullYear() + '-' + ("0" + (date.getMonth() + 1)).slice(-2) + '-' + ("0" + date.getDate()).slice(-2);
-    return localDate;
-}
-
-function nonDevReadableDateTime(date) {
+function localDatetimeString(date) {
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
@@ -363,18 +346,6 @@ function getTimeDifference(date) {
     }
 }
 
-function intersection(arr1, arr2) {
-    return arr1.filter(function (v) { return arr2.indexOf(v) >= 0; })
-}
-
-// Safety precautions for values
-$("#min_amount").change(function () {
-    $("#max_amount").attr('min', $("#min_amount").val());
-});
-$("#from_date").change(function () {
-    $("#to_date").attr('min', $("#from_date").val());
-});
-
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
@@ -388,4 +359,4 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
-//############################################################
+// ####################################################################################################
