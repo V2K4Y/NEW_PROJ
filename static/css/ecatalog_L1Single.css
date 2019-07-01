@@ -190,3 +190,10 @@ ul.TS_breadcrumb_div li a:hover {
 .buttom_space {
   margin-bottom: 100px;
 }
+.slct_exam_series_exam {
+  display: table;
+}
+.tst_exam_center {
+   display: table-cell;
+   vertical-align: middle;
+}
