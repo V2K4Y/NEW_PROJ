@@ -6,6 +6,8 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
 
+var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'min_amount', 'max_amount'];
+
 window.onload = init();
 var JSON_DATA, FILTER_DATA;
 var TRANSACTION_GRAPH = null;
@@ -19,12 +21,6 @@ function getPaymentDetails(page_id=1) {
     // #########################################################################
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
-    var form_handle = $('form');
-    if (!form_handle[0].checkValidity() ) {
-        form_handle.find(':submit').click();
-        generateAlert(false, "Invalid filter data !");
-        return;
-    }
     // #########################################################################
     if(page_id == 1) {
         // Update graph only if its page 1
@@ -128,13 +124,15 @@ function applyFilters() {
 
 function resetFilters() {
     // Reset form values
-    $.each(['from_date', 'to_date', 'min_amount', 'max_amount'], function(_, html_id) {
+    $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
     // Undo the min, max attributes that were set on forms
-    $.each(['from_date', 'to_date', 'min_amount', 'max_amount'], function(_, html_id) {
+    $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).removeAttr('min').removeAttr('max');
     });
+    // Reset date filter
+    $("#date_filter").val('');
     getPaymentDetails();
 };
 
@@ -228,24 +226,29 @@ function createGraph(sales_graph_ds, date_format, unit) {
 function generateRequestDS() {
     // Generate the datastructure that will be sent to the server as part of POST request
     var request_ds = {};
-    $.each(['from_date', 'to_date', 'min_amount', 'max_amount'], function(_, html_id) {
+    $.each(SEARCH_FIELDS, function(_, html_id) {
         var cleaned_val = $(`#${html_id}`).val().trim();
         if(!cleaned_val) {
             // empty should always be null
             cleaned_val = null;
         } else {
             // data awareness before sending to server
-            if(html_id == 'from_date') {
-                cleaned_val += ' 00:00:00 +0530';
-            } else if(html_id == 'to_date') {
-                cleaned_val += ' 23:59:59 +0530';
-            } else if(html_id == 'min_amount' || html_id == 'max_amount') {
+            if(html_id == 'min_amount' || html_id == 'max_amount') {
                 cleaned_val = parseFloat(cleaned_val);
             }
         }
         request_ds[html_id] = cleaned_val;
     });
-    return request_ds
+
+    var from_date = null, to_date = null;
+    if($("#date_filter").val() != '') {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+    request_ds['from_date'] = from_date;
+    request_ds['to_date'] = to_date;
+    return request_ds;
 }
 
 // ##################################### EVENT LISTENERS ##############################################
@@ -260,15 +263,38 @@ $("#max_amount").change(function () {
     $("#min_amount").attr('max', $("#max_amount").val());
 });
 
-$("#from_date").change(function () {
-    // Make sure "to date" is not less than "from date"
-    $("#to_date").attr('min', $("#from_date").val());
-});
-$("#to_date").change(function () {
-    // Make sure "from date" is not more than "start date"
-    $("#from_date").attr('max', $("#to_date").val());
+$(function() {
+    var start = moment().subtract(29, 'days');
+    var end = moment();
+    function cb(start, end) {
+        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+    }
+    $('#date_filter').daterangepicker({
+        startDate: start,
+        endDate: end,
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
+        },
+        opens: 'right',
+        autoUpdateInput: false,
+        locale: {
+            cancelLabel: 'Clear'
+        }
+    }, cb);
 });
 
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    $(this).val(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
+});
+$('#date_filter').on('cancel.daterangepicker', function(_, picker) {
+    $(this).val('');
+});
 // ####################################################################################################
 
 
