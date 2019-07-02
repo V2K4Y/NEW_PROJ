@@ -22,6 +22,13 @@ function getPaymentDetails(page_id=1) {
     // #########################################################################
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
+    var form_handle = $('form');
+    if (!form_handle[0].checkValidity() ) {
+        form_handle.find(':submit').click();
+        generateAlert(false, "Invalid filter data !");
+        return;
+    }
+    
     // #########################################################################
     if(page_id == 1) {
         // Update graph only if its page 1
