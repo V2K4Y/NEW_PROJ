@@ -5,38 +5,32 @@ window.onload = init()
 function init() {
     $('.card_001').fadeIn(500);
     updateL0("L0");
-    getCurrentAffairs();
-    populateSelectTag();
 }
 
-function createEditCurrentAffair(title=null, l1_tag=null, l2_tags=null, desc=null, img=null, current_affair_id=null) {
-    // Create current Affairs, additionally if data is passed, it will fill the form elements with it 
-    // and initialize the trumbowyg editor. Also while filling data, ensure that the existing slides are valid.
+function createCurrentAffair() {
+    // Create current Affairs
     if(!isPageDataFormValid()) {
         return;
-    }
-    if(l2_tags) {
-        l2_tags = l2_tags.join("|");
     }
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2" style="display: none">
                 <label class="col-md-3 col-form-label"> ID :</label>
                 <div class="col-md-9">  
-                    <input id="current_affair_id" type="text" name="current_affair_id" value="${current_affair_id ? current_affair_id : ""}">
+                    <input id="current_affair_id" type="text" name="current_affair_id">
                 </div>
             </div>
             <div class="form-group row mt-2">
                 <label class="col-md-3 col-form-label">Title :</label>
                 <div class="col-md-9">  
-                    <input class="form-control title" id="current_affair_title" type="text" name="current_affair_title" value="${title ? title : ""}" required>
+                    <input class="form-control title" id="current_affair_title" type="text" name="current_affair_title" required>
                 </div>
             </div>
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Tags :</label>
                 <div class="col-md-9">
                     <div>
-                        <select class="form-control l1_tag" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value, '${l2_tags}');" required>
+                        <select class="form-control l1_tag" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required>
                         </select>
                     </div>
                     <br>
@@ -51,12 +45,12 @@ function createEditCurrentAffair(title=null, l1_tag=null, l2_tags=null, desc=nul
                 <div class="col-md-8">
                     <!-- To show old existing file, or locally selected file yet to be uploaded -->
                     <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
-                    <img class="img-responsive" style="max-height: 80px; max-width: 120px;" src="${img ? img: ""}" />
+                    <img class="img-responsive" style="max-height: 80px; max-width: 120px;" />
                     <!-- For new file -->
                     <input type="file" name="current_affair_img" id="current_affair_img" style="display: none" onchange="showAddedImage(this);">
                 </div>
                 <!-- Old file -->
-                <input class="form-control" type="text" name="current_affair_img" id="current_affair_img" value="${img ? img: ""}" style="display: none">
+                <input class="form-control" type="text" name="current_affair_img" id="current_affair_img" style="display: none">
             </div>
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Description :</label>
@@ -71,18 +65,11 @@ function createEditCurrentAffair(title=null, l1_tag=null, l2_tags=null, desc=nul
             </div>
         </div>`;
     $('#current_affair_form').append(html);
-    update_L1_TagDropdown();                                        // update L1 tag dropdown
+    update_L1_TagDropdown();                                                // update L1 tag dropdown
     init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
     changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
     changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
-    if(desc) {
-        // Inject the content in trumbowyg as well, if explicitly passed
-        $(`#current_affair_desc`).trumbowyg('html', desc);
-    }
-    if(l1_tag) {
-        // select l1 tag and trigger onchange event to select all l2_tags
-        $("#l1_tag").val(l1_tag).trigger('change');
-    }
+    
     /********************* Utility Funcitons ***********************/
     function changeSelectToEditableSelect(id, message) {
         // Make select box editable
@@ -134,127 +121,19 @@ function submitCurrentAffairs() {
     });
 }
 
-function getCurrentAffairs() {
-    // Render all created current affairs on the table
-    $("#show_created_current_affairs").show();
-    var args = ["action=search"];
-    var title = $("#search_title").val();
-    var tag_id = $("#select_tag").val();
-    if(title != null && title.trim() != '') {
-        args.push("title="+title);
-    }
-    if(tag_id != null) {
-        args.push("tag_id="+tag_id);
-    }
-    args = args.join('&');
-    var url = `/api/v1/current_affairs?${args}`;
-    $.getJSON(url, function (response) {
-        if(response.status) {
-            var data = response.result.data;
-            var html = '';
-            $.each(data, function(idx, node) {
-                var tags = '';
-                $.each(node[2], function(idx, tag) {
-                    tags += tag
-                    if(idx < node[2].length - 1) {
-                        tags += "<b> : </b>";
-                    }
-                 });
-                html += `
-                    <tr>
-                        <td class="align-middle">${idx+1}</td>
-                        <td class="align-middle">${node[1]}</td>
-                        <td class="align-middle">
-                            ${tags}
-                        </td>
-                        <td class="align-middle">
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
-                        </td>
-                    </tr>
-                `;
-            });
-            html = `
-                <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
-                    <thead class="thead-light">
-                        <tr>
-                            <th class="align-middle">#</th>
-                            <th class="align-middle">Title</th>
-                            <th class="align-middle">Tags</th>
-                            <th class="align-middle">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody> ${html} </tbody>
-                </table>`;
-            $("#current_affairs_table").html(html);
-        }
-    });
-}
-
-function editCurrentAffairs(current_affair_id) {
-    // allow user to edit already created current affair
-    var url = `/api/v1/current_affairs?action=edit_current_affair&current_affair_id=${current_affair_id}`;
-    $.getJSON(url, function(resp) {
-        if(resp.status) {
-            var data = resp.result.data[0];
-            var title = data[0];
-            var l0_id = data[1];
-            var content = JSON.parse(data[2]);
-            var desc = content['description'];
-            var img = content['img'];
-            var l2_tags = data[3];
-
-            // trigger onchange event on l0 so that l1_tags get filled
-            $("#L0").val(l0_id).trigger('change');
-            if(l2_tags) {
-                // api call to get l1_id for selected l2_tags
-                url = `/api/v1/current_affairs?action=get_l1_id&l2_id=${l2_tags[0]}`;
-                $.getJSON(url, function(resp) {
-                    var l1_tag = resp.result.data;
-                    showCurrentAffair(title, l1_tag, l2_tags, desc, img, current_affair_id);
-                });
-            }
-        }
-    });
-}
-
-function resetSearchFields() {
-    // If reset button is pressed then all search fields should be reset
-    $("#select_tag")[0].selectedIndex = -1;
-    $("#search_title").val("");
-    getCurrentAffairs();
-}
 // ####################### UTILITY FUNCTIONS ##################################
 function buttonBackClick() {
     $("#create_current_affairs").hide();
     $("#taxonomy_band").show();
-    $("#show_created_current_affairs").show();
 }
 
 function showCurrentAffair(title = null, l1_tags = null, l2_tags = null, desc = null, img = null, current_affair_id = null) {
     // Show current affair card
-    // Card will be shown on two event
-    // 1.) while editing current affair
-    // 2.) while creating new current affair
+    // Card will show up while creating new current affair
     $("#taxonomy_band").hide();
-    $("#show_created_current_affairs").hide();
     $("#create_current_affairs").show();
     $("#current_affair_form").html('');
-    createEditCurrentAffair(title, l1_tags, l2_tags, desc, img, current_affair_id);
-}
-
-function populateSelectTag() {
-    // populate select tag dropdown with l2 tags
-    var url = `/api/v1/current_affairs?action=get_l2_tags`;
-    var html = '';
-    $.getJSON(url, function(resp) {
-        if(resp.status) {
-            $.each(resp.result.data, function(_, data) {
-                html += `<option value="${data[0]}">${data[1]}</option>`;
-            });
-            $("#select_tag").html(html);
-            $("#select_tag")[0].selectedIndex = -1;
-        }
-    });
+    createCurrentAffair(title, l1_tags, l2_tags, desc, img, current_affair_id);
 }
 
 function reset_L1_Dropdown(el) {
@@ -272,7 +151,7 @@ function update_L1_TagDropdown() {
     $(`#l1_tag`).html(options);
 }
 
-function update_L2_TagDropdown(l1_id, l2_tags = null) {
+function update_L2_TagDropdown(l1_id) {
     // Same as 1 but instead of storing tags in hidden dropdown,
     // an api will be called to update L1 tag dropdown
     var url = "/admin/updateAjaxL2?L1_id=" + l1_id;
@@ -282,9 +161,6 @@ function update_L2_TagDropdown(l1_id, l2_tags = null) {
             html += `<option value="${node[0]}">${node[1]}</option>`;
         });
         $(`#l2_tag`).html(html);
-        // if existing current affair is being edited, show all previous l2_tags
-        l2_tags = l2_tags.split("|");
-        $("#l2_tag").val(l2_tags);
     });
 }
 

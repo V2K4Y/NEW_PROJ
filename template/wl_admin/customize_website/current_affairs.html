@@ -16,9 +16,6 @@
         left: 50%;
         transform: translateX(-50%);
     }
-    sup.red {
-        color: red;
-    }
     .textbox_heading {
         margin-bottom: -18px;
         text-align: left;
@@ -77,40 +74,6 @@
                 <button class="btn btn-sm btn-primary" type="button" onclick="submitCurrentAffairs();">
                     <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                 </button>
-            </div>
-        </div>
-
-        <!-- Show already created current affairs -->
-        <div class="card data_card" id="show_created_current_affairs" style="display: none;">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i><strong>Search Current Affairs</strong>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="row">
-                            <div class="col-sm-12 col-md-6">
-                                <div class="callout callout-info">
-                                    <small class="text-muted">Search By Tag</small><br>
-                                    <select class="form-control" id="select_tag" name="select_tag">
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-sm-12 col-md-6">
-                                <div class="callout callout-info">
-                                    <small class="text-muted">Search By Title</small><br>
-                                    <input type="text" class="form-control" name="search_title" id="search_title">
-                                </div>
-                            </div>
-                            <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
-                                <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="getCurrentAffairs();">Apply</button>
-                                <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetSearchFields();">Reset</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="current_affairs_table">
-                </div>
             </div>
         </div>
 
