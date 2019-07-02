@@ -30,12 +30,12 @@ function createCurrentAffair() {
                 <label class="col-md-3 col-form-label">Tags :</label>
                 <div class="col-md-9">
                     <div>
-                        <select class="form-control l1_tag" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required>
+                        <select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required>
                         </select>
                     </div>
                     <br>
                     <div>
-                        <select class="form-control l2_tag" multiple id='l2_tag' name='l2_tag' required>
+                        <select class="form-control" multiple id='l2_tag' name='l2_tag' required>
                         </select>
                     </div>
                 </div>
@@ -69,7 +69,7 @@ function createCurrentAffair() {
     init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
     changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
     changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
-    
+
     /********************* Utility Funcitons ***********************/
     function changeSelectToEditableSelect(id, message) {
         // Make select box editable
@@ -127,13 +127,13 @@ function buttonBackClick() {
     $("#taxonomy_band").show();
 }
 
-function showCurrentAffair(title = null, l1_tags = null, l2_tags = null, desc = null, img = null, current_affair_id = null) {
+function showCurrentAffair() {
     // Show current affair card
     // Card will show up while creating new current affair
     $("#taxonomy_band").hide();
     $("#create_current_affairs").show();
     $("#current_affair_form").html('');
-    createCurrentAffair(title, l1_tags, l2_tags, desc, img, current_affair_id);
+    createCurrentAffair();
 }
 
 function reset_L1_Dropdown(el) {
