@@ -8,6 +8,7 @@ from collections import OrderedDict
 from datetime import datetime, timedelta
 from hashlib import sha256, sha512
 from uuid import uuid4
+import bleach
 
 import aiohttp, asyncio
 from Crypto.Cipher import AES
@@ -2658,6 +2659,13 @@ class CurrentAffairs(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                title = bleach.clean(self.get_body_argument('current_affair_title') or "")
+                tags = self.get_body_arguments('l2_tag')
+                content = {
+                    "description": bleach.clean(self.get_body_argument('current_affair_desc') or ""),
+                    "img": self.get_body_argument('img_src')
+                }
+                content = escape.json_encode(content)
                 q1 = '''
                     INSERT INTO eg_%s_current_affairs (l0_id, title, content, user_id, origin_wl_id)
                     VALUES ($1, $2, $3, $4, $5) 
@@ -2668,14 +2676,6 @@ class CurrentAffairs(BaseHandler):
                     INSERT INTO eg_%s_current_affair_tags (current_affair_id, l2_id)
                     VALUES ($1, $2);
                     ''' % self.eg_hosttable_prefix
-
-                title = self.get_body_argument('current_affair_title')
-                tags = self.get_body_arguments('l2_tag')
-                content = {
-                    "description": self.get_body_argument('current_affair_desc'),
-                    "img": self.get_body_argument('img_src')
-                }
-                content = escape.json_encode(content)
                 # Insert Current Affair data in current_affairs table
                 current_affair_id = await connection.fetchval(q1, l0_id, title, content, self.current_user, self.eg_hosttable_prefix)
                 # Insert all tags in current_affair_tags table
