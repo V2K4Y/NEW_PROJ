@@ -1024,6 +1024,11 @@ CREATE TABLE eg_%s_offline_payment_session (
 );
 '''
 
+'''
+This stores record of current affairs
+  • title           : Title of current affiar
+  • content         : description of current affair including images
+'''
 eg_current_affairs = '''
 CREATE TABLE eg_%s_current_affairs (
     ID SERIAL NOT NULL,
@@ -1040,6 +1045,9 @@ CREATE TABLE eg_%s_current_affairs (
 );
 '''
 
+'''
+Stores record of current affair tags for a particular current affair
+'''
 eg_current_affair_tags = '''
 CREATE TABLE eg_%s_current_affair_tags (
     ID SERIAL NOT NULL,

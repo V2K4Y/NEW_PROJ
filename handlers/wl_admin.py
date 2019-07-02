@@ -4,6 +4,7 @@ from collections import OrderedDict
 from datetime import datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
+import bleach
 
 import aiohttp
 from dateutil import tz
@@ -1670,6 +1671,37 @@ class ajaxOffers(BaseHandler):
         else:
             raise HTTPError(500, "Invalid action")
 
+class ajaxCurrentAffairs(BaseHandler):
+    @userLevel5
+    async def post(self):
+        l0_id = int(self.get_body_argument('l0_id'))
+        current_affair_id = self.get_body_argument('current_affair_id', None)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                title = bleach.clean(self.get_body_argument('current_affair_title') or "")
+                tags = self.get_body_arguments('l2_tag')
+                content = {
+                    "description": bleach.clean(self.get_body_argument('current_affair_desc') or ""),
+                    "img": self.get_body_argument('img_src')
+                }
+                content = escape.json_encode(content)
+                q1 = '''
+                    INSERT INTO eg_%s_current_affairs (l0_id, title, content, user_id, origin_wl_id)
+                    VALUES ($1, $2, $3, $4, $5) 
+                    RETURNING ID::INTEGER;
+                    ''' % self.eg_hosttable_prefix
+
+                q2 = ''' 
+                    INSERT INTO eg_%s_current_affair_tags (current_affair_id, l2_id)
+                    VALUES ($1, $2);
+                    ''' % self.eg_hosttable_prefix
+                # Insert Current Affair data in current_affairs table
+                current_affair_id = await connection.fetchval(q1, l0_id, title, content, self.current_user, self.eg_hosttable_prefix)
+                # Insert all tags in current_affair_tags table
+                for l2_id in tags:
+                    await connection.execute(q2, current_affair_id, int(l2_id))
+        self.write_api_response(1)
 
 class ajaxL2SinglePageDescription(BaseHandler):
     @userLevel6

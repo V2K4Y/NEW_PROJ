@@ -82,7 +82,6 @@ class Application(tornado.web.Application):
             (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),
             # API: Feedback
             (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
-            (r"/api/v1/current_affairs", handlers.api.CurrentAffairs),
             ##################
             # Classroom Assistance
             (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
@@ -137,6 +136,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/classroom_assist/create_user", handlers.wl_admin.ajaxClassroomCreateUser),
             (r"/api/v1/wl_admin/classroom_assist/groups", handlers.wl_admin.ajaxClassroomGroups),
             (r"/api/v1/wl_admin/ajax_offers", handlers.wl_admin.ajaxOffers),
+            (r"/api/v1/wl_admin/ajax_current_affairs", handlers.wl_admin.ajaxCurrentAffairs),
             (r"/api/v1/wl_admin/ajax_L2_single_page_description", handlers.wl_admin.ajaxL2SinglePageDescription),
             (r"/api/v1/wl_admin/ajax_allot_activation_key", handlers.wl_admin.ajaxAllotActivationKey),
             ##################

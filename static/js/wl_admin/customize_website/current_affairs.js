@@ -98,7 +98,7 @@ function submitCurrentAffairs() {
     formData.append('img_src', $("#current_affair_img").val())
     // #########################################################################
     // Submit data
-    var url = `/api/v1/current_affairs`;
+    var url = `/api/v1/wl_admin/ajax_current_affairs`;
     $.ajax({
         type: 'POST',
         url: url,
