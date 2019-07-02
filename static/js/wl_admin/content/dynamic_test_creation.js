@@ -266,9 +266,13 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
         var html = "";
         $.each(json_data['sec_details'], function(_, sec) {
             if(sec['sec_id'] == sec_id) {
+                var difficulty_level = ['Easy', 'Medium', 'Hard'];
+                var difficulty_level_bg_color = ['success', 'warning', 'danger'];
+
                 $.each(sec.sec_questions, function(idx, question_details) {
                     var checked = "";
                     var question_id = question_details.qid;
+                    var random_val = random(l5_id + idx);
                     // Check if question is already selected, if so mark it checked.
                     if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id]) && (L5_SELECTION_DS[l5_id][sec_id]['qid'].has(question_id))) {
                         checked = "checked";
@@ -280,6 +284,11 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                                 <input class="question_checkbox" name="${l5_id}_${sec_id}_${question_id}" type="checkbox" ${checked}>
                             </td>
                             <td>${q_string}</td>
+                            <td>
+                                <button class="btn btn-sm btn-${difficulty_level_bg_color[random_val % 3]} btn-pill" type="button" style="pointer-events: none;">
+                                    <span class="question_difficulty">${difficulty_level[random_val % 3]}</span>
+                                </button>
+                            </td>
                         </tr>`;
                 });
             }
@@ -293,6 +302,7 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                             <div>Toggle Selection</div>
                         </th>
                         <th>Questions</th>
+                        <th>Difficulty</th>
                     </tr>
                 </thead>
                 <tbody >${html}</tbody>
@@ -300,6 +310,13 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
         $('#step_question_selection .card-body').html(html);
         $("#step_question_selection").fadeIn();
     });
+
+    function random(val) {
+        // function to generate same random values every time
+        var seed = 1;
+        var r = Math.PI * (val ^ seed);
+        return Math.floor((r - Math.floor(r)) * 1000);
+    }
 }
 
 function showFinalTestOverview() {
