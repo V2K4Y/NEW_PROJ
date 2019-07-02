@@ -2650,6 +2650,126 @@ class TakeFeedBack_FromUsers(BaseHandler):
             DS['msg'] = 'Incomplete details'
         self.write_api_response(DS)
 
+class CurrentAffairs(BaseHandler):
+    @authenticated
+    async def get(self):
+        action = self.get_argument('action')
+        if action == 'edit_current_affair':
+            current_affair_id = int(self.get_argument('current_affair_id'))
+            q = '''
+                SELECT CA.title, CA.l0_id, CA.content, ARRAY_AGG(EX.id) AS tag_ids
+                FROM eg_%s_current_affairs AS CA
+                INNER JOIN eg_%s_current_affair_tags AS CAT ON CA.id=CAT.current_affair_id
+                INNER JOIN eg_exams AS EX ON EX.id = CAT.l2_id
+                WHERE CA.id=$1
+                GROUP BY (CA.title, CA.l0_id, CA.content);
+            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
+            async with self.settings['pool'].acquire() as connection:
+                res = await connection.fetch(q, current_affair_id)
+            data = [(x['title'], x['l0_id'], x['content'], x['tag_ids']) for x in res]
+
+        elif action == 'get_l2_tags':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DISTINCT CA.l2_id AS id, EX.exam_name 
+                    FROM eg_%s_current_affair_tags AS CA 
+                    INNER JOIN eg_exams AS EX ON CA.l2_id = EX.id
+                    WHERE CA.l2_id IS NOT NULL
+                    ORDER BY EX.exam_name;
+                    ''' % self.eg_hosttable_prefix
+
+                res = await connection.fetch(q)
+            data = [(x['id'], str(x['exam_name'])) for x in res]
+        
+        elif action == 'search':
+            q = '''
+                SELECT DISTINCT CA.id::INTEGER, CA.title, ARRAY_AGG(EX.exam_name) AS tags
+                FROM eg_%s_current_affairs AS CA
+                INNER JOIN eg_%s_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
+                INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
+                %s
+                GROUP BY (CA.id, CA.title);
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, "%s")
+
+            q_condition = "WHERE CAT.l2_id=$1 OR CA.title LIKE $2"
+
+            title = self.get_argument('title', None)
+            tag_id = int(self.get_argument('tag_id', None) or 0)
+            async with self.settings['pool'].acquire() as connection:
+                if tag_id or title:
+                    if title:
+                        title = '%'+title+'%'
+                    q = q % q_condition
+                    res = connection.fetch(q, tag_id, title)
+                else:
+                    q = q % ""
+                    res = connection.fetch(q)
+                res = await res
+            data = [(x['id'], str(x['title']), x['tags']) for x in res]
+
+        elif action == 'get_l1_id':
+            l2_id = int(self.get_argument('l2_id'))
+            q = "SELECT parent_id FROM eg_exams WHERE id=$1;"
+            async with self.settings['pool'].acquire() as connection:
+                res = await connection.fetchval(q, l2_id)
+            data = res
+        self.write_api_response(data)
+
+    @authenticated
+    async def post(self):
+        l0_id = int(self.get_body_argument('l0_id'))
+        current_affair_id = self.get_body_argument('current_affair_id', None)
+
+        if current_affair_id:
+            # If current_affair_id is Known, it means user is updating the already created current affair
+            current_affair_id = int(current_affair_id)
+            q1 = '''
+                UPDATE eg_%s_current_affairs
+                SET title=$2, content=$3, user_id=$4, origin_wl_id=$5
+                WHERE id=$1;
+                ''' % self.eg_hosttable_prefix
+            
+            # Incorrect query need to be updated
+            q2 = '''
+                INSERT INTO eg_%s_current_affair_tags (current_affair_id, l2_id)
+                VALUES ($1, $2);
+                ''' % self.eg_hosttable_prefix
+
+            q3 = "DELETE FROM eg_%s_current_affair_tags WHERE current_affair_id=$1;" % (self.eg_hosttable_prefix)
+        else:
+            # Insert all tags in current_affair_tags table
+            q1 = '''
+                INSERT INTO eg_%s_current_affairs (l0_id, title, content, user_id, origin_wl_id)
+                VALUES ($1, $2, $3, $4, $5) 
+                RETURNING ID::INTEGER;
+                ''' % self.eg_hosttable_prefix
+
+            q2 = ''' 
+                INSERT INTO eg_%s_current_affair_tags (current_affair_id, l2_id)
+                VALUES ($1, $2);
+                ''' % self.eg_hosttable_prefix
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                title = self.get_body_argument('current_affair_title')
+                tags = self.get_body_arguments('l2_tag')
+                content = {
+                    "description": self.get_body_argument('current_affair_desc'),
+                    "img": self.get_body_argument('img_src')
+                }
+                content = escape.json_encode(content)
+
+                # Insert Current Affair data in current_affairs table
+                if current_affair_id:
+                    await connection.execute(q3, current_affair_id)
+                    await connection.execute(q1, current_affair_id, title, content, self.current_user, self.eg_hosttable_prefix)
+                else:
+                    current_affair_id = await connection.fetchval(q1, l0_id, title, content, self.current_user, self.eg_hosttable_prefix)
+                # Insert all tags in current_affair_tags table
+                for l2_id in tags:
+                    await connection.execute(q2, current_affair_id, int(l2_id))
+        self.write_api_response(1)
 
 # Leads form submit
 class LeadsForm1Submit(BaseHandler):

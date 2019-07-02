@@ -75,6 +75,10 @@ class CreateOffers(BaseHandler):
     def get(self):
         return self.render("wl_admin/customize_website/offers.html", rdata=self.eg_hosttable_meta)
 
+class CurrentAffairs(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
 class L2SinglePageDescription(BaseHandler):
     @userLevel6

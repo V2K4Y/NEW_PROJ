@@ -1024,6 +1024,33 @@ CREATE TABLE eg_%s_offline_payment_session (
 );
 '''
 
+eg_current_affairs = '''
+CREATE TABLE eg_%s_current_affairs (
+    ID SERIAL NOT NULL,
+    l0_id INTEGER NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content jsonb NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY(user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+eg_current_affair_tags = '''
+CREATE TABLE eg_%s_current_affair_tags (
+    ID SERIAL NOT NULL,
+    current_affair_id INTEGER NOT NULL,
+    l2_id INTEGER,
+    PRIMARY KEY (ID),
+    FOREIGN KEY(current_affair_id) REFERENCES eg_%s_current_affairs(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1177,6 +1204,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offers % eg_hosttable_prefix)
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_current_affairs % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_current_affair_tags % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

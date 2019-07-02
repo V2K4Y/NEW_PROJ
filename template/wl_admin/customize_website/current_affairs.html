@@ -1,0 +1,139 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
+<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/plugins/table/ui/trumbowyg.table.min.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    th, td {
+        vertical-align: middle !important;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    sup.red {
+        color: red;
+    }
+    .textbox_heading {
+        margin-bottom: -18px;
+        text-align: left;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
+        <!-- Level 0 Taxonomy band -->
+        <div class="card card_001" id="taxonomy_band" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Current Affairs</strong>
+            </div>
+            <div class="card-body text-center">
+                <div class="row justify-content-center">
+                    <div class="text-center">
+                        <div class="btn-group mb-1 animated_long fadeIn">
+                            <div class="btn-group-vertical">
+                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                                <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                                    <select id='L0' name='L0' onchange="reset_L1_Dropdown(this);" required>
+                                    </select>
+                                    <!-- It wil be used to fill dynamically created L1 dropdown -->
+                                    <select id='L1' name='L1' style="display: none;" required> 
+                                    </select>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <button class="btn btn-sm btn-warning" type="button" onclick="showCurrentAffair();">
+                    Create Current Affairs
+                </button>
+            </div>
+        </div>
+
+        <!-- Create Current Affairs -->
+        <div class="card data_card" id="create_current_affairs" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Create Current Affairs</strong>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div id="current_affair_form">
+                    </div>
+                    <input type="submit" style="display: none;">
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-warning back" type="button" onclick="buttonBackClick()">
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button class="btn btn-sm btn-primary" type="button" onclick="submitCurrentAffairs();">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                </button>
+            </div>
+        </div>
+
+        <!-- Show already created current affairs -->
+        <div class="card data_card" id="show_created_current_affairs" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Search Current Affairs</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="callout callout-info">
+                                    <small class="text-muted">Search By Tag</small><br>
+                                    <select class="form-control" id="select_tag" name="select_tag">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="callout callout-info">
+                                    <small class="text-muted">Search By Title</small><br>
+                                    <input type="text" class="form-control" name="search_title" id="search_title">
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
+                                <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="getCurrentAffairs();">Apply</button>
+                                <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetSearchFields();">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="current_affairs_table">
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('node_modules/trumbowyg/dist/trumbowyg.min.js') }}"></script>
+<script src="{{ static_url('node_modules/trumbowyg/dist/plugins/table/trumbowyg.table.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/customize_website/current_affairs.js') }}"></script>
+{% end %}
