@@ -13,6 +13,7 @@ var JSON_DATA, FILTER_DATA;
 var TRANSACTION_GRAPH = null;
 
 function init() {
+    initializeDateRangePicker();
     getPaymentDetails();
 }
 
@@ -263,12 +264,11 @@ $("#max_amount").change(function () {
     $("#min_amount").attr('max', $("#max_amount").val());
 });
 
-$(function() {
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object
+    // This allows to pick date range graphically
     var start = moment().subtract(29, 'days');
     var end = moment();
-    function cb(start, end) {
-        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
-    }
     $('#date_filter').daterangepicker({
         startDate: start,
         endDate: end,
@@ -276,7 +276,6 @@ $(function() {
            'Today': [moment(), moment()],
            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
            'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-           'Last 30 Days': [moment().subtract(29, 'days'), moment()],
            'This Month': [moment().startOf('month'), moment().endOf('month')],
            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
            'Last Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
@@ -286,8 +285,12 @@ $(function() {
         locale: {
             cancelLabel: 'Clear'
         }
-    }, cb);
-});
+    }, createDateRange);
+
+    function createDateRange(start, end) {
+        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+    }
+}
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     $(this).val(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));

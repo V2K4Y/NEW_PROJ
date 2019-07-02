@@ -3015,11 +3015,12 @@ class ajaxPaymentActivity(BaseHandler):
         if max_amount:
             q = 'PT.amount <= $%s' % str(len(optional_q)+1)
             optional_q.append(q); optional_q_args.append(max_amount)
+        # CASE: Transaction
         if transaction_id:
             transaction_id = '%' + transaction_id + '%'
             q = 'PT.txnid ILIKE $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(transaction_id)
-
+        # CASE: User Info
         if user_info:
             if user_info.isdigit():
                 q = 'EU.user_phone ILIKE $%s' % str(len(optional_q) + 1)
