@@ -14,20 +14,8 @@ var CONST_MONTH = CONST_DAY*30;
 
 window.onload = init();
 
-function init(resetStudentTable = false) {
-    // "init()" can be called at reset button click as well. hence cleaning in case old data remained.
-    $("#search_text").val("");
-    $("#select_device")[0].selectedIndex = -1;
-    $("#select_days")[0].selectedIndex = -1;
-
-    if(resetStudentTable) {
-        // remove query arguments (if any) from the url without page refresh
-        window.history.pushState({}, document.title, window.location.pathname);
-        // update student details table
-        initializeStudentTable();
-    } else {
-        simplePageLoad();
-    }
+function init() {
+    simplePageLoad();
 }
 
 function initializeStudentTable() {
@@ -38,7 +26,7 @@ function initializeStudentTable() {
 }
 
 function simplePageLoad() {
-    if($('#select_device > option').length) {
+    if($('#xda_device > option').length) {
         return;
     } 
     var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
@@ -62,36 +50,22 @@ function simplePageLoad() {
             $.each(Array.from(device_names_set).sort(), function(_, device_name) {
                 html += `<option value="${device_name}">${device_name}</option>`;
             });
-            $("#select_device").html(html);
-            $("#select_device")[0].selectedIndex = -1;
+            $("#xda_device").html(html);
+            $("#xda_device")[0].selectedIndex = -1;
         }
     }).done(initializeStudentTable);
 }
 
-function getStudentsDetails(page_id = null) {
-    var user = $("#search_text").val();
-    var device = $("#select_device").val();
-    var days = $("#select_days").val();
-    var html = "";
-    var args = ["action=search"];
-    if(page_id != null) {
-        args.push("page="+page_id);
-    }
-    if(user != null && user.trim() != '') {
-        args.push("user="+user);
-    }
-    if(device != null && device.trim() != '') {
-        args.push("device="+device);
-    }
-    if(days != null && days.trim() != '') {
-        args.push("days="+days);
-    }
-    args = args.join('&');
-    var url = `/api/v1/wl_admin/ajax_student_activity?${args}`;
-    var current_page = page_id ? page_id : 1;
-    $.getJSON(url, function (response) {
+function getStudentsDetails(page_id = 1) {
+    var url = `/api/v1/wl_admin/ajax_student_activity`;
+    // #########################################################################
+    var request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
+    // #########################################################################
+    $.post(url+"?action=get_student_details", JSON.stringify(request_ds), function (response) {
         var json_data = response.result.data;
         if (json_data.user_count) {
+            var html = '';
             $.each(json_data.data, function (index, data) {
                 var device_info_array = data[7].split('|');
                 var device_name = device_info_array[0];
@@ -100,7 +74,7 @@ function getStudentsDetails(page_id = null) {
                 }
                 html += `
                     <tr>
-                        <td>${index + 1 + (current_page - 1) * 50}</td>
+                        <td>${index + 1 + (page_id - 1) * 50}</td>
                         <td>${data[0]}</td>
                         <td>${data[1]}</td>
                         <td>${data[2]}</td>
@@ -142,11 +116,10 @@ function getStudentsDetails(page_id = null) {
                 if(isNaN(data)) {
                     html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
-                    if (user) {
-                        html += `<li onclick="getStudentsDetails(${data}, '${user}', ${device_search});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`;
-                    } else {
-                        html += `<li onclick="getStudentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}"><a class="page-link">${data}</a></li>`;
-                    }
+                    html += `
+                        <li onclick="getStudentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                            <a class="page-link">${data}</a>
+                        </li>`;
                 }
             });
             //Update pagination
@@ -222,6 +195,62 @@ function getTestDetails(user, user_name) {
     }
 }
 
+function applyFilters() {
+    var request_ds = generateRequestDS();
+    // Make sure that at-least 1 filter is filled before initiating API call
+    if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
+        generateAlert(false, "Please choose at-least 1 filter !");
+    } else {
+        getStudentsDetails();
+    }
+}
+
+function resetFilters() {
+    // Remove query arguments from URL
+    window.history.pushState({}, document.title, window.location.pathname);
+    // Reset form values
+    $.each(['user_info', 'xda_device'], function(_, html_id) {
+        $(`#${html_id}`).val('');
+    });
+    // Reset date filter
+    $("#date_filter").val('');
+    $("#xda_device")[0].selectedIndex = -1;
+    setDateRange();
+    getStudentsDetails();
+};
+
+function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request
+    var request_ds = {};
+    $.each(['user_info', 'xda_device'], function(_, html_id) {
+        var cleaned_val = ($(`#${html_id}`).val() || '').trim();
+        if(!cleaned_val) {
+            // empty should always be null
+            cleaned_val = null;
+        }
+        request_ds[html_id] = cleaned_val;
+    });
+
+    var from_date = null, to_date = null;
+    if($("#date_filter").val()) {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+    request_ds['from_date'] = from_date;
+    request_ds['to_date'] = to_date;
+    return request_ds;
+}
+
+function setDateRange(start_date=null, end_date=null) {
+    if(!start_date || !end_date) {
+        start_date = moment().subtract(29, 'days');
+        end_date = moment();
+    } 
+    $("#date_filter").data('daterangepicker').startDate = start_date;
+    $("#date_filter").data('daterangepicker').endDate = end_date;
+}
+
 //pagination system with dot
 function pagination(current, last) {
     var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
@@ -237,6 +266,40 @@ function pagination(current, last) {
     return paginationData;
 }
 
+// ##################################### EVENT LISTENERS ##############################################
+
+$(function() {
+    var start = moment().subtract(29, 'days');
+    var end = moment();
+    function createDateRange(start, end) {
+        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+    }
+    $('#date_filter').daterangepicker({
+        startDate: start,
+        endDate: end,
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
+        },
+        opens: 'right',
+        autoUpdateInput: false,
+        locale: {
+            cancelLabel: 'Clear'
+        }
+    }, createDateRange);
+});
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    $(this).val(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
+});
+$('#date_filter').on('cancel.daterangepicker', function(_, picker) {
+    $(this).val('');
+});
 
 //##################################### UTILITY FUNCTIONS #################################
 
@@ -279,8 +342,26 @@ function updateFieldsByUrlArguments() {
     var user = getUrlArgument('user');
     var device = getUrlArgument('device');
     var days = getUrlArgument('days');
-    $("#search_text").val(user);
-    $("#select_device").val(device);
-    $("#select_days").val(days);
+    $("#user_info").val(user);
+    $("#xda_device").val(device);
+    if(days) {
+        var start_date = moment().subtract(days, 'days');
+        var end_date = moment();
+        setDateRange(start_date, end_date);
+        $('#date_filter').val(start_date.format('MMMM D, YYYY') + ' - ' + end_date.format('MMMM D, YYYY'));
+    }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 //#######################################################################################
