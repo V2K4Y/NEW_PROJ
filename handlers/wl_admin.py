@@ -2972,49 +2972,112 @@ class ajaxPublishPending(BaseHandler):
 
 class ajaxPaymentActivity(BaseHandler):
     @userLevel5
-    async def get(self):
-        DS = {
-            'data': [],
-        }
-        action = self.get_argument('action')
-        if action == 'get_payment_details':
-            async with self.settings['pool'].acquire() as connection:
-                data_q = '''
-                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEPWC.pack_name
-                    FROM eg_%s_payment_transactions AS PT
-                    INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
-                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = PT.package_id
-                    WHERE PT.coupon_id IS NULL
-                    ORDER BY PT.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(data_q)
-                self.settings['log'].info(" ## DB_CALL: Gathering payment data")
-            DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
-            self.write_api_response(DS)
-
-    @userLevel5
     async def post(self):
-        DS = {
-            'data': [],
-        }
         action = self.get_argument('action')
-        if action == 'get_payment_details':
-            data = escape.json_decode(self.request.body.decode('utf-8'))
-            from_date = datetime.strptime(data['from_date'], "%Y-%m-%d %H:%M:%S")
-            to_date = datetime.strptime(data['to_date'], "%Y-%m-%d %H:%M:%S")
+        data = escape.json_decode(self.request.body.decode('utf-8'))
+        '''
+        Incoming data is of following format:
+            • from_date
+                If not passed its considered to be time of first transaction recorded
+            • to_date
+                If not passed its considered to be time of latest transaction recorded
+            • min_amount
+                If not passed query will not have this in argument (more efficient to have nothing than to compare with a default value)
+            • max_amount
+                If not passed query will not have this in argument (more efficient to have nothing than to compare with a default value)
+            • page (optional)
+                Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
+        '''
+
+        from_date = data['from_date']
+        to_date = data['to_date']
+        min_amount = data['min_amount']
+        max_amount = data['max_amount']
+        transaction_id = data['transaciton_id']
+        user_info = data['user_info']
+
+        ###################################################
+        optional_q = []
+        optional_q_args = []
+        # CASE: Date
+        if from_date:
+            q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(from_date)
+        if to_date:
+            q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(to_date)
+        # CASE: Amount
+        if min_amount:
+            q = 'PT.amount >= $%s' % str(len(optional_q)+1)
+            optional_q.append(q); optional_q_args.append(min_amount)
+        if max_amount:
+            q = 'PT.amount <= $%s' % str(len(optional_q)+1)
+            optional_q.append(q); optional_q_args.append(max_amount)
+        # CASE: Transaction
+        if transaction_id:
+            transaction_id = '%' + transaction_id + '%'
+            q = 'PT.txnid ILIKE $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(transaction_id)
+        # CASE: User Info
+        if user_info:
+            if user_info.isdigit():
+                q = 'EU.user_phone ILIKE $%s' % str(len(optional_q) + 1)
+            else:
+                q = 'EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+            user_info = '%'+user_info+'%'
+            optional_q.append(q); optional_q_args.append(user_info)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+        ###################################################
+
+        if action == 'get_graph_data':
+            q = '''
+                SELECT PT.amount::FLOAT, PT.date_created
+                FROM eg_%s_payment_transactions AS PT
+                INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                WHERE PT.coupon_id IS NULL %s
+                ORDER BY PT.date_created;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
             async with self.settings['pool'].acquire() as connection:
-                data_q = '''
-                    SELECT PT.txnid, PT.amount, PT.date_created, U.user_name, U.user_email, U.user_phone, EEP.pack_name
+                if mod_optional_q:
+                    results = await connection.fetch(q, *optional_q_args)
+                else:
+                    results = await connection.fetch(q)
+            DS = [(str(res['date_created']), res['amount']) for res in results]
+            return self.write_api_response(DS)
+
+        if action == 'get_table_data':
+            page_no = int(data['page'])
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q_count = '''
+                    SELECT COUNT(1) 
+                    FROM eg_%s_payment_transactions AS PT 
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id 
+                    WHERE coupon_id IS NULL %s
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                q_data = '''
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name
                     FROM eg_%s_payment_transactions AS PT
-                    INNER JOIN eg_%s_users AS U ON PT.user_id = U.id
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
-                    WHERE (PT.coupon_id IS NULL) AND (PT.date_created BETWEEN $1 AND $2) AND (PT.amount BETWEEN $3 AND $4)
-                    ORDER BY PT.date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(data_q, from_date, to_date, data['min_amount'], data['max_amount'])
-                self.settings['log'].info(" ## DB_CALL: Gathering filtered payment data")
-            DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], float(data['amount']), data['txnid'], str(data['date_created']), data['pack_name']] for data in res]
-            self.write_api_response(DS)
+                    WHERE PT.coupon_id IS NULL %s
+                    ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                if mod_optional_q:
+                    paged_results = await connection.fetch(q_data, *optional_q_args)
+                    count = await connection.fetchval(q_count, *optional_q_args)
+                else:
+                    paged_results = await connection.fetch(q_data)
+                    count = await connection.fetchval(q_count)
+            DS = dict()
+            DS['paged_results'] = [[data['user_name'], data['user_phone'], data['user_email'], data['amount'], data['txnid'], str(data['date_created']), data['pack_name']] for data in paged_results]
+            DS['count'] = count
+        self.write_api_response(DS)
 
 
 class ajaxPaymentOfflineActivity(BaseHandler):
