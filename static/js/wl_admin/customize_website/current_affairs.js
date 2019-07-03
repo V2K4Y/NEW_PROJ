@@ -9,6 +9,15 @@ function init() {
 
 function createCurrentAffair() {
     // Create current Affairs
+
+    function changeSelectToEditableSelect(id, message) {
+        // Make select box editable
+        $(`#${id}`).select2({
+            placeholder: message,
+            allowClear: true,
+        });
+    }
+
     if(!isPageDataFormValid()) {
         return;
     }
@@ -69,15 +78,6 @@ function createCurrentAffair() {
     init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
     changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
     changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
-
-    /********************* Utility Funcitons ***********************/
-    function changeSelectToEditableSelect(id, message) {
-        // Make select box editable
-        $(`#${id}`).select2({
-            placeholder: message,
-            allowClear: true,
-        });
-    }
 }
 
 function submitCurrentAffairs() {
@@ -98,7 +98,7 @@ function submitCurrentAffairs() {
     formData.append('img_src', $("#current_affair_img").val())
     // #########################################################################
     // Submit data
-    var url = `/api/v1/wl_admin/ajax_current_affairs`;
+    var url = `/wl_admin/customize_website/current_affairs`;
     $.ajax({
         type: 'POST',
         url: url,
@@ -172,6 +172,13 @@ function imageChangeHandlerButtonClick(btn_obj) {
 }
 
 function showAddedImage(input) {
+    function imageChangeHandlerImageFileChoosen(input_obj) {
+        // When image file has been choosen locally by client
+        $(input_obj).fadeOut(200);
+        $(input_obj).parent().find('img').fadeIn(200);
+        $(input_obj).parent().find('button').fadeIn(1500);
+    }
+
     var file;
     if (file = input.files[0]) {
         var reader = new FileReader();
@@ -181,13 +188,6 @@ function showAddedImage(input) {
             imageChangeHandlerImageFileChoosen(input);
         }
         reader.readAsDataURL(file);
-    }
-
-    function imageChangeHandlerImageFileChoosen(input_obj) {
-        // When image file has been choosen locally by client
-        $(input_obj).fadeOut(200);
-        $(input_obj).parent().find('img').fadeIn(200);
-        $(input_obj).parent().find('button').fadeIn(1500);
     }
 }
 
