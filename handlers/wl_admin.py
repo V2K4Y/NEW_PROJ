@@ -2993,6 +2993,8 @@ class ajaxPaymentActivity(BaseHandler):
         to_date = data['to_date']
         min_amount = data['min_amount']
         max_amount = data['max_amount']
+        transaction_id = data['transaciton_id']
+        user_info = data['user_info']
 
         ###################################################
         optional_q = []
@@ -3013,13 +3015,33 @@ class ajaxPaymentActivity(BaseHandler):
         if max_amount:
             q = 'PT.amount <= $%s' % str(len(optional_q)+1)
             optional_q.append(q); optional_q_args.append(max_amount)
+        # CASE: Transaction
+        if transaction_id:
+            transaction_id = '%' + transaction_id + '%'
+            q = 'PT.txnid ILIKE $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(transaction_id)
+        # CASE: User Info
+        if user_info:
+            if user_info.isdigit():
+                q = 'EU.user_phone ILIKE $%s' % str(len(optional_q) + 1)
+            else:
+                q = 'EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+            user_info = '%'+user_info+'%'
+            optional_q.append(q); optional_q_args.append(user_info)
+
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
         ###################################################
 
         if action == 'get_graph_data':
-            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-            q = "SELECT PT.amount::FLOAT, PT.date_created FROM eg_%s_payment_transactions AS PT %s ORDER BY date_created;" % (self.eg_hosttable_prefix, mod_optional_q)
+            q = '''
+                SELECT PT.amount::FLOAT, PT.date_created
+                FROM eg_%s_payment_transactions AS PT
+                INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                WHERE PT.coupon_id IS NULL %s
+                ORDER BY PT.date_created;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
             async with self.settings['pool'].acquire() as connection:
                 if mod_optional_q:
                     results = await connection.fetch(q, *optional_q_args)
@@ -3029,11 +3051,15 @@ class ajaxPaymentActivity(BaseHandler):
             return self.write_api_response(DS)
 
         if action == 'get_table_data':
-            mod_optional_q = "AND %s" % optional_q if optional_q else ""      # Additional modification to be done when its not empty
             page_no = int(data['page'])
             offset = (page_no - 1) * 50
             async with self.settings['pool'].acquire() as connection:
-                q_count = "SELECT COUNT(1) FROM eg_%s_payment_transactions AS PT WHERE coupon_id IS NULL %s" % (self.eg_hosttable_prefix, mod_optional_q)
+                q_count = '''
+                    SELECT COUNT(1) 
+                    FROM eg_%s_payment_transactions AS PT 
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id 
+                    WHERE coupon_id IS NULL %s
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
                     SELECT PT.txnid, PT.amount::FLOAT, PT.date_created, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name
                     FROM eg_%s_payment_transactions AS PT
