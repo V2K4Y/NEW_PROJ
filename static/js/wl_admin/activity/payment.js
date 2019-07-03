@@ -269,7 +269,7 @@ function generateRequestDS() {
         request_ds[html_id] = cleaned_val;
     });
 
-    var from_date = null, to_date = null;
+    var from_date = null, to_date = null;       // empty should always be null
     if($("#date_filter").val() != '') {
         var date_range = $("#date_filter").data('daterangepicker');
         from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
@@ -293,7 +293,7 @@ $("#max_amount").change(function () {
 });
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
-    $(this).val(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 $('#date_filter').on('cancel.daterangepicker', function(_, picker) {
     $(this).val('');
@@ -349,27 +349,21 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
 
 function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
-    var start = moment().subtract(29, 'days');
-    var end = moment();
     $('#date_filter').daterangepicker({
-        startDate: start,
-        endDate: end,
+        startDate: moment().subtract(30, 'days'),
+        endDate: moment(),
         ranges: {
            'Today': [moment(), moment()],
            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-           'This Week': [moment().startOf('week'), moment().endOf('week')],
            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
-           'This Month': [moment().startOf('month'), moment().endOf('month')],
            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-           'This Year': [moment().startOf('year'), moment().endOf('year')]
+           'Last 7 days': [moment().subtract(7, 'days'), moment()],
+           'Last 30 days': [moment().subtract(30, 'days'), moment()],
         },
         opens: 'right',
-        autoUpdateInput: false,
         locale: {
-            cancelLabel: 'Clear'
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
         }
-    }, function (start, end) {
-        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
     });
 }
 
