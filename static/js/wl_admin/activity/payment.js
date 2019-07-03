@@ -7,10 +7,9 @@ var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
 
 var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'min_amount', 'max_amount'];
+var TRANSACTION_GRAPH = null;
 
 window.onload = init();
-var JSON_DATA, FILTER_DATA;
-var TRANSACTION_GRAPH = null;
 
 function init() {
     initializeDateRangePicker();
@@ -20,15 +19,18 @@ function init() {
 function getPaymentDetails(page_id=1) {
     var url = "/api/v1/wl_admin/ajax_payment_activity";
     // #########################################################################
+    // Aggregate DS
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
+
+    // Validate form
     var form_handle = $('form');
     if (!form_handle[0].checkValidity() ) {
         form_handle.find(':submit').click();
         generateAlert(false, "Invalid filter data !");
         return;
     }
-    
+
     // #########################################################################
     if(page_id == 1) {
         // Update graph only if its page 1
@@ -73,7 +75,7 @@ function getPaymentDetails(page_id=1) {
                 if (TRANSACTION_GRAPH != null) {
                     // Destroy previous graph if exist 
                     TRANSACTION_GRAPH.destroy();
-                    $('#transactions_graph').fadeOut(500);
+                    $('#card_transactions_graph').fadeOut(500);
                 }
             }
             $("#total_amount").html('&#8377; ' + total_amount);
@@ -82,41 +84,42 @@ function getPaymentDetails(page_id=1) {
 
     // Update table data
     $.post(url+"?action=get_table_data", JSON.stringify(request_ds), function(response) {
-        JSON_DATA = response.result.data;
-
-        if(JSON_DATA['paged_results'].length) {
+        var json_data = response.result.data;
+        if(json_data['paged_results'].length) {
             // Draw paginated data on table
-            createTable(JSON_DATA['paged_results'], page_id);
-            // Update pagination numbers at with correct URLs
-            html = "";
-            var no_of_pages = Math.ceil(JSON_DATA['count'] / 50);
+            var html_table = generateTableHTML(json_data['paged_results'], page_id);
+            // Update pagination numbers with correct URLs
+            var html_footer = "";
+            var no_of_pages = Math.ceil(json_data['count'] / 50);
             var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
             $.each(pages_with_pagination, function(_, data){
                 if(isNaN(data)) {
-                    html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                    html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
-                    html += `
+                    html_footer += `
                         <li onclick="getPaymentDetails(${page_id});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
             });
-            html = `
+            html_footer = `
                 <nav aria-label="..." style="float:right;">
                     <ul class="pagination">
-                        ${html}
+                        ${html_footer}
                     </ul>
                 </nav>`;
-            $("#card_transactions_table .card-footer").html(html);
+            $('#table_data').html(html_table);                                              // Update table
+            $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
         } else {
             var html = `
                 <div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                     <div class="text-muted">No Activity</div>
                 </div>`;
-            $('#card_transactions_table table').html(html);
+            $('#table_data').html(html);                                                    // Update table
+            $("#card_transactions_table .card-footer").html('');                            // Update footer
         }
-        $('#card_transactions_table').fadeIn(500);
+        $('#card_transactions_table').fadeIn(500);                                          // Fade-in card
     });
 }
 
@@ -144,7 +147,7 @@ function resetFilters() {
     getPaymentDetails();
 };
 
-function createTable(FILTER_DATA, page_id = null) {
+function generateTableHTML(FILTER_DATA, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
     $.each(FILTER_DATA, function (index, da) {
@@ -163,14 +166,32 @@ function createTable(FILTER_DATA, page_id = null) {
                 </td>
             </tr>`;
     });
-    $('#card_transactions_table table tbody').html(html);
+    html = `
+        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Package Name</th>
+                        <th>Amount</th>
+                        <th>TXNID</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>${html}</tbody>
+            </table>
+        </div>`;
+    return html;
 }
 
 function createGraph(sales_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
 
     // Showing graph initially makes the graph animation visible
-    $('#transactions_graph').fadeIn(500);
+    $('#card_transactions_graph').fadeIn(500);
     if (TRANSACTION_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH.destroy();
@@ -184,7 +205,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
     */
     var points_area_constant = 10;
     var canvass_width = points_area_constant*sales_graph_ds['amount'].length;
-    var container_width = $('#transactions_graph .card-body').width();
+    var container_width = $('#card_transactions_graph .card-body').width();
     if (canvass_width > container_width) {
         $('.canvasAreaWrapper').css('width', canvass_width);
     } else {
@@ -194,7 +215,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
-    var myLineChart = new Chart($('#transactions_graph canvas'), {
+    var myLineChart = new Chart($('#card_transactions_graph canvas'), {
         responsive: true,
         type: 'line',
         data: {
@@ -271,40 +292,23 @@ $("#max_amount").change(function () {
     $("#min_amount").attr('max', $("#max_amount").val());
 });
 
-function initializeDateRangePicker() {
-    // Convert input object to daterangepicker object
-    // This allows to pick date range graphically
-    var start = moment().subtract(29, 'days');
-    var end = moment();
-    $('#date_filter').daterangepicker({
-        startDate: start,
-        endDate: end,
-        ranges: {
-           'Today': [moment(), moment()],
-           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-           'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-           'This Month': [moment().startOf('month'), moment().endOf('month')],
-           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-           'Last Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-        },
-        opens: 'right',
-        autoUpdateInput: false,
-        locale: {
-            cancelLabel: 'Clear'
-        }
-    }, createDateRange);
-
-    function createDateRange(start, end) {
-        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
-    }
-}
-
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     $(this).val(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
 });
 $('#date_filter').on('cancel.daterangepicker', function(_, picker) {
     $(this).val('');
 });
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
 // ####################################################################################################
 
 
@@ -341,6 +345,32 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     });
     sales_graph_ds['amount'].push(prev_amount);
     sales_graph_ds['date'].push(prev_date);
+}
+
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    var start = moment().subtract(29, 'days');
+    var end = moment();
+    $('#date_filter').daterangepicker({
+        startDate: start,
+        endDate: end,
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'This Week': [moment().startOf('week'), moment().endOf('week')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')]
+        },
+        opens: 'right',
+        autoUpdateInput: false,
+        locale: {
+            cancelLabel: 'Clear'
+        }
+    }, function (start, end) {
+        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+    });
 }
 
 function getPaginationArrayWithDots(current, last) {
