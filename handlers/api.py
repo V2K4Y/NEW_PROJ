@@ -2650,6 +2650,7 @@ class TakeFeedBack_FromUsers(BaseHandler):
             DS['msg'] = 'Incomplete details'
         self.write_api_response(DS)
 
+
 # Leads form submit
 class LeadsForm1Submit(BaseHandler):
     @authenticated
