@@ -146,9 +146,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.load = function() {
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
-		// if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
-		// 	$scope.show_pk();
-		// }
 	}
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
@@ -207,21 +204,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
         });
 	}
 
-	$scope.check_l5_zero = function () {
-		if($scope.sub_data.L4.length == 0) {
-			$scope.zero_L5 = true;
-		}
-		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
-			if ($scope.sub_data.L4[i].L5.length > 0) {
-				$scope.zero_L5 = false;
-				break;
-			}
-			else {
-				$scope.zero_L5 = true;
-			}
-		}
-	}
-
 	$scope.load_another_data = function(sub_name, next_url) {
 		$scope.zero_test = 0;
 		$scope.moreValue = $scope.ajaxLoading = false;
@@ -237,6 +219,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.get_test_details("GET", next_url, sub_name);
 		}
 	}
+
+	$scope.check_l5_zero = function () {
+		if($scope.sub_data.L4.length == 0) {
+			$scope.zero_L5 = true;
+		}
+		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+			if ($scope.sub_data.L4[i].L5.length > 0) {
+				$scope.zero_L5 = false;
+				break;
+			}
+			else {
+				$scope.zero_L5 = true;
+			}
+		}
+	}
+
 	$scope.show_pk = function(){
 		$scope.pk = true;
 		current_subdata_id = $scope.sub_data.id;
@@ -264,7 +262,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.load_packages();
 		}
 	}
-	$scope.close_pk = function(){$scope.pk = false;}
+	
+	$scope.close_pk = function(){
+		$scope.pk = false;
+	}
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
@@ -685,7 +686,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return Math.floor(Math.random()*(max-min+1)+min);
 	};
 	$scope.readMore = function () {
-		// var divHeight = $(".intro_div").height();
 		$("#firstAbout").css('max-height', 'unset');
 		$('#read_more').hide();
 	};

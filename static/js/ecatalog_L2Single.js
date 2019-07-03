@@ -14,8 +14,7 @@
 			if (distance < 100) {
 				scrollTo(0, stopY); return;
 			}
-			var speed = 20; //Math.round(distance / 100);
-			// if (speed >= 20) speed = 20;
+			var speed = 20;
 			var step = Math.round(distance / 25);
 			var leapY = stopY > startY ? startY + step : startY - step;
 			var timer = 0;
@@ -505,7 +504,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
 				}
 			});
-			// $scope.setSideBarPosition();
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
@@ -544,7 +542,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.updateCord = function () {
 		$timeout(function(arg = null) {
-			// $scope.top = $('#sidebar').offset().top - parseFloat($('#sidebar').css('marginTop').replace(/auto/, 0));
 			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
 			if(arg != null) {
@@ -673,7 +670,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return Math.floor(Math.random()*(max-min+1)+min);
 	};
 	$scope.readMore = function () {
-		// var divHeight = $(".intro_div").height();
 		$(".intro_div").css('max-height', 'unset');
 		$('#read_more').hide();
 		$scope.setSideBarPosition();

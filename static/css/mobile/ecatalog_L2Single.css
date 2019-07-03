@@ -1313,9 +1313,7 @@ padding: 0 0 0 27px;
   margin-bottom: 20px;
 }
 .getTs_off {
-  /*background: #052079;*/
   text-align: center;
-  /*padding: 20px 15px;*/
   margin: 30px 0;
 }
 .getTs_Heading {
@@ -1472,7 +1470,6 @@ padding: 0 0 0 27px;
   }
   
   .getTs_off {
-    /*padding: 17px 10px;*/
     margin: 15px 0;
   }
   .getTs_Heading {
@@ -1649,7 +1646,6 @@ padding: 0 0 0 27px;
 @media (min-width: 300px) and (max-width: 767px) {
   .exam_course_pattern {
     overflow: hidden;
-    /* padding: 10px 0 0 0; */
   }
  }
 
