@@ -1027,7 +1027,8 @@ CREATE TABLE eg_%s_offline_payment_session (
 '''
 This stores record of current affairs
   • title           : Title of current affiar
-  • content         : description of current affair including images
+  • content         : description of current affair including 
+  • TODO            : l0_id can be removed in the future as l2_id is also stored in eg_current_affair_tags which can be used to get the same l0_id.
 '''
 eg_current_affairs = '''
 CREATE TABLE eg_%s_current_affairs (
