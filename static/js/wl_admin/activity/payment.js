@@ -78,7 +78,7 @@ function getPaymentDetails(page_id=1) {
                     $('#card_transactions_graph').fadeOut(500);
                 }
             }
-            $("#total_amount").html('&#8377; ' + total_amount);
+            $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en"));
        });
     }
 
