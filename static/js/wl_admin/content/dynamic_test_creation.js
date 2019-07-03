@@ -257,6 +257,14 @@ function showSelectedL5OverviewPage() {
 
 function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
     // Present all question of selected sec_id in new card
+
+    function random(val) {
+        // function to generate same random values every time
+        var seed = 1;
+        var r = Math.PI * (val ^ seed);
+        return Math.floor((r - Math.floor(r)) * 1000);
+    }
+
     $("#step_selected_l5_overview").fadeOut(400, function() {
         var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id][1]);
         // Generate card-header
@@ -267,17 +275,27 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
         $.each(json_data['sec_details'], function(_, sec) {
             if(sec['sec_id'] == sec_id) {
                 var difficulty_level = ['Easy', 'Medium', 'Hard'];
-                var difficulty_level_bg_color = ['success', 'warning', 'danger'];
-
+                var difficulty_level_bg_color = ['success', 'primary', 'danger'];
                 $.each(sec.sec_questions, function(idx, question_details) {
                     var checked = "";
                     var question_id = question_details.qid;
-                    var random_val = random(l5_id + idx);
+                    var q_string = Object.values(question_details.que).sort()[0].q_string;
+                    var question_len = q_string.length;
+                    var random_val = random(question_len + idx) % 100;
+                    if(random_val < 65) {
+                        // 65% questions should be easy
+                        random_val = 0;
+                    } else if(random_val < 90) {
+                        // 25% question should be medium
+                        random_val = 1;
+                    } else {
+                        // 10% question should be difficult
+                        random_val = 2;
+                    }
                     // Check if question is already selected, if so mark it checked.
                     if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id]) && (L5_SELECTION_DS[l5_id][sec_id]['qid'].has(question_id))) {
                         checked = "checked";
                     }
-                    var q_string = Object.values(question_details.que).sort()[0].q_string;
                     html += `
                         <tr>
                             <td class="text-center">
@@ -285,9 +303,9 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                             </td>
                             <td>${q_string}</td>
                             <td>
-                                <button class="btn btn-sm btn-${difficulty_level_bg_color[random_val % 3]} btn-pill" type="button" style="pointer-events: none;">
-                                    <span class="question_difficulty">${difficulty_level[random_val % 3]}</span>
-                                </button>
+                                <span class="badge badge-${difficulty_level_bg_color[random_val % 3]} question_difficulty">
+                                    ${difficulty_level[random_val % 3]}
+                                </span>
                             </td>
                         </tr>`;
                 });
@@ -310,13 +328,6 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
         $('#step_question_selection .card-body').html(html);
         $("#step_question_selection").fadeIn();
     });
-
-    function random(val) {
-        // function to generate same random values every time
-        var seed = 1;
-        var r = Math.PI * (val ^ seed);
-        return Math.floor((r - Math.floor(r)) * 1000);
-    }
 }
 
 function showFinalTestOverview() {
