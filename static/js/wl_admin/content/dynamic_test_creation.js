@@ -303,8 +303,8 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                             </td>
                             <td>${q_string}</td>
                             <td>
-                                <span class="badge badge-${difficulty_level_bg_color[random_val % 3]} question_difficulty">
-                                    ${difficulty_level[random_val % 3]}
+                                <span class="badge badge-${difficulty_level_bg_color[random_val]} question_difficulty">
+                                    ${difficulty_level[random_val]}
                                 </span>
                             </td>
                         </tr>`;
