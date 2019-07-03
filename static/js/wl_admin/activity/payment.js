@@ -97,7 +97,7 @@ function getPaymentDetails(page_id=1) {
                     html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     html_footer += `
-                        <li onclick="getPaymentDetails(${page_id});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <li onclick="getPaymentDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
