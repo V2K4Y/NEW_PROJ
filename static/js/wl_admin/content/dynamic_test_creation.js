@@ -4,6 +4,7 @@ var NEW_CREATED_L5_DS = {};             // Used to capture the configuration of 
 var BUCKET_L5_QDATA_MAP = {};           // Hold the store the raw QDATA string for the selected L5
 var L5_SELECTION_DS = {};               // Used to capture the question selection made for each L5
 var LANG_MAP = {};                      // Keeps the JSON data of language map obtained in API call
+var ROW_CBOX_FUNC_PREV_CALL_TIME = 0    // Usage is extensively documented in function "rowClickHighlightCheckbox()"
 
 window.onload = init();
 
@@ -296,10 +297,11 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                     if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id]) && (L5_SELECTION_DS[l5_id][sec_id]['qid'].has(question_id))) {
                         checked = "checked";
                     }
+                    // If you are wondering why "rowClickHighlightCheckbox()" is used twice, check function definition body for extensive documentation.
                     html += `
-                        <tr style="cursor: pointer;" onclick="rowHighlightChcekbox(this)">
+                        <tr style="cursor: pointer;" onclick="rowClickHighlightCheckbox(this)">
                             <td class="text-center">
-                                <input class="question_checkbox" name="${l5_id}_${sec_id}_${question_id}" type="checkbox" ${checked}>
+                                <input class="question_checkbox" name="${l5_id}_${sec_id}_${question_id}" type="checkbox" onclick="rowClickHighlightCheckbox(this)" ${checked}>
                             </td>
                             <td>${q_string}</td>
                             <td class="text-center">
@@ -621,10 +623,23 @@ function toggleQuestionSelection() {
     });
 }
 
-function rowHighlightChcekbox(obj) {
-    // This function is intended to make the checkbox area to as the entire table row it belongs to
-    if(obj.type !== 'checkbox') {
-        $(':checkbox', obj).trigger('click');
+function rowClickHighlightCheckbox(obj) {
+    /*
+    We have made the entire row to catch click event and trigger checkbox select.
+    This becomes an issue when checkbox is itself clicked as the natural behaviour of checkbox selection gets reversed because
+    parent container will trigger this function of toggling as well.
+
+    So when a checkbox is clicked we call this function to register the time of first call, without doing anything to the state of checkbox.
+    Then as the event propogates and parent element also calls this function it will do nothing because the time difference will be almost 0.
+
+    An alternate idea of using event listeners won't be feasible as the DOM elements are dynamic.
+    */
+    if ((Date.now() - ROW_CBOX_FUNC_PREV_CALL_TIME) > 150) {
+        if(obj.type !== 'checkbox') {
+            var checkbox = $(obj).find(':checkbox');
+            $(checkbox).prop("checked", !$(checkbox).prop("checked"));
+        }
+        ROW_CBOX_FUNC_PREV_CALL_TIME = Date.now();
     }
 }
 
