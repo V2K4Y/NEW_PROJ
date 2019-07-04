@@ -257,6 +257,14 @@ function showSelectedL5OverviewPage() {
 
 function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
     // Present all question of selected sec_id in new card
+
+    function random(val) {
+        // function to generate same random values every time
+        var seed = 1;
+        var r = Math.PI * (val ^ seed);
+        return Math.floor((r - Math.floor(r)) * 1000);
+    }
+
     $("#step_selected_l5_overview").fadeOut(400, function() {
         var json_data = JSON.parse(BUCKET_L5_QDATA_MAP[l5_id][1]);
         // Generate card-header
@@ -266,33 +274,52 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
         var html = "";
         $.each(json_data['sec_details'], function(_, sec) {
             if(sec['sec_id'] == sec_id) {
+                var difficulty_level = ['Easy', 'Medium', 'Hard'];
+                var difficulty_level_bg_color = ['success', 'primary', 'danger'];
                 $.each(sec.sec_questions, function(idx, question_details) {
                     var checked = "";
                     var question_id = question_details.qid;
+                    var q_string = Object.values(question_details.que).sort()[0].q_string;
+                    var question_len = q_string.length;
+                    var random_val = random(question_len + idx) % 100;
+                    if(random_val < 65) {
+                        // 65% questions should be easy
+                        random_val = 0;
+                    } else if(random_val < 90) {
+                        // 25% question should be medium
+                        random_val = 1;
+                    } else {
+                        // 10% question should be difficult
+                        random_val = 2;
+                    }
                     // Check if question is already selected, if so mark it checked.
                     if((l5_id in L5_SELECTION_DS) && (sec_id in L5_SELECTION_DS[l5_id]) && (L5_SELECTION_DS[l5_id][sec_id]['qid'].has(question_id))) {
                         checked = "checked";
                     }
-                    var q_string = Object.values(question_details.que).sort()[0].q_string;
                     html += `
-                        <tr>
+                        <tr style="cursor: pointer;" onclick="rowHighlightChcekbox(this)">
                             <td class="text-center">
                                 <input class="question_checkbox" name="${l5_id}_${sec_id}_${question_id}" type="checkbox" ${checked}>
                             </td>
                             <td>${q_string}</td>
+                            <td class="text-center">
+                                <span class="badge badge-${difficulty_level_bg_color[random_val]}">
+                                    ${difficulty_level[random_val]}
+                                </span>
+                            </td>
                         </tr>`;
                 });
             }
         });
         html = `
-            <table class="table table-responsive-sm table-bordered mb-0">
+            <table class="table table-responsive-sm table-bordered table-hover mb-0">
                 <thead class="thead-light">
-                    <tr>
-                        <th class="text-center">
-                            <div><input type="checkbox" onclick="toggleQuestionSelection()"></div>
-                            <div>Toggle Selection</div>
+                    <tr class="text-center">
+                        <th>
+                            <button class="btn btn-block btn-light" type="button" onclick="toggleQuestionSelection()">Toggle</button>
                         </th>
                         <th>Questions</th>
+                        <th>Difficulty</th>
                     </tr>
                 </thead>
                 <tbody >${html}</tbody>
@@ -461,7 +488,7 @@ function updateQuestionSelectionDS() {
         }
     });
     // Remove the sec_id if it doesn't contains questions.
-    // This is helpful when after selecting questions, in the next roud of editing those selection are removed.
+    // This is helpful question selection is done, and in the next roud of editing those selection are removed.
     // In such cases "destination_section_id" would still be carrying the old "destination_section_id" which will be of no use
     if(!L5_SELECTION_DS[l5_id][sec_id]['qid'].size) {
         delete L5_SELECTION_DS[l5_id][sec_id];
@@ -592,6 +619,13 @@ function toggleQuestionSelection() {
     $('#step_question_selection .question_checkbox').each(function(_, checkbox) {
         $(checkbox).prop("checked", !$(checkbox).prop("checked"));
     });
+}
+
+function rowHighlightChcekbox(obj) {
+    // This function is intended to make the checkbox area to as the entire table row it belongs to
+    if(obj.type !== 'checkbox') {
+        $(':checkbox', obj).trigger('click');
+    }
 }
 
 function getNewlyAddedL5SectionData() {
