@@ -319,13 +319,13 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
     var unit_function_map = {
         'day': function getCurrentDate(date) {
-            return moment(date).format('YYYY-MM-DD');
+            return moment(date).format('YYYY-MM-DD');                       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
             },
         'month': function getCurrentMonth(date) {
-            return moment(date).startOf('month').format('YYYY-MM-DD');
+            return moment(date).startOf('month').format('YYYY-MM-DD');      // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
             },
         'year': function getCurrentYear(date) {
-            return moment(date).startOf('year').format('YYYY-MM-DD');
+            return moment(date).startOf('year').format('YYYY-MM-DD');       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
             }
         }
     var prev_amount = 0;
@@ -384,7 +384,10 @@ function getPaginationArrayWithDots(current, last) {
 
 function localDatetimeString(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");          // Get the proper format of date i.e (YYYY MM DD hh:mm:ss UTC)
+    
+    // Get the proper format of date i.e (YYYY MM DD hh:mm:ss UTC). Here timezone offset which is provided in date should be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
