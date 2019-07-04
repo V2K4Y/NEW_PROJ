@@ -385,7 +385,7 @@ function getPaginationArrayWithDots(current, last) {
 function localDatetimeString(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     
-    // Get the proper format of date i.e (YYYY MM DD hh:mm:ss UTC). Here timezone offset which is provided in date should be omitted.
+    // Get the proper format of date i.e (YYYY MM DD hh:mm:ss UTC). Here timezone offset, which is provided in date should be omitted.
     date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
 
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
@@ -393,7 +393,8 @@ function localDatetimeString(date) {
 }
 
 function getTimeDifferenceFromCurrentTime(date) {
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");          // Get the proper format of date i.e (YYYY MM DD hh:mm:ss UTC)
+    // Get the proper format of date i.e (YYYY MM DD hh:mm:ss UTC). Here timezone offset, which is provided in date should be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
     var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
