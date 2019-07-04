@@ -297,12 +297,12 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
                         checked = "checked";
                     }
                     html += `
-                        <tr>
+                        <tr style="cursor: pointer;" onclick="rowHighlightChcekbox(this)">
                             <td class="text-center">
                                 <input class="question_checkbox" name="${l5_id}_${sec_id}_${question_id}" type="checkbox" ${checked}>
                             </td>
                             <td>${q_string}</td>
-                            <td>
+                            <td class="text-center">
                                 <span class="badge badge-${difficulty_level_bg_color[random_val]}">
                                     ${difficulty_level[random_val]}
                                 </span>
@@ -312,12 +312,11 @@ function showQuestionsOverviewPage(l5_id, sec_id, sec_name) {
             }
         });
         html = `
-            <table class="table table-responsive-sm table-bordered mb-0">
+            <table class="table table-responsive-sm table-bordered table-hover mb-0">
                 <thead class="thead-light">
-                    <tr>
-                        <th class="text-center">
-                            <div><input type="checkbox" onclick="toggleQuestionSelection()"></div>
-                            <div>Toggle Selection</div>
+                    <tr class="text-center">
+                        <th>
+                            <button class="btn btn-block btn-light" type="button" onclick="toggleQuestionSelection()">Toggle</button>
                         </th>
                         <th>Questions</th>
                         <th>Difficulty</th>
@@ -489,7 +488,7 @@ function updateQuestionSelectionDS() {
         }
     });
     // Remove the sec_id if it doesn't contains questions.
-    // This is helpful when after selecting questions, in the next roud of editing those selection are removed.
+    // This is helpful question selection is done, and in the next roud of editing those selection are removed.
     // In such cases "destination_section_id" would still be carrying the old "destination_section_id" which will be of no use
     if(!L5_SELECTION_DS[l5_id][sec_id]['qid'].size) {
         delete L5_SELECTION_DS[l5_id][sec_id];
@@ -620,6 +619,13 @@ function toggleQuestionSelection() {
     $('#step_question_selection .question_checkbox').each(function(_, checkbox) {
         $(checkbox).prop("checked", !$(checkbox).prop("checked"));
     });
+}
+
+function rowHighlightChcekbox(obj) {
+    // This function is intended to make the checkbox area to as the entire table row it belongs to
+    if(obj.type !== 'checkbox') {
+        $(':checkbox', obj).trigger('click');
+    }
 }
 
 function getNewlyAddedL5SectionData() {
