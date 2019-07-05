@@ -2559,10 +2559,6 @@ class ContentAllTest(BaseHandler):
     async def post(self):
         action = self.get_argument('action', None)
         if action == 'get_test_details':
-            DS = {
-                'test_count': 0,
-                'paged_results': [],
-            }
             data = escape.json_decode(self.request.body)
 
             page_no = int(data['page'])
