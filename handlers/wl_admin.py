@@ -2551,6 +2551,51 @@ class ajaxContentDelete(BaseHandler):
                 resp['action'] = 'no_reload'
         return self.write(resp)
 
+class ContentAllTest(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
+
+    async def post(self):
+        action = self.get_argument('action', None)
+        if action == 'get_test_details':
+            DS = {
+                'test_count': 0,
+                'paged_results': [],
+            }
+            data = escape.json_decode(self.request.body.decode('utf-8'))
+
+            page_no = int(data['page'])
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q_condition = '''
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
+                    WHERE ETM.origin_wl_id=$1
+                    ''' % (self.eg_hosttable_prefix)
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_tests AS ET
+                    %s
+                    ''' % q_condition
+                q_data = '''
+                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name, ET.ID
+                    FROM eg_tests AS ET
+                    %s
+                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity LIMIT %s OFFSET %s;
+                    ''' % (q_condition, 50, offset)
+                res = await connection.fetch(q_data, self.eg_hosttable_prefix)
+                count = await connection.fetchval(q_count, self.eg_hosttable_prefix)
+
+            DS['paged_results'] = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
+            DS['count'] = count
+            self.write_api_response(DS)
+
 
 class ajaxPackages(BaseHandler):
     @userLevel6

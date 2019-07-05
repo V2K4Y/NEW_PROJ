@@ -1,0 +1,33 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    th, td {
+        vertical-align: middle !important;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card" style="display: none;" id="card_test_details">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Exams</strong>
+            </div>
+            <div class="card-body">
+                <!-- Table -->
+                <div id="table_data">
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/content/all_test.js') }}"></script>
+{% end %}
