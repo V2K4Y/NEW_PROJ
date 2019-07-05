@@ -2587,7 +2587,7 @@ class ContentAllTest(BaseHandler):
                     ''' % (q_condition, 50, offset)
                 res = await connection.fetch(q_data, self.eg_hosttable_prefix)
                 count = await connection.fetchval(q_count, self.eg_hosttable_prefix)
-
+            DS = dict()
             DS['paged_results'] = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
             DS['count'] = count
             self.write_api_response(DS)
