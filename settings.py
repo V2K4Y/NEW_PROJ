@@ -599,9 +599,11 @@ async def userTestAccessEligibility(self, test_id):
     '''
     async with self.settings['pool'].acquire() as connection:
         ##############################################################################
-        # If its the priviledged client domain, and user has access level  <= 7. Allow access to them
-        # Otherwise we might need to allot packages to all the people in operations team
-        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.access_level <= 7:
+        # If the test is owned by the client domain, and user has access level  <= 7, allow access.
+        # These are elevated users like admin and content publishers
+        q = "SELECT COUNT(1) FROM eg_test_meta WHERE ID=$1 AND origin_wl_id=$2;"
+        test_owner_domain = await connection.fetchval(q, test_id, self.eg_hosttable_prefix)
+        if test_owner_domain and self.access_level <= 7:
             return (True, "", "")
         ##############################################################################
         # Limit users to open max unique tests per day
