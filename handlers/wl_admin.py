@@ -2563,7 +2563,7 @@ class ContentAllTest(BaseHandler):
                 'test_count': 0,
                 'paged_results': [],
             }
-            data = escape.json_decode(self.request.body.decode('utf-8'))
+            data = escape.json_decode(self.request.body)
 
             page_no = int(data['page'])
             offset = (page_no - 1) * 50
@@ -3019,7 +3019,7 @@ class ajaxPaymentActivity(BaseHandler):
     @userLevel5
     async def post(self):
         action = self.get_argument('action')
-        data = escape.json_decode(self.request.body.decode('utf-8'))
+        data = escape.json_decode(self.request.body)
         '''
         Incoming data is of following format:
             • from_date

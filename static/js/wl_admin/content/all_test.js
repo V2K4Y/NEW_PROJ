@@ -55,10 +55,10 @@ function getTestDetails(page_id=1) {
     });
 }
 
-function generateTableHTML(FILTER_DATA, page_id = null) {
+function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
-    $.each(FILTER_DATA, function (index, data) {
+    $.each(filter_data, function (index, data) {
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
