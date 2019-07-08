@@ -4,7 +4,6 @@ from collections import OrderedDict
 from datetime import datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
-import bleach
 
 import aiohttp
 from dateutil import tz
@@ -1678,10 +1677,10 @@ class CurrentAffairs(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                title = bleach.clean(self.get_body_argument('current_affair_title') or "")
+                title = self.get_body_argument('current_affair_title')
                 tags = self.get_body_arguments('l2_tag')
                 content = {
-                    "description": bleach.clean(self.get_body_argument('current_affair_desc') or ""),
+                    "description": self.get_body_argument('current_affair_desc'),
                     "img": self.get_body_argument('img_src')
                 }
                 content = escape.json_encode(content)
