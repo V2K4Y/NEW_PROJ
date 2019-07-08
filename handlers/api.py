@@ -2381,7 +2381,7 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
     auth_data = 'grant_type=client_credentials'
     async with aiohttp.ClientSession() as session:
         auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
-    if auth:
+    if auth.status == 200:
         auth_response = await auth.json()
         # print(auth_response)
         if 'error' in auth_response:
@@ -2403,7 +2403,7 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
         }
         async with aiohttp.ClientSession() as session:
             order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
-        if order:
+        if order.status == 201:
             order_response = await order.json()
             if 'error' in order_response:
                 return None
@@ -2552,7 +2552,7 @@ class PaypalPostPayment(BaseHandler):
         auth_data = 'grant_type=client_credentials'
         async with aiohttp.ClientSession() as session:
             auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
-        if auth:
+        if auth.status == 200:
             auth_response = await auth.json()
             if 'error' in auth_response:
                 return self.write_api_response(0)
@@ -2563,7 +2563,7 @@ class PaypalPostPayment(BaseHandler):
             }
             async with aiohttp.ClientSession() as session:
                 payment = await session.post(os.getenv('PAYPAL_ORDER_API') + order_id +'/capture', headers=headers)
-            if payment:
+            if payment.status == 201:
                 payment_response = await payment.json()
                 if 'name' in payment_response:
                     return self.write_api_response(0)
