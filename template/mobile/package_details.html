@@ -227,12 +227,12 @@
 											</li>
 											{% end %}
 											{% if r_data.get('whitelabel_priviledge_client') %}
-											<li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
+											<!-- <li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
 													<span class="payMethodTabs"></span>
 														Cash on Delivery
 												</a>
-											</li>
+											</li> -->
 											{% end %}
 											<li class="Pay_ePay" ng-if="false">
 												<a data-toggle="tab" href="#epay" aria-expanded="false">
@@ -252,7 +252,7 @@
 												<div id="paytm" class="tab-pane fade">
 												</div>
 												{% if r_data.get('whitelabel_priviledge_client') %}
-												<div id="COD" class="tab-pane fade" ng-show="totalPrice >= 499">
+												<!-- <div id="COD" class="tab-pane fade" ng-show="totalPrice >= 499">
 													<h3 class="paymentHeading">Cash on delivery (CoD)</h3>
 													<form class="Ts_paylogin_Form offline_payment" ng-submit="init_COD(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone)">
 														<div class="row">
@@ -302,7 +302,7 @@
 															<br /><br />
 														</center>
 													</div>
-												</div>
+												</div> -->
 												{% end %}
 												<div id="epay" class="tab-pane fade">
 													
