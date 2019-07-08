@@ -2562,6 +2562,7 @@ class PaypalPostPayment(BaseHandler):
             async with aiohttp.ClientSession() as session:
                 payment = await session.post(os.getenv('PAYPAL_ORDER_API') + order_id +'/capture', headers=headers)
             # For successful payment capture, PayPal sends 201 response code.
+            # Error reference: https://developer.paypal.com/docs/api/reference/api-responses/#http-status-codes
             if payment.status == 201:
                 payment_response = await payment.json()
                 if payment_response['status'] == 'COMPLETED':
