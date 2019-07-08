@@ -54,15 +54,18 @@ function createCurrentAffair() {
             </div>
             <div class="form-group row">
                 <label class="col-md-3 col-form-label" for="text-input">Image :</label>
-                <div class="col-md-8">
-                    <!-- To show old existing file, or locally selected file yet to be uploaded -->
-                    <button class="btn btn-sm btn-warning" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
-                    <img class="img-responsive" style="max-height: 80px; max-width: 120px;" />
-                    <!-- For new file -->
-                    <input type="file" name="current_affair_img" id="current_affair_img" style="display: none" onchange="showAddedImage(this);">
+                <div class="col-md-2 text-center">
+                    <input type="file" name="current_affair_img" onchange="showAddedImage(this);" required>
+                    <!-- Sample display of image -->
+                    <div class="image_hover_container text-center" id="sample_image_container" style="display: none;">
+                        <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
+                        <div>
+                            <button class="btn btn-sm btn-warning" type="button" onclick="changeExistingImage()">Change</button>
+                        </div>
+                    </div>
                 </div>
-                <!-- Old file -->
-                <input class="form-control" type="text" name="current_affair_img" id="current_affair_img" style="display: none">
+                <!-- Old file. Its value gets updated, when offer gets edited. -->
+                <input type="text" name="old_image" value="" style="display: none">
             </div>
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Description :</label>
@@ -98,7 +101,7 @@ function submitCurrentAffairs() {
     // #########################################################################
     // Append `l0_id` in POST form data.
     formData.append('l0_id', l0_id);
-    formData.append('img_src', $("#current_affair_img").val())
+    formData.append('img_src', $(`#sample_image_container img`).prop('src'))
     // #########################################################################
     // Submit data
     var url = `/wl_admin/customize_website/current_affairs`;
@@ -167,28 +170,24 @@ function update_L2_TagDropdown(l1_id) {
     });
 }
 
-function imageChangeHandlerButtonClick(btn_obj) {
-    // When the button to change image is clicked
-    $(btn_obj).fadeOut(200);
-    $(btn_obj).parent().find('img').fadeOut(200);
-    $(btn_obj).parent().find('input').fadeIn(1500);
+function changeExistingImage() {
+    $(`#sample_image_container img`).prop('src', '');                   // Clean the "src" for "img"
+    $(`#sample_image_container`).hide();                                // Hide the sample image container
+    $(`input[name='current_affair_img'`).val('');                       // Clear the existing value due to previous upload
+    $(`input[name='old_image'`).val('');                                // Clear old image that might have a stored value, if offer was getting edited
+    $(`input[name='current_affair_img'`).prop("disabled", false);       // Enable in-case it got disabled when editing offer was being done, and it got disabled by "edit_case_callback"
+    $(`input[name='current_affair_img'`).fadeIn();                      // Show the file upload 
 }
 
 function showAddedImage(input) {
-    function imageChangeHandlerImageFileChoosen(input_obj) {
-        // When image file has been choosen locally by client
-        $(input_obj).fadeOut(200);
-        $(input_obj).parent().find('img').fadeIn(200);
-        $(input_obj).parent().find('button').fadeIn(1500);
-    }
-
+    // On image upload shows a live display of it
     var file;
     if (file = input.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-            var img_handle = $(input).parent().find('img');
-            img_handle.attr('src', e.target.result);
-            imageChangeHandlerImageFileChoosen(input);
+            $(`#sample_image_container img`).attr( 'src', e.target.result);
+            $(input).fadeOut(200);
+            $(`#sample_image_container`).fadeIn(200);
         }
         reader.readAsDataURL(file);
     }
