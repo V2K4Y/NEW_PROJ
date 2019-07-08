@@ -305,9 +305,13 @@ class EC_L3(BaseHandler):
                     (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res_stat = await connection.fetchrow(q, L2_id)
-                stat[0] = res_stat['tests_available']
-                stat[1] = res_stat['tests_taken']
-                stat[2] = res_stat['total_users']
+                if res_stat is None:
+                    # This happens when the L2 is newly created and we don't have any L5s listed in it.
+                    stat = [0, 0, 0]
+                else:
+                    stat[0] = res_stat['tests_available']
+                    stat[1] = res_stat['tests_taken']
+                    stat[2] = res_stat['total_users']
 
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
