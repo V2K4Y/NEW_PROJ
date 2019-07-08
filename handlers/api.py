@@ -2405,12 +2405,10 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
             order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
         if order.status == 201:
             order_response = await order.json()
-            if 'error' in order_response:
-                return None
             self.write_api_response({'orderId':order_response['id']})
-            # print( order_response['id'])
-            # return None
             return order_response['id']
+        else:
+            return None
 
 
 class ZeroAmountPostPayment(BaseHandler):
@@ -2563,18 +2561,15 @@ class PaypalPostPayment(BaseHandler):
             }
             async with aiohttp.ClientSession() as session:
                 payment = await session.post(os.getenv('PAYPAL_ORDER_API') + order_id +'/capture', headers=headers)
+            # For successful payment capture, PayPal sends 201 response code.
             if payment.status == 201:
                 payment_response = await payment.json()
-                if 'name' in payment_response:
-                    return self.write_api_response(0)
                 if payment_response['status'] == 'COMPLETED':
                     return await awaitPaymentSuccess(self, payment_response['id'], payment_response['purchase_units'][0]['payments']['captures'][0]['amount']['value'])
                 else:
-                    # Response according to device mechanism on failure
-                    if self.x_device_auth_mech == 'header_based':
-                        return self.write_api_response("", False, 'Failed!')
-                    else:
-                        return self.write_api_response(0)
+                    return self.write_api_response(0)
+            else:
+                return self.write_api_response(0)
 
 async def awaitPaymentSuccess(self, gateway_txnid, amount):
     '''
