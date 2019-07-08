@@ -21,6 +21,9 @@ function createCurrentAffair() {
     if(!isPageDataFormValid()) {
         return;
     }
+    var l0_name = $('#L0').find('option:selected').text();
+    var html_header = `<i class="fa fa-align-justify"></i><strong>${l0_name}</strong>`
+    $('#create_current_affairs .card-header').html(html_header);
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
             <div class="form-group row mt-2" style="display: none">
@@ -110,7 +113,7 @@ function submitCurrentAffairs() {
             // Generate Alert
             if(resp.status) {
                 generateAlert(true, "Saved successfully");
-                $("#create_current_affairs .back").click(); // if submitted successfully, go to create Current Affair home page
+                $("#create_current_affairs .back").click();                     // if submitted successfully, go to create Current Affair home page
             } else {
                 generateAlert(false, resp.msg);
             }

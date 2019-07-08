@@ -1686,15 +1686,15 @@ class CurrentAffairs(BaseHandler):
                 }
                 content = escape.json_encode(content)
                 q1 = '''
-                    INSERT INTO eg_%s_current_affairs (l0_id, title, content, user_id, origin_wl_id)
+                    INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id)
                     VALUES ($1, $2, $3, $4, $5) 
                     RETURNING ID::INTEGER;
-                    ''' % self.eg_hosttable_prefix
+                    '''
 
                 q2 = ''' 
-                    INSERT INTO eg_%s_current_affair_tags (current_affair_id, l2_id)
+                    INSERT INTO eg_current_affair_tags (current_affair_id, l2_id)
                     VALUES ($1, $2);
-                    ''' % self.eg_hosttable_prefix
+                    '''
                 # Insert Current Affair data in current_affairs table
                 current_affair_id = await connection.fetchval(q1, l0_id, title, content, self.current_user, self.eg_hosttable_prefix)
                 # Insert all tags in current_affair_tags table

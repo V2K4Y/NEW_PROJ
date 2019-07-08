@@ -1031,7 +1031,7 @@ This stores record of current affairs
   • TODO            : l0_id can be removed in the future as l2_id is also stored in eg_current_affair_tags which can be used to get the same l0_id.
 '''
 eg_current_affairs = '''
-CREATE TABLE eg_%s_current_affairs (
+CREATE TABLE eg_current_affairs (
     ID SERIAL NOT NULL,
     l0_id INTEGER NOT NULL,
     title VARCHAR(255) NOT NULL,
@@ -1050,12 +1050,12 @@ CREATE TABLE eg_%s_current_affairs (
 Stores record of current affair tags for a particular current affair
 '''
 eg_current_affair_tags = '''
-CREATE TABLE eg_%s_current_affair_tags (
+CREATE TABLE eg_current_affair_tags (
     ID SERIAL NOT NULL,
     current_affair_id INTEGER NOT NULL,
     l2_id INTEGER,
     PRIMARY KEY (ID),
-    FOREIGN KEY(current_affair_id) REFERENCES eg_%s_current_affairs(ID),
+    FOREIGN KEY(current_affair_id) REFERENCES eg_current_affairs(ID),
     FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
 );
 '''
@@ -1213,8 +1213,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offers % eg_hosttable_prefix)
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_current_affairs % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_current_affair_tags % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_current_affairs % (eg_hosttable_prefix))
+            await connection.execute(eg_current_affair_tags)
             #=================================
 
             if add_default_user:
