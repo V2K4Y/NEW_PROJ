@@ -362,8 +362,8 @@
 					}).then(function(data) {
 						$("#signupLoadingPayment").hide();
 						if(data.status) {
-							if(data.result.data == 1) {
-								location.href = '/payment/success';
+							if(data.result.data.status == 1) {
+								location.href = '/payment/success?q=' + response.data.result.data.uri;
 							}
 							else {
 								$('body').append(`

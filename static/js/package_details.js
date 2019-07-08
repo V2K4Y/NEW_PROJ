@@ -33,6 +33,12 @@
             return keyValue ? keyValue[2] : null;
         }
 		$scope.load = function () {
+			fbq('track', 'AddToCart');
+			// paypal.Buttons({
+			// 	createOrder: paypalCreateOrder,
+			// 	onApprove: paypalDoPayment
+			// }).render('#paypal-button-container');
+			
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
 			}
