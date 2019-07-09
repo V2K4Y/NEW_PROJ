@@ -203,7 +203,7 @@ class EC_L0(BaseHandler):
         data = {
             'users_month': '',
             'exams_covered': stats['total_exams'],
-            'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
+            'tests_available': stats['total_tests'],
             'questions_attempted': '',
             'L0': []
         }
