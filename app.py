@@ -83,6 +83,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),
             # API: Feedback
             (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
+            # API: Current Affairs
+            (r"/api/v1/current_affairs/homepage", handlers.api.CurrentAffair),
             ##################
             # Classroom Assistance
             (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
