@@ -555,7 +555,8 @@ def saveImageFileUsingFileHandle(category, eg_hosttable_prefix, filehandle):
 
     # Obtain the directory location, and create intermediate paths if required
     directory_location = "%s/%s/%s" % (getenv('WHITELABEL_CLIENT_MEDIA_PATH'), eg_hosttable_prefix, folder_cat_name_mapping[category])
-    makedirs(directory_location)
+    if not exists(directory_location):
+        makedirs(directory_location)
 
     # Save the image after replacing the original name with a random name
     extension = splitext(filehandle['filename'])[1]
