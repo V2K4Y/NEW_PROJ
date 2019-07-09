@@ -1670,7 +1670,7 @@ class CurrentAffairs(BaseHandler):
     def get(self):
         return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         l0_id = int(self.get_body_argument('l0_id'))
         current_affair_id = self.get_body_argument('current_affair_id', None)
