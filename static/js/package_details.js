@@ -33,7 +33,9 @@
             return keyValue ? keyValue[2] : null;
         }
 		$scope.load = function () {
-			fbq('track', 'AddToCart');
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'AddToCart');
+			}
 			// paypal.Buttons({
 			// 	createOrder: paypalCreateOrder,
 			// 	onApprove: paypalDoPayment
@@ -182,7 +184,9 @@
 						$(".myaccountbtn").show();
 						$scope.loggedin = true;
 					}, 1500);
-					fbq('track', 'CompleteRegistration');
+					if(location.host == 'testseries.edugorilla.com') {
+						fbq('track', 'CompleteRegistration');
+					}
 				}
 				else {
 					$scope.verifyMSG = "<p class='text-danger'>Invalid OTP!</p>";
@@ -224,7 +228,9 @@
 			},1000);
 		}
 		$scope.send_payment = function (arg) {
-			fbq('track', 'InitiateCheckout');
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'InitiateCheckout');
+			}
 			gateway_type = arg;
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
@@ -289,7 +295,9 @@
 			});
 		};
 		$scope.razorpay_st1 = function () {
-			fbq('track', 'InitiateCheckout');
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'InitiateCheckout');
+			}
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -398,7 +406,9 @@
 			});
 		};
 		$scope.init_COD = function(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone) {
-			fbq('track', 'InitiateCheckout');
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'InitiateCheckout');
+			}
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
