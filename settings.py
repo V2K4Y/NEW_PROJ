@@ -53,6 +53,7 @@ if not exists(getenv("HOMEPAGE_BLACK_STRIP_PATH")):
     mkdir(getenv("HOMEPAGE_BLACK_STRIP_PATH"))
 if not exists(getenv("WHITELABEL_CLIENT_EXAM_IMAGES")):
     mkdir(getenv("WHITELABEL_CLIENT_EXAM_IMAGES"))
+
 if not exists("static/media/qdump"):
     mkdir("static/media/qdump")
 if not exists("static/json/coupon_menu"):
@@ -98,15 +99,16 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
     10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
-    12. sendMailNotification()            : Send e-mail notification
-    13. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
-    14. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
+    12. saveImageFileUsingFileHandle()    : This function supercedes the features of "saveFileUsingFileHandle()" and is meant to be its advanced general purpose form.
+    13. sendMailNotification()            : Send e-mail notification
+    14. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
+    15. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
                                             and additional check of test allotment if classroom assistance program is enabled
-    15. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
+    16. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
                                             It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
                                             Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
                                             Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
-    16. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
+    17. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
                                             Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
 '''
 
@@ -532,6 +534,37 @@ def saveFileUsingFileHandle(filehandle):
     file_abspath = "%s/%s" % (getenv("WHITELABEL_IMAGE_PATH"), img_filename)
     with open(file_abspath, 'wb') as f:
         f.write(filehandle['body'])
+    # Below convention will keep the filenames standardized for direct adressing by URL
+    file_abspath = "/" + file_abspath
+    return file_abspath
+
+
+def saveImageFileUsingFileHandle(category, eg_hosttable_prefix, filehandle):
+    '''
+    This function is meant for an advanced general purpose usage of function "saveFileUsingFileHandle()".
+    Eventually "saveFileUsingFileHandle()" will be depreceated and all the existing file save actions have to be moved to this design.
+
+    The main idea is that all the media elements for a client should be placed in a separate folder owned by it.
+    Inside that folder there has to be various categories defined, and the actual media should be dumped inside these category folders.
+    This function takes care of all the aspects like figuring out the client folder id & category id, as its meant to be a general purpose.
+    '''
+    # Never update below dictionary without prior permission from the highest level manager.
+    folder_cat_name_mapping = {
+        'current_affair': 'current_affair_images'
+    }
+
+    # Obtain the directory location, and create intermediate paths if required
+    directory_location = "%s/%s/%s" % (getenv('WHITELABEL_CLIENT_MEDIA_PATH'), eg_hosttable_prefix, folder_cat_name_mapping[category])
+    makedirs(directory_location)
+
+    # Save the image after replacing the original name with a random name
+    extension = splitext(filehandle['filename'])[1]
+    token = uuid4().hex
+    img_filename = token + extension
+    file_abspath = "%s/%s" % (directory_location, img_filename)
+    with open(file_abspath, 'wb') as f:
+        f.write(filehandle['body'])
+
     # Below convention will keep the filenames standardized for direct adressing by URL
     file_abspath = "/" + file_abspath
     return file_abspath
