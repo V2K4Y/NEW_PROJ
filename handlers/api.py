@@ -2844,5 +2844,5 @@ class CurrentAffair(BaseHandler):
                 GROUP BY CA.id LIMIT 10;
                 '''
             res = await connection.fetch(q, self.eg_hosttable_prefix)
-        data = [[x['id'], x['title'], x['tags'], x['content'], str(x['date_created'])] for x in res]
+        data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
         self.write_api_response(data)
