@@ -6,27 +6,18 @@ function init() {
     $('.card_001').fadeIn(500);
     updateL0("L0");                                                         // Update L0 Dropdown
     init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
+    changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
+    changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
 }
 
 function createCurrentAffair() {
     // Create current Affairs
-    function changeSelectToEditableSelect(id, message) {
-        // Make select box editable
-        $(`#${id}`).select2({
-            placeholder: message,
-            allowClear: true,
-        });
-    }
+    var l0_name = $('#L0').find('option:selected').text();
+    $('#create_current_affairs .card-header strong').html(l0_name);
+    update_L1_TagDropdown();                                                // update L1 tag dropdown
+
     $("#taxonomy_band").hide();
-
-    $("#create_current_affairs").fadeIn(400, function() {
-        var l0_name = $('#L0').find('option:selected').text();
-        $('#create_current_affairs .card-header strong').html(l0_name);
-
-        update_L1_TagDropdown();                                                // update L1 tag dropdown
-        changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
-        changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
-    });
+    $("#create_current_affairs").fadeIn(400);
 }
 
 function submitCurrentAffairs() {
@@ -149,6 +140,14 @@ function isPageDataFormValid() {
     }
     return true;
 }
+
+function changeSelectToEditableSelect(id, message) {
+    // Make select box editable
+    $(`#${id}`).select2({
+        placeholder: message,
+        allowClear: true,
+    });
+} 
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');

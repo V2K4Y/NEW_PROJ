@@ -45,6 +45,7 @@
         <!-- Level 0 Taxonomy band -->
         <div class="card card_001" id="taxonomy_band" style="display: none;">
             <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Create Current Affair</strong>
             </div>
             <div class="card-body text-center">
                 <div class="row justify-content-center">
@@ -65,7 +66,7 @@
                 </div>
                 <br>
                 <button class="btn btn-sm btn-warning" type="button" onclick="createCurrentAffair();">
-                    Create Current Affairs
+                    Create
                 </button>
             </div>
         </div>
@@ -73,7 +74,7 @@
         <!-- Create Current Affairs -->
         <div class="card data_card" id="create_current_affairs" style="display: none;">
             <div class="card-header">
-                    <i class="fa fa-align-justify"></i><strong></strong>
+                <i class="fa fa-align-justify"></i><strong></strong>
             </div>
             <div class="card-body">
                 <form>
@@ -93,14 +94,10 @@
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Tags :</label>
                             <div class="col-md-9">
-                                <div>
-                                    <select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required>
-                                    </select>
+                                <div><select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" style="width: 100%" required></select>
                                 </div>
                                 <br>
-                                <div>
-                                    <select class="form-control" multiple id='l2_tag' name='l2_tag' required>
-                                    </select>
+                                <div> <select class="form-control" multiple id='l2_tag' name='l2_tag' style="width: 100%" required></select>
                                 </div>
                             </div>
                         </div>
