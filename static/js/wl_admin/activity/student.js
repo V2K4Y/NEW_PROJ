@@ -16,7 +16,37 @@ window.onload = init();
 
 function init() {
     initializeDateRangePicker();
-    simplePageLoad();
+    loadXDADeviceData().then(initializeStudentTable);
+}
+
+function loadXDADeviceData() {
+    return new Promise(function(resolve, reject) {
+        var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
+        $.getJSON(url, function(response) {
+            if(response.status) {
+                // Extract device names into set (will prevent duplicates)
+                var device_names_set = new Set();
+                $.each(response.result.data, function(_, device) {
+                    var device_info_array = device.split('|');
+                    var device_name = device_info_array[0].trim();
+                    // If device name is empty, exclude
+                    if(!device_name) return;
+                    // If device name can be further refined, take the most appropriate name
+                    if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+                        device_name = device_info_array[2];
+                    }
+                    device_names_set.add(device_name);
+                });
+                // Sort name and Generate HTML
+                var html = "";
+                $.each(Array.from(device_names_set).sort(), function(_, device_name) {
+                    html += `<option value="${device_name}">${device_name}</option>`;
+                });
+                $("#xda_device").html(html);
+                $("#xda_device")[0].selectedIndex = -1;
+            }
+        }).done(resolve);
+    })
 }
 
 function initializeStudentTable() {
@@ -24,37 +54,9 @@ function initializeStudentTable() {
     updateFieldsByUrlArguments();
     // if everything has been done, get students details
     getStudentsDetails();
-}
-
-function simplePageLoad() {
-    if($('#xda_device > option').length) {
-        return;
-    } 
-    var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
-    $.getJSON(url, function(response) {
-        if(response.status) {
-            // Extract device names into set (will prevent duplicates)
-            var device_names_set = new Set();
-            $.each(response.result.data, function(_, device) {
-                var device_info_array = device.split('|');
-                var device_name = device_info_array[0].trim();
-                // If device name is empty, exclude
-                if(!device_name) return;
-                // If device name can be further refined, take the most appropriate name
-                if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-                    device_name = device_info_array[2];
-                }
-                device_names_set.add(device_name);
-            });
-            // Sort name and Generate HTML
-            var html = "";
-            $.each(Array.from(device_names_set).sort(), function(_, device_name) {
-                html += `<option value="${device_name}">${device_name}</option>`;
-            });
-            $("#xda_device").html(html);
-            $("#xda_device")[0].selectedIndex = -1;
-        }
-    }).done(initializeStudentTable);
+    // As there are 2 serial API call we can't wait for the second API call to finish. Hence we are making card visible,
+    // after the 2nd call itself
+    $('.card').fadeIn();
 }
 
 function getStudentsDetails(page_id = 1) {
@@ -216,7 +218,6 @@ function resetFilters() {
     // Reset date filter
     $("#date_filter").val('');
     $("#xda_device")[0].selectedIndex = -1;
-    setDateRange();
     getStudentsDetails();
 };
 
@@ -241,15 +242,6 @@ function generateRequestDS() {
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
     return request_ds;
-}
-
-function setDateRange(start_date=null, end_date=null) {
-    if(!start_date || !end_date) {
-        start_date = moment().subtract(29, 'days');
-        end_date = moment();
-    } 
-    $("#date_filter").data('daterangepicker').startDate = start_date;
-    $("#date_filter").data('daterangepicker').endDate = end_date;
 }
 
 //pagination system with dot
@@ -321,6 +313,11 @@ function nonDevReadableDateTime(date) {
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
+function updateDatedaterangepickerValue(start_date=null, end_date=null) {
+    $("#date_filter").data('daterangepicker').startDate = start_date;
+    $("#date_filter").data('daterangepicker').endDate = end_date;
+}
+
 function getTimeDifference(date) {
     // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
     // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
@@ -366,7 +363,7 @@ function updateFieldsByUrlArguments() {
     if(days) {
         var start_date = moment().subtract(days, 'days');
         var end_date = moment();
-        setDateRange(start_date, end_date);
+        updateDatedaterangepickerValue(start_date, end_date);
         $('#date_filter').val(start_date.format('MMMM D, YYYY') + ' - ' + end_date.format('MMMM D, YYYY'));
     }
 }

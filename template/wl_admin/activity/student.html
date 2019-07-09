@@ -3,19 +3,8 @@
 {% block resources_header %}
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <style>
-    .filter-icon {
-        font-size: 1.8em;
-        cursor: pointer;
-    }
-    .filter-icon:hover {
-        color: gray;
-    }
-    .remove_border {
-        border-left-color: unset;
-        border-left: unset;
-    }
-    input[type=search]::-webkit-search-cancel-button {
-        -webkit-appearance: searchfield-cancel-button;
+    th, td {
+        vertical-align: middle !important;
     }
     .dot-pagination {  
         background-color: #d3d3d34f;
@@ -37,7 +26,7 @@
 {% block main %}
 <div class="row">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card">
+        <div class="card" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-users"></i>
                 <strong>Students</strong>
