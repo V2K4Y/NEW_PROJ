@@ -43,35 +43,38 @@
                 <strong>Students</strong>
             </div>
             <div class="card-body">
-                <div class="row">
-                    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="row">
-                            <div class="col-sm-12 col-md-4">
-                                <div class="callout callout-info">
-                                    <small class="text-muted">Search By Date</small><br>
-                                    <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                <!-- Filters -->
+                <form>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="callout callout-info">
+                                        <small class="text-muted">Search By Date</small><br>
+                                        <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-sm-12 col-md-4">
-                                <div class="callout callout-info">
-                                    <small class="text-muted">Search By Name, Email or Phone No.</small><br>
-                                    <input type="text" class="form-control" name="user_info" id="user_info">
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="callout callout-info">
+                                        <small class="text-muted">Search By Name, Email or Phone No.</small><br>
+                                        <input type="text" class="form-control" name="user_info" id="user_info">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-sm-12 col-md-4">
-                                <div class="callout callout-info">
-                                    <small class="text-muted">Search By Device</small><br>
-                                    <select class="form-control" id="xda_device" name="xda_device">
-                                    </select>
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="callout callout-info">
+                                        <small class="text-muted">Search By Device</small><br>
+                                        <select class="form-control" id="xda_device" name="xda_device">
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
-                                <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
-                                <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
+                                <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
+                                    <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
+                                    <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </form>
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="student_table">
                 </div>
             </div>

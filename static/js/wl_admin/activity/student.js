@@ -268,51 +268,66 @@ function pagination(current, last) {
 }
 
 // ##################################### EVENT LISTENERS ##############################################
-
-function initializeDateRangePicker() {
-    // Convert input object to daterangepicker object
-    // This allows to pick date range graphically
-    var start = moment().subtract(29, 'days');
-    var end = moment();
-    $('#date_filter').daterangepicker({
-        startDate: start,
-        endDate: end,
-        ranges: {
-           'Today': [moment(), moment()],
-           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-           'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-           'This Month': [moment().startOf('month'), moment().endOf('month')],
-           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-           'Last Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-        },
-        opens: 'right',
-        autoUpdateInput: false,
-        locale: {
-            cancelLabel: 'Clear'
-        }
-    }, createDateRange);
-
-    function createDateRange(start, end) {
-        $('#date_filter').val(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
-    }
-}
-
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     $(this).val(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
 });
+
 $('#date_filter').on('cancel.daterangepicker', function(_, picker) {
     $(this).val('');
 });
 
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
 //##################################### UTILITY FUNCTIONS #################################
 
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(30, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(7, 'days'), moment()],
+           'Last 30 days': [moment().subtract(30, 'days'), moment()],
+        },
+        opens: 'right',
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        }
+    });
+}
+
 function nonDevReadableDateTime(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+    return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
 function getTimeDifference(date) {
-    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
@@ -331,6 +346,7 @@ function getTimeDifference(date) {
         return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
     }
 }
+
 function updateFieldsByUrlArguments() {
     function getUrlArgument(arg) {
         var vars = {};
