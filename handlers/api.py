@@ -2832,6 +2832,7 @@ class LeadsForm1Submit(BaseHandler):
         # Return response
         self.write_api_response(1)
 
+
 class CurrentAffair(BaseHandler):
     @authenticated
     async def get(self):

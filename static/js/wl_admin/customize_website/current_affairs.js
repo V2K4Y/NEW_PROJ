@@ -35,7 +35,6 @@ function submitCurrentAffairs() {
     // #########################################################################
     // Append `l0_id` in POST form data.
     formData.append('l0_id', l0_id);
-    formData.append('img_src', $(`#sample_image_container img`).prop('src'));
     // #########################################################################
     // Submit data
     var url = `/wl_admin/customize_website/current_affairs`;

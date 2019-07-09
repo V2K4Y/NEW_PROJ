@@ -11,8 +11,8 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
-                      replaceSupSub, saveFileUsingFileHandle, seo_transform,
-                      updateCouponPopupJSON, updateNewL3packageMap,
+                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle,
+                      seo_transform, updateCouponPopupJSON, updateNewL3packageMap,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
@@ -1058,6 +1058,37 @@ class DynamicTestCreation(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong while duplicating question. Deleted temporary created tests !")
 
 
+class CurrentAffairs(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
+
+    @userLevel6
+    async def post(self):
+        l0_id = int(self.get_body_argument('l0_id'))
+        current_affair_id = self.get_body_argument('current_affair_id', None)
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                title = self.get_body_argument('current_affair_title')
+                tags = self.get_body_arguments('l2_tag')
+                file_handle = self.request.files['current_affair_img'][0]
+                img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
+                # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
+                content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path]
+
+                # Insert Current Affair data in current_affairs table
+                content_ds = escape.json_encode(content_ds)
+                q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
+                current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
+
+                # Insert all tags in current_affair_tags table
+                q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
+                db_rows = [[current_affair_id, int(l2_id)] for l2_id in tags]
+                await connection.executemany(q, db_rows)
+        self.write_api_response(1)
+
+
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
@@ -1665,35 +1696,6 @@ class ajaxOffers(BaseHandler):
         else:
             raise HTTPError(500, "Invalid action")
 
-class CurrentAffairs(BaseHandler):
-    @userLevel6
-    def get(self):
-        return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
-
-    @userLevel6
-    async def post(self):
-        l0_id = int(self.get_body_argument('l0_id'))
-        current_affair_id = self.get_body_argument('current_affair_id', None)
-
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                title = self.get_body_argument('current_affair_title')
-                tags = self.get_body_arguments('l2_tag')
-                content = {
-                    "description": self.get_body_argument('current_affair_desc'),
-                    "img": self.get_body_argument('img_src')
-                }
-                content = escape.json_encode(content)
-
-                # Insert Current Affair data in current_affairs table
-                q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
-                current_affair_id = await connection.fetchval(q, l0_id, title, content, self.current_user, self.eg_hosttable_prefix)
-
-                # Insert all tags in current_affair_tags table
-                q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
-                db_rows = [[current_affair_id, int(l2_id)] for l2_id in tags]
-                await connection.executemany(q, db_rows)
-        self.write_api_response(1)
 
 class ajaxL2SinglePageDescription(BaseHandler):
     @userLevel6
