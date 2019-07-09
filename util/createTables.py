@@ -1024,6 +1024,41 @@ CREATE TABLE eg_%s_offline_payment_session (
 );
 '''
 
+'''
+This stores record of current affairs
+  • title           : Title of current affiar
+  • content         : description of current affair including 
+  • TODO            : l0_id can be removed in the future as l2_id is also stored in eg_current_affair_tags which can be used to get the same l0_id.
+'''
+eg_current_affairs = '''
+CREATE TABLE eg_current_affairs (
+    ID SERIAL NOT NULL,
+    l0_id INTEGER NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content jsonb NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Stores record of current affair tags for a particular current affair
+'''
+eg_current_affair_tags = '''
+CREATE TABLE eg_current_affair_tags (
+    ID SERIAL NOT NULL,
+    current_affair_id INTEGER NOT NULL,
+    l2_id INTEGER,
+    PRIMARY KEY (ID),
+    FOREIGN KEY(current_affair_id) REFERENCES eg_current_affairs(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1091,6 +1126,8 @@ async def addMainTables(pool):
             await connection.execute(eg_notification_messages)
             await connection.execute(eg_coupon_group_payment_temp_session)
             await connection.execute(eg_coupon_group_payments)
+            await connection.execute(eg_current_affairs)
+            await connection.execute(eg_current_affair_tags)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
