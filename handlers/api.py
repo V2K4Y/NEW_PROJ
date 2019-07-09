@@ -2752,12 +2752,13 @@ class CurrentAffair(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT DISTINCT CA.id::INTEGER, CA.title, ARRAY_AGG(EX.exam_name) AS tags, date_created
+                SELECT CA.id::INTEGER, CA.title, CA.content, ARRAY_AGG(EX.exam_name) AS tags, date_created
                 FROM eg_current_affairs AS CA
                 INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
                 INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
-                GROUP BY (CA.id, CA.title) LIMIT 10;
+                WHERE CA.origin_wl_id=$1 
+                GROUP BY CA.id LIMIT 10;
                 '''
-            res = await connection.fetch(q)
-        data = [[x['id'], x['title'], x['tags'], str(x['date_created'])] for x in res]
+            res = await connection.fetch(q, self.eg_hosttable_prefix)
+        data = [[x['id'], x['title'], x['tags'], x['content'], str(x['date_created'])] for x in res]
         self.write_api_response(data)
