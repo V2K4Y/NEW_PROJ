@@ -1691,9 +1691,7 @@ class CurrentAffairs(BaseHandler):
 
                 # Insert all tags in current_affair_tags table
                 q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
-                db_rows = []
-                for l2_id in tags:
-                    db_rows.append([current_affair_id, int(l2_id)])
+                db_rows = [[current_affair_id, int(l2_id)] for l2_id in tags]
                 await connection.executemany(q, db_rows)
         self.write_api_response(1)
 

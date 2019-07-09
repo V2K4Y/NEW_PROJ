@@ -64,7 +64,7 @@
                     </div>
                 </div>
                 <br>
-                <button class="btn btn-sm btn-warning" type="button" onclick="showCurrentAffair();">
+                <button class="btn btn-sm btn-warning" type="button" onclick="createCurrentAffair();">
                     Create Current Affairs
                 </button>
             </div>
@@ -72,10 +72,64 @@
 
         <!-- Create Current Affairs -->
         <div class="card data_card" id="create_current_affairs" style="display: none;">
-            <div class="card-header"></div>
+            <div class="card-header">
+                    <i class="fa fa-align-justify"></i><strong></strong>
+            </div>
             <div class="card-body">
                 <form>
-                    <div id="current_affair_form">
+                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row mt-2" style="display: none">
+                            <label class="col-md-3 col-form-label"> ID :</label>
+                            <div class="col-md-9">
+                                <input id="current_affair_id" type="text" name="current_affair_id">
+                            </div>
+                        </div>
+                        <div class="form-group row mt-2">
+                            <label class="col-md-3 col-form-label">Title :</label>
+                            <div class="col-md-9">  
+                                <input class="form-control title" id="current_affair_title" type="text" name="current_affair_title" required>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Tags :</label>
+                            <div class="col-md-9">
+                                <div>
+                                    <select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required>
+                                    </select>
+                                </div>
+                                <br>
+                                <div>
+                                    <select class="form-control" multiple id='l2_tag' name='l2_tag' required>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">Image :</label>
+                            <div class="col-md-2 text-center">
+                                <input type="file" name="current_affair_img" onchange="showAddedImage(this);" required>
+                                <!-- Sample display of image -->
+                                <div class="image_hover_container text-center" id="sample_image_container" style="display: none;">
+                                    <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
+                                    <div>
+                                        <button class="btn btn-sm btn-warning" type="button" onclick="changeExistingImage()">Change</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Old file. Its value gets updated, when offer gets edited. -->
+                            <input type="text" name="old_image" value="" style="display: none">
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Description :</label>
+                            <div class="col-md-9">
+                                <div class="textbox_heading">
+                                    <button class="btn btn-sm btn-primary" id="toggle_editor" type="button" onclick="toggleEditor();">Toggle to HTML</button>
+                                </div>
+                                <textarea id="current_affair_desc" name="current_affair_desc" required>
+                                </textarea>
+                                <div class="small text-muted">Supports HTML tags</div>
+                            </div>
+                        </div>
                     </div>
                     <input type="submit" style="display: none;">
                 </form>

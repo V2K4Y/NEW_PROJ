@@ -4,12 +4,12 @@ window.onload = init();
 
 function init() {
     $('.card_001').fadeIn(500);
-    updateL0("L0");
+    updateL0("L0");                                                         // Update L0 Dropdown
+    init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
 }
 
 function createCurrentAffair() {
     // Create current Affairs
-
     function changeSelectToEditableSelect(id, message) {
         // Make select box editable
         $(`#${id}`).select2({
@@ -17,73 +17,16 @@ function createCurrentAffair() {
             allowClear: true,
         });
     }
+    $("#taxonomy_band").hide();
 
-    if(!isPageDataFormValid()) {
-        return;
-    }
-    var l0_name = $('#L0').find('option:selected').text();
-    var html_header = `<i class="fa fa-align-justify"></i><strong>${l0_name}</strong>`;
-    $('#create_current_affairs .card-header').html(html_header);
-    var html = `
-        <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-            <div class="form-group row mt-2" style="display: none">
-                <label class="col-md-3 col-form-label"> ID :</label>
-                <div class="col-md-9">  
-                    <input id="current_affair_id" type="text" name="current_affair_id">
-                </div>
-            </div>
-            <div class="form-group row mt-2">
-                <label class="col-md-3 col-form-label">Title :</label>
-                <div class="col-md-9">  
-                    <input class="form-control title" id="current_affair_title" type="text" name="current_affair_title" required>
-                </div>
-            </div>
-            <div class="form-group row">
-                <label class="col-md-3 col-form-label">Tags :</label>
-                <div class="col-md-9">
-                    <div>
-                        <select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required>
-                        </select>
-                    </div>
-                    <br>
-                    <div>
-                        <select class="form-control" multiple id='l2_tag' name='l2_tag' required>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <div class="form-group row">
-                <label class="col-md-3 col-form-label" for="text-input">Image :</label>
-                <div class="col-md-2 text-center">
-                    <input type="file" name="current_affair_img" onchange="showAddedImage(this);" required>
-                    <!-- Sample display of image -->
-                    <div class="image_hover_container text-center" id="sample_image_container" style="display: none;">
-                        <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
-                        <div>
-                            <button class="btn btn-sm btn-warning" type="button" onclick="changeExistingImage()">Change</button>
-                        </div>
-                    </div>
-                </div>
-                <!-- Old file. Its value gets updated, when offer gets edited. -->
-                <input type="text" name="old_image" value="" style="display: none">
-            </div>
-            <div class="form-group row">
-                <label class="col-md-3 col-form-label">Description :</label>
-                <div class="col-md-9">
-                    <div class="textbox_heading">
-                        <button class="btn btn-sm btn-primary" id="toggle_editor" type="button" onclick="toggleEditor();">Toggle to HTML</button>
-                    </div>
-                    <textarea id="current_affair_desc" name="current_affair_desc" required>
-                    </textarea>
-                    <div class="small text-muted">Supports HTML tags</div>
-                </div>
-            </div>
-        </div>`;
-    $('#current_affair_form').append(html);
-    update_L1_TagDropdown();                                                // update L1 tag dropdown
-    init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
-    changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
-    changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
+    $("#create_current_affairs").fadeIn(400, function() {
+        var l0_name = $('#L0').find('option:selected').text();
+        $('#create_current_affairs .card-header strong').html(l0_name);
+
+        update_L1_TagDropdown();                                                // update L1 tag dropdown
+        changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
+        changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
+    });
 }
 
 function submitCurrentAffairs() {
@@ -96,7 +39,7 @@ function submitCurrentAffairs() {
     var l0_id = $("#L0").val();
     // #########################################################################
     // Fill basic form elements
-    var formData = new FormData($('#current_affair_form').parent()[0]);
+    var formData = new FormData($('#create_current_affairs form')[0]);
 
     // #########################################################################
     // Append `l0_id` in POST form data.
@@ -130,16 +73,14 @@ function submitCurrentAffairs() {
 // ####################### UTILITY FUNCTIONS ##################################
 function buttonBackClick() {
     $("#create_current_affairs").hide();
-    $("#taxonomy_band").show();
-}
-
-function showCurrentAffair() {
-    // Show current affair card
-    // Card will show up while creating new current affair
-    $("#taxonomy_band").hide();
-    $("#create_current_affairs").show();
-    $("#current_affair_form").html('');
-    createCurrentAffair();
+    $("#taxonomy_band").fadeIn(400);
+    
+    // Clear all fields in current affair form
+    $('#l1_tag').html('');
+    $('#l2_tag').html('');
+    $('#current_affair_title').val('');
+    $('#current_affair_desc').trumbowyg('html', '');
+    changeExistingImage();
 }
 
 function reset_L1_Dropdown(el) {
@@ -201,7 +142,7 @@ function toggleEditor() {
 
 function isPageDataFormValid() {
     // Checks whether the page editing layout form fields are valid
-    var form_handle = $('#current_affair_form').parent();
+    var form_handle = $('#create_current_affairs form');
     if (!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
         return false;
