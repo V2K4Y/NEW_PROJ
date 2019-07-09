@@ -2838,7 +2838,7 @@ class CurrentAffair(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT CA.id::INTEGER, CA.title, CA.content, CA.date_created
+                SELECT CA.id, CA.title, CA.content, CA.date_created
                 FROM eg_current_affairs AS CA
                 WHERE CA.origin_wl_id=$1 
                 GROUP BY CA.id LIMIT 10;
