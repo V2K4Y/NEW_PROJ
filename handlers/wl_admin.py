@@ -1077,6 +1077,13 @@ class CurrentAffairs(BaseHandler):
                 # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
                 content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path]
 
+                tags = [int(l2_id) for l2_id in tags]
+                q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
+                tags_name = await connection.fetch(q, tags)
+
+                tag_with_url = [(x['exam_name'], '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
+                content_ds.append(tag_with_url)
+
                 # Insert Current Affair data in current_affairs table
                 content_ds = escape.json_encode(content_ds)
                 q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
@@ -1084,7 +1091,7 @@ class CurrentAffairs(BaseHandler):
 
                 # Insert all tags in current_affair_tags table
                 q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
-                db_rows = [[current_affair_id, int(l2_id)] for l2_id in tags]
+                db_rows = [[current_affair_id, l2_id] for l2_id in tags]
                 await connection.executemany(q, db_rows)
         self.write_api_response(1)
 

@@ -2838,10 +2838,8 @@ class CurrentAffair(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT CA.id::INTEGER, CA.title, CA.content, ARRAY_AGG(EX.exam_name) AS tags, date_created
+                SELECT CA.id::INTEGER, CA.title, CA.content, CA.date_created
                 FROM eg_current_affairs AS CA
-                INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
-                INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
                 WHERE CA.origin_wl_id=$1 
                 GROUP BY CA.id LIMIT 10;
                 '''
