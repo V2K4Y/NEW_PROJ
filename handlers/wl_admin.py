@@ -1075,14 +1075,13 @@ class CurrentAffairs(BaseHandler):
                 file_handle = self.request.files['current_affair_img'][0]
                 img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
                 # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
-                content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path]
 
                 tags = [int(l2_id) for l2_id in tags]
                 q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
                 tags_name = await connection.fetch(q, tags)
 
                 tag_with_url = [(x['exam_name'], '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
-                content_ds.append(tag_with_url)
+                content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tag_with_url]
 
                 # Insert Current Affair data in current_affairs table
                 content_ds = escape.json_encode(content_ds)
