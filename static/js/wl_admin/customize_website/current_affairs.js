@@ -1,6 +1,6 @@
 "use strict";
 
-window.onload = init()
+window.onload = init();
 
 function init() {
     $('.card_001').fadeIn(500);
@@ -22,7 +22,7 @@ function createCurrentAffair() {
         return;
     }
     var l0_name = $('#L0').find('option:selected').text();
-    var html_header = `<i class="fa fa-align-justify"></i><strong>${l0_name}</strong>`
+    var html_header = `<i class="fa fa-align-justify"></i><strong>${l0_name}</strong>`;
     $('#create_current_affairs .card-header').html(html_header);
     var html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
@@ -101,7 +101,7 @@ function submitCurrentAffairs() {
     // #########################################################################
     // Append `l0_id` in POST form data.
     formData.append('l0_id', l0_id);
-    formData.append('img_src', $(`#sample_image_container img`).prop('src'))
+    formData.append('img_src', $(`#sample_image_container img`).prop('src'));
     // #########################################################################
     // Submit data
     var url = `/wl_admin/customize_website/current_affairs`;

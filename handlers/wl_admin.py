@@ -1684,21 +1684,17 @@ class CurrentAffairs(BaseHandler):
                     "img": self.get_body_argument('img_src')
                 }
                 content = escape.json_encode(content)
-                q1 = '''
-                    INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id)
-                    VALUES ($1, $2, $3, $4, $5) 
-                    RETURNING ID::INTEGER;
-                    '''
 
-                q2 = ''' 
-                    INSERT INTO eg_current_affair_tags (current_affair_id, l2_id)
-                    VALUES ($1, $2);
-                    '''
                 # Insert Current Affair data in current_affairs table
-                current_affair_id = await connection.fetchval(q1, l0_id, title, content, self.current_user, self.eg_hosttable_prefix)
+                q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
+                current_affair_id = await connection.fetchval(q, l0_id, title, content, self.current_user, self.eg_hosttable_prefix)
+
                 # Insert all tags in current_affair_tags table
+                q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
+                db_rows = []
                 for l2_id in tags:
-                    await connection.execute(q2, current_affair_id, int(l2_id))
+                    db_rows.append([current_affair_id, int(l2_id)])
+                await connection.executemany(q, db_rows)
         self.write_api_response(1)
 
 class ajaxL2SinglePageDescription(BaseHandler):

@@ -1041,7 +1041,6 @@ CREATE TABLE eg_current_affairs (
     origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY(l0_id) REFERENCES eg_exams(ID),
-    FOREIGN KEY(user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
@@ -1127,7 +1126,8 @@ async def addMainTables(pool):
             await connection.execute(eg_notification_messages)
             await connection.execute(eg_coupon_group_payment_temp_session)
             await connection.execute(eg_coupon_group_payments)
-
+            await connection.execute(eg_current_affairs)
+            await connection.execute(eg_current_affair_tags)
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
         print("@@ brand_name cannot be empty @@")
@@ -1213,8 +1213,6 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offers % eg_hosttable_prefix)
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_current_affairs % (eg_hosttable_prefix))
-            await connection.execute(eg_current_affair_tags)
             #=================================
 
             if add_default_user:
