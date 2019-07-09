@@ -98,7 +98,7 @@ function update_L2_TagDropdown(l1_id) {
         $.each(resp, function(_, node) {
             html += `<option value="${node[0]}">${node[1]}</option>`;
         });
-        $(`#l2_tag`).html(html);
+        $(`#l2_tag`).append(html);
     });
 }
 
@@ -142,10 +142,11 @@ function isPageDataFormValid() {
 }
 
 function changeSelectToEditableSelect(id, message) {
-    // Make select box editable
+    // Make select dropdown editable
     $(`#${id}`).select2({
         placeholder: message,
         allowClear: true,
+        width: '100%',
     });
 } 
 
