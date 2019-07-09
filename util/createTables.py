@@ -1128,6 +1128,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_group_payments)
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
+
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
         print("@@ brand_name cannot be empty @@")
