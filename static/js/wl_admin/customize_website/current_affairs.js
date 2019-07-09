@@ -107,7 +107,6 @@ function changeExistingImage() {
     $(`#sample_image_container`).hide();                                // Hide the sample image container
     $(`input[name='current_affair_img'`).val('');                       // Clear the existing value due to previous upload
     $(`input[name='old_image'`).val('');                                // Clear old image that might have a stored value, if offer was getting edited
-    $(`input[name='current_affair_img'`).prop("disabled", false);       // Enable in-case it got disabled when editing offer was being done, and it got disabled by "edit_case_callback"
     $(`input[name='current_affair_img'`).fadeIn();                      // Show the file upload 
 }
 
