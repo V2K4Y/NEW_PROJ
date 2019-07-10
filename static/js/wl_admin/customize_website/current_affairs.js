@@ -63,7 +63,7 @@ function submitCurrentAffairs() {
     formData.append('l0_id', l0_id);
     // #########################################################################
     // Submit data
-    var url = `/wl_admin/customize_website/current_affairs`;
+    var url = `/wl_admin/customize_website/current_affairs?action=insert_or_update_current_affair`;
     $.ajax({
         type: 'POST',
         url: url,
@@ -93,40 +93,65 @@ function getExistingCurrentAffairs() {
         if(response.status) {
             var data = response.result.data;
             var html = '';
-            $.each(data, function(idx, node) {
-                var tags_html = '';
-                $.each(node[2], function(_, tag) {
-                    tags_html += ` <button class="btn btn-sm btn-pill btn-light mt-1">${tag}</button> `;
-                });
-                html += `
-                    <tr>
-                        <td>${idx+1}</td>
-                        <td style="min-width: 14em;">${node[1]}</td>
-                        <td style="max-width: 14em;">${tags_html}</td>
-                        <td style="min-width: 10em;">
-                            <div>${localDatetimeString(node[3])}</div>
-                            <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
-                        </td>
-                        <td>
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
-                        </td>
-                    </tr>`;
-            });
-            html = `
-                <table class="table table-responsive-sm table-bordered mb-0 text-center">
-                    <thead class="thead-light">
+            if(data.length) {
+                $.each(data, function(idx, node) {
+                    var tags_html = '';
+                    $.each(node[2], function(_, tag) {
+                        tags_html += ` <button class="btn btn-sm btn-pill btn-light mt-1">${tag}</button> `;
+                    });
+                    html += `
                         <tr>
-                            <th>#</th>
-                            <th>Title</th>
-                            <th>Tags</th>
-                            <th>Date</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>${html}</tbody>
-                </table>`;
-            $("#current_affairs_table").html(html);
+                            <td>${idx+1}</td>
+                            <td style="min-width: 14em;">${node[1]}</td>
+                            <td style="max-width: 14em;">${tags_html}</td>
+                            <td style="min-width: 10em;">
+                                <div>${localDatetimeString(node[3])}</div>
+                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
+                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="1" onclick="deleteCurrentAffairs(this, '${node[0]}')">Delete</button>
+                            </td>
+                        </tr>`;
+                });
+                html = `
+                    <table class="table table-responsive-sm table-bordered mb-0 text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Title</th>
+                                <th>Tags</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>${html}</tbody>
+                    </table>`;
+                $("#current_affairs_table").html(html);
+                $('.no_data').hide();
+                $("#current_affairs_table").fadeIn();
+            } else {
+                updateNoActivityHTML();
+            }
             $("#show_existing_current_affairs").fadeIn();
+        }
+    });
+}
+
+function deleteCurrentAffairs(el, current_affair_id) {
+    var request_ds = {
+        'current_affair_id': current_affair_id,
+    };
+    var url = `/wl_admin/customize_website/current_affairs?action=delete_current_affair_by_id`;
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            generateAlert(true, 'Current Affair Deleted Successfully');
+            $(el).parent().parent().remove();                                                   // Remove corresponding row from the table
+            if($('#current_affairs_table table tr').length == 0) {
+                updateNoActivityHTML();
+            }
+        } else {
+            generateAlert(false, 'Something went wrong');
         }
     });
 }
@@ -156,6 +181,17 @@ function editCurrentAffairs(current_affair_id) {
 }
 
 // ####################### UTILITY FUNCTIONS ##################################
+
+function updateNoActivityHTML() {
+    var html = `
+        <div class="text-center">
+            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+            <div class="text-muted">No Activity</div>
+        </div>`;
+    $('.no_data').html(html);
+    $('#current_affairs_table').hide();
+    $('.no_data').fadeIn();
+}
 
 function buttonBackClick() {
     $("#create_current_affairs").hide();

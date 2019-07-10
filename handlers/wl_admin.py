@@ -1096,47 +1096,60 @@ class CurrentAffairs(BaseHandler):
 
     @userLevel6
     async def post(self):
-        l0_id = int(self.get_body_argument('l0_id'))
+        action = self.get_argument('action', None)
         current_affair_id = self.get_body_argument('current_affair_id', None)
-        title = self.get_body_argument('current_affair_title')
-        tags = self.get_body_arguments('l2_tag')
-        if 'current_affair_img' in self.request.files:
-            file_handle = self.request.files['current_affair_img'][0]
-            img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
-        else:
-            img_abs_path = self.get_body_argument('old_image_url')
 
-        # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
-        tags = [int(l2_id) for l2_id in tags]
+        if action == 'insert_or_update_current_affair':
+            l0_id = int(self.get_body_argument('l0_id'))
+            title = self.get_body_argument('current_affair_title')
+            tags = self.get_body_arguments('l2_tag')
+            if 'current_affair_img' in self.request.files:
+                file_handle = self.request.files['current_affair_img'][0]
+                img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
+            else:
+                img_abs_path = self.get_body_argument('old_image_url')
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
-                tags_name = await connection.fetch(q, tags)
+            # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
+            tags = [int(l2_id) for l2_id in tags]
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
+                    tags_name = await connection.fetch(q, tags)
 
-                tag_with_url = [(x['exam_name'], '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
-                content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tag_with_url]
-                content_ds = escape.json_encode(content_ds)
+                    tag_with_url = [(x['exam_name'], '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
+                    content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tag_with_url]
+                    content_ds = escape.json_encode(content_ds)
 
-                if current_affair_id:
-                    # If current_affair_id is Known, it means user is updating the existing current affair
+                    if current_affair_id:
+                        # If current_affair_id is Known, it means user is updating the existing current affair
+                        current_affair_id = int(current_affair_id)
+                        # Update Current Affair data in current_affairs table
+                        q = "UPDATE eg_current_affairs SET title=$2, content=$3, user_id=$4, origin_wl_id=$5 WHERE id=$1;"
+                        await connection.execute(q, current_affair_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
+
+                        # For updating tags, first delete all existing tags and then only insert new tags
+                        q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
+                        await connection.execute(q, current_affair_id)
+                    else:
+                        # Insert Current Affair data in current_affairs table
+                        q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
+                        current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
+
+                    # Insert all tags in current_affair_tags table
+                    q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
+                    db_rows = [[current_affair_id, l2_id] for l2_id in tags]
+                    await connection.executemany(q, db_rows)
+
+        elif action == 'delete_current_affair_by_id':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
                     current_affair_id = int(current_affair_id)
-                    # Update Current Affair data in current_affairs table
-                    q = "UPDATE eg_current_affairs SET title=$2, content=$3, date_created=now()::TIMESTAMPTZ, user_id=$4, origin_wl_id=$5 WHERE id=$1;"
-                    await connection.execute(q, current_affair_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
-
-                    # For updating tags, first delete all existing tags and then only insert new tags
+                    # Delete current affair tags
                     q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
                     await connection.execute(q, current_affair_id)
-                else:
-                    # Insert Current Affair data in current_affairs table
-                    q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
-                    current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
-
-                # Insert all tags in current_affair_tags table
-                q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
-                db_rows = [[current_affair_id, l2_id] for l2_id in tags]
-                await connection.executemany(q, db_rows)
+                    # Delete current affair data for a current_affair_id
+                    q = "DELETE FROM eg_current_affairs WHERE id=$1;"
+                    await connection.execute(q, current_affair_id)
         self.write_api_response(1)
 
 
