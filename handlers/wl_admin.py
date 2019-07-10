@@ -1065,7 +1065,7 @@ class CurrentAffairs(BaseHandler):
         if action is None:
             return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
-        elif action == 'get_l2_tags':
+        elif action == 'get_l2_tags_for_search':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT DISTINCT CA.l2_id AS id, EX.exam_name 

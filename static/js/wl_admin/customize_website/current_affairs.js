@@ -110,8 +110,8 @@ function getCurrentAffairs() {
                             ${tags}
                         </td>
                         <td class="align-middle">
-                            <div>${nonDevReadableDateTime(node[3])}</div>
-                            <div class="small text-muted">${getTimeDifference(node[3])}</div>
+                            <div>${localDatetimeString(node[3])}</div>
+                            <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
                         </td>
                         <td class="align-middle">
                             <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
@@ -164,7 +164,7 @@ function editCurrentAffairs(current_affair_id) {
 
 function populateSelectTag() {
     // populate select tag dropdown with l2 tags
-    var url = `/wl_admin/customize_website/current_affairs?action=get_l2_tags`;
+    var url = `/wl_admin/customize_website/current_affairs?action=get_l2_tags_for_search`;
     var html = '';
     $.getJSON(url, function(resp) {
         if(resp.status) {
@@ -287,13 +287,26 @@ function changeSelectToEditableSelect(id, message) {
     });
 }
 
-function nonDevReadableDateTime(date) {
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+    return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
-function getTimeDifference(date) {
-    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+function getTimeDifferenceFromCurrentTime(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
