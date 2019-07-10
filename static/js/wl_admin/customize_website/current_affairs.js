@@ -174,6 +174,7 @@ function editCurrentAffairs(current_affair_id) {
             var content = JSON.parse(data[2]);
             var l0_id = data[1];
             var data = {
+                'id': current_affair_id,
                 'title': data[0],
                 'desc': content[0],
                 'img': content[1],
