@@ -141,29 +141,27 @@ function getExistingCurrentAffairs() {
 
 function showConfirmModal(current_affair_id) {
     $('#dangerModal').modal("show");
-    $('#current_affair_info').val(current_affair_id);
+    $('.modal input').val(current_affair_id);
 }
 
 function deleteCurrentAffairs() {
-    $("#deletebtn").attr('disabled', true);
-    $("#deletebtn").css('cursor', 'not-allowed');
-
     var url = `/wl_admin/customize_website/current_affairs?action=delete_current_affair_by_id`;
-    var current_affair_id = $("#current_affair_info").val();
+    var current_affair_id = $(".modal input").val();
     var request_ds = {
         'current_affair_id': current_affair_id,
     }
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            // Hide the modal
-            $('#dangerModal').modal("hide");
             generateAlert(true, 'Current Affair Deleted Successfully');
-            $(`#current_affair_${current_affair_id}`).parent().parent().remove();                                                   // Remove corresponding row from the table
+            $(`#current_affair_${current_affair_id}`).remove();                                                   // Remove corresponding row from the table
+            if($('#current_affairs_table table tr').length == 1) {                                                // Show No activity if all current affair gets deleted
+                updateNoActivityHTML();
+            }
         } else {
-            // Hide the modal
-            $('#dangerModal').modal("hide");
             generateAlert(false, 'Something went wrong');
         }
+        // Hide the modal
+        $('#dangerModal').modal("hide");
     });
 }
 
