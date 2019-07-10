@@ -1105,9 +1105,9 @@ class CurrentAffairs(BaseHandler):
             tags = self.get_body_arguments('l2_tag')
             if 'current_affair_img' in self.request.files:
                 file_handle = self.request.files['current_affair_img'][0]
-                img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
+                img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)                # current affair get created with new image
             else:
-                img_abs_path = self.get_body_argument('old_image_url')
+                img_abs_path = self.get_body_argument('old_image_url')                                                              # current affair get edited with changed image
 
             # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
             tags = [int(l2_id) for l2_id in tags]
@@ -1116,12 +1116,12 @@ class CurrentAffairs(BaseHandler):
                     q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
                     tags_name = await connection.fetch(q, tags)
 
-                    tag_with_url = [(x['exam_name'], '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
+                    tag_with_url = [(x['exam_name'], '/tests/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
                     content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tag_with_url]
                     content_ds = escape.json_encode(content_ds)
 
                     if current_affair_id:
-                        # If current_affair_id is Known, it means user is updating the existing current affair
+                        # If current_affair_id is known, it means user is updating the existing current affair
                         current_affair_id = int(current_affair_id)
                         # Update Current Affair data in current_affairs table
                         q = "UPDATE eg_current_affairs SET title=$2, content=$3, user_id=$4, origin_wl_id=$5 WHERE id=$1;"
