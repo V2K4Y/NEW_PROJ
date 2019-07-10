@@ -111,7 +111,7 @@ function getExistingCurrentAffairs() {
                             </td>
                             <td>
                                 <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
-                                <button class="btn btn-sm btn-danger animated fadeIn mt-1 ${node[0]}" type="button" value="2" onclick="showConfirmModal('${node[0]}')">Delete</button>
+                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="2" onclick="showConfirmModal('${node[0]}')">Delete</button>
                             </td>
                         </tr>`;
                 });
