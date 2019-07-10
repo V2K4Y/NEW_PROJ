@@ -1096,27 +1096,36 @@ class CurrentAffairs(BaseHandler):
         if action == 'get_current_affairs':
             title = self.get_argument('title', None)
             tag_id = int(self.get_argument('tag_id', None) or 0)
+
+            optional_q = []
+            optional_q_args = []
+            # CASE: Date
+            if title:
+                q = 'CA.title LIKE $%s' % str(len(optional_q)+1)
+                optional_q.append(q); optional_q_args.append(title)
+            # CASE: Tag
+            if tag_id:
+                q = 'CAT.l2_id=$%s' % str(len(optional_q)+1)
+                optional_q.append(q); optional_q_args.append(tag_id)
+
+             # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT DISTINCT CA.id::INTEGER, CA.title, ARRAY_AGG(EX.exam_name) AS tags, date_created
+                    SELECT CA.id, CA.title, ARRAY_AGG(EX.exam_name) AS tags, date_created
                     FROM eg_current_affairs AS CA
                     INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
                     INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
                     %s
-                    GROUP BY (CA.id, CA.title);
-                    ''' % ("%s")
+                    GROUP BY CA.id;
+                    ''' % (mod_optional_q)
 
-                q_condition = "WHERE CAT.l2_id=$1 OR CA.title LIKE $2"
-
-                if tag_id or title:
-                    if title:
-                        title = '%'+title+'%'
-                    q = q % q_condition
-                    res = connection.fetch(q, tag_id, title)
+                if mod_optional_q:
+                    res = await connection.fetch(q, *optional_q_args)
                 else:
-                    q = q % ""
-                    res = connection.fetch(q)
-                res = await res
+                    res = await connection.fetch(q)
             data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
             return self.write_api_response(data)
 
