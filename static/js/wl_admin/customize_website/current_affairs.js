@@ -99,8 +99,9 @@ function getExistingCurrentAffairs() {
                     $.each(node[2], function(_, tag) {
                         tags_html += ` <button class="btn btn-sm btn-pill btn-light mt-1">${tag}</button> `;
                     });
+                    // current_affair_#{node[i]} is used to delete row if current affair gets deleted
                     html += `
-                        <tr>
+                        <tr id="current_affair_${node[0]}">
                             <td>${idx+1}</td>
                             <td style="min-width: 14em;">${node[1]}</td>
                             <td style="max-width: 14em;">${tags_html}</td>
@@ -110,7 +111,7 @@ function getExistingCurrentAffairs() {
                             </td>
                             <td>
                                 <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
-                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="1" onclick="deleteCurrentAffairs(this, '${node[0]}')">Delete</button>
+                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="2" onclick="showConfirmModal('${node[0]}')">Delete</button>
                             </td>
                         </tr>`;
                 });
@@ -138,21 +139,29 @@ function getExistingCurrentAffairs() {
     });
 }
 
-function deleteCurrentAffairs(el, current_affair_id) {
+function showConfirmModal(current_affair_id) {
+    $('#dangerModal').modal("show");
+    $('.modal input').val(current_affair_id);
+}
+
+function deleteCurrentAffairs() {
+    var url = `/wl_admin/customize_website/current_affairs?action=delete_current_affair_by_id`;
+    var current_affair_id = $(".modal input").val();
     var request_ds = {
         'current_affair_id': current_affair_id,
-    };
-    var url = `/wl_admin/customize_website/current_affairs?action=delete_current_affair_by_id`;
+    }
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
             generateAlert(true, 'Current Affair Deleted Successfully');
-            $(el).parent().parent().remove();                                                   // Remove corresponding row from the table
-            if($('#current_affairs_table table tr').length == 0) {
+            $(`#current_affair_${current_affair_id}`).remove();                                                   // Remove corresponding row from the table
+            if($('#current_affairs_table table tr').length == 1) {                                                // Show No activity if all current affair gets deleted
                 updateNoActivityHTML();
             }
         } else {
             generateAlert(false, 'Something went wrong');
         }
+        // Hide the modal
+        $('#dangerModal').modal("hide");
     });
 }
 

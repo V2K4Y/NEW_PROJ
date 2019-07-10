@@ -152,6 +152,30 @@
     </div>
 </div>
 
+<!-- Modal -->
+<div class="row" style="z-index: 999999;">
+    <div class="modal fade" id="dangerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Confirm Delete</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>This will delete the current affair ! Are you sure ?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" id = "deletebtn" type="button" onclick="deleteCurrentAffairs();">Delete</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                </div>
+                <input style="display: none;">
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">
