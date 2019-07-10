@@ -359,7 +359,9 @@
                                  <li ng-repeat="TAGS in CAD[2][2]" title="{{!TAGS[0]}}" ng-if="$index < 3"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
                               </ul>
                               <p class="caf_scrollText" ng-bind-html="toTrustedHTML(CAD[2][0])"></p>
-                              <a href="javascript:void(0)" data-toggle="modal" data-target="#CAf_details_Modal" ng-click="openCApopUp($index)">read more...</a>
+                              <p class="text-center">
+                                 <a href="javascript:void(0)" data-toggle="modal" data-target="#CAf_details_Modal" ng-click="openCApopUp($index)">View Details</a>
+                              </p>
                            </div>
                         </div>
                   </div>
@@ -385,7 +387,7 @@
                               <!-- <span class="CAf_label">Awards and honors</span> -->
                            </div>
                            <div class="CAf_details">
-                              <ul class="CAf_subCatg" ng-if="singleCAdata.length > 0">
+                              <ul class="CAf_subCatg1" ng-if="singleCAdata.length > 0">
                                  <li ng-repeat="TAGS in singleCAdata[2][2]"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
                               </ul>
                               <div class="TS_CAf_Content">

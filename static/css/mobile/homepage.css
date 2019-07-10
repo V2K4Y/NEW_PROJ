@@ -2349,11 +2349,35 @@ bottom: 18px;
   padding: 0;
   list-style: none;
 }
+.CAf_subCatg1 {
+  padding: 0;
+  list-style: none;
+}
 .CAf_subCatg li {
+  display: inline-block;
+  margin: 0px 2px 11px 0;
+  background: #ececec;
+  padding: 4px 11px;
+  border-radius: 50px;
+  color: #888;
+  font-size: 13px;
+  max-width: 70px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.CAf_subCatg1 li {
   display: inline-block;
   margin: 0px 2px 11px 0;
 }
 .CAf_subCatg li a {
+  /* background: #ececec; */
+  /* padding: 4px 11px; */
+  /* border-radius: 50px; */
+  color: #888;
+  /* font-size: 13px; */
+}
+.CAf_subCatg1 li a {
   background: #ececec;
   padding: 4px 11px;
   border-radius: 50px;

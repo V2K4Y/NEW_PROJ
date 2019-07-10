@@ -391,6 +391,9 @@
                         return false;
                     });
                     $('.desktop_GkSlide').slick({
+                        slidesToShow: 1,
+                        variableWidth: true,
+                        accessibility: true,
                         autoplay: true,
                         autoplaySpeed: 3000,
                         speed: 1000,
