@@ -2937,4 +2937,8 @@ text-decoration: none !important;
     right: -9px;
   }
 }
+.CAf_image h4:after {
+  color: rgb(255, 255, 255); 
+  mix-blend-mode: difference;
+}
 /*Current aff css end*/

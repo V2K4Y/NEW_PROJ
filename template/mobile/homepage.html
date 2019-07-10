@@ -38,7 +38,8 @@
    <script src="{{ static_url('js/mobile/homepage.js') }}"></script>
    <link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
-	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+   <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery.adaptive-backgrounds/1.0.3/jquery.adaptive-backgrounds.min.js"></script>
 {% end %}
 
 {% block body %}
@@ -339,7 +340,7 @@
                   <div class="MS-content desktop_GkSlide">
                   <div class="item" ng-repeat="CAD in currentAffairsData">
                         <div class="CAf_display">
-                           <div class="CAf_image" style="background:url('{{! CAD[2][1] }}') no-repeat;background-size: cover;">
+                           <div class="CAf_image" style="background:url('{{! CAD[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
                               <!-- <span class="CAf_label">Awards and honors</span> -->
                               <h4 ng-bind="CAD[1]"></h4>
                               <p class="CAf_time" ng-bind="getUsableDate(CAD[3])"></p>
@@ -380,7 +381,7 @@
                   <div class="modal-body">
                      <div class="CAf_display ca_modal_slider">
                         <div>
-                           <div class="CAf_image TS_CAfHead" style="background:url('{{! singleCAdata[2][1] }}') no-repeat;background-size: cover;">
+                           <div class="CAf_image TS_CAfHead" style="background:url('{{! singleCAdata[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
                               <!-- <span class="CAf_label">Awards and honors</span> -->
                            </div>
                            <div class="CAf_details">
