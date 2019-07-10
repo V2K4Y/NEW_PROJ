@@ -241,11 +241,11 @@ function update_L2_TagDropdown(l1_id=null, l2_tags=null) {
 
 
 function changeExistingImage() {
-    $(`#sample_image_container img`).prop('src', '');                    // Clean the "src" for "img"
-    $(`input[name='current_affair_img'`).val('');                        // Clear the existing value due to previous upload
-    $(`input[name='old_image'`).val('');                                 // Clear old image that might have a stored value, if current affair was getting edited
-    $(`input[name='current_affair_img'`).fadeIn();                          // Show the file upload
-    $(`#sample_image_container`).hide();                                    // Hide the sample image container
+    $(`#sample_image_container img`).prop('src', '');                   // Clean the "src" for "img"
+    $(`#sample_image_container`).hide();                                // Hide the sample image container
+    $(`input[name='current_affair_img'`).val('');                       // Clear the existing value due to previous upload
+    $(`input[name='old_image'`).val('');                                // Clear old image that might have a stored value, if current affair was getting edited
+    $(`input[name='current_affair_img'`).fadeIn();                      // Show the file upload 
 }
 
 function showAddedImage(input) {
