@@ -1096,7 +1096,7 @@ class CurrentAffairs(BaseHandler):
 
     @userLevel6
     async def post(self):
-        action = self.get_argument('action', None)
+        action = self.get_argument('action')
         current_affair_id = self.get_body_argument('current_affair_id', None)
 
         if action == 'insert_or_update_current_affair':
