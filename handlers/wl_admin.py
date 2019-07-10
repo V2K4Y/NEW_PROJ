@@ -1060,8 +1060,64 @@ class DynamicTestCreation(BaseHandler):
 
 class CurrentAffairs(BaseHandler):
     @userLevel6
-    def get(self):
-        return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'get_l2_tags':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DISTINCT CA.l2_id AS id, EX.exam_name 
+                    FROM eg_current_affair_tags AS CA 
+                    INNER JOIN eg_exams AS EX ON CA.l2_id = EX.id
+                    WHERE CA.l2_id IS NOT NULL
+                    ORDER BY EX.exam_name;
+                    '''
+                res = await connection.fetch(q)
+            data = [(x['id'], str(x['exam_name'])) for x in res]
+
+        elif action == 'edit_current_affair':
+            current_affair_id = int(self.get_argument('current_affair_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CA.title, CA.l0_id, CA.content, ARRAY_AGG(EX.id) AS tag_ids, ARRAY_AGG(EX.exam_name) AS tag_name
+                    FROM eg_current_affairs AS CA
+                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id=CAT.current_affair_id
+                    INNER JOIN eg_exams AS EX ON EX.id = CAT.l2_id
+                    WHERE CA.id=$1
+                    GROUP BY (CA.title, CA.l0_id, CA.content);
+                '''
+                res = await connection.fetch(q, current_affair_id)
+            data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
+
+        elif action == 'get_current_affairs':
+            title = self.get_argument('title', None)
+            tag_id = int(self.get_argument('tag_id', None) or 0)
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DISTINCT CA.id::INTEGER, CA.title, ARRAY_AGG(EX.exam_name) AS tags, date_created
+                    FROM eg_current_affairs AS CA
+                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
+                    INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
+                    %s
+                    GROUP BY (CA.id, CA.title);
+                    ''' % ("%s")
+
+                q_condition = "WHERE CAT.l2_id=$1 AND CA.title LIKE $2"
+
+                if tag_id or title:
+                    if title:
+                        title = '%'+title+'%'
+                    q = q % q_condition
+                    res = connection.fetch(q, tag_id, title)
+                else:
+                    q = q % ""
+                    res = connection.fetch(q)
+                res = await res
+            data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
+
+        self.write_api_response(data)
 
     @userLevel6
     async def post(self):
@@ -1082,11 +1138,24 @@ class CurrentAffairs(BaseHandler):
 
                 tag_with_url = [(x['exam_name'], '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
                 content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tag_with_url]
-
-                # Insert Current Affair data in current_affairs table
                 content_ds = escape.json_encode(content_ds)
-                q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
-                current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
+
+                # CASE Update
+                if current_affair_id:
+                    # If current_affair_id is Known, it means user is updating the existing current affair
+                    current_affair_id = int(current_affair_id)
+                    # Update Current Affair data in current_affairs table
+                    q = "UPDATE eg_current_affairs SET title=$2, content=$3, date_created=now()::TIMESTAMPTZ, user_id=$4, origin_wl_id=$5 WHERE id=$1;"
+                    await connection.execute(q, current_affair_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
+
+                    # For updating tags, first delete all existing tags and then only insert new tags
+                    q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
+                    await connection.execute(q, current_affair_id)
+                # CASE Insert
+                else:
+                    # Insert Current Affair data in current_affairs table
+                    q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
+                    current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
 
                 # Insert all tags in current_affair_tags table
                 q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"

@@ -1,22 +1,38 @@
 "use strict";
 
+var CONST_SEC = 1000;
+var CONST_MIN = CONST_SEC*60;
+var CONST_HOUR = CONST_MIN*60;
+var CONST_DAY = CONST_HOUR*24;
+var CONST_MONTH = CONST_DAY*30;
+
 window.onload = init();
 
 function init() {
     $('.card_001').fadeIn(500);
+    $("#show_existing_current_affairs").fadeIn(500);
     updateL0("L0");                                                         // Update L0 Dropdown
     init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
     changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
     changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
+    populateSelectTag();                                                    // Populate L2-tag Search dropdown
+    getCurrentAffairs();                                                    // Render all existing current affair
 }
 
-function createCurrentAffair() {
+function createCurrentAffair(title=null, l2_tags=null, desc=null, img=null, current_affair_id=null) {
     // Create current Affairs
     var l0_name = $('#L0').find('option:selected').text();
     $('#create_current_affairs .card-header strong').html(l0_name);
     update_L1_TagDropdown();                                                // update L1 tag dropdown
 
     $("#taxonomy_band").hide();
+    $("#show_existing_current_affairs").hide();
+
+    // Update Current Affair fields if editing is being done
+    if(current_affair_id)  $('#current_affair_id').val(current_affair_id);
+    if(title) $('#current_affair_title').val(title);
+    if(desc) $('#current_affair_desc').trumbowyg('html', desc);
+    update_L2_TagDropdown(null, l2_tags);
     $("#create_current_affairs").fadeIn(400);
 }
 
@@ -60,15 +76,125 @@ function submitCurrentAffairs() {
     });
 }
 
+function getCurrentAffairs() {
+    // Render all created current affairs on the table
+    $("#show_existing_current_affairs").show();
+    var args = ["action=get_current_affairs"];
+    var title = $("#search_title").val();
+    var tag_id = $("#select_tag").val();
+    if(title != null && title.trim() != '') {
+        args.push("title="+title);
+    }
+    if(tag_id != null) {
+        args.push("tag_id="+tag_id);
+    }
+    args = args.join('&');
+    var url = `/wl_admin/customize_website/current_affairs?${args}`;
+    $.getJSON(url, function (response) {
+        if(response.status) {
+            var data = response.result.data;
+            var html = '';
+            $.each(data, function(idx, node) {
+                var tags = '';
+                $.each(node[2], function(idx, tag) {
+                    tags += tag
+                    if(idx < node[2].length - 1) {
+                        tags += "<b> : </b>";
+                    }
+                 });
+                html += `
+                    <tr>
+                        <td class="align-middle">${idx+1}</td>
+                        <td class="align-middle">${node[1]}</td>
+                        <td class="align-middle">
+                            ${tags}
+                        </td>
+                        <td class="align-middle">
+                            <div>${nonDevReadableDateTime(node[3])}</div>
+                            <div class="small text-muted">${getTimeDifference(node[3])}</div>
+                        </td>
+                        <td class="align-middle">
+                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="align-middle">#</th>
+                            <th class="align-middle">Title</th>
+                            <th class="align-middle">Tags</th>
+                            <th class="align-middle">Date</th>
+                            <th class="align-middle">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody> ${html} </tbody>
+                </table>`;
+            $("#current_affairs_table").html(html);
+        }
+    });
+}
+
+function editCurrentAffairs(current_affair_id) {
+    // allow user to edit already created current affair
+    var url = `/wl_admin/customize_website/current_affairs?action=edit_current_affair&current_affair_id=${current_affair_id}`;
+    $.getJSON(url, function(resp) {
+        if(resp.status) {
+            var data = resp.result.data[0];
+            var title = data[0];
+            var l0_id = data[1];
+            var content = JSON.parse(data[2]);
+            var desc = content[0];
+            var img = content[1];
+            var l2_tags_id = data[3];
+            var l2_tags_name = data[4];
+            
+            var l2_tags = {
+                'l2_tags_id': l2_tags_id,
+                'l2_tags_name': l2_tags_name,
+            };
+
+            // trigger onchange event on l0 so that l1_tags get filled
+            $("#L0").val(l0_id).trigger('change');
+            createCurrentAffair(title, l2_tags, desc, img, current_affair_id);
+        }
+    });
+}
+
+function populateSelectTag() {
+    // populate select tag dropdown with l2 tags
+    var url = `/wl_admin/customize_website/current_affairs?action=get_l2_tags`;
+    var html = '';
+    $.getJSON(url, function(resp) {
+        if(resp.status) {
+            $.each(resp.result.data, function(_, data) {
+                html += `<option value="${data[0]}">${data[1]}</option>`;
+            });
+            $("#select_tag").html(html);
+            $("#select_tag")[0].selectedIndex = -1;
+        }
+    });
+}
+
+function resetSearchFields() {
+    // If reset button is pressed then all search fields should be reset
+    $("#select_tag")[0].selectedIndex = -1;
+    $("#search_title").val("");
+    getCurrentAffairs();
+}
+
 // ####################### UTILITY FUNCTIONS ##################################
 function buttonBackClick() {
     $("#create_current_affairs").hide();
     $("#taxonomy_band").fadeIn(400);
-    
+    $("#show_existing_current_affairs").fadeIn(400);
+
     // Clear all fields in current affair form
     $('#l1_tag').html('');
     $('#l2_tag').html('');
     $('#current_affair_title').val('');
+    $('#current_affair_id').val('');
     $('#current_affair_desc').trumbowyg('html', '');
     changeExistingImage();
 }
@@ -88,25 +214,38 @@ function update_L1_TagDropdown() {
     $(`#l1_tag`).html(options);
 }
 
-function update_L2_TagDropdown(l1_id) {
+function update_L2_TagDropdown(l1_id=null, l2_tags=null) {
     // Same as 1 but instead of storing tags in hidden dropdown,
     // an api will be called to update L1 tag dropdown
-    var url = "/admin/updateAjaxL2?L1_id=" + l1_id;
     var html = '';
-    $.getJSON(url, function(resp) {
-        $.each(resp, function(_, node) {
-            html += `<option value="${node[0]}">${node[1]}</option>`;
+    if(l1_id) {
+        var url = "/admin/updateAjaxL2?L1_id=" + l1_id;
+        $.getJSON(url, function(resp) {
+            $.each(resp, function(_, node) {
+                if($(`#l2_tag option[value='${node[0]}']`).length == 0) {
+                    // Add option only if it does not exist already in select dropdown
+                    html += `<option value="${node[0]}">${node[1]}</option>`;
+                }
+            });
+            $(`#l2_tag`).append(html);
+        });
+    } else if(l2_tags) {
+        $.each(l2_tags['l2_tags_id'], function(idx, value) {
+            var l2_id = value;
+            var l2_name = l2_tags['l2_tags_name'][idx];
+            html += `<option value="${l2_id}" selected>${l2_name}</option>`;
         });
         $(`#l2_tag`).append(html);
-    });
+    }
 }
 
+
 function changeExistingImage() {
-    $(`#sample_image_container img`).prop('src', '');                   // Clean the "src" for "img"
-    $(`#sample_image_container`).hide();                                // Hide the sample image container
-    $(`input[name='current_affair_img'`).val('');                       // Clear the existing value due to previous upload
-    $(`input[name='old_image'`).val('');                                // Clear old image that might have a stored value, if current affair was getting edited
-    $(`input[name='current_affair_img'`).fadeIn();                      // Show the file upload 
+    $(`#sample_image_container img`).prop('src', '');                    // Clean the "src" for "img"
+    $(`input[name='current_affair_img'`).val('');                        // Clear the existing value due to previous upload
+    $(`input[name='old_image'`).val('');                                 // Clear old image that might have a stored value, if current affair was getting edited
+    $(`input[name='current_affair_img'`).fadeIn();                          // Show the file upload
+    $(`#sample_image_container`).hide();                                    // Hide the sample image container
 }
 
 function showAddedImage(input) {
@@ -146,7 +285,33 @@ function changeSelectToEditableSelect(id, message) {
         allowClear: true,
         width: '100%',
     });
-} 
+}
+
+function nonDevReadableDateTime(date) {
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifference(date) {
+    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
+}
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
