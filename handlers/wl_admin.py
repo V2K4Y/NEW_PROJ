@@ -1086,7 +1086,7 @@ class CurrentAffairs(BaseHandler):
 
             optional_q = []
             optional_q_args = []
-            # CASE: Date
+            # CASE: Title
             if title:
                 q = 'CA.title LIKE $%s' % str(len(optional_q)+1)
                 optional_q.append(q); optional_q_args.append(title)
