@@ -1065,7 +1065,7 @@ class CurrentAffairs(BaseHandler):
         if action is None:
             return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
-        elif action == 'get_l2_tags_for_search':
+        if action == 'get_l2_tags_for_search':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT DISTINCT CA.l2_id AS id, EX.exam_name 
@@ -1078,7 +1078,7 @@ class CurrentAffairs(BaseHandler):
             data = [(x['id'], str(x['exam_name'])) for x in res]
             return self.write_api_response(data)
 
-        elif action == 'edit_current_affair':
+        if action == 'edit_current_affair':
             current_affair_id = int(self.get_argument('current_affair_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -1093,7 +1093,7 @@ class CurrentAffairs(BaseHandler):
             data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
             return self.write_api_response(data)
 
-        elif action == 'get_current_affairs':
+        if action == 'get_current_affairs':
             title = self.get_argument('title', None)
             tag_id = int(self.get_argument('tag_id', None) or 0)
             async with self.settings['pool'].acquire() as connection:
@@ -1106,7 +1106,7 @@ class CurrentAffairs(BaseHandler):
                     GROUP BY (CA.id, CA.title);
                     ''' % ("%s")
 
-                q_condition = "WHERE CAT.l2_id=$1 AND CA.title LIKE $2"
+                q_condition = "WHERE CAT.l2_id=$1 OR CA.title LIKE $2"
 
                 if tag_id or title:
                     if title:
