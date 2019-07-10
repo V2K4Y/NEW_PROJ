@@ -2838,10 +2838,11 @@ class CurrentAffair(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT CA.id, CA.title, CA.content, CA.date_created
-                FROM eg_current_affairs AS CA
-                WHERE CA.origin_wl_id=$1 
-                GROUP BY CA.id LIMIT 10;
+                SELECT id, title, content, date_created
+                FROM eg_current_affairs
+                WHERE origin_wl_id=$1
+                GROUP BY id LIMIT 10
+                ORDER BY date_created DESC;
                 '''
             res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
