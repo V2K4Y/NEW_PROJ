@@ -11,11 +11,11 @@ window.onload = init();
 function init() {
     $('.card_001').fadeIn(500);
     $("#show_existing_current_affairs").fadeIn(500);
+
     updateL0("L0");                                                                     // Update L0 Dropdown
     init_trumbowyg(['#current_affair_desc']);                                           // Initialize trumbowyg
     changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                            // Make L1-tag dropdown editable
     changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                            // Make L2-tag dropdown editable
-    populateL2TagSearchDropdown();                                                      // Populate L2-tag Search dropdown
     getExistingCurrentAffairs();                                                        // Render all existing current affair
 }
 
@@ -160,28 +160,6 @@ function editCurrentAffairs(current_affair_id) {
             createCurrentAffair(title, l2_tags, desc, img, current_affair_id);
         }
     });
-}
-
-function populateL2TagSearchDropdown() {
-    // populate select tag dropdown with l2 tags
-    var url = `/wl_admin/customize_website/current_affairs?action=get_l2_tags_for_search`;
-    var html = '';
-    $.getJSON(url, function(resp) {
-        if(resp.status) {
-            $.each(resp.result.data, function(_, data) {
-                html += `<option value="${data[0]}">${data[1]}</option>`;
-            });
-            $("#select_tag").html(html);
-            $("#select_tag")[0].selectedIndex = -1;
-        }
-    });
-}
-
-function resetSearchFields() {
-    // If reset button is pressed then all search fields should be reset
-    $("#select_tag")[0].selectedIndex = -1;
-    $("#search_title").val("");
-    getExistingCurrentAffairs();
 }
 
 // ####################### UTILITY FUNCTIONS ##################################

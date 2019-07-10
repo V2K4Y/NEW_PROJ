@@ -1065,19 +1065,6 @@ class CurrentAffairs(BaseHandler):
         if action is None:
             return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'get_l2_tags_for_search':
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT DISTINCT CA.l2_id AS id, EX.exam_name 
-                    FROM eg_current_affair_tags AS CA 
-                    INNER JOIN eg_exams AS EX ON CA.l2_id = EX.id
-                    WHERE CA.l2_id IS NOT NULL
-                    ORDER BY EX.exam_name;
-                    '''
-                res = await connection.fetch(q)
-            data = [(x['id'], str(x['exam_name'])) for x in res]
-            return self.write_api_response(data)
-
         if action == 'edit_current_affair':
             current_affair_id = int(self.get_argument('current_affair_id'))
             async with self.settings['pool'].acquire() as connection:
