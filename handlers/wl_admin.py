@@ -1065,7 +1065,7 @@ class CurrentAffairs(BaseHandler):
         if action is None:
             return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'edit_current_affair':
+        if action == 'get_current_affair_by_id':
             current_affair_id = int(self.get_argument('current_affair_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -1118,7 +1118,6 @@ class CurrentAffairs(BaseHandler):
                 content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tag_with_url]
                 content_ds = escape.json_encode(content_ds)
 
-                # CASE Update
                 if current_affair_id:
                     # If current_affair_id is Known, it means user is updating the existing current affair
                     current_affair_id = int(current_affair_id)
@@ -1130,7 +1129,6 @@ class CurrentAffairs(BaseHandler):
                     q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
                     await connection.execute(q, current_affair_id)
                 else:
-                # CASE Insert
                     # Insert Current Affair data in current_affairs table
                     q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
                     current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)

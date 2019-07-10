@@ -138,7 +138,7 @@ function getExistingCurrentAffairs() {
 
 function editCurrentAffairs(current_affair_id) {
     // allow user to edit already created current affair
-    var url = `/wl_admin/customize_website/current_affairs?action=edit_current_affair&current_affair_id=${current_affair_id}`;
+    var url = `/wl_admin/customize_website/current_affairs?action=get_current_affair_by_id&current_affair_id=${current_affair_id}`;
     $.getJSON(url, function(resp) {
         if(resp.status) {
             var data = resp.result.data[0];
