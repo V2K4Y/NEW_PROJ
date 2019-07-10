@@ -1087,7 +1087,8 @@ class CurrentAffairs(BaseHandler):
                     FROM eg_current_affairs AS CA
                     INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
                     INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
-                    GROUP BY CA.id;
+                    GROUP BY CA.id
+                    ORDER BY date_created DESC;
                     '''
                 res = await connection.fetch(q)
             data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
@@ -1102,10 +1103,13 @@ class CurrentAffairs(BaseHandler):
             async with connection.transaction():
                 title = self.get_body_argument('current_affair_title')
                 tags = self.get_body_arguments('l2_tag')
-                file_handle = self.request.files['current_affair_img'][0]
-                img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
-                # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
+                if 'current_affair_img' in self.request.files:
+                    file_handle = self.request.files['current_affair_img'][0]
+                    img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
+                else:
+                    img_abs_path = self.get_body_argument('old_image_url')
 
+                # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
                 tags = [int(l2_id) for l2_id in tags]
                 q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
                 tags_name = await connection.fetch(q, tags)
@@ -1125,8 +1129,8 @@ class CurrentAffairs(BaseHandler):
                     # For updating tags, first delete all existing tags and then only insert new tags
                     q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
                     await connection.execute(q, current_affair_id)
-                # CASE Insert
                 else:
+                # CASE Insert
                     # Insert Current Affair data in current_affairs table
                     q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
                     current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)

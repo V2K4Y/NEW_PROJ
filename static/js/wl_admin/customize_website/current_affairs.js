@@ -19,21 +19,32 @@ function init() {
     getExistingCurrentAffairs();                                                        // Render all existing current affair
 }
 
-function createCurrentAffair(title=null, l2_tags=null, desc=null, img=null, current_affair_id=null) {
+function createCurrentAffair(existing_current_affair_ds=null) {
     // Create current Affairs
-    var l0_name = $('#L0').find('option:selected').text();
-    $('#create_current_affairs .card-header strong').html(l0_name);
-    update_L1_TagDropdown();                                                            // update L1 tag dropdown
-
     $("#taxonomy_band").hide();
     $("#show_existing_current_affairs").hide();
 
+    var l0_name = $('#L0').find('option:selected').text();
+    $('#create_current_affairs .card-header strong').html(l0_name);
+    $('#l2_tag').html('');                                                              // Clear L2-tag dropdown before creating or updating current affair
+    update_L1_TagDropdown();                                                            // Update L1 tag dropdown
+
     // Update Current Affair fields if editing is being done
-    if(current_affair_id)  $('#current_affair_id').val(current_affair_id);              // update current_affair_id
-    if(title) $('#current_affair_title').val(title);                                    // update current_affair_title
-    if(desc) $('#current_affair_desc').trumbowyg('html', desc);                         // update current_affair_description
-    if(l2_tags) update_L2_TagDropdown(null, l2_tags);                                   // update l2-tag dropdown
-    $("#create_current_affairs").fadeIn(400);
+    // id, title, description, image_url are initially empty so as to clear any existing data while creating new current affair
+    var current_affair_id='', title='', description = '', image_url = '';
+    if(existing_current_affair_ds) {
+        title = existing_current_affair_ds['title'];
+        current_affair_id = existing_current_affair_ds['id'];
+        description = existing_current_affair_ds['desc'];
+        image_url = existing_current_affair_ds['img'];
+        update_L2_TagDropdown(null, existing_current_affair_ds['l2_tags']);
+    }
+
+    changeExistingImage(image_url);                                                    // Update image while editing existing current affair, this will also clear existing image if new current affair is created
+    $('#current_affair_id').val(current_affair_id);                                    // Update current affair id
+    $('#current_affair_title').val(title);                                             // Update current affair title
+    $('#current_affair_desc').trumbowyg('html', description);                          // Update current affair description
+    $("#create_current_affairs").fadeIn();
 }
 
 function submitCurrentAffairs() {
@@ -46,8 +57,7 @@ function submitCurrentAffairs() {
     var l0_id = $("#L0").val();
     // #########################################################################
     // Fill basic form elements
-    var formData = new FormData($('#create_current_affairs form')[0]);
-
+    var formData = new FormData($('#create_current_affairs form')[0]); 
     // #########################################################################
     // Append `l0_id` in POST form data.
     formData.append('l0_id', l0_id);
@@ -78,7 +88,6 @@ function submitCurrentAffairs() {
 
 function getExistingCurrentAffairs() {
     // Render all created current affairs on the table
-    $("#show_existing_current_affairs").show();
     var url = `/wl_admin/customize_website/current_affairs?action=get_existing_current_affairs`;
     $.getJSON(url, function (response) {
         if(response.status) {
@@ -122,6 +131,7 @@ function getExistingCurrentAffairs() {
                     <tbody> ${html} </tbody>
                 </table>`;
             $("#current_affairs_table").html(html);
+            $("#show_existing_current_affairs").fadeIn();
         }
     });
 }
@@ -132,39 +142,30 @@ function editCurrentAffairs(current_affair_id) {
     $.getJSON(url, function(resp) {
         if(resp.status) {
             var data = resp.result.data[0];
-            var title = data[0];
-            var l0_id = data[1];
             var content = JSON.parse(data[2]);
-            var desc = content[0];
-            var img = content[1];
-            var l2_tags_id = data[3];
-            var l2_tags_name = data[4];
-            
-            var l2_tags = {
-                'l2_tags_id': l2_tags_id,
-                'l2_tags_name': l2_tags_name,
-            };
-
+            var l0_id = data[1];
+            var data = {
+                'title': data[0],
+                'desc': content[0],
+                'img': content[1],
+                'l2_tags': {
+                    'l2_tags_id': data[3],
+                    'l2_tags_name': data[4],
+                },
+            }
             // trigger onchange event on l0 so that l1_tags get filled
             $("#L0").val(l0_id).trigger('change');
-            createCurrentAffair(title, l2_tags, desc, img, current_affair_id);
+            createCurrentAffair(data);
         }
     });
 }
 
 // ####################### UTILITY FUNCTIONS ##################################
+
 function buttonBackClick() {
     $("#create_current_affairs").hide();
-    $("#taxonomy_band").fadeIn(400);
-    $("#show_existing_current_affairs").fadeIn(400);
-
-    // Clear all fields in current affair form
-    $('#l1_tag').html('');
-    $('#l2_tag').html('');
-    $('#current_affair_title').val('');
-    $('#current_affair_id').val('');
-    $('#current_affair_desc').trumbowyg('html', '');
-    changeExistingImage();
+    $("#taxonomy_band").fadeIn();
+    getExistingCurrentAffairs();
 }
 
 function reset_L1_Dropdown(el) {
@@ -178,8 +179,9 @@ function update_L1_TagDropdown() {
     // In order to update L1 dropdown dynamically, first all L1 options are stored
     // in an hidden select box. Then that select box will be used as a reference to update
     // other dropdown whenever they come into existence.
-    var options = `<option></option>${$('#L1')[0].innerHTML}`;
+    var options = $('#L1').html();
     $(`#l1_tag`).html(options);
+    $("#l1_tag")[0].selectedIndex = -1;
 }
 
 function update_L2_TagDropdown(l1_id=null, l2_tags=null) {
@@ -198,6 +200,7 @@ function update_L2_TagDropdown(l1_id=null, l2_tags=null) {
             $(`#l2_tag`).append(html);
         });
     } else if(l2_tags) {
+        // update l2-tags dropdown with l2_tag list if current affair is being edited
         $.each(l2_tags['l2_tags_id'], function(idx, value) {
             var l2_id = value;
             var l2_name = l2_tags['l2_tags_name'][idx];
@@ -208,12 +211,17 @@ function update_L2_TagDropdown(l1_id=null, l2_tags=null) {
 }
 
 
-function changeExistingImage() {
-    $(`#sample_image_container img`).prop('src', '');                   // Clean the "src" for "img"
-    $(`#sample_image_container`).hide();                                // Hide the sample image container
-    $(`input[name='current_affair_img'`).val('');                       // Clear the existing value due to previous upload
-    $(`input[name='old_image'`).val('');                                // Clear old image that might have a stored value, if current affair was getting edited
-    $(`input[name='current_affair_img'`).fadeIn();                      // Show the file upload 
+function changeExistingImage(img_url=null) {
+    $(`input[name='current_affair_img'`).val('');                         // Clear the existing value due to previous upload
+    $(`input[name='old_image_url'`).val(img_url);                         // Clear old image that might have a stored value, if current affair was getting edited
+    if(img_url) {
+        $(`#sample_image_container img`).prop('src', img_url);            // Clean the "src" for "img"
+        $(`#sample_image_container`).fadeIn();                            // Show the sample image container if img path exist
+        $(`input[name='current_affair_img'`).hide();                      // Show the file upload
+    } else {
+        $(`#sample_image_container`).hide();                              // Hide the sample image container
+        $(`input[name='current_affair_img'`).fadeIn();                    // Show the file upload
+    }
 }
 
 function showAddedImage(input) {
