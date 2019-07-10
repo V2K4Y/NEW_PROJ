@@ -1,23 +1,50 @@
 "use strict";
 
+var CONST_SEC = 1000;
+var CONST_MIN = CONST_SEC*60;
+var CONST_HOUR = CONST_MIN*60;
+var CONST_DAY = CONST_HOUR*24;
+var CONST_MONTH = CONST_DAY*30;
+
 window.onload = init();
 
 function init() {
     $('.card_001').fadeIn(500);
-    updateL0("L0");                                                         // Update L0 Dropdown
-    init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
-    changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
-    changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
+    $("#show_existing_current_affairs").fadeIn(500);
+
+    updateL0("L0");                                                                     // Update L0 Dropdown
+    init_trumbowyg(['#current_affair_desc']);                                           // Initialize trumbowyg
+    changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                            // Make L1-tag dropdown editable
+    changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                            // Make L2-tag dropdown editable
+    getExistingCurrentAffairs();                                                        // Render all existing current affair
 }
 
-function createCurrentAffair() {
+function createCurrentAffair(existing_current_affair_ds=null) {
     // Create current Affairs
+    $("#taxonomy_band").hide();
+    $("#show_existing_current_affairs").hide();
+
     var l0_name = $('#L0').find('option:selected').text();
     $('#create_current_affairs .card-header strong').html(l0_name);
-    update_L1_TagDropdown();                                                // update L1 tag dropdown
+    $('#l2_tag').html('');                                                              // Clear L2-tag dropdown before creating or updating current affair
+    update_L1_TagDropdown();                                                            // Update L1 tag dropdown
 
-    $("#taxonomy_band").hide();
-    $("#create_current_affairs").fadeIn(400);
+    // Update Current Affair fields if editing is being done
+    // id, title, description, image_url are initially empty so as to clear any existing data while creating new current affair
+    var current_affair_id='', title='', description = '', image_url = '';
+    if(existing_current_affair_ds) {
+        title = existing_current_affair_ds['title'];
+        current_affair_id = existing_current_affair_ds['id'];
+        description = existing_current_affair_ds['desc'];
+        image_url = existing_current_affair_ds['img'];
+        update_L2_TagDropdown(null, existing_current_affair_ds['l2_tags']);
+    }
+
+    changeExistingImage(image_url);                                                    // Update image while editing existing current affair, this will also clear existing image if new current affair is created
+    $('#current_affair_id').val(current_affair_id);                                    // Update current affair id
+    $('#current_affair_title').val(title);                                             // Update current affair title
+    $('#current_affair_desc').trumbowyg('html', description);                          // Update current affair description
+    $("#create_current_affairs").fadeIn();
 }
 
 function submitCurrentAffairs() {
@@ -30,8 +57,7 @@ function submitCurrentAffairs() {
     var l0_id = $("#L0").val();
     // #########################################################################
     // Fill basic form elements
-    var formData = new FormData($('#create_current_affairs form')[0]);
-
+    var formData = new FormData($('#create_current_affairs form')[0]); 
     // #########################################################################
     // Append `l0_id` in POST form data.
     formData.append('l0_id', l0_id);
@@ -60,17 +86,80 @@ function submitCurrentAffairs() {
     });
 }
 
+function getExistingCurrentAffairs() {
+    // Render all created current affairs on the table
+    var url = `/wl_admin/customize_website/current_affairs?action=get_existing_current_affairs`;
+    $.getJSON(url, function (response) {
+        if(response.status) {
+            var data = response.result.data;
+            var html = '';
+            $.each(data, function(idx, node) {
+                var tags = node[2].join(', ');
+                html += `
+                    <tr>
+                        <td class="align-middle">${idx+1}</td>
+                        <td class="align-middle">${node[1]}</td>
+                        <td class="align-middle">
+                            ${tags}
+                        </td>
+                        <td class="align-middle">
+                            <div>${localDatetimeString(node[3])}</div>
+                            <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
+                        </td>
+                        <td class="align-middle">
+                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="align-middle">#</th>
+                            <th class="align-middle">Title</th>
+                            <th class="align-middle">Tags</th>
+                            <th class="align-middle">Date</th>
+                            <th class="align-middle">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody> ${html} </tbody>
+                </table>`;
+            $("#current_affairs_table").html(html);
+            $("#show_existing_current_affairs").fadeIn();
+        }
+    });
+}
+
+function editCurrentAffairs(current_affair_id) {
+    // allow user to edit already created current affair
+    var url = `/wl_admin/customize_website/current_affairs?action=get_current_affair_by_id&current_affair_id=${current_affair_id}`;
+    $.getJSON(url, function(resp) {
+        if(resp.status) {
+            var data = resp.result.data[0];
+            var content = JSON.parse(data[2]);
+            var l0_id = data[1];
+            var data = {
+                'title': data[0],
+                'desc': content[0],
+                'img': content[1],
+                'l2_tags': {
+                    'l2_tags_id': data[3],
+                    'l2_tags_name': data[4],
+                },
+            }
+            // trigger onchange event on l0 so that l1_tags get filled
+            $("#L0").val(l0_id).trigger('change');
+            createCurrentAffair(data);
+        }
+    });
+}
+
 // ####################### UTILITY FUNCTIONS ##################################
+
 function buttonBackClick() {
     $("#create_current_affairs").hide();
-    $("#taxonomy_band").fadeIn(400);
-    
-    // Clear all fields in current affair form
-    $('#l1_tag').html('');
-    $('#l2_tag').html('');
-    $('#current_affair_title').val('');
-    $('#current_affair_desc').trumbowyg('html', '');
-    changeExistingImage();
+    $("#taxonomy_band").fadeIn();
+    getExistingCurrentAffairs();
 }
 
 function reset_L1_Dropdown(el) {
@@ -84,29 +173,49 @@ function update_L1_TagDropdown() {
     // In order to update L1 dropdown dynamically, first all L1 options are stored
     // in an hidden select box. Then that select box will be used as a reference to update
     // other dropdown whenever they come into existence.
-    var options = `<option></option>${$('#L1')[0].innerHTML}`;
+    var options = $('#L1').html();
     $(`#l1_tag`).html(options);
+    $("#l1_tag")[0].selectedIndex = -1;
 }
 
-function update_L2_TagDropdown(l1_id) {
+function update_L2_TagDropdown(l1_id=null, l2_tags=null) {
     // Same as 1 but instead of storing tags in hidden dropdown,
     // an api will be called to update L1 tag dropdown
-    var url = "/admin/updateAjaxL2?L1_id=" + l1_id;
     var html = '';
-    $.getJSON(url, function(resp) {
-        $.each(resp, function(_, node) {
-            html += `<option value="${node[0]}">${node[1]}</option>`;
+    if(l1_id) {
+        var url = "/admin/updateAjaxL2?L1_id=" + l1_id;
+        $.getJSON(url, function(resp) {
+            $.each(resp, function(_, node) {
+                if($(`#l2_tag option[value='${node[0]}']`).length == 0) {
+                    // Add option only if it does not exist already in select dropdown
+                    html += `<option value="${node[0]}">${node[1]}</option>`;
+                }
+            });
+            $(`#l2_tag`).append(html);
+        });
+    } else if(l2_tags) {
+        // update l2-tags dropdown with l2_tag list if current affair is being edited
+        $.each(l2_tags['l2_tags_id'], function(idx, value) {
+            var l2_id = value;
+            var l2_name = l2_tags['l2_tags_name'][idx];
+            html += `<option value="${l2_id}" selected>${l2_name}</option>`;
         });
         $(`#l2_tag`).append(html);
-    });
+    }
 }
 
-function changeExistingImage() {
-    $(`#sample_image_container img`).prop('src', '');                   // Clean the "src" for "img"
-    $(`#sample_image_container`).hide();                                // Hide the sample image container
-    $(`input[name='current_affair_img'`).val('');                       // Clear the existing value due to previous upload
-    $(`input[name='old_image'`).val('');                                // Clear old image that might have a stored value, if current affair was getting edited
-    $(`input[name='current_affair_img'`).fadeIn();                      // Show the file upload 
+
+function changeExistingImage(img_url=null) {
+    $(`input[name='current_affair_img'`).val('');                         // Clear the existing value due to previous upload
+    $(`input[name='old_image_url'`).val(img_url);                         // Clear old image that might have a stored value, if current affair was getting edited
+    if(img_url) {
+        $(`#sample_image_container img`).prop('src', img_url);            // Clean the "src" for "img"
+        $(`#sample_image_container`).fadeIn();                            // Show the sample image container if img path exist
+        $(`input[name='current_affair_img'`).hide();                      // Show the file upload
+    } else {
+        $(`#sample_image_container`).hide();                              // Hide the sample image container
+        $(`input[name='current_affair_img'`).fadeIn();                    // Show the file upload
+    }
 }
 
 function showAddedImage(input) {
@@ -146,7 +255,46 @@ function changeSelectToEditableSelect(id, message) {
         allowClear: true,
         width: '100%',
     });
-} 
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
+}
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');

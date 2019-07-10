@@ -5,6 +5,9 @@
 <link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 <style>
+    th, td {
+        vertical-align: middle;
+    }
     .egAlertTop {
         position: fixed;
         top: 60px;
@@ -79,12 +82,6 @@
             <div class="card-body">
                 <form>
                     <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                        <div class="form-group row mt-2" style="display: none">
-                            <label class="col-md-3 col-form-label"> ID :</label>
-                            <div class="col-md-9">
-                                <input id="current_affair_id" type="text" name="current_affair_id">
-                            </div>
-                        </div>
                         <div class="form-group row mt-2">
                             <label class="col-md-3 col-form-label">Title :</label>
                             <div class="col-md-9">  
@@ -94,7 +91,7 @@
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Tags :</label>
                             <div class="col-md-9">
-                                <div><select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required></select></div>
+                                <div><select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);"></select></div>
                                 <br>
                                 <div><select class="form-control" multiple id='l2_tag' name='l2_tag' required></select></div>
                             </div>
@@ -102,7 +99,7 @@
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label" for="text-input">Image :</label>
                             <div class="col-md-2 text-center">
-                                <input type="file" name="current_affair_img" onchange="showAddedImage(this);" required>
+                                <input type="file" name="current_affair_img" onchange="showAddedImage(this);">
                                 <!-- Sample display of image -->
                                 <div class="image_hover_container" id="sample_image_container" style="display: none;">
                                     <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
@@ -112,7 +109,7 @@
                                 </div>
                             </div>
                             <!-- Old file. Its value gets updated, when offer gets edited. -->
-                            <input type="text" name="old_image" value="" style="display: none">
+                            <input type="text" name="old_image_url" value="" style="display: none">
                         </div>
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Description :</label>
@@ -126,6 +123,7 @@
                             </div>
                         </div>
                     </div>
+                    <input id="current_affair_id" type="text" name="current_affair_id" style="display: none">
                     <input type="submit" style="display: none;">
                 </form>
             </div>
@@ -136,6 +134,17 @@
                 <button class="btn btn-sm btn-primary" type="button" onclick="submitCurrentAffairs();">
                     <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                 </button>
+            </div>
+        </div>
+
+        <!-- Show already created current affairs -->
+        <div class="card data_card" id="show_existing_current_affairs" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Search Current Affairs</strong>
+            </div>
+            <div class="card-body">
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="current_affairs_table">
+                </div>
             </div>
         </div>
 
