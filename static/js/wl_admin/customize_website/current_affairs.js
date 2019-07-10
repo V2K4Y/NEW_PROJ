@@ -94,35 +94,36 @@ function getExistingCurrentAffairs() {
             var data = response.result.data;
             var html = '';
             $.each(data, function(idx, node) {
-                var tags = node[2].join(', ');
+                var tags_html = '';
+                $.each(node[2], function(_, tag) {
+                    tags_html += ` <button class="btn btn-sm btn-pill btn-light mt-1">${tag}</button> `;
+                });
                 html += `
                     <tr>
-                        <td class="align-middle">${idx+1}</td>
-                        <td class="align-middle">${node[1]}</td>
-                        <td class="align-middle">
-                            ${tags}
-                        </td>
-                        <td class="align-middle">
+                        <td>${idx+1}</td>
+                        <td style="min-width: 14em;">${node[1]}</td>
+                        <td style="max-width: 14em;">${tags_html}</td>
+                        <td style="min-width: 10em;">
                             <div>${localDatetimeString(node[3])}</div>
                             <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
                         </td>
-                        <td class="align-middle">
+                        <td>
                             <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
                         </td>
                     </tr>`;
             });
             html = `
-                <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+                <table class="table table-responsive-sm table-bordered mb-0 text-center">
                     <thead class="thead-light">
                         <tr>
-                            <th class="align-middle">#</th>
-                            <th class="align-middle">Title</th>
-                            <th class="align-middle">Tags</th>
-                            <th class="align-middle">Date</th>
-                            <th class="align-middle">Action</th>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Tags</th>
+                            <th>Date</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody> ${html} </tbody>
+                    <tbody>${html}</tbody>
                 </table>`;
             $("#current_affairs_table").html(html);
             $("#show_existing_current_affairs").fadeIn();
@@ -203,7 +204,6 @@ function update_L2_TagDropdown(l1_id=null, l2_tags=null) {
         $(`#l2_tag`).append(html);
     }
 }
-
 
 function changeExistingImage(img_url=null) {
     $(`input[name='current_affair_img'`).val('');                         // Clear the existing value due to previous upload
