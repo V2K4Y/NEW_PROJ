@@ -94,13 +94,7 @@ function getExistingCurrentAffairs() {
             var data = response.result.data;
             var html = '';
             $.each(data, function(idx, node) {
-                var tags = '';
-                $.each(node[2], function(idx, tag) {
-                    tags += tag
-                    if(idx < node[2].length - 1) {
-                        tags += "<b> : </b>";
-                    }
-                 });
+                var tags = node[2].join(', ');
                 html += `
                     <tr>
                         <td class="align-middle">${idx+1}</td>

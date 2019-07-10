@@ -1098,19 +1098,19 @@ class CurrentAffairs(BaseHandler):
     async def post(self):
         l0_id = int(self.get_body_argument('l0_id'))
         current_affair_id = self.get_body_argument('current_affair_id', None)
+        title = self.get_body_argument('current_affair_title')
+        tags = self.get_body_arguments('l2_tag')
+        if 'current_affair_img' in self.request.files:
+            file_handle = self.request.files['current_affair_img'][0]
+            img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
+        else:
+            img_abs_path = self.get_body_argument('old_image_url')
+
+        # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
+        tags = [int(l2_id) for l2_id in tags]
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                title = self.get_body_argument('current_affair_title')
-                tags = self.get_body_arguments('l2_tag')
-                if 'current_affair_img' in self.request.files:
-                    file_handle = self.request.files['current_affair_img'][0]
-                    img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
-                else:
-                    img_abs_path = self.get_body_argument('old_image_url')
-
-                # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
-                tags = [int(l2_id) for l2_id in tags]
                 q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
                 tags_name = await connection.fetch(q, tags)
 
