@@ -79,17 +79,7 @@ function submitCurrentAffairs() {
 function getExistingCurrentAffairs() {
     // Render all created current affairs on the table
     $("#show_existing_current_affairs").show();
-    var args = ["action=get_current_affairs"];
-    var title = $("#search_title").val();
-    var tag_id = $("#select_tag").val();
-    if(title != null && title.trim() != '') {
-        args.push("title="+title);
-    }
-    if(tag_id != null) {
-        args.push("tag_id="+tag_id);
-    }
-    args = args.join('&');
-    var url = `/wl_admin/customize_website/current_affairs?${args}`;
+    var url = `/wl_admin/customize_website/current_affairs?action=get_existing_current_affairs`;
     $.getJSON(url, function (response) {
         if(response.status) {
             var data = response.result.data;

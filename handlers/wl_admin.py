@@ -1072,47 +1072,24 @@ class CurrentAffairs(BaseHandler):
                     SELECT CA.title, CA.l0_id, CA.content, ARRAY_AGG(EX.id) AS tag_ids, ARRAY_AGG(EX.exam_name) AS tag_name
                     FROM eg_current_affairs AS CA
                     INNER JOIN eg_current_affair_tags AS CAT ON CA.id=CAT.current_affair_id
-                    INNER JOIN eg_exams AS EX ON EX.id = CAT.l2_id
+                    INNER JOIN eg_exams AS EX ON EX.id=CAT.l2_id
                     WHERE CA.id=$1
-                    GROUP BY (CA.title, CA.l0_id, CA.content);
+                    GROUP BY CA.id;
                 '''
                 res = await connection.fetch(q, current_affair_id)
             data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
             return self.write_api_response(data)
 
-        if action == 'get_current_affairs':
-            title = self.get_argument('title', None)
-            tag_id = int(self.get_argument('tag_id', None) or 0)
-
-            optional_q = []
-            optional_q_args = []
-            # CASE: Title
-            if title:
-                q = 'CA.title LIKE $%s' % str(len(optional_q)+1)
-                optional_q.append(q); optional_q_args.append(title)
-            # CASE: Tag
-            if tag_id:
-                q = 'CAT.l2_id=$%s' % str(len(optional_q)+1)
-                optional_q.append(q); optional_q_args.append(tag_id)
-
-             # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-            ###################################################
+        if action == 'get_existing_current_affairs':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT CA.id, CA.title, ARRAY_AGG(EX.exam_name) AS tags, date_created
                     FROM eg_current_affairs AS CA
                     INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
                     INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
-                    %s
                     GROUP BY CA.id;
-                    ''' % (mod_optional_q)
-
-                if mod_optional_q:
-                    res = await connection.fetch(q, *optional_q_args)
-                else:
-                    res = await connection.fetch(q)
+                    '''
+                res = await connection.fetch(q)
             data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
             return self.write_api_response(data)
 
