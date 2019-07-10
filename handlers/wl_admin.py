@@ -1076,6 +1076,7 @@ class CurrentAffairs(BaseHandler):
                     '''
                 res = await connection.fetch(q)
             data = [(x['id'], str(x['exam_name'])) for x in res]
+            return self.write_api_response(data)
 
         elif action == 'edit_current_affair':
             current_affair_id = int(self.get_argument('current_affair_id'))
@@ -1090,6 +1091,7 @@ class CurrentAffairs(BaseHandler):
                 '''
                 res = await connection.fetch(q, current_affair_id)
             data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
+            return self.write_api_response(data)
 
         elif action == 'get_current_affairs':
             title = self.get_argument('title', None)
@@ -1116,8 +1118,7 @@ class CurrentAffairs(BaseHandler):
                     res = connection.fetch(q)
                 res = await res
             data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
-
-        self.write_api_response(data)
+            return self.write_api_response(data)
 
     @userLevel6
     async def post(self):
