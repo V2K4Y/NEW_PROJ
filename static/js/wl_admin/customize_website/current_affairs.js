@@ -11,28 +11,28 @@ window.onload = init();
 function init() {
     $('.card_001').fadeIn(500);
     $("#show_existing_current_affairs").fadeIn(500);
-    updateL0("L0");                                                         // Update L0 Dropdown
-    init_trumbowyg(['#current_affair_desc']);                               // Initialize trumbowyg
-    changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                // Make L1-tag dropdown editable
-    changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                // Make L2-tag dropdown editable
-    populateSelectTag();                                                    // Populate L2-tag Search dropdown
-    getCurrentAffairs();                                                    // Render all existing current affair
+    updateL0("L0");                                                                     // Update L0 Dropdown
+    init_trumbowyg(['#current_affair_desc']);                                           // Initialize trumbowyg
+    changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');                            // Make L1-tag dropdown editable
+    changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');                            // Make L2-tag dropdown editable
+    populateL2TagSearchDropdown();                                                      // Populate L2-tag Search dropdown
+    getExistingCurrentAffairs();                                                        // Render all existing current affair
 }
 
 function createCurrentAffair(title=null, l2_tags=null, desc=null, img=null, current_affair_id=null) {
     // Create current Affairs
     var l0_name = $('#L0').find('option:selected').text();
     $('#create_current_affairs .card-header strong').html(l0_name);
-    update_L1_TagDropdown();                                                // update L1 tag dropdown
+    update_L1_TagDropdown();                                                            // update L1 tag dropdown
 
     $("#taxonomy_band").hide();
     $("#show_existing_current_affairs").hide();
 
     // Update Current Affair fields if editing is being done
-    if(current_affair_id)  $('#current_affair_id').val(current_affair_id);
-    if(title) $('#current_affair_title').val(title);
-    if(desc) $('#current_affair_desc').trumbowyg('html', desc);
-    update_L2_TagDropdown(null, l2_tags);
+    if(current_affair_id)  $('#current_affair_id').val(current_affair_id);              // update current_affair_id
+    if(title) $('#current_affair_title').val(title);                                    // update current_affair_title
+    if(desc) $('#current_affair_desc').trumbowyg('html', desc);                         // update current_affair_description
+    if(l2_tags) update_L2_TagDropdown(null, l2_tags);                                   // update l2-tag dropdown
     $("#create_current_affairs").fadeIn(400);
 }
 
@@ -76,7 +76,7 @@ function submitCurrentAffairs() {
     });
 }
 
-function getCurrentAffairs() {
+function getExistingCurrentAffairs() {
     // Render all created current affairs on the table
     $("#show_existing_current_affairs").show();
     var args = ["action=get_current_affairs"];
@@ -162,7 +162,7 @@ function editCurrentAffairs(current_affair_id) {
     });
 }
 
-function populateSelectTag() {
+function populateL2TagSearchDropdown() {
     // populate select tag dropdown with l2 tags
     var url = `/wl_admin/customize_website/current_affairs?action=get_l2_tags_for_search`;
     var html = '';
@@ -181,7 +181,7 @@ function resetSearchFields() {
     // If reset button is pressed then all search fields should be reset
     $("#select_tag")[0].selectedIndex = -1;
     $("#search_title").val("");
-    getCurrentAffairs();
+    getExistingCurrentAffairs();
 }
 
 // ####################### UTILITY FUNCTIONS ##################################
