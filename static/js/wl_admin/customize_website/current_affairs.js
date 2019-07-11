@@ -59,7 +59,7 @@ function submitCurrentAffairs() {
     // Fill basic form elements
 
     // Removing 'font-size: 0.875rem;' from inline css which is inserted by trumbowyg while editing
-    $("#current_affair_desc").val($("#current_affair_desc").val().replace(/<(.*?)style="(.*?)font-size: 0.875rem;(.*?)">/g, '<$1style="$2$3">'));
+    $("#current_affair_desc").val($("#current_affair_desc").val().replace(/<(.*?)style="(.*?)font-size: 0\.875rem;(.*?)">/g, '<$1style="$2$3">'));
     // #########################################################################
     var formData = new FormData($('#create_current_affairs form')[0]);
     // #########################################################################
@@ -157,10 +157,9 @@ function deleteCurrentAffairs() {
         'current_affair_id': current_affair_id,
     }
     $.post(url, request_ds, function(resp) {
-        // Hide the modal and enable deltebtn
-        $('#dangerModal').modal("hide");
-        $("#deletebtn").attr('disabled', false);
-        $("#deletebtn").css('cursor', 'default');
+        $('#dangerModal').modal("hide");                                                                          // Hide modal
+        $("#deletebtn").attr('disabled', false);                                                                  // Enable deltebtn
+        $("#deletebtn").css('cursor', 'default');                                                                 // Change to default cursor
         if(resp.status) {
             generateAlert(true, 'Deleted Successfully');
             $(`#current_affair_${current_affair_id}`).remove();                                                   // Remove corresponding row from the table
