@@ -2334,9 +2334,17 @@ bottom: 18px;
 .CAf_image {
   background: url(../images/menu-bg.png) no-repeat;
   color: #fff;
-  padding: 60px 15px 1px;
+  padding: 90px 15px 1px;
   background-size: cover;
   position: relative;
+}
+.CAf_image h4, .CAf_image p {
+  mix-blend-mode: difference;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .CAf_details {
   padding: 8px 10px;

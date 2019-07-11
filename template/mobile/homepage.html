@@ -342,8 +342,8 @@
                         <div class="CAf_display">
                            <div class="CAf_image" style="background:url('{{! CAD[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
                               <!-- <span class="CAf_label">Awards and honors</span> -->
-                              <h4 ng-bind="CAD[1]"></h4>
-                              <p class="CAf_time" ng-bind="getUsableDate(CAD[3])"></p>
+                              <h4 title="{{!CAD[1]}}" ng-bind="CAD[1]"></h4>
+                              <p class="CAf_time" title="{{!getUsableDate(CAD[3])}}" ng-bind="getUsableDate(CAD[3])"></p>
                            <!-- <div class="TS_onln_examLink TS_socialShare"><a href="javascript:void(0)"><i class="fa fa-share-alt"></i></a>
                               <div class="TS_onln_more_open" id="TS_share_modal">
                                  <ul class="Ts_Onln_exmShow">
