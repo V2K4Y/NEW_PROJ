@@ -72,10 +72,9 @@ class BaseHandler(RequestHandler):
         '''
         Overriding prepare() for acheieving 2 objectives
             1. Host Authentication: For whitelabelling
-            2. Check if HTTPS redirect is required
-            3. Set x_device_auth_mech for device specific authentication behaviour
-            4. Async User Authentication: Against the default behaviour, our prepare is async
-            5. Auto-login using cross-domain cookie for SSO active client
+            2. Set x_device_auth_mech for device specific authentication behaviour
+            3. Async User Authentication: Against the default behaviour, our prepare is async
+            4. Auto-login using cross-domain cookie for SSO active client
 
         Following paramers are set here:
             > eg_hosttable_prefix   :   INT     : Holds the index for WL client table based on requester domain
@@ -93,20 +92,12 @@ class BaseHandler(RequestHandler):
         self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
             raise HTTPError(403, "Host not authenticated")
-
-        # Update client meta details that would be available throughout as class variable
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
-        # STEP 2: Check if HTTPS redirect is required
-        if self.request.protocol == 'http' and self.eg_hosttable_meta['fqdn'][:5] == 'https':
-            # This will not match in cases when the FQDN is on HTTPS whie the incoming request is on HTTP
-            https_url = self.eg_hosttable_meta['fqdn'] + self.request.uri
-            return self.redirect(https_url)
-
-        # STEP 3: Set x_device_auth_mech
+        # STEP 2: Set x_device_auth_mech
         self.set_x_device_auth_mech()
 
-        # STEP 4: User Authentication
+        # STEP 3: User Authentication
         auth_data = self.auth_data_get(mode=1)
         if auth_data:
             user_id, token = auth_data
@@ -127,7 +118,7 @@ class BaseHandler(RequestHandler):
         else:
             self.settings['log'].info(" >> No auth data. User not signed in.")
 
-        # STEP 5: If identity wasn't verified in previous step, check using cross-domain cookie from SSO active client
+        # STEP 4: If identity wasn't verified in previous step, check using cross-domain cookie from SSO active client
         if not self.current_user and self.eg_hosttable_meta['ft_allow_sso']:
             await SSOUsingCrossDomainCookie(self)
 
