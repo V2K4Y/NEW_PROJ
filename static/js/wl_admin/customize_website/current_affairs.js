@@ -152,7 +152,7 @@ function deleteCurrentAffairs() {
     }
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            generateAlert(true, 'Current Affair Deleted Successfully');
+            generateAlert(true, 'Deleted Successfully');
             $(`#current_affair_${current_affair_id}`).remove();                                                   // Remove corresponding row from the table
             if($('#current_affairs_table table tr').length == 1) {                                                // Show No activity if all current affair gets deleted
                 updateNoActivityHTML();
@@ -174,6 +174,7 @@ function editCurrentAffairs(current_affair_id) {
             var content = JSON.parse(data[2]);
             var l0_id = data[1];
             var data = {
+                'id': current_affair_id,
                 'title': data[0],
                 'desc': content[0],
                 'img': content[1],
