@@ -57,7 +57,12 @@ function submitCurrentAffairs() {
     var l0_id = $("#L0").val();
     // #########################################################################
     // Fill basic form elements
-    var formData = new FormData($('#create_current_affairs form')[0]); 
+
+    // Removing 'font-size: 0.875rem;' from inline css which is inserted by trumbowyg while editing
+    var font_issue_cleaned = $("#current_affair_desc").val().replace(/<(.*?)style="(.*?)font-size: 0\.875rem;(.*?)">/g, '<$1style="$2$3">');
+    $("#current_affair_desc").val(font_issue_cleaned);
+    // #########################################################################
+    var formData = new FormData($('#create_current_affairs form')[0]);
     // #########################################################################
     // Append `l0_id` in POST form data.
     formData.append('l0_id', l0_id);
@@ -110,8 +115,8 @@ function getExistingCurrentAffairs() {
                                 <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
                             </td>
                             <td>
-                                <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
-                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="2" onclick="showConfirmModal('${node[0]}')">Delete</button>
+                                <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Edit</button>
+                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="2" onclick="showConfirmModal(${node[0]}, '${node[1]}')">Delete</button>
                             </td>
                         </tr>`;
                 });
@@ -139,18 +144,24 @@ function getExistingCurrentAffairs() {
     });
 }
 
-function showConfirmModal(current_affair_id) {
+function showConfirmModal(current_affair_id, name) {
     $('#dangerModal').modal("show");
+    $('.current_affair_modal_title_name').html(name);
     $('.modal input').val(current_affair_id);
 }
 
 function deleteCurrentAffairs() {
+    $("#deletebtn").attr('disabled', true);
+    $("#deletebtn").css('cursor', 'not-allowed');
     var url = `/wl_admin/customize_website/current_affairs?action=delete_current_affair_by_id`;
     var current_affair_id = $(".modal input").val();
     var request_ds = {
         'current_affair_id': current_affair_id,
     }
     $.post(url, request_ds, function(resp) {
+        $('#dangerModal').modal("hide");                                                                          // Hide modal
+        $("#deletebtn").attr('disabled', false);                                                                  // Enable deltebtn
+        $("#deletebtn").css('cursor', 'default');                                                                 // Change to default cursor
         if(resp.status) {
             generateAlert(true, 'Deleted Successfully');
             $(`#current_affair_${current_affair_id}`).remove();                                                   // Remove corresponding row from the table
@@ -160,8 +171,6 @@ function deleteCurrentAffairs() {
         } else {
             generateAlert(false, 'Something went wrong');
         }
-        // Hide the modal
-        $('#dangerModal').modal("hide");
     });
 }
 
