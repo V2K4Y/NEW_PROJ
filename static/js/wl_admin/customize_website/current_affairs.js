@@ -149,6 +149,8 @@ function showConfirmModal(current_affair_id) {
 }
 
 function deleteCurrentAffairs() {
+    $("#deletebtn").attr('disabled', true);
+    $("#deletebtn").css('cursor', 'not-allowed');
     var url = `/wl_admin/customize_website/current_affairs?action=delete_current_affair_by_id`;
     var current_affair_id = $(".modal input").val();
     var request_ds = {
@@ -164,8 +166,10 @@ function deleteCurrentAffairs() {
         } else {
             generateAlert(false, 'Something went wrong');
         }
-        // Hide the modal
+        // Hide the modal and enable deltebtn
         $('#dangerModal').modal("hide");
+        $("#deletebtn").attr('disabled', false);
+        $("#deletebtn").css('cursor', 'default');
     });
 }
 
