@@ -4,13 +4,14 @@
 var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;
 
 // #########################################
-// Constants used by function 'getTimeDifference()' for time beautification 
+// Constants used by function 'getTimeDifferenceFromCurrentTime()' for time beautification 
 var CONST_SEC = 1000;
 var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
 // #########################################
+var SIGNUP_GRAPH = null;
 
 window.onload = init();
 
@@ -56,7 +57,7 @@ function initializeStudentTable() {
     getStudentsDetails();
     // As there are 2 serial API call we can't wait for the second API call to finish. Hence we are making card visible,
     // after the 2nd call itself
-    $('.card').fadeIn();
+    $('#card_student_table').fadeIn();
 }
 
 function getStudentsDetails(page_id = 1) {
@@ -64,89 +65,93 @@ function getStudentsDetails(page_id = 1) {
     // #########################################################################
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
+
     // #########################################################################
-    $.post(url+"?action=get_student_details", JSON.stringify(request_ds), function (response) {
-        var json_data = response.result.data;
-        if (json_data.user_count) {
-            var html = '';
-            $.each(json_data.data, function (index, data) {
-                var device_info_array = data[7].split('|');
-                var device_name = device_info_array[0];
-                if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-                    device_name += " : " + device_info_array[2];
+    if(page_id == 1) {
+        // Update graph only if its page 1
+       $.post(url+"?action=get_graph_data", request_ds, function(response) {
+            function getDaysGapBetweenDate(from_date, to_date) {
+                from_date = new Date(from_date);
+                to_date = new Date(to_date);
+                return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+            }
+            var dataset = response.result.data;
+            var total_signup = 0;
+            if(dataset.length) {
+                var signup_graph_ds = {
+                    'total': 0,
+                    'signup': [],
+                    'date': [],
+                };
+                // ################################################################################
+                var date_format = null;
+                var unit = null;
+                // Get days gap between initial & final transaction to decide the unit of x-axis
+                var no_of_days = getDaysGapBetweenDate(dataset[0][0], dataset[dataset.length-1][0]);
+                if(no_of_days > 365) {
+                    // Graph will be draw according to year;
+                    date_format = 'YYYY';
+                    unit = 'year';
+                } else if(no_of_days > 31) {
+                    // Graph will be draw according to month
+                    date_format = 'MMM YYYY';
+                    unit = 'month';
+                } else {
+                    // Graph will be draw according to day.
+                    date_format = 'MMM D';
+                    unit = 'day';
                 }
-                html += `
-                    <tr>
-                        <td>${index + 1 + (page_id - 1) * 50}</td>
-                        <td>${data[0]}</td>
-                        <td>${data[1]}</td>
-                        <td>${data[2]}</td>
-                        <td>${data[3]}</td>
-                        <td>${data[4]}</td>
-                        <td style="min-width: 8em;">
-                            <div>${nonDevReadableDateTime(data[5])}</div>
-                            <div class="small text-muted">${getTimeDifference(data[5])}</div>
-                        </td>
-                        <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
-                        <td>${device_name}</td>
-                    </tr>`;
-            });
-            html = `
-                <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>#</th>
-                            <th>Name</th>
-                            <th>Phone</th>
-                            <th>Email</th>
-                            <th>No of Packages Bought</th>
-                            <th>No of Test Attempted</th>
-                            <th>Date Joined</th>
-                            <th>Tests Details</th>
-                            <th>Signup Device</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${html}
-                    </tbody>
-                </table>`;
-            // Update table
-            $("#student_table").html(html);
-            html = "";
-            var no_of_pages = Math.ceil(json_data.user_count / 50);
+                // Update the DS that will be used by createGraph
+                updateSignupGraphDS(signup_graph_ds, unit, dataset);
+                // Draw graph
+                createGraph(signup_graph_ds, date_format, unit);
+                total_signup = signup_graph_ds['total'];
+            } else {
+                if (SIGNUP_GRAPH != null) {
+                    // Destroy previous graph if exist 
+                    SIGNUP_GRAPH.destroy();
+                    $('#card_signup_graph').fadeOut(500);
+                }
+            }
+            $("#total_signup").html(total_signup.toLocaleString("en-IN"));
+       });
+    }
+
+    $.post(url+"?action=get_student_details", request_ds, function (response) {
+        var json_data = response.result.data;
+        var html_table = "", html_footer = "";
+        if (json_data['paged_results'].length) {
+            // Draw paginated data on table
+            html_table = generateTableHTML(json_data['paged_results'], page_id);
+            // Update pagination numbers with correct URLs
+            var no_of_pages = Math.ceil(json_data['count'] / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
             $.each(pages_with_pagination, function(_, data){
                 if(isNaN(data)) {
-                    html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                    html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
-                    html += `
+                    html_footer += `
                         <li onclick="getStudentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
             });
-            //Update pagination
-            html = `
-            <nav aria-label="..." style="float:right;">
-                <ul class="pagination">
-                    ${html}
-                </ul>
-            </nav>
-            `;
-            $(".card-footer").html(html);
+            html_footer = `
+                <nav aria-label="..." style="float:right;">
+                    <ul class="pagination">
+                        ${html_footer}
+                    </ul>
+                </nav>`;
         } else {
-            html = `
+            html_table = `
                 <div class="text-center">
-                    <div>
-                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                    </div>
-                    <div class="text-muted">
-                        No Activity
-                    </div>
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Activity</div>
                 </div>`;
-            $('#student_table').html(html);
-            $(".card-footer").html('');
         }
+        $('#student_table').html(html_table);                                               // Update table
+        $("#card_student_table .card-footer").html(html_footer);                            // Update footer
+        $('#card_student_table').fadeIn(500);                                               // Fade-in card
     });
 }
 
@@ -165,8 +170,8 @@ function getTestDetails(user, user_name) {
                             <td>${data[1]}</td>
                             <td>${data[2]}</td>
                             <td style="min-width: 8em;">
-                                <div>${nonDevReadableDateTime(data[3])}</div>
-                                <div class="small text-muted">${getTimeDifference(data[3])}</div>
+                                <div>${localDatetimeString(data[3])}</div>
+                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[3])}</div>
                             </td>
                             <td>
                                 <a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a>
@@ -216,10 +221,121 @@ function resetFilters() {
         $(`#${html_id}`).val('');
     });
     // Reset date filter
-    $("#date_filter").val('');
+    updateDatedaterangepickerValue();
     $("#xda_device")[0].selectedIndex = -1;
     getStudentsDetails();
 };
+
+function generateTableHTML(filter_data, page_id = 1) {
+    var html = "";
+    $.each(filter_data, function (index, data) {
+        var device_info_array = data[7].split('|');
+        var device_name = device_info_array[0];
+        if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+            device_name += " : " + device_info_array[2];
+        }
+        html += `
+            <tr>
+                <td>${index + 1 + (page_id - 1) * 50}</td>
+                <td>${data[0]}</td>
+                <td>${data[1]}</td>
+                <td>${data[2]}</td>
+                <td>${data[3]}</td>
+                <td>${data[4]}</td>
+                <td style="min-width: 8em;">
+                    <div>${localDatetimeString(data[5])}</div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])}</div>
+                </td>
+                <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
+                <td>${device_name}</td>
+            </tr>`;
+    });
+    html = `
+        <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>No of Packages Bought</th>
+                    <th>No of Test Attempted</th>
+                    <th>Date Joined</th>
+                    <th>Tests Details</th>
+                    <th>Signup Device</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${html}
+            </tbody>
+        </table>`;
+    return html;
+}
+
+function createGraph(signup_graph_ds, date_format, unit) {
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_signup_graph').fadeIn(500);
+    if (SIGNUP_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        SIGNUP_GRAPH.destroy();
+    }
+    /*
+    Also the width of graph has to be adjusted to prevent too much cluttering of points.
+    And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
+        1. Squeezing away the width when point are very low
+        2. Prevents adding scrollbar when not required
+    Regarding height we explicitly set it, to ensure a consistent look.
+    */
+    var points_area_constant = 10;
+    var canvass_width = points_area_constant*signup_graph_ds['signup'].length;
+    var container_width = $('#card_signup_graph .card-body').width();
+    if (canvass_width > container_width) {
+        $('.canvasAreaWrapper').css('width', canvass_width);
+    } else {
+        // This is also important when graph is re-drawn, so that original bigger width can be reduced
+        $('.canvasAreaWrapper').css('width', container_width);
+    }
+    // Explicit height setting
+    $('.canvasAreaWrapper canvas').prop('height', 200);
+    // Prepare chart
+    var myLineChart = new Chart($('#card_signup_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: signup_graph_ds['date'],
+            datasets: [{
+                "label": "Student Signup",
+                "data": signup_graph_ds['signup'],
+                "fill": false,
+                "borderColor": "rgb(75, 192, 192)",
+            }]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                intersect: false
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+    SIGNUP_GRAPH = myLineChart;
+}
 
 function generateRequestDS() {
     // Generate the datastructure that will be sent to the server as part of POST request
@@ -260,8 +376,9 @@ function pagination(current, last) {
 }
 
 // ##################################### EVENT LISTENERS ##############################################
+
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
-    $(this).val(picker.startDate.format('MMMM D, YYYY') + ' - ' + picker.endDate.format('MMMM D, YYYY'));
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 
 $('#date_filter').on('cancel.daterangepicker', function(_, picker) {
@@ -279,6 +396,39 @@ $('form').on('keypress', function(e) {
 });
 
 //##################################### UTILITY FUNCTIONS #################################
+
+function updateSignupGraphDS(signup_graph_ds, unit, dataset) {
+    // Function to update signup graph dataset according to unit
+    // Based on the unit passed it aggregates the signup count for that period, for meaningful data plotting
+    var unit_function_map = {
+        'day': function getCurrentDate(date) {
+            return moment(date).format('YYYY-MM-DD');                       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
+            },
+        'month': function getCurrentMonth(date) {
+            return moment(date).startOf('month').format('YYYY-MM-DD');      // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
+            },
+        'year': function getCurrentYear(date) {
+            return moment(date).startOf('year').format('YYYY-MM-DD');       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
+            }
+        }
+    var prev_value = 0;
+    var prev_date = undefined, current_date=undefined;
+    $.each(dataset, function (_, data) {
+        signup_graph_ds['total'] += data[1];
+        current_date = unit_function_map[unit](data[0]);
+        if(prev_date != current_date) {
+            if(prev_date != undefined) {
+                signup_graph_ds['signup'].push(prev_value);
+                signup_graph_ds['date'].push(prev_date);
+            }
+            prev_date = current_date;
+            prev_value = 0;
+        }
+        prev_value += data[1];     // aggregate date of same year/month/day.
+    });
+    signup_graph_ds['signup'].push(prev_value);
+    signup_graph_ds['date'].push(prev_date);
+}
 
 function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
@@ -300,30 +450,24 @@ function initializeDateRangePicker() {
     });
 }
 
-function nonDevReadableDateTime(date) {
+function localDatetimeString(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
-
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
-function updateDatedaterangepickerValue(start_date=null, end_date=null) {
-    $("#date_filter").data('daterangepicker').startDate = start_date;
-    $("#date_filter").data('daterangepicker').endDate = end_date;
+function updateDatedaterangepickerValue(days=null) {
+    // update daterange in daterangepicker
+    if(days == null) {
+        days = 30;                          // Set default date range
+    }
+    var start_date = moment().subtract(days, 'days');
+    var end_date = moment();
+    $("#date_filter").data('daterangepicker').setStartDate(start_date);
+    $("#date_filter").data('daterangepicker').setEndDate(end_date);
 }
 
-function getTimeDifference(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+function getTimeDifferenceFromCurrentTime(date) {
     var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
@@ -361,10 +505,7 @@ function updateFieldsByUrlArguments() {
     $("#user_info").val(user);
     $("#xda_device").val(device);
     if(days) {
-        var start_date = moment().subtract(days, 'days');
-        var end_date = moment();
-        updateDatedaterangepickerValue(start_date, end_date);
-        $('#date_filter').val(start_date.format('MMMM D, YYYY') + ' - ' + end_date.format('MMMM D, YYYY'));
+        updateDatedaterangepickerValue(days);
     }
 }
 
