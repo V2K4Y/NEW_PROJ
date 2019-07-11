@@ -38,7 +38,8 @@
    <script src="{{ static_url('js/mobile/homepage.js') }}"></script>
    <link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
-	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+   <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery.adaptive-backgrounds/1.0.3/jquery.adaptive-backgrounds.min.js"></script>
 {% end %}
 
 {% block body %}
@@ -325,6 +326,94 @@
       </div>
    </div>
    {% else %}
+   <div class="testSeies_ExamName" ng-show="currentAffairsData.length > 0">
+      <div class="container">
+         <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 text-center">
+               <h2 class="tst_series_heading">GK & Current Affairs</h2>
+               <div class="tst_border_line"></div>
+               <p class="tst_series_text">We offer best solutions in online education by making best use of technology to help students learn and test themselves, at their convenience. Let’s discover them right now!</p>
+            </div>
+         </div>
+         <div class="row">
+            <div class="CurrentAff_Slider">
+                  <div class="MS-content desktop_GkSlide">
+                  <div class="item" ng-repeat="CAD in currentAffairsData">
+                        <div class="CAf_display">
+                           <div class="CAf_image" style="background:url('{{! CAD[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
+                              <!-- <span class="CAf_label">Awards and honors</span> -->
+                              <h4 title="{{!CAD[1]}}" ng-bind="CAD[1]"></h4>
+                              <p class="CAf_time" title="{{!getUsableDate(CAD[3])}}" ng-bind="getUsableDate(CAD[3])"></p>
+                           <!-- <div class="TS_onln_examLink TS_socialShare"><a href="javascript:void(0)"><i class="fa fa-share-alt"></i></a>
+                              <div class="TS_onln_more_open" id="TS_share_modal">
+                                 <ul class="Ts_Onln_exmShow">
+                                    <li><a href=""><i class="fa fa-facebook" aria-hidden="true"></i>Facebook</a></li>
+                                    <li><a href=""><i class="fa fa-twitter" aria-hidden="true"></i>Twitter</a></li>
+                                    <li><a href=""><i class="fa fa-whatsapp" aria-hidden="true"></i>WhatsApp</a></li>
+                                 </ul>
+                              </div>
+                           </div> -->
+                           </div>
+                           <div class="CAf_details">
+                              <ul class="CAf_subCatg">
+                                 <li ng-repeat="TAGS in CAD[2][2]" title="{{!TAGS[0]}}" ng-if="$index < 3"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
+                              </ul>
+                              <p class="caf_scrollText" ng-bind-html="toTrustedHTML(CAD[2][0])"></p>
+                              <p class="text-center">
+                                 <a href="javascript:void(0)" data-toggle="modal" data-target="#CAf_details_Modal" ng-click="openCApopUp($index)">View Details</a>
+                              </p>
+                           </div>
+                        </div>
+                  </div>
+               </div>
+               <div class="MS-controls">
+                     <button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+                     <button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+                 </div>
+            </div>
+
+         </div>
+         <!-- Modal -->
+         <div class="modal fade TS_CAf_Modal" id="CAf_details_Modal" role="dialog">
+            <div class="modal-dialog">
+               <div class="modal-content">
+                  <div class="modal-header">
+                      <button type="button" class="close" data-dismiss="modal" ng-click="closeCApopUp()">&times;</button>
+                  </div>
+                  <div class="modal-body">
+                     <div class="CAf_display ca_modal_slider">
+                        <div>
+                           <div class="CAf_image TS_CAfHead" style="background:url('{{! singleCAdata[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
+                              <!-- <span class="CAf_label">Awards and honors</span> -->
+                           </div>
+                           <div class="CAf_details">
+                              <ul class="CAf_subCatg1" ng-if="singleCAdata.length > 0">
+                                 <li ng-repeat="TAGS in singleCAdata[2][2]"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
+                              </ul>
+                              <div class="TS_CAf_Content">
+                                 <h4 ng-bind="singleCAdata[1]"></h4>
+                                 <p class="CAf_time" ng-bind="getUsableDate(singleCAdata[3])"></p>
+                                 <!-- <div class="TS_onln_examLink TS_socialShare">
+                                    <a href="javascript:void(0)"><i class="fa fa-share-alt"></i></a>
+                                    <div class="TS_onln_more_open" id="TS_share_modal">
+                                       <ul class="Ts_Onln_exmShow">
+                                          <li><a href=""><i class="fa fa-facebook" aria-hidden="true"></i>Facebook</a></li>
+                                          <li><a href=""><i class="fa fa-twitter" aria-hidden="true"></i>Twitter</a></li>
+                                          <li><a href=""><i class="fa fa-whatsapp" aria-hidden="true"></i>WhatsApp</a></li>
+                                       </ul>
+                                    </div>
+                                 </div> -->
+                                 <p class="CAf_ContentText" ng-bind-html="toTrustedHTML(singleCAdata[2][0])"></p>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
    <div class="mbH_testSeies_demo_slide">
       <div class="container">
          <div class="row">

@@ -1060,39 +1060,105 @@ class DynamicTestCreation(BaseHandler):
 
 class CurrentAffairs(BaseHandler):
     @userLevel6
-    def get(self):
-        return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_current_affair_by_id':
+            current_affair_id = int(self.get_argument('current_affair_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CA.title, CA.l0_id, CA.content, ARRAY_AGG(EX.id) AS tag_ids, ARRAY_AGG(EX.exam_name) AS tag_name
+                    FROM eg_current_affairs AS CA
+                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id=CAT.current_affair_id
+                    INNER JOIN eg_exams AS EX ON EX.id=CAT.l2_id
+                    WHERE CA.id=$1 AND origin_wl_id=$2
+                    GROUP BY CA.id;
+                '''
+                res = await connection.fetch(q, current_affair_id, self.eg_hosttable_prefix)
+            data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
+            return self.write_api_response(data)
+
+        if action == 'get_existing_current_affairs':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CA.id, CA.title, ARRAY_AGG(EX.exam_name) AS tags, date_created
+                    FROM eg_current_affairs AS CA
+                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
+                    INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
+                    WHERE origin_wl_id=$1
+                    GROUP BY CA.id ORDER BY date_created DESC;
+                    '''
+                res = await connection.fetch(q, self.eg_hosttable_prefix)
+            data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
+            return self.write_api_response(data)
 
     @userLevel6
     async def post(self):
-        l0_id = int(self.get_body_argument('l0_id'))
-        current_affair_id = self.get_body_argument('current_affair_id', None)
+        action = self.get_argument('action')
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                title = self.get_body_argument('current_affair_title')
-                tags = self.get_body_arguments('l2_tag')
+        if action == 'insert_or_update_current_affair':
+            # Check if its getting edited / inserted
+            edit_current_affair_id = self.get_body_argument('edit_current_affair_id')
+            if edit_current_affair_id:
+                edit_current_affair_id = int(edit_current_affair_id)
+
+            # Aggregate the basic data blocks for the current affair
+            l0_id = int(self.get_body_argument('l0_id'))                # L0 id of the current affair
+            title = self.get_body_argument('current_affair_title')      # Title for the current affair
+            tags = self.get_body_arguments('l2_tag')                    # Tags associated with the current affair
+            tags = [int(l2_id) for l2_id in tags]                       # Typecast tags to consumable integer form
+
+            # "Save new image" / "Re-use existing image URL"
+            if 'current_affair_img' in self.request.files:
+                # If image was changed / uploaded then save the file
                 file_handle = self.request.files['current_affair_img'][0]
                 img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
-                # Don't update the content_ds. Based on how its saved right now, the logic is written by Android team & Front end-developer team
+            else:
+                # Re-use the old URL if the image wasn't changed
+                img_abs_path = self.get_body_argument('old_image_url')
 
-                tags = [int(l2_id) for l2_id in tags]
-                q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
-                tags_name = await connection.fetch(q, tags)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # We extract information for the choosen tags in-order to form the correct "tags_ds"
+                    q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
+                    tags_name = await connection.fetch(q, tags)
 
-                tag_with_url = [(x['exam_name'], '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
-                content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tag_with_url]
+                    # The DS structure saved in JOSN is very important and shouldn't be tampered. Changing it can break the the Android & Web apps.
+                    tags_ds = [(x['exam_name'], '/tests/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
+                    content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tags_ds]
+                    content_ds = escape.json_encode(content_ds)
 
-                # Insert Current Affair data in current_affairs table
-                content_ds = escape.json_encode(content_ds)
-                q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
-                current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
+                    if edit_current_affair_id:
+                        # Edit case
+                        q = "UPDATE eg_current_affairs SET title=$1, content=$2, user_id=$3 WHERE id=$4 AND origin_wl_id=$5"
+                        await connection.execute(q, title, content_ds, self.current_user, edit_current_affair_id, self.eg_hosttable_prefix)
+                        q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
+                        await connection.execute(q, edit_current_affair_id)
+                        current_affair_id = edit_current_affair_id
+                    else:
+                        # Insert case
+                        q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
+                        current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
 
-                # Insert all tags in current_affair_tags table
-                q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
-                db_rows = [[current_affair_id, l2_id] for l2_id in tags]
-                await connection.executemany(q, db_rows)
-        self.write_api_response(1)
+                    # Insert all current affair tags (Because we deleted for edit situation, below will generalize)
+                    q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
+                    db_rows = [[current_affair_id, l2_id] for l2_id in tags]
+                    await connection.executemany(q, db_rows)
+            return self.write_api_response(1)
+
+        elif action == 'delete_current_affair_by_id':
+            delete_current_affair_id = int(self.get_body_argument('delete_current_affair_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Delete current affair tags
+                    q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
+                    await connection.execute(q, delete_current_affair_id)
+                    # Delete current affair data
+                    q = "DELETE FROM eg_current_affairs WHERE id=$1 AND origin_wl_id=$2;"
+                    await connection.execute(q, delete_current_affair_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
 
 
 ##################################################################################################

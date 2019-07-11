@@ -5,6 +5,9 @@
 <link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 <style>
+    th, td {
+        vertical-align: middle !important;
+    }
     .egAlertTop {
         position: fixed;
         top: 60px;
@@ -36,6 +39,9 @@
         color: white;
         font-size: 16px;
     }
+    .current_affair_modal_title_name {
+        font-weight: bold;
+    }
 </style>
 {% end %}
 
@@ -45,7 +51,7 @@
         <!-- Level 0 Taxonomy band -->
         <div class="card card_001" id="taxonomy_band" style="display: none;">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i><strong>Create Current Affair</strong>
+                <i class="fa fa-align-justify"></i><strong>Create New Current Affair</strong>
             </div>
             <div class="card-body text-center">
                 <div class="row justify-content-center">
@@ -65,9 +71,7 @@
                     </div>
                 </div>
                 <br>
-                <button class="btn btn-sm btn-warning" type="button" onclick="createCurrentAffair();">
-                    Create
-                </button>
+                <button class="btn btn-sm btn-warning" type="button" onclick="createCurrentAffairLayout();">Create</button>
             </div>
         </div>
 
@@ -79,12 +83,6 @@
             <div class="card-body">
                 <form>
                     <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                        <div class="form-group row mt-2" style="display: none">
-                            <label class="col-md-3 col-form-label"> ID :</label>
-                            <div class="col-md-9">
-                                <input id="current_affair_id" type="text" name="current_affair_id">
-                            </div>
-                        </div>
                         <div class="form-group row mt-2">
                             <label class="col-md-3 col-form-label">Title :</label>
                             <div class="col-md-9">  
@@ -94,7 +92,7 @@
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Tags :</label>
                             <div class="col-md-9">
-                                <div><select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);" required></select></div>
+                                <div><select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);"></select></div>
                                 <br>
                                 <div><select class="form-control" multiple id='l2_tag' name='l2_tag' required></select></div>
                             </div>
@@ -112,7 +110,7 @@
                                 </div>
                             </div>
                             <!-- Old file. Its value gets updated, when offer gets edited. -->
-                            <input type="text" name="old_image" value="" style="display: none">
+                            <input type="text" name="old_image_url" value="" style="display: none">
                         </div>
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Description :</label>
@@ -126,6 +124,9 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Below input will save the id of the current affair getting edited  -->
+                    <input type="text" name="edit_current_affair_id" style="display: none">
+                    <!-- Below submit will be used to trigger form check -->
                     <input type="submit" style="display: none;">
                 </form>
             </div>
@@ -139,6 +140,43 @@
             </div>
         </div>
 
+        <!-- Show already created current affairs -->
+        <div class="card data_card" id="show_existing_current_affairs" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Existing Current Affairs</strong>
+            </div>
+            <div class="card-body">
+                <div style="display:none;" class="no_data"></div>
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="display:none;" id="current_affairs_table">
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="row" style="z-index: 999999;">
+    <div class="modal fade" id="dangerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Confirm Delete</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>This will delete the current affair titled: <span class="current_affair_modal_title_name"></span><br>Are you sure ?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" id = "deletebtn" type="button" onclick="deleteCurrentAffairs();">Delete</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                </div>
+                <!-- Stores the current affair id which triggered this modal -->
+                <input type="text" name="current_affair_id_to_delete" style="display: none;">
+            </div>
+        </div>
     </div>
 </div>
 
