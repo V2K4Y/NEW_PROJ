@@ -2598,4 +2598,17 @@ bottom: 18px;
   padding: 2px 15px 0px 15px;
   background: rgba(0, 0, 0, 0.4);
 }
+.TS_CAf_Content::-webkit-scrollbar {
+  width: 5px;
+}
+.TS_CAf_Content::-webkit-scrollbar-thumb {
+  background: #555d7682;
+  border-radius: 10px;
+}
+.TS_CAf_Content::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 1px #808080b8;
+}
+.TS_CAf_Content::-webkit-scrollbar-track {
+  border-radius: 10px;
+}
 /*Current aff css end*/

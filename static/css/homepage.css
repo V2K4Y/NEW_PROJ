@@ -2847,7 +2847,7 @@ text-decoration: none !important;
   width: 535px;
 }
 .TS_CAf_Modal .modal-body .CAf_details {
-  padding: 22px 20px;
+  padding: 22px 8px 22px 15px;
 }
 .btn_CAf_paddle_box {
   position: absolute;
@@ -2948,5 +2948,18 @@ text-decoration: none !important;
 .CAf_title_date {
   padding: 2px 15px 0px 15px;
   background: rgba(0, 0, 0, 0.4);
+}
+.TS_CAf_Content::-webkit-scrollbar {
+  width: 5px;
+}
+.TS_CAf_Content::-webkit-scrollbar-thumb {
+  background: #555d7682;
+  border-radius: 10px;
+}
+.TS_CAf_Content::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 1px #808080b8;
+}
+.TS_CAf_Content::-webkit-scrollbar-track {
+  border-radius: 10px;
 }
 /*Current aff css end*/
