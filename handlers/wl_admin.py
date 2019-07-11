@@ -1073,10 +1073,10 @@ class CurrentAffairs(BaseHandler):
                     FROM eg_current_affairs AS CA
                     INNER JOIN eg_current_affair_tags AS CAT ON CA.id=CAT.current_affair_id
                     INNER JOIN eg_exams AS EX ON EX.id=CAT.l2_id
-                    WHERE CA.id=$1
+                    WHERE CA.id=$1 AND origin_wl_id=$2
                     GROUP BY CA.id;
                 '''
-                res = await connection.fetch(q, current_affair_id)
+                res = await connection.fetch(q, current_affair_id, self.eg_hosttable_prefix)
             data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
             return self.write_api_response(data)
 
@@ -1087,10 +1087,10 @@ class CurrentAffairs(BaseHandler):
                     FROM eg_current_affairs AS CA
                     INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
                     INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
-                    GROUP BY CA.id
-                    ORDER BY date_created DESC;
+                    WHERE origin_wl_id=$1
+                    GROUP BY CA.id ORDER BY date_created DESC;
                     '''
-                res = await connection.fetch(q)
+                res = await connection.fetch(q, self.eg_hosttable_prefix)
             data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
             return self.write_api_response(data)
 
@@ -1124,8 +1124,8 @@ class CurrentAffairs(BaseHandler):
                         # If current_affair_id is known, it means user is updating the existing current affair
                         current_affair_id = int(current_affair_id)
                         # Update Current Affair data in current_affairs table
-                        q = "UPDATE eg_current_affairs SET title=$2, content=$3, user_id=$4, origin_wl_id=$5 WHERE id=$1;"
-                        await connection.execute(q, current_affair_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
+                        q = "UPDATE eg_current_affairs SET title=$1, content=$2, user_id=$3 WHERE id=$4 AND origin_wl_id=$5"
+                        await connection.execute(q, title, content_ds, self.current_user, current_affair_id, self.eg_hosttable_prefix)
 
                         # For updating tags, first delete all existing tags and then only insert new tags
                         q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
@@ -1148,8 +1148,8 @@ class CurrentAffairs(BaseHandler):
                     q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
                     await connection.execute(q, current_affair_id)
                     # Delete current affair data for a current_affair_id
-                    q = "DELETE FROM eg_current_affairs WHERE id=$1;"
-                    await connection.execute(q, current_affair_id)
+                    q = "DELETE FROM eg_current_affairs WHERE id=$1 AND origin_wl_id=$2;"
+                    await connection.execute(q, current_affair_id, self.eg_hosttable_prefix)
         self.write_api_response(1)
 
 
