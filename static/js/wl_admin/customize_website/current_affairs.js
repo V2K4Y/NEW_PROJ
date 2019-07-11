@@ -59,7 +59,8 @@ function submitCurrentAffairs() {
     // Fill basic form elements
 
     // Removing 'font-size: 0.875rem;' from inline css which is inserted by trumbowyg while editing
-    $("#current_affair_desc").val($("#current_affair_desc").val().replace(/<(.*?)style="(.*?)font-size: 0\.875rem;(.*?)">/g, '<$1style="$2$3">'));
+    var font_issue_cleaned = $("#current_affair_desc").val().replace(/<(.*?)style="(.*?)font-size: 0\.875rem;(.*?)">/g, '<$1style="$2$3">');
+    $("#current_affair_desc").val(font_issue_cleaned);
     // #########################################################################
     var formData = new FormData($('#create_current_affairs form')[0]);
     // #########################################################################
@@ -114,8 +115,8 @@ function getExistingCurrentAffairs() {
                                 <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
                             </td>
                             <td>
-                                <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Show / Edit</button>
-                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="2" onclick="showConfirmModal('${node[0]}')">Delete</button>
+                                <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editCurrentAffairs('${node[0]}')">Edit</button>
+                                <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="2" onclick="showConfirmModal(${node[0]}, '${node[1]}')">Delete</button>
                             </td>
                         </tr>`;
                 });
@@ -143,8 +144,9 @@ function getExistingCurrentAffairs() {
     });
 }
 
-function showConfirmModal(current_affair_id) {
+function showConfirmModal(current_affair_id, name) {
     $('#dangerModal').modal("show");
+    $('.current_affair_modal_title_name').html(name);
     $('.modal input').val(current_affair_id);
 }
 
