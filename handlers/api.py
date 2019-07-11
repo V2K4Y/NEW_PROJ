@@ -2841,8 +2841,8 @@ class CurrentAffair(BaseHandler):
                 SELECT id, title, content, date_created
                 FROM eg_current_affairs
                 WHERE origin_wl_id=$1
-                GROUP BY id LIMIT 10
-                ORDER BY date_created DESC;
+                GROUP BY id
+                ORDER BY date_created DESC LIMIT 10;
                 '''
             res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
