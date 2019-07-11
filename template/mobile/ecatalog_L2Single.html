@@ -168,6 +168,9 @@
 			</div>
 			<div id="unlockTest">&nbsp;</div>
 		</div>
+		<div ng-if="noPackMsg">
+			<h2 class="text-center" ng-bind="noPackMsg"></h2>
+		</div>
 		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk">
 				<div class="container">
 					<div class="row">

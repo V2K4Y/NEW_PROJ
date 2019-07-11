@@ -269,6 +269,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
+		$scope.noPackMsg = "";
 		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
 			var data = response.data;
 			if (data.status) {
