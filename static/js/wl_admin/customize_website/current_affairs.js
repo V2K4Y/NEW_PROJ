@@ -157,6 +157,10 @@ function deleteCurrentAffairs() {
         'current_affair_id': current_affair_id,
     }
     $.post(url, request_ds, function(resp) {
+        // Hide the modal and enable deltebtn
+        $('#dangerModal').modal("hide");
+        $("#deletebtn").attr('disabled', false);
+        $("#deletebtn").css('cursor', 'default');
         if(resp.status) {
             generateAlert(true, 'Deleted Successfully');
             $(`#current_affair_${current_affair_id}`).remove();                                                   // Remove corresponding row from the table
@@ -166,10 +170,6 @@ function deleteCurrentAffairs() {
         } else {
             generateAlert(false, 'Something went wrong');
         }
-        // Hide the modal and enable deltebtn
-        $('#dangerModal').modal("hide");
-        $("#deletebtn").attr('disabled', false);
-        $("#deletebtn").css('cursor', 'default');
     });
 }
 
