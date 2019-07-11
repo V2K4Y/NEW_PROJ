@@ -57,7 +57,11 @@ function submitCurrentAffairs() {
     var l0_id = $("#L0").val();
     // #########################################################################
     // Fill basic form elements
-    var formData = new FormData($('#create_current_affairs form')[0]); 
+
+    // Removing 'font-size: 0.875rem;' from inline css which is inserted by trumbowyg while editing
+    $("#current_affair_desc").val($("#current_affair_desc").val().replace(/<(.*?)style="(.*?)font-size: 0.875rem;(.*?)">/g, '<$1style="$2$3">'));
+    // #########################################################################
+    var formData = new FormData($('#create_current_affairs form')[0]);
     // #########################################################################
     // Append `l0_id` in POST form data.
     formData.append('l0_id', l0_id);
