@@ -71,9 +71,7 @@
                     </div>
                 </div>
                 <br>
-                <button class="btn btn-sm btn-warning" type="button" onclick="createCurrentAffair();">
-                    Create
-                </button>
+                <button class="btn btn-sm btn-warning" type="button" onclick="createCurrentAffairLayout();">Create</button>
             </div>
         </div>
 
@@ -102,7 +100,7 @@
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label" for="text-input">Image :</label>
                             <div class="col-md-2 text-center">
-                                <input type="file" name="current_affair_img" onchange="showAddedImage(this);">
+                                <input type="file" name="current_affair_img" onchange="showAddedImage(this);" required>
                                 <!-- Sample display of image -->
                                 <div class="image_hover_container" id="sample_image_container" style="display: none;">
                                     <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
@@ -126,7 +124,9 @@
                             </div>
                         </div>
                     </div>
-                    <input id="current_affair_id" type="text" name="current_affair_id" style="display: none">
+                    <!-- Below input will save the id of the current affair getting edited  -->
+                    <input type="text" name="edit_current_affair_id" style="display: none">
+                    <!-- Below submit will be used to trigger form check -->
                     <input type="submit" style="display: none;">
                 </form>
             </div>
@@ -173,7 +173,8 @@
                     <button class="btn btn-danger" id = "deletebtn" type="button" onclick="deleteCurrentAffairs();">Delete</button>
                     <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
                 </div>
-                <input style="display: none;">
+                <!-- Stores the current affair id which triggered this modal -->
+                <input type="text" name="current_affair_id_to_delete" style="display: none;">
             </div>
         </div>
     </div>
