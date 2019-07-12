@@ -14,12 +14,19 @@ function init() {
 
     updateL0("L0");                                                 // Update L0 Dropdown
     init_trumbowyg(['#current_affair_desc']);                       // Initialize trumbowyg
-    changeSelectToEditableSelect('l1_tag', 'Select L1 Tag');        // Make L1-tag dropdown editable
-    changeSelectToEditableSelect('l2_tag', 'Select L2 Tag');        // Make L2-tag dropdown editable
+    initializeSelect2Dropdpwn('l1_tag', 'Select Level 1  Tag');     // Make L1-tag dropdown editable
+    initializeSelect2Dropdpwn('l2_tag', 'Select Level 2 Tags');     // Make L2-tags dropdown editables
     getExistingCurrentAffairs();                                    // Render all existing current affair
 }
 
 function createCurrentAffairLayout(existing_current_affair_ds=null) {
+    // Check taxonomy band validity
+    var form_handle = $('#taxonomy_band form')
+    if(!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+
     $("#taxonomy_band").hide();                                     // Hide taxonomy band card
     $("#show_existing_current_affairs").hide();                     // Hide existing current affair card
 
@@ -29,8 +36,8 @@ function createCurrentAffairLayout(existing_current_affair_ds=null) {
 
     $('#l2_tag').html('');                                          // Empty L2 tags. It will get updated by "update_L2_TagDropdown()" in case of edit and we will be safe in case of new creation as well
     
-    // Below logic is written such that if its getting edited layout elements will get updated,
-    // and in case of new current affair layout elements will get cleaned.
+    // Below logic is written such that if its getting edited, old layout elements data will get updated,
+    // and in case of new current affair layout old filled will get cleaned.
     var edit_current_affair_id='', title='', description = '', image_url = '';
     if(existing_current_affair_ds) {
         title = existing_current_affair_ds['title'];
@@ -43,7 +50,11 @@ function createCurrentAffairLayout(existing_current_affair_ds=null) {
     $('#create_current_affairs input[name="edit_current_affair_id"]').val(edit_current_affair_id);      // This will help the server to distinguis edit / insert behaviour
     $('#current_affair_title').val(title);                          // Empty / Update title
     $('#current_affair_desc').trumbowyg('html', description);       // Empty / Update description
-    $("#create_current_affairs").fadeIn();                          // Make layout visible
+    $("#create_current_affairs").fadeIn(400, function() {           // Make layout visible
+        // Somehow the second Select2 dropdwon is not showing the placeholder text due to "width: 0" style getting attached.
+        // Until its not known precisely we are setting it explicitly
+        $('input.select2-search__field').css('width' ,'100%');
+    });
 }
 
 function getExistingCurrentAffairs() {
@@ -315,8 +326,8 @@ function toggleEditor() {
     $('#toggle_editor').text(($('#toggle_editor').text().trim() == 'Toggle to HTML'? 'Toggle to Editor': 'Toggle to HTML'));
 }
 
-function changeSelectToEditableSelect(id, message) {
-    // Make select dropdown editable
+function initializeSelect2Dropdpwn(id, message) {
+    // Initalize select2 dropdown
     $(`#${id}`).select2({
         placeholder: message,
         allowClear: true,

@@ -54,24 +54,28 @@
                 <i class="fa fa-align-justify"></i><strong>Create New Current Affair</strong>
             </div>
             <div class="card-body text-center">
+                <form class="mb-3">
                 <div class="row justify-content-center">
                     <div class="text-center">
-                        <div class="btn-group mb-1 animated_long fadeIn">
+                        <div class="btn-group animated_long fadeIn">
                             <div class="btn-group-vertical">
                                 <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
                                 <button class="btn btn-sm btn-light taxonomy_body " type="button">
                                     <select id='L0' name='L0' onchange="reset_L1_Dropdown(this);" required>
                                     </select>
                                     <!-- It wil be used to fill dynamically created L1 dropdown -->
-                                    <select id='L1' name='L1' style="display: none;" required> 
+                                    <select id='L1' name='L1' style="display: none;"> 
                                     </select>
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
-                <br>
-                <button class="btn btn-sm btn-warning" type="button" onclick="createCurrentAffairLayout();">Create</button>
+                <input type="submit" style="display: none;">
+                </form>
+                <button type="button" class="btn btn-sm btn-primary" onclick="createCurrentAffairLayout('step_create_test');">
+                    Next <i class="fa fa-arrow-right" style="font-size: x-small;"></i>
+                </button>
             </div>
         </div>
 
@@ -87,19 +91,25 @@
                             <label class="col-md-3 col-form-label">Title :</label>
                             <div class="col-md-9">  
                                 <input class="form-control title" id="current_affair_title" type="text" name="current_affair_title" required>
+                                <div class="small text-muted">Title for current affair</div>
                             </div>
                         </div>
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Tags :</label>
                             <div class="col-md-9">
-                                <div><select class="form-control" id='l1_tag' name='l1_tag' onchange="update_L2_TagDropdown(this.value);"></select></div>
-                                <br>
-                                <div><select class="form-control" multiple id='l2_tag' name='l2_tag' required></select></div>
+                                <div class="mb-3">
+                                    <select id="l1_tag" name="l1_tag" onchange="update_L2_TagDropdown(this.value);"></select>
+                                    <div class="small text-muted"><span style="text-decoration: underline dotted">Level 1 tags</span>: Select to update the level 2 dropdown below</div>
+                                </div>
+                                <div>
+                                    <select id="l2_tag" name="l2_tag" multiple="multiple" required></select>
+                                    <div class="small text-muted"><span style="text-decoration: underline dotted">Level 2 tags</span>: Current affair will be tagged with these tags</div>
+                                </div>
                             </div>
                         </div>
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label" for="text-input">Image :</label>
-                            <div class="col-md-2 text-center">
+                            <div class="col-md-9">
                                 <input type="file" name="current_affair_img" onchange="showAddedImage(this);" required>
                                 <!-- Sample display of image -->
                                 <div class="image_hover_container" id="sample_image_container" style="display: none;">
@@ -108,6 +118,7 @@
                                         <button class="btn btn-sm btn-warning" type="button" onclick="changeExistingImage()">Change</button>
                                     </div>
                                 </div>
+                                <div class="small text-muted">Card image for the current affair</div>
                             </div>
                             <!-- Old file. Its value gets updated, when offer gets edited. -->
                             <input type="text" name="old_image_url" value="" style="display: none">
@@ -134,8 +145,8 @@
                 <button class="btn btn-sm btn-warning back" type="button" onclick="buttonBackClick()">
                     <i class="fa fa-arrow-left"></i> Back
                 </button>
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitCurrentAffairs();">
-                    <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                <button class="btn btn-sm btn-success" type="button" onclick="submitCurrentAffairs();">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp; Save
                 </button>
             </div>
         </div>
