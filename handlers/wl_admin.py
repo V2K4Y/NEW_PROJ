@@ -1468,6 +1468,7 @@ class ajaxClassroomSchedules(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action')
+
         if action == 'sch_get':
             sch_id = self.get_argument('sch_id', None)
             if sch_id is None:
@@ -1531,6 +1532,7 @@ class ajaxClassroomSchedules(BaseHandler):
                     res = await connection.fetch(q, sch_id)
             data = [[dt['id'], dt['l5_name'], dt['l4_name'], dt['l3_name'], dt['l2_name'], dt['l1_name'], dt['l0_name']] for dt in res ]
             self.write_api_response(data)
+
         elif action == 'sch_report_data':
             # Useful to get report data of test for specific schedule
             sch_id = int(self.get_argument('sch_id'))
@@ -1551,10 +1553,7 @@ class ajaxClassroomSchedules(BaseHandler):
                         ORDER BY EGUM.user_id, EUR.date_submitted DESC
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q, sch_id, test_id)
-            data = {
-                'details': dict(),
-                'users': dict()
-            }
+            data = {'details': dict(), 'users': dict()}
             for dt in res:
                 data['details'] = {
                     'sch_name': dt['sch_name'],
@@ -1593,8 +1592,8 @@ class ajaxClassroomSchedules(BaseHandler):
         btn_ids = self.get_body_arguments('btn_ids')
         ##############################################################
         # Conversions
-        start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p")
-        end_test_time   = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p")
+        start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+        end_test_time   = datetime.strptime(end_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
         user_group = int(user_group)
         ##############################################################
 
@@ -1603,6 +1602,7 @@ class ajaxClassroomSchedules(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+
                 if action == 'sch_add':
                     # Insert in test schedule
                     q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
@@ -1611,6 +1611,7 @@ class ajaxClassroomSchedules(BaseHandler):
                     q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
                     await connection.executemany(q, data)
+
                 elif action == 'sch_edit':
                     sch_id = int(self.get_body_argument('update_sch_id'))
                     # Update test schedule
@@ -1623,6 +1624,7 @@ class ajaxClassroomSchedules(BaseHandler):
                     q = "INSERT INTO eg_%s_test_schedule_l5_map(sch_id, l5_id) VALUES ($1, $2);" % self.eg_hosttable_prefix
                     data = [(sch_id, int(l5_id))  for l5_id in btn_ids]
                     await connection.executemany(q, data)
+
                 else:
                     raise HTTPError(500)
 
