@@ -2387,32 +2387,111 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
         auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
     if auth.status == 200:
         auth_response = await auth.json()
-        # print(auth_response)
         if 'error' in auth_response:
             return None
-        headers = {
-            'Authorization': 'Bearer %s' % auth_response['access_token'],
+        STC_headers = {
             'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
+            'Authorization': 'Bearer %s' % auth_response['access_token']
         }
-        order_data = {
-            'intent': 'CAPTURE',
-            'purchase_units': [{
-                'reference_id': txnid,
-                'amount': {
-                    'currency_code': 'INR',
-                    'value': str(final_amount)
-                }
+        STC_data = {
+            'tracking_id': txnid,
+            'additional_data':[{  
+                'key':'sender_account_id',
+                'value': self.current_user
+            },
+            {  
+                'key': 'sender_email',
+                'value': user['user_email']
+            },
+            {  
+                'key':'sender_phone',
+                'value':user['user_phone']
+            },
+            {  
+                'key':'sender_first_name',
+                'value':user['user_name']
+            },
+            {  
+                'key':'sender_country_code',
+                'value':'IN'
+            },
+            {  
+                'key':'sender_create_date',
+                'value':datetime.now().strftime('%Y-%m-%d')
             }]
         }
+        # Set transaction context
+        # Reference:- https://developer.paypal.com/docs/limited-release/raas/v1/api/#transaction-contexts_set
+        STC_API = os.getenv('PAYPAL_STC_API') + os.getenv('PAYPAL_MARCHENT_ID') + '/' + txnid
         async with aiohttp.ClientSession() as session:
-            order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
-        if order.status == 201:
-            order_response = await order.json()
-            self.write_api_response({'orderId':order_response['id']})
-            return order_response['id']
-        else:
+            STC = await session.put(STC_API, data=STC_data, headers=STC_headers)
+        if STC.status == 200:
+            headers = {
+                'Authorization': 'Bearer %s' % auth_response['access_token'],
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+            }
+            order_data = {
+                'intent': 'CAPTURE',
+                'application_context':{
+                    'brand_name':'EduGorilla',
+                    'user_action':'PAY_NOW',
+                    'shipping_preference':'NO_SHIPPING',
+                    'payment_method':{  
+                        'payer_selected':'PAYPAL'
+                    }
+                },
+                'payer':{  
+                    'name':{  
+                        'given_name':user['user_name'],
+                        'surname':''
+                    },
+                    'email_address':user['user_email'],
+                    'phone':{  
+                        'phone_number':{
+                            'national_number':user['user_phone']
+                        }
+                    }
+                },
+                'purchase_units': [{
+                    'amount': {
+                        'currency_code': 'INR',
+                        'value': str(final_amount),
+                        'breakdown':{  
+                            'item_total':{  
+                                'currency_code':'INR',
+                                'value':str(final_amount)
+                            }
+                        }
+                    },
+                    'invoice_id': txnid,
+                    'soft_descriptor':'EduGorilla',
+                    'items':[{  
+                        'name':'EduGorilla TestSeries %s Payment' % package['pack_name'],
+                        'description':'EduGorilla TestSeries %s Payment' % package['pack_name'],
+                        'quantity':'1',
+                        'unit_amount':{
+                            'currency_code':'INR',
+                            'value':str(final_amount)
+                        },
+                        'category':'DIGITAL_GOODS'
+                    }]
+                }]
+            }
+            # Create order Api call
+            # Reference:- https://developer.paypal.com/docs/api/orders/v2/#orders_create
+            async with aiohttp.ClientSession() as session:
+                order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
+            if order.status == 201:
+                order_response = await order.json()
+                self.write_api_response({'orderId':order_response['id']})
+                return order_response['id']
+            else:
+                return None
+        else :
             return None
+    else:
+        return None
 
 
 class ZeroAmountPostPayment(BaseHandler):
@@ -2547,6 +2626,11 @@ class PaypalPostPayment(BaseHandler):
         PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
         PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
         basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
+        # Get txnid from payment_temp_session table
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT txnid FROM eg_%s_payment_temp_session WHERE gateway_txnid = $1" % self.eg_hosttable_prefix
+                txn = await connection.fetchrow(q, order_id)
         headers = {
             'Content-Type': 'application/x-www-form-urlencoded',
             'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
@@ -2560,6 +2644,8 @@ class PaypalPostPayment(BaseHandler):
                 return self.write_api_response(0)
             headers = {
                 'Authorization': 'Bearer %s' % auth_response['access_token'],
+                'PayPal-Request-Id': 'USER%s' % txn['txnid'],
+                'PayPal-Client-Metadata-Id': txn['txnid'],
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             }

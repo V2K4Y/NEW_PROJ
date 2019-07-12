@@ -11,7 +11,9 @@
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-	<script src="https://www.paypal.com/sdk/js?client-id=AV1LsviYuopYFKp0swLYMgvBTmllsjA1xtGpqFL2h09lNGskzVFYKONND71tH88s8ekFwnbwfZUSetBC&buyer-country=IN&currency=INR"></script>
+	{% if r_data['id'] == 2 %}
+	<script src="https://www.paypal.com/sdk/js?client-id=Acmb2IiC3xLxTYTykHFwXOxa8R3WEV9Y9r01O_zDnniiz1bAPmYVbkU5saBG15hmLxkldqvnkjyEm5nt&buyer-country=IN&currency=INR"></script>
+	{% end %}
 {% end %}
 
 {% block body %}
