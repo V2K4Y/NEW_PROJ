@@ -476,6 +476,14 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
     Auto-subscribe all WL client with newly created ID, only if its immediate parent was in their subscription list.
     If parent is missing, this implies that the client is not interested in that type of exams.
 
+    Also notice that we are not updating the "popularity" column of levels at the time of insert,
+    just like we did when a client subscribed to exams/sections in function "chain_subscribe()" of wl_admin.py.
+    This is done for following reasons:
+        1. As the priviledged client created it just now, cretaed level popularity would have a default value 0.
+           Hence no need to update this default value across all tables.
+        2. Later this value will get updated when the priviledged client updates in their local table and the whitelabel client
+           still had its default value 0.
+
     include_priv_client
         • This varibale is to consider privileged client as well, when new id is created.
     '''
