@@ -2181,10 +2181,26 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
     async with pool.acquire() as connection:
         async with connection.transaction():
             if start_level == -1:
-                # All subsctription
-                q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT ID, level FROM eg_exams WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                # All subscription
+                q = '''
+                    INSERT INTO eg_%s_exam_subscription (ID, level)
+                        SELECT ID, level
+                        FROM eg_exams
+                        WHERE ID NOT IN (
+                            SELECT ID
+                            FROM eg_%s_exam_subscription
+                        );
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 await connection.execute(q)
-                q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription) AND origin_wl_id = ANY($1::int[]);" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                q = '''
+                    INSERT INTO eg_%s_section_subscription (ID, level)
+                        SELECT ID, level
+                        FROM eg_sections
+                        WHERE ID NOT IN (
+                            SELECT ID
+                            FROM eg_%s_section_subscription
+                        ) AND origin_wl_id = ANY($1::int[]);
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
                 # Copy all the packages existing at L0, L2, L3 that are visible
                 q = '''
@@ -2213,10 +2229,26 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 Insert current if non-existent
                 '''
                 if 0 <= start_level <= 2:
-                    q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_exam_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    q = '''
+                        INSERT INTO eg_%s_exam_subscription (ID, level)
+                            SELECT $1, $2
+                            WHERE NOT EXISTS (
+                                SELECT ID
+                                FROM eg_%s_exam_subscription
+                                WHERE ID=$1
+                            )
+                        RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                     res = await connection.fetch(q, start_id, start_level)
                 elif 3 <= start_level <= 4:
-                    q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_section_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    q = '''
+                        INSERT INTO eg_%s_section_subscription (ID, level)
+                            SELECT $1, $2
+                            WHERE NOT EXISTS (
+                                SELECT ID
+                                FROM eg_%s_section_subscription
+                                WHERE ID=$1
+                            )
+                        RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                     res = await connection.fetch(q, start_id, start_level)
 
                 '''
