@@ -2920,7 +2920,6 @@ class LeadsForm1Submit(BaseHandler):
 
 
 class CurrentAffair(BaseHandler):
-    @authenticated
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
