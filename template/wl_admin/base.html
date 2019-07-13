@@ -21,6 +21,16 @@
     <link href="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/css/pace.min.css') }}" rel="stylesheet" />
     {% block resources_header %}
     {% end %}
+    <style>
+        /* To rotate the exchange symbol and achieve desired up-down arrow view */
+        .fa-exchange {
+            -webkit-transform: rotate(90deg);
+            -moz-transform: rotate(90deg);
+            -o-transform: rotate(90deg);
+            -ms-transform: rotate(90deg);
+            transform: rotate(90deg);
+        }
+    </style>
 </head>
 
 <body class="app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show">
@@ -194,6 +204,11 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/customize_website/l2_singlepage">
                                     <i class="nav-icon icon-layers"></i>Customize Exampage
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/customize_website/exam_reordering">
+                                    <i class="nav-icon fa fa-exchange"></i> Exam Reordering
                                 </a>
                             </li>
                             {% end %}

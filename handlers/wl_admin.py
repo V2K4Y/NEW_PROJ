@@ -1125,7 +1125,7 @@ class CurrentAffairs(BaseHandler):
                     q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
                     tags_name = await connection.fetch(q, tags)
 
-                    # The DS structure saved in JOSN is very important and shouldn't be tampered. Changing it can break the the Android & Web apps.
+                    # The DS structure saved in JSON is very important and shouldn't be tampered. Changing it can break the the Android & Web apps.
                     tags_ds = [(x['exam_name'], '/tests/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
                     content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tags_ds]
                     content_ds = escape.json_encode(content_ds)
@@ -1158,6 +1158,30 @@ class CurrentAffairs(BaseHandler):
                     # Delete current affair data
                     q = "DELETE FROM eg_current_affairs WHERE id=$1 AND origin_wl_id=$2;"
                     await connection.execute(q, delete_current_affair_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+
+class ExamReordering(BaseHandler):
+    @userLevel5
+    async def get(self):
+        self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
+
+    @userLevel5
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+
+        if data['choosen_order_level'] in [0, 1, 2]:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_exam_subscription SET popularity=$2 WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.executemany(q, data['hidden_exam_ids_order'])
+            return self.write_api_response(1)
+
+        elif data['choosen_order_level'] in [3, 4]:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_section_subscription SET popularity=$2 WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.executemany(q, data['hidden_exam_ids_order'])
             return self.write_api_response(1)
 
 
