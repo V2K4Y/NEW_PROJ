@@ -1175,6 +1175,12 @@ class ExamReordering(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_%s_exam_subscription SET popularity=$2 WHERE ID=$1;" % self.eg_hosttable_prefix
                     await connection.executemany(q, data['hidden_exam_ids_order'])
+                    # Update the default ordering stored in main table as well, if updated by priviledged client
+                    # This will make sure that when new clients subscribe to exams, their order will be in sync with the priviledged client
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        print('Priv exam update')
+                        q = "UPDATE eg_exams SET popularity=$2 WHERE ID=$1;"
+                        await connection.executemany(q, data['hidden_exam_ids_order'])
             return self.write_api_response(1)
 
         elif data['choosen_order_level'] in [3, 4]:
@@ -1182,6 +1188,13 @@ class ExamReordering(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_%s_section_subscription SET popularity=$2 WHERE ID=$1;" % self.eg_hosttable_prefix
                     await connection.executemany(q, data['hidden_exam_ids_order'])
+                    # Update the default ordering stored in main table as well, if updated by priviledged client
+                    # This will make sure that when new clients subscribe to exams, their order will be in sync with the priviledged client
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        print('Priv section update')
+                        q = "UPDATE eg_sections SET popularity=$2 WHERE ID=$1;"
+                        await connection.executemany(q, data['hidden_exam_ids_order'])
+
             return self.write_api_response(1)
 
 
