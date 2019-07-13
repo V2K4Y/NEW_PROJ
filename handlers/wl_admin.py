@@ -1125,7 +1125,7 @@ class CurrentAffairs(BaseHandler):
                     q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
                     tags_name = await connection.fetch(q, tags)
 
-                    # The DS structure saved in JOSN is very important and shouldn't be tampered. Changing it can break the the Android & Web apps.
+                    # The DS structure saved in JSON is very important and shouldn't be tampered. Changing it can break the the Android & Web apps.
                     tags_ds = [(x['exam_name'], '/tests/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
                     content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tags_ds]
                     content_ds = escape.json_encode(content_ds)
@@ -1158,6 +1158,43 @@ class CurrentAffairs(BaseHandler):
                     # Delete current affair data
                     q = "DELETE FROM eg_current_affairs WHERE id=$1 AND origin_wl_id=$2;"
                     await connection.execute(q, delete_current_affair_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+
+class ExamReordering(BaseHandler):
+    @userLevel5
+    async def get(self):
+        self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
+
+    @userLevel5
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+
+        if data['choosen_order_level'] in [0, 1, 2]:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_exam_subscription SET popularity=$2 WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.executemany(q, data['hidden_exam_ids_order'])
+                    # Update the default ordering stored in main table as well, if updated by priviledged client
+                    # This will make sure that when new clients subscribe to exams, their order will be in sync with the priviledged client
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        print('Priv exam update')
+                        q = "UPDATE eg_exams SET popularity=$2 WHERE ID=$1;"
+                        await connection.executemany(q, data['hidden_exam_ids_order'])
+            return self.write_api_response(1)
+
+        elif data['choosen_order_level'] in [3, 4]:
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_section_subscription SET popularity=$2 WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.executemany(q, data['hidden_exam_ids_order'])
+                    # Update the default ordering stored in main table as well, if updated by priviledged client
+                    # This will make sure that when new clients subscribe to exams, their order will be in sync with the priviledged client
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        print('Priv section update')
+                        q = "UPDATE eg_sections SET popularity=$2 WHERE ID=$1;"
+                        await connection.executemany(q, data['hidden_exam_ids_order'])
+
             return self.write_api_response(1)
 
 
@@ -2172,20 +2209,39 @@ class ajaxHomePage(BaseHandler):
 
 async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_prefix, data):
     '''
-    After all the changes are done, following 2 steps need to be done:
-        1. Packge description has to be updated
-        2. Coupon pop-up JSON needs to be updated
+    1. Subscribe exam / section : backtrack <--> current_insert <--> forwardtrack
+    2. Import packges to local tables and update its description
+    3. Create / Update coupon pop-up JSON
     '''
     print('Input Data:', data)
+
     start_level, start_id = data['check_stat'][0], data['check_stat'][1]
+    allowed_origin_wl_ids = [whitelabel_priviledge_client_id, eg_hosttable_prefix]
+
     async with pool.acquire() as connection:
         async with connection.transaction():
             if start_level == -1:
-                # All subsctription
-                q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT ID, level FROM eg_exams WHERE ID NOT IN (SELECT ID FROM eg_%s_exam_subscription);" % (eg_hosttable_prefix, eg_hosttable_prefix)
+                # All subscription
+                q = '''
+                    INSERT INTO eg_%s_exam_subscription (ID, level, popularity)
+                        SELECT ID, level, popularity
+                        FROM eg_exams
+                        WHERE ID NOT IN (
+                            SELECT ID
+                            FROM eg_%s_exam_subscription
+                        );
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                 await connection.execute(q)
-                q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT ID, level FROM eg_sections WHERE ID NOT IN (SELECT ID FROM eg_%s_section_subscription) AND origin_wl_id = ANY($1::int[]);" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                await connection.execute(q, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
+                q = '''
+                    INSERT INTO eg_%s_section_subscription (ID, level, popularity)
+                        SELECT ID, level, popularity
+                        FROM eg_sections
+                        WHERE ID NOT IN (
+                            SELECT ID
+                            FROM eg_%s_section_subscription
+                        ) AND origin_wl_id = ANY($1::int[]);
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                await connection.execute(q, allowed_origin_wl_ids)
                 # Copy all the packages existing at L0, L2, L3 that are visible
                 q = '''
                     INSERT INTO eg_%s_exam_package_wl_client (ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
@@ -2195,14 +2251,14 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                             SELECT ID
                             FROM eg_%s_exam_package_wl_client
                         )
-                        AND level_applicable = ANY(array[0, 2, 3]) AND visibility=9
-                    RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                res = await connection.fetch(q)
+                        AND level_applicable = ANY(array[0, 2, 3]) AND visibility=9;
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                await connection.execute(q)
             else:
                 '''
                 To make the things easier, the algorithm comprises of 3 steps
-                    2. Insert current selection & check for backtracking: This inserts current selection if non-existent
-                    1. Backtracking: This ensures that all the ancestors for current selection exist in subscription
+                    1. Insert current selection & check for backtracking: This inserts current selection if non-existent
+                    2. Backtracking: This ensures that all the ancestors for current selection exist in subscription
                     3. Insert descendents: This inserts all the children of current selection if non-existent
                     4. Copy all the packages for L0
                 '''
@@ -2210,14 +2266,33 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 '''
                 # STEP 1
                 --------
-                Insert current if non-existent
+                Insert start_id if non-existent
                 '''
+                start_id_added = False
                 if 0 <= start_level <= 2:
-                    q = "INSERT INTO eg_%s_exam_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_exam_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                    res = await connection.fetch(q, start_id, start_level)
+                    q = '''
+                        INSERT INTO eg_%s_exam_subscription (ID, level, popularity)
+                            SELECT ID, level, popularity
+                            FROM eg_exams
+                            WHERE ID=$1 AND NOT EXISTS (
+                                SELECT ID
+                                FROM eg_%s_exam_subscription
+                                WHERE ID=$1
+                            )
+                        RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    start_id_added = await connection.fetchval(q, start_id)
                 elif 3 <= start_level <= 4:
-                    q = "INSERT INTO eg_%s_section_subscription (ID, level) SELECT $1, $2 WHERE NOT EXISTS (SELECT ID FROM eg_%s_section_subscription WHERE ID=$1) RETURNING ID;" % (eg_hosttable_prefix, eg_hosttable_prefix)
-                    res = await connection.fetch(q, start_id, start_level)
+                    q = '''
+                        INSERT INTO eg_%s_section_subscription (ID, level, popularity)
+                            SELECT ID, level, popularity
+                            FROM eg_sections
+                            WHERE ID=$1 AND NOT EXISTS (
+                                SELECT ID
+                                FROM eg_%s_section_subscription
+                                WHERE ID=$1
+                            ) AND origin_wl_id = ANY($2::int[]);
+                        RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    start_id_added = await connection.fetchval(q, start_id, allowed_origin_wl_ids)
 
                 '''
                 # STEP 2
@@ -2226,61 +2301,54 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 If current was non-existent, then parent's existence cannot be guaranteed always.
                 Also it should be backtracked because because a user can choose a descendent before an ancestor
                 '''
-                if len(res) == 0:
+                if not start_id_added:
                     # No backtracking required, as parent is guaranteed to exist because of child
-                    print('>> Current exam %s already exists at level %s. No backtracking required.' % (start_id, start_level))
-                elif len(res) == 1:
+                    print('>> Current exam id %s already exists at level %s. No backtracking required.' % (start_id, start_level))
+                else:
+                    print('>> Added current exam id %s at level %s. Backtracking might be required.' % (start_id, start_level))
                     # Check if backtracking is required as current was missing, so could be ancestors if no other child is there.
                     curr_level, backtrack_id = start_level, start_id
                     while curr_level > 0:
-                        if 1 <= curr_level <= 2:
+                        inner_join_condition = None
+                        if 1 <= curr_level <= 3:
+                            if curr_level == 3:
+                                # From "eg_sections" to  "eg_exams"
+                                inner_join_condition = "eg_sections AS curr_table ON curr_table.exam_id = prev_table.ID"
+                            else:
+                                # Between "eg_exams" and "eg_exams"
+                                inner_join_condition = "eg_exams AS curr_table ON curr_table.parent_id = prev_table.ID"
+
                             q = '''
-                                INSERT INTO eg_%s_exam_subscription(ID, level)
-                                    SELECT parent_id, $1
-                                    FROM eg_exams
-                                    WHERE ID=$2
-                                    AND parent_id NOT IN (
+                                INSERT INTO eg_%s_exam_subscription(ID, level, popularity)
+                                    SELECT prev_table.ID, prev_table.level, prev_table.popularity
+                                    FROM eg_exams AS prev_table
+                                    INNER JOIN %s
+                                    WHERE curr_table.ID=$2 AND prev_table.ID NOT IN (
                                         SELECT ID
                                         FROM eg_%s_exam_subscription
                                         WHERE level=$1
                                     )
-                                RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                            backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
-                        elif curr_level == 3:
-                            q = '''
-                                INSERT INTO eg_%s_exam_subscription(ID, level)
-                                    SELECT exam_id, $1
-                                    FROM eg_sections
-                                    WHERE ID=$2
-                                    AND exam_id NOT IN (
-                                        SELECT ID
-                                        FROM eg_%s_exam_subscription
-                                        WHERE level=$1
-                                    )
-                                RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                            backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
+                                RETURNING ID;''' % (eg_hosttable_prefix, inner_join_condition, eg_hosttable_prefix)
+                            backtrack_id = await connection.fetchval(q, curr_level-1, backtrack_id)
                         else:
                             q = '''
-                                INSERT INTO eg_%s_section_subscription(ID, level)
-                                SELECT parent_id, $1
-                                FROM eg_sections
-                                WHERE ID=$2
-                                AND parent_id NOT IN (
-                                    SELECT ID
-                                    FROM eg_%s_section_subscription
-                                    WHERE level=$1
-                                )
-                            RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-                            backtrack_id = await connection.fetch(q, curr_level-1, backtrack_id)
-                        if len(backtrack_id) == 0:
+                                INSERT INTO eg_%s_section_subscription(ID, level, popularity)
+                                    SELECT prev_table.ID, prev_table.level, prev_table.popularity
+                                    FROM eg_sections AS prev_table
+                                    INNER JOIN eg_sections AS curr_table ON curr_table.parent_id = prev_table.ID
+                                    WHERE curr_table.ID=$2 AND prev_table.ID NOT IN (
+                                        SELECT ID
+                                        FROM eg_%s_section_subscription
+                                        WHERE level=$1
+                                    ) AND origin_wl_id = ANY($3::int[])
+                                RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                            backtrack_id = await connection.fetchval(q, curr_level-1, backtrack_id, allowed_origin_wl_ids)
+                        if not backtrack_id:
                             print('>> Parent exist for curr_level %s. No more backtracking required.' % curr_level)
                             break
-                        elif len(backtrack_id) == 1:
-                            print('>> Backtracked parent inserted at level %s for child at level %s: %s' % (curr_level-1, curr_level, backtrack_id))
-                            backtrack_id = backtrack_id[0]['id']
                         else:
-                            print('>> ERROR: Impossible event occured')
-                            raise HTTPError(500)
+                            print('>> Backtracked parent inserted at level %s for child at level %s: %s' % (curr_level-1, curr_level, backtrack_id))
+
                         # Decrease level to goto previous state
                         curr_level -= 1
 
@@ -2298,13 +2366,11 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                 print('>> Started forward tracking at level', start_level)
                 for curr_level in range(start_level, 5):
                     if 1 <= curr_level <= 2:
-                        # Insert if not present
                         q = '''
-                            INSERT INTO eg_%s_exam_subscription (ID, level)
-                                SELECT ID, level
+                            INSERT INTO eg_%s_exam_subscription (ID, level, popularity)
+                                SELECT ID, level, popularity
                                 FROM eg_exams
-                                WHERE level=$1
-                                AND parent_id = ANY($2::int[])
+                                WHERE level=$1 AND parent_id = ANY($2::int[])
                                 AND ID NOT IN (
                                     SELECT ID
                                     FROM eg_%s_exam_subscription
@@ -2319,24 +2385,22 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                         current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                     else:
                         q = '''
-                            INSERT INTO eg_%s_section_subscription (ID, level)
-                                SELECT ID, level
+                            INSERT INTO eg_%s_section_subscription (ID, level, popularity)
+                                SELECT ID, level, popularity
                                 FROM eg_sections
-                                WHERE level=$1
-                                AND %s = ANY($2::int[])
-                                AND origin_wl_id = ANY($3::int[])
+                                WHERE level=$1 AND %s = ANY($2::int[])
                                 AND ID NOT IN (
                                     SELECT ID
                                     FROM eg_%s_section_subscription
                                     WHERE level=$1
-                                )
+                                ) AND origin_wl_id = ANY($3::int[])
                             RETURNING ID;''' % (eg_hosttable_prefix, 'exam_id' if curr_level == 3 else 'parent_id', eg_hosttable_prefix)
-                        res = await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])
+                        res = await connection.fetch(q, curr_level, current_parent_ids, allowed_origin_wl_ids)
                         print('>> Inserted L%ss:' % curr_level, [x['id'] for x in res])
                         # Get all child (we need all because it can happen that its sub-child is not subscribed and user selected parent so that all its children are subscribed)
                         # Update 'current_parent_ids' from previous level to current level ids
                         q = "SELECT ID FROM eg_sections WHERE level=$1 AND %s = ANY($2::int[]) AND origin_wl_id = ANY($3::int[]);" % ('exam_id' if curr_level == 3 else 'parent_id')
-                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, [whitelabel_priviledge_client_id, eg_hosttable_prefix])]
+                        current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids, allowed_origin_wl_ids)]
 
                 '''
                 # STEP 4: Add the packages from L0, L2, L3

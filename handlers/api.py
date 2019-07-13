@@ -32,7 +32,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
                 INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                 WHERE EE.level=1
                 AND EE.parent_id=$1
-                ORDER BY EE.popularity, EE.exam_name;
+                ORDER BY EES.popularity, EE.exam_name;
                 ''' % eg_hosttable_prefix
             L1_res = await connection.fetch(q, L0_id)
     L1 = []
@@ -73,7 +73,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                     GROUP BY L4.exam_id
                 ) AS L3
                 ON L2.ID = L3.exam_id
-                ORDER BY L2.popularity;
+                ORDER BY LL2.popularity;
                 ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q, L2_ids)
 
@@ -101,7 +101,7 @@ async def L4Details(self, L3_id):
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
                 WHERE ES.parent_id=$1
                 AND ES.level=4
-                ORDER BY ES.popularity;
+                ORDER BY SS.popularity;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
             if self.current_user:
@@ -190,7 +190,13 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT EE.ID, EE.exam_name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=0 ORDER BY EE.popularity;' % self.eg_hosttable_prefix
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
+                    WHERE EE.level=0
+                    ORDER BY EES.popularity;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
                 q = '''
                     SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
@@ -267,7 +273,7 @@ class EC_L3(BaseHandler):
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
                     WHERE L2.ID = $1 AND L2.level=2 AND L3.level=3
-                    ORDER BY L3.popularity;
+                    ORDER BY SS.popularity;
                     ''' % self.eg_hosttable_prefix
                 L3s = await connection.fetch(q, L2_id)
                 # Getting stats data for tests_available & tests_taken
