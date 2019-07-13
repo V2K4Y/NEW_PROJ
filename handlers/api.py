@@ -2424,7 +2424,7 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
         # Reference:- https://developer.paypal.com/docs/limited-release/raas/v1/api/#transaction-contexts_set
         STC_API = os.getenv('PAYPAL_STC_API') + os.getenv('PAYPAL_MARCHENT_ID') + '/' + txnid
         async with aiohttp.ClientSession() as session:
-            STC = await session.put(STC_API, data=STC_data, headers=STC_headers)
+            STC = await session.put(STC_API, data=escape.json_encode(STC_data), headers=STC_headers)
         if STC.status == 200:
             headers = {
                 'Authorization': 'Bearer %s' % auth_response['access_token'],
