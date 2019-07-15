@@ -3317,7 +3317,7 @@ class ajaxStudentActivity(BaseHandler):
         optional_q = ' AND '.join(optional_q)
         mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
         ###################################################
-        print(mod_optional_q)
+
         if action == "get_graph_data":
             q = '''
                 SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, count(1)
