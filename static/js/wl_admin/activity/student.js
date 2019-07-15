@@ -234,7 +234,7 @@ function makeGraphDataSet(filter_data) {
                 'borderColor': BG_COLORS[idx],
                 'borderWidth': 2.5,
             });
-            if(key == 'aggregate') {
+            if(key == 'all') {
                 total_signup += graph_ds['total_signup'];
             }
         });
@@ -261,11 +261,11 @@ function prepareSignupDataset(data, selected_value) {
         if(!(device in SIGNUP_GRAPH_DS)) {
             SIGNUP_GRAPH_DS[device] = [];
         }
-        if(!('aggregate' in SIGNUP_GRAPH_DS)) {
-            // aggregate is used to plot consolidated data of all devices
-            SIGNUP_GRAPH_DS['aggregate'] = [];
+        if(!('all' in SIGNUP_GRAPH_DS)) {
+            // all is used to plot consolidated data of all devices
+            SIGNUP_GRAPH_DS['all'] = [];
         }
-        SIGNUP_GRAPH_DS['aggregate'].push([node[2], node[1]]);
+        SIGNUP_GRAPH_DS['all'].push([node[2], node[1]]);
         SIGNUP_GRAPH_DS[device].push([node[2], node[1]]);
     });
     SIGNUP_GRAPH_DS = makeGraphDataSet(SIGNUP_GRAPH_DS);
