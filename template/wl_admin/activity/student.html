@@ -7,6 +7,7 @@
 
 {% block main %}
 <div class="row">
+    <!-- User Signup Graph -->
     <div class="col-12">
         <div class="card" style="display: none;" id="card_signup_graph">
             <div class="card-header">
@@ -16,9 +17,13 @@
             <div class="card-body">
                 <!-- This construct allows for scrolling -->
                 <div class="canvasWrapper">
-                <div class="canvasAreaWrapper">
+                    <div class="canvasAreaWrapper" style="display: none;">
                         <canvas class="chartjs-render-monitor">
                         </canvas>
+                    </div>
+                    <div class="no_data text-center" style="display: none;">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Activity</div>
                     </div>
                 </div>
             </div>
@@ -63,7 +68,11 @@
                                 <div class="col-sm-12 col-md-4">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Device</small><br>
-                                        <select class="form-control" id="xda_device" name="xda_device">
+                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();">
+                                            <option value="all">All</option>
+                                            <option value="android">Android</option>
+                                            <option value="desktop">Desktop</option>
+                                            <option value="mobile">Mobile</option>
                                         </select>
                                     </div>
                                 </div>

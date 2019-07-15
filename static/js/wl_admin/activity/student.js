@@ -11,53 +11,18 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
 // #########################################
+var BG_COLORS = [];
+var TOTAL_BG_COLORS = 500;
+var SIGNUP_GRAPH_DS = {};
 var SIGNUP_GRAPH = null;
+// #########################################
 
 window.onload = init();
 
 function init() {
+    generateBGColors();
     initializeDateRangePicker();
-    loadXDADeviceData().then(initializeStudentTable);
-}
-
-function loadXDADeviceData() {
-    return new Promise(function(resolve, reject) {
-        var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
-        $.getJSON(url, function(response) {
-            if(response.status) {
-                // Extract device names into set (will prevent duplicates)
-                var device_names_set = new Set();
-                $.each(response.result.data, function(_, device) {
-                    var device_info_array = device.split('|');
-                    var device_name = device_info_array[0].trim();
-                    // If device name is empty, exclude
-                    if(!device_name) return;
-                    // If device name can be further refined, take the most appropriate name
-                    if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-                        device_name = device_info_array[2];
-                    }
-                    device_names_set.add(device_name);
-                });
-                // Sort name and Generate HTML
-                var html = "";
-                $.each(Array.from(device_names_set).sort(), function(_, device_name) {
-                    html += `<option value="${device_name}">${device_name}</option>`;
-                });
-                $("#xda_device").html(html);
-                $("#xda_device")[0].selectedIndex = -1;
-            }
-        }).done(resolve);
-    })
-}
-
-function initializeStudentTable() {
-    // if every DOM element has been initialized, update fields by URL Arguments
-    updateFieldsByUrlArguments();
-    // if everything has been done, get students details
     getStudentsDetails();
-    // As there are 2 serial API call we can't wait for the second API call to finish. Hence we are making card visible,
-    // after the 2nd call itself
-    $('#card_student_table').fadeIn();
 }
 
 function getStudentsDetails(page_id = 1) {
@@ -70,50 +35,24 @@ function getStudentsDetails(page_id = 1) {
     if(page_id == 1) {
         // Update graph only if its page 1
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
-            function getDaysGapBetweenDate(from_date, to_date) {
-                from_date = new Date(from_date);
-                to_date = new Date(to_date);
-                return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
-            }
-            var dataset = response.result.data;
-            var total_signup = 0;
-            if(dataset.length) {
-                var signup_graph_ds = {
-                    'total': 0,
-                    'signup': [],
-                    'date': [],
-                };
-                // ################################################################################
-                var date_format = null;
-                var unit = null;
-                // Get days gap between initial & final transaction to decide the unit of x-axis
-                var no_of_days = getDaysGapBetweenDate(dataset[0][0], dataset[dataset.length-1][0]);
-                if(no_of_days > 365) {
-                    // Graph will be draw according to year;
-                    date_format = 'YYYY';
-                    unit = 'year';
-                } else if(no_of_days > 31) {
-                    // Graph will be draw according to month
-                    date_format = 'MMM YYYY';
-                    unit = 'month';
-                } else {
-                    // Graph will be draw according to day.
-                    date_format = 'MMM D';
-                    unit = 'day';
-                }
-                // Update the DS that will be used by createGraph
-                updateSignupGraphDS(signup_graph_ds, unit, dataset);
-                // Draw graph
-                createGraph(signup_graph_ds, date_format, unit);
-                total_signup = signup_graph_ds['total'];
+            var json_data = response.result.data;
+            // prepare dataset for selected device
+            prepareSignupDataset(json_data, request_ds['xda_device']);
+            // draw line chart for selected device, if selected device is 'all' graph will be drawn according to primary device name
+            if(SIGNUP_GRAPH_DS['data']['datasets'].length) {
+                // Plot graph
+                createGraph(SIGNUP_GRAPH_DS['data'], SIGNUP_GRAPH_DS['date_format'], SIGNUP_GRAPH_DS['unit']);
             } else {
                 if (SIGNUP_GRAPH != null) {
-                    // Destroy previous graph if exist 
+                    // Destroy previous graph if exist
                     SIGNUP_GRAPH.destroy();
-                    $('#card_signup_graph').fadeOut(500);
+                    $("#card_signup_graph .canvasAreaWrapper").hide();
+                    $('#card_signup_graph').fadeIn();
+                    $("#card_signup_graph .no_data").fadeIn(500);
                 }
             }
-            $("#total_signup").html(total_signup.toLocaleString("en-IN"));
+            // Update total_signup
+            $("#total_signup").html(SIGNUP_GRAPH_DS['total_signup'].toLocaleString("en-IN"));
        });
     }
 
@@ -203,6 +142,135 @@ function getTestDetails(user_id, user_name) {
     }
 }
 
+function makeGraphDataSet(filter_data) {
+    // Create a dataset with the same format which is acceptable by chart.js
+
+    function getDaysGapBetweenDate(from_date, to_date) {
+        // Return number of days between from_date and to_date
+        from_date = new Date(from_date);
+        to_date = new Date(to_date);
+        return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+    }
+
+    function getLabelsFromDataset(dataset, unit) {
+        // Return labels for a specific device type
+        var labels = [];
+        var prev_date=undefined, current_date=undefined;
+        $.each(dataset, function (_, data) {
+            current_date = unitFunctionMap(unit, data[1]);
+            if(prev_date != current_date) {
+                if(prev_date != undefined) {
+                    labels.push(prev_date);
+                }
+                prev_date = current_date;
+            }
+        });
+        labels.push(prev_date);
+        return labels;
+    }
+
+    function mergeLabel(labels, new_labels) {
+        // For a line chart of multi line series, labels should be consistent with each dataset
+        // So to make labels consistent with dataset, it is necessary to merge lables of each dataset
+        return $.unique($.merge(labels, new_labels).sort());
+    }
+
+    var chart_ds = {                                    // data structure for line chart
+        'data': {
+            'labels': [],
+            'datasets': [],
+        },
+        'unit': null,
+        'date_format': null,
+        'total_signup': 0,
+    };
+    if(Object.keys(filter_data).length) {
+        var no_of_days = 0, total_signup = 0;
+        // Get the maximum number of days among all line series
+        $.each(filter_data, function(_, node) {
+            no_of_days = Math.max(no_of_days, getDaysGapBetweenDate(node[0][1], node[node.length-1][1]));
+        });
+        // ################################################################################
+        var date_format = null;
+        var unit = null;
+        if(no_of_days > 365) {
+            // Graph will be draw according to year;
+            date_format = 'YYYY';
+            unit = 'year';
+        } else if(no_of_days > 31) {
+            // Graph will be draw according to month
+            date_format = 'MMM YYYY';
+            unit = 'month';
+        } else {
+            // Graph will be draw according to day.
+            date_format = 'MMM D';
+            unit = 'day';
+        }
+        chart_ds.unit = unit;
+        chart_ds.date_format = date_format;
+        // ################################################################################
+        // Signup graph may contain multiple line series, depending upon the number of devices user uses for signup, and dataset for each series should be consistent with labels
+        // hence labels are precomputed and based on these labels, chart dataset will be created for each device
+        var labels = [];
+        $.each(filter_data, function(_, node) {
+            var new_label = getLabelsFromDataset(node, unit);
+            labels = mergeLabel(labels, new_label);
+        });
+        chart_ds.data.labels = labels;
+        // ################################################################################
+        $.each(filter_data, function(key, node) {
+            var graph_ds = {
+                'total_signup': 0,
+                'signup': [],
+            };
+            // Get same color each time for a particular device
+            var idx = (key.length + (key.charCodeAt(0) - 96) * (key.charCodeAt(0) - 96)) % TOTAL_BG_COLORS;
+            // Update the DS that will be used by createGraph
+            updateSignupGraphDS(graph_ds, unit, node, labels);
+            chart_ds.data.datasets.push({
+                'label': key,
+                'data': graph_ds['signup'],
+                'fill': false,
+                'borderColor': BG_COLORS[idx],
+                'borderWidth': 2.5,
+            });
+            if(key == 'aggregate') {
+                total_signup += graph_ds['total_signup'];
+            }
+        });
+        chart_ds.total_signup = total_signup;
+    }
+    return chart_ds;
+}
+
+function prepareSignupDataset(data, selected_value) {
+    // Create a dataset which will be used by Chart.js
+    SIGNUP_GRAPH_DS = {};
+    // Preparing Dataset
+    $.each(data, function(_, node) {
+        var device_info_array = node[0].split('|');
+        var device = device_info_array[0];
+
+        if(selected_value != 'all') {
+            // If all device is selected then graph will be plotted according to primary device name 
+            // otherwise it will be plotted by its secondary name
+            if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+                device = device_info_array[2];
+            }
+        }
+        if(!(device in SIGNUP_GRAPH_DS)) {
+            SIGNUP_GRAPH_DS[device] = [];
+        }
+        if(!('aggregate' in SIGNUP_GRAPH_DS)) {
+            // aggregate is used to plot consolidated data of all devices
+            SIGNUP_GRAPH_DS['aggregate'] = [];
+        }
+        SIGNUP_GRAPH_DS['aggregate'].push([node[2], node[1]]);
+        SIGNUP_GRAPH_DS[device].push([node[2], node[1]]);
+    });
+    SIGNUP_GRAPH_DS = makeGraphDataSet(SIGNUP_GRAPH_DS);
+}
+
 function applyFilters() {
     var request_ds = generateRequestDS();
     // Make sure that at-least 1 filter is filled before initiating API call
@@ -222,7 +290,7 @@ function resetFilters() {
     });
     // Reset date filter
     updateDatedaterangepickerValue();
-    $("#xda_device")[0].selectedIndex = -1;
+    $("#xda_device")[0].selectedIndex = 0;
     getStudentsDetails();
 };
 
@@ -274,7 +342,9 @@ function createGraph(signup_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
 
     // Showing graph initially makes the graph animation visible
+    $('#card_signup_graph .no_data').hide();
     $('#card_signup_graph').fadeIn(500);
+    $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);
     if (SIGNUP_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         SIGNUP_GRAPH.destroy();
@@ -287,7 +357,7 @@ function createGraph(signup_graph_ds, date_format, unit) {
     Regarding height we explicitly set it, to ensure a consistent look.
     */
     var points_area_constant = 10;
-    var canvass_width = points_area_constant*signup_graph_ds['signup'].length;
+    var canvass_width = points_area_constant*signup_graph_ds['labels'].length;
     var container_width = $('#card_signup_graph .card-body').width();
     if (canvass_width > container_width) {
         $('.canvasAreaWrapper').css('width', canvass_width);
@@ -301,15 +371,7 @@ function createGraph(signup_graph_ds, date_format, unit) {
     var myLineChart = new Chart($('#card_signup_graph canvas'), {
         responsive: true,
         type: 'line',
-        data: {
-            labels: signup_graph_ds['date'],
-            datasets: [{
-                "label": "Student Signup",
-                "data": signup_graph_ds['signup'],
-                "fill": false,
-                "borderColor": "rgb(75, 192, 192)",
-            }]
-        },
+        data: signup_graph_ds,
         options: {
             scales: {
                 xAxes: [{
@@ -395,37 +457,55 @@ $('form').on('keypress', function(e) {
 
 //##################################### UTILITY FUNCTIONS #################################
 
-function updateSignupGraphDS(signup_graph_ds, unit, dataset) {
-    // Function to update signup graph dataset according to unit
-    // Based on the unit passed it aggregates the signup count for that period, for meaningful data plotting
-    var unit_function_map = {
-        'day': function getCurrentDate(date) {
-            return moment(date).format('YYYY-MM-DD');                       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            },
-        'month': function getCurrentMonth(date) {
-            return moment(date).startOf('month').format('YYYY-MM-DD');      // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            },
-        'year': function getCurrentYear(date) {
-            return moment(date).startOf('year').format('YYYY-MM-DD');       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            }
-        }
+function updateSignupGraphDS(graph_ds, unit, dataset, labels = null) {
     var prev_value = 0;
-    var prev_date = undefined, current_date=undefined;
+    var prev_date = undefined, current_date = undefined;
+    var ds = {};
     $.each(dataset, function (_, data) {
-        signup_graph_ds['total'] += data[1];
-        current_date = unit_function_map[unit](data[0]);
+        graph_ds['total_signup'] += data[0];
+        current_date = unitFunctionMap(unit, data[1]);
         if(prev_date != current_date) {
             if(prev_date != undefined) {
-                signup_graph_ds['signup'].push(prev_value);
-                signup_graph_ds['date'].push(prev_date);
+                ds[prev_date] = prev_value;
             }
             prev_date = current_date;
             prev_value = 0;
         }
-        prev_value += data[1];     // aggregate date of same year/month/day.
+        prev_value += data[0];                          // aggregate date of same year/month/day.
     });
-    signup_graph_ds['signup'].push(prev_value);
-    signup_graph_ds['date'].push(prev_date);
+    ds[prev_date] = prev_value;
+    $.each(labels, function(_, label) {
+        graph_ds['signup'].push(ds[label] || 0);
+    });
+}
+
+function unitFunctionMap(unit, date) {
+    // Function to get date in format 'YYYY-MM-DD' according to unit
+    // unit passed in the argument should belongs to ['day', month', 'year']
+    return moment(date).startOf(unit).format('YYYY-MM-DD');
+}
+
+function generateBGColors() {
+    function getRandomColorHex2(val) {
+        // Generate Random Color each time
+        function random(val) {
+            // function to generate same random values every time
+            var seed = 1;
+            var r = Math.PI * (val ^ seed);
+            return Math.floor((r - Math.floor(r)) * 16);
+        }
+        var hex = "0123456789ABCDEF",
+            color = "#";
+        for (var i = 1; i <= 6; i++) {
+            color += hex[random(val)];
+            val ++;
+        }
+        return color;
+    }
+
+    for(var i = 0; i < TOTAL_BG_COLORS; i ++) {
+        BG_COLORS.push(getRandomColorHex2(i + 1));
+    }
 }
 
 function initializeDateRangePicker() {
@@ -486,26 +566,26 @@ function getTimeDifferenceFromCurrentTime(date) {
     }
 }
 
-function updateFieldsByUrlArguments() {
-    function getUrlArgument(arg) {
-        var vars = {};
-        window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
-            vars[key] = value;
-        });
-        if (arg in vars) {
-            return decodeURIComponent(vars[arg]);
-        }
-        return "";
-    }
-    var user = getUrlArgument('user');
-    var device = getUrlArgument('device');
-    var days = getUrlArgument('days');
-    $("#user_info").val(user);
-    $("#xda_device").val(device);
-    if(days) {
-        updateDatedaterangepickerValue(days);
-    }
-}
+// function updateFieldsByUrlArguments() {
+//     function getUrlArgument(arg) {
+//         var vars = {};
+//         window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+//             vars[key] = value;
+//         });
+//         if (arg in vars) {
+//             return decodeURIComponent(vars[arg]);
+//         }
+//         return "";
+//     }
+//     var user = getUrlArgument('user');
+//     var device = getUrlArgument('device');
+//     var days = getUrlArgument('days');
+//     $("#user_info").val(user);
+//     $("#xda_device").val(device);
+//     if(days) {
+//         updateDatedaterangepickerValue(days);
+//     }
+// }
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
