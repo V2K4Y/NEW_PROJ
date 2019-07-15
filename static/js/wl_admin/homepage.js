@@ -33,8 +33,8 @@ function updateHomepageElements(days) {
     $.get(url, function (resp) {
         // Update card stats 
         var resp_data = resp.result.data;
-        $('#user_count').html(resp_data.user_count);
-        $('#exam_count').html(resp_data.exam_count);
+        $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
+        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));
         // Prepare dataset & update pie-charts
         updateGlobalPieChartDataset(resp_data);
         directDrawPieChart('exam_distribution');
