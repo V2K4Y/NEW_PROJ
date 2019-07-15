@@ -1,41 +1,52 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/activity/student.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-<style>
-    th, td {
-        vertical-align: middle !important;
-    }
-    .dot-pagination {  
-        background-color: #d3d3d34f;
-        cursor: default !important;
-    }
-    .modal-lg {
-        max-width: 80%;
-    }
-    .egAlertTop {
-        position: fixed;
-        top: 60px;
-        z-index: 1;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-</style>
 {% end %}
 
 {% block main %}
 <div class="row">
-    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card" style="display: none;">
+    <div class="col-12">
+        <div class="card" style="display: none;" id="card_signup_graph">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Signup Graph</strong>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card" style="display: none;" id="card_student_table">
             <div class="card-header">
                 <i class="fa fa-users"></i>
                 <strong>Students</strong>
             </div>
             <div class="card-body">
+                 <!-- Total Amount -->
+                 <div class="row text-center">
+                    <div class="col-12">
+                        <div class="col-sm-12 col-md-12">
+                            <strong class="h4">Total Signup: </strong>
+                            <strong class="h4" id="total_signup"></strong>
+                        </div>
+                    </div>
+                </div>
                 <!-- Filters -->
                 <form>
                     <div class="row">
-                        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                        <div class="col-12">
                             <div class="row">
                                 <div class="col-sm-12 col-md-4">
                                     <div class="callout callout-info">
@@ -72,7 +83,8 @@
         </div>
     </div>
 </div>
-<!--modal -->
+
+<!-- Modal -->
 <div class="modal fade docs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -98,6 +110,7 @@
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/wl_admin/activity/student.js') }}"></script>
 {% end %}
