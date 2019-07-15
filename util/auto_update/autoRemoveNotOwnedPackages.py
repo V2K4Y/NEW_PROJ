@@ -47,10 +47,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                    [937, 1005],                    # Normal L0 packages
-                    [1018, 1018],                   # Mega package
+                    [937, 1005],                    # Normal L0, Mega Packages
+                    [1018, 1018],                   # Mega package 90 days
                     [1164, 1164],                   # Specimen Copy
-                    [1270, 1272]                    # Prestigious 90 days
+                    [1270, 1272],                   # Prestigious 90 days
+                    [1488, 1490]                    # Normal L0
             ]
         },
         # Shortnotes
