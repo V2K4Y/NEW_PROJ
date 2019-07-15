@@ -146,7 +146,7 @@ function getStudentsDetails(page_id = 1) {
             html_table = `
                 <div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">No Activity</div>
+                    <div class="text-muted">No Students</div>
                 </div>`;
         }
         $('#student_table').html(html_table);                                               // Update table
@@ -155,13 +155,13 @@ function getStudentsDetails(page_id = 1) {
     });
 }
 
-function getTestDetails(user, user_name) {
-    if (user) {
+function getTestDetails(user_id, user_name) {
+    if (user_id) {
         $("#test_details").html('');
-        var url = '/api/v1/wl_admin/ajax_student_activity_test_details?user='+user;
+        var url = '/api/v1/wl_admin/ajax_student_activity?action=get_student_test_details&user_id=' + user_id;
         $.getJSON(url, function (response) {
             var html = '';
-            if(response) {
+            if(response.result.data.length) {
                 $.each(response.result.data, function(index, data) {
                     html += `
                         <tr>
@@ -251,7 +251,7 @@ function generateTableHTML(filter_data, page_id = 1) {
             </tr>`;
     });
     html = `
-        <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+        <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
             <thead class="thead-light">
                 <tr>
                     <th>#</th>
@@ -265,9 +265,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                     <th>Signup Device</th>
                 </tr>
             </thead>
-            <tbody>
-                ${html}
-            </tbody>
+            <tbody>${html}</tbody>
         </table>`;
     return html;
 }
@@ -521,4 +519,5 @@ function generateAlert(status, msg) {
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
+
 //#######################################################################################

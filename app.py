@@ -129,7 +129,6 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_payment_activity", handlers.wl_admin.ajaxPaymentActivity),
             (r"/api/v1/wl_admin/ajax_payment_offline_activity", handlers.wl_admin.ajaxPaymentOfflineActivity),
             (r"/api/v1/wl_admin/ajax_student_activity", handlers.wl_admin.ajaxStudentActivity),
-            (r"/api/v1/wl_admin/ajax_student_activity_test_details", handlers.wl_admin.ajaxStudentActivityTestDetails),
             (r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
             (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCoupons),

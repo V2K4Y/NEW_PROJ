@@ -3177,16 +3177,41 @@ class ajaxPaymentOfflineActivity(BaseHandler):
 class ajaxStudentActivity(BaseHandler):
     @userLevel6
     async def get(self):
-        action = self.get_argument('action', None)
+        action = self.get_argument('action')
 
         if action == "xda_device_types":
             async with self.settings['pool'].acquire() as connection:
                 data_q = "SELECT DISTINCT xda_device FROM eg_%s_users" % self.eg_hosttable_prefix
                 res = await connection.fetch(data_q)
             data = [str(x['xda_device']) for x in res]
-            self.settings['log'].info(" ## DB_CALL: Gathering xda_device")
-        self.write_api_response(data)
+            self.write_api_response(data)
 
+        elif action == "get_student_test_details":
+            user_id = int(self.get_argument('user_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
+                           EGT.test_name AS test_name, UR.marks_scored AS marks_scored, UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id,
+                           TP_UR.topper_score AS topper_score
+                    FROM eg_%s_user_report AS UR
+                    LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    LEFT JOIN (
+                        SELECT test_id, max(marks_scored) AS topper_score
+                        FROM eg_%s_user_report AS topper_score
+                        GROUP BY test_id
+                    ) AS TP_UR ON TP_UR.test_id = UR.test_id
+                    WHERE UR.user_id = $1 ORDER BY UR.date_submitted DESC
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, user_id)
+            DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_score']), str(data['date_submitted']), str(data['id']), str(data['user_id']), data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name']] for data in res]
+            self.write_api_response(DS)
+
+    @userLevel6
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -3224,6 +3249,7 @@ class ajaxStudentActivity(BaseHandler):
         optional_q = ' AND '.join(optional_q)
         mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
         ###################################################
+
         if action == "get_graph_data":
             q = '''
                 SELECT date_trunc('day', date_created at time zone '-05:30') AS truncated_date, count(1)
@@ -3237,13 +3263,11 @@ class ajaxStudentActivity(BaseHandler):
                 else:
                      results = await connection.fetch(q)
             DS = [[str(x['truncated_date']), x['count']] for x in results]
-
             return self.write_api_response(DS)
 
-        if action == "get_student_details":
+        elif action == "get_student_details":
             page_no = int(self.get_body_argument('page', 1))
             offset = (page_no - 1) * 50
-            ###################################################
 
             async with self.settings['pool'].acquire() as connection:
                 q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s" % (self.eg_hosttable_prefix, mod_optional_q)
@@ -3265,39 +3289,10 @@ class ajaxStudentActivity(BaseHandler):
                     res = await connection.fetch(q_data)
                     count = await connection.fetchval(q_count)
             DS = dict()
-            DS['paged_results'] = [[data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
+            DS['paged_results'] = [(data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']) for data in res]
             DS['count'] = count
             self.settings['log'].info(" ## DB_CALL: Gathering data")
             return self.write_api_response(DS)
-
-
-
-class ajaxStudentActivityTestDetails(BaseHandler):
-    @userLevel6
-    async def get(self):
-        DS = []
-        user_id = ''
-        if self.get_argument('user', None) is not None:
-            user_id = self.get_argument('user', None)
-        if user_id:
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, EGT.test_name AS test_name, UR.marks_scored AS marks_scored, URR.topper_scored AS topper_scored , UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id
-                        FROM eg_%s_user_report AS UR
-                        LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
-                        INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                        LEFT JOIN (SELECT test_id, max(marks_scored) AS topper_scored FROM eg_%s_user_report AS topper_scored GROUP BY test_id) AS URR ON URR.test_id= UR.test_id
-                        WHERE UR.user_id = $1 ORDER BY UR.date_submitted DESC
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q, int(user_id))
-            if res:
-                DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id']), data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name']] for data in res]
-                self.write_api_response(DS)
 
 
 class ajaxActivityRevenue(BaseHandler):
