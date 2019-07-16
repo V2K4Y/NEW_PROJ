@@ -505,7 +505,7 @@ body{
         margin: 28px auto 20px;
     }
     .TS_Method_Tabs li {
-        height: 104px;
+        height: 108px;
         width: 110px;
         margin: 0px 9px 17px 9px;
     }
@@ -789,4 +789,27 @@ body{
     position: absolute;
     z-index: 2;
     right: 46px;
+}
+.special_offer_tab {
+    padding: 0 0px 20px 0;
+}
+
+@media (min-width:280px) and (max-width:767px){
+    .special_offer_tab {
+        padding: 0 0px 12px 0;
+    }
+    .offer_parent {
+        padding: 0 12px;
+    }
+    #paypal-button-container {
+        margin: -13px auto 35px;
+    }
+    .TS_Method_Tabs {
+        margin: 35px auto 15px;
+    }
+}
+@media (min-width: 300px) and (max-width: 350px){
+    .TS_pay_SignUp {
+        padding: 0 9px;
+    }
 }
