@@ -119,7 +119,7 @@ async def delLevel(connection, wl_clients, level, lid):
                 q = "DELETE FROM eg_1_question_input_analytics WHERE test_id = ANY($1::int[]);"
                 await connection.execute(q, L5_ids)
             # Delete L4s imported by client
-            q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]);" % wl_id
+            q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]) AND level=4;" % wl_id
             await connection.execute(q, L4_ids)
         # Delete L5s from global table
         q = "DELETE FROM eg_test_meta WHERE ID = ANY($1::int[]);"
@@ -127,7 +127,7 @@ async def delLevel(connection, wl_clients, level, lid):
         q = "DELETE FROM eg_tests WHERE ID = ANY($1::int[]);"
         await connection.execute(q, L5_ids)
         # Delete L4s from global table
-        q = "DELETE FROM eg_sections WHERE ID = ANY($1::int[]);"
+        q = "DELETE FROM eg_sections WHERE ID = ANY($1::int[]) AND level=4;"
         await connection.execute(q, L4_ids)
 
     async def delL3(L3_ids):
@@ -165,10 +165,10 @@ async def delLevel(connection, wl_clients, level, lid):
         await delL4(L4_ids)
         # STEP 5: Delete L3s imported by client
         for wl_id in wl_clients:
-            q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]);" % wl_id
+            q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]) AND level=3;" % wl_id
             await connection.execute(q, L3_ids)
         # STEP 6: Delete L3 from global table
-        q = "DELETE FROM eg_sections WHERE ID = ANY($1::int[]);"
+        q = "DELETE FROM eg_sections WHERE ID = ANY($1::int[]) AND level=3;"
         await connection.execute(q, L3_ids)
 
     async def delL2(L2_ids):
@@ -188,10 +188,10 @@ async def delLevel(connection, wl_clients, level, lid):
         # STEP 3: Delete L2s
         for wl_id in wl_clients:
             # Delete L2 imported by client
-            q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::int[]);" % wl_id
+            q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::int[]) AND level=2;" % wl_id
             await connection.execute(q, L2_ids)
         # Delete L2 from global table
-        q = "DELETE FROM eg_exams WHERE ID = ANY($1::int[]);"
+        q = "DELETE FROM eg_exams WHERE ID = ANY($1::int[]) AND level=2;"
         await connection.execute(q, L2_ids)
 
     if level == 2:
