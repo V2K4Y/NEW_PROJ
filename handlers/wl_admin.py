@@ -2783,35 +2783,38 @@ class ajaxPackages(BaseHandler):
                     await connection.execute(q, pack_orig_price, pack_curr_price, l5_nonfree_tests_allowed, pack_id)
             self.write_api_response(1)
 
+
 class ajaxCoupons(BaseHandler):
     @userLevel6
     async def get(self):
         action = self.get_argument('action')
 
         if action == "get_coupon_status_data":
-            # this is used to get the status of the purchased coupons by wl_client
+            # This is used to get the "Total Coupons Purchased (TC)" and "Currently Available Coupons (AC)"
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.level_applicable::INTEGER, AC.active_count, TC.total_issued, CG.activation_code_only
+                    SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.level_applicable::INTEGER,
+                           COALESCE(AC.active_count, 0) AS active_count, TC.total_issued, CG.activation_code_only
                     FROM eg_coupon_groups AS CG
                     INNER JOIN (
                         SELECT coupongroup_id , COUNT(coupongroup_id) AS total_issued
                         FROM eg_%s_coupons
                         GROUP BY coupongroup_id
-                    ) AS TC
-                    ON TC.coupongroup_id = CG.ID
-                    INNER JOIN (
+                    ) AS TC ON TC.coupongroup_id = CG.ID
+                    LEFT JOIN (
                         SELECT coupongroup_id , COUNT(coupongroup_id) AS active_count
                         FROM eg_%s_coupons
                         WHERE activation_count < total_issueable
                         AND expiry_date > now() AT TIME ZONE 'UTC'
                         GROUP BY coupongroup_id
-                    ) AS AC
-                    ON AC.coupongroup_id = CG.ID;
+                    ) AS AC ON AC.coupongroup_id = CG.ID
+                    ORDER BY CG.group_name, CG.validity;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
+            data = [(ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'],
+                     ins['level_applicable'], ins['validity'])
+                    for ins in insight]
             self.write_api_response(data)
 
         elif action == "get_purchasable_coupon_groups_price":
@@ -2825,20 +2828,38 @@ class ajaxCoupons(BaseHandler):
                 # Get the details of these coupon groups
                 q = "SELECT id, group_name, group_code, validity::INTEGER FROM eg_coupon_groups WHERE ID = ANY($1::int[]) AND purchasable=true ORDER BY group_code;"
                 result = await connection.fetch(q, coupon_groups_price_data.keys())
-            data = [[dt['id'], dt['group_name'], dt['validity'], coupon_groups_price_data[dt['id']]] for dt in result ]
+            data = [(dt['id'], dt['group_name'], dt['validity'], coupon_groups_price_data[dt['id']]) for dt in result ]
             self.write_api_response(data)
 
         elif action == "get_purchasable_coupon_groups_details":
             async with self.settings['pool'].acquire() as connection:
-                # Get all the coupons location and covered Levels that are activation_keys only
+                '''
+                Get all the details for purchasable coupons groups.
+                This query is written to group results by (CG.ID, EPMT.package_id). Don't change this without changing the Javascript logic.
+                This fact is utilized in 2 ways:
+                    1. To show whether a package selection is required after coupon group selection during Coupon allotment in wl_admin.
+                       If multiple packages belong to the same coupon group id, we will ask the user to select the package as well
+                       while alloting the coupon. Else we will directly ask to choose the student.
+
+                    2. To change the language which describes the coupon group.
+                       If multiple packages belong to the same coupon group id, we will create description like "You will get either ...."
+                       If only a single package is in a coupongroup id, we will create description like "You will get all exams in ...."
+
+                Finally it should be noted that the condition "CG.purchasable=true" is not given explicitly and we should only check for "activation_code_only"
+                because there can be clients whom we might have sent coupons that are not purchasable but are were specifically issued to them.
+                In such situation they won't be able to see the details.
+                '''
                 q = '''
-                    SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id, EPMT.exam_id, EE.exam_name, EPMT.section_id, ES.section_name
+                    SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id,
+                           ARRAY_AGG(EE.exam_name) AS exam_names, ARRAY_AGG(ES.section_name) AS section_names
                     FROM eg_coupon_groups AS CG
                     INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
                     LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
-                    WHERE CG.activation_code_only = true ORDER BY EE.popularity, ES.popularity;
+                    WHERE CG.activation_code_only=true
+                    GROUP BY (CG.ID, EPMT.package_id)
+                    ORDER BY CG.ID
                     '''
                 coupon_groups_insight = await connection.fetch(q)
             data = [dict(cgi) for cgi in coupon_groups_insight]
