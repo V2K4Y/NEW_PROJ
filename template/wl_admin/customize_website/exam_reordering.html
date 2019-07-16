@@ -22,6 +22,9 @@
     .card-header {
         font-weight: bold;
     }
+    .hover {
+        background-color:#ececf6;
+    }
 </style>
 {% end %}
 
@@ -84,6 +87,7 @@
 
 {% block resources_footer %}
 <script src='http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.5/jquery-ui.min.js'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/exam_reordering.js') }}"></script>
 {% end %}

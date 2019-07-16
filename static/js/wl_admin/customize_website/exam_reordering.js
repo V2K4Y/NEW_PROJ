@@ -88,27 +88,21 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
         if (resp.length) {
             $.each(resp, function(idx, node) {
                 html += `
-                    <tr>
+                    <tr id="${idx+1}">
+                        <td>${idx+1}</td>
                         <td>
                             ${node[1]}
                             <input name="exam_level_hidden_id" type="text" value="${node[0]}" style="display: none;">
                         </td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary" type="button" style="margin: 2px 2px; ${(idx == 0) ? 'opacity: 0;': ''}" onclick="moveRow(this, 'up')">
-                                <i class="fa fa-arrow-up"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-primary" type="button" style="margin: 2px 2px; ${(idx == resp.length-1) ? 'opacity: 0;': ''}" onclick="moveRow(this, 'down')">
-                                <i class="fa fa-arrow-down"></i>
-                            </button>
-                        </td>
                     </tr>`;
             });
             html = `
-            <table class="table table-sm table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+            <span class="text-muted mb-4">Use drag and drop to reorder the Exams</span>
+            <table class="table table-sm table-responsive-sm table-bordered" style="text-align: center;">
                 <thead class="thead-light">
                     <tr>
+                        <th>#</th>
                         <th>Name</th>
-                        <th> Up / Down </th>
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
@@ -123,6 +117,16 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
         }
         $('#submit_button').prop('disabled', false);
         $('#ordering_layout_table').html(html);
+
+        // Allow reordering of rows in table by drag and drop mechanism
+        $(".table").tableDnD({
+            onDrop: function(table, row) {
+                $(".table tr td:first-child").each(function(idx, val) {
+                    $(val).html(idx+1);
+                });
+            },
+            onDragClass: "hover",
+        });
     });
 }
 
