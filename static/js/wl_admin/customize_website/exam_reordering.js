@@ -89,31 +89,28 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
             $.each(resp, function(idx, node) {
                 html += `
                     <tr>
+                        <td>${idx+1}</td>
                         <td>
                             ${node[1]}
                             <input name="exam_level_hidden_id" type="text" value="${node[0]}" style="display: none;">
                         </td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary" type="button" style="margin: 2px 2px; ${(idx == 0) ? 'opacity: 0;': ''}" onclick="moveRow(this, 'up')">
-                                <i class="fa fa-arrow-up"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-primary" type="button" style="margin: 2px 2px; ${(idx == resp.length-1) ? 'opacity: 0;': ''}" onclick="moveRow(this, 'down')">
-                                <i class="fa fa-arrow-down"></i>
-                            </button>
-                        </td>
                     </tr>`;
             });
             html = `
-            <table class="table table-sm table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
-                <thead class="thead-light">
-                    <tr>
-                        <th>Name</th>
-                        <th> Up / Down </th>
-                    </tr>
-                </thead>
-                <tbody>${html}</tbody>
-            </table>
-            <input name="choosen_order_level" type="text" value="${order_level}" style="display: none;">`;
+                <button class="btn btn-ghost-light active mb-3">
+                    <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                    Drag and Drop exams to reorder
+                </button>
+                <table class="table table-sm table-responsive-sm table-bordered" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+                <input name="choosen_order_level" type="text" value="${order_level}" style="display: none;">`;
         } else {
             html = `
                 <div class="text-center">
@@ -123,6 +120,11 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
         }
         $('#submit_button').prop('disabled', false);
         $('#ordering_layout_table').html(html);
+
+        // Allow reordering of rows in table by drag and drop mechanism
+        $(".table").tableDnD({
+            onDragClass: "row_hover",
+        });
     });
 }
 
@@ -149,27 +151,20 @@ function submitData() {
     });
     $.post(url, DS, function(resp) {
         if(resp.status) {
+            // Show alert
             alertUpdate(true, "Successfully updated");
+            // Update number for rows. Below animation will blow your mind.
+            $(".table tr td:first-child").each(function(idx, node) {
+                $(node).fadeOut(400+10*idx, function() {
+                    $(node).html(idx+1).fadeIn();
+                })
+            });
         } else {
             alertUpdate(false, "Error in input data-structure !");
         }
     }).fail(function() {
         alertUpdate(false, "Something went wrong !");
     });
-}
-
-function moveRow(object, direction) {
-    var tr_handle = $(object).parent().parent();
-    if(direction == 'up') {
-        tr_handle.insertBefore(tr_handle.prev());
-    } else {
-        tr_handle.insertAfter(tr_handle.next());
-    }
-    // Updating in general like below, prevents the complicated cases of hiding/showing based on current object tracking
-    $('#ordering_layout_table tr:eq(1)').find('button:eq(0)').css('opacity', 0);
-    $('#ordering_layout_table tr:eq(2)').find('button:eq(0)').css('opacity', 1);;
-    $('#ordering_layout_table tr:last').find('button:eq(1)').css('opacity', 0);
-    $('#ordering_layout_table tr:last').prev().find('button:eq(1)').css('opacity', 1);
 }
 
 function buttonBackClick() {
