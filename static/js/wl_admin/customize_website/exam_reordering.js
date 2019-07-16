@@ -97,17 +97,20 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
                     </tr>`;
             });
             html = `
-            <span class="text-muted mb-4">Use drag and drop to reorder the Exams</span>
-            <table class="table table-sm table-responsive-sm table-bordered" style="text-align: center;">
-                <thead class="thead-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Name</th>
-                    </tr>
-                </thead>
-                <tbody>${html}</tbody>
-            </table>
-            <input name="choosen_order_level" type="text" value="${order_level}" style="display: none;">`;
+                <button class="btn btn-ghost-light active mb-3">
+                    <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                    Drag and Drop exams to reorder
+                </button>
+                <table class="table table-sm table-responsive-sm table-bordered" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+                <input name="choosen_order_level" type="text" value="${order_level}" style="display: none;">`;
         } else {
             html = `
                 <div class="text-center">
@@ -120,7 +123,7 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
 
         // Allow reordering of rows in table by drag and drop mechanism
         $(".table").tableDnD({
-            onDragClass: "hover",
+            onDragClass: "row_hover",
         });
     });
 }
@@ -148,7 +151,14 @@ function submitData() {
     });
     $.post(url, DS, function(resp) {
         if(resp.status) {
+            // Show alert
             alertUpdate(true, "Successfully updated");
+            // Update number for rows. Below animation will blow your mind.
+            $(".table tr td:first-child").each(function(idx, node) {
+                $(node).fadeOut(400+10*idx, function() {
+                    $(node).html(idx+1).fadeIn();
+                })
+            });
         } else {
             alertUpdate(false, "Error in input data-structure !");
         }
