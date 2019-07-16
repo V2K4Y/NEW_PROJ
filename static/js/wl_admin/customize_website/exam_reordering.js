@@ -88,7 +88,7 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
         if (resp.length) {
             $.each(resp, function(idx, node) {
                 html += `
-                    <tr id="${idx+1}">
+                    <tr>
                         <td>${idx+1}</td>
                         <td>
                             ${node[1]}
@@ -120,11 +120,6 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
 
         // Allow reordering of rows in table by drag and drop mechanism
         $(".table").tableDnD({
-            onDrop: function(table, row) {
-                $(".table tr td:first-child").each(function(idx, val) {
-                    $(val).html(idx+1);
-                });
-            },
             onDragClass: "hover",
         });
     });
