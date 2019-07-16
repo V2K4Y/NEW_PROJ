@@ -162,20 +162,6 @@ function submitData() {
     });
 }
 
-function moveRow(object, direction) {
-    var tr_handle = $(object).parent().parent();
-    if(direction == 'up') {
-        tr_handle.insertBefore(tr_handle.prev());
-    } else {
-        tr_handle.insertAfter(tr_handle.next());
-    }
-    // Updating in general like below, prevents the complicated cases of hiding/showing based on current object tracking
-    $('#ordering_layout_table tr:eq(1)').find('button:eq(0)').css('opacity', 0);
-    $('#ordering_layout_table tr:eq(2)').find('button:eq(0)').css('opacity', 1);;
-    $('#ordering_layout_table tr:last').find('button:eq(1)').css('opacity', 0);
-    $('#ordering_layout_table tr:last').prev().find('button:eq(1)').css('opacity', 1);
-}
-
 function buttonBackClick() {
     $('#step_2').fadeOut(400, function() {
         $('#step_1').fadeIn();
