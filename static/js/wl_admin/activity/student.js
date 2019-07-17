@@ -34,7 +34,9 @@ function getStudentsDetails(page_id = 1) {
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
             var json_data = response.result.data;
             // prepare dataset for selected device
-            prepareSignupDataset(json_data, request_ds['xda_device']);
+            var selected_device = request_ds['xda_device'];
+            var select_primary_device = (selected_device == 'all');
+            prepareSignupDataset(json_data, selected_device, select_primary_device);
             // draw line chart for selected device, if selected device is 'all' graph will be drawn according to primary device name
             if(SIGNUP_GRAPH_DS['data'].length) {
                 // Plot graph
@@ -194,9 +196,10 @@ function makeGraphDataSet(filter_data) {
     return chart_ds;
 }
 
-function prepareSignupDataset(data, selected_value) {
+function prepareSignupDataset(data, selected_value, select_primary_device=false) {
     // Create a dataset which will be used by Chart.js
     SIGNUP_GRAPH_DS = {};
+    var device_name = selected_value;
     // Preparing Dataset
     $.each(data, function(_, node) {
         var device_info_array = node[0].split('|');
@@ -204,7 +207,8 @@ function prepareSignupDataset(data, selected_value) {
         if(!device) {
             device = "Unknown";
         }
-        if(selected_value != 'all') {
+        device_name = device;
+        if(!select_primary_device) {
             // If all device is selected then graph will be plotted according to primary device name 
             // otherwise it will be plotted by its secondary name
             if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
@@ -219,6 +223,9 @@ function prepareSignupDataset(data, selected_value) {
         SIGNUP_GRAPH_DS[device].push([node[2], node[1]]);
     });
     SIGNUP_GRAPH_DS = makeGraphDataSet(SIGNUP_GRAPH_DS);
+    if(SIGNUP_GRAPH_DS['data'].length == 1 && !select_primary_device) {
+        SIGNUP_GRAPH_DS['data'][0].name = device_name;
+    }
 }
 
 function applyFilters() {
@@ -297,29 +304,25 @@ function createGraph(signup_graph_ds) {
     $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);
 
     var layout = {
-        title: 'Student Signup',
-        font: { size: 16 },
         hovermode:'closest',
         autosize: true,
         showlegend: false,
+        xaxis: {
+            fixedrange: true
+        },
+        yaxis: {
+            fixedrange: true
+        },
         margin: {
-            t: 50,
-            b:50,
-        }
+            t: 0,
+            b: 30,
+        },
     };
 
     var config = {
         responsive: true,
         displaylogo: false,
-        modeBarButtonsToRemove: [
-            'hoverCompareCartesian', 
-            'sendDataToCloud ', 
-            'pan2d', 
-            'lasso2d', 
-            'autoScale2d', 
-            'select2d', 
-            'zoom2d'
-        ],
+        displayModeBar: false,
     };
 
     Plotly.newPlot('canvas_div', signup_graph_ds, layout, config).then(function(val) {
