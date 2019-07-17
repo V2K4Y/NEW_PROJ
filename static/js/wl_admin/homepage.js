@@ -382,22 +382,22 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
 // ####################### UTILITY FUNCTIONS ##################################
 
 
-// function redirectToStudentActivityPage(evt, el) {
-//     // This function will redirect to student activity page with query arguments device and days.
-//     // Currently its only called by event handler of singup device distribution only.
-//     var id = $(el).parents('.card').attr('id'); 
-//     var canvas_wrapper_class = $(el).parent()[0].className; 
-//     var no_of_days = $(`#${id} .time_interval`).val();
-//     var activePoints = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').getElementsAtEvent(evt);
-//     var label = null;
-//     if(activePoints.length) {
-//         var clickedElementindex = activePoints[0]["_index"];
-//         label = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.labels[clickedElementindex];
-//     } else {
-//         label = activePoints[0]._view.label;
-//     }
-//     window.location = `/wl_admin/activity/student?device=${label}&days=${no_of_days}`;
-// }
+function redirectToStudentActivityPage(evt, el) {
+    // This function will redirect to student activity page with query arguments device and days.
+    // Currently its only called by event handler of singup device distribution only.
+    var id = $(el).parents('.card').attr('id'); 
+    var canvas_wrapper_class = $(el).parent()[0].className; 
+    var no_of_days = $(`#${id} .time_interval`).val();
+    var activePoints = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').getElementsAtEvent(evt);
+    var label = null;
+    if(activePoints.length) {
+        var clickedElementindex = activePoints[0]["_index"];
+        label = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.labels[clickedElementindex];
+    } else {
+        label = activePoints[0]._view.label;
+    }
+    window.location = `/wl_admin/activity/student?primary_device=${PIE_CHART_CLICK_STATE_LABEL['signup_distribution'][0].trim()}&device=${label.trim()}&days=${no_of_days}`;
+}
 
 function toggleNodes(curr_wrapper_node, next_wrapper_node) {
     /* Handy function to hide the current passed node, and show the next node */
