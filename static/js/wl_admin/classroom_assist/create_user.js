@@ -76,8 +76,9 @@ function fillCouponAllotDropdown() {
         var data = resp.result.data;
         if(data.length) {
             $.each(data, function(_, dt) {
-                if(!dt[4]) { 
-                    // List only the coupon groups that are activation code. Reject the ones that belong to other category like % discount coupons.
+                if(!dt[4] || dt[3] == 0) {
+                    // List only the coupon groups that are activation code and not yet exhausted.
+                    // Non-activation code coupon group can be those like % discount coupons.
                     return;
                 }
                 html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;

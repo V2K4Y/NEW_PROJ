@@ -97,11 +97,11 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
                     </tr>`;
             });
             html = `
-                <button class="btn btn-ghost-light active mb-3">
+                <button class="btn btn-ghost-light active mb-4">
                     <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
-                    Drag and Drop exams to reorder
+                    Drag and Drop exams in the below table to reorder
                 </button>
-                <table class="table table-sm table-responsive-sm table-bordered" style="text-align: center;">
+                <table class="table table-sm table-bordered" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
                             <th>#</th>
