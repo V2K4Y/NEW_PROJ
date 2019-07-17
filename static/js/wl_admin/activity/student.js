@@ -352,7 +352,7 @@ function createGraph(signup_graph_ds) {
 
 function toggleLineShow(el, idx) { 
     SIGNUP_GRAPH_DS['data'][idx].visible = !SIGNUP_GRAPH_DS['data'][idx].visible;
-    Plotly.redraw('canvas_div').then(function(val) {});
+    Plotly.redraw('canvas_div');
     $(el).toggleClass('strike-through-text');
 }
 
