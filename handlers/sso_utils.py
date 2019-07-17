@@ -18,40 +18,69 @@ import aiohttp
 from tornado.web import HTTPError
 
 
-async def autoLoginSignupSSO(self, json_data):
+def verifiedSSORespToOIDCFmt(sso_response):
+    '''
+    Extracts the "user_info" part of SSO endpoint integrations and converts it into an acceptable OIDC format.
+    We are referring the format as OIDC format because the 
+    
+    This function is created to bridge the gap between different datastructure structures used by 2 players so that
+    the common function "autoLoginSignupSSO()" can be used by both. Below description describes this difference.
+
+        a) Player 1: "OIDC Provider" running at oauth.edugorilla.com
+            Project: https://bitbucket.org/edugorilla/oidc-provider/src/master/
+
+            This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
+            As the input is coming directly from our Provider, we don't check for consistency. Though a check can still be added.
+            This is the official acceptable format.
+
+        b) Player 2: SSO Client Endpoints
+            These are endpoints created for testseries whitelabel clients, and its format corresponds as mentioned in the documentation.
+            As these are coming from other clients, we have written a function "validateSSOLoginEndpointResponse()" to verifies it at stage 1.
+
+    The format for "Player 2" is different in following aspects:
+        >> As its coming from SSO endpoint it has extra keys containing message and status codes.
+        >> The key names were changed to make it more human readable and friendly.
+
+    So we are writing the below conversion. Its meant to be used for requests coming from Player 2.
+    '''
+    user_data = sso_response['user_info']
+    user_info = {
+        # All the json keys obtained in response are openid compliant except `phone`
+        'user_name': user_data['name'],
+        'user_email': user_data['email'],
+        'user_phone': user_data['phone'],
+        'picture': user_data['picture']
+    }
+    return user_info
+
+
+async def autoLoginSignupSSO(self, oidc_fmt_user_info):
     """
     AUTO-LOGIN / AUTO-SIGNUP
 
-    This function is meant to auto-login user if already exists, or sign-up if.
-    Hence its very important that "json_data" passed here should has been verified of its format.
-    This function is used by 2 different players each having a slighlt different format which might lead to confusion.
-    
-    a) Player 1: OIDC Provider running at oauth.edugorilla.com
-        Project: https://bitbucket.org/edugorilla/oidc-provider/src/master/
+    This function is meant to AUTO-LOGIN user if already exists, or AUTO-SIGNUP and LOGIN if its the first time.
+    Hence its very important that "oidc_fmt_user_info" passed here should has been verified and in proper format.
+    As of now its guaranteed that:
+        1. For "OIDC Provider", DS directly used
+           This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
 
-        This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
-        As the input is coming directly from our Provider, we don't check for consistency. Though a check will still be added.
-
-    b) Player 2: SSO Client Endpoints
-        These are endpoints created for testseries whitelabel clients, and its format corresponds as mentioned in the documentation.
-        As these are coming from other clients, we have written a function "validateSSOLoginEndpointResponse()" that just verifies this.
-
-    The formats for both the players is almost similar. The difference is only in the fact that just some key name have been
-    modified for Player 2 to be more human redable.
+        2. For "SSO Client endpoint" DS is treated with:
+                "validateSSOLoginEndpointResponse()"
+                "verifiedSSORespToOIDCFmt()"
+          This can been seen by a call in current file inside function "SSOUsingCrossDomainCookie()"
     """
     ######################################################
     # Check if user already exists
     user_data = None
     async with self.settings['pool'].acquire() as connection:
-        async with connection.transaction():
-            if json_data['user_email']:
-                # Check with user_email first
-                q = "SELECT * FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
-                user_data = await connection.fetchrow(q, json_data['user_email'])
-            if not user_data and json_data['user_phone']:
-                # Check with user_phone if not found with user_email
-                q = "SELECT * FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
-                user_data = await connection.fetchrow(q, json_data['user_phone'])
+        if oidc_fmt_user_info['user_email']:
+            # Check with user_email first
+            q = "SELECT * FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+            user_data = await connection.fetchrow(q, oidc_fmt_user_info['user_email'])
+        if not user_data and oidc_fmt_user_info['user_phone']:
+            # Check with user_phone if not found with user_email
+            q = "SELECT * FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+            user_data = await connection.fetchrow(q, oidc_fmt_user_info['user_phone'])
     ######################################################
     if user_data:
         # AUTO-LOGIN
@@ -66,24 +95,26 @@ async def autoLoginSignupSSO(self, json_data):
                 • phone follws the general form: 000<...>
             So later we can ping users to update their profile based on this pattern.
         """
-        if not json_data['user_email']: json_data['user_email'] = "%s@random.com" % json_data['user_phone']
-        if not json_data['user_phone']: json_data['user_phone'] = "000%s" % self.hash_password(json_data['user_email'])[:7]
-        hpassword = self.hash_password(json_data['user_email'] + str(random.randint(0,100000)))
+        if not oidc_fmt_user_info['user_email']:
+            oidc_fmt_user_info['user_email'] = "%s@random.com" % oidc_fmt_user_info['user_phone']
+        if not oidc_fmt_user_info['user_phone']:
+            oidc_fmt_user_info['user_phone'] = "000%s" % self.hash_password(oidc_fmt_user_info['user_email'])[:7]
+        hpassword = self.hash_password(oidc_fmt_user_info['user_email'] + str(random.randint(0,100000)))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 fmt_xda_device = "sso"
                 q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
-                uid = await connection.fetchval(q, json_data['user_name'], json_data['user_email'], hpassword, json_data['user_phone'], fmt_xda_device)
+                uid = await connection.fetchval(q, oidc_fmt_user_info['user_name'], oidc_fmt_user_info['user_email'], hpassword, oidc_fmt_user_info['user_phone'], fmt_xda_device)
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
                                                                             ($1, 'state', '_ _ _'), \
                                                                             ($1, 'qualification', '_ _ _'), \
                                                                             ($1, 'coi', '[]'), \
-                                                                            ($1, 'profile_pic', '%s');" % (self.eg_hosttable_prefix, json_data['picture'] if json_data['picture'] else "")
+                                                                            ($1, 'profile_pic', '%s');" % (self.eg_hosttable_prefix, oidc_fmt_user_info['picture'] if oidc_fmt_user_info['picture'] else "")
                 await connection.execute(q, uid)
-        await self.set_current_user(uid, json_data['user_name'], 9)
+        await self.set_current_user(uid, oidc_fmt_user_info['user_name'], 9)
 
 
-def validateSSOLoginEndpointResponse(json_data):
+def validateSSOLoginEndpointResponse(sso_resp):
     """
     Below fuction has a copy in "OIDC Provider" project.
     Do update it there in case of any logic change.
@@ -93,29 +124,29 @@ def validateSSOLoginEndpointResponse(json_data):
     response_ds = [False, ""]       # [validation status, validation error message]
 
     # Check primary level keys
-    if not all(map(lambda x: x in json_data, ['status', 'msg', 'user_info'])):
+    if not all(map(lambda x: x in sso_resp, ['status', 'msg', 'user_info'])):
         msg = "SSO ERROR: Keys missing from ['status', 'msg', 'user_info']"
         response_ds[1] = msg
         return response_ds
 
     # Check data-type of 'status' and 'user_info'
-    if not isinstance(json_data['status'], bool):
+    if not isinstance(sso_resp['status'], bool):
         msg = "SSO ERROR: Invalid status data-type"
         response_ds[1] = msg
         return response_ds
-    if not isinstance(json_data['user_info'], dict):
+    if not isinstance(sso_resp['user_info'], dict):
         msg = "SSO ERROR: Invalid user_info data-type"
         response_ds[1] = msg
         return response_ds
 
     # Check inner level keys if status is True
-    if json_data['status']:
-        if not all(map(lambda x: x in json_data['user_info'], ['name', 'email', 'phone', 'picture'])):
+    if sso_resp['status']:
+        if not all(map(lambda x: x in sso_resp['user_info'], ['name', 'email', 'phone', 'picture'])):
             msg = "SSO ERROR: Keys missing from ['name', 'email', 'phone', 'picture']"
             response_ds[1] = msg
             return response_ds
         # Ensure that either of phone or email is present
-        phone, email = json_data['user_info']['phone'].strip(), json_data['user_info']['email'].strip()
+        phone, email = sso_resp['user_info']['phone'].strip(), sso_resp['user_info']['email'].strip()
         if not phone and not email:
             msg = "SSO ERROR: Either 'phone' or 'email' required"
             response_ds[1] = msg
@@ -179,25 +210,19 @@ async def SSOUsingCrossDomainCookie(self):
         async with aiohttp.ClientSession(cookies=client_logged_in_cookie) as session:
             try:
                 resp = await session.post(client_cookie_authentication_endpoint)
-                json_data = await resp.json()
+                sso_resp = await resp.json()
             except Exception:
                 # Incase if the user gives invalid URL or the server faults an error. We handle it here
                 # And the cookie will eventually be cleared. So in the subsequent requests, it won't wait again.
                 # Howevere the drawback is that the user will get logged out from the main site.
-                json_data = dict()
+                sso_resp = dict()
 
         # Check 2: Ensure response is in proper format
-        sso_validation_resp = validateSSOLoginEndpointResponse(json_data)
-        if sso_validation_resp[0]:
-            user_data = json_data['user_info']
-            user_info = {
-                # All the json keys obtained in response are openid compliant except `phone`
-                'user_name': user_data['name'],
-                'user_email': user_data['email'],
-                'user_phone': user_data['phone'],
-                'picture': user_data['picture']
-            }
-            await autoLoginSignupSSO(self, user_info)
+        validation_status = validateSSOLoginEndpointResponse(sso_resp)
+        if validation_status[0]:
+            # Convert into OIDC consumable format
+            oidc_fmt_user_info = verifiedSSORespToOIDCFmt(sso_resp)
+            await autoLoginSignupSSO(self, oidc_fmt_user_info)
         else:
             # If the cookie was invalid, then clear it. Otherwise it will slow down every page load on testseries as this function is called with "prepare"
             # This can happen, when primary domain didn't clear the cookie on client side, but expired its session on server side
