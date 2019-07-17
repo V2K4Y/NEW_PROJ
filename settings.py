@@ -648,19 +648,18 @@ async def userTestAccessEligibility(self, test_id):
         if test_owner_domain and self.access_level <= 7:
             return (True, "", "")
         ##############################################################################
-        # Limit users to open max unique tests per day
-        # This will prevent scrappers from opening new tests
-        # TODO: Update the SQL to allow giving the tests if it already lies in the buffer of tests
+        # Limit users to open max unique tests in 24 hrs. This will prevent scrappers from opening new tests.
+        # At the same time allow users to re-attempted tests lying in the 24 hrs window.
         permissible_tests_per_day = 15
         q = '''
             SELECT COUNT(1) FROM (
                 SELECT DISTINCT test_id FROM eg_%s_user_report
-                WHERE user_id = $1
+                WHERE user_id = $1 AND test_id != $2
                 AND date_submitted BETWEEN NOW() - INTERVAL '24 HOURS' AND NOW()
             ) AS temp
             ''' % self.eg_hosttable_prefix
-        unique_tests_attempted = await connection.fetchval(q, self.current_user)
-        if unique_tests_attempted > permissible_tests_per_day:
+        unique_tests_attempted = await connection.fetchval(q, self.current_user, test_id)
+        if unique_tests_attempted >= permissible_tests_per_day:
             error_code = 413
             if self.x_device_auth_mech == 'header_based':
                 # For android based
