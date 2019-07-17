@@ -2290,7 +2290,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                                 SELECT ID
                                 FROM eg_%s_section_subscription
                                 WHERE ID=$1
-                            ) AND origin_wl_id = ANY($2::int[]);
+                            ) AND origin_wl_id = ANY($2::int[])
                         RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                     start_id_added = await connection.fetchval(q, start_id, allowed_origin_wl_ids)
 
@@ -2925,7 +2925,7 @@ class ajaxCoupons(BaseHandler):
                         q = "SELECT amount FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1;"
                         amount = await connection.fetchval(q, gateway_txnid)
                 if amount == 0:
-                    await awaitCouponPaymentSuccess(self, gateway_txnid)
+                    await awaitCouponGroupPaymentSuccess(self, gateway_txnid)
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, "Invalid transaction. Doesn't belong to zeropay.")
@@ -2939,16 +2939,16 @@ class ajaxCoupons(BaseHandler):
                 if payment_response['status']:
                     # Authorize payment in local table on success and send notification
                     result = payment_response['result']
-                    await awaitCouponPaymentSuccess(self, result['gateway_txnid'])
+                    await awaitCouponGroupPaymentSuccess(self, result['gateway_txnid'])
                     # Return response
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, payment_response['msg'])
 
 
-async def awaitCouponPaymentSuccess(self, gateway_txnid):
+async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
     '''
-    Post success handler for coupon paymnet. Also responsible for alloting coupons via `allotCouponsPostPurchase()`
+    Post success handler for coupon paymnet. Also responsible for alloting coupons via `allotCouponGroupPostPurchase()`
     '''
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
@@ -2963,7 +2963,7 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid):
                 q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
                 group_code = await connection.fetchval(q, result['coupongroup_id'])
                 # Allocate new coupons
-                date_created = await allotCouponsPostPurchase(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'])
+                date_created = await allotCouponGroupPostPurchase(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'])
             else:
                 raise Exception
 
@@ -2976,7 +2976,7 @@ async def awaitCouponPaymentSuccess(self, gateway_txnid):
         async with connection.transaction():
             await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
 
-async def allotCouponsPostPurchase(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity):
+async def allotCouponGroupPostPurchase(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity):
     '''
     This function is strictly for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled
     in table `eg_coupon_group`.
@@ -3040,86 +3040,93 @@ class ajaxAllotActivationKey(BaseHandler):
         coupongroup_id = int(self.get_body_argument("coupongroup_id"))
         user_id = int(self.get_body_argument("user_id"))
         pack_id = int(self.get_body_argument("pack_id"))
-
-        '''
-        To merge into the existing payment flow, we need the user login cookie for the student
-        Hence follow the below algorithm:
-            1. Get the latest coupon from that coupon-group
-                    We are choosing latest, because these tasks happen on demand currently. So I manually add a coupon, and expect that to be alloted to the user from wl_admin
-                    Because picking out a random coupon will null an existing coupon for a user that is not yet used
-            2. Preserve the old login session of the student (otherwise the student will get logged out)
-            3. Set the student, as current user to obtain login cookie
-            4. Unset the student cookie from current response header (otherwise the admin will get logged out)
-            5. Send a pre-payment post request to payment handler with the obtained student login cookie
-            6. Call the post-paymnet handler after this
-            7. Restore the old user login of the student
-        '''
-
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT coupon_code
-                    FROM eg_%s_coupons
-                    WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
-                    ORDER BY ID DESC LIMIT 1;
-                    ''' % self.eg_hosttable_prefix
-                coupon_code = await connection.fetchval(q, coupongroup_id)
-
-                # Check if old login session exists for the student
-                q = "SELECT token, access_level FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                user_old_login = await connection.fetchrow(q, user_id)
-
-        # Set the student as current user to obtain login cookie and send pre-payment post request
-        # Even though we are logging the user at level 9, if the use belongs to the higher level, it won't create an issue
-        # because at the time of restoring session old user aceess level value wil be taken from old session
-        await self.set_current_user(user_id, "", 9)
-        user_cookie = 'eg_user'
-        student_cookie_value = self._new_cookie[user_cookie].value      # obtain student cookie
-        self._new_cookie.pop(user_cookie)                               # unset from current respons header
-
-        # Pre-Payment Stage
-        url = "%s/payment" % self.eg_hosttable_meta['fqdn']
-        json_data = {
-            'coupon_code': coupon_code,
-            'gateway_type': 'razor',
-            'pack_id': pack_id
-        }
-        headers = {
-            'cookie': "%s=%s" % (user_cookie, student_cookie_value),
-            'User-Agent': "coupon_activation_serever_request"
-        }
-        async with aiohttp.ClientSession() as session:
-            resp = await session.post(url, json=json_data, headers=headers)
-        resp = (await resp.json())['result']['data']
-
-        # Post-Payment Stage
-        url = "%s%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
-        post_data = {
-            'txnid': resp['txnid'],
-            'status': 'success',
-            'amount': resp['amount']
-        }
-
-        # Restore user old login token, ans well as access level
-        # If the access levelis not set, then the user will be reduced to level 9
-        if user_old_login:
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_%s_login_session SET token=$1, access_level=$2 WHERE user_id=$3;" % self.eg_hosttable_prefix
-                    await connection.execute(q, user_old_login['token'], user_old_login['access_level'], user_id)
-        else:
-            # Remove the session for the users that got logged in due to call to "set_current_user"
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, user_id)
-
-        async with aiohttp.ClientSession() as session:
-            resp = await session.post(url, data=post_data, headers=headers)
-        if resp.status == 200:
+        status = await allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id)
+        if status:
             return self.write_api_response(True)
         else:
             return self.write_api_response("", False, "Something went wrong")
+
+
+async def allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id):
+    '''
+    To merge into the existing payment flow, we need the user login cookie for the student
+    Hence follow the below algorithm:
+        1. Get the latest coupon from that coupon-group
+                We are choosing latest, because these tasks happen on demand currently. So I manually add a coupon, and expect that to be alloted to the user from wl_admin
+                Because picking out a random coupon will null an existing coupon for a user that is not yet used
+        2. Preserve the old login session of the student (otherwise the student will get logged out)
+        3. Set the student, as current user to obtain login cookie
+        4. Unset the student cookie from current response header (otherwise the admin will get logged out)
+        5. Send a pre-payment post request to payment handler with the obtained student login cookie
+        6. Call the post-paymnet handler after this
+        7. Restore the old user login of the student
+    '''
+    user_old_login, user_cookie = None, "eg_user"
+
+    # Get coupon code corresponding to this coupon group and check if old user login session exists
+    async with self.settings['pool'].acquire() as connection:
+        # Get coupon
+        q = '''
+            SELECT coupon_code
+            FROM eg_%s_coupons
+            WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
+            ORDER BY ID DESC LIMIT 1;
+            ''' % self.eg_hosttable_prefix
+        coupon_code = await connection.fetchval(q, coupongroup_id)
+        # Old user login check
+        q = "SELECT token, access_level FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+        user_old_login = await connection.fetchrow(q, user_id)
+
+    # Set the student as current user to obtain login cookie and send pre-payment post request
+    # Even though we are logging the user at level 9, if the use belongs to the higher level, it won't create an issue
+    # because at the time of restoring session old user aceess level value wil be taken from old session
+    await self.set_current_user(user_id, "", 9)
+    student_cookie_value = self._new_cookie[user_cookie].value      # obtain student cookie
+    self._new_cookie.pop(user_cookie)                               # unset from current respons header
+
+    # Pre-Payment Stage
+    url = "%s/payment" % self.eg_hosttable_meta['fqdn']
+    json_data = {
+        'coupon_code': coupon_code,
+        'gateway_type': 'razor',
+        'pack_id': pack_id
+    }
+    headers = {
+        'cookie': "%s=%s" % (user_cookie, student_cookie_value),
+        'User-Agent': "coupon_activation_serever_request"
+    }
+    async with aiohttp.ClientSession() as session:
+        resp = await session.post(url, json=json_data, headers=headers)
+    resp = (await resp.json())['result']['data']
+
+    # Post-Payment Stage
+    url = "%s%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
+    post_data = {
+        'txnid': resp['txnid'],
+        'status': 'success',
+        'amount': resp['amount']
+    }
+    async with aiohttp.ClientSession() as session:
+        payment_response = await session.post(url, data=post_data, headers=headers)
+
+    # Restore user old login token if it existed, otherwise remove the newly created session
+    if user_old_login:
+        # Restore
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_%s_login_session SET token=$1, access_level=$2 WHERE user_id=$3;" % self.eg_hosttable_prefix
+                await connection.execute(q, user_old_login['token'], user_old_login['access_level'], user_id)
+    else:
+        # Remove
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                await connection.execute(q, user_id)
+
+    if payment_response.status == 200:
+        return True
+    else:
+        return False
 
 
 class ajaxPublishPending(BaseHandler):
