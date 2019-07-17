@@ -21,6 +21,23 @@ from tornado.web import HTTPError
 async def autoLoginSignupSSO(self, json_data):
     """
     AUTO-LOGIN / AUTO-SIGNUP
+
+    This function is meant to auto-login user if already exists, or sign-up if.
+    Hence its very important that "json_data" passed here should has been verified of its format.
+    This function is used by 2 different players each having a slighlt different format which might lead to confusion.
+    
+    a) Player 1: OIDC Provider running at oauth.edugorilla.com
+        Project: https://bitbucket.org/edugorilla/oidc-provider/src/master/
+
+        This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
+        As the input is coming directly from our Provider, we don't check for consistency. Though a check will still be added.
+
+    b) Player 2: SSO Client Endpoints
+        These are endpoints created for testseries whitelabel clients, and its format corresponds as mentioned in the documentation.
+        As these are coming from other clients, we have written a function "validateSSOLoginEndpointResponse()" that just verifies this.
+
+    The formats for both the players is almost similar. The difference is only in the fact that just some key name have been
+    modified for Player 2 to be more human redable.
     """
     ######################################################
     # Check if user already exists
@@ -68,38 +85,57 @@ async def autoLoginSignupSSO(self, json_data):
 
 def validateSSOLoginEndpointResponse(json_data):
     """
-    Below fuction has a copy in shaman project.
+    Below fuction has a copy in "OIDC Provider" project.
     Do update it there in case of any logic change.
+
+    TODO: THIS COPY ISN'T AHEAD OF THE VERSION IN THE OTHER PROJECT. PLEASE UPDATE THERE AND REMOVE THIS COMMENT
     """
+    response_ds = [False, ""]       # [validation status, validation error message]
+
     # Check primary level keys
     if not all(map(lambda x: x in json_data, ['status', 'msg', 'user_info'])):
         msg = "SSO ERROR: Keys missing from ['status', 'msg', 'user_info']"
-        print('@@', msg); return False
-    # Check type of boolean value
+        response_ds[1] = msg
+        return response_ds
+
+    # Check data-type of 'status' and 'user_info'
     if not isinstance(json_data['status'], bool):
-        msg = "SSO ERROR: Invalid status type"
-        print('@@', msg); return False
+        msg = "SSO ERROR: Invalid status data-type"
+        response_ds[1] = msg
+        return response_ds
+    if not isinstance(json_data['user_info'], dict):
+        msg = "SSO ERROR: Invalid user_info data-type"
+        response_ds[1] = msg
+        return response_ds
+
     # Check inner level keys if status is True
     if json_data['status']:
         if not all(map(lambda x: x in json_data['user_info'], ['name', 'email', 'phone', 'picture'])):
             msg = "SSO ERROR: Keys missing from ['name', 'email', 'phone', 'picture']"
-            print('@@', msg); return False
+            response_ds[1] = msg
+            return response_ds
         # Ensure that either of phone or email is present
         phone, email = json_data['user_info']['phone'].strip(), json_data['user_info']['email'].strip()
         if not phone and not email:
             msg = "SSO ERROR: Either 'phone' or 'email' required"
-            print('@@', msg); return False
+            response_ds[1] = msg
+            return response_ds
         # Ensure 'phone' or 'email' have correct formatting
         if phone:
             if not phone.isdigit() or len(phone) != 10:
                 msg = "SSO ERROR: Invalid phone number"
-                print('@@', msg); return False
+                response_ds[1] = msg
+                return response_ds
         if email:
             # https://stackoverflow.com/questions/742451/what-is-the-simplest-regular-expression-to-validate-emails-to-not-accept-them-bl#answer-742588
             if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
                 msg = "SSO ERROR: Invalid email"
-                print('@@', msg); return False
-        return True
+                response_ds[1] = msg
+                return response_ds
+        # If the control came till this point, it implies everything was valid
+        response_ds[0] = True
+
+    return response_ds
 
 
 async def SSOUsingCrossDomainCookie(self):
@@ -151,7 +187,8 @@ async def SSOUsingCrossDomainCookie(self):
                 json_data = dict()
 
         # Check 2: Ensure response is in proper format
-        if validateSSOLoginEndpointResponse(json_data):
+        sso_validation_resp = validateSSOLoginEndpointResponse(json_data)
+        if sso_validation_resp[0]:
             user_data = json_data['user_info']
             user_info = {
                 # All the json keys obtained in response are openid compliant except `phone`
