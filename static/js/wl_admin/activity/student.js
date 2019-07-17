@@ -42,6 +42,7 @@ function getStudentsDetails(page_id = 1) {
                 // Plot graph
                 createGraph(SIGNUP_GRAPH_DS['data']);
             } else {
+                Plotly.purge('canvas_div');             // Delete previous graph if
                 $("#card_signup_graph .canvasAreaWrapper").hide();
                 $("#card_signup_graph .chart-legend").hide();
                 $('#card_signup_graph').fadeIn();
@@ -176,6 +177,7 @@ function makeGraphDataSet(filter_data) {
                 'total_signup': 0,
                 'signup': [],
                 'date': [],
+                'max_signup': 0,
             };
             // Update the DS that will be used by createGraph
             updateSignupGraphDS(graph_ds, unit, node);
@@ -189,6 +191,8 @@ function makeGraphDataSet(filter_data) {
                     smoothing: 0.9,
                     width: 2.5,
                 },
+                visible: true,
+                max_signup: graph_ds['max_signup'],
             });
             chart_ds.total_signup += graph_ds['total_signup'];
         });
@@ -208,9 +212,7 @@ function prepareSignupDataset(data, selected_value, select_primary_device=false)
             device = "Unknown";
         }
         device_name = device;
-        if(!select_primary_device) {
-            // If all device is selected then graph will be plotted according to primary device name 
-            // otherwise it will be plotted by its secondary name
+        if(!select_primary_device) {                                                    // if select_primary_device is set then graph will be plotted according to primary device name
             if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
                 device = device_info_array[2].trim();
             } else {
@@ -222,10 +224,15 @@ function prepareSignupDataset(data, selected_value, select_primary_device=false)
         }
         SIGNUP_GRAPH_DS[device].push([node[2], node[1]]);
     });
+
     SIGNUP_GRAPH_DS = makeGraphDataSet(SIGNUP_GRAPH_DS);
-    if(SIGNUP_GRAPH_DS['data'].length == 1 && !select_primary_device) {
+    if(SIGNUP_GRAPH_DS['data'].length == 1 && !select_primary_device) {               // If there is no secondary name in device name then the legend will be primary device name
         SIGNUP_GRAPH_DS['data'][0].name = device_name;
     }
+
+    SIGNUP_GRAPH_DS['data'].sort(function(a, b) {                                    // sort line series data according to maximum signup value
+        return b.max_signup - a.max_signup;
+    });
 }
 
 function applyFilters() {
@@ -331,15 +338,22 @@ function createGraph(signup_graph_ds) {
         if($(val)[0]._fullData.length > 20) {
             $("#card_signup_graph .chart-legend").css('height', "130px");
         }
-        $.each($(val)[0]._fullData, function(_, val) {
+        $.each($(val)[0]._fullData, function(idx, val) {
             html += `
-                <div style="padding:0 5px;display:inline-block;">
+                <div style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(this, ${idx})">
                     <span style="background-color:${val.line.color};"></span>${val.name}
                 </div>`;
+            SIGNUP_GRAPH_DS['data'][idx].line.color = val.line.color; // save line color as redrawing the same graph in 'toggleLineShow' function changes line color everytime
         });
         $("#card_signup_graph .chart-legend").html(html);
         $("#card_signup_graph .chart-legend").fadeIn();
     });
+}
+
+function toggleLineShow(el, idx) { 
+    SIGNUP_GRAPH_DS['data'][idx].visible = !SIGNUP_GRAPH_DS['data'][idx].visible;
+    Plotly.redraw('canvas_div').then(function(val) {});
+    $(el).toggleClass('strike-through-text');
 }
 
 function generateRequestDS() {
@@ -418,6 +432,7 @@ function updateSignupGraphDS(graph_ds, unit, dataset) {
             if(prev_date != undefined) {
                 graph_ds['signup'].push(prev_value);
                 graph_ds['date'].push(prev_date);
+                graph_ds['max_signup'] = Math.max(graph_ds['max_signup'], prev_value);
             }
             prev_date = current_date;
             prev_value = 0;
@@ -426,6 +441,7 @@ function updateSignupGraphDS(graph_ds, unit, dataset) {
     });
     graph_ds['signup'].push(prev_value);
     graph_ds['date'].push(prev_date);
+    graph_ds['max_signup'] = Math.max(graph_ds['max_signup'], prev_value);
 }
 
 function initializeDateRangePicker() {
