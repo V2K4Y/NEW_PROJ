@@ -412,8 +412,15 @@
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/register-institute/">Register Your Institute</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/guest-post/">Write For Us</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lazyloaded" data-was-processed="true"></a></li>
+                            <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lazyloaded" data-was-processed="true"></a></li>
                         </ul> 
+                        <!-- Desktop payment start -->
+                        <span class="EgPayment_text">Payment Method</span>
+                        <ul class="EgPayment_method">
+                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/paypal.png') }}" alt="Paypal" class="EgPayment_Image"></a></li>
+                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/paytm.png') }}" alt="Paytm" class="EgPayment_Image"></a></li>
+                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/razorpay.png') }}" alt="Razorpay" class="EgPayment_Image"></a></li>
+                        </ul>
                     </div>
                     {% else %}
                     <div class="col-xs-12 col-sm-6 col-md-2">          
