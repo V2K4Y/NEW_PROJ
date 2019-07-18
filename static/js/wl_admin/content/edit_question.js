@@ -53,6 +53,7 @@ function load_body() {
             } else {
                 add_edit_q(resp.result.data.last_q_no+1);
                 $('#edit_q select').val(q_no);
+                $('#load_data_from_que').show();
                 $('.disp_ques_no').hide();
                 $('#edit_q').css("margin-left","0");
                 $('.ques_button').html(`Question No. ${q_no+1}`) 
@@ -192,9 +193,12 @@ function already_trumobyw() {
 }
 
 function add_edit_q(last_q_no) {
+    var html_modal_select = "";
     var html = `<option disabled selected>Edit Question</option>`;
     for(var q_no=1; q_no < last_q_no;q_no++) {
         html += `<option value="${q_no-1}">Edit Ques: ${q_no}</option>`;
+        html_modal_select += `<option value="${q_no-1}">${q_no}</option>`;
     }
     $('#edit_q select').html(html); 
+    $('#dangerModal select').html(html_modal_select);
 }
