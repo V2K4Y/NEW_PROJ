@@ -244,6 +244,7 @@ function createGraph() {
                 <div class="legend-div" onclick="togglePlotlyLineShow(this, ${idx})">
                     <span style="background-color:${val.line.color};"></span>${val.name}
                 </div>`;
+                MULTI_LINE_PLOTLY_DS['data'][idx]['line']['color'] = val.line.color;                // save line color as redrawing the same graph in 'togglePlotlyLineShow' function changes line color everytime
         });
         $("#card_signup_graph .chart-legend").html(html);
         $("#card_signup_graph .chart-legend").fadeIn();
