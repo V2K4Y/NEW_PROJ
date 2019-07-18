@@ -18,6 +18,7 @@ window.onload = init();
 
 function init() {
     initializeDateRangePicker();
+    updateFieldsByUrlArguments();
     loadGraphAndTableData();
 }
 
@@ -41,7 +42,7 @@ function loadGraphAndTableData(page_id = 1) {
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
             var json_data = response.result.data;
             var max_days_gap = getDaysGapBetweenDate(request_ds['from_date'], request_ds['to_date']);
-            var only_primary_name = request_ds['xda_device'] != 'android';
+            var only_primary_name = $('#xda_device').val() != 'android';
             preparePlotlyGraphDataset(json_data, max_days_gap, only_primary_name);
             if(MULTI_LINE_PLOTLY_DS['data'].length) {
                 // Plot graph
@@ -231,7 +232,6 @@ function createGraph() {
         displaylogo: false,         // Hide Plotly logo
         displayModeBar: false,      // Hide Plotly toolbar
     };
-
     // Draw line series
     Plotly.newPlot('canvas_div', MULTI_LINE_PLOTLY_DS['data'], layout, config).then(function(val) {
         var html = "";
@@ -389,6 +389,10 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
+    var url_arg_device = getUrlArgument('device');
+    if(url_arg_device) {
+        request_ds['xda_device'] = url_arg_device;
+    }
     return request_ds;
 }
 
@@ -478,6 +482,28 @@ function updateDatedaterangepickerValue(days=null) {
     var end_date = moment();
     $("#date_filter").data('daterangepicker').setStartDate(start_date);
     $("#date_filter").data('daterangepicker').setEndDate(end_date);
+}
+
+function getUrlArgument(arg) {
+    var vars = {};
+    window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+    });
+    if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+    }
+    return "";
+}
+
+function updateFieldsByUrlArguments() {
+    var user = getUrlArgument('user');
+    var primary_device = getUrlArgument('primary_device');
+    var days = getUrlArgument('days');
+    $("#user_info").val(user);
+    $("#xda_device").val(primary_device);
+    if(days) {
+        updateDatedaterangepickerValue(days);
+    }
 }
 
 function getTimeDifferenceFromCurrentTime(date) {
