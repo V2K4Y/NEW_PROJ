@@ -37,16 +37,16 @@ function getStudentsDetails(page_id = 1) {
             var selected_device = request_ds['xda_device'];
             var select_primary_device = (selected_device == 'all');
             prepareSignupDataset(json_data, selected_device, select_primary_device);
-            // draw line chart for selected device, if selected device is 'all' graph will be drawn according to primary device name
+            // draw line chart for selected device, if selected device is 'all' graph will be drawn according to primary name of xda_device
             if(SIGNUP_GRAPH_DS['data'].length) {
                 // Plot graph
                 createGraph(SIGNUP_GRAPH_DS['data']);
             } else {
-                Plotly.purge('canvas_div');             // Delete previous graph if
+                Plotly.purge('canvas_div');                         // Delete existing graph
                 $("#card_signup_graph .canvasAreaWrapper").hide();
                 $("#card_signup_graph .chart-legend").hide();
-                $('#card_signup_graph').fadeIn();
                 $("#card_signup_graph .no_data").fadeIn(500);
+                $('#card_signup_graph').fadeIn();
             }
             // Update total_signup
             $("#total_signup").html(SIGNUP_GRAPH_DS['total_signup'].toLocaleString("en-IN"));
@@ -226,7 +226,7 @@ function prepareSignupDataset(data, selected_value, select_primary_device=false)
     });
 
     SIGNUP_GRAPH_DS = makeGraphDataSet(SIGNUP_GRAPH_DS);
-    if(SIGNUP_GRAPH_DS['data'].length == 1 && !select_primary_device) {               // If there is no secondary name in device name then the legend will be primary device name
+    if(SIGNUP_GRAPH_DS['data'].length == 1 && !select_primary_device) {               // If there is no secondary name in device name then the legend will be primary device name of xda_device
         SIGNUP_GRAPH_DS['data'][0].name = device_name;
     }
 
@@ -310,15 +310,15 @@ function createGraph(signup_graph_ds) {
     $('#card_signup_graph').fadeIn(500);
     $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);
 
-    var layout = {
+    var layout = {                  // layout of line chart
         hovermode:'closest',
         autosize: true,
         showlegend: false,
         xaxis: {
-            fixedrange: true
+            fixedrange: true,
         },
         yaxis: {
-            fixedrange: true
+            fixedrange: true,
         },
         margin: {
             t: 0,
@@ -326,12 +326,13 @@ function createGraph(signup_graph_ds) {
         },
     };
 
-    var config = {
-        responsive: true,
-        displaylogo: false,
-        displayModeBar: false,
+    var config = {                  // configuration for line chart
+        responsive: true,           // Make Plotly Graph responsive
+        displaylogo: false,         // Hide Plotly logo
+        displayModeBar: false,      // Hide Plotly toolbar
     };
 
+    // Draw line series
     Plotly.newPlot('canvas_div', signup_graph_ds, layout, config).then(function(val) {
         var html = "";
         $("#card_signup_graph .chart-legend").css('height', "");
@@ -340,10 +341,10 @@ function createGraph(signup_graph_ds) {
         }
         $.each($(val)[0]._fullData, function(idx, val) {
             html += `
-                <div style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(this, ${idx})">
+                <div class="legend-div" onclick="toggleLineShow(this, ${idx})">
                     <span style="background-color:${val.line.color};"></span>${val.name}
                 </div>`;
-            SIGNUP_GRAPH_DS['data'][idx].line.color = val.line.color; // save line color as redrawing the same graph in 'toggleLineShow' function changes line color everytime
+            SIGNUP_GRAPH_DS['data'][idx].line.color = val.line.color;                    // save line color as redrawing the same graph in 'toggleLineShow' function changes line color everytime
         });
         $("#card_signup_graph .chart-legend").html(html);
         $("#card_signup_graph .chart-legend").fadeIn();

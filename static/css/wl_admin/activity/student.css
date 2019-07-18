@@ -53,3 +53,9 @@ th, td {
 .strike-through-text {
     text-decoration: line-through;
 }
+
+.legend-div {
+    padding:0 5px;
+    display: inline-block;
+    cursor: pointer;
+}
