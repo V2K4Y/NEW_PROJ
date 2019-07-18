@@ -3277,7 +3277,6 @@ class ajaxStudentActivity(BaseHandler):
         to_date = self.get_body_argument('to_date')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
-        xda_device_package = self.get_body_argument('xda_device_package')
         if xda_device == 'all':
             xda_device = None               # If no filter is applied on xda_device then all device will be selected
         ###################################################
@@ -3305,11 +3304,6 @@ class ajaxStudentActivity(BaseHandler):
             xda_device = '%'+xda_device+'%'
             q = 'U.xda_device ILIKE $%s' % (str(len(optional_q) + 1))
             optional_q.append(q); optional_q_args.append(xda_device)
-        # CASE: Secondary Device
-        if xda_device_package:
-            xda_device_package = '%'+xda_device_package+'%'
-            q = 'U.xda_device ILIKE $%s' % (str(len(optional_q) + 1))
-            optional_q.append(q); optional_q_args.append(xda_device_package)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
