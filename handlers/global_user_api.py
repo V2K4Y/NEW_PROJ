@@ -248,7 +248,7 @@ class Clients(GlobalUser_BaseHandler):
 
         elif action == 'available_coupon':
             dates = escape.json_decode(self.request.body)
-            date_format = 'MON YYYY, DD'
+            date_format = 'YYYY-MM-DD'
             available_coupon = []
 
             q = '''
