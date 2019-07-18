@@ -1163,11 +1163,11 @@ class CurrentAffairs(BaseHandler):
 
 
 class ExamReordering(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         data = escape.json_decode(self.request.body)
 
