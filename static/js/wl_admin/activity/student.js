@@ -5,118 +5,60 @@ var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;
 
 // #########################################
 // Constants used by function 'getTimeDifferenceFromCurrentTime()' for time beautification 
-var CONST_SEC = 1000;
-var CONST_MIN = CONST_SEC*60;
-var CONST_HOUR = CONST_MIN*60;
-var CONST_DAY = CONST_HOUR*24;
-var CONST_MONTH = CONST_DAY*30;
-// #########################################
-var SIGNUP_GRAPH = null;
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+//#########################################
+
+var MULTI_LINE_PLOTLY_DS = {};
 
 window.onload = init();
 
 function init() {
     initializeDateRangePicker();
-    loadXDADeviceData().then(initializeStudentTable);
+    loadGraphAndTableData();
 }
 
-function loadXDADeviceData() {
-    return new Promise(function(resolve, reject) {
-        var url = "/api/v1/wl_admin/ajax_student_activity?action=xda_device_types";
-        $.getJSON(url, function(response) {
-            if(response.status) {
-                // Extract device names into set (will prevent duplicates)
-                var device_names_set = new Set();
-                $.each(response.result.data, function(_, device) {
-                    var device_info_array = device.split('|');
-                    var device_name = device_info_array[0].trim();
-                    // If device name is empty, exclude
-                    if(!device_name) return;
-                    // If device name can be further refined, take the most appropriate name
-                    if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-                        device_name = device_info_array[2];
-                    }
-                    device_names_set.add(device_name);
-                });
-                // Sort name and Generate HTML
-                var html = "";
-                $.each(Array.from(device_names_set).sort(), function(_, device_name) {
-                    html += `<option value="${device_name}">${device_name}</option>`;
-                });
-                $("#xda_device").html(html);
-                $("#xda_device")[0].selectedIndex = -1;
-            }
-        }).done(resolve);
-    })
-}
+function loadGraphAndTableData(page_id = 1) {
+    /*
+    Loads data for graph and table
+        STEP 1: Generate request DS based on values from current filter
+        STEP 2: API call to draw / update graph if page == 1
+        STEP 3: API call to update paginated table in general
+    */
 
-function initializeStudentTable() {
-    // if every DOM element has been initialized, update fields by URL Arguments
-    updateFieldsByUrlArguments();
-    // if everything has been done, get students details
-    getStudentsDetails();
-    // As there are 2 serial API call we can't wait for the second API call to finish. Hence we are making card visible,
-    // after the 2nd call itself
-    $('#card_student_table').fadeIn();
-}
-
-function getStudentsDetails(page_id = 1) {
     var url = `/api/v1/wl_admin/ajax_student_activity`;
-    // #########################################################################
+
+    // STEP 1: Generate request DS based on values from current filter
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
 
-    // #########################################################################
+    // STEP 2: API call to draw / update graph if page == 1
     if(page_id == 1) {
         // Update graph only if its page 1
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
-            function getDaysGapBetweenDate(from_date, to_date) {
-                from_date = new Date(from_date);
-                to_date = new Date(to_date);
-                return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
-            }
-            var dataset = response.result.data;
-            var total_signup = 0;
-            if(dataset.length) {
-                var signup_graph_ds = {
-                    'total': 0,
-                    'signup': [],
-                    'date': [],
-                };
-                // ################################################################################
-                var date_format = null;
-                var unit = null;
-                // Get days gap between initial & final transaction to decide the unit of x-axis
-                var no_of_days = getDaysGapBetweenDate(dataset[0][0], dataset[dataset.length-1][0]);
-                if(no_of_days > 365) {
-                    // Graph will be draw according to year;
-                    date_format = 'YYYY';
-                    unit = 'year';
-                } else if(no_of_days > 31) {
-                    // Graph will be draw according to month
-                    date_format = 'MMM YYYY';
-                    unit = 'month';
-                } else {
-                    // Graph will be draw according to day.
-                    date_format = 'MMM D';
-                    unit = 'day';
-                }
-                // Update the DS that will be used by createGraph
-                updateSignupGraphDS(signup_graph_ds, unit, dataset);
-                // Draw graph
-                createGraph(signup_graph_ds, date_format, unit);
-                total_signup = signup_graph_ds['total'];
+            var json_data = response.result.data;
+            var max_days_gap = getDaysGapBetweenDate(request_ds['from_date'], request_ds['to_date']);
+            var only_primary_name = request_ds['xda_device'] != 'android';
+            preparePlotlyGraphDataset(json_data, max_days_gap, only_primary_name);
+            if(MULTI_LINE_PLOTLY_DS['data'].length) {
+                // Plot graph
+                createGraph();
             } else {
-                if (SIGNUP_GRAPH != null) {
-                    // Destroy previous graph if exist 
-                    SIGNUP_GRAPH.destroy();
-                    $('#card_signup_graph').fadeOut(500);
-                }
+                Plotly.purge('canvas_div');                         // Delete existing graph
+                $("#card_signup_graph .canvasAreaWrapper").hide();
+                $("#card_signup_graph .chart-legend").hide();
+                $("#card_signup_graph .no_data").fadeIn(500);
+                $('#card_signup_graph').fadeIn();
             }
-            $("#total_signup").html(total_signup.toLocaleString("en-IN"));
+            // Update total_signup
+            $("#total_signup").html(MULTI_LINE_PLOTLY_DS['total_value'].toLocaleString("en-IN"));
        });
     }
 
+    // STEP 3: API call to update paginated table in general
     $.post(url+"?action=get_student_details", request_ds, function (response) {
         var json_data = response.result.data;
         var html_table = "", html_footer = "";
@@ -131,7 +73,7 @@ function getStudentsDetails(page_id = 1) {
                     html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     html_footer += `
-                        <li onclick="getStudentsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <li onclick="loadGraphAndTableData(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
@@ -155,7 +97,208 @@ function getStudentsDetails(page_id = 1) {
     });
 }
 
-function getTestDetails(user_id, user_name) {
+function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary_name=true) {
+    /*
+    Dataset is created in following steps:
+        STEP 1: Club api response data by devicename and date: dataset_clubbed_by_device_and_date
+        STEP 2: Aggregating values in "dataset_clubbed_by_device_and_date" by approximating the date to nearest unit based in "max_days_gap"
+    */
+
+    function deiceNameInterpret(name) {
+        /*
+            This function has following properties:
+                1. If primary name is empty it returns null
+                2. If secondary name is "-", it returns "Unknown Device"
+        */
+        if(!name.trim())
+            return "Unknown Device";
+
+        var device_info_array = name.split('|');
+        var device = device_info_array[0].trim();
+        if(only_primary_name)
+            return device;
+
+        // Below is needed when we are exclusively interested in secondary name of primary device
+        if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+            device = device_info_array[2].trim();
+        } else {
+            device = "unknown_android";
+        }
+        return device;
+    }
+
+    function aggregateApproximatingToDaysUnit(graph_ds, unit, device_dataset) {
+        var prev_value = 0;
+        var prev_date = undefined, current_date = undefined;
+        $.each(device_dataset, function (raw_date, value) {
+            graph_ds['total_value'] += value;
+            current_date = moment(raw_date).startOf(unit).format('YYYY-MM-DD');
+            if(prev_date != current_date) {
+                if(prev_date != undefined) {
+                    graph_ds['values'].push(prev_value);
+                    graph_ds['dates'].push(prev_date);
+                    graph_ds['max_value'] = Math.max(graph_ds['max_value'], prev_value);
+                }
+                prev_date = current_date;
+                prev_value = 0;
+            }
+            prev_value += value;     // aggregate date of same year/month/day.
+        });
+        graph_ds['values'].push(prev_value);
+        graph_ds['dates'].push(prev_date);
+        graph_ds['max_value'] = Math.max(graph_ds['max_value'], prev_value);
+    }
+
+    /* STEP 1: Club api response data by devicename and date */
+    var dataset_clubbed_by_device_and_date = {};
+    $.each(api_response_data, function(_, node) {
+        var device = deiceNameInterpret(node[0]);
+        if(!(device in dataset_clubbed_by_device_and_date)) {
+            dataset_clubbed_by_device_and_date[device] = {};
+        }
+        if(!(node[1] in dataset_clubbed_by_device_and_date[device])) {
+            dataset_clubbed_by_device_and_date[device][node[1]] = 0
+        }
+        dataset_clubbed_by_device_and_date[device][node[1]] += node[2];
+    });
+
+    /* STEP 2: Generate multi line plotly data-structure after aggregating value by approximating date as per "max_days_gap" */
+    MULTI_LINE_PLOTLY_DS = {
+        'data': [],
+        'total_value': 0,
+    };
+
+    var unit = null;
+    if (max_days_gap > 365) { unit = 'year'; }
+    else if (max_days_gap > 31) { unit = 'month'; }
+    else { unit = 'day'; }
+
+    $.each(dataset_clubbed_by_device_and_date, function(device, node) {
+        var graph_ds = {
+            'values': [],
+            'dates': [],
+            'total_value': 0,
+            'max_value': 0,
+        };
+        // Club date by approximating it according to unit based on overall "max_days_gap"
+        aggregateApproximatingToDaysUnit(graph_ds, unit, node);
+        // Push to multi-line plotly DS
+        MULTI_LINE_PLOTLY_DS.data.push({
+            name: device,
+            type: 'scatter',
+            x: graph_ds['dates'],
+            y: graph_ds['values'],
+            line: {
+                shape: 'spline',
+                smoothing: 0.9,
+                width: 2.5,
+            },
+            visible: true,
+            total_value: graph_ds['total_value']
+        });
+        MULTI_LINE_PLOTLY_DS.total_value += graph_ds['total_value'];
+    });
+    // sort line series by maximum signup value. It will help to draw legends with some sense of ordering
+    MULTI_LINE_PLOTLY_DS['data'].sort(function(a, b) {
+        return b.total_value - a.total_value;
+    });
+}
+
+function createGraph() {
+    // Showing graph initially makes the graph animation visible
+    $('#card_signup_graph .no_data').hide();
+    $('#card_signup_graph').fadeIn(500);
+    $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);
+
+    var layout = {                  // layout of line chart
+        hovermode:'closest',
+        autosize: true,
+        showlegend: false,
+        xaxis: {
+            fixedrange: true,
+        },
+        yaxis: {
+            fixedrange: true,
+        },
+        margin: {
+            t: 0,
+            b: 30,
+        },
+    };
+
+    var config = {                  // configuration for line chart
+        responsive: true,           // Make Plotly Graph responsive
+        displaylogo: false,         // Hide Plotly logo
+        displayModeBar: false,      // Hide Plotly toolbar
+    };
+
+    // Draw line series
+    Plotly.newPlot('canvas_div', MULTI_LINE_PLOTLY_DS['data'], layout, config).then(function(val) {
+        var html = "";
+        $("#card_signup_graph .chart-legend").css('height', "");
+        if($(val)[0]._fullData.length > 20) {
+            $("#card_signup_graph .chart-legend").css('height', "130px");
+        }
+        $.each($(val)[0]._fullData, function(idx, val) {
+            html += `
+                <div class="legend-div" onclick="togglePlotlyLineShow(this, ${idx})">
+                    <span style="background-color:${val.line.color};"></span>${val.name}
+                </div>`;
+        });
+        $("#card_signup_graph .chart-legend").html(html);
+        $("#card_signup_graph .chart-legend").fadeIn();
+    });
+}
+
+function generateTableHTML(filter_data, page_id = 1) {
+    var html = "";
+    $.each(filter_data, function (index, data) {
+        var device_info_array = data[7].split('|');
+        var device_name = device_info_array[0];
+        if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+            device_name += " : " + device_info_array[2];
+        }
+        html += `
+            <tr>
+                <td>${index + 1 + (page_id - 1) * 50}</td>
+                <td>${data[0]}</td>
+                <td>${data[1]}</td>
+                <td>${data[2]}</td>
+                <td>${data[3]}</td>
+                <td>${data[4]}</td>
+                <td style="min-width: 8em;">
+                    <div>${localDatetimeString(data[5])}</div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])}</div>
+                </td>
+                <td>
+                    <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" data-toggle="modal" data-target=".modal" ${data[4] == 0 ? 'disabled': ''}>
+                        ${data[4] == 0 ? 'No Test Given':'Check Report'}
+                    </button>
+                </td>
+                <td>${device_name}</td>
+            </tr>`;
+    });
+    html = `
+        <table class="table table-responsive table-bordered animated fadeIn" style="text-align: center;">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>No of Packages Bought</th>
+                    <th>No of Test Attempted</th>
+                    <th>Date Joined</th>
+                    <th>Tests Details</th>
+                    <th>Signup Device</th>
+                </tr>
+            </thead>
+            <tbody>${html}</tbody>
+        </table>`;
+    return html;
+}
+
+function getStudentTestReprtsById(user_id, user_name) {
     if (user_id) {
         $("#test_details").html('');
         var url = '/api/v1/wl_admin/ajax_student_activity?action=get_student_test_details&user_id=' + user_id;
@@ -209,7 +352,7 @@ function applyFilters() {
     if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
         generateAlert(false, "Please choose at-least 1 filter !");
     } else {
-        getStudentsDetails();
+        loadGraphAndTableData();
     }
 }
 
@@ -217,123 +360,14 @@ function resetFilters() {
     // Remove query arguments from URL
     window.history.pushState({}, document.title, window.location.pathname);
     // Reset form values
-    $.each(['user_info', 'xda_device'], function(_, html_id) {
+    $.each(['user_info', 'xda_device', 'xda_device_package'], function(_, html_id) {
         $(`#${html_id}`).val('');
     });
     // Reset date filter
     updateDatedaterangepickerValue();
-    $("#xda_device")[0].selectedIndex = -1;
-    getStudentsDetails();
+    $("#xda_device")[0].selectedIndex = 0;
+    loadGraphAndTableData();
 };
-
-function generateTableHTML(filter_data, page_id = 1) {
-    var html = "";
-    $.each(filter_data, function (index, data) {
-        var device_info_array = data[7].split('|');
-        var device_name = device_info_array[0];
-        if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-            device_name += " : " + device_info_array[2];
-        }
-        html += `
-            <tr>
-                <td>${index + 1 + (page_id - 1) * 50}</td>
-                <td>${data[0]}</td>
-                <td>${data[1]}</td>
-                <td>${data[2]}</td>
-                <td>${data[3]}</td>
-                <td>${data[4]}</td>
-                <td style="min-width: 8em;">
-                    <div>${localDatetimeString(data[5])}</div>
-                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])}</div>
-                </td>
-                <td><button onclick="getTestDetails(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4]!=0?'btn-primary':''} btn-sm" data-toggle="modal" data-target=".docs-example-modal-lg" ${data[4]==0?'disabled>No Test Given':'>Click Here'}</button></td>
-                <td>${device_name}</td>
-            </tr>`;
-    });
-    html = `
-        <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
-            <thead class="thead-light">
-                <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Phone</th>
-                    <th>Email</th>
-                    <th>No of Packages Bought</th>
-                    <th>No of Test Attempted</th>
-                    <th>Date Joined</th>
-                    <th>Tests Details</th>
-                    <th>Signup Device</th>
-                </tr>
-            </thead>
-            <tbody>${html}</tbody>
-        </table>`;
-    return html;
-}
-
-function createGraph(signup_graph_ds, date_format, unit) {
-    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-
-    // Showing graph initially makes the graph animation visible
-    $('#card_signup_graph').fadeIn(500);
-    if (SIGNUP_GRAPH != null) {
-        // To update the current graph, its important to destroy the original
-        SIGNUP_GRAPH.destroy();
-    }
-    /*
-    Also the width of graph has to be adjusted to prevent too much cluttering of points.
-    And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
-        1. Squeezing away the width when point are very low
-        2. Prevents adding scrollbar when not required
-    Regarding height we explicitly set it, to ensure a consistent look.
-    */
-    var points_area_constant = 10;
-    var canvass_width = points_area_constant*signup_graph_ds['signup'].length;
-    var container_width = $('#card_signup_graph .card-body').width();
-    if (canvass_width > container_width) {
-        $('.canvasAreaWrapper').css('width', canvass_width);
-    } else {
-        // This is also important when graph is re-drawn, so that original bigger width can be reduced
-        $('.canvasAreaWrapper').css('width', container_width);
-    }
-    // Explicit height setting
-    $('.canvasAreaWrapper canvas').prop('height', 200);
-    // Prepare chart
-    var myLineChart = new Chart($('#card_signup_graph canvas'), {
-        responsive: true,
-        type: 'line',
-        data: {
-            labels: signup_graph_ds['date'],
-            datasets: [{
-                "label": "Student Signup",
-                "data": signup_graph_ds['signup'],
-                "fill": false,
-                "borderColor": "rgb(75, 192, 192)",
-            }]
-        },
-        options: {
-            scales: {
-                xAxes: [{
-                    type: 'time',
-                    distribution: 'series',
-                    time: {
-                        tooltipFormat: date_format,
-                        unit: unit,
-                    },
-                    ticks: {
-                        autoSkip: true,
-                        autoSkipPadding: 90,
-                        maxRotation: 0          // We don't trust chart.js for this
-                    }
-                }],
-            },
-            tooltips: {
-                intersect: false
-            },
-            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
-        }
-    });
-    SIGNUP_GRAPH = myLineChart;
-}
 
 function generateRequestDS() {
     // Generate the datastructure that will be sent to the server as part of POST request
@@ -358,8 +392,14 @@ function generateRequestDS() {
     return request_ds;
 }
 
-//pagination system with dot
+function togglePlotlyLineShow(el, idx) { 
+    MULTI_LINE_PLOTLY_DS['data'][idx].visible = !MULTI_LINE_PLOTLY_DS['data'][idx].visible;
+    Plotly.redraw('canvas_div');
+    $(el).toggleClass('strike-through-text');
+}
+
 function pagination(current, last) {
+    // pagination system with dot
     var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
     for (var i = 1; i <= last; i++) {
         if (i == 1 || i == last || i >= left && i < right) {
@@ -395,37 +435,12 @@ $('form').on('keypress', function(e) {
 
 //##################################### UTILITY FUNCTIONS #################################
 
-function updateSignupGraphDS(signup_graph_ds, unit, dataset) {
-    // Function to update signup graph dataset according to unit
-    // Based on the unit passed it aggregates the signup count for that period, for meaningful data plotting
-    var unit_function_map = {
-        'day': function getCurrentDate(date) {
-            return moment(date).format('YYYY-MM-DD');                       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            },
-        'month': function getCurrentMonth(date) {
-            return moment(date).startOf('month').format('YYYY-MM-DD');      // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            },
-        'year': function getCurrentYear(date) {
-            return moment(date).startOf('year').format('YYYY-MM-DD');       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            }
-        }
-    var prev_value = 0;
-    var prev_date = undefined, current_date=undefined;
-    $.each(dataset, function (_, data) {
-        signup_graph_ds['total'] += data[1];
-        current_date = unit_function_map[unit](data[0]);
-        if(prev_date != current_date) {
-            if(prev_date != undefined) {
-                signup_graph_ds['signup'].push(prev_value);
-                signup_graph_ds['date'].push(prev_date);
-            }
-            prev_date = current_date;
-            prev_value = 0;
-        }
-        prev_value += data[1];     // aggregate date of same year/month/day.
-    });
-    signup_graph_ds['signup'].push(prev_value);
-    signup_graph_ds['date'].push(prev_date);
+
+function getDaysGapBetweenDate(from_date, to_date) {
+    // Return number of days between from_date and to_date
+    from_date = new Date(from_date);
+    to_date = new Date(to_date);
+    return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
 }
 
 function initializeDateRangePicker() {
@@ -483,27 +498,6 @@ function getTimeDifferenceFromCurrentTime(date) {
     } else {
         unit_val = Math.round(difference_ms / CONST_MONTH);
         return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
-    }
-}
-
-function updateFieldsByUrlArguments() {
-    function getUrlArgument(arg) {
-        var vars = {};
-        window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
-            vars[key] = value;
-        });
-        if (arg in vars) {
-            return decodeURIComponent(vars[arg]);
-        }
-        return "";
-    }
-    var user = getUrlArgument('user');
-    var device = getUrlArgument('device');
-    var days = getUrlArgument('days');
-    $("#user_info").val(user);
-    $("#xda_device").val(device);
-    if(days) {
-        updateDatedaterangepickerValue(days);
     }
 }
 

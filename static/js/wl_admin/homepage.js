@@ -396,7 +396,7 @@ function redirectToStudentActivityPage(evt, el) {
     } else {
         label = activePoints[0]._view.label;
     }
-    window.location = `/wl_admin/activity/student?device=${label}&days=${no_of_days}`;
+    window.location = `/wl_admin/activity/student?primary_device=${PIE_CHART_CLICK_STATE_LABEL['signup_distribution'][0].trim()}&device=${label.trim()}&days=${no_of_days}`;
 }
 
 function toggleNodes(curr_wrapper_node, next_wrapper_node) {

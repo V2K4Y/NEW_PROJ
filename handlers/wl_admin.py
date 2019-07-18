@@ -3244,15 +3244,7 @@ class ajaxStudentActivity(BaseHandler):
     @userLevel6
     async def get(self):
         action = self.get_argument('action')
-
-        if action == "xda_device_types":
-            async with self.settings['pool'].acquire() as connection:
-                data_q = "SELECT DISTINCT xda_device FROM eg_%s_users" % self.eg_hosttable_prefix
-                res = await connection.fetch(data_q)
-            data = [str(x['xda_device']) for x in res]
-            self.write_api_response(data)
-
-        elif action == "get_student_test_details":
+        if action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -3285,6 +3277,8 @@ class ajaxStudentActivity(BaseHandler):
         to_date = self.get_body_argument('to_date')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
+        if xda_device == 'all':
+            xda_device = None               # If no filter is applied on xda_device then all device will be selected
         ###################################################
         optional_q = []
         optional_q_args = []
@@ -3302,7 +3296,7 @@ class ajaxStudentActivity(BaseHandler):
             if user_info.isdigit():
                 q = 'U.user_phone ILIKE $%s' % str(len(optional_q) + 1)
             else:
-                q = 'U.user_email ILIKE $%s OR U.user_name ILIKE $%s' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+                q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
             user_info = '%'+user_info+'%'
             optional_q.append(q); optional_q_args.append(user_info)
         # CASE: XDA Device
@@ -3318,17 +3312,14 @@ class ajaxStudentActivity(BaseHandler):
 
         if action == "get_graph_data":
             q = '''
-                SELECT date_trunc('day', date_created at time zone '-05:30') AS truncated_date, count(1)
+                SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, count(1)
                 FROM eg_%s_users AS U
                 %s
-                GROUP BY truncated_date ORDER BY truncated_date;
+                GROUP BY (truncated_date, xda_device) ORDER BY truncated_date;
                 ''' % (self.eg_hosttable_prefix, mod_optional_q)
             async with self.settings['pool'].acquire() as connection:
-                if mod_optional_q:
-                    results = await connection.fetch(q, *optional_q_args)
-                else:
-                     results = await connection.fetch(q)
-            DS = [[str(x['truncated_date']), x['count']] for x in results]
+                results = await connection.fetch(q, *optional_q_args)
+            DS = [[x['xda_device'], str(x['truncated_date']), x['count']] for x in results]
             return self.write_api_response(DS)
 
         elif action == "get_student_details":
@@ -3348,12 +3339,8 @@ class ajaxStudentActivity(BaseHandler):
                     ORDER BY U.id DESC LIMIT %s OFFSET %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
 
-                if mod_optional_q:
-                    res = await connection.fetch(q_data, *optional_q_args)
-                    count = await connection.fetchval(q_count, *optional_q_args)
-                else:
-                    res = await connection.fetch(q_data)
-                    count = await connection.fetchval(q_count)
+                res = await connection.fetch(q_data, *optional_q_args)
+                count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
             DS['paged_results'] = [(data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']) for data in res]
             DS['count'] = count
