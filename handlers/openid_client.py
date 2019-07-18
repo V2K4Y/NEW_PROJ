@@ -194,18 +194,22 @@ class SSO_ActivatePackage(BaseHandler):
             request_json = escape.json_decode(self.request.body)
         except:
             handler_response['msg'] = "Invalid JSON body"
+            self.set_status(400)
             return self.write(handler_response)
 
         if not (request_json and isinstance(request_json, dict)):
             handler_response['msg'] = "Invalid JSON body"
+            self.set_status(400)
             return self.write(handler_response) 
 
         if not (request_json.get('package_id') and isinstance(request_json.get('package_id'), int)):
             handler_response['msg'] = "Invalid package_id"
+            self.set_status(400)
             return self.write(handler_response)
 
         if not (request_json.get('user_info') and isinstance(request_json.get('user_info'), dict)):
             handler_response['msg'] = "Invalid user_info"
+            self.set_status(400)
             return self.write(handler_response)
 
         # We are wrapping the "user_info" DS to natively use the check by function "validateSSOLoginEndpointResponse()"
@@ -213,6 +217,7 @@ class SSO_ActivatePackage(BaseHandler):
         resp = validateSSOLoginEndpointResponse(wrapped_data)
         if not resp[0]:
             handler_response['msg'] = resp[1]
+            self.set_status(400)
             return self.write(handler_response)
         #####################################################################
 
@@ -232,6 +237,7 @@ class SSO_ActivatePackage(BaseHandler):
             coupongroup_id = await connection.fetchval(q, request_json['package_id'])
             if not coupongroup_id:
                 handler_response['msg'] = "No coupons available for this package_id"
+                self.set_status(400)
                 return self.write(handler_response)
 
         # STAGE 4: Get user id if already exists otherwise create user and get its id
@@ -244,12 +250,15 @@ class SSO_ActivatePackage(BaseHandler):
         except Exception:
             # This mostly happens when the requested package is not available in the local table of the client. Hence client error.
             handler_response['msg'] = "Transaction Error 1.1: Package not available"
+            self.set_status(400)
             return self.write(handler_response)
 
         if allotment_status:
             handler_response['status'] = True
             handler_response['msg'] = "Coupon allotted successfully"
+            self.set_status(200)
             return self.write(handler_response)
         else:
             handler_response['msg'] = "Transaction Error 1.2"
+            self.set_status(400)
             return self.write(handler_response)
