@@ -217,7 +217,8 @@ class Application(tornado.web.Application):
             # SSO Handlers
             (r"/sso_client/login_initiate", handlers.openid_client.SSO_Login_Initiate),
             (r"/sso_client/auth_callback", handlers.openid_client.SSO_Auth_Callback),
-            (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie)
+            (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),
+            (r"/sso_client/allot_coupon", handlers.openid_client.SSO_User_Create_ActivateCoupon)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

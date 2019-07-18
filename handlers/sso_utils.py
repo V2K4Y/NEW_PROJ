@@ -54,7 +54,7 @@ def verifiedSSORespToOIDCFmt(sso_response):
     return user_info
 
 
-async def autoLoginSignupSSO(self, oidc_fmt_user_info):
+async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
     """
     AUTO-LOGIN / AUTO-SIGNUP
 
@@ -68,6 +68,11 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info):
                 "validateSSOLoginEndpointResponse()"
                 "verifiedSSORespToOIDCFmt()"
           This can been seen by a call in current file inside function "SSOUsingCrossDomainCookie()"
+
+    You will also notice a flag "just_get_user_id".
+    It is used in cases when we are just interested in getting the user id after after creating a new user or getting
+    id based on the passed user details.
+    In such cases no cookie will be set and only "user_id" will be returened by this function.
     """
     ######################################################
     # Check if user already exists
@@ -83,8 +88,12 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info):
             user_data = await connection.fetchrow(q, oidc_fmt_user_info['user_phone'])
     ######################################################
     if user_data:
-        # AUTO-LOGIN
-        await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+        # Check if "ID needs to be returned" or "cookie needs to be set for AUTO-LOGIN"
+        if just_get_user_id:
+            return user_data['id']
+        else:
+            # AUTO-LOGIN
+            await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
     else:
         # AUTO-SIGNUP
         """
@@ -111,7 +120,12 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info):
                                                                             ($1, 'coi', '[]'), \
                                                                             ($1, 'profile_pic', '%s');" % (self.eg_hosttable_prefix, oidc_fmt_user_info['picture'] if oidc_fmt_user_info['picture'] else "")
                 await connection.execute(q, uid)
-        await self.set_current_user(uid, oidc_fmt_user_info['user_name'], 9)
+        # Check if "ID needs to be returned" or "cookie needs to be set for AUTO-LOGIN"
+        if just_get_user_id:
+            return uid
+        else:
+            # AUTO-LOGIN
+            await self.set_current_user(uid, oidc_fmt_user_info['user_name'], 9)
 
 
 def validateSSOLoginEndpointResponse(sso_resp):

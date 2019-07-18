@@ -1,10 +1,12 @@
-from authlib.client.client import OAuthClient, OAUTH_CLIENT_PARAMS
+from authlib.client.client import OAuthClient
 from authlib.client.errors import MismatchingStateError
 
 from tornado.web import escape, authenticated
 from tornado.ioloop import IOLoop
 
-from .sso_utils import autoLoginSignupSSO
+from .sso_utils import (
+    autoLoginSignupSSO, allotActivationKeyFunc,
+    validateSSOLoginEndpointResponse, verifiedSSORespToOIDCFmt)
 from .base import BaseHandler
 
 state_cookie_expire_time = 0.000694             # 1 min
@@ -15,6 +17,10 @@ class OPENID_PROVIDER:
     ACCESS_TOKEN_ENDPOINT = "https://oauth.edugorilla.com/oauth/token"
     AUTHORIZATION_ENDPOINT = "https://oauth.edugorilla.com/oauth/authorize"
     USER_INFO_ENDPOINT = "https://oauth.edugorilla.com/api/userinfo"
+
+
+
+#################################### EXCLUSIVELY FOR OPENID CLIENT #########################################
 
 
 async def getOAuthClient(pool, eg_hosttable_prefix):
@@ -105,6 +111,9 @@ class SSO_Auth_Callback(BaseHandler):
         return self.write(html)
 
 
+#################################### OTHER SOO RELATED CLASSES #########################################
+
+
 class SSO_User_Details_From_Cookie(BaseHandler):
     """
     When the "client_main_portal" server finds the cookie of "test-series" server, it can query the test-series server using that cookie, to get the user details.
@@ -129,3 +138,117 @@ class SSO_User_Details_From_Cookie(BaseHandler):
         else:
             resp['msg'] = "Invalid cookie"
         return self.write(resp)
+
+
+class SSO_User_Create_ActivateCoupon(BaseHandler):
+    async def post(self):
+        '''
+        Create new account for the user if not already exists and activate coupon based on the package id passed to it
+        This API endpoint needs Authorization header to carry its transaction
+        Its value corresponds to the "api_key" column in "eg_whitelabel_clients"
+
+        Structure of JSON is expected in POST body:
+        {
+            "package_id": <int>
+            "user_info": {
+                "name"      :   <str>
+                "email"     :   <str>
+                "phone"     :   <str>
+                "picture"   :   <str>
+            }
+        }
+
+        The part in "user_info" will be verified by the function: "validateSSOLoginEndpointResponse()"
+        So make sure the format conforms to its standard.
+
+        Its execution has following stages:
+            STAGE 1: Check request authorization
+            STAGE 2: POST body datastructure check
+            STAGE 3: Check if coupons are available to activate this package
+            STAGE 4: Get user id if already exists otherwise create user and get its id
+            STAGE 5: Allot activation key
+        '''
+
+        # Standard response for this handler
+        handler_response = {'status': False, 'msg': ''}
+
+        #####################################################################
+        # STAGE 1: Check request authorization
+        authorization_key = self.request.headers.get("Authorization")
+        if not authorization_key:
+            handler_response['msg'] = "Unauthorized"
+            self.set_status(401)
+            return self.write(handler_response)
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) AS valid_key FROM eg_whitelabel_clients WHERE id=$1 AND api_key=$2"
+            resp = await connection.fetchval(q, self.eg_hosttable_prefix, authorization_key)
+        if not resp:
+            handler_response['msg'] = "Unauthorized"
+            self.set_status(401)
+            return self.write(handler_response)
+
+        #####################################################################
+        # STAGE 2: POST body datastructure check
+        try:
+            request_json = escape.json_decode(self.request.body)
+        except:
+            handler_response['msg'] = "Invalid JSON body"
+            return self.write(handler_response)
+
+        if not (request_json and isinstance(request_json, dict)):
+            handler_response['msg'] = "Invalid JSON body"
+            return self.write(handler_response) 
+
+        if not (request_json.get('package_id') and isinstance(request_json.get('package_id'), int)):
+            handler_response['msg'] = "Invalid package_id"
+            return self.write(handler_response)
+
+        if not (request_json.get('user_info') and isinstance(request_json.get('user_info'), dict)):
+            handler_response['msg'] = "Invalid user_info"
+            return self.write(handler_response)
+
+        # We are wrapping the "user_info" DS to natively use the check by function "validateSSOLoginEndpointResponse()"
+        wrapped_data = {'status': True, 'msg': '', 'user_info': request_json['user_info']}
+        resp = validateSSOLoginEndpointResponse(wrapped_data)
+        if not resp[0]:
+            handler_response['msg'] = resp[1]
+            return self.write(handler_response)
+        #####################################################################
+
+        async with self.settings['pool'].acquire() as connection:
+            # STAGE 3: Check if coupons are available to activate this package
+            q = '''
+                SELECT coupongroup_id
+                FROM eg_%s_coupons
+                WHERE coupongroup_id IN (
+                    SELECT coupongroup_id
+                    FROM eg_coupongroup_package_map
+                    WHERE package_id=$1
+                )
+                AND activation_count < total_issueable
+                AND expiry_date > now() AT TIME ZONE 'UTC';
+                ''' % self.eg_hosttable_prefix
+            coupongroup_id = await connection.fetchval(q, request_json['package_id'])
+            if not coupongroup_id:
+                handler_response['msg'] = "No coupons available for this package_id"
+                return self.write(handler_response)
+
+        # STAGE 4: Get user id if already exists otherwise create user and get its id
+        oidc_fmt_user_info = verifiedSSORespToOIDCFmt(wrapped_data)
+        user_id = await autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=True)
+
+        # STAGE 5: Allot activation key
+        try:
+            allotment_status = await allotActivationKeyFunc(self, user_id, coupongroup_id, request_json['package_id'])
+        except:
+            handler_response['msg'] = "Transaction Error"
+            return self.write(handler_response)
+
+        if allotment_status:
+            handler_response['status'] = True
+            handler_response['msg'] = "Coupon allotted successfully"
+            return self.write(handler_response)
+        else:
+            handler_response['msg'] = "Transaction Error"
+            return self.write(handler_response)
