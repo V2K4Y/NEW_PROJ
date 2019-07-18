@@ -214,11 +214,12 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
             ##########################################################################################
-            # SSO Handlers
+            # SSO Internal use apis
             (r"/sso_client/login_initiate", handlers.openid_client.SSO_Login_Initiate),
             (r"/sso_client/auth_callback", handlers.openid_client.SSO_Auth_Callback),
-            (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),
-            (r"/sso_client/allot_coupon", handlers.openid_client.SSO_User_Create_ActivateCoupon)
+            (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),     # This should be moved to a SSO public api after updating the plugin for Oswal
+            # SSO Public use apis
+            (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

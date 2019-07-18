@@ -140,7 +140,7 @@ class SSO_User_Details_From_Cookie(BaseHandler):
         return self.write(resp)
 
 
-class SSO_User_Create_ActivateCoupon(BaseHandler):
+class SSO_ActivatePackage(BaseHandler):
     async def post(self):
         '''
         Create new account for the user if not already exists and activate coupon based on the package id passed to it
@@ -241,8 +241,9 @@ class SSO_User_Create_ActivateCoupon(BaseHandler):
         # STAGE 5: Allot activation key
         try:
             allotment_status = await allotActivationKeyFunc(self, user_id, coupongroup_id, request_json['package_id'])
-        except:
-            handler_response['msg'] = "Transaction Error"
+        except Exception:
+            # This mostly happens when the requested package is not available in the local table of the client. Hence client error.
+            handler_response['msg'] = "Transaction Error 1.1: Package not available"
             return self.write(handler_response)
 
         if allotment_status:
@@ -250,5 +251,5 @@ class SSO_User_Create_ActivateCoupon(BaseHandler):
             handler_response['msg'] = "Coupon allotted successfully"
             return self.write(handler_response)
         else:
-            handler_response['msg'] = "Transaction Error"
+            handler_response['msg'] = "Transaction Error 1.2"
             return self.write(handler_response)
