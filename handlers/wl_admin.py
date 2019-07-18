@@ -3256,116 +3256,109 @@ class ajaxPaymentOfflineActivity(BaseHandler):
 class ajaxStudentActivity(BaseHandler):
     @userLevel6
     async def get(self):
-        action = self.get_argument('action', None)
-
-        if action == "xda_device_types":
+        action = self.get_argument('action')
+        if action == "get_student_test_details":
+            user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
-                data_q = "SELECT DISTINCT xda_device FROM eg_%s_users" % self.eg_hosttable_prefix
-                res = await connection.fetch(data_q)
-            data = [str(x['xda_device']) for x in res]
-            self.settings['log'].info(" ## DB_CALL: Gathering xda_device")
-        self.write_api_response(data)
+                q = '''
+                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
+                           EGT.test_name AS test_name, UR.marks_scored AS marks_scored, UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id,
+                           TP_UR.topper_score AS topper_score
+                    FROM eg_%s_user_report AS UR
+                    LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    LEFT JOIN (
+                        SELECT test_id, max(marks_scored) AS topper_score
+                        FROM eg_%s_user_report AS topper_score
+                        GROUP BY test_id
+                    ) AS TP_UR ON TP_UR.test_id = UR.test_id
+                    WHERE UR.user_id = $1 ORDER BY UR.date_submitted DESC
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, user_id)
+            DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_score']), str(data['date_submitted']), str(data['id']), str(data['user_id']), data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name']] for data in res]
+            self.write_api_response(DS)
 
-    async def post(self):
-        DS = {
-            'user_count': None,
-            'data': []
-        }
-        action = self.get_argument('action', None)
-        data = escape.json_decode(self.request.body.decode('utf-8'))
-
-        if action == "get_student_details":
-            from_date = data['from_date']
-            to_date = data['to_date']
-            user_info = data['user_info']
-            xda_device = data['xda_device']
-            ###################################################
-            optional_q = []
-            optional_q_args = []
-            # CASE: Date
-            if from_date:
-                q = 'U.date_created >= $%s' % str(len(optional_q)+1)
-                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(from_date)
-            if to_date:
-                q = 'U.date_created <= $%s' % str(len(optional_q)+1)
-                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(to_date)
-            # CASE: User Info
-            if user_info:
-                if user_info.isdigit():
-                    q = 'U.user_phone ILIKE $%s' % str(len(optional_q) + 1)
-                else:
-                    q = 'U.user_email ILIKE $%s OR U.user_name ILIKE $%s' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
-                user_info = '%'+user_info+'%'
-                optional_q.append(q); optional_q_args.append(user_info)
-            # CASE: XDA Device
-            if xda_device:
-                xda_device = '%'+xda_device+'%'
-                q = 'U.xda_device ILIKE $%s' % (str(len(optional_q) + 1))
-                optional_q.append(q); optional_q_args.append(xda_device)
-
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-            ###################################################
-            page_no = int(data['page'])
-            offset = (page_no - 1) * 50
-            ###################################################
-
-            q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s" % (self.eg_hosttable_prefix, mod_optional_q)
-            q_data = '''
-                SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
-                FROM eg_%s_users AS U
-                LEFT JOIN 
-                (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
-                LEFT JOIN
-                (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
-                %s
-                ORDER BY U.id DESC LIMIT %s OFFSET %s
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
-
-            async with self.settings['pool'].acquire() as connection:
-                if mod_optional_q:
-                    res = await connection.fetch(q_data, *optional_q_args)
-                    count = await connection.fetchval(q_count, *optional_q_args)
-                else:
-                    res = await connection.fetch(q_data)
-                    count = await connection.fetchval(q_count)
-            DS['data'] = [[data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']] for data in res]
-            DS['user_count'] = count
-            self.settings['log'].info(" ## DB_CALL: Gathering data")
-
-        self.write_api_response(DS)
-
-
-
-class ajaxStudentActivityTestDetails(BaseHandler):
     @userLevel6
-    async def get(self):
-        DS = []
-        user_id = ''
-        if self.get_argument('user', None) is not None:
-            user_id = self.get_argument('user', None)
-        if user_id:
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        user_info = self.get_body_argument('user_info')
+        xda_device = self.get_body_argument('xda_device')
+        if xda_device == 'all':
+            xda_device = None               # If no filter is applied on xda_device then all device will be selected
+        ###################################################
+        optional_q = []
+        optional_q_args = []
+        # CASE: Date
+        if from_date:
+            q = 'U.date_created >= $%s' % str(len(optional_q)+1)
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(from_date)
+        if to_date:
+            q = 'U.date_created <= $%s' % str(len(optional_q)+1)
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(to_date)
+        # CASE: User Info
+        if user_info:
+            if user_info.isdigit():
+                q = 'U.user_phone ILIKE $%s' % str(len(optional_q) + 1)
+            else:
+                q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+            user_info = '%'+user_info+'%'
+            optional_q.append(q); optional_q_args.append(user_info)
+        # CASE: XDA Device
+        if xda_device:
+            xda_device = '%'+xda_device+'%'
+            q = 'U.xda_device ILIKE $%s' % (str(len(optional_q) + 1))
+            optional_q.append(q); optional_q_args.append(xda_device)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+        ###################################################
+
+        if action == "get_graph_data":
+            q = '''
+                SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, count(1)
+                FROM eg_%s_users AS U
+                %s
+                GROUP BY (truncated_date, xda_device) ORDER BY truncated_date;
+                ''' % (self.eg_hosttable_prefix, mod_optional_q)
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, EGT.test_name AS test_name, UR.marks_scored AS marks_scored, URR.topper_scored AS topper_scored , UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id
-                        FROM eg_%s_user_report AS UR
-                        LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
-                        INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                        LEFT JOIN (SELECT test_id, max(marks_scored) AS topper_scored FROM eg_%s_user_report AS topper_scored GROUP BY test_id) AS URR ON URR.test_id= UR.test_id
-                        WHERE UR.user_id = $1 ORDER BY UR.date_submitted DESC
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q, int(user_id))
-            if res:
-                DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_scored']), str(data['date_submitted']), str(data['id']), str(data['user_id']), data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name']] for data in res]
-                self.write_api_response(DS)
+                results = await connection.fetch(q, *optional_q_args)
+            DS = [[x['xda_device'], str(x['truncated_date']), x['count']] for x in results]
+            return self.write_api_response(DS)
+
+        elif action == "get_student_details":
+            page_no = int(self.get_body_argument('page', 1))
+            offset = (page_no - 1) * 50
+
+            async with self.settings['pool'].acquire() as connection:
+                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s" % (self.eg_hosttable_prefix, mod_optional_q)
+                q_data = '''
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
+                    FROM eg_%s_users AS U
+                    LEFT JOIN 
+                    (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
+                    LEFT JOIN
+                    (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
+                    %s
+                    ORDER BY U.id DESC LIMIT %s OFFSET %s
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+
+                res = await connection.fetch(q_data, *optional_q_args)
+                count = await connection.fetchval(q_count, *optional_q_args)
+            DS = dict()
+            DS['paged_results'] = [(data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']) for data in res]
+            DS['count'] = count
+            self.settings['log'].info(" ## DB_CALL: Gathering data")
+            return self.write_api_response(DS)
 
 
 class ajaxActivityRevenue(BaseHandler):
