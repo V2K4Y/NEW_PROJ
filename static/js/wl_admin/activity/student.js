@@ -195,7 +195,9 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
                 width: 2.5,
             },
             visible: true,
-            total_value: graph_ds['total_value']
+            text: device,
+            hoverinfo: 'x+y+text',
+            total_value: graph_ds['total_value'],
         });
         MULTI_LINE_PLOTLY_DS.total_value += graph_ds['total_value'];
     });
@@ -280,7 +282,7 @@ function generateTableHTML(filter_data, page_id = 1) {
             </tr>`;
     });
     html = `
-        <table class="table table-responsive table-bordered animated fadeIn" style="text-align: center;">
+        <table class="table table-responsive-xl table-bordered" style="text-align: center;">
             <thead class="thead-light">
                 <tr>
                     <th>#</th>
@@ -501,7 +503,9 @@ function updateFieldsByUrlArguments() {
     var primary_device = getUrlArgument('primary_device');
     var days = getUrlArgument('days');
     $("#user_info").val(user);
-    $("#xda_device").val(primary_device);
+    if(primary_device) {
+        $("#xda_device").val(primary_device);
+    }
     if(days) {
         updateDatedaterangepickerValue(days);
     }
