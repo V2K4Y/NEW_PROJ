@@ -51,11 +51,12 @@ function load_body() {
             if (!resp.status) {
                 $('body').html(resp.msg);
             } else {
-                add_edit_q(resp.result.data.last_q_no+1);
-                $('#edit_q select').val(q_no);
-                $('.disp_ques_no').hide();
-                $('#edit_q').css("margin-left","0");
-                $('.ques_button').html(`Question No. ${q_no+1}`) 
+                add_edit_q(resp.result.data.last_q_no+1);               // Update question number dropdown
+                $('#edit_q select').val(q_no);                          // Update selected question number
+                $('#load_data_from_que').show();                        // Show load data question, as its a very handy function
+                $('.disp_ques_no').hide();                              // Hide the pill which shows currently question number
+                $('#edit_q').css("margin-left","0");                    // Remove the set margin as it was meant for ".disp_ques_no" only
+                $('.ques_button').html(`Question No. ${q_no+1}`)        // Show the question number in question text-box as well
                 // Updating lang_supported in select.
                 update_lang_supp(resp.result.data.lang_supported, resp.result.data.lang_code);
                 // Updating slug_pos in max_marks
@@ -192,9 +193,13 @@ function already_trumobyw() {
 }
 
 function add_edit_q(last_q_no) {
+    // Update the dropdown which lists the question numbers. User can use this dropdown to move to any other question for editing.
+    var html_modal_select = "";
     var html = `<option disabled selected>Edit Question</option>`;
     for(var q_no=1; q_no < last_q_no;q_no++) {
         html += `<option value="${q_no-1}">Edit Ques: ${q_no}</option>`;
+        html_modal_select += `<option value="${q_no-1}">${q_no}</option>`;
     }
-    $('#edit_q select').html(html); 
+    $('#edit_q select').html(html);                         // Update question edit dropdown
+    $('#dangerModal select').html(html_modal_select);       // Update load question modal
 }

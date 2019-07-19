@@ -2117,7 +2117,7 @@ class ajaxHomePage(BaseHandler):
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
-        if days == 'yesterday':
+        if days == '1':                                 # CASE: Yesterday
             datetime_end = datetime_start               # Today 12 am at local timezone
             datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
         else:

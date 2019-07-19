@@ -272,20 +272,22 @@ function dataSubmit(page_edit=false, meta_edit=true) {
     }
     var l2_id = $('#l2_id_getting_edited').val();
     // #########################################################################
-    // Fill basic form elements
-    var formData = new FormData($('#edit_page_layout').parent()[0]);
     var slide_ids = [];
     // Server will serach only on the ids aggregated here.
     // This helps to notify the server about the IDs it should expect. For each of the ID, there are 3 keys associated with it in page_data.
     // They are exam_title, exam_description and exam_sidebar_title.
+    $('.exam_title').each(function(_, val) {
+        var title_id = $(val)[0].id;
+        var sid = title_id.split('_')[2];
+        slide_ids.push(sid);
 
-    for(var pair of formData.entries()) {
-        var regex = /exam_title_([\d]+)$/; 
-        var sid = regex.exec(pair[0]);
-        if(sid) {
-            slide_ids.push(sid[1]);
-        }
-    }
+        // Removing 'font-size: 0.875rem;' from inline css which is inserted by trumbowyg while editing
+        var font_issue_cleaned = $(`#exam_desc_${sid}`).val().replace(/<(.*?)style="(.*?)font-size: 0\.875rem;(.*?)">/g, '<$1style="$2$3">');
+        $(`#exam_desc_${sid}`).val(font_issue_cleaned);
+    });
+    // #########################################################################
+    // Fill basic form elements
+    var formData = new FormData($('#edit_page_layout').parent()[0]);
     formData.append('meta_data', generateMetaHTMLFromFormData());
     // #########################################################################
     // Append 2 keys `slide_id` & `l2_id` in POST form data. This will help server to get the right keys from POST data

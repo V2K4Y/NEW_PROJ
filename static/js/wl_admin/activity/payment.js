@@ -143,7 +143,7 @@ function resetFilters() {
         $(`#${html_id}`).removeAttr('min').removeAttr('max');
     });
     // Reset date filter
-    $("#date_filter").val('');
+    updateDatedaterangepickerValue();
     getPaymentDetails();
 };
 
@@ -295,9 +295,6 @@ $("#max_amount").change(function () {
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
-$('#date_filter').on('cancel.daterangepicker', function(_, picker) {
-    $(this).val('');
-});
 
 // Make filter form enter button to prevent default submit and choose get
 $('form').on('keypress', function(e) {
@@ -313,6 +310,17 @@ $('form').on('keypress', function(e) {
 
 
 // ################################### UTILITY FUNCTIONS ##############################################
+
+function updateDatedaterangepickerValue(days=null) {
+    // update daterange in daterangepicker
+    if(days == null) {
+        days = 30;                          // Set default date range
+    }
+    var start_date = moment().subtract(days, 'days');
+    var end_date = moment().subtract(1, 'days');
+    $("#date_filter").data('daterangepicker').setStartDate(start_date);
+    $("#date_filter").data('daterangepicker').setEndDate(end_date);
+}
 
 function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     // Function to update sales graph dataset according to unit
@@ -351,14 +359,16 @@ function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
     $('#date_filter').daterangepicker({
         startDate: moment().subtract(30, 'days'),
-        endDate: moment(),
+        endDate: moment().subtract(1, 'days'),
         ranges: {
            'Today': [moment(), moment()],
            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-           'Last 7 days': [moment().subtract(7, 'days'), moment()],
-           'Last 30 days': [moment().subtract(30, 'days'), moment()],
+           'Last 7 days': [moment().subtract(7, 'days'), moment().subtract(1, 'days')],
+           'Last 30 days': [moment().subtract(30, 'days'), moment().subtract(1, 'days')],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
         },
         opens: 'right',
         locale: {
