@@ -200,7 +200,11 @@ function modalSubmitAction() {
     }
     var cookies = getCookies();
     var q_no = $('#dangerModal select').find(":selected").val();
-    var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${cookies['qs_lang_code']}`;
+    var lang_code = cookies['qs_lang_code'];
+    if(!lang_code) {
+        lang_code = $("#lang_code").val();
+    }
+    var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${lang_code}`;
     $.getJSON(url, function (resp) {
         // Update question
         $('#editable-question').trumbowyg('html', resp.result.data.q_string);
