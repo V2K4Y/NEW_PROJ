@@ -249,7 +249,7 @@
 					<p id="scroll" style="scroll-behavior:smooth"></p>
 					<div class="col-xs-12 col-sm-12 col-md-12 ts_stamp_div">
 						<!-- let the world know how big idiots BSC are as they forced us to make this change  -->
-						<h1 class="tst_series_heading">India's {% if r_data['id'] == 69 %}Premier{% else %}best{% end %} Online Test Series</h1>
+						<h1 class="tst_series_heading">{% if r_data['id'] == 89 %}World{% else %}India{% end %}'s {% if r_data['id'] == 69 %}Premier{% else %}best{% end %} Online Test Series</h1>
 						{% if r_data.get('whitelabel_priviledge_client') %}
 						<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
 						{% end %}
