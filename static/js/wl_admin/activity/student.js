@@ -450,15 +450,15 @@ function getDaysGapBetweenDate(from_date, to_date) {
 function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
     $('#date_filter').daterangepicker({
-        startDate: moment().subtract(30, 'days'),
-        endDate: moment().subtract(1, 'days'),
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
         ranges: {
            'Today': [moment(), moment()],
            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-           'Last 7 days': [moment().subtract(7, 'days'), moment().subtract(1, 'days')],
-           'Last 30 days': [moment().subtract(30, 'days'), moment().subtract(1, 'days')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
            'This Month': [moment().startOf('month'), moment().endOf('month')],
            'This Year': [moment().startOf('year'), moment().endOf('year')],
         },
@@ -478,10 +478,10 @@ function localDatetimeString(date) {
 function updateDatedaterangepickerValue(days=null) {
     // update daterange in daterangepicker
     if(days == null) {
-        days = 30;                          // Set default date range
+        days = 29;                          // Set default date range
     }
     var start_date = moment().subtract(days, 'days');
-    var end_date = moment().subtract(1, 'days');
+    var end_date = moment();
     $("#date_filter").data('daterangepicker').setStartDate(start_date);
     $("#date_filter").data('daterangepicker').setEndDate(end_date);
 }

@@ -18,7 +18,7 @@ which cannot be satisfied by the standard logged-in auth because it can expire f
 E.g.:
     Test submit evaluation doesn't happen with auth cookie, as it may happen that login auth data expired during the process of giving test.
     That would make the login authentication on route reject the POST request, and eventual wastage of student's time.
-    Instead when a test is started a unique auth is set for 6 hrs, which will allow to submit test even when user login auth is expired.
+    Instead when a test is started a unique auth is set for 8 hrs, which will allow to submit test even when user login auth is expired.
 
 And each XDA (x-device) can have their own unique way of authenticating in those scenario. Some are cookie dependant, and some cannot rely on it (like Android apps).
 So all such requirements are clubbed by the use case handles like 1 (signup), 2.(test evaluation).
@@ -91,7 +91,7 @@ class BaseHandler(RequestHandler):
         hostname = hostname.replace('www.', '')
         self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
-            return self.redirect(self.settings['login_url'])
+            raise HTTPError(403, "Host not authenticated")
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
         # STEP 2: Set x_device_auth_mech
@@ -321,7 +321,7 @@ def adminauthenticated(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) == 0:
             return method(self, *args, **kwargs)
-        return self.redirect(self.settings['login_url'])
+        raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
 
@@ -335,7 +335,7 @@ def userLevel7(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) <= 7:
             return method(self, *args, **kwargs)
-        return self.redirect(self.settings['login_url'])
+        raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
 
@@ -368,7 +368,7 @@ def userLevel6(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) <= 6:
             return method(self, *args, **kwargs)
-        return self.redirect(self.settings['login_url'])
+        raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
 def userLevel5(method):
@@ -376,5 +376,5 @@ def userLevel5(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) <= 5:
             return method(self, *args, **kwargs)
-        return self.redirect(self.settings['login_url'])
+        raise HTTPError(403, "Not admin authenticated")
     return wrapper
