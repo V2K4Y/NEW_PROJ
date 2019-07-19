@@ -459,14 +459,22 @@
                         </ul>
                     </div>
                     <!-- mobile payment start -->
-                    <div class="mob_payment_Div">
+                    <!-- <div class="mob_payment_Div">
                         <span class="EgPayment_text">Payment Method</span>
                         <ul class="EgPayment_method">
                             <li><a itemprop="url" href="#"><img src="{{ static_url('images/paypal.png') }}" alt="Paypal" class="EgPayment_Image"></a></li>
                             <li><a itemprop="url" href="#"><img src="{{ static_url('images/paytm.png') }}" alt="Paytm" class="EgPayment_Image"></a></li>
                             <li><a itemprop="url" href="#"><img src="{{ static_url('images/razorpay.png') }}" alt="Razorpay" class="EgPayment_Image"></a></li>
                         </ul>
+                    </div> -->
+                    <!-- mobile payment start -->
+                    <div class="mob_payment_Div">
+                        <span class="EgPayment_text">Payment Method</span>
+                        <ul class="EgPayment_method">
+                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image"></a></li>
+                        </ul>
                     </div>
+                    <!-- mobile payment end -->
                     {% end %}
                 </div>
             </div>
