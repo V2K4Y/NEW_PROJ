@@ -91,7 +91,7 @@ class BaseHandler(RequestHandler):
         hostname = hostname.replace('www.', '')
         self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
-            raise HTTPError(403, "Host not authenticated")
+            return self.redirect(self.settings['login_url'])
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
         # STEP 2: Set x_device_auth_mech
@@ -321,7 +321,7 @@ def adminauthenticated(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) == 0:
             return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        return self.redirect(self.settings['login_url'])
     return wrapper
 
 
@@ -335,7 +335,7 @@ def userLevel7(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) <= 7:
             return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        return self.redirect(self.settings['login_url'])
     return wrapper
 
 
@@ -368,7 +368,7 @@ def userLevel6(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) <= 6:
             return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        return self.redirect(self.settings['login_url'])
     return wrapper
 
 def userLevel5(method):
@@ -376,5 +376,5 @@ def userLevel5(method):
     def wrapper(self, *args, **kwargs):
         if self.current_user and int(self.access_level) <= 5:
             return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        return self.redirect(self.settings['login_url'])
     return wrapper
