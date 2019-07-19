@@ -414,7 +414,7 @@ function generateBGColors() {
 function updateDaysDropdown() {
     var html = `
         <option value="0"> Today </option>
-        <option value="yesterday"> Yesterday </option>
+        <option value="1"> Yesterday </option>
         <option value="3"> 3 Days </option>
         <option value="7"> 1 Week </option>
         <option value="14"> 2 Weeks </option>

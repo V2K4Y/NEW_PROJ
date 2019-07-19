@@ -105,7 +105,7 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
         STEP 2: Aggregating values in "dataset_clubbed_by_device_and_date" by approximating the date to nearest unit based in "max_days_gap"
     */
 
-    function deiceNameInterpret(name) {
+    function deviceNameInterpret(name) {
         /*
             This function has following properties:
                 1. If primary name is empty it returns null
@@ -153,7 +153,7 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
     /* STEP 1: Club api response data by devicename and date */
     var dataset_clubbed_by_device_and_date = {};
     $.each(api_response_data, function(_, node) {
-        var device = deiceNameInterpret(node[0]);
+        var device = deviceNameInterpret(node[0]);
         if(!(device in dataset_clubbed_by_device_and_date)) {
             dataset_clubbed_by_device_and_date[device] = {};
         }
@@ -427,7 +427,8 @@ $('#date_filter').on('apply.daterangepicker', function(_, picker) {
 });
 
 $('#date_filter').on('cancel.daterangepicker', function(_, picker) {
-    $(this).val('');
+    updateDatedaterangepickerValue();
+    applyFilters();
 });
 
 // Make filter form enter button to prevent default submit and choose get
@@ -454,14 +455,16 @@ function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
     $('#date_filter').daterangepicker({
         startDate: moment().subtract(30, 'days'),
-        endDate: moment(),
+        endDate: moment().subtract(1, 'days'),
         ranges: {
            'Today': [moment(), moment()],
            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-           'Last 7 days': [moment().subtract(7, 'days'), moment()],
-           'Last 30 days': [moment().subtract(30, 'days'), moment()],
+           'Last 7 days': [moment().subtract(7, 'days'), moment().subtract(1, 'days')],
+           'Last 30 days': [moment().subtract(30, 'days'), moment().subtract(1, 'days')],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
         },
         opens: 'right',
         locale: {
@@ -482,7 +485,7 @@ function updateDatedaterangepickerValue(days=null) {
         days = 30;                          // Set default date range
     }
     var start_date = moment().subtract(days, 'days');
-    var end_date = moment();
+    var end_date = moment().subtract(1, 'days');
     $("#date_filter").data('daterangepicker').setStartDate(start_date);
     $("#date_filter").data('daterangepicker').setEndDate(end_date);
 }
