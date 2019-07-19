@@ -426,10 +426,6 @@ $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 
-$('#date_filter').on('cancel.daterangepicker', function(_, picker) {
-    updateDatedaterangepickerValue();
-    applyFilters();
-});
 
 // Make filter form enter button to prevent default submit and choose get
 $('form').on('keypress', function(e) {
