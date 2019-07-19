@@ -103,6 +103,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 [958, 958]                          # 1 year "Law, Arts, Commerce"
             ]
+        },
+        # Exampur
+        77: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1491, 1498]                        # 1 year L2 packages create for exams in Railway
+            ]
         }
     }
 
