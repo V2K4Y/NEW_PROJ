@@ -257,6 +257,14 @@
 											<li id="paypal-button-container" style="width: 153px; height:98px;"></li>
 											{% end %}
 										</ul>
+										{% if r_data['id'] == 1 %}
+										<!-- offer Text -->
+										<div class="TS_specialOff">
+											<p class="S_offText_First disable-card"><img src="{{static_url('images/offer_slice.png')}}" class="img-responsive" alt="OfferIcon">Special Offers</p>
+											<p class="S_offText_Second">New PayPal Users get 50% cashback* upto ₹ 200 on First transaction. <a target="_blank" href="https://www.paypal.com/in/webapps/mpp/online-shopping/tnc" rel="nofollow">T&C</a></p>
+										</div>
+										<!--  -->
+										{% end %}
 										<div class="Ts_payTabs_Open">
 											<div class="tab-content">
 												<div id="onlinePay" class="tab-pane fade">
