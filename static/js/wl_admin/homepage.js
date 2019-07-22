@@ -82,7 +82,7 @@ function updateGlobalBarChartDataset(api_response) {
     BAR_CHART_DATASETS = [];
     function aggregateDataByDeviceName(dataset) {
         $.each(dataset['signup_distribution'], function(_, node) {
-            var payment_value = (dataset['payment_ds_for_payment_signup_graph'][node[0]] || 0);
+            var payment_value = (dataset['payment_distribution'][node[0]] || 0);
             var signup_value = node[1];
             var device_name = deviceNameInterpret(node[0]);
 
@@ -352,7 +352,11 @@ function updateGlobalPieChartDataset(api_response) {
 
     // Payment Dataset
     if(api_response['payment_distribution'] != null) {
-        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(api_response['payment_distribution']);
+        var payment_ds = [];
+        $.each(api_response['payment_distribution'], function(key, value) {     // prepareDevicePieChartDS accepts only array values, so it is necessary to convert 'payment_distribution' object to an array
+            payment_ds.push([key, value]);
+        });
+        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(payment_ds);
     }
 
     // Free Test Dataset

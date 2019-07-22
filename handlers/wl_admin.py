@@ -2187,8 +2187,7 @@ class ajaxHomePage(BaseHandler):
                     GROUP BY xda_device;
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['payment_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
-            response_ds['payment_ds_for_payment_signup_graph'] = {_['xda_device']: _['count'] for _ in resp}
+            response_ds['payment_distribution'] = {_['xda_device']: _['count'] for _ in resp}
 
         if action == 'free_tests_attempted_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
