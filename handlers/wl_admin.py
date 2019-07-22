@@ -2165,7 +2165,7 @@ class ajaxHomePage(BaseHandler):
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], int(_['total'])) for _ in resp]
 
-        if action == 'signup_distribution' or action == 'all':
+        if action == 'signup_distribution' or action == 'all' or action == 'payment_vs_signup_graph':
             async with self.settings['pool'].acquire() as connection:
                 # extract data for signup_distribution
                 q = '''
@@ -2177,7 +2177,7 @@ class ajaxHomePage(BaseHandler):
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['signup_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
 
-        if action == 'payment_distribution' or action == 'all':
+        if action == 'payment_distribution' or action == 'all' or action == 'payment_vs_signup_graph':
             async with self.settings['pool'].acquire() as connection:
                 # extract data for payment_distribution
                 q = '''
@@ -2188,6 +2188,7 @@ class ajaxHomePage(BaseHandler):
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['payment_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
+            response_ds['payment_ds_for_payment_signup_graph'] = {_['xda_device']: _['count'] for _ in resp}
 
         if action == 'free_tests_attempted_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
@@ -3193,7 +3194,6 @@ class ajaxPaymentActivity(BaseHandler):
             DS['paged_results'] = [[data['user_name'], data['user_phone'], data['user_email'], data['amount'], data['txnid'], str(data['date_created']), data['pack_name']] for data in paged_results]
             DS['count'] = count
         self.write_api_response(DS)
-
 
 class ajaxPaymentOfflineActivity(BaseHandler):
     @userLevel6
