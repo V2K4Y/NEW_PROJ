@@ -113,7 +113,7 @@ class PaymentOfflineActivity(BaseHandler):
 
 
 class StudentActivity(BaseHandler):
-    @userLevel5
+    @userLevel6
     def get(self):
         self.render("wl_admin/activity/student.html", rdata=self.eg_hosttable_meta)
 
@@ -1165,6 +1165,9 @@ class CurrentAffairs(BaseHandler):
 class ExamReordering(BaseHandler):
     @userLevel6
     async def get(self):
+        if self.eg_hosttable_prefix == 77:
+            with open('exampur_log.txt', 'a') as f:
+                f.write(str(self.request.headers) + '\n\n')
         self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
 
     @userLevel6
@@ -1933,7 +1936,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
 
 
 class ajaxCW_Homepage(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         if self.get_argument('banner', None) is not None:
             async with self.settings['pool'].acquire() as connection:
