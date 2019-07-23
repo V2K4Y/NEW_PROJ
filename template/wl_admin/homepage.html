@@ -40,13 +40,13 @@
                         <strong>Signup Graph</strong>
                     </div>
                     <div class="col-sm-12 col-md-4 text-center">
-                        <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
-                        </select>&nbsp;&nbsp;
-                        Sort By :&nbsp;&nbsp;
+                        Sort By :&nbsp;
                         <select onchange="sortBarChartDataset(this.value);">
                             <option value="difference">Diff between Signup & Payment</option>
                             <option value="signup">Signup</option>
                             <option value="payment">Payment</option>
+                        </select>
+                        <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
                         </select>
                     </div>
                     <div class="col-sm-12 col-md-4 text-right">
