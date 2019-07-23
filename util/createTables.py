@@ -593,17 +593,23 @@ Reasons for having this table:
 
 Also we are having both the columns "exam_id", "section_id" because the offered package can be from any level L0, L1, L2, L3.
 So "section_id" becomes relevant if the offered package belongs to level 3.
+
+You may also notice the UNIQUE constraint. Ideally we want the triplet (package_id, exam_id, section_id) to be unique.
+But we can't express this as one of the columns among "exam_id", "section_id" can be NULL. So we are expressing individually.
+And individual pairing won't be an issue if any column is NULL and yet the pair is exactly same.
 '''
 eg_examid_package_map_theoretical = '''
 CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
+    package_id INTEGER NOT NULL,
     exam_id INTEGER,
     section_id INTEGER,
-    package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
-    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
+    FOREIGN KEY (section_id) REFERENCES eg_sections(ID),
+    UNIQUE(package_id, exam_id),
+    UNIQUE(package_id, section_id)
 );
 '''
 
