@@ -1941,12 +1941,14 @@ class ajaxCW_Homepage(BaseHandler):
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_banner';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
+
         elif self.get_argument('slider', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
+
         elif self.get_argument('masthead', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1954,6 +1956,7 @@ class ajaxCW_Homepage(BaseHandler):
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
                     res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
+
         elif self.get_argument('homepage_black_strip', None) is not None:
             # Single Handle for Homapage black strip
             if self.get_argument('get_data', None) is not None:

@@ -29,32 +29,39 @@
         </div>
     </div>
 </div>
+
 <div class="row justify-content-center">
     <!-- Payment vs Signup Graph -->
-    <div class="col-md-10 col-sm-12">
+    <div class="col-sm-12 col-md-10">
         <div class="card" id="payment_vs_signup_graph">
-            <div class="card-header">
+            <div class="card-header text-center">
                 <div class="row">
-                    <div class="col-sm-12 col-md-4">
-                        <i class="fa fa-align-justify"></i>
-                        <strong>Signup Graph</strong>
+                    <!-- Heading with pagination data -->
+                    <div class="col-12">
+                        <span><strong>Paymnet-Signup</strong></span>
+                        <span class="pull-right text-muted small" id="signup_payment_chart_pagination_display"></span>
                     </div>
-                    <div class="col-sm-12 col-md-4 text-center">
-                        Sort By :&nbsp;
-                        <select onchange="sortBarChartDataset(this.value);">
-                            <option value="difference">Diff between Signup & Payment</option>
-                            <option value="signup">Signup</option>
-                            <option value="payment">Payment</option>
-                        </select>
-                        <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
-                        </select>
+                    <!-- Arrow display -->
+                    <div class="col-12 mb-1 noselect">
+                        <span class="pull-right mt-1 mb-1" style="display: none;">
+                            <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawSignupPaymentBarChart(-1);"></i>
+                            <i class="icons fa fa-arrow-circle-o-right bar_chart_arrow" onclick="drawSignupPaymentBarChart(1);"></i>
+                        </span>
                     </div>
-                    <div class="col-sm-12 col-md-4 text-right">
-                        <div class="text-muted small range_value"></div>
-                        <div>
-                            <i class="icons font-2xl cui-arrow-left arrow prev-arrow" style="display:none;" onclick="plotDeviceBarGraphOfSelectedRange(true);"> </i>
-                            <i class="icons font-2xl cui-arrow-right arrow next-arrow" style="display:none;" onclick="plotDeviceBarGraphOfSelectedRange();"> </i>
-                        </div>
+                    <!-- Dropdowns for duration and sort -->
+                    <div class="col-12">
+                        <span style="margin: 0 1em;">
+                            <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
+                            </select>
+                        </span>
+                        <span>
+                            Sort By : 
+                            <select onchange="sortParamterChangeUpdateBarChart(this.value);">
+                                <option value="payment">Payment</option>
+                                <option value="signup">Signup</option>
+                                <option value="difference">Difference</option>
+                            </select>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -66,7 +73,6 @@
                     </div>
                     <div style="display:none;" class="no_data text-center"></div>
                 </div>
-                <input style="display: none" id="range_of_device_plotted" value="0|0">          <!-- Store range 'low|high', device of this range only will be plotted on graph -->
             </div>
         </div>
     </div>
