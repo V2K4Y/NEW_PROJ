@@ -11,7 +11,7 @@ var PIE_CHART_DATASETS = {                                      // Dataset to st
     'free_tests_attempted_distribution': {}
 };
 
-var MAX_BAR_CHART_PER_PAGE = 20;                                       // Number of bar chart on single page of signup-payment bar-chart
+var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar chart on single page of signup-payment bar-chart
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for signup-payment bar-chart
 var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
 
@@ -56,7 +56,7 @@ function updateGlobalBarChartDataset(api_response) {
 
         var device_info_array = name.split('|');
         var device = device_info_array[0].trim();
-        if(device_info_array.length == 1) {                 // device has only primary name for e.g web_desktop, sso, mobile etc
+        if(device_info_array.length == 1) {                                         // Device has only primary name for e.g web_desktop, sso, mobile etc
             return device;
         }
         if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
@@ -68,7 +68,7 @@ function updateGlobalBarChartDataset(api_response) {
     }
 
     function aggregateDataByDeviceName(dataset) {
-        var device_array_index = {};        // Dicytionary to hold the index of device in BAR_CHART_DATASETS
+        var device_array_index = {};                                                // Dictionary to hold the index of device in BAR_CHART_DATASETS
         $.each(dataset['signup_distribution'], function(_, node) {
             var payment_value = (dataset['payment_distribution'][node[0]] || 0);
             var signup_value = node[1];
@@ -91,7 +91,7 @@ function updateGlobalBarChartDataset(api_response) {
     BAR_CHART_DATASETS = [];
     aggregateDataByDeviceName(api_response);
     sortBarChartDataset();
-    $('#signup_payment_chart_pagination').val(`0|0`);                                               // Reset range of device plotted to [0, 0]
+    $('#signup_payment_chart_pagination').val(`0|0`);                               // Reset range of device plotted to [0, 0]
 }
 
 function durationChangeUpdateBarChart(el) {
@@ -115,15 +115,15 @@ function sortParamterChangeUpdateBarChart() {
 
 function sortBarChartDataset(value=null) {
     if(value == null) {
-        value = $("#payment_vs_signup_graph select").val();                                 // If value is null, get default selected value of 'Sort By' dropdown
+        value = $("#payment_vs_signup_graph select").val();                         // If value is null, get default selected value of 'Sort By' dropdown
     }
     BAR_CHART_DATASETS.sort(function(a, b) {
         if(value == 'signup') {
-            return b['value'][0] - a['value'][0];                                           // Sort by signup value
+            return b['value'][0] - a['value'][0];                                       // Sort by signup value
         } else if(value == 'payment') {
-            return b['value'][1] - a['value'][1];                                           // Sort by payment value
+            return b['value'][1] - a['value'][1];                                       // Sort by payment value
         } else {
-            return (b['value'][0] - b['value'][1]) - (a['value'][0] - a['value'][1]);       // Sort by differnce between signup and payment value
+            return (b['value'][0] - b['value'][1]) - (a['value'][0] - a['value'][1]);   // Sort by differnce between signup and payment value
         }
     });
 }
@@ -131,9 +131,9 @@ function sortBarChartDataset(value=null) {
 function drawSignupPaymentBarChart(plot_direction=0) {
     /*
     This function has 2 responsibilities:
-        STEP 1 - Update pagination data on signup-payment bar-chart
-        STEP 2 - Extract the cutrrent page data from "BAR_CHART_DATASETS"
-        STEP 3 - Update arrow display on signup-payment bar-chart
+        STEP 1 - Calculate "curr_page_number" and "next_page_number" using "plot_direction". This will help in later calculations.
+        STEP 2 - Update arrow display and pagination numbers on signup-payment bar-chart
+        STEP 3 - Extract the current page data from "BAR_CHART_DATASETS"
         STEP 4 - Draw bar-chart
 
     You will also notice the argument "plot_direction". Its nature is described below:
@@ -146,7 +146,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
     var curr_page_number = null, next_page_number = null;
 
     if(total_pages) {
-        /* STEP 1 - Update pagination data on signup-payment bar-chart */
+        /* STEP 1 - Calculate "curr_page_number" and "next_page_number" using "plot_direction". This will help in later calculations. */
         var pagination_data = $("#signup_payment_chart_pagination_display").html().trim();
         if(!pagination_data) {
             // This implies that its the first page as no pagination data is present
@@ -169,9 +169,44 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             // And yet "curr_page_number" == "next_page_number"
             return;
         }
+
+        /* STEP 2 - Update arrow display and pagination numbers on signup-payment bar-chart */
+        var left_arrow='.bar_chart_arrow:eq(0)', right_arrow='.bar_chart_arrow:eq(1)';
+        if(total_pages == 1) {
+            // Hide arrows parent container and pagination data
+            $('.bar_chart_arrow').parent().fadeOut();
+            $("#signup_payment_chart_pagination_display").fadeOut();
+        } else {
+            function arrowEnableDisable(arrow_id, enable_state) {
+                // Function to update texture and event-listeners on arrow
+                if(enable_state) {
+                    $(arrow_id).removeClass("text-muted");
+                    $(arrow_id).on("click");
+                } else {
+                    $(arrow_id).addClass("text-muted");
+                    $(arrow_id).on("click");
+                }
+            }
+
+            // Display arrows parent container and pagination data
+            $('.bar_chart_arrow').parent().fadeIn();
+            $("#signup_payment_chart_pagination_display").fadeIn();
+
+            // Update texture and event-listeners for arrows
+            if(next_page_number > 1) {
+                arrowEnableDisable(left_arrow, true);
+            } else {
+                arrowEnableDisable(left_arrow, false);
+            }
+            if(next_page_number < total_pages) {
+                arrowEnableDisable(right_arrow, true);
+            } else {
+                arrowEnableDisable(right_arrow, false);
+            }
+        }
         $("#signup_payment_chart_pagination_display").html(`${next_page_number} / ${total_pages}`);
 
-        /* STEP 2 - Extract the cutrrent page data from "BAR_CHART_DATASETS" */
+        /* STEP 3 - Extract the cutrrent page data from "BAR_CHART_DATASETS" */
         var graph_ds = {
             'labels': [],
             'datasets': [
@@ -207,54 +242,23 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             graph_ds['datasets'][1]['backgroundColor'].push("rgb(75, 192, 192)");
         }
 
-        /*STEP 3 - Update arrow display on signup-payment bar-chart */
-        var left_arrow='.bar_chart_arrow:eq(0)', right_arrow='.bar_chart_arrow:eq(1)';
-        if(total_pages == 1) {
-            // Hide arrows parent container
-            $(left_arrow).parent().fadeOut();
-        } else {
-            function arrowEnableDisable(arrow_id, enable_state) {
-                // Function to update texture and event-listeners on arrow
-                if(enable_state) {
-                    $(arrow_id).removeClass("text-muted");
-                    $(arrow_id).on("click");
-                } else {
-                    $(arrow_id).addClass("text-muted");
-                    $(arrow_id).on("click");
-                }
-            }
-            // Display arrows parent container
-            $(left_arrow).parent().fadeIn();
-            // Update texture and event-listeners for arrows
-            
-            if(next_page_number > 1) {
-                arrowEnableDisable(left_arrow, true);
-            } else {
-                arrowEnableDisable(left_arrow, false);
-            }
-            if(next_page_number < total_pages) {
-                arrowEnableDisable(right_arrow, true);
-            } else {
-                arrowEnableDisable(right_arrow, false);
-            }
-        }
-
         /* STEP 4 - Draw bar-chart */
-        var points_area_constant = 10;
+        var points_area_constant = 30;
         var canvass_width = points_area_constant*graph_ds['labels'].length;
         var container_width = $('#payment_vs_signup_graph .card-body').width();
+        console.log('>> canvass_width:', canvass_width);
         if (canvass_width > container_width) {
             $('.canvasAreaWrapper').css('width', canvass_width);
         } else {
             // This is also important when graph is re-drawn, so that original bigger width can be reduced
             $('.canvasAreaWrapper').css('width', container_width);
         }
-        $('.canvasAreaWrapper canvas').prop('height', 400);    // Explicit height setting
+        $('.canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
 
         // Showing graph initially makes the graph animation visible
-        $('#payment_vs_signup_graph .canvasAreaWrapper').fadeIn();
-        $('#payment_vs_signup_graph .no_data').hide();
-        $('#payment_vs_signup_graph').fadeIn();
+        $('#payment_vs_signup_graph').fadeIn();                         // Show card
+        $('#payment_vs_signup_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+        $('#payment_vs_signup_graph .no_data').hide();                  // Hide no-data message
 
         // Destroy chart if already present
         if(BAR_CHART_INSTANCE) {
@@ -269,6 +273,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             options: {
                 scales: {
                     xAxes: [{
+                        maxBarThickness: 40,
                         stacked: true
                     }],
                     yAxes: [{
@@ -283,9 +288,11 @@ function drawSignupPaymentBarChart(plot_direction=0) {
         });
 
     } else {
-        $("#payment_vs_signup_graph .canvasAreaWrapper").hide();
-        $("#payment_vs_signup_graph .no_data").fadeIn(500);
-        $('#payment_vs_signup_graph').fadeIn();
+        $('.bar_chart_arrow').parent().fadeOut();                       // Hide arrow container
+        $("#signup_payment_chart_pagination_display").fadeOut();        // Hide pagination container
+        $('#payment_vs_signup_graph').fadeIn();                         // Show card
+        $("#payment_vs_signup_graph .canvasAreaWrapper").fadeOut();     // Hide canvass
+        $("#payment_vs_signup_graph .no_data").fadeIn(500);             // Show no-data message
     }
 }
 
