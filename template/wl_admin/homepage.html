@@ -38,7 +38,7 @@
                 <div class="row">
                     <!-- Heading with pagination data -->
                     <div class="col-12">
-                        <span><strong>Paymnet-Signup</strong></span>
+                        <span><strong>Signup vs. Payment Volume</strong></span>
                         <span class="pull-right text-muted small" id="signup_payment_chart_pagination_display"></span>
                     </div>
                     <!-- Arrow display -->
@@ -56,7 +56,7 @@
                         </span>
                         <span>
                             Sort By : 
-                            <select onchange="sortParamterChangeUpdateBarChart(this.value);">
+                            <select id="bar_chart_sort_param_dropdown" onchange="sortParamterChangeUpdateBarChart(this.value);">
                                 <option value="payment">Payment</option>
                                 <option value="signup">Signup</option>
                                 <option value="difference">Difference</option>

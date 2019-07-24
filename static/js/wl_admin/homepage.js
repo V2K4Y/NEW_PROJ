@@ -52,7 +52,7 @@ function updateHomepageElements(days) {
 function updateGlobalBarChartDataset(api_response) {
     function deviceNameInterpret(name) {
         if(!name.trim())
-            return "Unknown Device";
+            return null;
 
         var device_info_array = name.split('|');
         var device = device_info_array[0].trim();
@@ -69,10 +69,31 @@ function updateGlobalBarChartDataset(api_response) {
 
     function aggregateDataByDeviceName(dataset) {
         var device_array_index = {};                                                // Dictionary to hold the index of device in BAR_CHART_DATASETS
+
+        // Just like in signup graph, we only show unknown primary name cases when there is no other option.
+        // We do so here as well to keep the a synchronous idea.
+        var dont_consider_unknown_device = false;                                   // Flag to decide whether no-device cases should be considered
+        $.each(dataset['signup_distribution'], function (_, node) {
+            if(node[0] != "") {
+                dont_consider_unknown_device = true;
+                return false;
+            }
+        });
+
         $.each(dataset['signup_distribution'], function(_, node) {
+            var device_name = deviceNameInterpret(node[0]);
+            // We return when device name is null. This is to keep the idea same as that of "signup_activity" and "dont_consider_unknown_device"
+            if(!device_name) {
+                if(dont_consider_unknown_device) {
+                    // When its decided to not consider unknown device we skip it from getting considered for graph.
+                    return;
+                } else {
+                    device_name = "Unknown Device";
+                }
+            }
+
             var payment_value = (dataset['payment_distribution'][node[0]] || 0);
             var signup_value = node[1];
-            var device_name = deviceNameInterpret(node[0]);
 
             if(device_name in device_array_index) {
                 var curr_value = BAR_CHART_DATASETS[device_array_index[device_name]].value;
@@ -115,7 +136,7 @@ function sortParamterChangeUpdateBarChart() {
 
 function sortBarChartDataset(value=null) {
     if(value == null) {
-        value = $("#payment_vs_signup_graph select").val();                         // If value is null, get default selected value of 'Sort By' dropdown
+        value = $("#bar_chart_sort_param_dropdown").val();                          // If value is null, get default selected value of 'Sort By' dropdown
     }
     BAR_CHART_DATASETS.sort(function(a, b) {
         if(value == 'signup') {
@@ -211,16 +232,14 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             'labels': [],
             'datasets': [
                 {
-                    "label": "Payment",
+                    "label": "Payment Volume",
                     "data": [],
                     'backgroundColor': [],
-                    'borderColor': [],
                 },
                 {
-                    "label": "Signup",
+                    "label": "Signup Volume",
                     "data": [],
-                    'backgroundColor': [],
-                    'borderColor': [],
+                    'backgroundColor': []
                 }
             ],
         };
@@ -273,7 +292,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             options: {
                 scales: {
                     xAxes: [{
-                        maxBarThickness: 40,
+                        maxBarThickness: 30,
                         stacked: true
                     }],
                     yAxes: [{
