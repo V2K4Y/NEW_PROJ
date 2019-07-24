@@ -1,0 +1,66 @@
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 999999;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* For legend styling */
+.chart-legend span {
+    display: inline-block;
+    width: 30px;
+    height: 10px;
+    margin-right: 5px;
+}
+.chart-legend {
+    overflow:auto;
+    margin-top: 0.5rem;
+}
+
+/* Make left arrow attractive */
+.arrow_level_1 {
+    display:none;
+    float:left;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+select {
+    background-color: transparent;
+    box-shadow: transparent;
+    border-radius: 0px;
+    border-color: rgb(169, 169, 169);
+    outline: none !important;
+}
+
+.canvasWrapper {
+    position: relative;
+    overflow-x: auto;
+}
+
+.canvasWrapper > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.canvasAreaWrapper {
+    position: relative;
+}
+
+.bar_chart_arrow {
+    font-size: 1.6rem;
+}
+
+.noselect {
+    /* Handy class cuurently used on bar-chart arrows to prevent highlighting on continuous clicks */
+    -webkit-touch-callout: none; /* iOS Safari */
+      -webkit-user-select: none; /* Safari */
+       -khtml-user-select: none; /* Konqueror HTML */
+         -moz-user-select: none; /* Firefox */
+          -ms-user-select: none; /* Internet Explorer/Edge */
+              user-select: none; /* Non-prefixed version, currently
+                                    supported by Chrome and Opera */
+  }

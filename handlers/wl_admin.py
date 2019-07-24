@@ -1944,12 +1944,14 @@ class ajaxCW_Homepage(BaseHandler):
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_banner';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
+
         elif self.get_argument('slider', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
+
         elif self.get_argument('masthead', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1957,6 +1959,7 @@ class ajaxCW_Homepage(BaseHandler):
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
                     res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
+
         elif self.get_argument('homepage_black_strip', None) is not None:
             # Single Handle for Homapage black strip
             if self.get_argument('get_data', None) is not None:
@@ -2168,7 +2171,7 @@ class ajaxHomePage(BaseHandler):
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], int(_['total'])) for _ in resp]
 
-        if action == 'signup_distribution' or action == 'all':
+        if action == 'signup_distribution' or action == 'all' or action == 'payment_vs_signup_graph':
             async with self.settings['pool'].acquire() as connection:
                 # extract data for signup_distribution
                 q = '''
@@ -2180,7 +2183,7 @@ class ajaxHomePage(BaseHandler):
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['signup_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
 
-        if action == 'payment_distribution' or action == 'all':
+        if action == 'payment_distribution' or action == 'all' or action == 'payment_vs_signup_graph':
             async with self.settings['pool'].acquire() as connection:
                 # extract data for payment_distribution
                 q = '''
@@ -2190,7 +2193,7 @@ class ajaxHomePage(BaseHandler):
                     GROUP BY xda_device;
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['payment_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
+            response_ds['payment_distribution'] = {_['xda_device']: _['count'] for _ in resp}
 
         if action == 'free_tests_attempted_distribution' or action == 'all':
             async with self.settings['pool'].acquire() as connection:
@@ -3196,7 +3199,6 @@ class ajaxPaymentActivity(BaseHandler):
             DS['paged_results'] = [[data['user_name'], data['user_phone'], data['user_email'], data['amount'], data['txnid'], str(data['date_created']), data['pack_name']] for data in paged_results]
             DS['count'] = count
         self.write_api_response(DS)
-
 
 class ajaxPaymentOfflineActivity(BaseHandler):
     @userLevel6
