@@ -80,6 +80,9 @@ function updateGlobalBarChartDataset(api_response) {
             }
         });
 
+        var total_signup_volume = dataset['signup_distribution'].reduce((acc, val) => { return acc+val[1]; }, 0);
+        var total_payment_volumne = Object.values(dataset['payment_distribution']).reduce((acc, val) => { return acc+val; }, 0);
+
         $.each(dataset['signup_distribution'], function(_, node) {
             var device_name = deviceNameInterpret(node[0]);
             // We return when device name is null. This is to keep the idea same as that of "signup_activity" and "dont_consider_unknown_device"
@@ -106,6 +109,14 @@ function updateGlobalBarChartDataset(api_response) {
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
             }
+        });
+
+        // Convert absolute values in BAR_CHART_DATASETS into %. Its not done while calculating because when devices get clubbed we
+        // will start aggregating approximation errors.
+        function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
+        BAR_CHART_DATASETS.forEach(node => {
+            node['value'][0] = roundDecimals(node['value'][0]*100/total_signup_volume);
+            node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
         });
     }
 
@@ -265,7 +276,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
         var points_area_constant = 30;
         var canvass_width = points_area_constant*graph_ds['labels'].length;
         var container_width = $('#payment_vs_signup_graph .card-body').width();
-        console.log('>> canvass_width:', canvass_width);
+
         if (canvass_width > container_width) {
             $('.canvasAreaWrapper').css('width', canvass_width);
         } else {
@@ -297,10 +308,20 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                     }],
                     yAxes: [{
                         stacked: false,
+                        ticks: {
+                            callback: function (value) {
+                                return `${value}%`;
+                            }
+                        }
                     }]
                 },
                 tooltips: {
-                    mode: 'label'
+                    mode: 'label',
+                    callbacks: {
+                        label: function(tooltipItem, data) {
+                            return `${data.datasets[tooltipItem.datasetIndex].label}: ${tooltipItem.yLabel}%`;
+                        }
+                    }
                 },
                 maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             }
