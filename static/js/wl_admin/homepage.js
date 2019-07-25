@@ -80,9 +80,7 @@ function updateGlobalBarChartDataset(api_response) {
             }
         });
 
-        var total_signup_volume = dataset['signup_distribution'].reduce((acc, val) => { return acc+val[1]; }, 0);
-        var total_payment_volumne = Object.values(dataset['payment_distribution']).reduce((acc, val) => { return acc+val; }, 0);
-
+        var total_signup_volume=0, total_payment_volumne=0;
         $.each(dataset['signup_distribution'], function(_, node) {
             var device_name = deviceNameInterpret(node[0]);
             // We return when device name is null. This is to keep the idea same as that of "signup_activity" and "dont_consider_unknown_device"
@@ -95,8 +93,10 @@ function updateGlobalBarChartDataset(api_response) {
                 }
             }
 
-            var payment_value = (dataset['payment_distribution'][node[0]] || 0);
             var signup_value = node[1];
+            var payment_value = (dataset['payment_distribution'][node[0]] || 0);
+            total_signup_volume += signup_value;
+            total_payment_volumne += payment_value;
 
             if(device_name in device_array_index) {
                 var curr_value = BAR_CHART_DATASETS[device_array_index[device_name]].value;
@@ -116,7 +116,9 @@ function updateGlobalBarChartDataset(api_response) {
         function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
         BAR_CHART_DATASETS.forEach(node => {
             node['value'][0] = roundDecimals(node['value'][0]*100/total_signup_volume);
-            node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
+            if(total_payment_volumne)
+                // There can be cases when "total_payment_volumne" is 0 as device type may signup but not pay necessarily
+                node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
         });
     }
 
