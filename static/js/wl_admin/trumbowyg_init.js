@@ -30,6 +30,7 @@ function createOption(id) {
             ['strong', 'em', 'underline', '|'],
             ['superscript', 'subscript'],
             ['unorderedList', 'orderedList'],
+            ['align'],
             ['symbols'],
             ['removeformat'],
         ],
@@ -41,6 +42,12 @@ function createOption(id) {
                     'since', 'for_all', 'division'],
                 title: '&Darr;',
                 hasIcon: false
+            },
+            align: {
+                dropdown: ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'],
+                title: 'Align text',
+                ico: 'justifyLeft',
+                hasIcon: true
             },
             sum: getBtn(id, '&Sum;'),
             delta: getBtn(id, '&Delta;'),
