@@ -105,7 +105,7 @@ function updateGlobalBarChartDataset(api_response) {
             } else {
                 BAR_CHART_DATASETS.push({
                     'label' : device_name,
-                    'value': [signup_value, payment_value],
+                    'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
             }
@@ -119,6 +119,8 @@ function updateGlobalBarChartDataset(api_response) {
             if(total_payment_volumne)
                 // There can be cases when "total_payment_volumne" is 0 as device type may signup but not pay necessarily
                 node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
+            // Difference between payment and signup volume.
+            node['value'][2] = roundDecimals(node['value'][0] - node['value'][1]);
         });
     }
 
@@ -157,7 +159,7 @@ function sortBarChartDataset(value=null) {
         } else if(value == 'payment') {
             return b['value'][1] - a['value'][1];                                       // Sort by payment value
         } else {
-            return (b['value'][0] - b['value'][1]) - (a['value'][0] - a['value'][1]);   // Sort by differnce between signup and payment value
+            return (b['value'][2] - a['value'][2]);                                     // Sort by differnce between signup and payment value
         }
     });
 }
@@ -253,7 +255,12 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                     "label": "Signup Volume",
                     "data": [],
                     'backgroundColor': []
-                }
+                },
+                {
+                    "label": "Difference Volume",
+                    "data": [],
+                    'backgroundColor': [],
+                },
             ],
         };
 
@@ -272,6 +279,10 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             // Signup Value
             graph_ds['datasets'][1]['data'].push(BAR_CHART_DATASETS[idx]['value'][0]);
             graph_ds['datasets'][1]['backgroundColor'].push("rgb(75, 192, 192)");
+
+            // Difference Value
+            graph_ds['datasets'][2]['data'].push(BAR_CHART_DATASETS[idx]['value'][2]);
+            graph_ds['datasets'][2]['backgroundColor'].push("rgba(255,255,255,0)");
         }
 
         /* STEP 4 - Draw bar-chart */
@@ -322,6 +333,15 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                     callbacks: {
                         label: function(tooltipItem, data) {
                             return `${data.datasets[tooltipItem.datasetIndex].label}: ${tooltipItem.yLabel}%`;
+                        }
+                    }
+                },
+                legend: {
+                    labels: {
+                        filter: function(item, chart) {
+                            // Remove Difference volume from the legend as bar chart for difference volume should remain hidden.
+                            // It is drawn only to get information about signup and payment volume difference in the tooltip
+                            return !item.text.includes('Difference Volume'); 
                         }
                     }
                 },
