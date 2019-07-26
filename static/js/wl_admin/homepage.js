@@ -105,7 +105,7 @@ function updateGlobalBarChartDataset(api_response) {
             } else {
                 BAR_CHART_DATASETS.push({
                     'label' : device_name,
-                    'value': [signup_value, payment_value],
+                    'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment value will be calculated.
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
             }
@@ -120,7 +120,7 @@ function updateGlobalBarChartDataset(api_response) {
                 // There can be cases when "total_payment_volumne" is 0 as device type may signup but not pay necessarily
                 node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
             // Difference between payment and signup volume.
-            node['value'].push(roundDecimals(Math.abs(node['value'][0] - node['value'][1])));
+            node['value'][2] = roundDecimals(node['value'][0] - node['value'][1]);
         });
     }
 
@@ -339,7 +339,9 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                 legend: {
                     labels: {
                         filter: function(item, chart) {
-                            return !item.text.includes('Difference Volume');          // Remove a particular legend item
+                            // Remove Difference volume from the legend as bar chart for difference volume should remain hidden.
+                            // It is drawn only to get information about signup and payment volume difference in the tooltip
+                            return !item.text.includes('Difference Volume'); 
                         }
                     }
                 },
