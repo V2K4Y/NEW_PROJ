@@ -105,7 +105,7 @@ function updateGlobalBarChartDataset(api_response) {
             } else {
                 BAR_CHART_DATASETS.push({
                     'label' : device_name,
-                    'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment value will be calculated.
+                    'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
             }
