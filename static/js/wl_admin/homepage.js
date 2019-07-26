@@ -332,7 +332,16 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                     mode: 'label',
                     callbacks: {
                         label: function(tooltipItem, data) {
-                            return `${data.datasets[tooltipItem.datasetIndex].label}: ${tooltipItem.yLabel}%`;
+                            // We are re-arranging the tool-tip information to make the "difference paramter" goto-bottom for more user-friendly experience
+                            // This is done here because we cannot change the data stack order in "graph_ds"
+                            if(tooltipItem.datasetIndex == 0) {
+                                tooltipItem.datasetIndex = 1;
+                            } else if(tooltipItem.datasetIndex == 1) {
+                                tooltipItem.datasetIndex = 0
+                            }
+                            var label_name = data.datasets[tooltipItem.datasetIndex].label;
+                            var label_value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem['index']];
+                            return `${label_name}: ${label_value}%`;
                         }
                     }
                 },
