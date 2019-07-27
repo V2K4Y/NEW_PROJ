@@ -85,6 +85,13 @@ function createOption(id) {
             division: getBtn(id, '&#247;'),
             since: getBtn(id, '&#8757;')
         },
-        autogrow: false
+        autogrow: false,
+        semantic: {
+            // trumbowyg replaces <div> tag by <p> tag for semantic purpose but sometimes it is important to use div as a block level element
+            // because <p> tag cannot include anyother block level element. For e.g. <table> cannot be nested inside a <p> tag as both are block level element
+            // hence we are changing semantic of trumbowyg for div tag. Now trumbowyg will not replace <div> by <p> tag, as mentioned here 
+            // https://alex-d.github.io/Trumbowyg/documentation/#semantic
+            'div': 'div'  // Editor does nothing on div tags now
+        }
     };
 }
