@@ -129,9 +129,11 @@ function loadGraphAndTableData(page_id = 1) {
     });
 
     if($('#xda_device').val() == 'android') {
+        // If android is selected as xda_device, load all android package name in 'android_device' dropdown and make it visible
         loadAndroidPackageData(request_ds['xda_device']);
         $("#android_device").parent().parent().fadeIn();
     } else {
+        // If anyother device is selected, hide android_device dropdown
         $("#android_device")[0].selectedIndex = -1;
         $("#android_device").parent().parent().fadeOut();
     }
@@ -409,7 +411,12 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
-    var android_device = getUrlArgument('device') || $("#android_device").val();
+    // xda_device of request_device will be changed to android package name if android package is selected in android device
+    // or package name is present in URL (if redirect from homepage).
+
+    // 'android_device' dropdown should have highest priority. It enables user to select android package from dropdown even 
+    // when android package is present in the URL.
+    var android_device = $("#android_device").val() || getUrlArgument('device');
     if(android_device && request_ds['xda_device'] == 'android') {
         request_ds['xda_device'] = android_device;
     }
