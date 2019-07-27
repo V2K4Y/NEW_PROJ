@@ -3095,7 +3095,6 @@ class ajaxPaymentActivity(BaseHandler):
     @userLevel5
     async def post(self):
         action = self.get_argument('action')
-        data = escape.json_decode(self.request.body.decode('utf-8'))
         '''
         Incoming data is of following format:
             • from_date
@@ -3110,12 +3109,12 @@ class ajaxPaymentActivity(BaseHandler):
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
 
-        from_date = data['from_date']
-        to_date = data['to_date']
-        min_amount = data['min_amount']
-        max_amount = data['max_amount']
-        transaction_id = data['transaciton_id']
-        user_info = data['user_info']
+        from_date =  self.get_body_argument('from_date')
+        to_date =  self.get_body_argument('to_date')
+        min_amount =  self.get_body_argument('min_amount')
+        max_amount =  self.get_body_argument('max_amount')
+        transaction_id =  self.get_body_argument('transaciton_id')
+        user_info =  self.get_body_argument('user_info')
 
         ###################################################
         optional_q = []
@@ -3172,7 +3171,7 @@ class ajaxPaymentActivity(BaseHandler):
             return self.write_api_response(DS)
 
         if action == 'get_table_data':
-            page_no = int(data['page'])
+            page_no = int(self.get_body_argument('page'))
             offset = (page_no - 1) * 50
             async with self.settings['pool'].acquire() as connection:
                 q_count = '''
