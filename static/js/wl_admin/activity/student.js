@@ -22,7 +22,13 @@ function init() {
     loadGraphAndTableData();
 }
 
-function loadXDADeviceData(select_device = null) {
+function loadAndroidPackageData(package_name = null) {
+    // This function will load android package name in 'android_device' dropdown iff it is not already filled
+    // if it is already filled it will select the package name passed in the argument and return
+    if($("#android_device > option").length) {
+        $("#android_device").val(package_name);
+        return;
+    }
     var url = "/api/v1/wl_admin/ajax_student_activity?action=get_android_devices";
     $.getJSON(url, function(response) {
         if(response.status) {
@@ -38,8 +44,8 @@ function loadXDADeviceData(select_device = null) {
                 html += `<option value="${device_name}">${device_name}</option>`;
             });
             $("#android_device").html(html);
-            if(select_device) {
-                $("#android_device").val(select_device);
+            if(package_name) {
+                $("#android_device").val(package_name);
             } else {
                 $("#android_device")[0].selectedIndex = -1;
             }
@@ -120,22 +126,15 @@ function loadGraphAndTableData(page_id = 1) {
         $('#student_table').html(html_table);                                               // Update table
         $("#card_student_table .card-footer").html(html_footer);                            // Update footer
         $('#card_student_table').fadeIn(500);                                               // Fade-in card
-
-        if($('#xda_device').val() == 'android') {
-            // If 'android' is selected as a xda_device then load all android package name in 'android_device' dropdown
-            // 'loadXDADeviceData' should be called iff 'android_device' dropdown is not filled already, if it is already filled
-            // simply select android device from that dropdown
-            if($('#android_device > option').length) {
-                $("#android_device").val(request_ds['xda_device']);
-            } else {
-                loadXDADeviceData(request_ds['xda_device']);
-            }
-            $("#android_device").parent().parent().fadeIn();
-        } else {
-            $("#android_device")[0].selectedIndex = -1;
-            $("#android_device").parent().parent().fadeOut();
-        }
     });
+
+    if($('#xda_device').val() == 'android') {
+        loadAndroidPackageData(request_ds['xda_device']);
+        $("#android_device").parent().parent().fadeIn();
+    } else {
+        $("#android_device")[0].selectedIndex = -1;
+        $("#android_device").parent().parent().fadeOut();
+    }
 }
 
 function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary_name=true) {
