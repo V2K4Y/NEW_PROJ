@@ -22,6 +22,31 @@ function init() {
     loadGraphAndTableData();
 }
 
+function loadXDADeviceData(select_device = null) {
+    var url = "/api/v1/wl_admin/ajax_student_activity?action=get_android_devices";
+    $.getJSON(url, function(response) {
+        if(response.status) {
+            // Extract device names into set (will prevent duplicates)
+            var device_names_set = new Set();
+            $.each(response.result.data, function(_, device) {
+                var device_name = deviceNameInterpret(device, false);
+                device_names_set.add(device_name);
+            });
+            // Sort name and Generate HTML
+            var html = "";
+            $.each(Array.from(device_names_set).sort(), function(_, device_name) {
+                html += `<option value="${device_name}">${device_name}</option>`;
+            });
+            $("#android_device").html(html);
+            if(select_device) {
+                $("#android_device").val(select_device);
+            } else {
+                $("#android_device")[0].selectedIndex = -1;
+            }
+        }
+    });
+}
+
 function loadGraphAndTableData(page_id = 1) {
     /*
     Loads data for graph and table
@@ -95,6 +120,21 @@ function loadGraphAndTableData(page_id = 1) {
         $('#student_table').html(html_table);                                               // Update table
         $("#card_student_table .card-footer").html(html_footer);                            // Update footer
         $('#card_student_table').fadeIn(500);                                               // Fade-in card
+
+        if($('#xda_device').val() == 'android') {
+            // If 'android' is selected as a xda_device then load all android package name in 'android_device' dropdown
+            // 'loadXDADeviceData' should be called iff 'android_device' dropdown is not filled already, if it is already filled
+            // simply select android device from that dropdown
+            if($('#android_device > option').length) {
+                $("#android_device").val(request_ds['xda_device']);
+            } else {
+                loadXDADeviceData(request_ds['xda_device']);
+            }
+            $("#android_device").parent().parent().fadeIn();
+        } else {
+            $("#android_device")[0].selectedIndex = -1;
+            $("#android_device").parent().parent().fadeOut();
+        }
     });
 }
 
@@ -104,29 +144,6 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
         STEP 1: Club api response data by devicename and date: dataset_clubbed_by_device_and_date
         STEP 2: Aggregating values in "dataset_clubbed_by_device_and_date" by approximating the date to nearest unit based in "max_days_gap"
     */
-
-    function deviceNameInterpret(name) {
-        /*
-            This function has following properties:
-                1. If primary name is empty it returns null
-                2. If secondary name is "-", it returns "Unknown Device"
-        */
-        if(!name.trim())
-            return "Unknown Device";
-
-        var device_info_array = name.split('|');
-        var device = device_info_array[0].trim();
-        if(only_primary_name)
-            return device;
-
-        // Below is needed when we are exclusively interested in secondary name of primary device
-        if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-            device = device_info_array[2].trim();
-        } else {
-            device = "unknown_android";
-        }
-        return device;
-    }
 
     function aggregateApproximatingToDaysUnit(graph_ds, unit, device_dataset) {
         var prev_value = 0;
@@ -153,12 +170,12 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
     /* STEP 1: Club api response data by devicename and date */
     var dataset_clubbed_by_device_and_date = {};
     $.each(api_response_data, function(_, node) {
-        var device = deviceNameInterpret(node[0]);
+        var device = deviceNameInterpret(node[0], only_primary_name);
         if(!(device in dataset_clubbed_by_device_and_date)) {
             dataset_clubbed_by_device_and_date[device] = {};
         }
         if(!(node[1] in dataset_clubbed_by_device_and_date[device])) {
-            dataset_clubbed_by_device_and_date[device][node[1]] = 0
+            dataset_clubbed_by_device_and_date[device][node[1]] = 0;
         }
         dataset_clubbed_by_device_and_date[device][node[1]] += node[2];
     });
@@ -363,12 +380,13 @@ function resetFilters() {
     // Remove query arguments from URL
     window.history.pushState({}, document.title, window.location.pathname);
     // Reset form values
-    $.each(['user_info', 'xda_device', 'xda_device_package'], function(_, html_id) {
+    $.each(['user_info', 'xda_device'], function(_, html_id) {
         $(`#${html_id}`).val('');
     });
     // Reset date filter
     updateDatedaterangepickerValue();
     $("#xda_device")[0].selectedIndex = 0;
+    $("#android_device")[0].selectedIndex = -1;
     loadGraphAndTableData();
 };
 
@@ -392,9 +410,9 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
-    var url_arg_device = getUrlArgument('device');
-    if(url_arg_device) {
-        request_ds['xda_device'] = url_arg_device;
+    var android_device = getUrlArgument('device') || $("#android_device").val();
+    if(android_device && request_ds['xda_device'] == 'android') {
+        request_ds['xda_device'] = android_device;
     }
     return request_ds;
 }
@@ -439,6 +457,29 @@ $('form').on('keypress', function(e) {
 
 //##################################### UTILITY FUNCTIONS #################################
 
+
+function deviceNameInterpret(name, only_primary_name) {
+    /*
+        This function has following properties:
+            1. If primary name is empty it returns "Unknown Device"
+            2. If secondary name is "-", it returns "unknown_android"
+    */
+    if(!name.trim())
+        return "Unknown Device";
+
+    var device_info_array = name.split('|');
+    var device = device_info_array[0].trim();
+    if(only_primary_name)
+        return device;
+
+    // Below is needed when we are exclusively interested in secondary name of primary device
+    if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+        device = device_info_array[2].trim();
+    } else {
+        device = "unknown_android";
+    }
+    return device;
+}
 
 function getDaysGapBetweenDate(from_date, to_date) {
     // Return number of days between from_date and to_date
