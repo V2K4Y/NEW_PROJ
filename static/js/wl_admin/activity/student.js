@@ -420,6 +420,11 @@ function pagination(current, last) {
     return paginationData;
 }
 
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
 // ##################################### EVENT LISTENERS ##############################################
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {

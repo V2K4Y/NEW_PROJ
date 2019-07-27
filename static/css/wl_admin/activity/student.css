@@ -59,3 +59,10 @@ th, td {
     display: inline-block;
     cursor: pointer;
 }
+
+.cross {
+    margin-left: -25px; 
+    z-index: 1;
+    cursor: pointer;
+    background-color: white;
+}
