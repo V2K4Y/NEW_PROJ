@@ -416,7 +416,7 @@ function generateRequestDS() {
 
     // 'android_device' dropdown should have highest priority. It enables user to select android package from dropdown even 
     // when android package is present in the URL.
-    var android_device = $("#android_device").val() || getUrlArgument('device');
+    var android_device = $("#android_device").val() ? $("#android_device").val(): getUrlArgument('device');
     if(android_device && request_ds['xda_device'] == 'android') {
         request_ds['xda_device'] = android_device;
     }
