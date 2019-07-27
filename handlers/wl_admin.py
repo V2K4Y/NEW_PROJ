@@ -3111,8 +3111,6 @@ class ajaxPaymentActivity(BaseHandler):
 
         from_date =  self.get_body_argument('from_date')
         to_date =  self.get_body_argument('to_date')
-        min_amount =  self.get_body_argument('min_amount')
-        max_amount =  self.get_body_argument('max_amount')
         transaction_id =  self.get_body_argument('transaciton_id')
         user_info =  self.get_body_argument('user_info')
 
@@ -3128,13 +3126,6 @@ class ajaxPaymentActivity(BaseHandler):
             q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
             to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(to_date)
-        # CASE: Amount
-        if min_amount:
-            q = 'PT.amount >= $%s' % str(len(optional_q)+1)
-            optional_q.append(q); optional_q_args.append(min_amount)
-        if max_amount:
-            q = 'PT.amount <= $%s' % str(len(optional_q)+1)
-            optional_q.append(q); optional_q_args.append(max_amount)
         # CASE: Transaction
         if transaction_id:
             transaction_id = '%' + transaction_id + '%'
@@ -3145,7 +3136,7 @@ class ajaxPaymentActivity(BaseHandler):
             if user_info.isdigit():
                 q = 'EU.user_phone ILIKE $%s' % str(len(optional_q) + 1)
             else:
-                q = 'EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+                q = '(EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
             user_info = '%'+user_info+'%'
             optional_q.append(q); optional_q_args.append(user_info)
 

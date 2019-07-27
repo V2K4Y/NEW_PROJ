@@ -6,7 +6,7 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'min_amount', 'max_amount'];
+var SEARCH_FIELDS = ['transaciton_id', 'user_info'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
@@ -255,11 +255,6 @@ function generateRequestDS() {
         if(!cleaned_val) {
             // empty should always be null
             cleaned_val = null;
-        } else {
-            // data awareness before sending to server
-            if(html_id == 'min_amount' || html_id == 'max_amount') {
-                cleaned_val = parseFloat(cleaned_val);
-            }
         }
         request_ds[html_id] = cleaned_val;
     });
@@ -278,14 +273,14 @@ function generateRequestDS() {
 // ##################################### EVENT LISTENERS ##############################################
 
 // Safety precautions for values
-$("#min_amount").change(function () {
-    // Make sure "max amount" is not less than "min_amount"
-    $("#max_amount").attr('min', $("#min_amount").val());
-});
-$("#max_amount").change(function () {
-    // Make sure "min_amount" is not more than "max_amount"
-    $("#min_amount").attr('max', $("#max_amount").val());
-});
+// $("#min_amount").change(function () {
+//     // Make sure "max amount" is not less than "min_amount"
+//     $("#max_amount").attr('min', $("#min_amount").val());
+// });
+// $("#max_amount").change(function () {
+//     // Make sure "min_amount" is not more than "max_amount"
+//     $("#min_amount").attr('max', $("#max_amount").val());
+// });
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
