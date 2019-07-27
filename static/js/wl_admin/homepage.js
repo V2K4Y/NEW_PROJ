@@ -342,6 +342,19 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                             var label_name = data.datasets[tooltipItem.datasetIndex].label;
                             var label_value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem['index']];
                             return `${label_name}: ${label_value}%`;
+                        },
+                        labelColor: function(tooltipItem, chart) {
+                            // Since tooltip for the signup and payment datasets are re-arranged, which makes legend-color and label-color for these datasets 
+                            // inconsistent. Hence it is important to re-arrange their label-color as well, so as to make sure their consistency with 
+                            // legend-color doesn't break.
+                            var index = tooltipItem.datasetIndex;
+                            if(tooltipItem.datasetIndex == 0) {
+                                index = 1;
+                            } else if(tooltipItem.datasetIndex == 1) {
+                                index = 0;
+                            }
+                            var bg_color = chart.config.data.datasets[index].backgroundColor[tooltipItem['index']];
+                            return { backgroundColor : bg_color }
                         }
                     }
                 },
@@ -352,6 +365,12 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                             // It is drawn only to get information about signup and payment volume difference in the tooltip
                             return !item.text.includes('Difference Volume'); 
                         }
+                    },
+                    onClick: function (evt) {
+                        // Graph drawn should show comparison between signup and payment volume, showing bar chart individually does not make sense
+                        // in such scenario. That's why legend onclick event should not occur, stacked bar chart for their comparison should show
+                        // all the time
+                        evt.stopPropagation();
                     }
                 },
                 maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
