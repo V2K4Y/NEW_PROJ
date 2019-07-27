@@ -471,7 +471,7 @@
                     <div class="mob_payment_Div">
                         <span class="EgPayment_text">Payment Method</span>
                         <ul class="EgPayment_method">
-                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image"></a></li>
+                            <li><a itemprop="url" href="#"><img class="img-responsive" src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image"></a></li>
                         </ul>
                     </div>
                     <!-- mobile payment end -->
