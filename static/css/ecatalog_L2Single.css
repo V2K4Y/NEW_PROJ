@@ -1325,3 +1325,7 @@ cursor: pointer;
   max-height: 100px;
   overflow: hidden;
 }
+.custom_L2_table {
+  display: block;
+  border: black;
+}

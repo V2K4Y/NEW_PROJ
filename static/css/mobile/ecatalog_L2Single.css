@@ -1728,3 +1728,7 @@ padding: 0 0 0 27px;
   max-height: 64px;
   overflow: hidden;
 }
+.custom_L2_table {
+  display: block;
+  border: black;
+}
