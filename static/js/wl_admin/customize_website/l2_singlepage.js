@@ -198,6 +198,8 @@ function removeInlineCssFromText(el) {
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
     var pasted_text = el.clipboardData.getData('text');
     var style_issue_cleaned = pasted_text.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    // Make table responsive by adding 'table-responsive' class in parent <div> tag
+    style_issue_cleaned = style_issue_cleaned.replace(/<table(.*?)>((.|\s)*?)<\/table>/, '<div class="table-responsive"><table$1>$2</table></div>');
     document.execCommand('insertText', false, style_issue_cleaned);
     el.preventDefault();
 }
