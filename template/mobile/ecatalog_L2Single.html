@@ -1,11 +1,11 @@
 {% extends base.html %}
 
 {% block head %}
-	<title>{{ data['seo_page_title'] or data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
-	<meta property="og:title" content="{{ data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
+	<title>{{ data['seo_page_title'] or data['L2_name'] }} Online Test Series &#8211; {{ r_data['name_brand'] }}</title>
+	<meta property="og:title" content="{{ data['seo_page_title'] or data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
 	<meta property="og:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
 	
-	<meta name="twitter:title" content="{{ data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:title" content="{{ data['seo_page_title'] or data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
 	<meta name="twitter:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
 
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
@@ -40,7 +40,7 @@
 		<div class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') no-repeat">
 			<div class="container">
 					<div class="row exam_course_details">
-							<h1 class="exam_course_heading" ng-bind="all_test.name"></h1>
+							<h1 class="exam_course_heading">{{ data['seo_page_title'] or data['L2_name'] }}</h1>
 							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
 								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')">Start free test</button>
 							</div>
