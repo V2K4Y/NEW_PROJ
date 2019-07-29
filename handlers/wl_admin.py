@@ -3109,10 +3109,10 @@ class ajaxPaymentActivity(BaseHandler):
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
 
-        from_date =  self.get_body_argument('from_date')
-        to_date =  self.get_body_argument('to_date')
-        transaction_id =  self.get_body_argument('transaciton_id')
-        user_info =  self.get_body_argument('user_info')
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        transaction_id = self.get_body_argument('transaciton_id')
+        user_info = self.get_body_argument('user_info')
 
         ###################################################
         optional_q = []
