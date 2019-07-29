@@ -158,7 +158,7 @@ function applyFilters(el) {
 }
 
 // Make filter form enter button to prevent default submit and choose get
-$('form').on('keypress', function(e) {
+$('#exam_filter').parent().on('keypress', function(e) {
     var keyCode = e.keyCode || e.which;
     if (keyCode === 13) { 
         applyFilters();             // Call the custom filter handler
