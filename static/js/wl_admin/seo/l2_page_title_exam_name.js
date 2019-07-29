@@ -6,7 +6,8 @@ function init() {
     getL2Exams();
 }
 
-function getL2Exams(page_id=1, l2_exam=null) {
+function getL2Exams(page_id=1) {
+    var l2_exam = ($('#l2_exam').val() || '').trim();
     var args = l2_exam ? `l2_exam=${l2_exam}`: '';
     var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exams&page=${page_id}&${args}`;
     // #########################################################################
@@ -152,11 +153,19 @@ function submitL2ExamDetails(el, l2_id) {
     });
 }
 
-function applyFilters(l2_exam) {
-    if(l2_exam.length >= 3) {
-        getL2Exams(1, l2_exam);
-    }
+function applyFilters(el) {
+    getL2Exams();
 }
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
 
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
