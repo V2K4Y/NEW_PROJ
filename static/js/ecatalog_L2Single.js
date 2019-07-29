@@ -478,17 +478,26 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return result_html;
 	}
 	$scope.loadDesc = function() {
-		var path_link = $("#descPath").text();
+		var client_path_link = $("#descPath").text();
+		var original_path_link = $("#prevDescPath").text();
 		var title = document.getElementById('titleL2').textContent;
 		var brand_name = document.getElementById('brand_name').textContent;
-		if(!path_link) {
-			path_link = $("#prevDescPath").text();
-		}
-		req = {
-			method: 'GET',
-			url: path_link
-		};
-		$http(req).then(function(response) {
+		var client_desc_get = $http.get(client_path_link);
+		var original_desc_get = $http.get(original_path_link);
+		client_desc_get.then(function(response) {
+			setDesc(response);
+		},
+		function(error) {
+			original_desc_get.then(function(response) {
+				setDesc(response);
+			},
+			function(error) {
+				$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
+				$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
+				console.log("Something went wrong! Please try again later!");
+			});
+		});
+		function setDesc (response) {
 			var meta_data = response.data.meta_data;
 			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
@@ -504,12 +513,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
 				}
 			});
-		},
-		function(error) {
-			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
-			$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
-            console.log("Something went wrong! Please try again later!");
-        });
+		}
 	}
 	$scope.setSideBarPosition = function (aa=null) {
 		$timeout(function() {
