@@ -1209,7 +1209,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
         if action is None:
             self.render("wl_admin/seo/l2_page_title_exam_name.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'get_l2_exam_details':
+        if action == 'get_l2_exams':
             page_no = int(self.get_argument('page'))
             l2_exam = self.get_argument('l2_exam', None)
 

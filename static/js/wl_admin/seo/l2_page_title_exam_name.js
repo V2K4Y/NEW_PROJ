@@ -8,7 +8,7 @@ function init() {
 
 function getL2Exams(page_id=1, l2_exam=null) {
     var args = l2_exam ? `l2_exam=${l2_exam}`: '';
-    var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exam_details&page=${page_id}&${args}`;
+    var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exams&page=${page_id}&${args}`;
     // #########################################################################
     // Update table data
     $.getJSON(url, function(response) {
