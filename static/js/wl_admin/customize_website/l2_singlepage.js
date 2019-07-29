@@ -176,7 +176,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
                     <div class="textbox_heading">
                         <button class="btn btn-sm btn-primary" type="button" id="toggle_editor_${slide_id}" onclick="toggleEditor(${slide_id});">Toggle to HTML</button>
                     </div>
-                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" onpaste="removeInlineCssFromText(event)" required>
+                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>
                     </textarea>
                     <div class="small text-muted">Supports HTML tags</div>
                 </div>
@@ -281,12 +281,6 @@ function dataSubmit(page_edit=false, meta_edit=true) {
         var title_id = $(val)[0].id;
         var sid = title_id.split('_')[2];
         slide_ids.push(sid);
-
-        // Removing 'font-size: 0.875rem;' from inline css which is inserted by trumbowyg while editing
-        // Inline css is done in tags only, so it is necessary to have one tag name befor style attribute
-        // hence first group has `+` which force to match the pattern which has a tag name mentioned before style attribute 
-        var font_issue_cleaned = $(`#exam_desc_${sid}`).val().replace(/<(.+?)style="(.*?)font-size: 0\.875rem;(.*?)">/g, '<$1style="$2$3">');
-        $(`#exam_desc_${sid}`).val(font_issue_cleaned);
     });
     // #########################################################################
     // Fill basic form elements
@@ -406,7 +400,7 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
-function removeInlineCssFromText(el) {
+function removeInlineCssFromTextOnPasteEvent(el) {
     // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enabled when 'toggle to editor' will be clicked
     var pasted_text = el.clipboardData.getData('text');
     var style_issue_cleaned = cleanHtml(pasted_text);
