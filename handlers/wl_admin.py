@@ -1202,6 +1202,61 @@ class ExamReordering(BaseHandler):
             return self.write_api_response(1)
 
 
+class CustomizeSEOTransform(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/customize_website/seo_transform.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'get_l2_exams':
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_exams AS L2 
+                    INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
+                    WHERE L2.level=2
+                    '''
+                q_data = '''
+                    SELECT L0.exam_name AS L0_exam, L1.exam_name AS L1_exam, L2.exam_name AS L2_exam, L2.ID AS L2_id, L2.exam_title, L2.exam_heading
+                    FROM eg_exams AS L2 
+                    INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
+                    WHERE L2.level=2
+                    ORDER BY L0.popularity, L1.popularity, L2.popularity LIMIT %s OFFSET %s;
+                    ''' % (50, offset)
+
+                count = await connection.fetchval(q_count)
+                res = await connection.fetch(q_data)
+            DS = dict()
+            DS['count'] = count
+            DS['paged_results'] = [(_['l0_exam'], _['l1_exam'], _['l2_exam'], _['exam_title'], _['exam_heading'], _['l2_id']) for _ in res]
+            self.write_api_response(DS)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'update_l2_exam_details':
+            exam_title = self.get_body_argument('exam_title', None)
+            exam_heading = self.get_body_argument('exam_heading', None)
+            l2_id = int(self.get_body_argument('l2_id'))
+
+            ###################################################
+            if exam_title:
+                attribute_name = 'exam_title'
+                attribute_value = exam_title
+            elif exam_heading:
+                attribute_name = 'exam_heading'
+                attribute_value = exam_heading
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_exams SET %s=$1 WHERE id=$2" % (attribute_name)
+                    await connection.execute(q, attribute_value, l2_id)
+            self.write_api_response(1)
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
