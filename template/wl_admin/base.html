@@ -208,11 +208,6 @@
                             </li>
                             {% end %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/customize_website/seo_transform">
-                                    <i class="nav-icon fa fa-edit"></i>SEO Transform
-                                </a>
-                            </li>
-                            <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/customize_website/exam_reordering">
                                     <i class="nav-icon fa fa-exchange"></i> Exam Reordering
                                 </a>
@@ -236,6 +231,18 @@
                             {% end %}
                         </ul>
                     </li>
+                    {% if rdata['whitelabel_priviledge_client'] %}
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">SEO</a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/seo/l2_page_title_examname">
+                                    <i class="nav-icon fa fa-edit"></i>Singlepage Title
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% end %}
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">SETTINGS</a>
                         <ul class="nav-dropdown-items">

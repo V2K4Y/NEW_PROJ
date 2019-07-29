@@ -14,6 +14,13 @@ CREATE DATABASE edugorilla_db
 # For basic taxonomy & global content
 
 '''
+• seo_page_title
+    HTML page title being set for optimization by SEO team.
+    Otherwise for normal clients we will be using the "exam_name" itself
+
+• seo_exam_name
+    Exam name appearing inside the page. This is also kept coinfigurable by SEO team for optimization.
+
 • popularity
     This stores the global popularity value of the exam.
     So whenever any whitelabel clients imports exams, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
@@ -23,6 +30,8 @@ eg_exams = '''
 CREATE TABLE eg_exams (
     ID SERIAL NOT NULL,
     exam_name VARCHAR(255) NOT NULL,
+    seo_page_title VARCHAR(255),
+    seo_exam_name VARCHAR(255),
     level NUMERIC(1) NOT NULL,
     parent_id INTEGER,
     popularity INTEGER NOT NULL DEFAULT 0,

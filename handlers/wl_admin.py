@@ -1202,17 +1202,19 @@ class ExamReordering(BaseHandler):
             return self.write_api_response(1)
 
 
-class CustomizeSEOTransform(BaseHandler):
+class SEO_L2PageTitleExamname(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            self.render("wl_admin/customize_website/seo_transform.html", rdata=self.eg_hosttable_meta)
+            self.render("wl_admin/seo/l2_page_title_exam_name.html", rdata=self.eg_hosttable_meta)
 
         elif action == 'get_l2_exams':
             page_no = int(self.get_argument('page'))
             offset = (page_no - 1) * 50
             async with self.settings['pool'].acquire() as connection:
+                # Inner join needs to be done becuase there are abandoned L2s floating around which needs to be cleaned
+                # Ones they are cleaned, we can go with direct count using level 2 checks
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_exams AS L2 
@@ -1221,42 +1223,43 @@ class CustomizeSEOTransform(BaseHandler):
                     WHERE L2.level=2
                     '''
                 q_data = '''
-                    SELECT L0.exam_name AS L0_exam, L1.exam_name AS L1_exam, L2.exam_name AS L2_exam, L2.ID AS L2_id, L2.exam_title, L2.exam_heading
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.seo_page_title, L2.seo_exam_name
                     FROM eg_exams AS L2 
                     INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
                     WHERE L2.level=2
-                    ORDER BY L0.popularity, L1.popularity, L2.popularity LIMIT %s OFFSET %s;
+                    ORDER BY L0.popularity, L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
                     ''' % (50, offset)
-
                 count = await connection.fetchval(q_count)
                 res = await connection.fetch(q_data)
             DS = dict()
             DS['count'] = count
-            DS['paged_results'] = [(_['l0_exam'], _['l1_exam'], _['l2_exam'], _['exam_title'], _['exam_heading'], _['l2_id']) for _ in res]
+            DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name']) for _ in res]
             self.write_api_response(DS)
 
     @userLevel5
     async def post(self):
-        action = self.get_argument('action')
-        if action == 'update_l2_exam_details':
-            exam_title = self.get_body_argument('exam_title', None)
-            exam_heading = self.get_body_argument('exam_heading', None)
-            l2_id = int(self.get_body_argument('l2_id'))
+        seo_page_title = self.get_body_argument('seo_page_title', None)
+        seo_exam_name = self.get_body_argument('seo_exam_name', None)
+        l2_id = int(self.get_body_argument('l2_id'))
 
-            ###################################################
-            if exam_title:
-                attribute_name = 'exam_title'
-                attribute_value = exam_title
-            elif exam_heading:
-                attribute_name = 'exam_heading'
-                attribute_value = exam_heading
+        ###################################################
+        if seo_page_title:
+            attribute_name = 'seo_page_title'
+            attribute_value = seo_page_title
+        elif seo_exam_name:
+            attribute_name = 'seo_exam_name'
+            attribute_value = seo_exam_name
+        else:
+            return self.write_api_response("", False, "Missing expected argument")
 
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_exams SET %s=$1 WHERE id=$2" % (attribute_name)
-                    await connection.execute(q, attribute_value, l2_id)
-            self.write_api_response(1)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_exams SET %s=$1 WHERE id=$2" % (attribute_name)
+                await connection.execute(q, attribute_value, l2_id)
+        self.write_api_response(1)
+
+
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers

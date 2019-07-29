@@ -7,7 +7,7 @@ function init() {
 }
 
 function getL2Exams(page_id=1) {
-    var url = `/wl_admin/customize_website/seo_transform?action=get_l2_exams&page=${page_id}`;
+    var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exams&page=${page_id}`;
     // #########################################################################
     // Update table data
     $.getJSON(url, function(response) {
@@ -43,9 +43,9 @@ function getL2Exams(page_id=1) {
                     <div class="text-muted">No Activity</div>
                 </div>`;
         }
-        $('#l2_exam_data .card-body').html(html_table);                                              // Update table
-        $("#l2_exam_data .card-footer").html(html_footer);                                           // Update footer
-        $('#l2_exam_data').fadeIn(500);                                                              // Fade-in card
+        $('#l2_exam_data .card-body').html(html_table);                         // Update table
+        $("#l2_exam_data .card-footer").html(html_footer);                      // Update footer
+        $('#l2_exam_data').fadeIn();                                            // Fade-in card
     });
 }
 
@@ -53,37 +53,38 @@ function getL2Exams(page_id=1) {
 function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
-    $.each(filter_data, function (index, da) {
+    $.each(filter_data, function (index, node) {
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
-                <td>${da[0]}</td>
-                <td>${da[1]}</td>
-                <td>${da[2]}</td>
-                <td>
+                <td>${node[0]}</td>
+                <td>${node[1]}</td>
+                <td>${node[2]}</td>
+                <td style="min-width: 150px;">
                     <form>
                         <div class="input-group">
-                            <input class="form-control exam_title" type="text" name="exam_title" value="${da[3] || ''}" disabled required>
-                            <div class="input-group-prepend">
-                                <button class="btn btn-square" name="l2_exam_edit_icon" type="button" title="Click to edit L2 exam title" style="background-color: transparent;" onclick="l2ExamDetailsEdit(this)">
-                                    <i class="icon-pencil icons mb-1"></i>
-                                </button>
-                                <button class="btn btn-sm btn-primary" name="l2_exam_submit_button" type="button" style="display:none" onclick="submitL2ExamDetails(this, ${da[5]})">Submit</button>
-                            </div>
+                            <input class="form-control seo_page_title" type="text" name="seo_page_title" value="${node[4] || ''}" disabled required>
+                            <button class="btn btn-square" type="button" onclick="l2ExamDetailsEdit(this)">
+                                <i class="icon-pencil icons"></i>
+                            </button>
+                            <button class="btn btn-square" type="button" style="display: none;" onclick="submitL2ExamDetails(this, ${node[3]})">
+                                <i class="fa fa-save"></i>
+                            </button>
                             <input type="submit" style="display: none;">
                         </div>
                     </form>
                 </td>
-                <td>
+                <td style="min-width: 150px;">
                     <form>
                         <div class="input-group">
-                            <input class="form-control exam_heading" type="text" name="exam_heading" value="${da[4] || ''}" disabled required>
-                            <div class="input-group-prepend">
-                                <button class="btn btn-square" name="l2_exam_edit_icon" type="button" title="Click to edit L2 exam name" style="background-color: transparent;" onclick="l2ExamDetailsEdit(this)">
-                                    <i class="icon-pencil icons mb-1"></i>
-                                </button>
-                                <button class="btn btn-sm btn-primary" name="l2_exam_submit_button" type="button" style="display:none" onclick="submitL2ExamDetails(this, ${da[5]})">Submit</button>
-                            </div>
+                            <input class="form-control seo_exam_name" type="text" name="seo_exam_name" value="${node[5] || ''}" disabled required>
+                            <button class="btn btn-square" type="button" onclick="l2ExamDetailsEdit(this)">
+                                <i class="icon-pencil icons"></i>
+                            </button>
+                            <button class="btn btn-square" type="button" style="display: none;" onclick="submitL2ExamDetails(this, ${node[3]})">
+                                <i class="fa fa-save"></i>
+                            </button>
+                            <input type="submit" style="display: none;">
                         </div>
                     </form>
                 </td>
@@ -95,9 +96,9 @@ function generateTableHTML(filter_data, page_id = null) {
                 <thead class="thead-light">
                     <tr>
                         <th>#</th>
-                        <th>L0 Exam</th>
-                        <th>L1 Exam</th>
-                        <th>L2 Exam</th>
+                        <th>L0 Name</th>
+                        <th>L1 Name</th>
+                        <th>L2 Name</th>
                         <th>Page Title</th>
                         <th>Exam Name</th>
                     </tr>
@@ -113,30 +114,39 @@ function l2ExamDetailsEdit(el) {
     // 1.) Enable input field
     // 2.) Hide icon button and show submit button
     $(el).parent().parent().find('input').attr('disabled', false);
-    $(el).parent().find('button[name=l2_exam_submit_button]').fadeIn();
-    $(el).hide();
+    var buttons = $(el).parent().find('button');
+    $(buttons[0]).hide();
+    $(buttons[1]).show();
 }
 
 function submitL2ExamDetails(el, l2_id) {
-    if(!$(el).parent().parent().parent()[0].checkValidity()) {      // Make sure input field is not empty
-        $(el).parent().parent().find(':submit').click();
+    var form_handle = $(el).parent().parent();
+    if(!form_handle[0].checkValidity()) {      // Make sure input field is not empty
+        form_handle.find(':submit').click();
         return;
     }
+
     // get attribute name and attribute value
-    var attribute_name = $(el).parent().parent().find('input')[0].name;
-    var attribute_value = $(el).parent().parent().find('input')[0].value.trim();
+    var attribute_name = $(el).parent().find('input')[0].name;
+    var attribute_value = $(el).parent().find('input')[0].value.trim();
 
     // generate request ds
     var request_ds = {};
     request_ds['l2_id'] = l2_id;
     request_ds[attribute_name] = attribute_value;
-    
-    var url = '/wl_admin/customize_website/seo_transform?action=update_l2_exam_details';
+
+    console.log(el);
+    console.log('attribute_name:', attribute_name);
+    console.log('attribute_value:', attribute_value);
+    console.log('request_ds:', request_ds);
+
+    var url = '/wl_admin/seo/l2_page_title_examname';
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            $(el).hide();
-            $(el).parent().parent().find('input').attr('disabled', true);
-            $(el).parent().find('button[name=l2_exam_edit_icon]').fadeIn();
+            var buttons = $(el).parent().find('button');
+            $(buttons[1]).hide();
+            $(buttons[0]).show();
+            $(el).parent().find('input').attr('disabled', true);
             generateAlert(true, 'Successfully Updated');
         } else {
             generateAlert(false, resp.msg);

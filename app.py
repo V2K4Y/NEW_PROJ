@@ -108,7 +108,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/customize_website/offers", handlers.wl_admin.CreateOffers),
             (r"/wl_admin/customize_website/current_affairs", handlers.wl_admin.CurrentAffairs),
             (r"/wl_admin/customize_website/homepage", handlers.wl_admin.CustomizeHomepage),
-            (r"/wl_admin/customize_website/seo_transform", handlers.wl_admin.CustomizeSEOTransform),
+            (r"/wl_admin/seo/l2_page_title_examname", handlers.wl_admin.SEO_L2PageTitleExamname),
             (r"/wl_admin/customize_website/add_exam_images", handlers.wl_admin.AddExamImages),
             (r"/wl_admin/customize_website/l2_singlepage", handlers.wl_admin.L2SinglePageDescription),
             (r"/wl_admin/customize_website/exam_reordering", handlers.wl_admin.ExamReordering),

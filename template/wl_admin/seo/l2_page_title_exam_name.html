@@ -9,6 +9,9 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    th, td {
+        vertical-align: middle !important;
+    }
 </style>
 {% end %}
 
@@ -18,7 +21,7 @@
         <div class="card" id="l2_exam_data" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i> 
-                <strong>Exams</strong>
+                <strong>Update Single Page: Title, Exam Name</strong>
             </div>
             <div class="card-body">
             </div>
@@ -40,5 +43,5 @@
 {% end %}
 
 {% block resources_footer %}
-<script src="{{ static_url('js/wl_admin/customize_website/seo_transform.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/seo/l2_page_title_exam_name.js') }}"></script>
 {% end %}
