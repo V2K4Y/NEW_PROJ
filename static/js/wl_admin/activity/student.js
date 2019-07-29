@@ -103,11 +103,11 @@ function loadGraphAndTableData(page_id = 1) {
             // if selected device is android and request_ds['xda_device'] is not android then it means device is selected from URL arguments, hence update its value in 'android_device'
             $("#android_device").val(request_ds['xda_device']);
         }
-        $("#android_device").parent().parent().parent().fadeIn();
+        $("#android_device").parent().parent().fadeIn();
     } else {
         // If anyother device is selected, hide 'android_device' filter
         $("#android_device").val('');
-        $("#android_device").parent().parent().parent().fadeOut();
+        $("#android_device").parent().parent().fadeOut();
     }
 }
 

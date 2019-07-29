@@ -62,7 +62,7 @@ th, td {
 
 .cross {
     margin-left: -25px; 
-    z-index: 1;
+    z-index: 3;
     cursor: pointer;
     background-color: white;
 }
