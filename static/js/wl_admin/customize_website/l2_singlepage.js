@@ -407,7 +407,7 @@ function generateAlert(status, msg) {
 }
 
 function removeInlineCssFromText(el) {
-    // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enable when 'toggle to editor' will be clicked
+    // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enabled when 'toggle to editor' will be clicked
     var pasted_text = el.clipboardData.getData('text');
     var style_issue_cleaned = cleanHtml(pasted_text);
     document.execCommand('insertText', false, style_issue_cleaned);
@@ -416,7 +416,7 @@ function removeInlineCssFromText(el) {
 
 function cleanHtml(html) {
     // Remove inline css from text-editor when paste event occur on trumbowyg editor. 
-    // Trumbowyg editor will be enable if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
+    // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
     html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
