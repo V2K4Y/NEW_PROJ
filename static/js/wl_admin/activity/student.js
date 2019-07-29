@@ -22,37 +22,6 @@ function init() {
     loadGraphAndTableData();
 }
 
-function loadAndroidPackageData(package_name = null) {
-    // This function will load android package name in 'android_device' dropdown iff it is not already filled
-    // if it is already filled it will select the package name passed in the argument and return
-    if($("#android_device > option").length) {
-        $("#android_device").val(package_name);
-        return;
-    }
-    var url = "/api/v1/wl_admin/ajax_student_activity?action=get_android_devices";
-    $.getJSON(url, function(response) {
-        if(response.status) {
-            // Extract device names into set (will prevent duplicates)
-            var device_names_set = new Set();
-            $.each(response.result.data, function(_, device) {
-                var device_name = deviceNameInterpret(device, false);
-                device_names_set.add(device_name);
-            });
-            // Sort name and Generate HTML
-            var html = "";
-            $.each(Array.from(device_names_set).sort(), function(_, device_name) {
-                html += `<option value="${device_name}">${device_name}</option>`;
-            });
-            $("#android_device").html(html);
-            if(package_name) {
-                $("#android_device").val(package_name);
-            } else {
-                $("#android_device")[0].selectedIndex = -1;
-            }
-        }
-    });
-}
-
 function loadGraphAndTableData(page_id = 1) {
     /*
     Loads data for graph and table
@@ -129,13 +98,16 @@ function loadGraphAndTableData(page_id = 1) {
     });
 
     if($('#xda_device').val() == 'android') {
-        // If android is selected as xda_device, load all android package name in 'android_device' dropdown and make it visible
-        loadAndroidPackageData(request_ds['xda_device']);
-        $("#android_device").parent().parent().fadeIn();
+        // If android is selected as xda_device, show 'android_device' filter
+        if(request_ds['xda_device'] != 'android') {
+            // if selected device is android and request_ds['xda_device'] is not android then it means device is selected from URL arguments, hence update its value in 'android_device'
+            $("#android_device").val(request_ds['xda_device']);
+        }
+        $("#android_device").parent().parent().parent().fadeIn();
     } else {
-        // If anyother device is selected, hide android_device dropdown
-        $("#android_device")[0].selectedIndex = -1;
-        $("#android_device").parent().parent().fadeOut();
+        // If anyother device is selected, hide 'android_device' filter
+        $("#android_device").val('');
+        $("#android_device").parent().parent().parent().fadeOut();
     }
 }
 
@@ -387,7 +359,7 @@ function resetFilters() {
     // Reset date filter
     updateDatedaterangepickerValue();
     $("#xda_device")[0].selectedIndex = 0;
-    $("#android_device")[0].selectedIndex = -1;
+    $("#android_device").val('');
     loadGraphAndTableData();
 };
 
@@ -414,7 +386,7 @@ function generateRequestDS() {
     // xda_device of request_device will be changed to android package name if android package is selected in android device
     // or package name is present in URL (if redirect from homepage).
 
-    // 'android_device' dropdown should have highest priority. It enables user to select android package from dropdown even 
+    // 'android_device' filter should have highest priority. It enables user to select android package from filter even 
     // when android package is present in the URL.
     var android_device = $("#android_device").val() ? $("#android_device").val(): getUrlArgument('device');
     if(android_device && request_ds['xda_device'] == 'android') {

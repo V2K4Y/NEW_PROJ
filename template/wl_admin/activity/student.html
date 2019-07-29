@@ -82,8 +82,12 @@
                                 <div class="col-sm-12 offset-md-4 col-md-4" style="display: none;">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Android Package</small><br>
-                                        <select class="form-control" id="android_device" name="android_device" onchange="applyFilters();">
-                                        </select>
+                                        <div class="input-group">
+                                            <input class="form-control" type="search" id="android_device" name="android_device">
+                                            <button class="btn btn-square btn-primary" type="button" onclick="applyFilters()">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
