@@ -7,7 +7,7 @@ function init() {
 }
 
 function getL2Exams(page_id=1) {
-    var l2_exam = ($('#l2_exam').val() || '').trim();
+    var l2_exam = ($('#exam_filter input').val() || '').trim();
     var args = l2_exam ? `l2_exam=${l2_exam}`: '';
     var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exams&page=${page_id}&${args}`;
     // #########################################################################
@@ -45,7 +45,7 @@ function getL2Exams(page_id=1) {
                     <div class="text-muted">No Activity</div>
                 </div>`;
         }
-        $('#l2_exam_data .exam_table').html(html_table);                         // Update table
+        $('#exam_table').html(html_table);                         // Update table
         $("#l2_exam_data .card-footer").html(html_footer);                      // Update footer
         $('#l2_exam_data').fadeIn();                                            // Fade-in card
     });
