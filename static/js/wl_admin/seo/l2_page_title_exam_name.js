@@ -3,11 +3,15 @@
 window.onload = init();
 
 function init() {
-    getL2Exams();
+    populateL2ExamDropdown();
+    getL2ExamDetails();
 }
 
-function getL2Exams(page_id=1) {
-    var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exams&page=${page_id}`;
+function getL2ExamDetails(page_id=1) {
+    var l2_exam_id = $('#l2_exam').val();
+    var args= l2_exam_id ? (`l2_exam_id=${l2_exam_id}`): '';
+
+    var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exam_details&page=${page_id}&${args}`;
     // #########################################################################
     // Update table data
     $.getJSON(url, function(response) {
@@ -25,7 +29,7 @@ function getL2Exams(page_id=1) {
                     html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     html_footer += `
-                        <li onclick="getL2Exams(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <li onclick="getL2ExamDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
@@ -43,7 +47,7 @@ function getL2Exams(page_id=1) {
                     <div class="text-muted">No Activity</div>
                 </div>`;
         }
-        $('#l2_exam_data .card-body').html(html_table);                         // Update table
+        $('#l2_exam_data .exam_table').html(html_table);                         // Update table
         $("#l2_exam_data .card-footer").html(html_footer);                      // Update footer
         $('#l2_exam_data').fadeIn();                                            // Fade-in card
     });
@@ -135,11 +139,6 @@ function submitL2ExamDetails(el, l2_id) {
     request_ds['l2_id'] = l2_id;
     request_ds[attribute_name] = attribute_value;
 
-    console.log(el);
-    console.log('attribute_name:', attribute_name);
-    console.log('attribute_value:', attribute_value);
-    console.log('request_ds:', request_ds);
-
     var url = '/wl_admin/seo/l2_page_title_examname';
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
@@ -156,6 +155,21 @@ function submitL2ExamDetails(el, l2_id) {
     });
 }
 
+function applyFilters() {
+    // Make sure that user has selected an exam
+    if($('#l2_exam').val()) {
+        getL2ExamDetails();
+    } else {
+        generateAlert(false, "Please choose an exam !");
+    }
+}
+
+function resetFilters() {
+    // Reset form values
+    $('#l2_exam')[0].selectedIndex = -1;
+    getL2ExamDetails();
+};
+
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
     var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
@@ -169,6 +183,21 @@ function getPaginationArrayWithDots(current, last) {
         }
     }
     return paginationData;
+}
+
+function populateL2ExamDropdown() {
+    var url = '/wl_admin/seo/l2_page_title_examname?action=get_l2_exam_name';
+    $.getJSON(url, function(resp) {
+        if(resp.status) {
+            var json_data = resp.result.data;
+            var html = "";
+            $.each(json_data, function(_, node) {
+                html += `<option value="${node[0]}">${node[1]}</option>`;
+            });
+            $("#l2_exam").html(html);
+            $('#l2_exam')[0].selectedIndex = -1;
+        }
+    });
 }
 
 function generateAlert(status, msg, delay=2000) {
