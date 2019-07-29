@@ -1,7 +1,7 @@
 {% extends base.html %}
 
 {% block head %}
-	<title>{{ data['L2_name'] }} Online Test Series &#8211; {{ r_data['name_brand'] }}</title>
+	<title>{{ data['seo_page_title'] or data['L2_name'] }} Online Test Series &#8211; {{ r_data['name_brand'] }}</title>
 	<meta property="og:title" content="{{ data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
 	<meta property="og:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
 	
@@ -592,6 +592,7 @@
 <div hidden id="idL2">{{ data['L0_id'] }}</div>
 <div hidden id="titleL2">{{ data['L2_name'] }}</div>
 <div hidden id="brand_name">{{ r_data['name_brand'] }}</div>
+<div hidden id="seo_l2_name">{{ data['seo_l2_name'] }}</div>
 <script type="text/javascript">
 jQuery(document).ready(function($){
 	$(".getTs_off").css('display', 'block');

@@ -121,7 +121,9 @@ class ECatalog_L2Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+                    SELECT L0.ID AS l0_id, L0.exam_name AS l0_name,
+                           L1.ID AS l1_id, L1.exam_name AS l1_name, L2.exam_name AS l2_name,
+                           L2.seo_page_title, L2.seo_exam_name
                     FROM eg_exams AS L2
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
@@ -138,6 +140,8 @@ class ECatalog_L2Single(BaseHandler):
             'L1_name': res['l1_name'],
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
             'L2_name': res['l2_name'],
+            'seo_page_title': res['seo_page_title'],
+            'seo_l2_name': res['seo_exam_name'],
             'L2Single_desc_path': file_abspath,
             'priv_L2Single_desc_path': priv_file_abspath
         }

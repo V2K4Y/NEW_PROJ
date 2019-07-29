@@ -1,7 +1,7 @@
 {% extends base.html %}
 
 {% block head %}
-	<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	<title>{{ data['seo_page_title'] or data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
 	<meta property="og:title" content="{{ data['L2_name'] }} Online Test Series - {{ r_data['name_brand'] }}"/>
 	<meta property="og:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
 	
@@ -692,6 +692,7 @@
 		<p id="L1_name">{{ data['L1_name'] }}</p>
 		<p id="L1_url">{{ data['L1_url'] }}</p>
 		<p id="L2_name">{{ data['L2_name'] }}</p>
+		<p id="seo_l2_name">{{ data['seo_l2_name'] }}</p>
 		<p id="descPath">{{ data['L2Single_desc_path'] }}</p>
 		<p id="prevDescPath">{{ data['priv_L2Single_desc_path'] }}</p>
 		<p id="brand_name">{{ r_data['name_brand'] }}</p>
