@@ -7,7 +7,9 @@ function init() {
 }
 
 function getL2Exams(page_id=1) {
-    var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exams&page=${page_id}`;
+    var l2_exam = ($('#exam_filter input').val() || '').trim();
+    var args = l2_exam ? `l2_exam=${l2_exam}`: '';
+    var url = `/wl_admin/seo/l2_page_title_examname?action=get_l2_exams&page=${page_id}&${args}`;
     // #########################################################################
     // Update table data
     $.getJSON(url, function(response) {
@@ -43,7 +45,7 @@ function getL2Exams(page_id=1) {
                     <div class="text-muted">No Activity</div>
                 </div>`;
         }
-        $('#l2_exam_data .card-body').html(html_table);                         // Update table
+        $('#exam_table').html(html_table);                         // Update table
         $("#l2_exam_data .card-footer").html(html_footer);                      // Update footer
         $('#l2_exam_data').fadeIn();                                            // Fade-in card
     });
@@ -135,11 +137,6 @@ function submitL2ExamDetails(el, l2_id) {
     request_ds['l2_id'] = l2_id;
     request_ds[attribute_name] = attribute_value;
 
-    console.log(el);
-    console.log('attribute_name:', attribute_name);
-    console.log('attribute_value:', attribute_value);
-    console.log('request_ds:', request_ds);
-
     var url = '/wl_admin/seo/l2_page_title_examname';
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
@@ -155,6 +152,20 @@ function submitL2ExamDetails(el, l2_id) {
         generateAlert(false, "Something went wrong");
     });
 }
+
+function applyFilters(el) {
+    getL2Exams();
+}
+
+// Make filter form enter button to prevent default submit and choose get
+$('#exam_filter').parent().on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
 
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot

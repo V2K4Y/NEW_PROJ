@@ -24,6 +24,24 @@
                 <strong>Update Single Page: Title, Exam Name</strong>
             </div>
             <div class="card-body">
+                <!-- Filters -->
+                <form>
+                    <div class="row" id="exam_filter">
+                        <div class="col-sm-12 col-md-4 mb-2">
+                            <div class="callout callout-info mt-0">
+                                <small class="text-muted"> Search By L2 Name </small>
+                                <div class="input-group">
+                                    <input type="search" class="form-control" placeholder="Type Exam Name">
+                                    <button class="btn btn-square btn-primary" type="button" onclick="applyFilters()">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <div id="exam_table">
+                </div>
             </div>
             <div class="card-footer">
             </div>

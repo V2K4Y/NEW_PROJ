@@ -1211,6 +1211,20 @@ class SEO_L2PageTitleExamname(BaseHandler):
 
         elif action == 'get_l2_exams':
             page_no = int(self.get_argument('page'))
+            l2_exam = self.get_argument('l2_exam', None)
+
+            optional_q = []
+            optional_q_args = []
+            # CASE: L2_exam
+            if l2_exam:
+                q = 'L2.exam_name ILIKE $%s' % str(len(optional_q)+1)
+                l2_exam = '%'+l2_exam+'%'
+                optional_q.append(q); optional_q_args.append(l2_exam)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
             offset = (page_no - 1) * 50
             async with self.settings['pool'].acquire() as connection:
                 # Inner join needs to be done becuase there are abandoned L2s floating around which needs to be cleaned
@@ -1220,18 +1234,18 @@ class SEO_L2PageTitleExamname(BaseHandler):
                     FROM eg_exams AS L2 
                     INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
-                    WHERE L2.level=2
-                    '''
+                    WHERE L2.level=2 %s
+                    ''' % mod_optional_q
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.seo_page_title, L2.seo_exam_name
                     FROM eg_exams AS L2 
                     INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
-                    WHERE L2.level=2
+                    WHERE L2.level=2 %s
                     ORDER BY L0.popularity, L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (50, offset)
-                count = await connection.fetchval(q_count)
-                res = await connection.fetch(q_data)
+                    ''' % (mod_optional_q, 50, offset)
+                count = await connection.fetchval(q_count, *optional_q_args)
+                res = await connection.fetch(q_data, *optional_q_args)
             DS = dict()
             DS['count'] = count
             DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name']) for _ in res]
