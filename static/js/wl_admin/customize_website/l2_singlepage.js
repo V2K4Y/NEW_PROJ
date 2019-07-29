@@ -192,18 +192,6 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
     }
 }
 
-function removeInlineCssFromText(el) {
-    // Remove inline css from text-editor when paste event occur.
-    // trumbowyg editor provides a way to do the same but to use this option, we need to define a font size in CSS.
-    // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
-    var pasted_text = el.clipboardData.getData('text');
-    var style_issue_cleaned = pasted_text.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
-    // Make table responsive by adding 'table-responsive' class in parent <div> tag
-    style_issue_cleaned = style_issue_cleaned.replace(/<table(.*?)>((.|\s)*?)<\/table>/, '<div class="table-responsive"><table$1>$2</table></div>');
-    document.execCommand('insertText', false, style_issue_cleaned);
-    el.preventDefault();
-}
-
 function addMetaSlide(meta_tag = null, meta_data = null) {
     // Function to add single slide in the meta data card.
     // Additionally if the data is passed, it will fill the form elements with it
@@ -416,3 +404,40 @@ function generateAlert(status, msg) {
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
+
+function removeInlineCssFromText(el) {
+    // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enable when 'toggle to editor' will be clicked
+    var pasted_text = el.clipboardData.getData('text');
+    var style_issue_cleaned = cleanHtml(pasted_text);
+    document.execCommand('insertText', false, style_issue_cleaned);
+    el.preventDefault();
+}
+
+function cleanHtml(html) {
+    // Remove inline css from text-editor when paste event occur on trumbowyg editor. 
+    // Trumbowyg editor will be enable if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
+    // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
+    // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
+    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    // Make table responsive by adding 'table-responsive' class in parent <div> tag
+    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/, '<div class="table-responsive"><table$1>$2</table></div>');
+    return html;
+}
+
+$.extend(true, $.trumbowyg, {
+    plugins: {
+        cleanPaste: {
+            init: function (trumbowyg) {
+                // this will clean the inserted contents, it does a compare, before and after paste to determine the pasted contents
+                trumbowyg.pasteHandlers.push(function () {
+                    setTimeout(function () {
+                        try {
+                            trumbowyg.$ed.html(cleanHtml(trumbowyg.$ed.html()));
+                        } catch (c) {
+                        }
+                    }, 0);
+                });
+            }
+        }
+    }
+});
