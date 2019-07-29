@@ -1209,23 +1209,17 @@ class SEO_L2PageTitleExamname(BaseHandler):
         if action is None:
             self.render("wl_admin/seo/l2_page_title_exam_name.html", rdata=self.eg_hosttable_meta)
 
-        elif action == 'get_l2_exam_name':
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT id, exam_name FROM eg_exams WHERE level=2 ORDER BY exam_name;"
-                res = await connection.fetch(q)
-                DS = [(_['id'], _['exam_name']) for _ in res]
-            self.write_api_response(DS)
-
-        elif action == 'get_l2_exam_details':
+        if action == 'get_l2_exam_details':
             page_no = int(self.get_argument('page'))
-            l2_exam_id = self.get_argument('l2_exam_id', None)
+            l2_exam = self.get_argument('l2_exam', None)
 
             optional_q = []
             optional_q_args = []
             # CASE: L2_exam
-            if l2_exam_id:
-                q = 'L2.id = $%s' % str(len(optional_q)+1)
-                optional_q.append(q); optional_q_args.append(int(l2_exam_id))
+            if l2_exam:
+                q = 'L2.exam_name ILIKE $%s' % str(len(optional_q)+1)
+                l2_exam = '%'+l2_exam+'%'
+                optional_q.append(q); optional_q_args.append(l2_exam)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)

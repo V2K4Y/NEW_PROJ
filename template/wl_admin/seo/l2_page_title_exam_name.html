@@ -28,16 +28,14 @@
                 <div class="row">
                     <div class="col-sm-12 col-md-4">
                         <div class="callout callout-info">
-                            <small class="text-muted">Search By L2 exam.</small><br>
-                            <select class="form-control" name="l2_exam" id="l2_exam" onchange="applyFilters()">
-                            </select>
+                            <small class="text-muted"> Search By L2 Exam </small>
+                            <div class="input-group">
+                                <input type="search" class="form-control" placeholder="Type Exam Name" onkeyup="applyFilters(this.value)">
+                                <div class="input-group-append">
+                                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-12 mb-3 text-center">
-                        <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
-                        <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
                     </div>
                 </div>
                 <div class="exam_table">
