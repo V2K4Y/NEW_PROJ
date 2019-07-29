@@ -9,6 +9,7 @@ function init() {
     $('.card_001').fadeIn(500);
     updateL0("L2");
     listAllExistingL2Desc();
+    initializeTrumbowygCleanHtmlPlugin();
 }
 
 function listAllExistingL2Desc(show_after_update=true) {
@@ -424,20 +425,23 @@ function cleanHtml(html) {
     return html;
 }
 
-$.extend(true, $.trumbowyg, {
-    plugins: {
-        cleanPaste: {
-            init: function (trumbowyg) {
-                // this will clean the inserted contents, it does a compare, before and after paste to determine the pasted contents
-                trumbowyg.pasteHandlers.push(function () {
-                    setTimeout(function () {
-                        try {
-                            trumbowyg.$ed.html(cleanHtml(trumbowyg.$ed.html()));
-                        } catch (c) {
-                        }
-                    }, 0);
-                });
+function initializeTrumbowygCleanHtmlPlugin() {
+    // trumbowyg plugin to clean html on paste event.
+    // this will clean the inserted contents, it does a compare, before and after paste to determine the pasted contents
+    $.extend(true, $.trumbowyg, {
+        plugins: {
+            cleanPaste: {
+                init: function (trumbowyg) {
+                    trumbowyg.pasteHandlers.push(function () {
+                        setTimeout(function () {
+                            try {
+                                trumbowyg.$ed.html(cleanHtml(trumbowyg.$ed.html()));
+                            } catch (c) {
+                            }
+                        }, 0);
+                    });
+                }
             }
         }
-    }
-});
+    });
+}
