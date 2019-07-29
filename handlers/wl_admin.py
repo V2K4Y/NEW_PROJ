@@ -3167,7 +3167,6 @@ class ajaxPaymentActivity(BaseHandler):
     @userLevel5
     async def post(self):
         action = self.get_argument('action')
-        data = escape.json_decode(self.request.body.decode('utf-8'))
         '''
         Incoming data is of following format:
             • from_date
@@ -3182,12 +3181,10 @@ class ajaxPaymentActivity(BaseHandler):
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
 
-        from_date = data['from_date']
-        to_date = data['to_date']
-        min_amount = data['min_amount']
-        max_amount = data['max_amount']
-        transaction_id = data['transaciton_id']
-        user_info = data['user_info']
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        transaction_id = self.get_body_argument('transaciton_id')
+        user_info = self.get_body_argument('user_info')
 
         ###################################################
         optional_q = []
@@ -3201,13 +3198,6 @@ class ajaxPaymentActivity(BaseHandler):
             q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
             to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(to_date)
-        # CASE: Amount
-        if min_amount:
-            q = 'PT.amount >= $%s' % str(len(optional_q)+1)
-            optional_q.append(q); optional_q_args.append(min_amount)
-        if max_amount:
-            q = 'PT.amount <= $%s' % str(len(optional_q)+1)
-            optional_q.append(q); optional_q_args.append(max_amount)
         # CASE: Transaction
         if transaction_id:
             transaction_id = '%' + transaction_id + '%'
@@ -3218,7 +3208,7 @@ class ajaxPaymentActivity(BaseHandler):
             if user_info.isdigit():
                 q = 'EU.user_phone ILIKE $%s' % str(len(optional_q) + 1)
             else:
-                q = 'EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+                q = '(EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
             user_info = '%'+user_info+'%'
             optional_q.append(q); optional_q_args.append(user_info)
 
@@ -3244,7 +3234,7 @@ class ajaxPaymentActivity(BaseHandler):
             return self.write_api_response(DS)
 
         if action == 'get_table_data':
-            page_no = int(data['page'])
+            page_no = int(self.get_body_argument('page'))
             offset = (page_no - 1) * 50
             async with self.settings['pool'].acquire() as connection:
                 q_count = '''

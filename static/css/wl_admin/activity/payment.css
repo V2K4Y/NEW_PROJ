@@ -41,3 +41,10 @@
 .canvasAreaWrapper {
     position: relative;
 }
+
+.cross {
+    margin-left: -25px; 
+    z-index: 1;
+    cursor: pointer;
+    background-color: white;
+}

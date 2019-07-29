@@ -61,7 +61,12 @@
                         <div class="col-sm-12 col-md-4">
                             <div class="callout callout-info">
                                 <small class="text-muted">Search By Date</small>
-                                <input type="text" class="form-control" id="date_filter" name="date_filter" autocomplete="off">
+                                <div class="input-group">
+                                    <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-12 col-md-4">
@@ -74,21 +79,6 @@
                             <div class="callout callout-info">
                                 <small class="text-muted">Search By Transaction ID</small><br>
                                 <input class="form-control" id="transaciton_id" name="transaciton_id">
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Until a better way to represent the below filters isn't realized, it's hidden even though the backend is ready -->
-                    <div class="row" style="display: none;">
-                        <div class="col-sm-12 col-md-4">
-                            <div class="callout callout-info">
-                                <small class="text-muted">Min Amount Per Transaction</small><br>
-                                <input type="number" class="form-control" id="min_amount" name="min_amount" />
-                            </div>
-                        </div>
-                        <div class="col-sm-12 col-md-4">
-                            <div class="callout callout-info">
-                                <small class="text-muted">Max Amount Per Transaction</small><br>
-                                <input type="number" class="form-control" id="max_amount" name="max_amount" />
                             </div>
                         </div>
                     </div>

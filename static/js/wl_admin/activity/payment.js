@@ -6,7 +6,7 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'min_amount', 'max_amount'];
+var SEARCH_FIELDS = ['transaciton_id', 'user_info'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
@@ -34,7 +34,7 @@ function getPaymentDetails(page_id=1) {
     // #########################################################################
     if(page_id == 1) {
         // Update graph only if its page 1
-       $.post(url+"?action=get_graph_data", JSON.stringify(request_ds), function(response) {
+       $.post(url+"?action=get_graph_data", request_ds, function(response) {
             function getDaysGapBetweenDate(from_date, to_date) {
                 from_date = new Date(from_date);
                 to_date = new Date(to_date);
@@ -83,7 +83,7 @@ function getPaymentDetails(page_id=1) {
     }
 
     // Update table data
-    $.post(url+"?action=get_table_data", JSON.stringify(request_ds), function(response) {
+    $.post(url+"?action=get_table_data", request_ds, function(response) {
         var json_data = response.result.data;
         if(json_data['paged_results'].length) {
             // Draw paginated data on table
@@ -124,13 +124,8 @@ function getPaymentDetails(page_id=1) {
 }
 
 function applyFilters() {
-    var request_ds = generateRequestDS();
-    // Make sure that at-least 1 filter is filled before initiating API call
-    if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
-        generateAlert(false, "Please choose at-least 1 filter !");
-    } else {
-        getPaymentDetails();
-    }
+    // If any filter is appliled, render graph and table data for that filter
+    getPaymentDetails();
 }
 
 function resetFilters() {
@@ -138,19 +133,15 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
-    // Undo the min, max attributes that were set on forms
-    $.each(SEARCH_FIELDS, function(_, html_id) {
-        $(`#${html_id}`).removeAttr('min').removeAttr('max');
-    });
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
 };
 
-function generateTableHTML(FILTER_DATA, page_id = null) {
+function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
-    $.each(FILTER_DATA, function (index, da) {
+    $.each(filter_data, function (index, da) {
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
@@ -260,11 +251,6 @@ function generateRequestDS() {
         if(!cleaned_val) {
             // empty should always be null
             cleaned_val = null;
-        } else {
-            // data awareness before sending to server
-            if(html_id == 'min_amount' || html_id == 'max_amount') {
-                cleaned_val = parseFloat(cleaned_val);
-            }
         }
         request_ds[html_id] = cleaned_val;
     });
@@ -281,16 +267,6 @@ function generateRequestDS() {
 }
 
 // ##################################### EVENT LISTENERS ##############################################
-
-// Safety precautions for values
-$("#min_amount").change(function () {
-    // Make sure "max amount" is not less than "min_amount"
-    $("#max_amount").attr('min', $("#min_amount").val());
-});
-$("#max_amount").change(function () {
-    // Make sure "min_amount" is not more than "max_amount"
-    $("#min_amount").attr('max', $("#max_amount").val());
-});
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
@@ -390,6 +366,11 @@ function getPaginationArrayWithDots(current, last) {
         }
     }
     return paginationData;
+}
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
 }
 
 function localDatetimeString(date) {
