@@ -272,16 +272,6 @@ function generateRequestDS() {
 
 // ##################################### EVENT LISTENERS ##############################################
 
-// Safety precautions for values
-// $("#min_amount").change(function () {
-//     // Make sure "max amount" is not less than "min_amount"
-//     $("#max_amount").attr('min', $("#min_amount").val());
-// });
-// $("#max_amount").change(function () {
-//     // Make sure "min_amount" is not more than "max_amount"
-//     $("#min_amount").attr('max', $("#max_amount").val());
-// });
-
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
