@@ -133,10 +133,6 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
-    // Undo the min, max attributes that were set on forms
-    $.each(SEARCH_FIELDS, function(_, html_id) {
-        $(`#${html_id}`).removeAttr('min').removeAttr('max');
-    });
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
