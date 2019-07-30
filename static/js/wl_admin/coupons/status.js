@@ -4,10 +4,17 @@
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};    // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_PRICE = {};      // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
 
+var LINE_CHART_DATASETS = {                                     // Dataset to store API data for coupon_usage line-chart
+    'coupon_usage': {},
+    'available_coupon': {},
+};
+var LINE_CHART_INSTANCE = null;                                 // Holds the chart.js refernce for line chart
+
 window.onload = init();
 
 function init() {
     initializePurchasableCouponGroupsDetails();             // Initialize the data in global variable
+    drawCouponUsageGraph();
     getCouponStatus();
     loadPurchasableCouponGroups();
 
@@ -16,6 +23,167 @@ function init() {
     if(tst && (Date.now() - parseInt(tst)) <= 5000 ) {
         generateAlert(true, "Coupons purchased successfully !");
     }
+}
+
+function drawCouponUsageGraph() {
+    function getDaysGapBetweenDate(from_date, to_date) {
+        from_date = new Date(from_date);
+        to_date = new Date(to_date);
+        return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+    }
+
+    function aggregateDataByDate(filter_data, dataset, unit) {
+        // Function to make coupon usage dataset according to unit
+        // Based on the unit passed it aggregates the value for that period, for meaningful data plotting
+        // value is coupon for coupon usage dataset
+        function unitFunctionMap(unit, date) {
+            return moment(date).startOf(unit).format('YYYY-MM-DD');
+        }
+        var prev_value = 0;
+        var prev_date = undefined, current_date=undefined;
+        $.each(filter_data, function (_, data) {
+            current_date = unitFunctionMap(unit, data[0]);
+            if(prev_date != current_date) {
+                if(prev_date != undefined) {
+                    dataset['data'].push(prev_value);
+                    dataset['date'].push(prev_date);
+                }
+                prev_date = current_date;
+                prev_value = 0;
+            }
+            prev_value += data[1];     // aggregate date of same year/month/day.
+        });
+        dataset['data'].push(prev_value);
+        dataset['date'].push(prev_date);
+    }
+
+    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_usage_graph_data";
+    $.get(url, function(resp) {
+        var api_response = resp.result.data;
+        if(api_response.length) {
+            // dataset is sorted in reverse chronological order.
+            var to_date = api_response[0][0];
+            var from_date = api_response[api_response.length - 1][0];
+            // ###############################################
+            var unit = null, date_format =null;
+            // Get days gap between initial & final transaction to decide the unit of x-axis
+            var no_of_days = getDaysGapBetweenDate(from_date, to_date);
+            if(no_of_days > 365) {
+                // Graph will be draw according to year;
+                date_format = 'YYYY';
+                unit = 'year';
+            } else if(no_of_days > 31) {
+                // Graph will be draw according to month
+                date_format = 'MMM YYYY';
+                unit = 'month';
+            } else {
+                // Graph will be draw according to day.
+                date_format = 'MMM D';
+                unit = 'day';
+            }
+
+            var coupon_usage = {
+                'data': [],
+                'date': [],
+            };
+            aggregateDataByDate(api_response, coupon_usage, unit);
+            // Getting data for available coupon for each date of coupon usage
+            url = `/api/v1/wl_admin/ajax_coupons?action=get_available_coupon`;
+            $.post(url, JSON.stringify(coupon_usage['date']), function(resp) {
+                if(resp.status) {
+                    var available_coupon = {
+                        'data': resp.result.data.available_coupon,
+                    };
+                    LINE_CHART_DATASETS = {
+                        'coupon_usage': coupon_usage,
+                        'available_coupon': available_coupon,
+                    };
+                    drawCouponUsageLineChart(unit, date_format);
+                }
+            });
+        } else {
+            $("#coupon_usage_graph").fadeIn();
+            $("#coupon_usage_graph .canvasAreaWrapper").fadeOut();     // Hide canvass
+            $("#coupon_usage_graph .no_data").fadeIn(500);             // Show no-data message
+        }
+    });
+}
+
+function drawCouponUsageLineChart(unit, date_format) {
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+    // Showing graph initially makes the graph animation visible
+    $("#coupon_usage_graph").fadeIn();
+    $('#coupon_usage_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#coupon_usage_graph .no_data').hide();                  // Hide no-data message
+    if (LINE_CHART_INSTANCE != null) {
+        // To update the current graph, its important to destroy the original
+        LINE_CHART_INSTANCE.destroy();
+    }
+    /*
+    Also the width of graph has to be adjusted to prevent too much cluttering of points.
+    And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
+        1. Squeezing away the width when point are very low
+        2. Prevents adding scrollbar when not required
+    Regarding height we explicitly set it, to ensure a consistent look.
+    */
+    var width = LINE_CHART_DATASETS.coupon_usage['data'].length;
+    var labels = LINE_CHART_DATASETS.coupon_usage['date'];
+    var datasets =  [
+        {
+            "label": "Coupon Usage",
+            "data": LINE_CHART_DATASETS.coupon_usage['data'],
+            "fill": false,
+            "borderColor": "rgb(75, 192, 192)",
+        }, 
+        {
+            "label": "Available Coupons",
+            "data":  LINE_CHART_DATASETS.available_coupon['data'],
+            "fill": false,
+            "borderColor": "#fe5a1d",
+        },
+    ];
+
+    var points_area_constant = 10;
+    var canvass_width = points_area_constant * width;
+    var container_width = $('#coupon_usage_graph').width();
+    if (canvass_width > container_width) {
+        $('#coupon_usage_graph .canvasAreaWrapper').css('width', canvass_width);
+    } else {
+        // This is also important when graph is re-drawn, so that original bigger width can be reduced
+        $('#coupon_usage_graph .canvasAreaWrapper').css('width', container_width);
+    }
+    // Explicit height setting
+    $('#coupon_usage_graph canvas').prop('height', 300);
+    // Prepare chart
+    LINE_CHART_INSTANCE = new Chart($('#coupon_usage_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: datasets,
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                intersect: false
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
 }
 
 function getCouponStatus() {
