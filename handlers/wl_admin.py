@@ -3324,15 +3324,7 @@ class ajaxStudentActivity(BaseHandler):
     @userLevel6
     async def get(self):
         action = self.get_argument('action')
-        if action == "get_android_devices":
-            android_device = '%'+'android'+'%'
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT DISTINCT xda_device FROM eg_%s_users WHERE xda_device LIKE $1" % self.eg_hosttable_prefix
-                res = await connection.fetch(q, android_device)
-            DS = [str(x['xda_device']) for x in res]
-            self.settings['log'].info(" ## DB_CALL: Gathering android device")
-
-        elif action == "get_student_test_details":
+        if action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''

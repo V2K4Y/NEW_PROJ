@@ -55,7 +55,8 @@
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Date</small><br>
                                         <div class="input-group">
-                                            <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                                            <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                            <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
                                             <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
                                                 <i class="cui-circle-x" style="font-size: 1.2em;"></i>
                                             </span>
@@ -82,8 +83,7 @@
                                 <div class="col-sm-12 offset-md-4 col-md-4" style="display: none;">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Android Package</small><br>
-                                        <select class="form-control" id="android_device" name="android_device" onchange="applyFilters();">
-                                        </select>
+                                        <input class="form-control" type="search" id="android_device" name="android_device">
                                     </div>
                                 </div>
                                 <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
