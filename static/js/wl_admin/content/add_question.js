@@ -4,6 +4,7 @@ window.onload = init_onload();
 
 function init_onload() {
     updateL0('L5_Section');
+    initializeTrumbowygCleanHtmlPlugin();
     $('.card_001').fadeIn(500);
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         for(var key in json_data)
@@ -170,7 +171,7 @@ function add5thOption() {
                 <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 5
             </div>
             <div class="option_textarea">
-                <textarea name="option4" id="editable-option4" required></textarea>
+                <textarea name="option4" id="editable-option4" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
             </div>
         </div>
         `;
@@ -249,7 +250,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 1
         </div>
         <div class="option_textarea">
-            <textarea name="option0" id="editable-option0" required></textarea>
+            <textarea name="option0" id="editable-option0" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
         </div>
     </div>
     <div>
@@ -257,7 +258,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 2
         </div>
         <div class="option_textarea">
-            <textarea name="option1" id="editable-option1" required></textarea>
+            <textarea name="option1" id="editable-option1" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
         </div>
     </div>
     <div>
@@ -265,7 +266,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 3
         </div>
         <div class="option_textarea">
-            <textarea name="option2" id="editable-option2" required></textarea>
+            <textarea name="option2" id="editable-option2" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
         </div>
     </div>
     <div>
@@ -273,7 +274,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 4
         </div>
         <div class="option_textarea">
-            <textarea name="option3" id="editable-option3" required></textarea>
+            <textarea name="option3" id="editable-option3" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
         </div>
     </div>`;
     $('#add_options').html(html);
@@ -397,4 +398,44 @@ function allowRange() {
         $('.max_ans').fadeOut(500);
         $('#max_ans').val($('#min_ans').val());
     }
+}
+
+function removeInlineCssFromTextOnPasteEvent(el) {
+    // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enabled when 'toggle to editor' will be clicked
+    var pasted_text = el.clipboardData.getData('text');
+    var style_issue_cleaned = cleanHtml(pasted_text);
+    document.execCommand('insertText', false, style_issue_cleaned);
+    el.preventDefault();
+}
+
+function cleanHtml(html) {
+    // Remove inline css from text-editor when paste event occur on trumbowyg editor. 
+    // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
+    // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
+    // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
+    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    // Make table responsive by adding 'table-responsive' class in parent <div> tag
+    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/, '<div class="table-responsive"><table$1>$2</table></div>');
+    return html;
+}
+
+function initializeTrumbowygCleanHtmlPlugin() {
+    // trumbowyg plugin to clean html on paste event.
+    // this will clean the inserted contents, it does a compare, before and after paste to determine the pasted contents
+    $.extend(true, $.trumbowyg, {
+        plugins: {
+            cleanPaste: {
+                init: function (trumbowyg) {
+                    trumbowyg.pasteHandlers.push(function () {
+                        setTimeout(function () {
+                            try {
+                                trumbowyg.$ed.html(cleanHtml(trumbowyg.$ed.html()));
+                            } catch (c) {
+                            }
+                        }, 0);
+                    });
+                }
+            }
+        }
+    });
 }

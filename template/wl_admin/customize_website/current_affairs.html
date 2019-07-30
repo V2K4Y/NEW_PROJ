@@ -130,7 +130,7 @@
                                 <div class="textbox_heading">
                                     <button class="btn btn-sm btn-primary" id="toggle_editor" type="button" onclick="toggleEditor();">Toggle to HTML</button>
                                 </div>
-                                <textarea id="current_affair_desc" name="current_affair_desc" required>
+                                <textarea id="current_affair_desc" name="current_affair_desc" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>
                                 </textarea>
                                 <div class="small text-muted">Supports HTML tags</div>
                             </div>
