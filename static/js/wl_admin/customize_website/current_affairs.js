@@ -395,35 +395,3 @@ function removeInlineCssFromTextOnPasteEvent(el) {
     document.execCommand('insertText', false, style_issue_cleaned);
     el.preventDefault();
 }
-
-function cleanHtml(html) {
-    // Remove inline css from text-editor when paste event occur on trumbowyg editor. 
-    // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
-    // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
-    // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
-    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
-    // Make table responsive by adding 'table-responsive' class in parent <div> tag
-    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/, '<div class="table-responsive"><table$1>$2</table></div>');
-    return html;
-}
-
-function initializeTrumbowygCleanHtmlPlugin() {
-    // trumbowyg plugin to clean html on paste event.
-    // this will clean the inserted contents, it does a compare, before and after paste to determine the pasted contents
-    $.extend(true, $.trumbowyg, {
-        plugins: {
-            cleanPaste: {
-                init: function (trumbowyg) {
-                    trumbowyg.pasteHandlers.push(function () {
-                        setTimeout(function () {
-                            try {
-                                trumbowyg.$ed.html(cleanHtml(trumbowyg.$ed.html()));
-                            } catch (c) {
-                            }
-                        }, 0);
-                    });
-                }
-            }
-        }
-    });
-}
