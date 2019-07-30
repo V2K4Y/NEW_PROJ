@@ -380,7 +380,7 @@ class Offers(BaseHandler):
                     'packages': []
                 }
             # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])]]
+            pack_info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
             DS[offer_id]['packages'].append(pack_info)
         self.write_api_response(DS)
 
