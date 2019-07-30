@@ -258,9 +258,9 @@
 				</div>
 				{% if r_data['id'] == 89 %}
 				<div class="row" ng-show="allVerticalData.length>0">
-					<div class="col-sm-12 col-md-12" ng-repeat="vDataL0 in allVerticalData" ng-init="vDataL0Index = $index">
-						<h3><b ng-bind="vDataL0.name"></b></h3>
-						<div class="tab-content">
+					<div class="col-sm-12 col-md-12 jp_margin" ng-repeat="vDataL0 in allVerticalData" ng-init="vDataL0Index = $index">
+						<h3 class="Jp_heading"><b ng-bind="vDataL0.name"></b></h3>
+						<div class="tab-content jp_content">
 							<div class="tab-pane fade in active" ng-repeat="l1Name in vDataL0.L1">
 								<div class="col-sm-12 col-md-12">
 									<h4 class="vL1_data"><b ng-bind="l1Name.name"></b></h4>
