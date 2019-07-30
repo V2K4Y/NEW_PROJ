@@ -171,7 +171,7 @@ function add5thOption() {
                 <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 5
             </div>
             <div class="option_textarea">
-                <textarea name="option4" id="editable-option4" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+                <textarea name="option4" id="editable-option4" required></textarea>
             </div>
         </div>
         `;
@@ -250,7 +250,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 1
         </div>
         <div class="option_textarea">
-            <textarea name="option0" id="editable-option0" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+            <textarea name="option0" id="editable-option0" required></textarea>
         </div>
     </div>
     <div>
@@ -258,7 +258,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 2
         </div>
         <div class="option_textarea">
-            <textarea name="option1" id="editable-option1" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+            <textarea name="option1" id="editable-option1" required></textarea>
         </div>
     </div>
     <div>
@@ -266,7 +266,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 3
         </div>
         <div class="option_textarea">
-            <textarea name="option2" id="editable-option2" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+            <textarea name="option2" id="editable-option2" required></textarea>
         </div>
     </div>
     <div>
@@ -274,7 +274,7 @@ function add_template_1() {
             <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 4
         </div>
         <div class="option_textarea">
-            <textarea name="option3" id="editable-option3" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+            <textarea name="option3" id="editable-option3" required></textarea>
         </div>
     </div>`;
     $('#add_options').html(html);
@@ -398,14 +398,6 @@ function allowRange() {
         $('.max_ans').fadeOut(500);
         $('#max_ans').val($('#min_ans').val());
     }
-}
-
-function removeInlineCssFromTextOnPasteEvent(el) {
-    // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enabled when 'toggle to editor' will be clicked
-    var pasted_text = el.clipboardData.getData('text');
-    var style_issue_cleaned = cleanHtml(pasted_text);
-    document.execCommand('insertText', false, style_issue_cleaned);
-    el.preventDefault();
 }
 
 function cleanHtml(html) {
