@@ -203,8 +203,6 @@ function createGraph(sales_graph_ds, date_format, unit) {
         // This is also important when graph is re-drawn, so that original bigger width can be reduced
         $('.canvasAreaWrapper').css('width', container_width);
     }
-    // Explicit height setting
-    $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
     var myLineChart = new Chart($('#card_transactions_graph canvas'), {
         responsive: true,
