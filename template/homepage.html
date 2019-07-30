@@ -256,6 +256,34 @@
 						<div class="tst_border_line"></div>
 					</div>
 				</div>
+				{% if r_data['id'] == 89 %}
+				<div class="row" ng-show="allVerticalData.length>0">
+					<div class="col-sm-12 col-md-12" ng-repeat="vDataL0 in allVerticalData" ng-init="vDataL0Index = $index">
+						<h3><b ng-bind="vDataL0.name"></b></h3>
+						<div class="tab-content">
+							<div class="tab-pane fade in active" ng-repeat="l1Name in vDataL0.L1">
+								<div class="col-sm-12 col-md-12">
+									<h4 class="vL1_data"><b ng-bind="l1Name.name"></b></h4>
+								</div>
+								<div class="col-sm-12 col-md-12">
+									<div id="test_engg" class="exam_nametabcontent">
+										<div class="test_series_exam_tab">
+											<a class="tst_series_exam Vtst_series_exam l2_animation" target="_self" ng-repeat="l2Data in l1Name.L2" ng-href="{{!l2Data[1]}}" style="height:{{!l2Data[3]?'154px':''}}">
+												<span>
+													<img ng-src="{{!l2Data[3]}}" class="img-responsive">
+													<h4 ng-bind="l2Data[0]"></h4>
+													<hr>
+													<!-- <p><span ng-bind="l2Data[2]"></span> Tests</p> -->
+												</span>
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				{% else %}
 				<div class="row" ng-show="allData.L0.length>0">
 					<div class="col-sm-12 col-md-12">
 						<ul class="nav nav-tabs Onln_TS_Name">
@@ -293,6 +321,7 @@
 						</div>
 					</div>
 				</div>
+				{% end %}
 			</div>
 		</div>
 		{% if r_data['id'] == 69 %}

@@ -95,6 +95,9 @@
         $scope.currentSearchHref = "";
         $scope.currentAffairsData = [];
         $scope.singleCAdata = [];
+        $scope.allVerticalData = {};
+        $scope.verticalActiveL2 = [];
+        $scope.vCurrentL1Index = [];
 
         $scope.goToScroll = function () {
             var t = 100;
@@ -108,6 +111,9 @@
             $scope.getOfferData();
             $scope.getCurrentAffairsData();
             $scope.getData("GET", "/api/v1/ecatalog/L0", "all", 0);
+            if(location.host == 'testseries.javatpoint.com') {
+                $scope.getVerticalData();
+            }
         }
         $scope.getData = function (method, url, type, indexId) {
             $scope.homeAjaxLoading = true;
@@ -172,6 +178,13 @@
                 $scope.goToScroll();
             }
             l1Clicked = false;
+        }
+        $scope.getVerticalData = function () {
+            $scope.homeAjaxLoading = true;
+            $http.get('static/json/homepage_vertical_design/89.json').then(function(response) {
+                $scope.allVerticalData = response.data;
+                $scope.homeAjaxLoading = false;
+            });
         }
         $scope.examAjaxSearch = function (arg, e) {
             if (!arg) {
