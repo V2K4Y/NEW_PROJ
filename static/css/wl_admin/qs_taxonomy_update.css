@@ -1,3 +1,7 @@
 .taxonomy_body select {
     background: none;
 }
+.trumbowyg-dropdown {
+    max-height: 300px;
+    overflow-y: auto;
+}
