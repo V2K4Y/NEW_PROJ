@@ -41,7 +41,6 @@
 .canvasAreaWrapper {
     position: relative;
     min-width: 500px;
-    height: 350px;
 }
 
 .cross {
