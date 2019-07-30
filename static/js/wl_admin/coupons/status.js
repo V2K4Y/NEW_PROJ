@@ -153,7 +153,7 @@ function drawCouponUsageLineChart(unit, date_format) {
         $('#coupon_usage_graph .canvasAreaWrapper').css('width', container_width);
     }
     // Explicit height setting
-    $('#coupon_usage_graph canvas').prop('height', 300);
+    $('#coupon_usage_graph canvas').prop('height', 200);
     // Prepare chart
     LINE_CHART_INSTANCE = new Chart($('#coupon_usage_graph canvas'), {
         responsive: true,
