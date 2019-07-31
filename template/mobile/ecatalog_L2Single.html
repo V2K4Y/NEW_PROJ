@@ -128,14 +128,14 @@
 															</div>
 															<div class="exam_course_test_paper_start" ng-if="paper[4] == 1">
 																<p class="lang_style">
-																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
+																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'" title="తెలుగు">తే</span><span ng-if="x=='5'" title="संस्कृत">सं</span></span>
 																</p>
 																<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Re attempt</a>
 																<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Start Test</a>
 															</div>
 															<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">
 																<p class="lang_style">
-																		<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
+																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'" title="తెలుగు">తే</span><span ng-if="x=='5'" title="संस्कृत">सं</span></span>
 																</p>
 																<a ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> Unlock</a>
 															</div>
