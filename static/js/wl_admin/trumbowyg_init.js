@@ -3,6 +3,7 @@
 //window.onload = init_trumbowyg();
 
 function init_trumbowyg(t_elements) {
+    initializeTrumbowygCleanHtmlPlugin();
     // initialize trumbowyg elements
     $.each(t_elements, function(_, elem_id) {
         $(elem_id).trumbowyg(createOption(elem_id));

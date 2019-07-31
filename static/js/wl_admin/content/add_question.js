@@ -4,7 +4,6 @@ window.onload = init_onload();
 
 function init_onload() {
     updateL0('L5_Section');
-    initializeTrumbowygCleanHtmlPlugin();
     $('.card_001').fadeIn(500);
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         for(var key in json_data)

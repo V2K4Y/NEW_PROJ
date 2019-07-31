@@ -8,7 +8,6 @@ window.onload = init();
 function init() {
     $('.card_001').fadeIn(500);
     updateL0("L2");
-    initializeTrumbowygCleanHtmlPlugin();
     listAllExistingL2Desc();
 }
 

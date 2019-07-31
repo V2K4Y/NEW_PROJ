@@ -13,7 +13,6 @@ function init() {
     $("#show_existing_current_affairs").fadeIn(500);
 
     updateL0("L0");                                                 // Update L0 Dropdown
-    initializeTrumbowygCleanHtmlPlugin();                           // Intialize Trumbowyg plugin
     init_trumbowyg(['#current_affair_desc']);                       // Initialize trumbowyg
     initializeSelect2Dropdpwn('l1_tag', 'Select Level 1  Tag');     // Make L1-tag dropdown editable
     initializeSelect2Dropdpwn('l2_tag', 'Select Level 2 Tags');     // Make L2-tags dropdown editables
