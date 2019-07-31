@@ -1329,3 +1329,11 @@ cursor: pointer;
   display: block;
   border: black;
 }
+.exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
+  padding: 5px 0;
+}
+@media (min-width:280px) and (max-width:767px){
+   .exam_course_test_paper_name h3,.tst_exam_topic_name_lft h3 {
+       padding: 4px 0;
+   }
+}
