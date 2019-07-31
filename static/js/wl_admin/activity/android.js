@@ -28,7 +28,7 @@ function updateGlobalBarChartDataset(days) {
     /* This function is to update the global data variable for "Android App Install vs. Signup" card that will be used to draw the paginated view of stacked bar chart */
 
     BAR_CHART_DATASETS = [];
-    var url = `/wl_admin/activity/android?action=user_installs&days=${days}`;
+    var url = `/wl_admin/activity/android?action=user_install_signup&days=${days}`;
 
     return new Promise((resolve, reject) => $.get(url, (resp) => {
         var api_response = resp.result.data;
@@ -64,7 +64,7 @@ function updateGlobalBarChartDataset(days) {
             }
             // It should be remebered that an android_package_name can occur multiple times
             array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
-            array_handle[1] += user_signups;
+            array_handle[1] += node[1];
             array_handle[2] = array_handle[0]-array_handle[1];
         });
 
@@ -76,10 +76,13 @@ function updateGlobalBarChartDataset(days) {
         $("#app_install_vs_signup_graph .pagination_display").html('');
 
         // Update app install last fetch information
-        var conertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-        var earliest_last_update = conertToTimestamp(api_response['earliest_last_update']);
-        var message = `Data old by: ${getTimeDifferenceFromCurrentTime(earliest_last_update)}`;
-        $('#google_play_data_last_fetch').html(message);
+        if(api_response['earliest_last_update'] != null) {
+            // It can be null when there is no data
+            var conertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+            var earliest_last_update = conertToTimestamp(api_response['earliest_last_update']);
+            var message = `Data old by: ${getTimeDifferenceFromCurrentTime(earliest_last_update)}`;
+            $('#google_play_data_last_fetch').html(message);
+        }
         resolve();
     }));
 }
@@ -331,10 +334,9 @@ function drawInstallSignupBarChart(plot_direction=0) {
                 maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             }
         });
-
     } else {
-        $('.bar_chart_arrow').parent().fadeOut();                       // Hide arrow container
-        $("#app_install_vs_signup_graph .pagination_display").fadeOut();        // Hide pagination container
+        $('.bar_chart_arrow').parent().fadeOut();                           // Hide arrow container
+        $("#app_install_vs_signup_graph .pagination_display").fadeOut();    // Hide pagination container
         $('#app_install_vs_signup_graph').fadeIn();                         // Show card
         $("#app_install_vs_signup_graph .canvasAreaWrapper").fadeOut();     // Hide canvass
         $("#app_install_vs_signup_graph .no_data").fadeIn(500);             // Show no-data message

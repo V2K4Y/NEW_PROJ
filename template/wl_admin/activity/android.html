@@ -34,8 +34,8 @@
                             Sort By : 
                             <select id="bar_chart_sort_param_dropdown" onchange="sortParamterChangeUpdateBarChart(this.value);">
                                 <option value="difference">Difference</option>
-                                <option value="app_install">Signup</option>
-                                <option value="app_signup">Payment</option>
+                                <option value="app_install">Install</option>
+                                <option value="app_signup">Signup</option>
                             </select>
                         </span>
                     </div>
@@ -44,7 +44,7 @@
             <div class="card-body">
                 <!-- This construct allows for scrolling -->
                 <div class="canvasWrapper">
-                    <div class="canvasAreaWrapper">
+                    <div class="canvasAreaWrapper" style="display:none;">
                         <canvas class="chartjs-render-monitor"></canvas>
                     </div>
                     <div style="display:none;" class="no_data text-center"></div>
