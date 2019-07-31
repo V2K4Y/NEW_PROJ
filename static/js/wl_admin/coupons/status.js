@@ -102,9 +102,9 @@ function drawCouponUsageGraph() {
                 }
             });
         } else {
-            $("#coupon_usage_graph").fadeIn();
-            $("#coupon_usage_graph .canvasAreaWrapper").fadeOut();     // Hide canvass
-            $("#coupon_usage_graph .no_data").fadeIn(500);             // Show no-data message
+            $("#coupon_usage_graph").css('opacity', '1');
+            $("#coupon_usage_graph .canvasAreaWrapper").hide();         // Hide canvass
+            $("#coupon_usage_graph .no_data").fadeIn();                 // Show no-data message
         }
     });
 }
@@ -112,7 +112,7 @@ function drawCouponUsageGraph() {
 function drawCouponUsageLineChart(unit, date_format) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     // Showing graph initially makes the graph animation visible
-    $("#coupon_usage_graph").fadeIn();
+    $("#coupon_usage_graph").css('opacity', '1');
     $('#coupon_usage_graph .canvasAreaWrapper').fadeIn();      // Show canvas
     $('#coupon_usage_graph .no_data').hide();                  // Hide no-data message
     if (LINE_CHART_INSTANCE != null) {
@@ -234,7 +234,7 @@ function getCouponStatus() {
                 </div>`;
         }
         $('#coupon_allotment_status .card-body').html(html);
-        $('#coupon_allotment_status').fadeIn(1000);             // Fade in card
+        $('#coupon_allotment_status').css('opacity', '1');
         // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
         // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
         function updateToolTip() {
@@ -267,7 +267,7 @@ function loadPurchasableCouponGroups() {
         });
         $('#coupon_group select').html(html);
         $('#coupon_group select').prop("selectedIndex", -1);
-        $('#coupon_purchase').fadeIn(1000);
+        $('#coupon_purchase').css('opacity', '1');
     });
 }
 

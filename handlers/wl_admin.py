@@ -2871,14 +2871,14 @@ class ajaxCoupons(BaseHandler):
         if action == 'get_coupon_usage_graph_data':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.date_created, COUNT(PT.coupon_id)::integer
+                    SELECT DATE_TRUNC('week', PT.date_created)::TEXT AS truncated_date, COUNT(PT.coupon_id)
                     FROM eg_%s_payment_transactions AS PT
                     WHERE PT.coupon_id IS NOT NULL
-                    GROUP BY  PT.date_created
-                    ORDER BY PT.date_created DESC;
+                    GROUP BY  truncated_date
+                    ORDER BY truncated_date DESC;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
-                data = [(str(_['date_created']), _['count']) for _ in res] 
+                data = [(_['truncated_date'], _['count']) for _ in res] 
             self.write_api_response(data)
 
         elif action == "get_coupon_status_data":
