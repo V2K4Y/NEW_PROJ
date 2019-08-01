@@ -3173,10 +3173,8 @@ class ajaxPaymentActivity(BaseHandler):
                 If not passed its considered to be time of first transaction recorded
             • to_date
                 If not passed its considered to be time of latest transaction recorded
-            • min_amount
-                If not passed query will not have this in argument (more efficient to have nothing than to compare with a default value)
-            • max_amount
-                If not passed query will not have this in argument (more efficient to have nothing than to compare with a default value)
+            • xda_device
+                If not passed query will not have this in argument
             • page (optional)
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
@@ -3185,6 +3183,7 @@ class ajaxPaymentActivity(BaseHandler):
         to_date = self.get_body_argument('to_date')
         transaction_id = self.get_body_argument('transaciton_id')
         user_info = self.get_body_argument('user_info')
+        xda_device = self.get_body_argument('xda_device')
 
         ###################################################
         optional_q = []
@@ -3211,6 +3210,11 @@ class ajaxPaymentActivity(BaseHandler):
                 q = '(EU.user_email ILIKE $%s OR EU.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
             user_info = '%'+user_info+'%'
             optional_q.append(q); optional_q_args.append(user_info)
+        # CASE: XDA Device
+        if xda_device:
+            q = 'PT.xda_device ILIKE $%s' % str(len(optional_q) + 1)
+            xda_device = '%'+xda_device+'%'
+            optional_q.append(q); optional_q_args.append(xda_device)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
@@ -3218,18 +3222,15 @@ class ajaxPaymentActivity(BaseHandler):
         ###################################################
 
         if action == 'get_graph_data':
-            q = '''
-                SELECT PT.amount::FLOAT, PT.date_created
-                FROM eg_%s_payment_transactions AS PT
-                INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                WHERE PT.coupon_id IS NULL %s
-                ORDER BY PT.date_created;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
             async with self.settings['pool'].acquire() as connection:
-                if mod_optional_q:
-                    results = await connection.fetch(q, *optional_q_args)
-                else:
-                    results = await connection.fetch(q)
+                q = '''
+                    SELECT PT.amount::FLOAT, PT.date_created
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                    WHERE PT.coupon_id IS NULL %s
+                    ORDER BY PT.date_created;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                results = await connection.fetch(q, *optional_q_args)
             DS = [(str(res['date_created']), res['amount']) for res in results]
             return self.write_api_response(DS)
 
@@ -3244,21 +3245,17 @@ class ajaxPaymentActivity(BaseHandler):
                     WHERE coupon_id IS NULL %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     WHERE PT.coupon_id IS NULL %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
-                if mod_optional_q:
-                    paged_results = await connection.fetch(q_data, *optional_q_args)
-                    count = await connection.fetchval(q_count, *optional_q_args)
-                else:
-                    paged_results = await connection.fetch(q_data)
-                    count = await connection.fetchval(q_count)
+                paged_results = await connection.fetch(q_data, *optional_q_args)
+                count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [[data['user_name'], data['user_phone'], data['user_email'], data['amount'], data['txnid'], str(data['date_created']), data['pack_name']] for data in paged_results]
+            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['date_created'], _['pack_name'], _['xda_device']] for _ in paged_results]
             DS['count'] = count
         self.write_api_response(DS)
 
