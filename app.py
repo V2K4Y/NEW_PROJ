@@ -118,6 +118,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/activity/payment_offline", handlers.wl_admin.PaymentOfflineActivity),
             (r"/wl_admin/activity/student", handlers.wl_admin.StudentActivity),
             (r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
+            (r"/wl_admin/activity/android", handlers.wl_admin.AndroidActivity),
             (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),

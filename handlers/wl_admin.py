@@ -1274,9 +1274,74 @@ class SEO_L2PageTitleExamname(BaseHandler):
         self.write_api_response(1)
 
 
+class AndroidActivity(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/activity/android.html", rdata=self.eg_hosttable_meta)
+        
+        # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+        days = int(self.get_argument('days'))
+        datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+        if days == 1:                                 # CASE: Yesterday
+            datetime_end = datetime_start               # Today 12 am at local timezone
+            datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
+        else:
+            datetime_end = getCurrentTime()             # Now at UTC timezone
+            datetime_start -= timedelta(days=days)      # Any previous date at 12 am
+
+        if action == 'user_install_signup':
+            response_ds = {
+                'user_installs': [],
+                'user_signups': [],
+                'earliest_last_update': None
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                # Extract user install insight of all apps in given timeframe
+                q = '''
+                    SELECT APP.android_package_name, APPI.user_installs, LAST_UPDATED_TABLE.last_updated
+                    FROM eg_googleplay_android_apps AS APP
+                    INNER JOIN (
+                        SELECT android_app_id, SUM(daily_user_installs) AS user_installs
+                        FROM eg_googleplay_android_apps_insight
+                        WHERE date_created BETWEEN $1 AND $2
+                        GROUP BY android_app_id
+                    ) AS APPI ON APPI.android_app_id = APP.ID
+                    INNER JOIN(
+                        SELECT DISTINCT ON (android_app_id) android_app_id, date_created AS last_updated
+                        FROM eg_googleplay_android_apps_insight
+                        WHERE date_created BETWEEN $1 AND $2
+                        ORDER BY android_app_id, date_created DESC
+                    ) AS LAST_UPDATED_TABLE ON LAST_UPDATED_TABLE.android_app_id = APP.ID;
+                    '''
+                results_user_installs = await connection.fetch(q, datetime_start, datetime_end)
+                response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
+
+                if len(results_user_installs) != 0:
+                    earliest_last_update = min(results_user_installs, key=lambda x: x['last_updated'])['last_updated']
+                    # Extract signup_distribution based on "earliest last update" of all apps in given timeframe
+                    # We are using "earliest last update" because we have signup information captured automatically but app install is dumped by external agents into database
+                    # Hence if the extrenal agent doesn't dumps for an app, we might end up with a data having more signups than install.
+                    # To capture this we are taking the lowest last update data of all apps in the timne-frame, otherwise we might need to pass data on a per-app-basis.
+                    # This designs is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
+                    q = '''
+                        SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, COUNT(1) AS user_signups
+                        FROM eg_%s_users AS EU
+                        WHERE date_created BETWEEN $1 AND $2
+                        GROUP BY (truncated_date, xda_device);
+                        ''' % (self.eg_hosttable_prefix)
+                    results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
+                    response_ds['user_signups'] = [(_['xda_device'], _['user_signups']) for _ in results_user_signup]
+                    response_ds['earliest_last_update'] = str(earliest_last_update)
+            return self.write_api_response(response_ds)
+
+
 ##################################################################################################
 ##################################################################################################
 # AJAX Handlers
+
 
 class ajaxClassroomGroups(BaseHandler):
     @userLevel5
@@ -2184,7 +2249,7 @@ class ajaxHomePage(BaseHandler):
     @userLevel7
     async def get(self):
         action = self.get_argument('action')
-        days = self.get_argument('days')
+        days = int(self.get_argument('days'))
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
@@ -2195,11 +2260,10 @@ class ajaxHomePage(BaseHandler):
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
-        if days == '1':                                 # CASE: Yesterday
+        if days == 1:                                 # CASE: Yesterday
             datetime_end = datetime_start               # Today 12 am at local timezone
             datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
         else:
-            days = int(days)
             datetime_end = getCurrentTime()             # Now at UTC timezone
             datetime_start -= timedelta(days=days)      # Any previous date at 12 am
 
@@ -2243,7 +2307,7 @@ class ajaxHomePage(BaseHandler):
             response_ds['exam_count'] = exam_count
             response_ds['exam_distribution'] = [(_['exam_name'], int(_['total'])) for _ in resp]
 
-        if action == 'signup_distribution' or action == 'all' or action == 'payment_vs_signup_graph':
+        if action in ['signup_distribution', 'payment_vs_signup_graph', 'all']:
             async with self.settings['pool'].acquire() as connection:
                 # extract data for signup_distribution
                 q = '''
@@ -2255,7 +2319,7 @@ class ajaxHomePage(BaseHandler):
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['signup_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
 
-        if action == 'payment_distribution' or action == 'all' or action == 'payment_vs_signup_graph':
+        if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
             async with self.settings['pool'].acquire() as connection:
                 # extract data for payment_distribution
                 q = '''
@@ -2267,7 +2331,7 @@ class ajaxHomePage(BaseHandler):
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['payment_distribution'] = {_['xda_device']: _['count'] for _ in resp}
 
-        if action == 'free_tests_attempted_distribution' or action == 'all':
+        if action in ['free_tests_attempted_distribution', 'all']:
             async with self.settings['pool'].acquire() as connection:
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = '''

@@ -131,7 +131,9 @@ function updateGlobalBarChartDataset(api_response) {
     BAR_CHART_DATASETS = [];
     aggregateDataByDeviceName(api_response);
     sortBarChartDataset();
-    $('#signup_payment_chart_pagination').val(`0|0`);                               // Reset range of device plotted to [0, 0]
+    // Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentBarChart()",
+    // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
+    $("#signup_payment_chart_pagination_display").html('');
 }
 
 function durationChangeUpdateBarChart(el) {
@@ -142,14 +144,17 @@ function durationChangeUpdateBarChart(el) {
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
         updateGlobalBarChartDataset(resp_data);
-        $("#signup_payment_chart_pagination_display").html('');                     // Pagination data should be emptied for graph re-draw.
         drawSignupPaymentBarChart();
     });
 }
 
 function sortParamterChangeUpdateBarChart() {
+    // STEP 1: Sort dataset based on new requirement
     sortBarChartDataset();
-    $("#signup_payment_chart_pagination_display").html('');                         // Pagination data should be emptied for graph re-draw.
+    // STEP 2: Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentBarChart()",
+    // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
+    $("#signup_payment_chart_pagination_display").html('');
+    // STEP 3: Plot stacked bar chart
     drawSignupPaymentBarChart();
 }
 
@@ -159,11 +164,11 @@ function sortBarChartDataset(value=null) {
     }
     BAR_CHART_DATASETS.sort(function(a, b) {
         if(value == 'signup') {
-            return b['value'][0] - a['value'][0];                                       // Sort by signup value
+            return b['value'][0] - a['value'][0];                                   // Sort by signup value
         } else if(value == 'payment') {
-            return b['value'][1] - a['value'][1];                                       // Sort by payment value
+            return b['value'][1] - a['value'][1];                                   // Sort by payment value
         } else {
-            return (b['value'][2] - a['value'][2]);                                     // Sort by differnce between signup and payment value
+            return (b['value'][2] - a['value'][2]);                                 // Sort by differnce between signup and payment value
         }
     });
 }
@@ -192,7 +197,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             // This implies that its the first page as no pagination data is present
             curr_page_number = 1;
         } else {
-            pagination_data = pagination_data.split('|');
+            pagination_data = pagination_data.split('/');
             curr_page_number = parseInt(pagination_data[0]);
         }
 
@@ -211,7 +216,6 @@ function drawSignupPaymentBarChart(plot_direction=0) {
         }
 
         /* STEP 2 - Update arrow display and pagination numbers on signup-payment bar-chart */
-        var left_arrow='.bar_chart_arrow:eq(0)', right_arrow='.bar_chart_arrow:eq(1)';
         if(total_pages == 1) {
             // Hide arrows parent container and pagination data
             $('.bar_chart_arrow').parent().fadeOut();
@@ -233,6 +237,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             $("#signup_payment_chart_pagination_display").fadeIn();
 
             // Update texture and event-listeners for arrows
+            var left_arrow='.bar_chart_arrow:eq(0)', right_arrow='.bar_chart_arrow:eq(1)';
             if(next_page_number > 1) {
                 arrowEnableDisable(left_arrow, true);
             } else {
