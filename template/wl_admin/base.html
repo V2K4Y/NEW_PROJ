@@ -71,11 +71,13 @@
                                     <i class="nav-icon cui-dollar"></i>Payment Activity
                                 </a>
                             </li>
+                            {% if rdata.get('whitelabel_priviledge_client') %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/activity/android">
-                                    <i class="nav-icon fa fa-android"></i></i>Android
+                                    <i class="nav-icon fa fa-android"></i></i>Android Activity
                                 </a>
                             </li>
+                            {% end %}
                             {% if rdata['ft_allow_offline_pay'] %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/activity/payment_offline">
