@@ -10,6 +10,10 @@ var PIE_CHART_DATASETS = {                                      // Dataset to st
     'payment_distribution': {},
     'free_tests_attempted_distribution': {}
 };
+var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
+    'payment_distribution': '/wl_admin/activity/payment',
+    'signup_distribution': '/wl_admin/activity/student',
+};
 
 var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar chart on single page of signup-payment bar-chart
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for signup-payment bar-chart
@@ -727,8 +731,7 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
 
 
 function redirectToStudentActivityPage(evt, el) {
-    // This function will redirect to student activity page with query arguments device and days.
-    // Currently its only called by event handler of singup device distribution only.
+    // This function will redirect to student/payment activity page with query arguments device and days.
     var id = $(el).parents('.card').attr('id'); 
     var canvas_wrapper_class = $(el).parent()[0].className; 
     var no_of_days = $(`#${id} .time_interval`).val();
@@ -740,7 +743,7 @@ function redirectToStudentActivityPage(evt, el) {
     } else {
         label = activePoints[0]._view.label;
     }
-    window.location = `/wl_admin/activity/student?primary_device=${PIE_CHART_CLICK_STATE_LABEL['signup_distribution'][0].trim()}&device=${label.trim()}&days=${no_of_days}`;
+    window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${PIE_CHART_CLICK_STATE_LABEL[id][0].trim()}&device=${label.trim()}&days=${no_of_days}`;
 }
 
 function toggleNodes(curr_wrapper_node, next_wrapper_node) {

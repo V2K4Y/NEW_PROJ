@@ -6,13 +6,14 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info'];
+var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
 
 function init() {
     initializeDateRangePicker();
+    updateFieldsByUrlArguments();
     getPaymentDetails();
 }
 
@@ -129,6 +130,8 @@ function applyFilters() {
 }
 
 function resetFilters() {
+    // Remove query arguments from URL
+    window.history.pushState({}, document.title, window.location.pathname);
     // Reset form values
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
@@ -142,6 +145,7 @@ function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
+       var device_name = deviceNameInterpret(da[7]);
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
@@ -155,6 +159,7 @@ function generateTableHTML(filter_data, page_id = null) {
                     <div>${localDatetimeString(da[5])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[5])}</div>
                 </td>
+                <td>${device_name}</td>
             </tr>`;
     });
     html = `
@@ -170,6 +175,7 @@ function generateTableHTML(filter_data, page_id = null) {
                         <th>Amount</th>
                         <th>TXNID</th>
                         <th>Date</th>
+                        <th>Payment Device</th>
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
@@ -286,6 +292,53 @@ $('form').on('keypress', function(e) {
 
 
 // ################################### UTILITY FUNCTIONS ##############################################
+
+function deviceNameInterpret(name) {
+    /*
+        This function has following properties:
+            1. If primary name is empty it returns "Unknown Device"
+            2. If secondary name is "-", it returns "unknown_android"
+    */
+    if(!name.trim())
+        return "Unknown Device";
+
+    var device_info_array = name.split('|');
+    var device_name = device_info_array[0].trim();
+    if(device_info_array.length == 1) {
+        return device_name;
+    }
+    // Below is needed when we are exclusively interested in secondary name of primary device
+    if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+        device_name += " : " + device_info_array[2];
+    } else {
+        device_name += " : unknown_device";
+    }
+    return device_name;
+}
+
+function updateFieldsByUrlArguments() {
+    function getUrlArgument(arg) {
+        var vars = {};
+        window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+            vars[key] = value;
+        });
+        if (arg in vars) {
+            return decodeURIComponent(vars[arg]);
+        }
+        return "";
+    }
+
+    var user = getUrlArgument('user');
+    var device = getUrlArgument('device');
+    var days = getUrlArgument('days');
+    $("#user_info").val(user);
+    if(device) {
+        $("#xda_device").val(device);
+    }
+    if(days) {
+        updateDatedaterangepickerValue(days);
+    }
+}
 
 function updateDatedaterangepickerValue(days=null) {
     // update daterange in daterangepicker
