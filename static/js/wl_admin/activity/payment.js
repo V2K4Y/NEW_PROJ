@@ -13,6 +13,7 @@ window.onload = init();
 
 function init() {
     initializeDateRangePicker();
+    updateFieldsByUrlArguments();
     getPaymentDetails();
 }
 
@@ -129,6 +130,8 @@ function applyFilters() {
 }
 
 function resetFilters() {
+    // Remove query arguments from URL
+    window.history.pushState({}, document.title, window.location.pathname);
     // Reset form values
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
@@ -311,6 +314,30 @@ function deviceNameInterpret(name) {
         device_name += " : unknown_device";
     }
     return device_name;
+}
+
+function updateFieldsByUrlArguments() {
+    function getUrlArgument(arg) {
+        var vars = {};
+        window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+            vars[key] = value;
+        });
+        if (arg in vars) {
+            return decodeURIComponent(vars[arg]);
+        }
+        return "";
+    }
+
+    var user = getUrlArgument('user');
+    var device = getUrlArgument('device');
+    var days = getUrlArgument('days');
+    $("#user_info").val(user);
+    if(device) {
+        $("#xda_device").val(device);
+    }
+    if(days) {
+        updateDatedaterangepickerValue(days);
+    }
 }
 
 function updateDatedaterangepickerValue(days=null) {
