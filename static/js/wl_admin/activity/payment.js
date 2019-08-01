@@ -1,10 +1,10 @@
 "use strict";
 
-var CONST_SEC = 1000;
-var CONST_MIN = CONST_SEC*60;
-var CONST_HOUR = CONST_MIN*60;
-var CONST_DAY = CONST_HOUR*24;
-var CONST_MONTH = CONST_DAY*30;
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
 
 var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device'];
 var TRANSACTION_GRAPH = null;
@@ -155,7 +155,7 @@ function generateTableHTML(filter_data, page_id = null) {
                 <td>${da[6]}</td>
                 <td>${da[3]}</td>
                 <td>${da[4]}</td>
-                <td>
+                <td style="min-width: 8em;">
                     <div>${localDatetimeString(da[5])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[5])}</div>
                 </td>
