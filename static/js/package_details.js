@@ -1,5 +1,8 @@
-(function(){	
-	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', function($scope, $sce, $http, $rootScope, $interval, $timeout){
+(function(){
+	TestSeries.config(['$locationProvider',function($locationProvider) {
+        $locationProvider.html5Mode(true);
+    }]);	
+	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
 		$scope.product = [];
 		$scope.totalPrice = 0;
 		$scope.couponApplied = false;
@@ -33,6 +36,10 @@
             return keyValue ? keyValue[2] : null;
         }
 		$scope.load = function () {
+			var couponQuery = $location.search();
+			if (couponQuery.q) {
+				$scope.applyCoupon(atob(couponQuery.q));
+			}
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'AddToCart');
 			}
