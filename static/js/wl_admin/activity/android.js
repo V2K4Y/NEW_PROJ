@@ -59,8 +59,8 @@ function updateGlobalBarChartDataset(days) {
             android_package_name = xdaDeviceNameToPackageName(node[0]);
             if(!android_package_name) return;
             if(!(android_package_name in package_index_in_dataset)) {
-                alert("Android app install data un-available");
-                throw "App Data un-available";
+                alert(`Android app install data un-available for "${android_package_name}"`);
+                throw `Android app install data un-available for "${android_package_name}"`;
             }
             // It should be remebered that an android_package_name can occur multiple times
             array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
@@ -342,6 +342,7 @@ function drawInstallSignupBarChart(plot_direction=0) {
         $("#app_install_vs_signup_graph .no_data").fadeIn(500);             // Show no-data message
     }
 }
+
 
 // ####################### UTILITY FUNCTIONS ##################################
 
