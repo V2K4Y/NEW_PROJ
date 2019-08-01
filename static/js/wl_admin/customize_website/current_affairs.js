@@ -386,3 +386,11 @@ function generateAlert(status, msg) {
     }
     $(".egAlertTop").fadeIn(700).delay(6000).fadeOut();
 }
+
+function removeInlineCssFromTextOnPasteEvent(el) {
+    // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enabled when 'toggle to editor' will be clicked
+    var pasted_text = el.clipboardData.getData('text');
+    var style_issue_cleaned = cleanHtml(pasted_text);
+    document.execCommand('insertText', false, style_issue_cleaned);
+    el.preventDefault();
+}
