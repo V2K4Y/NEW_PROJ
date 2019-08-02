@@ -829,7 +829,7 @@ body{
     color: #979797;
     font-size: 20px;
  }
- .S_offText_Second::before {
+ /* .S_offText_Second::before {
     display: inline-block;
     content: '';
     -webkit-border-radius: .375rem;
@@ -839,7 +839,7 @@ body{
     margin-right: .5rem;
     background-color: #717171;
     vertical-align: middle;
- }
+ } */
  .S_offText_Second {
     color: #727272;
     font-family: Roboto;
@@ -865,4 +865,11 @@ body{
         width: 20px;
         margin-top: 0px;
     }
+    .TS_paypal_add img {
+        margin: 10px auto 25px;
+        max-width: 100%;
+    }
+ }
+ .TS_paypal_add img {
+    margin: 25px auto 40px;
  }
