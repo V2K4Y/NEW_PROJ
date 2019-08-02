@@ -16,7 +16,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
-                  verifyrazorPayPostPayment, zeroAmountPrePayment)
+                  genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7
 from .sso_utils import allotActivationKeyFunc
 
@@ -1284,7 +1284,7 @@ class AndroidActivity(BaseHandler):
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         days = int(self.get_argument('days'))
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
-        if days == 1:                                 # CASE: Yesterday
+        if days == 1:                                   # CASE: Yesterday
             datetime_end = datetime_start               # Today 12 am at local timezone
             datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
         else:
@@ -3376,7 +3376,7 @@ class ajaxPaymentOfflineActivity(BaseHandler):
 
         if status == 2:
             # Previous connection should be released as "awaitPaymentSuccess" will start a new connection. Otherwise above changes won't be visible to new connection.
-            await awaitPaymentSuccess(self, trans_sess['txnid'], trans_sess['amount'])
+            await awaitPaymentSuccess(**genPaySuccessAttrs(self, trans_sess['txnid'], trans_sess['amount']))
 
         self.write_api_response(1)
 
