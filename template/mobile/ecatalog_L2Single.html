@@ -45,15 +45,15 @@
 								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')">Start free test</button>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
-									<h2 ng-bind="all_test.tests_available.toLocaleString('en-IN')"></h2>
+									<b ng-bind="all_test.tests_available.toLocaleString('en-IN')"></b>
 									<p>Test Available</p>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
-									<h2 ng-bind="all_test.tests_taken.toLocaleString('en-IN')"></h2>
+									<b ng-bind="all_test.tests_taken.toLocaleString('en-IN')"></b>
 									<p>Tests Taken</p>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
-									<h2 ng-bind="adjustStudentCount(all_test.students)"></h2>
+									<b ng-bind="adjustStudentCount(all_test.students)"></b>
 									<p>Students</p>
 							</div>
 					</div>

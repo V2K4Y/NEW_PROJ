@@ -202,10 +202,13 @@ h3.tst_banner_text {
   background-color: #e1e6f2
 }
 
-.tst_user_exam_nob h2 {
+.tst_user_exam_nob b {
   color: #ef3f3f;
   font-family: raleway-semibold;
-  font-size: 39px
+  font-size: 39px;
+  display: block;
+  margin-top: 20px;
+  margin-bottom: 10px;
 }
 
 .tst_user_exam_nob p {

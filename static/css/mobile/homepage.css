@@ -89,10 +89,15 @@ h3.mbH_tst_banner_text {
   padding: 0 5px;
   overflow: hidden;
 }
-.mbH_tst_user_exam_nob h2 {
+.mbH_tst_user_exam_nob b {
   color: #ef3f3f;
   font-family: raleway-semibold;
-  font-size: 16px
+  font-size: 16px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  line-height: 1.1;
+  font-weight: 500;
+  display: block;
 }
 .mbH_tst_user_exam_nob p {
   color: #9fabbb;

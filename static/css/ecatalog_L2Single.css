@@ -1292,12 +1292,14 @@ cursor: pointer;
   position: relative;
 }
 
-.tst_user_exam_nob h2 {
+.tst_user_exam_nob b {
   color: #fff;
   font-size: 36px;
   font-family: Roboto;
   font-weight: 700;
   margin: 0 0 7px 0;
+  display: block;
+  line-height: 1.1;
  }
  .tst_user_exam_nob {
   text-align: center;
