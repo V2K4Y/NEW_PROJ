@@ -1,0 +1,516 @@
+
+@font-face {
+  font-family: 'PT Sans caption';
+  font-style: normal;
+  font-weight: 400;
+  src: url(../pt-sans/PTS75F.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'PT Sans regular';
+  font-style: normal;
+  font-weight: 400;
+  src: url(../pt-sans/PTC55F.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+.MegaPkg_banner {
+	background: linear-gradient(#c92627,#f8693d);
+	border-bottom-right-radius: 381px;
+	padding: 90px 0 90px 0;
+	position: relative;
+}
+.MegaPkg_banner img {
+	position: absolute;
+	top: 20px;
+	right: 0;
+	width: 1200px;
+}
+.Mega_bannerText {
+    padding-left: 125px;
+}
+.MgPkg_TopHeading {
+    color: #fff;
+    font-size: 100px;
+    margin: 0 0;
+}
+.MgPkg_offText {
+	color: #f6ff00;
+	font-size: 100px;
+	font-family: 'BebasNeueRegular';
+	margin: 0 0 0 0;
+}
+.MgPkg_Exam_no {
+    margin: -14px 0 0 0;
+}
+.MgPkg_TopHeading,.MgPkg_Exam_no,.MgPkg_getText {
+	font-family: 'PT Sans caption';
+}
+.MgPkg_Exam_no,.MgPkg_getText {
+	font-family: 'PT Sans caption';
+	color: #fff;
+	font-size: 35px;
+}
+.MgPkg_detail {
+	margin: 50px 0 0 0;
+}
+.MgPkg_getText {
+	display: block;
+}
+.MgPkg_price {
+	font-family: 'BebasNeueRegular';
+	color: #fff;
+}
+.MgP_Disc_price {
+	font-size: 75px;
+}
+.MgP_crossLine {
+	font-size: 60px;
+	margin: 0 0 0 20px;
+}
+.MgP_crossLine{
+	position: relative;
+}
+.MgP_crossLine::after {
+	background: #e1292a;
+	content: "";
+	height: 3px;
+	left: 0;
+	position: absolute;
+	right: 0;
+	top: 48%;
+	transform: rotate(-8deg);
+	-webkit-transform: rotate(-8deg);
+}
+.MgPkg_getBtn {
+	background: #35d462;
+	font-family: 'PT Sans regular';
+	color: #fff;
+	font-size: 28px;
+	transition: .5s all ease;
+	margin: 35px 0 100px 0;
+	/*box-shadow: 5px 12px 13px 3px rgba(218, 251, 221, 0.14);*/
+}
+.MgPkg_getBtn:hover {
+	color: #fff;
+	background: #33bb59;
+}
+.with_MegaPackage {
+	background: url(../images/Right_blob.png) no-repeat;
+	background-position: right top;
+	margin: 230px 0 0 0;
+	padding: 90px 0 90px 0;
+	background-size: contain;
+}
+.MgPkg_FeatureTitle h3,.MgPkg_app_Heading,.testim_heading,.Pkg_faqHeading {
+	font-size: 45px;
+	font-weight: normal;
+}
+.MgPkg_FeatureTitle p,.MgPkg_listDesc p,.cmntSlider_list p ,.MgPkg_app_Text{
+	font-family: roboto;
+	font-size: 23px;
+	margin: 35px 0 15px 0;
+}
+.MgPkg_listDesc p,.cmntSlider_list p{
+	margin: 0px 0 15px 0;
+}
+.MgPkg_FeatureTitle h3,.MgPkg_FeatureTitle p,
+.MgPkg_listDesc p,.MgPkg_listDesc h3,.MgPkg_app_Heading,.MgPkg_app_Text{
+	color: #272727;
+}
+.MgPkg_FeatureTitle h3,.MgPkg_listDesc h3,.testim_heading,
+.Pkg_faqHeading,.MgPkg_app_Heading{
+	font-family: 'PT Sans caption';
+}
+.MgPkg_listDesc {
+	background: #fff;
+	padding: 20px 20px 20px 20px;
+	margin: 20px 20px 20px 20px;
+	box-shadow: 5px 12px 13px 3px rgba(185, 182, 182, 0.13);
+}
+.MgPkg_Feature_second {
+	margin-top: 40%;
+}
+.MgPkg_listDesc h3 {
+	margin: 10px 0 9px 0;
+	font-size: 28px;
+}
+.MgPkg_cmntSlider {
+	padding: 20px 0 8px 0 !important;
+	overflow: visible !important;
+}
+.cmntSlider_list {
+	background: #fff;
+	box-shadow: 5px 12px 13px 3px rgba(185, 182, 182, 0.13);
+	padding: 15px 15px 15px 15px;
+	margin: 10px 15px 25px 15px;
+	height: 302px;
+}
+.cmntSlider_list:hover {
+	box-shadow: 5px 12px 13px 3px rgba(115, 115, 115, 0.13);
+}
+.cmntSlider_list img {
+	height: 70px;
+	margin: 0px auto 0px;
+}
+.stu_cmntSlide .lSPager.lSpg {
+	display: none;
+}
+.testim_heading,.Pkg_faqHeading {
+	text-align: center;
+	padding: 24px 0 29px 0;
+	margin: 0 0 15px 0;
+}
+.testim_heading {
+	background: url(../images/icon5.png) no-repeat;
+	background-position: center;
+	background-size: contain;
+}
+.cmntSlider_list p {
+	text-align: center;
+	font-size: 18px;
+	margin: 12px 0 15px 0;
+}
+.MegaPkg_faq{
+	background: url(../images/Left_blob.png) no-repeat;
+	background-position: left top;
+	padding: 90px 0 90px 0;
+	background-size: contain;
+}
+.accordion-container {
+	position: relative;
+	height: auto;
+	margin: 110px auto 80px;
+	box-shadow: 2px 0 7px 6px rgba(185, 182, 182, 0.13);
+	background: #fff;
+}
+.Pkg_faqHeading {
+    margin: 0;
+    border: 1px solid #e4e4e4;
+    padding: 20px 0 24px 0;
+}
+.set{
+	position: relative;
+	width: 100%;
+	height: auto;
+	font-family: Roboto;
+}
+.set > a {
+	display: block;
+	padding: 15px 15px;
+	text-decoration: none;
+	color: #202020;
+	border-bottom: 1px solid #ddd;
+	-webkit-transition: all 0.2s linear;
+	-moz-transition: all 0.2s linear;
+	transition: all 0.2s linear;
+	font-size: 22px;
+	outline: none;
+	font-family: 'PT Sans regular';
+}
+.set > a span {
+	max-width: 96%;
+	display: inline-block;
+}
+.set > a i{
+  	float: right;
+  	margin-top: 5px;
+}
+/*.set > a.active{
+  	background-color:#3399cc;
+  	color: #fff;
+}*/
+.content{
+  	border-bottom: 1px solid #ddd;
+  	display:none;
+}
+.content p {
+	padding: 15px 15px;
+	margin: 0;
+	font-size: 18px;
+	color: #555555;
+	letter-spacing: 1px;
+}
+.MgPkg_center {
+	float: unset;
+	display: table-cell;
+	vertical-align: middle;
+}
+.MgPkg_app_desc {
+	margin: 0 45px 0 45px;
+}
+.MgPkg_app_Text {
+	margin: 40px 0 30px 0;
+	font-size: 26px;
+	font-family: 'PT Sans regular';
+}
+.MgPkg_listDesc p {
+	color: #626e82;
+}
+.mgMobile_Link{
+	display: none;
+}
+.listGet_now {
+	color: #459fd0 !important;
+	font-family: roboto;
+	font-size: 18px;
+	text-decoration: none !important;
+	outline: none;
+	display: block;
+	margin: -10px 0 0 0;
+	cursor: pointer;
+}
+@media (min-width: 1400px) and (max-width: 1600px){
+	.MgPkg_TopHeading {
+		font-size: 80px;
+	}
+	.MgPkg_offText {
+		font-size: 79px;
+	}
+	.MegaPkg_banner img {
+		top: 20px;
+		width: 1069px;
+	}
+}
+@media (min-width: 1240px) and (max-width: 1399px){
+	.MgPkg_TopHeading,.MgP_Disc_price {
+		font-size: 73px;	
+	}
+	.MgPkg_offText {
+		font-size: 73px;
+	}
+	.MegaPkg_banner img {
+		top: 45px;
+		width: 989px;
+	}
+	.MgPkg_Exam_no, .MgPkg_getText {
+		font-size: 29px;
+	}
+	.MgP_crossLine {
+		font-size: 48px;
+	}
+}
+@media (min-width: 1000px) and (max-width: 1239px){
+	.MgPkg_TopHeading {
+		font-size: 57px;
+	}
+	.MgPkg_offText {
+		font-size: 58px;
+	}
+	.MegaPkg_banner img {
+		top: 20px;
+		width: 830px;
+	}
+	.MgPkg_detail {
+		margin: 20px 0 0 0;
+	}
+	.MgPkg_Exam_no, .MgPkg_getText {
+		font-size: 22px;
+	}
+	.MgP_Disc_price {
+		font-size: 48px;
+	}
+	.MgP_crossLine {
+		font-size: 35px;
+	}
+	.MgPkg_getBtn {
+		font-size: 21px;
+		margin: 16px 0 100px 0;
+	}
+	.MgPkg_listDesc {
+		padding: 15px 15px 15px 15px;
+		margin: 20px 7px 20px 7px;
+	}
+	.with_MegaPackage {
+		margin: 179px 0 0 0;
+	}
+}
+@media (min-width: 280px) and (max-width: 800px){
+	.mbH_testSeies_head {
+		background: unset !important;
+		padding: unset !important;
+	}
+	.megaPackage_page {
+		margin-top: 45px;
+	}
+	.cmntSlider_list {
+		height: unset;
+	}
+	.Mega_bannerText {
+		padding-left: 15px;
+	}
+	.MgPkg_TopHeading,.MgP_Disc_price {
+		font-size: 37px;
+	}
+	.MgPkg_offText {
+		font-size: 37px;
+		margin: 0 0 6px 0;
+	}
+	.MgPkg_Exam_no, .MgPkg_getText {
+		font-size: 16px;
+	}
+	.MgP_crossLine {
+		font-size: 25px;
+		margin: 0 0 0 11px;
+	}
+	.MgPkg_getBtn {
+		font-size: 16px;
+		margin: 4px 0 12px 0;
+		padding: 4px 11px;
+	}
+	.MegaPkg_banner img {
+		top: 261px;
+	}
+	.MgPkg_detail {
+		margin: 20px 0 0 0;
+	}
+	.MegaPkg_banner {
+		padding: 45px 0 62px 0;
+		border-bottom-right-radius: 213px;
+	}
+	.with_MegaPackage {
+		margin: 137px 0 0 0;
+		padding: 26px 0 30px 0;
+	}
+	.MgPkg_FeatureTitle h3, .MgPkg_app_Heading, .testim_heading, .Pkg_faqHeading {
+		font-size: 32px;
+	}
+	.MgPkg_FeatureTitle p, .MgPkg_listDesc p, .cmntSlider_list p, .MgPkg_app_Text {
+		font-size: 18px;
+		margin: 15px 0 15px 0;
+	}
+	.MgPkg_listDesc h3 {
+		font-size: 24px;
+	}
+	.MgPkg_listDesc p {
+		margin: 5px 0 15px 0 !important;
+		font-size: 16px;
+	}
+	.MgPkg_Feature_second {
+		margin-top: 0%;
+	}
+	.testim_heading {
+		padding: 10px 0 10px 0;
+	}
+	.Pkg_faqHeading {
+		font-size: 22px;
+	}
+	.set > a span {
+		max-width: 94%;
+	}
+	.set > a {
+		font-size: 16px;
+	}
+	.content p {
+		font-size: 14px;
+	}
+	.MegaPkg_faq {
+		padding: 15px 0 15px 0;
+	}
+	.accordion-container {
+		margin: 25px auto 25px;
+	}
+	.MgPkg_center {
+		float: left;
+	}
+	.MgPkg_app_desc {
+		margin: 0 7px 0 7px;
+	}
+	.test_appLink img {
+		height: 50px;
+		margin: 0px auto 20px;
+	}
+	.mgMobile_Link{
+		display: block;
+	}
+	.mgdesktop_Link{
+		display: none;
+	}
+	.MgPkg_listDesc {
+		width: 83%;
+		padding: 15px 15px 15px 15px;
+		margin: 20px 10px 20px 10px;
+	}
+	.list_floatRight {
+		transform: translateX(32px);
+	}
+	.MgPkg_app_image img {
+		max-width: 70%;
+		margin: 0px auto 0px;
+	}
+	.listGet_now {
+		font-size: 16px;
+	}
+}
+@media (min-width: 430px) and (max-width: 520px){
+	.MegaPkg_banner img {
+		top: 97px;
+	}
+	.with_MegaPackage {
+		margin: 195px 0 0 0;
+	}
+}
+@media (min-width: 520px) and (max-width: 615px){
+	.MegaPkg_banner img {
+		top: 54px;
+	}
+	.with_MegaPackage {
+		margin: 200px 0 0 0;
+	}
+}
+@media (min-width: 616px) and (max-width: 767px){
+	.MegaPkg_banner img {
+		top: 12px;
+		width: 631px;
+	}
+	.with_MegaPackage {
+		margin: 244px 0 0 0;
+	}
+}
+@media (min-width: 768px) and (max-width: 1000px){
+	.MegaPkg_banner img {
+		top: -6px;
+	}
+	.with_MegaPackage {
+		margin: 213px 0 0 0;
+	}
+	.MegaPkg_banner img {
+		width: 633px;
+	}
+	.MgPkg_listDesc {
+		width: 100%;
+	}
+	.list_floatRight {
+		transform: translateX(0px);
+	}
+	.MgPkg_TopHeading {
+		font-size: 49px;
+	}
+	.Mega_bannerText {
+		padding-left: 30px;
+	}
+	.MgPkg_offText {
+		font-size: 50px;
+	}
+	.MgPkg_Exam_no, .MgPkg_getText {
+		font-size: 21px;
+	}
+	.MgP_Disc_price {
+		font-size: 48px;
+	}
+	.MgP_crossLine {
+		font-size: 38px;
+	}
+	.MgPkg_getBtn {
+		font-size: 21px;
+		margin: 33px 0 3px 0;
+	}
+	.with_MegaPackage {
+		margin: 150px 0 0 0;
+	}
+	.MgPkg_FeatureTitle h3, .MgPkg_app_Heading, .testim_heading, .Pkg_faqHeading {
+		font-size: 38px;
+	}
+	.MgPkg_FeatureTitle p, .MgPkg_listDesc p, .cmntSlider_list p, .MgPkg_app_Text {
+		font-size: 20px;
+	}
+}
