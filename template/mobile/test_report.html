@@ -216,11 +216,13 @@
 								<div class="mob_pf_ques_analysis_content">
 								  	<div class="mob_pf_Ts_ques_solution">
 										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
-											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
-												<h3>Question <span ng-bind="current_index+1"></span>:</h3>
-											</div>
-											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
-												<h4 ng-if="show_single_data[11]" style="float:right; margin-top: 16px; padding:0;"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4>
+											<div class="row timer_section">
+												<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
+													<h3>Question <span ng-bind="current_index+1"></span>:</h3>
+												</div>
+												<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
+													<h4 ng-if="show_single_data[11]" style="float:right; margin-top: 16px; padding:0;"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4>
+												</div>
 											</div>
 										</div>
 								  		<div ng-if="show_single_data[8]">
