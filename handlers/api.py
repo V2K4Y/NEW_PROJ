@@ -2686,30 +2686,15 @@ class PaypalPostPayment(BaseHandler):
 # Webhook for payment confirmation
 class PaymentWebhook(BaseHandler):
     async def post(self, gateway_type):
+        if gateway_type not in ['razor']:
+            return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
         amount:- Transaction amount
         '''
         gateway_txnid = None
         amount = None
-        if gateway_type == 'payu':
-            # Webhook Docs:- https://developer.payumoney.com/general/
-            key = os.getenv('PAYU_MERCHANT_KEY')
-            salt = os.getenv('PAYU_SALT')
-            status = await self.sanitize_input(self.get_body_argument('status'))
-            email = await self.sanitize_input(self.get_body_argument('customerEmail'))
-            first_name = await self.sanitize_input(self.get_body_argument('customerName'))
-            product_info = await self.sanitize_input(self.get_body_argument('productInfo'))
-            client_id = await self.sanitize_input(self.get_body_argument('udf1'))
-            post_hash = await self.sanitize_input(self.get_body_argument('hash'))
-            gateway_txnid = await self.sanitize_input(self.get_body_argument('merchantTransactionId'))
-            amount = await self.sanitize_input(self.get_body_argument('amount'))
-            hash_string = "%s|%s||||||||||%s|%s|%s|%s|%s|%s|%s" % (salt, status, client_id, email, first_name, product_info, amount, gateway_txnid, key)
-            sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
-            gen_hash = sha.hexdigest().lower()
-            if post_hash != gen_hash:
-                return
-        elif gateway_type == 'razor':
+        if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
             # Need to set RAZORPAY_WEBHOOK_SECRET in server to verify the authenticity
@@ -2727,15 +2712,6 @@ class PaymentWebhook(BaseHandler):
                     return
             else:
                 return
-        elif gateway_type == 'paytm':
-            # Webhook Docs:- https://developer.paytm.com/docs/payment-success-webhook/
-            STATUS = self.get_argument('STATUS')
-            gateway_txnid = self.get_argument('ORDERID')
-            amount = self.get_argument('TXNAMOUNT')
-            if STATUS != 'TXN_SUCCESS':
-                return
-        else:
-            return
         
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
