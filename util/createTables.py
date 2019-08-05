@@ -734,6 +734,22 @@ CREATE TABLE eg_%s_payment_temp_session (
 '''
 
 '''
+This table will be used by the payment webhook handler to obtain the "origin_wl_id" for the whitelabel client using the "gateway_txnid" of transaction.
+Its created because the same webhook handler will be called by the various payment gateways which dont have any awareness of the 
+"origin_wl_id" that they are responsible for.
+'''
+eg_payment_webhook_temp_session = '''
+CREATE TABLE eg_payment_webhook_temp_session (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
 If the transactions are successfull, they will have an entry in here
 The idea of the following fields are expressed below:
     • package_id        : Package purchased in the transaction

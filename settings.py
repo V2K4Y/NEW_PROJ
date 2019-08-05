@@ -110,6 +110,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
                                             Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
     17. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
                                             Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
+    18. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
+                                            Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
 '''
 
 def seo_transform(x):
@@ -598,6 +600,8 @@ def requestHandlerErrorLogging(self, exc_info):
     This function is used to log error when exception arises in Tornado's Request Handler
         self        :   tornado.web.RequestHandler
         exc_info    :   sys.exc_info()
+
+    The format used here is extensively used to generate error log analytics utility defined in: "utils/generate/genrateTornadoErrorLogInsight.py"
     '''
     # Generate request signature
     fmt_xda_device  = getFormattedXDAHeaders(self)
@@ -801,6 +805,27 @@ def getFormattedXDAHeaders(self):
         else:
             xda = 'web_desktop'
     return xda[:255]
+
+
+def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
+    '''
+    This function is used to prepare the arguments for function "awaitPaymentSuccess()" defined in "handlers/api.py".
+    "awaitPaymentSuccess()" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py" in association with other parameters.
+    This is an effort to prevent passing the entire "self" variable. Its done for 2 reasons:
+        1. There are situations when we don't have "self" and it has to be recreated from individual parameters.
+           This prevents setting wrong expectations for maintiaining other aspects for "self" which was not needed.
+        2. Prevent other functions from modifying the contents of "self"
+    '''
+    return {
+        'pool': self.settings['pool'],
+        'eg_hosttable_prefix': self.eg_hosttable_prefix,
+        'x_device_auth_mech': self.x_device_auth_mech,
+        'handler_api_response': self.write_api_response,
+        'handler_redirect': self.redirect,
+        'gateway_txnid': gateway_txnid,
+        'amount': amount,
+        **kwargs
+    }
 
 
 ################################################################################################################################
