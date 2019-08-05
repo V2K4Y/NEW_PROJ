@@ -811,7 +811,10 @@ def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
     '''
     This function is used to prepare the arguments for function "awaitPaymentSuccess()" defined in "handlers/api.py".
     "awaitPaymentSuccess()" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py" in association with other parameters.
-    Its done because there are situations when we can't pass the entire "self" and it has to be recreated from individual parameters.
+    This is an effort to prevent passing the entire "self" variable. Its done for 2 reasons:
+        1. There are situations when we don't have "self" and it has to be recreated from individual parameters.
+           This prevents setting wrong expectations for maintiaining other aspects for "self" which was not needed.
+        2. Prevent other functions from modifying the contents of "self"
     '''
     return {
         'pool': self.settings['pool'],

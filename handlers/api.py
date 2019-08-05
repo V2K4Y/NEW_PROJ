@@ -2223,13 +2223,25 @@ class PaymentHandler(BaseHandler):
                 gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
                 gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
-            # Updating the temporary transaction data in eg_payment_temp_session for verification in post-payment-gateway phase
+            '''
+            Update following tables for transaction verification in post-payment-gateway phase:
+                1. "eg_payment_temp_session"
+                    For transaction verification and activation of required packages by requests from our "web or android clients" / "webhook"
+
+                2. "eg_payment_webhook_temp_session"
+                    Will be used by webhook to obtain the "origin_wl_id" of the client using the "gateway_txnid"
+                    Update this only for non-zero payment gateways as no webhook will be called for zero amount payments.
+            '''
             fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # Update "eg_payment_temp_session"
                     q = "INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
                     await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'], fmt_xda_device)
-                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
+                    if gateway_type != '-':
+                        # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
+                        q = "INSERT INTO eg_payment_webhook_temp_session(origin_wl_id, gateway_txnid) VALUES($1, $2);"
+                        await connection.execute(q, self.eg_hosttable_prefix, gateway_txnid)
 
 
 async def zeroAmountPrePayment(self, txnid, final_amount):
@@ -2670,31 +2682,49 @@ class PaypalPostPayment(BaseHandler):
             else:
                 return self.write_api_response(0)
 
-async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount):
+
+async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False):
     '''
     Argument details:
-        1. pool - DB connection pool key found in dictionary for "settings" attribute of "BaseHandler" instance defined in "handlers/base.py"
-        2. eg_hosttable_prefix - Unique client id attribute of "BaseHandler" instance defined in "handlers/base.py"
-        3. x_device_auth_mech - Device specific authentication mode attribute of "BaseHandler" instance defined in "handlers/base.py"
-        4. handler_api_response - A refernce to handler "write_api_response()" for "BaseHandler" instance defined in "handlers/base.py"
-        5. handler_redirect - A refernce to handler "redirect()" for "BaseHandler" instance defined in "handlers/base.py"
-        6. gateway_txnid - Payment gateway transaction id that may be required for any verification purpose
-        7. amount - Amount of transaction
-        8. called_by_webhook - Boolean flag indication whether it was called by Webhook integration or not
-
+        • pool                  - DB connection pool key found in dictionary for "settings" attribute of "BaseHandler" instance defined in "handlers/base.py"
+        • eg_hosttable_prefix   - Unique client id attribute of "BaseHandler" instance defined in "handlers/base.py"
+        • x_device_auth_mech    - Device specific authentication mode attribute of "BaseHandler" instance defined in "handlers/base.py"
+        • handler_api_response  - A refernce to handler "write_api_response()" for "BaseHandler" instance defined in "handlers/base.py"
+        • handler_redirect      - A refernce to handler "redirect()" for "BaseHandler" instance defined in "handlers/base.py"
+        • gateway_txnid         - Payment gateway transaction id that may be required for any verification purpose
+        • amount                - Amount of transaction
+        • called_by_webhook     - Boolean flag indication whether it was called by Webhook integration or not
     To easily obtain arguments all the arguments from "self", use the function "genPaySuccessAttrs()" defined in settings.py
 
+    Once the post-paymnet request is successfully verified, this function is triggered.
+    It can be called by our own web/android client or via configured webhooks. Its designed such that payment flow is uniformly dealt via single function.
+    As it can be called multiple times by the integrations like our-client and web-hooks, there are few differences, based on order of call.
+    Depending on who calls this function first:
+        1. Only first call will lead to moving data from "eg_payment_temp_session" to "eg_payment_transactions" with coupon data update
+        2. Only first call will lead to an email confirmation sent by our servers to users, admin, affiliates, etc.
+    Subsequent calls will at-least ignore the above 2 steps.
 
-    Once the payment succeeds, below is the followed algorithm:
+    Note: To distinguish between first and subsequent calls we are using the variable: "payment_already_completed"
+
+    In general below is algorithm of this function:
         1. Delete and obtain the transaction record using "gateway_txnid" that was saved temporarily in "eg_payment_temp_session"
-        2. Update it into table "eg_payment_transactions"
-        3. If coupon was used, update its count in table "eg_coupons"
-        4. Update eg_user_id_package_map so that use can access the tests of the package
-        5. Send response based on the payment gateways
+            • It may happen that the transaction record is not present in "eg_payment_temp_session".
+            • It signifies that the payment was already approved.
+            • In such cases we obtain the full payment details from "eg_payment_transactions" to continue with the remainign parts of this function
+        2. If the the transaction record was found in "eg_payment_temp_session":
+            • we approve the payment by updating it into table "eg_payment_transactions"
+            • if coupon was also used, we update its usage count in table "eg_coupons"
+        3. If called by webhook, delete the webhook entry in table "eg_payment_webhook_temp_session"
+        4. Send email notifications to related parties based on the use case
+        5. Update "eg_user_id_package_map" so that user can access the tests of the package
+        6. Send response based on the payment gateways
     '''
+    ############################################### TRANSACTION ########################################################
     gateway_type, transaction_id = None, None
+    payment_already_completed = False
     async with pool.acquire() as connection:
         async with connection.transaction():
+            # Complete transaction and update value of variables "gateway_type", "transaction_id", "payment_already_completed"
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
             if temp_session:
@@ -2710,16 +2740,41 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
                 q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
+            else:
+                # Check whether payment is already completed. Otherwise return control from this point as the "gateway_txnid" is invalid
+                q = "SELECT gateway_type, ID FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
+                result = await connection.fetchrow(q, gateway_txnid)
+                if result:
+                    payment_already_completed = True
+                    gateway_type, transaction_id = result['gateway_type'], result['id']
+                else:
+                    # Return control as "gateway_txnid" is invalid
+                    return handler_api_response("", False, "Invalid transaction")
 
-    # Send notification to user
-    await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
-    # Send notification to admin
-    await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
-    if float(amount) > 0:
-        # Send notification to affiliate only if amount is greater than 0
-        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
+            # Delete the temp reference saved in webhook table
+            if called_by_webhook:
+                q = "DELETE FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
+                await connection.execute(q, gateway_txnid)
+    ####################################################################################################################
 
-    # Response back
+    ############################################## NOTIFICATION ########################################################
+    if not payment_already_completed:
+        # Send notification to user
+        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
+        # Send notification to admin
+        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
+        if float(amount) > 0:
+            # Send notification to affiliate only if amount is greater than 0
+            await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
+    ####################################################################################################################
+
+    ############################################## RESPONSE ############################################################
+    # If its called by webhook then just create a default response and return control.
+    # Its done because no genuine client is waiting based on "x_device_auth_mech" waiting for a response
+    if called_by_webhook:
+        return handler_api_response(1)
+
+    # Write proper resposne to be sent to the client for non-webhook cases
     if gateway_type is not None:
         success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
         if gateway_type in ['payu', 'paytm']:
@@ -2744,6 +2799,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             handler_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
     else:
         handler_api_response("", False, "No matching gateway_txnid found in database: %s" % gateway_txnid)
+    ####################################################################################################################
 
 
 # Ajax Exam Name Search
