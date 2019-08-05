@@ -60,6 +60,7 @@ body{
     background: #f6f6f6;
     margin: 15px -15px 0;
     padding: 0 30px;
+    cursor: auto;
 }
 .Ts_paySeprator {
     position: absolute;
