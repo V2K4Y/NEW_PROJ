@@ -507,9 +507,9 @@
             </div>
         </div>
         {% if r_data.get('whitelabel_priviledge_client') %}
-        <div class="Fixed_app_div">
+        <!-- <div class="Fixed_app_div">
             <a href="#" class="open_TSApp_link">Open in app</a>
-        </div>
+        </div> -->
         {% end %}
         {% end %}
     </footer>
