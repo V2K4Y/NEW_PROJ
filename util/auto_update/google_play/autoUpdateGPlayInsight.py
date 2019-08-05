@@ -95,8 +95,9 @@ if not os.path.exists(CACHE_DUMP_FOLDER):
 
 ########################################################################################
 
-# GCP timezone where log files are dumped.
-GCP_BUCKET_TIMEZONE_OFFSET = timedelta(hours=5, minutes=30)
+# GCP timezone where log files are dumped. Currently its Pacific Time: UTC -7
+# Check installation related metrics at URL: https://support.google.com/googleplay/android-developer/answer/139628?co=GENIE.Platform%3DDesktop&hl=en
+GCP_BUCKET_TIMEZONE_OFFSET = timedelta(hours=-7, minutes=0)
 # Android accounts and the bucket name
 ANDROID_BUCKET_IDS = OrderedDict((
     ('android1@edugorilla.org',  'pubsite_prod_7369169300102473469'),
@@ -135,8 +136,10 @@ def readGCPFileData(file_path):
     with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
         reader = csv.DictReader(f)
         for row in reader:
-            # Change date to timezone aware timestamp
-            captured_date = datetime.strptime(row['Date'], "%Y-%m-%d").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
+            # As the dump is generated at the end of day make sure to append that in the timestamp as it won't be present by default,
+            # and make the timestamp timezone aware
+            row['Date'] += " 23:59:59"
+            captured_date = datetime.strptime(row['Date'], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
             row['Date'] = captured_date
             file_data_rows.append(row)
     return file_data_rows
@@ -159,6 +162,7 @@ def getCurrentlyGeneratedFileInsight(acc_email, bucket_id):
         if match:
             package_name = match.group(1)
             raw_date = match.group(2)
+            # As the file is generated at the start of month, its time part of timestamp would be in sync by being at default value of 00:00:00
             date_time = datetime.strptime(raw_date, "%Y%m").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
             if package_name not in apps_gbucked_file_data:
                 apps_gbucked_file_data[package_name] = [(date_time, abs_path)]
