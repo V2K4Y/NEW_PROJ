@@ -2706,7 +2706,7 @@ class PaymentWebhook(BaseHandler):
                 data = escape.json_decode(raw_data)
                 status = data['payload']['payment']['entity']['status']
                 gateway_txnid = data['payload']['payment']['entity']['order_id']
-                amount = data['payload']['payment']['entity']['amount']
+                amount = int(data['payload']['payment']['entity']['amount'])/100
 
                 if status != 'captured':
                     return
