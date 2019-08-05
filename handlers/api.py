@@ -2683,6 +2683,80 @@ class PaypalPostPayment(BaseHandler):
                 return self.write_api_response(0)
 
 
+# Webhook for payment confirmation
+class PaymentWebhook(BaseHandler):
+    async def post(self, gateway_type):
+        '''
+        gateway_txnid:- Payment gateway transaction id that is required to verify the payment
+        amount:- Transaction amount
+        '''
+        gateway_txnid = None
+        amount = None
+        if gateway_type == 'payu':
+            # Webhook Docs:- https://developer.payumoney.com/general/
+            key = os.getenv('PAYU_MERCHANT_KEY')
+            salt = os.getenv('PAYU_SALT')
+            status = await self.sanitize_input(self.get_body_argument('status'))
+            email = await self.sanitize_input(self.get_body_argument('customerEmail'))
+            first_name = await self.sanitize_input(self.get_body_argument('customerName'))
+            product_info = await self.sanitize_input(self.get_body_argument('productInfo'))
+            client_id = await self.sanitize_input(self.get_body_argument('udf1'))
+            post_hash = await self.sanitize_input(self.get_body_argument('hash'))
+            gateway_txnid = await self.sanitize_input(self.get_body_argument('merchantTransactionId'))
+            amount = await self.sanitize_input(self.get_body_argument('amount'))
+            hash_string = "%s|%s||||||||||%s|%s|%s|%s|%s|%s|%s" % (salt, status, client_id, email, first_name, product_info, amount, gateway_txnid, key)
+            sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
+            gen_hash = sha.hexdigest().lower()
+            if post_hash != gen_hash:
+                return
+        elif gateway_type == 'razor':
+            # Webhook Docs:- https://razorpay.com/docs/webhooks/
+            raw_data = self.request.body
+            # Need to set RAZORPAY_WEBHOOK_SECRET in server to verify the authenticity
+            razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_WEBHOOK_SECRET'), 'utf-8'), msg, sha256)
+            sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_data)
+            razorpay_gen_hash= sha.hexdigest()
+            razorpay_get_hash = self.request.headers['X-Razorpay-Signature']
+            if razorpay_gen_hash == razorpay_get_hash:
+                data = escape.json_decode(raw_data)
+                status = data['payload']['payment']['entity']['status']
+                gateway_txnid = data['payload']['payment']['entity']['order_id']
+                amount = data['payload']['payment']['entity']['amount']
+
+                if status != 'captured':
+                    return
+            else:
+                return
+        elif gateway_type == 'paytm':
+            # Webhook Docs:- https://developer.paytm.com/docs/payment-success-webhook/
+            STATUS = self.get_argument('STATUS')
+            gateway_txnid = self.get_argument('ORDERID')
+            amount = self.get_argument('TXNAMOUNT')
+            if STATUS != 'TXN_SUCCESS':
+                return
+        else:
+            return
+        
+        async with self.settings['pool'].acquire() as connection:
+            # Get "origin_wl_id"
+            q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
+            origin_wl_id = await connection.fetchval(q, gateway_txnid)
+            if origin_wl_id is None:
+                return
+
+        # Create a self replica to be used by "genPaySuccessAttrs()" to create proper variables.
+        # "genPaySuccessAttrs()" was created to prevent filter out the required variables from a real "self" (instance of BaseHandler).
+        # This was done to prevent setting wrong expectation by not directly passing "self", as other attributes might not belong to the choosen "origin_wl_id"
+        self_replica = lambda: None
+        setattr(self_replica, "settings", {'pool': self.settings['pool']})
+        setattr(self_replica, "eg_hosttable_prefix", origin_wl_id)
+        setattr(self_replica, "x_device_auth_mech", None)
+        setattr(self_replica, "write_api_response", self.write_api_response)
+        setattr(self_replica, "redirect", self.redirect)
+
+        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True))
+
+
 async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False):
     '''
     Argument details:
