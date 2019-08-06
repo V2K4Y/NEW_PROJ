@@ -230,6 +230,14 @@ class RecruitmentTestStatus(BaseHandler):
     def get(self):
         self.render("recruitment_test_status.html")
 
+# Offer Page
+class AllOffers(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("temp_offers/offer_mega/offers_mobile.html")
+        else:
+            self.render("temp_offers/offer_mega/offers_desktop.html")
+
 ##############################################
 # Buy exam package
 
