@@ -3,6 +3,8 @@ import hmac
 import os
 import random
 import urllib
+import imghdr
+import io
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode
 from collections import OrderedDict
 from datetime import datetime, timedelta
@@ -1279,6 +1281,14 @@ class ProfileUpdate(BaseHandler):
             token = uuid4().hex
             img_filename = token + extension
             file_abspath = "%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), img_filename)
+            #check the file type
+            if imghdr.what('', filehandle['body']) not in ['jpeg', 'png']:
+                return self.write_api_response(0)
+            #check the file size. If file size > 500 kb then return
+            with io.BytesIO() as b:
+                b.write(filehandle['body'])
+                if b.tell() > 500000:
+                    return self.write_api_response(0)
             with open(file_abspath, 'wb') as f:
                 f.write(filehandle['body'])
                 self.settings['log'].info(" >> File successfully written to disk.")
