@@ -111,7 +111,7 @@ function addNewL5Section() {
                 elem = `<input class="form-control ${class_name}" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
             } else if (type == 'number') {
                 // Required
-                elem = `<input class="form-control ${class_name}" type="number" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="any" required>`;
+                elem = `<input class="form-control ${class_name}" type="number" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="0.001" required>`;
             } else if (type == 'checkbox') {
                 // Optional
                 elem = `<input class="pull-left-md ${class_name}" type="checkbox" name="${input_name}" value="1">`;
