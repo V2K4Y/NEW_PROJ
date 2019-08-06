@@ -103,8 +103,10 @@ function cleanHtml(html) {
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
     html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    // Remove div wrapper with 'table-responsive' class from table if present
+    html = html.replace(/<div class="table-responsive">\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
     // Make table responsive by adding 'table-responsive' class in parent <div> tag
-    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/, '<div class="table-responsive"><table$1>$2</table></div>');
+    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/g, '<div class="table-responsive"><table$1>$2</table></div>');
     return html;
 }
 
