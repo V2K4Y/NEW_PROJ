@@ -31,12 +31,22 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+#####################################################################################
+# Auth headers & merchant key data for PayU exclusive clients
+payu_exclusive_client_headers_file = 'payu_exclusive_header_file.json'
+if not os.path.exists(payu_exclusive_client_headers_file):
+    raise Exception("Misiing file: " + payu_exclusive_client_headers_file)
+with open(payu_exclusive_client_headers_file, 'r') as f:
+    payu_exclusive_client_headers_data = json.loads(f.read())
+#####################################################################################
+
+
 client_settlements_folder_path = '../generate/client_settlements'
 transaction_validation_filename = 'transaction_validation.txt'
-old_cache_location_filename = 'deleted_payu_sessions/27_May_2019/client_settlements'
+old_cache_location_filename = 'deleted_payu_sessions/06_August_2019/client_settlements'
 
 
-def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txnids):
+def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txnids, payu_exclusive_credentials=None):
     '''
     Docs:
         https://www.payumoney.com/dev-guide/apireference.html#operation/chkMerchantTxnStatusUsingPOST
@@ -63,6 +73,10 @@ def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txni
     merchantKey = os.getenv('PAYU_MERCHANT_KEY')
     headers = {'Authorization': 'FEAAfYAK80M9S/kf4AerLxn8Af8DTFBFYXzeKNYJ7nU='}
     params = {'merchantKey': merchantKey, 'merchantTransactionIds': None}
+    if payu_exclusive_credentials:
+        # If data is provided then switch the exclusive credentials data
+        headers['Authorization'] = payu_exclusive_credentials['Authorization']
+        params['merchantKey'] = payu_exclusive_credentials['merchantKey']
     #################################################
     last_update_time = 0
     for idx, gtxnid in enumerate(gateway_txnids.keys()):
@@ -184,9 +198,10 @@ async def main(db_commit):
     clients = glob.glob(client_settlements_folder_path+'/*')
     overall_data = OrderedDict()
     for client_path in clients:
-        # Delete folders for "payu_exclusive_domains", and ignore them
+        # Delete folders for "payu_exclusive_domains" if their crdentrials don't exist with us.
+        # Hence they will get ignored
         client_domain_name = os.path.basename(client_path)
-        if client_domain_name in payu_exclusive_domains:
+        if client_domain_name in payu_exclusive_domains and client_domain_name not in payu_exclusive_client_headers_data:
             print('\n @@ Ignoring PayU Exclusive Client:', client_domain_name)
             shutil.rmtree(client_path)
             continue
@@ -204,6 +219,7 @@ async def main(db_commit):
                     ('PayU', OrderedDict()),
                     ('PayTM', OrderedDict()),
                     ('Razorpay', OrderedDict()),
+                    ('PayPal', OrderedDict()),
                     ('-', OrderedDict()))
                 )
                 for idx, row in enumerate(reader):
@@ -231,10 +247,15 @@ async def main(db_commit):
             for pg, transactions in data.items():
                 if not transactions: continue
                 if pg == 'PayU':
-                    verifyPayU(client, curr_transaction_validation_filename, month, transactions)
+                    payu_exclusive_credentials = None
+                    if client in payu_exclusive_domains:
+                        payu_exclusive_credentials = payu_exclusive_client_headers_data.get(client)
+                    verifyPayU(client, curr_transaction_validation_filename, month, transactions, payu_exclusive_credentials)
                 elif pg == 'Razorpay':
                     verifyRazor(client, curr_transaction_validation_filename, month, transactions)
                 elif pg == 'PayTM':
+                    pass
+                elif pg == 'PayPal':
                     pass
                 elif pg == '-':
                    pass
