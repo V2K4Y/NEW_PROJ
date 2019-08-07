@@ -1285,10 +1285,10 @@ class ProfileUpdate(BaseHandler):
             img_mime = lambda data: imghdr.what('', data)
             img_type = await IOLoop.current().run_in_executor(None, img_mime, filehandle['body'])
             if img_type not in ['jpeg', 'png']:
-                return self.write_api_response(0)
+                return self.write_api_response("", False, "Invalid image file.")
             #check the file size. If file size > 500 kB then return
             if sys.getsizeof(filehandle['body']) > 500000:
-                return self.write_api_response(0)
+                return self.write_api_response("", False, "Image size is more than 500 kB.")
             with open(file_abspath, 'wb') as f:
                 f.write(filehandle['body'])
                 self.settings['log'].info(" >> File successfully written to disk.")
