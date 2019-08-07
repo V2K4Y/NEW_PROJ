@@ -18,12 +18,19 @@ function read_files_and_render_details() {
 				var first_lang_id = language_available[ 0 ];
 				for ( var lang_index=0; lang_index <language_available.length; lang_index++ ) {
 					var lang_id = language_available[ lang_index ];
-					if ( lang_id == 1 ) {
-						language_available_text[lang_id] = "English";
-					}
-					else if ( lang_id == 2 ) {
-						language_available_text[lang_id] = "Hindi";
-					}
+					language_available_text[ lang_id ] = lanuguage_map_json[ lang_id ][ "fullname" ] + " ("+ lanuguage_map_json[ lang_id ][ "lang_code" ] + ")";
+					// if ( lang_id == 1 ) {
+					// 	language_available_text[lang_id] = "English";
+					// }
+					// else if ( lang_id == 2 ) {
+					// 	language_available_text[lang_id] = "Hindi";
+					// }
+					// else if ( lang_id == 4 ) {
+					// 	language_available_text[lang_id] = "Telugu";
+					// }
+					// else if ( lang_id == 4 ) {
+					// 	language_available_text[lang_id] = "Telugu";
+					// }
 				}
 				var section_data = test_json[ "sections" ];
 				var sections_name = "";
@@ -137,6 +144,14 @@ function read_files_and_render_details() {
 		var file_content = reader.result;
 	}
 }
+var lanuguage_map_json = {};
+jQuery.ajax({
+	url : "/static/json/languages_map.json",
+	dataType : "json",
+	success : function( response ) {
+		lanuguage_map_json = response;
+	}
+})
 jQuery( "#upload_json_files" ).on( "change", function() {
 	read_files_and_render_details();
 });
