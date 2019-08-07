@@ -134,15 +134,26 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.normal_test_count12_pack = 0;
 	$scope.packMinPrice = '';
 	$scope.schemaGenerated = false;
+	$scope.langObj = {};
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
 
 	$scope.load = function() {
+		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
 	}
+
+	$scope.langLoad = function() {
+		$http.get('/static/json/languages_map.json').then(function(response) {
+			$scope.langObj = response.data;
+		},
+		function(error) {
+			console.log(error);
+		});
+	};
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
 		var req = {
