@@ -148,7 +148,7 @@
 																	<div class="input-group-addon">
 																		<span>91</span> 
 																	</div>
-																	<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" required>
+																	<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" onkeydown="javascript: return event.keyCode === 8 || event.keyCode === 46 ? true : this.value.length > 9 ? false : !isNaN(Number(event.key))" required>
 																</div>
 															</div>
 															<label class="Pkg_cnfrm_text">I agree to all statements in <ins>terms of service</ins>
