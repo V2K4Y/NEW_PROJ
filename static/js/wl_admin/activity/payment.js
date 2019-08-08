@@ -268,8 +268,8 @@ function createGraph(sales_graph_ds, date_format, unit) {
                 ],
             },
             tooltips: {
-                mode: 'index',
-                intersect: false
+                mode: 'index',          // Show information of all datasets on hover
+                intersect: false        // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
