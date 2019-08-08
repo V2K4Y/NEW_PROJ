@@ -124,7 +124,6 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
             });
             // Update metadata
             updateMetaFormDataFromHTML(json_data.meta_data);
-            $(window).scroll();                             // trigger scroll event to initialize tinymce to textarea which is in viewport
         });
         // Switch on browser cache (keep deafult state preserved)
         $.ajaxSetup({ cache: false });
@@ -187,9 +186,8 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
         $('#edit_page_layout').append(html);
         if(card_desc) {
             $(`#exam_desc_${slide_id}`).val(card_desc);     // update textarea with exam_description if editing is done on existing customization
-        } else {
-            $(window).scroll();                             // trigger scroll event to initialize tinymce to newly created slide if no editing is done but the slide is created
         }
+        $(window).scroll();                             // trigger scroll event to initialize tinymce-editor
 }
 
 function addMetaSlide(meta_tag = null, meta_data = null) {
@@ -419,6 +417,7 @@ function removeInlineCssFromTextOnPasteEvent(el) {
     // Remove inline css from text-editor when paste event occur on text-editor. 
     // Text editor will be enabled when 'toggle to editor' will be clicked
     var pasted_text = el.clipboardData.getData('text');
+    // clean paste_text from inline styling and make table-responsive by calling 'cleanHtmlAndMakeTableResponsive()' which is defined in tinymce_init.js
     var style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
     document.execCommand('insertText', false, style_issue_cleaned);
     el.preventDefault();
