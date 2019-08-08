@@ -1,8 +1,6 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
-<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
-<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/plugins/table/ui/trumbowyg.table.min.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <style>
     .egAlertTop {
@@ -13,11 +11,18 @@
         transform: translateX(-50%);
     }
     .textbox_heading {
-        margin-bottom: -18px;
+        margin-bottom: -2px;
         text-align: left;
     }
     html [type="button"] {
         -webkit-appearance: none;
+    }
+    .showtextarea {
+        height: 0px!important;
+        min-height: 0!important;
+        padding: 0!important;
+        opacity: 0!important;
+        display: block!important;
     }
 </style>
 {% end %}
@@ -178,9 +183,7 @@
 {% end %}
 
 {% block resources_footer %}
-<script src="{{ static_url('node_modules/trumbowyg/dist/trumbowyg.min.js') }}"></script>
-<script src="{{ static_url('node_modules/trumbowyg/dist/plugins/table/trumbowyg.table.min.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.0.13/tinymce.min.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
-<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/l2_singlepage.js') }}"></script>
 {% end %}
