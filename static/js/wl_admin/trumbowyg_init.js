@@ -122,7 +122,7 @@ function cleanHtmlAndMakeTableResponsive(html) {
 }
 
 function initializeTrumbowygCleanPastePlugin() {
-    // trumbowyg plugin to clean html on paste event and make table-responsive.
+    // trumbowyg plugin to clean html on paste event and make table responsive.
     $.extend(true, $.trumbowyg, {
         plugins: {
             cleanPaste: {
