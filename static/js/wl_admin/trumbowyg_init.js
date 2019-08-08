@@ -3,7 +3,7 @@
 //window.onload = init_trumbowyg();
 
 function init_trumbowyg(t_elements) {
-    initializeTrumbowygCleanHtmlPlugin();
+    initializeTrumbowygCleanPastePlugin();
     // initialize trumbowyg elements
     $.each(t_elements, function(_, elem_id) {
         $(elem_id).trumbowyg(createOption(elem_id));
@@ -97,12 +97,21 @@ function createOption(id) {
     };
 }
 
-function cleanHtml(html) {
+function cleanHtmlAndMakeTableResponsive(html) {
+    /*
+    This function has 2 responsibilities:
+        STEP 1 - Remove inline CSS from pasted text
+        STEP 2 - Make table responsive by adding div wrapper with table-responsive class
+    */
+
+    /* STEP 1 - Remove inline CSS from pasted text */
     // Remove inline css from text-editor when paste event occur on trumbowyg editor. 
     // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
     html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+
+    /* STEP 2 - Make table responsive */
     // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
     // So for it to generalize in cases when already present, we are removing by default.
     html = html.replace(/<div class="table-responsive"\s*>\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
@@ -112,9 +121,8 @@ function cleanHtml(html) {
     return html;
 }
 
-function initializeTrumbowygCleanHtmlPlugin() {
-    // trumbowyg plugin to clean html on paste event.
-    // this will clean the inserted contents, it does a compare, before and after paste to determine the pasted contents
+function initializeTrumbowygCleanPastePlugin() {
+    // trumbowyg plugin to clean html on paste event and make table responsive.
     $.extend(true, $.trumbowyg, {
         plugins: {
             cleanPaste: {
@@ -122,7 +130,7 @@ function initializeTrumbowygCleanHtmlPlugin() {
                     trumbowyg.pasteHandlers.push(function () {
                         setTimeout(function () {
                             try {
-                                trumbowyg.$ed.html(cleanHtml(trumbowyg.$ed.html()));
+                                trumbowyg.$ed.html(cleanHtmlAndMakeTableResponsive(trumbowyg.$ed.html()));
                             } catch (c) {
                             }
                         }, 0);
