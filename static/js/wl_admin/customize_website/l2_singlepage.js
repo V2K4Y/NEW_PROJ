@@ -417,7 +417,7 @@ function removeInlineCssFromTextOnPasteEvent(el) {
     // Remove inline css from text-editor when paste event occur on text-editor. 
     // Text editor will be enabled when 'toggle to editor' will be clicked
     var pasted_text = el.clipboardData.getData('text');
-    // clean paste_text from inline styling and make table-responsive by calling 'cleanHtmlAndMakeTableResponsive()' which is defined in tinymce_init.js
+    // clean pasted_text from inline styling and make table-responsive by calling 'cleanHtmlAndMakeTableResponsive()' which is defined in tinymce_init.js
     var style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
     document.execCommand('insertText', false, style_issue_cleaned);
     el.preventDefault();
