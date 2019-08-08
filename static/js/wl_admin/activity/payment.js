@@ -201,22 +201,6 @@ function createGraph(sales_graph_ds, date_format, unit) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH.destroy();
     }
-    /*
-    Also the width of graph has to be adjusted to prevent too much cluttering of points.
-    And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
-        1. Squeezing away the width when point are very low
-        2. Prevents adding scrollbar when not required
-    Regarding height we explicitly set it, to ensure a consistent look.
-    */
-    var points_area_constant = 10;
-    var canvass_width = points_area_constant*sales_graph_ds['amount'].length;
-    var container_width = $('#card_transactions_graph .card-body').width();
-    if (canvass_width > container_width) {
-        $('.canvasAreaWrapper').css('width', canvass_width);
-    } else {
-        // This is also important when graph is re-drawn, so that original bigger width can be reduced
-        $('.canvasAreaWrapper').css('width', container_width);
-    }
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
