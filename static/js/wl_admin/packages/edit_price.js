@@ -46,19 +46,19 @@ function getTableRow(idx, node) {
         <td ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>${node[7]}</td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="pack_orig_price" min="${node[6]}" value="${node[4]}" step="0.01">
+                <input class="form-control" type="number" name="pack_orig_price" min="${node[6]}" value="${node[4]}" step="0.01" required>
                 <input type="submit" style="display: none">
             </form>
         </td>
         <td style="min-width: 100px;">
             <form>
-                <input class="form-control" type="number" name="pack_curr_price" min="${node[6]}" value="${node[5]}" step="0.01">
+                <input class="form-control" type="number" name="pack_curr_price" min="${node[6]}" value="${node[5]}" step="0.01" required>
                 <input type="submit" style="display: none">
             </form>
         </td>
         <td style="min-width: 100px; ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'display: none;'}">
             <form>
-                <input class="form-control" type="number" name="l5_nonfree_tests_allowed" value="${node[7]}" step="1">
+                <input class="form-control" type="number" name="l5_nonfree_tests_allowed" value="${node[7]}" step="1" required>
                 <input type="submit" style="display: none">
             </form>
         </td>
