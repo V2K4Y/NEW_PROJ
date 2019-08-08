@@ -187,7 +187,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
         if(card_desc) {
             $(`#exam_desc_${slide_id}`).val(card_desc);     // update textarea with exam_description if editing is done on existing customization
         }
-        $(window).scroll();                             // trigger scroll event to initialize tinymce-editor
+        $(window).scroll();                                 // trigger scroll event to initialize tinymce-editor
 }
 
 function addMetaSlide(meta_tag = null, meta_data = null) {
