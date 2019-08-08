@@ -147,7 +147,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 
 	$scope.langLoad = function() {
-		$http.get('/static/json/languages_map.json').then(function(response) {
+		$http.get('/static/json/languages_map.json', {headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
 			$scope.langObj = response.data;
 		},
 		function(error) {
