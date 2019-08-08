@@ -42,11 +42,13 @@ function getPaymentDetails(page_id=1) {
                 return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
             }
             var dataset = response.result.data;
-            var total_amount = 0
+            var total_amount = 0, total_volume = 0;
             if(dataset.length) {
                 var sales_graph_ds = {
                     'total_amount': 0,
+                    'total_volume': 0,
                     'amount': [],
+                    'volume': [],
                     'date': [],
                 };
                 // ################################################################################
@@ -71,15 +73,19 @@ function getPaymentDetails(page_id=1) {
                 updateSalesGraphDS(sales_graph_ds, unit, dataset);
                 // Draw graph
                 createGraph(sales_graph_ds, date_format, unit);
-                total_amount = sales_graph_ds['total_amount']
+                total_amount = sales_graph_ds['total_amount'];
+                total_volume = sales_graph_ds['total_volume'];
             } else {
                 if (TRANSACTION_GRAPH != null) {
                     // Destroy previous graph if exist 
                     TRANSACTION_GRAPH.destroy();
-                    $('#card_transactions_graph').fadeOut(500);
                 }
+                $('#card_transactions_graph').fadeTo(500, 1);
+                $('#card_transactions_graph .canvasAreaWrapper').hide();
+                $('#card_transactions_graph .no_data').fadeIn();
             }
             $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
+            $("#total_volume").html(total_volume.toLocaleString("en-IN"));
        });
     }
 
@@ -120,7 +126,7 @@ function getPaymentDetails(page_id=1) {
             $('#table_data').html(html);                                                    // Update table
             $("#card_transactions_table .card-footer").html('');                            // Update footer
         }
-        $('#card_transactions_table').fadeIn(500);                                          // Fade-in card
+        $('#card_transactions_table').fadeTo(500, 1);                                       // Fade-in card
     });
 }
 
@@ -188,7 +194,9 @@ function createGraph(sales_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
 
     // Showing graph initially makes the graph animation visible
-    $('#card_transactions_graph').fadeIn(500);
+    $('#card_transactions_graph').fadeTo(500, 1);
+    $('#card_transactions_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#card_transactions_graph .no_data').hide();                  // Hide no-data message
     if (TRANSACTION_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH.destroy();
@@ -212,17 +220,27 @@ function createGraph(sales_graph_ds, date_format, unit) {
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
-    var myLineChart = new Chart($('#card_transactions_graph canvas'), {
+    TRANSACTION_GRAPH = new Chart($('#card_transactions_graph canvas'), {
         responsive: true,
         type: 'line',
         data: {
             labels: sales_graph_ds['date'],
-            datasets: [{
-                "label": "Transaction amount",
-                "data": sales_graph_ds['amount'],
-                "fill": false,
-                "borderColor": "rgb(75, 192, 192)",
-            }]
+            datasets: [
+                {
+                    "label": "Transaction Amount",
+                    "data": sales_graph_ds['amount'],
+                    "fill": false,
+                    "borderColor": "#ff6384",
+                    "yAxisID": 'y-axis-1'
+                },
+                {
+                    "label": "Transaction Volume",
+                    "data": sales_graph_ds['volume'],
+                    "fill": false,
+                    "borderColor": "#36a2eb",
+                    "yAxisID": 'y-axis-2',
+                },
+            ]
         },
         options: {
             scales: {
@@ -239,14 +257,39 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         maxRotation: 0          // We don't trust chart.js for this
                     }
                 }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Transaction Amount',
+                        }
+                    },
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        id: 'y-axis-2',
+                        gridLines: {
+                            drawOnChartArea: false, // only want the grid lines for one axis to show up
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Transaction Volume',
+                        }
+                    }
+                ],
             },
             tooltips: {
+                mode: 'index',
                 intersect: false
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
-    TRANSACTION_GRAPH = myLineChart;
 }
 
 function generateRequestDS() {
@@ -354,33 +397,27 @@ function updateDatedaterangepickerValue(days=null) {
 function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     // Function to update sales graph dataset according to unit
     // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
-    var unit_function_map = {
-        'day': function getCurrentDate(date) {
-            return moment(date).format('YYYY-MM-DD');                       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            },
-        'month': function getCurrentMonth(date) {
-            return moment(date).startOf('month').format('YYYY-MM-DD');      // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            },
-        'year': function getCurrentYear(date) {
-            return moment(date).startOf('year').format('YYYY-MM-DD');       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
-            }
-        }
-    var prev_amount = 0;
+    var prev_amount = 0, prev_volume = 0;
     var prev_date = undefined, current_date=undefined;
     $.each(dataset, function (_, data) {
         sales_graph_ds['total_amount'] += data[1];
-        current_date = unit_function_map[unit](data[0]);
+        sales_graph_ds['total_volume'] ++;
+        current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
         if(prev_date != current_date) {
             if(prev_date != undefined) {
                 sales_graph_ds['amount'].push(prev_amount);
+                sales_graph_ds['volume'].push(prev_volume);
                 sales_graph_ds['date'].push(prev_date);
             }
             prev_date = current_date;
             prev_amount = 0;
+            prev_volume = 0;
         }
         prev_amount += data[1];     // aggregate date of same year/month/day.
+        prev_volume ++;
     });
     sales_graph_ds['amount'].push(prev_amount);
+    sales_graph_ds['volume'].push(prev_volume);
     sales_graph_ds['date'].push(prev_date);
 }
 

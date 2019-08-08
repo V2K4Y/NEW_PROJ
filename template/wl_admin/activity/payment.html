@@ -20,7 +20,7 @@
 {% block main %}
 <div class="row">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card" style="display: none;" id="card_transactions_graph">
+        <div class="card" style="opacity: 0;" id="card_transactions_graph">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Transactions Graph</strong>
@@ -32,6 +32,10 @@
                         <canvas class="chartjs-render-monitor">
                         </canvas>
                     </div>
+                    <div class="no_data text-center" style="display: none;">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Activity</div>
+                    </div>
                 </div>
             </div>
             <div class="card-footer">
@@ -40,7 +44,7 @@
     </div>
 
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card" style="display: none;" id="card_transactions_table">
+        <div class="card" style="opacity: 0;" id="card_transactions_table">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Transactions</strong>
@@ -49,9 +53,13 @@
                 <!-- Total Amount -->
                 <div class="row text-center">
                     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="col-sm-12 col-md-12">
+                        <div class="col-sm-12 col-md-12 mb-1">
                             <strong class="h4">Total Amount: </strong>
                             <strong class="h4" id="total_amount"></strong>
+                        </div>
+                        <div class="col-sm-12 col-md-12">
+                            <strong class="h4">Total Volume: </strong>
+                            <strong class="h4" id="total_volume"></strong>
                         </div>
                     </div>
                 </div>
