@@ -1477,10 +1477,18 @@ class ForgotPassword_ST1(BaseHandler):
 
 
 class ForgotPassword_ST2(BaseHandler):
-    async def post(self):
+    async def post(self, version):
+        # This handler serves two request according to query parameter
+        #   1. verify_OTP:- verify OTP and send the confirmation
+        #   2. update_password:- update password from user's password input
+        # 'version' is to give compatibility to old flow
+        reset_type = await self.sanitize_input(self.get_argument('type', None))
         # Get otp submitted in the form
         data = escape.json_decode(self.request.body)
         user_otp = await self.sanitize_input(data["otp"])
+        if reset_type == 'update_password':
+            password = await self.sanitize_input(data["password"])
+            confirm_password = await self.sanitize_input(data["confirm_password"])
         # Get token data from cookie, and obtain corresponding OTP 
         auth_data = self.auth_data_get(mode=2)
         if auth_data:
@@ -1495,17 +1503,32 @@ class ForgotPassword_ST2(BaseHandler):
                     # Its very import to check the existence of phone number, otherwise everyone's password will be reset.
                     if res and str(int(res['otp'])) == user_otp and len(res['user_phone']) == 10:
                         self.settings['log'].info(" >> OTP successfully verified")
-                        # Create a password from the OTP. Jumbling the otp so that it becomes more random and avoid people to know our cipher.
-                        password = self.hash_password(user_otp + user_otp[::-1])[:10]
-                        hpassword = self.hash_password(password)
-                        # Update the hashed password in Database
-                        q = "UPDATE eg_%s_users SET user_pass=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
-                        await connection.execute(q, hpassword, res['user_phone'])
-                        # Send the raw password to user via message
-                        await sendOTP(password, res['user_phone'], m_type=2)
-                        self.settings['log'].info(" >> New password sent to registered mobile.")
-                        # Clear the temp auth
-                        self.auth_data_delete(mode=2)
+                        # giving compatibility to old flow
+                        if version == 1:
+                            # Create a password from the OTP. Jumbling the otp so that it becomes more random and avoid people to know our cipher.
+                            password = self.hash_password(user_otp + user_otp[::-1])[:10]
+                            hpassword = self.hash_password(password)
+                            # Update the hashed password in Database
+                            q = "UPDATE eg_%s_users SET user_pass=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
+                            await connection.execute(q, hpassword, res['user_phone'])
+                            # Send the raw password to user via message
+                            await sendOTP(password, res['user_phone'], m_type=2)
+                            self.settings['log'].info(" >> New password sent to registered mobile.")
+                            # Clear the temp auth
+                            self.auth_data_delete(mode=2)
+                        if reset_type == 'update_password':
+                            if password == confirm_password:
+                                # Create hash of the password
+                                hpassword = self.hash_password(password)
+                                # Update the hashed password in Database
+                                q = "UPDATE eg_%s_users SET user_pass=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
+                                await connection.execute(q, hpassword, res['user_phone'])
+                                self.settings['log'].info(" ## DB_CALL: Updating password in eg_users.")
+                                # Clear the temp auth
+                                self.auth_data_delete(mode=2)
+                            else:
+                                self.settings['log'].info(" >> Password didn't match.")
+                                return self.write_api_response("", False, "Password didn't match.")
                         return self.write_api_response(1)
                     else:
                         self.settings['log'].info(" >> OTP didn't match.")

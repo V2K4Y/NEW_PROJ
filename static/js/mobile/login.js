@@ -9,6 +9,8 @@
             $scope.s = $scope.wrong_otp = '';
             $scope.o_data = {};
             var phone = 0;
+            var otp_data = '';
+            $scope.msg = '';
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
@@ -83,6 +85,7 @@
         }
         $scope.verify_otp = function (){
             $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
+            otp_data = $scope.otp;
             var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst2',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 data = response.data;
@@ -127,5 +130,25 @@
         $scope.togglePassword = function () {
             $scope.togglePass = !$scope.togglePass;
         }
+        $scope.setNewPassword = function () {
+            $scope.rot_v = 1;
+            var req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=update_password',data:{'otp':otp_data, 'password': $scope.new_password, 'confirm_password': $scope.confirm_new_password},headers:{'Content-Type': 'application/json'}};
+            $http(req).then(function (response) {
+                data = response.data;
+                if (data.status) {
+                    $scope.ph = 3;
+                    $timeout(function() {
+                        $window.location.href = getUrlArgument("next");
+                    }, 2000);
+                }
+                else {
+                    $scope.msg = data.msg;
+                }
+                $scope.rot_v = 0;
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        };
     }]);
 })(angular);

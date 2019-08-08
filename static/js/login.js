@@ -6,7 +6,8 @@
 		$scope.go_fb_login_error_otp = "";
 		$scope.resent_fb_go = false;
 		$scope.resend_fb_go_msg = "";
-		$scope.fb_go_otp_verified = false;
+        $scope.fb_go_otp_verified = false;
+        $scope.msg = '';
         $scope.load = function () {
             $scope.loadder();
         }
@@ -16,6 +17,7 @@
             $scope.s = $scope.wrong_otp = '';
             $scope.o_data = {};
             var phone = 0;
+            var otp_data = '';
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
@@ -89,7 +91,8 @@
         }
         $scope.verify_otp = function (){
             $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
-            var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst2',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            otp_data = $scope.otp;
+            var req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=verify_OTP',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 data = response.data;
                 if (data.status) {
@@ -120,6 +123,26 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+        $scope.setNewPassword = function () {
+            $scope.rot_v = 1;
+            var req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=update_password',data:{'otp':otp_data, 'password': $scope.new_password, 'confirm_password': $scope.confirm_new_password},headers:{'Content-Type': 'application/json'}};
+            $http(req).then(function (response) {
+                data = response.data;
+                if (data.status) {
+                    $scope.ph = 3;
+                    $timeout(function() {
+                        $window.location.href = getUrlArgument("next");
+                    }, 2000);
+                }
+                else {
+                    $scope.msg = data.msg;
+                }
+                $scope.rot_v = 0;
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        };
         $scope.createSignup = function () {
             var url = "/signup"
             next = getUrlArgument("next");
