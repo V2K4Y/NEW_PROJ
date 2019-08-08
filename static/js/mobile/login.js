@@ -137,9 +137,6 @@
                 data = response.data;
                 if (data.status) {
                     $scope.ph = 3;
-                    $timeout(function() {
-                        $window.location.href = getUrlArgument("next");
-                    }, 2000);
                 }
                 else {
                     $scope.msg = data.msg;
