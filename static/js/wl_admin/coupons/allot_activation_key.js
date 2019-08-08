@@ -14,7 +14,7 @@ function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: fillCouponDropdownAndShowCard()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups_details"
+    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -27,24 +27,25 @@ function initializePurchasableCouponGroupsDetails() {
                 }
             }
             // Either "exam_name" or "section_name" can be present, not both
-            if(cg['exam_name']) {
-                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage_with_pack_ids'].push([cg['package_id'], cg['exam_name']]);
-            } else {
-                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage_with_pack_ids'].push([cg['package_id'], cg['section_name']]);
+            if(cg['exam_names']) {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage_with_pack_ids'].push([cg['package_id'], cg['exam_names']]);
+            } else if(cg['section_names']) {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage_with_pack_ids'].push([cg['package_id'], cg['section_names']]);
             }
         });
     });
 }
 
 function fillCouponDropdownAndShowCard() {
-    var url = "/api/v1/coupon/status?action=get_coupon_status_data";
+    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_status_data";
     $.getJSON(url, function(resp) {
         var html = "";
         var data = resp.result.data;
         if(data.length) {
             $.each(data, function(_, dt) {
-                if(!dt[4]) { 
-                    // List only the coupon groups that are activation code. Reject the ones that belong to other category like % discount coupons.
+                if(!dt[4] || dt[3] == 0) {
+                    // List only the coupon groups that are activation code and not yet exhausted.
+                    // Non-activation code coupon group can be those like % discount coupons.
                     return;
                 }
                 html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
@@ -82,7 +83,7 @@ function couponGroupSelect(coupongroup_id) {
     // In such we might need to execute same instruction from 2 places
     function updatePackagesInCouponGroupDropdown() {
         // STEP 1: Update general stat about coupon group
-        var tooltip_data = PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids'].map(x => x[1]).join(', ');
+        var tooltip_data = tooltipDataFromCoverageWithPackageIdDS(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids']);
         var html = `
             <tr>
                 <td>${PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['validity']}</td>
@@ -101,7 +102,9 @@ function couponGroupSelect(coupongroup_id) {
         // STEP 2: Update dropdown data for packages
         html = "";
         $.each(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids'], function(_, pack) {
-            html += `<option value=${pack[0]}>${pack[1]}</option>`;
+            // "pack[1].length" is greater than 1 when multiple exams at same level are covered by the current "pack".
+            // Hence we show "All" instead of showing a very big name
+            html += `<option value=${pack[0]}>${pack[1].length > 1 ? "All" : pack[1]}</option>`;
         });
         $('#select_package select').html(html);
 
@@ -123,10 +126,8 @@ function couponGroupSelect(coupongroup_id) {
 
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
     if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
-        console.log('>> Global variable is initialized.');
         updatePackagesInCouponGroupDropdown();
     } else {
-        console.log('>> Global variable isn`t initialized. Trying again after 1 sec.');
         // If the global data wasn't initialized at this point try again after 1 second
         setTimeout(updatePackagesInCouponGroupDropdown, 1000);
     }
@@ -196,6 +197,28 @@ function allotCoupon() {
 }
 
 // ###################################### UTILITY ###########################################
+
+function tooltipDataFromCoverageWithPackageIdDS(coverage_with_pack_ids) {
+    // User to generate tooltip data from the coverage_ds created in function "initializePurchasableCouponGroupsDetails()"
+    // If multiple packages are covered, then we create description with "either" otherwise "all"
+    var description = "";
+    if(coverage_with_pack_ids.length > 1) {
+        // These are coupon groups which cover multiple packages, but only 1  can be activated at a time
+        // Also its assumed here that each suck package unlocks only 1 exam at same level, which is why we are writing "arr[0]"
+        // E.g. Non-Prestigious
+        description += "Any 1 of ";
+        coverage_with_pack_ids = coverage_with_pack_ids.map(function(arr) { return arr[1][0]; });
+    } else if (coverage_with_pack_ids.length == 1) {
+        coverage_with_pack_ids = coverage_with_pack_ids[0][1];         // Reduce array dimension, as its nested inside array of size 1.
+        if(coverage_with_pack_ids.length > 1) {
+            // These are coupon groups having single package but unlock multiple exams at same level.
+            // E.g. Mega Package
+            description += "All ";
+        }
+    }
+    description += coverage_with_pack_ids.join(', ');
+    return description;
+}
 
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');

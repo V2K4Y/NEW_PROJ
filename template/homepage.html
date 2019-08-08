@@ -5,25 +5,15 @@
 	<title>Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more.</title>
 	<meta name="description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
-	<meta name="author" content="EduGorilla Community"/>
-	<meta name="language" content="English"/>
 	<meta name="classification" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
-	<meta property="og:locale" content="en_US" />
+	
 	<meta property="og:title" content="Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
-	<meta property="og:type" content="image"/>
-	<meta property="og:url" content="https://testseries.edugorilla.com"/>
-	<meta property="og:image" content="https://testseries.edugorilla.com{{static_url('images/ogImage.jpg')}}"/>
-	<meta property="og:image:alt" content="Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT, GATE and more." />
 	<meta property="og:description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
-	<meta property="og:site_name" content="EduGorilla Test Series"/>
-	<meta name="twitter:card" content="summary"/>
-	<meta name="twitter:site" content="@edugorilla" />
+	
 	<meta name="twitter:title" content=" Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
 	<meta name="twitter:description" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
-	<meta name="twitter:image:src" content="{{static_url('images/ogImage.jpg')}}" />
-	<meta name="twitter:creator" content="@rohitmanglik" />
+	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
-	<link rel="publisher" href="https://plus.google.com/+EduGorilla"/>
 	{% else %}
 	<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
 	<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
@@ -239,27 +229,19 @@
 			<div class="container">
 				<div class="row tst_user_exam">
 					<div class="col-xs-12 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
-						{% if r_data.get('whitelabel_priviledge_client') %}
-						<h2 ng-bind="(allData.users_month/10000000)+' Crore+'"></h2>
-						{% else %}
-						<h2 ng-bind="allData.users_month.toLocaleString('en-IN')+'+'"></h2>
-						{% end %}
+						<b ng-bind="adjustStudentCount(allData.users_month)"></b>
 						<p>Users</p>
 					</div>
 					<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="allData.exams_covered.toLocaleString('en-IN')"></h2>
+						<b ng-bind="allData.exams_covered.toLocaleString('en-IN')"></b>
 						<p>Exams Covered</p>
 					</div>
 					<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob tst_user_exam_seprator">
-						<h2 ng-bind="allData.tests_available.toLocaleString('en-IN')"></h2>
+						<b ng-bind="allData.tests_available.toLocaleString('en-IN')"></b>
 						<p>Tests Available</p>
 					</div>
 					<div class="col-xs-12 col-sm-3 col-md-3 tst_user_exam_nob">
-						{% if r_data.get('whitelabel_priviledge_client') %}
-						<h2 ng-bind="(allData.questions_attempted/10000000)+' Crore+'"></h2>
-						{% else %}
-						<h2 ng-bind="allData.questions_attempted.toLocaleString('en-IN')+'+'"></h2>
-						{% end %}
+						<b ng-bind="adjustStudentCount(allData.questions_attempted)"></b>
 						<p>Questions Attempted</p>
 					</div>
 				</div>
@@ -267,13 +249,41 @@
 					<p id="scroll" style="scroll-behavior:smooth"></p>
 					<div class="col-xs-12 col-sm-12 col-md-12 ts_stamp_div">
 						<!-- let the world know how big idiots BSC are as they forced us to make this change  -->
-						<h1 class="tst_series_heading">India's {% if r_data['id'] == 69 %}Premier{% else %}best{% end %} Online Test Series</h1>
+						<h1 class="tst_series_heading">{% if r_data['id'] == 89 %}World{% else %}India{% end %}'s {% if r_data['id'] == 69 %}Premier{% else %}best{% end %} Online Test Series</h1>
 						{% if r_data.get('whitelabel_priviledge_client') %}
 						<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
 						{% end %}
 						<div class="tst_border_line"></div>
 					</div>
 				</div>
+				{% if r_data['id'] == 89 %}
+				<div class="row" ng-show="allVerticalData.length>0">
+					<div class="col-sm-12 col-md-12 jp_margin" ng-repeat="vDataL0 in allVerticalData" ng-init="vDataL0Index = $index">
+						<h3 class="Jp_heading"><b ng-bind="vDataL0.name"></b></h3>
+						<div class="tab-content jp_content">
+							<div class="tab-pane fade in active" ng-repeat="l1Name in vDataL0.L1">
+								<div class="col-sm-12 col-md-12">
+									<h4 class="vL1_data"><b ng-bind="l1Name.name"></b></h4>
+								</div>
+								<div class="col-sm-12 col-md-12">
+									<div id="test_engg" class="exam_nametabcontent">
+										<div class="test_series_exam_tab">
+											<a class="tst_series_exam Vtst_series_exam l2_animation" target="_self" ng-repeat="l2Data in l1Name.L2" ng-href="{{!l2Data[1]}}" style="height:{{!l2Data[3]?'154px':''}}">
+												<span>
+													<img ng-src="{{!l2Data[3]}}" class="img-responsive">
+													<h4 ng-bind="l2Data[0]"></h4>
+													<hr>
+													<!-- <p><span ng-bind="l2Data[2]"></span> Tests</p> -->
+												</span>
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				{% else %}
 				<div class="row" ng-show="allData.L0.length>0">
 					<div class="col-sm-12 col-md-12">
 						<ul class="nav nav-tabs Onln_TS_Name">
@@ -311,6 +321,7 @@
 						</div>
 					</div>
 				</div>
+				{% end %}
 			</div>
 		</div>
 		{% if r_data['id'] == 69 %}
@@ -348,6 +359,96 @@
 			</div>
 		</div>
 		{% else %}
+		<div class="testSeies_ExamName" ng-show="currentAffairsData.length > 0">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="tst_series_heading">GK & Current Affairs</h2>
+						<div class="tst_border_line"></div>
+						<p class="tst_series_text">We offer best solutions in online education by making best use of technology to help students learn and test themselves, at their convenience. Let’s discover them right now!</p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="CurrentAff_Slider">
+				      	<div class="MS-content desktop_GkSlide" data-slick='{"slidesToShow": 4, "slidesToScroll": 4}'>
+							<div class="item" ng-repeat="CAD in currentAffairsData">
+					         	<div class="CAf_display">
+					         		<div class="CAf_image" style="background:url('{{! CAD[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
+										 <!-- <span class="CAf_label">Awards and honors</span> -->
+										 <div class="CAf_title_date">
+											 <h4 title="{{!CAD[1]}}" ng-bind="CAD[1]"></h4>
+											 <p class="CAf_time" title="{{!getUsableDate(CAD[3])}}" ng-bind="getUsableDate(CAD[3])"></p>
+										 </div>
+										<!-- <div class="TS_onln_examLink TS_socialShare"><a href="javascript:void(0)"><i class="fa fa-share-alt"></i></a>
+											<div class="TS_onln_more_open" id="TS_share_modal">
+												<ul class="Ts_Onln_exmShow">
+													<li><a href=""><i class="fa fa-facebook" aria-hidden="true"></i>Facebook</a></li>
+													<li><a href=""><i class="fa fa-twitter" aria-hidden="true"></i>Twitter</a></li>
+													<li><a href=""><i class="fa fa-whatsapp" aria-hidden="true"></i>WhatsApp</a></li>
+												</ul>
+											</div>
+										</div> -->
+					         		</div>
+					         		<div class="CAf_details">
+					         			<ul class="CAf_subCatg">
+					         				<li ng-repeat="TAGS in CAD[2][2]" title="{{!TAGS[0]}}" ng-if="$index < 3"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
+					         			</ul>
+										 <p class="caf_scrollText" ng-bind-html="toTrustedHTML(CAD[2][0])"></p>
+										 <p class="text-center">
+											<a href="javascript:void(0)" data-toggle="modal" data-target="#CAf_details_Modal" ng-click="openCApopUp($index)">View Details</a>
+										 </p>
+					         		</div>
+					         	</div>
+							</div>
+						</div>
+						<div class="MS-controls">
+				            <button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+				            <button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+			        	</div>
+					</div>
+
+				</div>
+				<!-- Modal -->
+				<div class="modal fade TS_CAf_Modal" id="CAf_details_Modal" role="dialog">
+					<div class="modal-dialog">
+						<div class="modal-content">
+							<div class="modal-header">
+								 <button type="button" class="close" data-dismiss="modal" ng-click="closeCApopUp()">&times;</button>
+							</div>
+							<div class="modal-body">
+								<div class="CAf_display ca_modal_slider">
+									<div>
+										<div class="CAf_image TS_CAfHead" style="background:url('{{! singleCAdata[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
+											<!-- <span class="CAf_label">Awards and honors</span> -->
+										</div>
+										<div class="CAf_details">
+											<ul class="CAf_subCatg1" ng-if="singleCAdata.length > 0">
+												<li ng-repeat="TAGS in singleCAdata[2][2]"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
+											</ul>
+											<div class="TS_CAf_Content">
+												<h4 ng-bind="singleCAdata[1]"></h4>
+												<p class="CAf_time" ng-bind="getUsableDate(singleCAdata[3])"></p>
+												<!-- <div class="TS_onln_examLink TS_socialShare">
+													<a href="javascript:void(0)"><i class="fa fa-share-alt"></i></a>
+													<div class="TS_onln_more_open" id="TS_share_modal">
+														<ul class="Ts_Onln_exmShow">
+															<li><a href=""><i class="fa fa-facebook" aria-hidden="true"></i>Facebook</a></li>
+															<li><a href=""><i class="fa fa-twitter" aria-hidden="true"></i>Twitter</a></li>
+															<li><a href=""><i class="fa fa-whatsapp" aria-hidden="true"></i>WhatsApp</a></li>
+														</ul>
+													</div>
+												</div> -->
+												<p class="CAf_ContentText" ng-bind-html="toTrustedHTML(singleCAdata[2][0])"></p>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div class="testSeies_demo_slide">
 			<div class="container">
 				<div class="row">
@@ -434,6 +535,18 @@
 				<h2 class="tst_series_heading">Students Love Us</h2>
 				<div class="tstStudent_Slider">
 					<div class="col-md-12 MS-content">
+						<div class="item"> 
+							<img src="{{ static_url('images/gaurav.png') }}" class="img-responsive " alt="student_image">	
+							<p class="tst_review">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761</p>
+							<h3  class="tst_student_name">Gourav Kumawat</h3>
+							<p class="tst_examname">IISER Bhopal</p>
+						</div>
+						<div class="item"> 
+							<img src="{{ static_url('images/testimonial4.png') }}" class="img-responsive " alt="student_image">	
+							<p class="tst_review">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
+							<h3  class="tst_student_name">Ayushi Agarwal</h3>
+							<p class="tst_examname">NCHM JEE 2019</p>
+						</div>
 						<div class="item"> 
 							<img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">	
 							<p class="tst_review">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
@@ -705,7 +818,6 @@ $window.trigger('scroll');
 	}
 	function showHoverData(e, t, r) {
 		var index = e.target.id.replace("menu_", "");
-		console.log(r);
 		var id = '#offer_listShow_'+index;
 		if(t){
 			$(id).show();

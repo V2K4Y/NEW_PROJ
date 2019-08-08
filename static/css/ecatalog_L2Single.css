@@ -434,15 +434,6 @@ ul.TS_breadcrumb_div li a:hover {
 }
 /*breadcrumb end*/
 
-/* .update_loading {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  background: rgba( 0, 0, 0, 0.6);
-  z-index: 9999;
-  margin: auto;
-  top: 0;
-} */
 .update_loading {
   text-align: center;
 }
@@ -532,14 +523,6 @@ text-decoration: none;
 font-size: 16px;
 }
 
-/* .animate-show-hide.ng-hide {
-opacity: 0;
-}
-
-.animate-show-hide.ng-hide-add,
-.animate-show-hide.ng-hide-remove {
-transition: all linear 0.5s;
-} */
 .testSunlock_quesPaper {
 text-align: center;
 padding: 0 0 60px 0;
@@ -583,9 +566,7 @@ position: relative;
 .tsP_stamp_heading,.tsP_stampImG{
 display: inline-block;
 }
-.tsP_stamp_heading {
-/* width: 67%; */
-}
+
 .tsP_stampImG {
 width: 10%;
 padding: 0 0 0 5px;
@@ -768,9 +749,6 @@ font-size: 17px;
 margin: 23px auto 0px;
 visibility: visible;
 }
-/* .tsP_package_Hover:hover .tsP_disc_getButton .btn{
-visibility: visible;
-} */
 .tsP_disc_getButton a {
 text-decoration: none;
 }
@@ -965,7 +943,7 @@ overflow: hidden;
 width: 100%;
 }
 .tsUn_KeyInfo {
-width: 24%;
+width: 33%;
 float: left;
 font-family:Raleway-Medium;
 }
@@ -1026,20 +1004,6 @@ margin: 0 auto;
 display: -webkit-flex;
 display: flex;
 }
-/* .pkg_bundleListing {
-padding: 10px;
--webkit-flex: 3;
--ms-flex: 3;
-flex: 3;
-font-family: Raleway-Medium;
-overflow-x: auto;
-} */
-/* .pkg_bundlePag_Select {
-padding: 10px;
--webkit-flex: 1;
--ms-flex: 1;
-flex: 1;
-} */
 .tsUn_ExamList {
 width: 100%;
 float: left;
@@ -1091,11 +1055,6 @@ color: #777778;
 font-size: 14px;
 padding: 7px 3px;
 }
-/* .tsUn_ExamScroll {
-position: relative;
-overflow-y: auto;
-max-height: 312px;
-} */
 
 .allBundle_examsTest li {		
 width: 30%;		
@@ -1181,13 +1140,6 @@ flex: 2;
 width: 100%;
 }
 }
-/* @media (min-width:768px) {
-.sub_package {
-  -moz-column-count: 3;
-  -webkit-column-count: 3;
-  column-count: 3;
-}
-} */
 @media (min-width:280px) and (max-width:767px){
 .tsUn_pkgExamTabs li {
   width: 50%;
@@ -1284,8 +1236,6 @@ cursor: pointer;
 }
 .tsUn_ExamScroll {
   position: relative;
-  /* overflow-y: auto; */
-  /* max-height: 312px; */
 }
 .tests_div {
   width: 100%;
@@ -1342,12 +1292,14 @@ cursor: pointer;
   position: relative;
 }
 
-.tst_user_exam_nob h2 {
+.tst_user_exam_nob b {
   color: #fff;
   font-size: 36px;
   font-family: Roboto;
   font-weight: 700;
   margin: 0 0 7px 0;
+  display: block;
+  line-height: 1.1;
  }
  .tst_user_exam_nob {
   text-align: center;
@@ -1374,4 +1326,16 @@ cursor: pointer;
 .intro_div {
   max-height: 100px;
   overflow: hidden;
+}
+.custom_L2_table {
+  display: block;
+  border: black;
+}
+.exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
+  padding: 5px 0;
+}
+@media (min-width:280px) and (max-width:767px){
+   .exam_course_test_paper_name h3,.tst_exam_topic_name_lft h3 {
+       padding: 4px 0;
+   }
 }

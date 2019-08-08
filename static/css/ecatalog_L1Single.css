@@ -51,7 +51,7 @@ body{
   padding: 10px 10px;
   transition: all .3s ease-in;
   margin: 18px 10px;
-  height: 124px;
+  height: 150px;
   cursor: pointer;
 }
 .slct_exam_series_exam h4 {
@@ -189,4 +189,11 @@ ul.TS_breadcrumb_div li a:hover {
 
 .buttom_space {
   margin-bottom: 100px;
+}
+.slct_exam_series_exam {
+  display: table;
+}
+.tst_exam_center {
+   display: table-cell;
+   vertical-align: middle;
 }

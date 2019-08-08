@@ -1,220 +1,194 @@
 "use strict";
 
-var CONST_SEC = 1000;
-var CONST_MIN = CONST_SEC*60;
-var CONST_HOUR = CONST_MIN*60;
-var CONST_DAY = CONST_HOUR*24;
-var CONST_MONTH = CONST_DAY*30;
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
 
-window.onload = init();
-var JSON_DATA, FILTER_DATA;
+var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device'];
 var TRANSACTION_GRAPH = null;
 
+window.onload = init();
+
 function init() {
+    initializeDateRangePicker();
+    updateFieldsByUrlArguments();
     getPaymentDetails();
 }
 
-function getPaymentDetails(date_data = null, amount_data = null) {
+function getPaymentDetails(page_id=1) {
     var url = "/api/v1/wl_admin/ajax_payment_activity";
-    if (date_data != null && amount_data != null) {
-        // Default at page load
-        var data = {
-            "from_date": date_data.from_date,
-            "to_date": date_data.to_date,
-            "min_amount": amount_data.min_amount,
-            "max_amount": amount_data.max_amount
-        };
-        var ajaxType = $.ajax({
-            url: url,
-            method: 'POST',
-            data: JSON.stringify(data),
-            headers: { 'Content-Type': 'application/json' }
-        });
-    } else {
-        // When user explicitly chooses a filter
-        var ajaxType = $.ajax({
-            url: url,
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' }
-        });
-    }
-    ajaxType.done(function (response) {
-        // ###### INITIAL DEFAULT VALUES ################
-        var min_amount = (amount_data == null) ? 0 : amount_data.min_amount;
-        var max_amount = (amount_data == null) ? 0 : amount_data.max_amount;
-        var from_date = (date_data == null) ? 0 : stdDate(date_data.from_date);
-        var to_date = (date_data == null) ? 0 : stdDate(date_data.to_date);
-        
-        JSON_DATA = response.result.data;
+    // #########################################################################
+    // Aggregate DS
+    var request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
 
-        if(JSON_DATA.length) {
-            var sales_graph_ds = {
-                'amount': [],
-                'date': [],
-                'xAxisDate': [],
-                'total_amount': 0,
-                'min_amount': min_amount,
-                'max_amount': max_amount,
+    // Validate form
+    var form_handle = $('form');
+    if (!form_handle[0].checkValidity() ) {
+        form_handle.find(':submit').click();
+        generateAlert(false, "Invalid filter data !");
+        return;
+    }
+
+    // #########################################################################
+    if(page_id == 1) {
+        // Update graph only if its page 1
+       $.post(url+"?action=get_graph_data", request_ds, function(response) {
+            function getDaysGapBetweenDate(from_date, to_date) {
+                from_date = new Date(from_date);
+                to_date = new Date(to_date);
+                return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+            }
+            var dataset = response.result.data;
+            var total_amount = 0
+            if(dataset.length) {
+                var sales_graph_ds = {
+                    'total_amount': 0,
+                    'amount': [],
+                    'date': [],
+                };
+                // ################################################################################
+                var date_format = null;
+                var unit = null;
+                // Get days gap between initial & final transaction to decide the unit of x-axis
+                var no_of_days = getDaysGapBetweenDate(dataset[0][0], dataset[dataset.length-1][0]);
+                if(no_of_days > 365) {
+                    // Graph will be draw according to year;
+                    date_format = 'YYYY';
+                    unit = 'year';
+                } else if(no_of_days > 31) {
+                    // Graph will be draw according to month
+                    date_format = 'MMM YYYY';
+                    unit = 'month';
+                } else {
+                    // Graph will be draw according to day.
+                    date_format = 'MMM D';
+                    unit = 'day';
                 }
-            if(date_data == null) {
-                // dataset is sorted in reverse chronological order.
-                to_date = JSON_DATA[0][5];
-                from_date = JSON_DATA[JSON_DATA.length - 1][5];
-            }
-            from_date = stdDate(from_date);
-            to_date = stdDate(to_date);
-            // ################################################################################
-            var date_format = null;
-            var unit = null;
-            // Get days gap between initial & final transaction to decide the unit of x-axis
-            var no_of_days = getDaysGapBetweenDate(from_date, to_date);
-            if(no_of_days > 365) {
-                // Graph will be draw according to year;
-                date_format = 'YYYY';
-                unit = 'year';
-            } else if(no_of_days > 31) {
-                // Graph will be draw according to month
-                date_format = 'MMM YYYY';
-                unit = 'month';
+                // Update the DS that will be used by createGraph
+                updateSalesGraphDS(sales_graph_ds, unit, dataset);
+                // Draw graph
+                createGraph(sales_graph_ds, date_format, unit);
+                total_amount = sales_graph_ds['total_amount']
             } else {
-                // Graph will be draw according to day.
-                date_format = 'MMM D';
-                unit = 'day';
+                if (TRANSACTION_GRAPH != null) {
+                    // Destroy previous graph if exist 
+                    TRANSACTION_GRAPH.destroy();
+                    $('#card_transactions_graph').fadeOut(500);
+                }
             }
-            // Update the DS that will be used by createGraph
-            updateSalesGraphDS(sales_graph_ds, unit);
-            // Update the form data values based on results obtained
-            $("#total_amount").html('&#8377; ' + sales_graph_ds['total_amount']);
-            $("#min_amount").val(sales_graph_ds['min_amount']);
-            $("#max_amount").val(sales_graph_ds['max_amount']);
-            $("#from_date").val(from_date);
-            $("#to_date").val(to_date);
-            // Draw graph
-            createTable(JSON_DATA);
-            createGraph(sales_graph_ds, date_format, unit);
+            $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
+       });
+    }
+
+    // Update table data
+    $.post(url+"?action=get_table_data", request_ds, function(response) {
+        var json_data = response.result.data;
+        if(json_data['paged_results'].length) {
+            // Draw paginated data on table
+            var html_table = generateTableHTML(json_data['paged_results'], page_id);
+            // Update pagination numbers with correct URLs
+            var html_footer = "";
+            var no_of_pages = Math.ceil(json_data['count'] / 50);
+            var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+            $.each(pages_with_pagination, function(_, data){
+                if(isNaN(data)) {
+                    html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                } else {
+                    html_footer += `
+                        <li onclick="getPaymentDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                            <a class="page-link">${data}</a>
+                        </li>`;
+                }
+            });
+            html_footer = `
+                <nav aria-label="..." style="float:right;">
+                    <ul class="pagination">
+                        ${html_footer}
+                    </ul>
+                </nav>`;
+            $('#table_data').html(html_table);                                              // Update table
+            $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
         } else {
-            if (TRANSACTION_GRAPH != null) {
-                TRANSACTION_GRAPH.destroy();
-                $('#transactions_graph').fadeOut(500);
-            }
             var html = `
                 <div class="text-center">
-                    <div>
-                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                    </div>
-                    <div class="text-muted">
-                        No Activity
-                    </div>
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Activity</div>
                 </div>`;
-            $('#card_transactions_table table').html(html);
+            $('#table_data').html(html);                                                    // Update table
+            $("#card_transactions_table .card-footer").html('');                            // Update footer
         }
-        $('#card_transactions_table').fadeIn(500);
+        $('#card_transactions_table').fadeIn(500);                                          // Fade-in card
     });
 }
 
-$("#applytBtn").click(function () {
-    // Click event for apply button
-    var from_date = $("#from_date").val();
-    var to_date = $("#to_date").val();
-    var min_amount = $("#min_amount").val();
-    var max_amount = $("#max_amount").val();
-    if (from_date && to_date && min_amount && max_amount && compareDate(from_date, to_date)) {
-        var date_data = {
-            "from_date": from_date + " 00:0:00",
-            "to_date": to_date + " 23:59:59"
-        };
-        var amount_data = {
-            "min_amount": min_amount,
-            "max_amount": max_amount
-        };
-        getPaymentDetails(date_data, amount_data);
-    }
-});
-
-function openOneFilter(filterID) {
-    $(`#${filterID}`).toggle();
-    $(`#${filterID}_span`).toggle();
-    $(`#${filterID}_icon`).toggleClass('fa-filter');
-    $(`#${filterID}_icon`).toggleClass('fa-close');
-    $(`#${filterID}_data`).val("");
-    if ($(`#${filterID}_icon`).hasClass('fa-filter')) {
-        jsFilter();
-    }
+function applyFilters() {
+    // If any filter is appliled, render graph and table data for that filter
+    getPaymentDetails();
 }
 
-function jsFilter() {
-    var table_search_heading = {
-        'name': $("#name_filter_data").val(),
-        'phone': $("#phone_filter_data").val(),
-        'email': $("#email_filter_data").val(),
-        'txnid': $("#txnid_filter_data").val()
-    }
-    var table_row_data = {
-        'name': table_search_heading.name.length > 0 ? [] : JSON_DATA,
-        'phone': table_search_heading.phone.length > 0 ? [] : JSON_DATA,
-        'email': table_search_heading.email.length > 0 ? [] : JSON_DATA,
-        'txnid': table_search_heading.txnid.length > 0 ? [] : JSON_DATA
-    }
+function resetFilters() {
+    // Remove query arguments from URL
+    window.history.pushState({}, document.title, window.location.pathname);
+    // Reset form values
+    $.each(SEARCH_FIELDS, function(_, html_id) {
+        $(`#${html_id}`).val('');
+    });
+    // Reset date filter
+    updateDatedaterangepickerValue();
+    getPaymentDetails();
+};
 
-    if (table_search_heading.name.length > 0 || table_search_heading.phone.length > 0 || table_search_heading.email.length > 0 || table_search_heading.txnid.length > 0) {
-        $.each(JSON_DATA, function (_, data) {
-            if (table_search_heading.name) {
-                if (data[0].toLowerCase().search(table_search_heading.name.toLowerCase()) > -1) {
-                    table_row_data.name.push(data);
-                }
-            }
-            if (table_search_heading.phone) {
-                if (data[1].toLowerCase().search(table_search_heading.phone.toLowerCase()) > -1) {
-                    table_row_data.phone.push(data);
-                }
-            }
-            if (table_search_heading.email) {
-                if (data[2].toLowerCase().search(table_search_heading.email.toLowerCase()) > -1) {
-                    table_row_data.email.push(data);
-                }
-            }
-            if (table_search_heading.txnid) {
-                if (data[4].toLowerCase().search(table_search_heading.txnid.toLowerCase()) > -1) {
-                    table_row_data.txnid.push(data);
-                }
-            }
-        });
-        FILTER_DATA = intersection(table_row_data.name, table_row_data.phone);
-        FILTER_DATA = intersection(FILTER_DATA, table_row_data.email);
-        FILTER_DATA = intersection(FILTER_DATA, table_row_data.txnid);
-    }
-    else {
-        FILTER_DATA = JSON_DATA;
-    }
-    createTable(FILTER_DATA);
-}
-
-function createTable(FILTER_DATA) {
+function generateTableHTML(filter_data, page_id = null) {
     var html = "";
-    $.each(FILTER_DATA, function (index, da) {
+    var current_page = page_id || 1;
+    $.each(filter_data, function (index, da) {
+       var device_name = deviceNameInterpret(da[7]);
         html += `
             <tr>
-                <td class="align-middle">${index + 1}</td>
-                <td class="align-middle">${da[0]}</td>
-                <td class="align-middle">${da[1]}</td>
-                <td class="align-middle">${da[2]}</td>
-                <td class="align-middle">${da[6]}</td>
-                <td class="align-middle">${da[3]}</td>
-                <td class="align-middle">${da[4]}</td>
-                <td class="align-middle">
-                    <div>${nonDevReadableDateTime(da[5])}</div>
-                    <div class="small text-muted">${getTimeDifference(da[5])}</div>
+                <td>${index + 1 + (current_page - 1) * 50}</td>
+                <td>${da[0]}</td>
+                <td>${da[1]}</td>
+                <td>${da[2]}</td>
+                <td>${da[6]}</td>
+                <td>${da[3]}</td>
+                <td>${da[4]}</td>
+                <td style="min-width: 8em;">
+                    <div>${localDatetimeString(da[5])}</div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[5])}</div>
                 </td>
+                <td>${device_name}</td>
             </tr>`;
     });
-    $('#card_transactions_table table tbody').html(html);
+    html = `
+        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Package Name</th>
+                        <th>Amount</th>
+                        <th>TXNID</th>
+                        <th>Date</th>
+                        <th>Payment Device</th>
+                    </tr>
+                </thead>
+                <tbody>${html}</tbody>
+            </table>
+        </div>`;
+    return html;
 }
 
 function createGraph(sales_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
 
     // Showing graph initially makes the graph animation visible
-    $('#transactions_graph').fadeIn(500);
+    $('#card_transactions_graph').fadeIn(500);
     if (TRANSACTION_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH.destroy();
@@ -228,7 +202,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
     */
     var points_area_constant = 10;
     var canvass_width = points_area_constant*sales_graph_ds['amount'].length;
-    var container_width = $('#transactions_graph .card-body').width();
+    var container_width = $('#card_transactions_graph .card-body').width();
     if (canvass_width > container_width) {
         $('.canvasAreaWrapper').css('width', canvass_width);
     } else {
@@ -238,7 +212,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
     // Explicit height setting
     $('.canvasAreaWrapper canvas').prop('height', 200);
     // Prepare chart
-    var myLineChart = new Chart($('#transactions_graph canvas'), {
+    var myLineChart = new Chart($('#card_transactions_graph canvas'), {
         responsive: true,
         type: 'line',
         data: {
@@ -248,9 +222,6 @@ function createGraph(sales_graph_ds, date_format, unit) {
                 "data": sales_graph_ds['amount'],
                 "fill": false,
                 "borderColor": "rgb(75, 192, 192)",
-                //"lineTension": 1,
-                //cubicInterpolationMode: 'default',
-                //"showLine": false
             }]
         },
         options: {
@@ -278,37 +249,127 @@ function createGraph(sales_graph_ds, date_format, unit) {
     TRANSACTION_GRAPH = myLineChart;
 }
 
-$("#resetBtn").click(function () {
-    // Click event for reset button
-    getPaymentDetails();
-    $("#search_name").val("");
+function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request
+    var request_ds = {};
+    $.each(SEARCH_FIELDS, function(_, html_id) {
+        var cleaned_val = $(`#${html_id}`).val().trim();
+        if(!cleaned_val) {
+            // empty should always be null
+            cleaned_val = null;
+        }
+        request_ds[html_id] = cleaned_val;
+    });
+
+    var from_date = null, to_date = null;       // empty should always be null
+    if($("#date_filter").val() != '') {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+    request_ds['from_date'] = from_date;
+    request_ds['to_date'] = to_date;
+    return request_ds;
+}
+
+// ##################################### EVENT LISTENERS ##############################################
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 
-//######## UTILITY FUNCTIONS #################################
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
 
-function updateSalesGraphDS(sales_graph_ds, unit) {
+// ####################################################################################################
+
+
+// ################################### UTILITY FUNCTIONS ##############################################
+
+function deviceNameInterpret(name) {
+    /*
+        This function has following properties:
+            1. If primary name is empty it returns "Unknown Device"
+            2. If secondary name is "-", it returns "unknown_android"
+    */
+    if(!name.trim())
+        return "Unknown Device";
+
+    var device_info_array = name.split('|');
+    var device_name = device_info_array[0].trim();
+    if(device_info_array.length == 1) {
+        return device_name;
+    }
+    // Below is needed when we are exclusively interested in secondary name of primary device
+    if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+        device_name += " : " + device_info_array[2];
+    } else {
+        device_name += " : unknown_device";
+    }
+    return device_name;
+}
+
+function updateFieldsByUrlArguments() {
+    function getUrlArgument(arg) {
+        var vars = {};
+        window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+            vars[key] = value;
+        });
+        if (arg in vars) {
+            return decodeURIComponent(vars[arg]);
+        }
+        return "";
+    }
+
+    var user = getUrlArgument('user');
+    var device = getUrlArgument('device');
+    var days = getUrlArgument('days');
+    $("#user_info").val(user);
+    if(device) {
+        $("#xda_device").val(device);
+    }
+    if(days) {
+        updateDatedaterangepickerValue(days);
+    }
+}
+
+function updateDatedaterangepickerValue(days=null) {
+    // update daterange in daterangepicker
+    if(days == null) {
+        days = 29;                          // Set default date range
+    }
+    var start_date = moment().subtract(days, 'days');
+    var end_date = moment();
+    $("#date_filter").data('daterangepicker').setStartDate(start_date);
+    $("#date_filter").data('daterangepicker').setEndDate(end_date);
+}
+
+function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     // Function to update sales graph dataset according to unit
     // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
     var unit_function_map = {
         'day': function getCurrentDate(date) {
-            return (new Date(date)).toLocaleString('en-us', { month: 'short', day: 'numeric'});
+            return moment(date).format('YYYY-MM-DD');                       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
             },
         'month': function getCurrentMonth(date) {
-            return (new Date(date)).toLocaleString('en-us', { year: 'numeric', month: 'short' });
+            return moment(date).startOf('month').format('YYYY-MM-DD');      // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
             },
         'year': function getCurrentYear(date) {
-            return (new Date(date)).toLocaleString('en-us', { year: 'numeric' });
+            return moment(date).startOf('year').format('YYYY-MM-DD');       // moment convert date of utc time zone into date of local timezone if utctimezone is specifically provided in dates
             }
         }
     var prev_amount = 0;
     var prev_date = undefined, current_date=undefined;
-    $.each(JSON_DATA, function (_, data) {
-        // #########################################
-        sales_graph_ds['min_amount'] = data[3] < sales_graph_ds['min_amount'] ? data[3] : sales_graph_ds['min_amount'];
-        sales_graph_ds['max_amount'] = data[3] > sales_graph_ds['max_amount'] ? data[3] : sales_graph_ds['max_amount'];
-        sales_graph_ds['total_amount'] += data[3];
-        // #########################################
-        current_date = unit_function_map[unit](data[5]);
+    $.each(dataset, function (_, data) {
+        sales_graph_ds['total_amount'] += data[1];
+        current_date = unit_function_map[unit](data[0]);
         if(prev_date != current_date) {
             if(prev_date != undefined) {
                 sales_graph_ds['amount'].push(prev_amount);
@@ -317,42 +378,74 @@ function updateSalesGraphDS(sales_graph_ds, unit) {
             prev_date = current_date;
             prev_amount = 0;
         }
-        prev_amount += data[3];     // aggregate date of same year/month/day.
+        prev_amount += data[1];     // aggregate date of same year/month/day.
     });
     sales_graph_ds['amount'].push(prev_amount);
     sales_graph_ds['date'].push(prev_date);
 }
 
-function getDaysGapBetweenDate(from_date, to_date) {
-    from_date = new Date(from_date);
-    to_date = new Date(to_date);
-    return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        }
+    });
 }
 
-function compareDate(from_date, to_date) {
-    from_date = new Date(from_date);
-    to_date = new Date(to_date);
-    if(from_date > to_date) {
-        generateAlert(false, "Dates are Incosistent!");
-        return false;
-    } else {
-        return true;
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
     }
+    return paginationData;
 }
 
-function stdDate(date) {
-    date = new Date(date);
-    var localDate = date.getFullYear() + '-' + ("0" + (date.getMonth() + 1)).slice(-2) + '-' + ("0" + date.getDate()).slice(-2);
-    return localDate;
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
 }
 
-function nonDevReadableDateTime(date) {
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+    return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
-function getTimeDifference(date) {
-    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+function getTimeDifferenceFromCurrentTime(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
@@ -372,18 +465,6 @@ function getTimeDifference(date) {
     }
 }
 
-function intersection(arr1, arr2) {
-    return arr1.filter(function (v) { return arr2.indexOf(v) >= 0; })
-}
-
-// Safety precautions for values
-$("#min_amount").change(function () {
-    $("#max_amount").attr('min', $("#min_amount").val());
-});
-$("#from_date").change(function () {
-    $("#to_date").attr('min', $("#from_date").val());
-});
-
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
@@ -397,4 +478,4 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
-//############################################################
+// ####################################################################################################

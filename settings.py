@@ -53,6 +53,7 @@ if not exists(getenv("HOMEPAGE_BLACK_STRIP_PATH")):
     mkdir(getenv("HOMEPAGE_BLACK_STRIP_PATH"))
 if not exists(getenv("WHITELABEL_CLIENT_EXAM_IMAGES")):
     mkdir(getenv("WHITELABEL_CLIENT_EXAM_IMAGES"))
+
 if not exists("static/media/qdump"):
     mkdir("static/media/qdump")
 if not exists("static/json/coupon_menu"):
@@ -98,16 +99,19 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
     10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
-    12. sendMailNotification()            : Send e-mail notification
-    13. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
-    14. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
+    12. saveImageFileUsingFileHandle()    : This function supercedes the features of "saveFileUsingFileHandle()" and is meant to be its advanced general purpose form.
+    13. sendMailNotification()            : Send e-mail notification
+    14. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
+    15. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
                                             and additional check of test allotment if classroom assistance program is enabled
-    15. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
+    16. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
                                             It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
                                             Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
                                             Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
-    16. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
+    17. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
                                             Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
+    18. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
+                                            Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
 '''
 
 def seo_transform(x):
@@ -474,6 +478,14 @@ async def privilegeClientL1L2L3L4Creation(connection, new_id_level, new_id, pare
     Auto-subscribe all WL client with newly created ID, only if its immediate parent was in their subscription list.
     If parent is missing, this implies that the client is not interested in that type of exams.
 
+    Also notice that we are not updating the "popularity" column of levels at the time of insert,
+    just like we did when a client subscribed to exams/sections in function "chain_subscribe()" of wl_admin.py.
+    This is done for following reasons:
+        1. As the priviledged client created it just now, cretaed level popularity would have a default value 0.
+           Hence no need to update this default value across all tables.
+        2. Later this value will get updated when the priviledged client updates in their local table and the whitelabel client
+           still had its default value 0.
+
     include_priv_client
         • This varibale is to consider privileged client as well, when new id is created.
     '''
@@ -537,6 +549,38 @@ def saveFileUsingFileHandle(filehandle):
     return file_abspath
 
 
+def saveImageFileUsingFileHandle(category, eg_hosttable_prefix, filehandle):
+    '''
+    This function is meant for an advanced general purpose usage of function "saveFileUsingFileHandle()".
+    Eventually "saveFileUsingFileHandle()" will be depreceated and all the existing file save actions have to be moved to this design.
+
+    The main idea is that all the media elements for a client should be placed in a separate folder owned by it.
+    Inside that folder there has to be various categories defined, and the actual media should be dumped inside these category folders.
+    This function takes care of all the aspects like figuring out the client folder id & category id, as its meant to be a general purpose.
+    '''
+    # Never update below dictionary without prior permission from the highest level manager.
+    folder_cat_name_mapping = {
+        'current_affair': 'current_affair_images'
+    }
+
+    # Obtain the directory location, and create intermediate paths if required
+    directory_location = "%s/%s/%s" % (getenv('WHITELABEL_CLIENT_MEDIA_PATH'), eg_hosttable_prefix, folder_cat_name_mapping[category])
+    if not exists(directory_location):
+        makedirs(directory_location)
+
+    # Save the image after replacing the original name with a random name
+    extension = splitext(filehandle['filename'])[1]
+    token = uuid4().hex
+    img_filename = token + extension
+    file_abspath = "%s/%s" % (directory_location, img_filename)
+    with open(file_abspath, 'wb') as f:
+        f.write(filehandle['body'])
+
+    # Below convention will keep the filenames standardized for direct adressing by URL
+    file_abspath = "/" + file_abspath
+    return file_abspath
+
+
 async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=None):
     '''
     Runs the slave function as "Task".
@@ -556,6 +600,8 @@ def requestHandlerErrorLogging(self, exc_info):
     This function is used to log error when exception arises in Tornado's Request Handler
         self        :   tornado.web.RequestHandler
         exc_info    :   sys.exc_info()
+
+    The format used here is extensively used to generate error log analytics utility defined in: "utils/generate/genrateTornadoErrorLogInsight.py"
     '''
     # Generate request signature
     fmt_xda_device  = getFormattedXDAHeaders(self)
@@ -599,24 +645,25 @@ async def userTestAccessEligibility(self, test_id):
     '''
     async with self.settings['pool'].acquire() as connection:
         ##############################################################################
-        # If its the priviledged client domain, and user has access level  <= 7. Allow access to them
-        # Otherwise we might need to allot packages to all the people in operations team
-        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.access_level <= 7:
+        # If the test is owned by the client domain, and user has access level  <= 7, allow access.
+        # These are elevated users like admin and content publishers
+        q = "SELECT COUNT(1) FROM eg_test_meta WHERE ID=$1 AND origin_wl_id=$2;"
+        test_owner_domain = await connection.fetchval(q, test_id, self.eg_hosttable_prefix)
+        if test_owner_domain and self.access_level <= 7:
             return (True, "", "")
         ##############################################################################
-        # Limit users to open max unique tests per day
-        # This will prevent scrappers from opening new tests
-        # TODO: Update the SQL to allow giving the tests if it already lies in the buffer of tests
+        # Limit users to open max unique tests in 24 hrs. This will prevent scrappers from opening new tests.
+        # At the same time allow users to re-attempted tests lying in the 24 hrs window.
         permissible_tests_per_day = 15
         q = '''
             SELECT COUNT(1) FROM (
                 SELECT DISTINCT test_id FROM eg_%s_user_report
-                WHERE user_id = $1
+                WHERE user_id = $1 AND test_id != $2
                 AND date_submitted BETWEEN NOW() - INTERVAL '24 HOURS' AND NOW()
             ) AS temp
             ''' % self.eg_hosttable_prefix
-        unique_tests_attempted = await connection.fetchval(q, self.current_user)
-        if unique_tests_attempted > permissible_tests_per_day:
+        unique_tests_attempted = await connection.fetchval(q, self.current_user, test_id)
+        if unique_tests_attempted >= permissible_tests_per_day:
             error_code = 413
             if self.x_device_auth_mech == 'header_based':
                 # For android based
@@ -758,6 +805,27 @@ def getFormattedXDAHeaders(self):
         else:
             xda = 'web_desktop'
     return xda[:255]
+
+
+def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
+    '''
+    This function is used to prepare the arguments for function "awaitPaymentSuccess()" defined in "handlers/api.py".
+    "awaitPaymentSuccess()" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py" in association with other parameters.
+    This is an effort to prevent passing the entire "self" variable. Its done for 2 reasons:
+        1. There are situations when we don't have "self" and it has to be recreated from individual parameters.
+           This prevents setting wrong expectations for maintiaining other aspects for "self" which was not needed.
+        2. Prevent other functions from modifying the contents of "self"
+    '''
+    return {
+        'pool': self.settings['pool'],
+        'eg_hosttable_prefix': self.eg_hosttable_prefix,
+        'x_device_auth_mech': self.x_device_auth_mech,
+        'handler_api_response': self.write_api_response,
+        'handler_redirect': self.redirect,
+        'gateway_txnid': gateway_txnid,
+        'amount': amount,
+        **kwargs
+    }
 
 
 ################################################################################################################################

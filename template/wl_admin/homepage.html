@@ -1,163 +1,190 @@
 {% extends base.html %}
 
 {% block resources_header %}
-<style>
-    .egAlertTop {
-        position: fixed;
-        top: 60px;
-        z-index: 999999;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
-    /* For legend styling */
-    .chart-legend span {
-        display: inline-block;
-        width: 30px;
-        height: 10px;
-        margin-right: 5px;
-    }
-    .chart-legend {
-        overflow:auto;
-    }
-
-    /* Make left arrow attractive */
-    .left-arrow {
-        display:none;
-        float:left;
-        color:black;
-        font-weight:bold;
-        cursor:pointer;
-    }
-    select {
-        background-color: transparent;
-        box-shadow: transparent;
-        border-radius: 0px;
-        border-color: rgb(169, 169, 169);
-        outline: none !important;
-    }
-</style>
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-md-2 col-sm-4">
+    <div class="col-md-2 col-6">
         <div class="card text-white bg-info text-center">
             <div class="card-body">
                 <div class="text-muted small text-uppercase font-weight-bold">Users</div>
                 <div class="text-value-lg py-3" id="user_count">0</div>
-                <div class="h1 text-muted text-center mb-4">
+                <div class="h1 text-muted text-center mb-2">
                     <i class="icon-people"></i>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-2 col-sm-4">
+    <div class="col-md-2 col-6">
         <div class="card text-white bg-info text-center">
             <div class="card-body">
-                <div class="text-muted small text-uppercase font-weight-bold">Exams Available</div>
+                <div class="text-muted small text-uppercase font-weight-bold">Test Papers</div>
                 <div class="text-value-lg py-3" id="exam_count">0</div>
-                <div class="h1 text-muted text-center mb-4">
+                <div class="h1 text-muted text-center mb-2">
                     <i class="cui-file"></i>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 <div class="row justify-content-center">
-    <div class="col-md-4 col-sm-4">
-        <div class="card">
+    <!-- Payment vs Signup Graph -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="payment_vs_signup_graph">
+            <div class="card-header text-center">
+                <div class="row">
+                    <!-- Heading with pagination data -->
+                    <div class="col-12">
+                        <span><strong>Signup vs. Payment Volume</strong></span>
+                        <span class="pull-right text-muted small" id="signup_payment_chart_pagination_display"></span>
+                    </div>
+                    <!-- Arrow display -->
+                    <div class="col-12 mb-1 noselect">
+                        <span class="pull-right mt-1 mb-1" style="display: none;">
+                            <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawSignupPaymentBarChart(-1);"></i>
+                            <i class="icons fa fa-arrow-circle-o-right bar_chart_arrow" onclick="drawSignupPaymentBarChart(1);"></i>
+                        </span>
+                    </div>
+                    <!-- Dropdowns for duration and sort -->
+                    <div class="col-12">
+                        <span style="margin: 0 1em;">
+                            <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
+                            </select>
+                        </span>
+                        <span>
+                            Sort By : 
+                            <select id="bar_chart_sort_param_dropdown" onchange="sortParamterChangeUpdateBarChart(this.value);">
+                                <option value="difference">Difference</option>
+                                <option value="signup">Signup</option>
+                                <option value="payment">Payment</option>
+                            </select>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor"></canvas>
+                    </div>
+                    <div style="display:none;" class="no_data text-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Signup Device Distribution -->
+    <div class="col-md-5 col-sm-12">
+        <div class="card" id="signup_distribution">
             <div class="card-header text-center">
                 <div class="row">
                     <div class="col-sm-12 col-md-12">
-                        <i id="back_signup" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('signup');"> </i>
+                        <i class="icons font-2xl cui-arrow-left arrow_level_1" onclick="backArrowClick(this);"> </i>
                         <strong> Device Distribution - Signup </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
-                        <select id="signup_retrieval" onchange="updatePieChart('signup', this.value)" required>
-                            <option value="1"> 1 Day </option>
-                            <option value="3"> 3 Days </option>
-                            <option value="7"> 1 Week </option>
-                            <option value="14"> 2 Weeks </option>
-                            <option value="30"> 1 Month </option>
-                            <option value="60"> 2 Months </option>
-                            <option value="90"> 3 Months </option>
-                            <option value="180"> 6 Months </option>
-                            <option value="365"> 1 Year </option>
+                        <select class="time_interval" onchange="durationChangeUpdatePieChart(this)" required>
                         </select>
                     </div>
                 </div>
             </div>
             <div class="card-body text-center">
-                <div style="display:none;" id = "signup_no_data"> <h1> <strong> No Data </strong></h1> </div>
-                <div id="signup_dist_wrapper" style="position: relative;" >
-                    <canvas id="signup_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'signup');"></canvas>
+                <div style="display:none;" class="no_data"></div>
+                <div class="chart_level_0" style="position: relative;" >
+                    <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
+                    <div class="chart-legend text-center"></div>
                 </div>
-                <div id="signup_label_dist_wrapper" style="position: relative; display: none;" >
-                    <canvas id="signup_label_dist" class="chartjs-render-monitor" style="display: none;"></canvas>
-                </div>
-                <div id="signup_dist_legend" class="chart-legend text-center">
-                </div>
-                <div id="signup_label_dist_legend" class="chart-legend text-center" style="display: none;">
+                <div class="chart_level_1" style="position: relative; display: none;" >
+                    <canvas class="chartjs-render-monitor" onclick="redirectToStudentActivityPage(event, this);"></canvas>
+                    <div class="chart-legend text-center"> </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4 col-sm-4">
-        <div class="card">
+
+    <!-- Payment Device Distribution -->
+    <div class="col-md-5 col-sm-12">
+        <div class="card" id="payment_distribution">
             <div class="card-header text-center">
                 <div class="row">
                     <div class="col-sm-12 col-md-12">
-                        <i id="back_payment" class="icons font-2xl cui-arrow-left left-arrow" onclick="showMainPieChart('payment');"> </i>
+                        <i class="icons font-2xl cui-arrow-left arrow_level_1" onclick="backArrowClick(this);"> </i>
                         <strong> Device Distribution - Payment </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
-                        <select id="payment_retrieval" onchange="updatePieChart('payment', this.value)" required>
-                            <option value="1"> 1 Day </option>
-                            <option value="3"> 3 Days </option>
-                            <option value="7"> 1 Week </option>
-                            <option value="14"> 2 Weeks </option>
-                            <option value="30"> 1 Month </option>
-                            <option value="60"> 2 Months </option>
-                            <option value="90"> 3 Months </option>
-                            <option value="180"> 6 Months </option>
-                            <option value="365"> 1 Year </option>
+                        <select class="time_interval" onchange="durationChangeUpdatePieChart(this)" required>
                         </select>
                     </div>
                 </div>
             </div>
             <div class="card-body text-center">
-                    <div style="display:none;" id = "payment_no_data"> <h1> <strong> No Data </strong></h1> </div>
-                <div id="payment_dist_wrapper" style="position: relative;" >
-                    <canvas id="payment_dist" class="chartjs-render-monitor" onclick="changeToLabelPieChart(event, 'payment');"></canvas>
+                <div style="display:none;" class="no_data"></div>
+                <div class="chart_level_0" style="position: relative;" >
+                    <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
+                    <div class="chart-legend text-center">
+                    </div>
                 </div>
-                <div id="payment_label_dist_wrapper" style="position: relative; display: none;" >
-                    <canvas id="payment_label_dist" class="chartjs-render-monitor" style="display: none;"></canvas>
-                </div>
-                <div id="payment_dist_legend" class="chart-legend text-center">
-                </div>
-                <div id="payment_label_dist_legend" class="chart-legend text-center" style="display: none;">
+                <div class="chart_level_1" style="position: relative; display: none;" >
+                    <canvas class="chartjs-render-monitor" onclick="redirectToStudentActivityPage(event, this);"></canvas>
+                    <div class="chart-legend text-center">
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div class="row justify-content-center">
-    <div class="col-md-4 col-sm-4">
-        <div class="card ">
+
+    <!-- Free Test Distribution -->
+    <div class="col-md-5 col-sm-12">
+        <div class="card" id="free_tests_attempted_distribution">
             <div class="card-header text-center">
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <i class="icons font-2xl cui-arrow-left arrow_level_1" onclick="backArrowClick(this);"> </i>
+                        <strong>Device Distribution - Free Tests Attempted </strong>
+                    </div>
+                    <div class="col-sm-12 col-md-12 mt-1">
+                        <select class="time_interval" onchange="durationChangeUpdatePieChart(this)" required>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body text-center">
+                <div style="display:none;" class="no_data"></div>
+                <div class="chart_level_0" style="position: relative;" >
+                    <canvas class="chartjs-render-monitor" onclick="clickEventDrawPieChart(event, this);"></canvas>
+                    <div class="chart-legend text-center">
+                    </div>
+                </div>
+                <div class="chart_level_1" style="position: relative; display: none;" >
+                    <canvas class="chartjs-render-monitor"></canvas>
+                    <div class="chart-legend text-center">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam Distribution -->
+    <div class="col-md-5 col-sm-12">
+        <div class="card" id="exam_distribution">
+            <!-- 1.8 em is added to account for the missing width of duration dropdown -->
+            <div class="card-header text-center" style="padding: 1.8em 0;">
                 <strong> Exam Distribution </strong>
             </div>
             <div class="card-body text-center">
-                <div id="wrapper" style="position: relative;">
-                    <canvas id="exam_dist" class="chartjs-render-monitor"></canvas>
-                </div>
-                <div id="exam_dist_legend" class="chart-legend text-center">
+                <div style="display:none;" class="no_data"></div>
+                <div class="chart_level_0" style="position: relative;">
+                    <canvas class="chartjs-render-monitor"></canvas>
+                    <div class="chart-legend text-center"></div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">

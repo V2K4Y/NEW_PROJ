@@ -26,6 +26,7 @@ class Application(tornado.web.Application):
             (r"/my_report/pdf/(\d+)", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
+            (r"/instant_offers/mega-pack", handlers.common.AllOffers),
             ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
@@ -75,13 +76,17 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/payu", handlers.api.PayUMoneyPostPayment),
             (r"/payment/gateways/razor", handlers.api.RazorPayPostPayment),
             (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
+            (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
+            (r"/payment/webhook/5c5294562b90a/([a-z]+)", handlers.api.PaymentWebhook),
             # API: Coupon
             (r"/api/v1/couponApplyAjax", handlers.api.CouponApplyAjax),
             (r"/api/v1/packageActivationCodeAjax", handlers.api.PackageActivationCodeAjax),
             # API: Feedback
             (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
+            # API: Current Affairs
+            (r"/api/v1/current_affairs/homepage", handlers.api.CurrentAffair),
             ##################
             # Classroom Assistance
             (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
@@ -97,20 +102,25 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/publish_pending", handlers.wl_admin.PublishPending),
+            (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/coupons/allot_activation_key", handlers.wl_admin.AllotActivationKey),
             (r"/wl_admin/customize_website/offers", handlers.wl_admin.CreateOffers),
+            (r"/wl_admin/customize_website/current_affairs", handlers.wl_admin.CurrentAffairs),
             (r"/wl_admin/customize_website/homepage", handlers.wl_admin.CustomizeHomepage),
+            (r"/wl_admin/seo/l2_page_title_examname", handlers.wl_admin.SEO_L2PageTitleExamname),
             (r"/wl_admin/customize_website/add_exam_images", handlers.wl_admin.AddExamImages),
             (r"/wl_admin/customize_website/l2_singlepage", handlers.wl_admin.L2SinglePageDescription),
+            (r"/wl_admin/customize_website/exam_reordering", handlers.wl_admin.ExamReordering),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/social_login_sso", handlers.wl_admin.SocialLogin_SSO),
             (r"/wl_admin/activity/payment", handlers.wl_admin.PaymentActivity),
             (r"/wl_admin/activity/payment_offline", handlers.wl_admin.PaymentOfflineActivity),
             (r"/wl_admin/activity/student", handlers.wl_admin.StudentActivity),
             (r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
+            (r"/wl_admin/activity/android", handlers.wl_admin.AndroidActivity),
             (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
@@ -124,10 +134,9 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_payment_activity", handlers.wl_admin.ajaxPaymentActivity),
             (r"/api/v1/wl_admin/ajax_payment_offline_activity", handlers.wl_admin.ajaxPaymentOfflineActivity),
             (r"/api/v1/wl_admin/ajax_student_activity", handlers.wl_admin.ajaxStudentActivity),
-            (r"/api/v1/wl_admin/ajax_student_activity_test_details", handlers.wl_admin.ajaxStudentActivityTestDetails),
             (r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
-            (r"/api/v1/coupon/status", handlers.wl_admin.ajaxCoupons),
+            (r"/api/v1/wl_admin/ajax_coupons", handlers.wl_admin.ajaxCoupons),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
             (r"/api/v1/wl_admin/classroom_assist/schedules", handlers.wl_admin.ajaxClassroomSchedules),
             (r"/api/v1/wl_admin/classroom_assist/users", handlers.wl_admin.ajaxClassroomUsers),
@@ -208,10 +217,12 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
             ##########################################################################################
-            # SSO Handlers
+            # SSO Internal use apis
             (r"/sso_client/login_initiate", handlers.openid_client.SSO_Login_Initiate),
             (r"/sso_client/auth_callback", handlers.openid_client.SSO_Auth_Callback),
-            (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie)
+            (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),     # This should be moved to a SSO public api after updating the plugin for Oswal
+            # SSO Public use apis
+            (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage)
         ]
         tornado.web.Application.__init__(self, handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

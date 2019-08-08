@@ -154,6 +154,9 @@
 						$scope.profileUPdateResult = "Failed!";
 					}
 				}
+				else {
+					$scope.profileUPdateResult = data.msg;
+				}
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");

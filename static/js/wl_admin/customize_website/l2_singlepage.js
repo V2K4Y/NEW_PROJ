@@ -175,7 +175,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
                     <div class="textbox_heading">
                         <button class="btn btn-sm btn-primary" type="button" id="toggle_editor_${slide_id}" onclick="toggleEditor(${slide_id});">Toggle to HTML</button>
                     </div>
-                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" required>
+                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>
                     </textarea>
                     <div class="small text-muted">Supports HTML tags</div>
                 </div>
@@ -272,20 +272,18 @@ function dataSubmit(page_edit=false, meta_edit=true) {
     }
     var l2_id = $('#l2_id_getting_edited').val();
     // #########################################################################
-    // Fill basic form elements
-    var formData = new FormData($('#edit_page_layout').parent()[0]);
     var slide_ids = [];
     // Server will serach only on the ids aggregated here.
     // This helps to notify the server about the IDs it should expect. For each of the ID, there are 3 keys associated with it in page_data.
     // They are exam_title, exam_description and exam_sidebar_title.
-
-    for(var pair of formData.entries()) {
-        var regex = /exam_title_([\d]+)$/; 
-        var sid = regex.exec(pair[0]);
-        if(sid) {
-            slide_ids.push(sid[1]);
-        }
-    }
+    $('.exam_title').each(function(_, val) {
+        var title_id = $(val)[0].id;
+        var sid = title_id.split('_')[2];
+        slide_ids.push(sid);
+    });
+    // #########################################################################
+    // Fill basic form elements
+    var formData = new FormData($('#edit_page_layout').parent()[0]);
     formData.append('meta_data', generateMetaHTMLFromFormData());
     // #########################################################################
     // Append 2 keys `slide_id` & `l2_id` in POST form data. This will help server to get the right keys from POST data
@@ -399,4 +397,12 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function removeInlineCssFromTextOnPasteEvent(el) {
+    // Remove inline css from text-editor when paste event occur on text-editor. Text editor will be enabled when 'toggle to editor' will be clicked
+    var pasted_text = el.clipboardData.getData('text');
+    var style_issue_cleaned = cleanHtml(pasted_text);
+    document.execCommand('insertText', false, style_issue_cleaned);
+    el.preventDefault();
 }

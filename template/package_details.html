@@ -12,7 +12,9 @@
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-	<!-- <script src="https://www.paypal.com/sdk/js?client-id=AV1LsviYuopYFKp0swLYMgvBTmllsjA1xtGpqFL2h09lNGskzVFYKONND71tH88s8ekFwnbwfZUSetBC&buyer-country=IN"></script> -->
+	{% if r_data['id'] == 1 %}
+	<script src="https://www.paypal.com/sdk/js?client-id=Acmb2IiC3xLxTYTykHFwXOxa8R3WEV9Y9r01O_zDnniiz1bAPmYVbkU5saBG15hmLxkldqvnkjyEm5nt&currency=INR"></script>
+	{% end %}
 {% end %}
 
 {% block body %}
@@ -121,7 +123,8 @@
 															</div>
 															<div class="form-group">
 																<label>Password</label>
-																<input autocomplete="password" type="password" class="form-control" ng-model="loginPassword" required>
+																<input autocomplete="password" type="{{! togglePass ? 'text' : 'password' }}" class="form-control" ng-model="loginPassword" required>
+																<span ng-class="togglePass ? 'fa-eye': 'fa-eye-slash'" class="fa tsEyefield-icon" ng-click="passToggle()"></span>
 															</div>
 															<div class="Ts_payButton">
 																<button class="btn center-block Ts_paylogin_btn">Login</button>
@@ -145,7 +148,7 @@
 																	<div class="input-group-addon">
 																		<span>91</span> 
 																	</div>
-																	<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" required>
+																	<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" onkeydown="javascript: return event.keyCode === 8 || event.keyCode === 46 ? true : this.value.length > 9 ? false : !isNaN(Number(event.key))" required>
 																</div>
 															</div>
 															<label class="Pkg_cnfrm_text">I agree to all statements in <ins>terms of service</ins>
@@ -195,6 +198,15 @@
 									<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 								</div>
 							</li>
+							{% if r_data['id'] == 1 %}
+							<!-- <li ng-style="{'cursor':!loggedin?'not-allowed':''}"><span ng-class="!loggedin?'disable-card':''"><img src="{{static_url('images/offer_slice.png')}}" class="img-responsive" alt="PayIcon"></span> <span ng-class="!loggedin?'disable-card':''">Special Offers</span>
+								<div class="TS_pay_SignUp" ng-class="!loggedin?'toggle_cards':''">
+									<div class="TS_Payment_Method special_offer_tab">
+										<img class="img-responsive" src="{{ static_url('images/1456X180.png') }}" alt="PayPal Offer" />
+									</div>
+								</div>
+							</li> -->
+							{% end %}
 							<li ng-style="{'cursor':!loggedin?'not-allowed':''}"><span ng-class="!loggedin?'disable-card':''"><img src="{{static_url('images/login_icon1.png')}}" class="img-responsive" alt="PayIcon"></span> <span ng-class="!loggedin?'disable-card':''">Payment Information</span>
 								<div class="TS_pay_SignUp" ng-class="!loggedin?'toggle_cards':''">
 									<div class="TS_Payment_Method">
@@ -228,12 +240,12 @@
 											</li>
 											{% end %}
 											{% if r_data.get('whitelabel_priviledge_client') %}
-											<li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
+											<!-- <li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
 													<span class="payMethodTabs"></span>
 														Cash on Delivery
 												</a>
-											</li>
+											</li> -->
 											{% end %}
 											<li class="Pay_ePay" ng-if="false">
 												<a data-toggle="tab" href="#epay" aria-expanded="false">
@@ -241,8 +253,18 @@
 														e-Pay Later
 												</a>
 											</li>
-											<!-- <li id="paypal-button-container"></li> -->
+											{% if r_data['id'] == 1 %}
+											<li id="paypal-button-container" style="width: 153px; height:98px;"></li>
+											{% end %}
 										</ul>
+										{% if r_data['id'] == 1 %}
+										<div class="TS_specialOff">
+											<p class="S_offText_First"><img src="{{ static_url('images/offer_slice.png') }}" class="img-responsive" alt="OfferIcon"> Special Offers</p>
+											<div class="TS_paypal_add">
+												<img src="{{ static_url('images/paypal_offer.png') }}" class="img-responsive" alt="Paypal">
+											</div>
+										</div>
+										{% end %}
 										<div class="Ts_payTabs_Open">
 											<div class="tab-content">
 												<div id="onlinePay" class="tab-pane fade">
@@ -251,7 +273,7 @@
 												<div id="paytm" class="tab-pane fade">
 												</div>
 												{% if r_data.get('whitelabel_priviledge_client') %}
-												<div id="COD" class="tab-pane fade" ng-show="totalPrice >= 499">
+												<!-- <div id="COD" class="tab-pane fade" ng-show="totalPrice >= 499">
 													<h3 class="paymentHeading">Cash on delivery (CoD)</h3>
 													<form class="Ts_paylogin_Form offline_payment" ng-submit="init_COD(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone)">
 														<div class="row">
@@ -265,7 +287,6 @@
 															</div>
 															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
 																<label>Address</label>
-																<!-- <input type="text" class="form-control"> -->
 																<textarea class="form-control" rows="2" ng-model="user_address" required="required"></textarea>
 															</div>
 															<div class="col-xs-12 col-sm-6 col-md-5 form-group Ts_paymentCity">
@@ -302,7 +323,7 @@
 															<br /><br />
 														</center>
 													</div>
-												</div>
+												</div> -->
 												{% end %}
 												<div id="epay" class="tab-pane fade">
 													
@@ -329,6 +350,63 @@
 	<script src="{{static_url('js/select2.min.js')}}"></script>	
 	<script type="text/javascript">
 		$(document).ready(function() {
+			{% if r_data['id'] == 1 %}
+			paypal.Buttons({
+				style: {
+					layout: 'vertical',
+					Shape: 'rect',
+					size: 'responsive',
+					height: 25,
+					color: 'gold',
+					label: 'pay',
+					tagline: false,
+					fundingicons: false
+				},
+				createOrder: function (data, actions) {
+					return fetch('/payment', {
+						method: 'post',
+						body: JSON.stringify({
+							'coupon_code': $("#coupon_code").val(),
+							'pack_id': $("#pack_id").val(),
+							'gateway_type': 'paypl'
+						})
+					}).then(function(res) {
+						return res.json();
+					}).then(function(data) {
+						return data.result.data.orderId;
+					});
+				},
+				onApprove: function (data, actions) {
+					$("#signupLoadingPayment").show();
+					return fetch('/payment/gateways/paypal', {
+						method: 'post',
+						body: JSON.stringify({
+							'gateway_type': 'paypl',
+							'order_id': data.orderID,
+							'payer_id': data.payerID
+						})
+					}).then(function(res) {
+						return res.json();
+					}).then(function(data) {
+						$("#signupLoadingPayment").hide();
+						if(data.status) {
+							if(data.result.data.status == 1) {
+								location.href = '/payment/success?q=' + data.result.data.uri;
+							}
+							else {
+								$('body').append(`
+									<form method='post' id='paypal_pay_form' action='/payment/failure' hidden>
+										<input type='submit'>
+									</form>
+								`);
+								$("#paypal_pay_form").submit();
+							}
+						}
+					});
+				}
+			}).render('#paypal-button-container');
+			{% end %}
+
 			$('.Coach_select').select2();
 			$(".tsPay_profSetOpen").hide();
 			$(".tsPay_profSetClose").show();

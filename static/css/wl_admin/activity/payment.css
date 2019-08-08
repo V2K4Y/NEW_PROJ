@@ -40,4 +40,14 @@
 
 .canvasAreaWrapper {
     position: relative;
+    min-width: 500px;
+}
+
+.cross {
+    margin-left: -25px; 
+    /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+    reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+    z-index: 3;
+    cursor: pointer;
+    background-color: white;
 }

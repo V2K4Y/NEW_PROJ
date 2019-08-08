@@ -3,6 +3,8 @@ import hmac
 import os
 import random
 import urllib
+import imghdr
+import sys
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode
 from collections import OrderedDict
 from datetime import datetime, timedelta
@@ -16,7 +18,7 @@ from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
-from settings import (getCurrentTime, getFormattedXDAHeaders,
+from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform,
                       userTestAccessEligibility)
 
@@ -32,7 +34,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
                 INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                 WHERE EE.level=1
                 AND EE.parent_id=$1
-                ORDER BY EE.popularity, EE.exam_name;
+                ORDER BY EES.popularity, EE.exam_name;
                 ''' % eg_hosttable_prefix
             L1_res = await connection.fetch(q, L0_id)
     L1 = []
@@ -73,7 +75,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                     GROUP BY L4.exam_id
                 ) AS L3
                 ON L2.ID = L3.exam_id
-                ORDER BY L2.popularity;
+                ORDER BY LL2.popularity;
                 ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q, L2_ids)
 
@@ -101,7 +103,7 @@ async def L4Details(self, L3_id):
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
                 WHERE ES.parent_id=$1
                 AND ES.level=4
-                ORDER BY ES.popularity;
+                ORDER BY SS.popularity;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
             if self.current_user:
@@ -190,7 +192,13 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT EE.ID, EE.exam_name FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=0 ORDER BY EE.popularity;' % self.eg_hosttable_prefix
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
+                    WHERE EE.level=0
+                    ORDER BY EES.popularity;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
                 q = '''
                     SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
@@ -203,11 +211,12 @@ class EC_L0(BaseHandler):
         data = {
             'users_month': '',
             'exams_covered': stats['total_exams'],
-            'tests_available': stats['total_tests'] + (3200 if self.eg_hosttable_meta.get('whitelabel_priviledge_client') else 0),
+            'tests_available': stats['total_tests'],
             'questions_attempted': '',
             'L0': []
         }
         ##############################################################
+        # Calculate total users based on wl_admin choice
         if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
             data['users_month'] = stats['total_users']
             data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
@@ -254,7 +263,7 @@ class EC_L3(BaseHandler):
             'name': '',
             'tests_taken': 0,
             'tests_available': 0,
-            'students': 1200,
+            'students': 0,
             'L3': []
         }
         async with self.settings['pool'].acquire() as connection:
@@ -266,13 +275,13 @@ class EC_L3(BaseHandler):
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
                     WHERE L2.ID = $1 AND L2.level=2 AND L3.level=3
-                    ORDER BY L3.popularity;
+                    ORDER BY SS.popularity;
                     ''' % self.eg_hosttable_prefix
                 L3s = await connection.fetch(q, L2_id)
                 # Getting stats data for tests_available & tests_taken
-                stat = [0, 0] # [tests_available, tests_taken]
+                stat = [0, 0, 0] # [tests_available, tests_taken, total users]
                 q = '''
-                SELECT x1.tests_available, x2.tests_taken FROM
+                SELECT x1.tests_available::INTEGER, x2.tests_taken::INTEGER, x3.total_users::INTEGER FROM
                     (
                         SELECT SUM(L5.total) AS tests_available
                         FROM eg_sections AS L4
@@ -300,14 +309,30 @@ class EC_L3(BaseHandler):
                                 WHERE ES.exam_id=$1 AND ES.level=4
                             ) AS ES_x ON ET.section_id = ES_x.ID
                         )
-                    ) AS x2;''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ) AS x2,
+                    (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res_stat = await connection.fetchrow(q, L2_id)
-                stat[0] = int(res_stat['tests_available'])
-                stat[1] = int(res_stat['tests_taken'])
+                if res_stat is None:
+                    # This happens when the L2 is newly created and we don't have any L5s listed in it.
+                    stat = [0, 0, 0]
+                else:
+                    stat[0] = res_stat['tests_available']
+                    stat[1] = res_stat['tests_taken']
+                    stat[2] = res_stat['total_users']
+
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
         data['tests_available'] = stat[0]
-        data['tests_taken'] = (10000+7*stat[1]) if stat[1] != 0 else 5028
+        data['tests_taken'] = (5000+7*stat[1]) if stat[1] != 0 else 5028
+        ##############################################################
+        # Calculate total users based on wl_admin choice
+        if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
+            data['students'] = stat[2]
+        elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
+            count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
+            data['students'] = count
+        ##############################################################
         for L3 in L3s:
             data['L3'].append({
                 'name': L3['l3_name'],
@@ -357,7 +382,7 @@ class Offers(BaseHandler):
                     'packages': []
                 }
             # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])]]
+            pack_info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
             DS[offer_id]['packages'].append(pack_info)
         self.write_api_response(DS)
 
@@ -681,9 +706,9 @@ class TestEvaluation(BaseHandler):
         ##########################
         '''
         >> Updating eg_ranker to later help in rank calculation.
-        Here we can 2 things
-            1. Either use the best score for a test by that user to calculate the rank.
-            2. Use the lastest score for that test to calculate the rank.
+        Here we have 2 options to consider the score of a test for a user:
+            1. Best score
+            2. Latest score
         We are going by the 2nd because a user wants to evaluate himself on the current given version of a test.
         Also this will make the AIR more dynamic, because even a 1 time topper if scores badly for that test will reduce his rank.
         '''
@@ -1256,6 +1281,14 @@ class ProfileUpdate(BaseHandler):
             token = uuid4().hex
             img_filename = token + extension
             file_abspath = "%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), img_filename)
+            #check the file type
+            img_mime = lambda data: imghdr.what('', data)
+            img_type = await IOLoop.current().run_in_executor(None, img_mime, filehandle['body'])
+            if img_type not in ['jpeg', 'png']:
+                return self.write_api_response("", False, "Invalid image file.")
+            #check the file size. If file size > 500 kB then return
+            if sys.getsizeof(filehandle['body']) > 500000:
+                return self.write_api_response("", False, "Image size is more than 500 kB.")
             with open(file_abspath, 'wb') as f:
                 f.write(filehandle['body'])
                 self.settings['log'].info(" >> File successfully written to disk.")
@@ -2149,7 +2182,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'paypl']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         # Validate coupon & discout if applicable
@@ -2191,6 +2224,8 @@ class PaymentHandler(BaseHandler):
                     gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'paytm':
                     gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user)
+                elif gateway_type == 'paypl':
+                    gateway_txnid = await payPalPrePayment(self, txnid, package, final_amount, user)
                 if not gateway_txnid:
                     return self.write_api_response("", False, "No gateway_txnid received")
             else:
@@ -2198,13 +2233,25 @@ class PaymentHandler(BaseHandler):
                 gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
                 gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
-            # Updating the temporary transaction data in eg_payment_temp_session for verification in post-payment-gateway phase
+            '''
+            Update following tables for transaction verification in post-payment-gateway phase:
+                1. "eg_payment_temp_session"
+                    For transaction verification and activation of required packages by requests from our "web or android clients" / "webhook"
+
+                2. "eg_payment_webhook_temp_session"
+                    Will be used by webhook to obtain the "origin_wl_id" of the client using the "gateway_txnid"
+                    Update this only for non-zero payment gateways as no webhook will be called for zero amount payments.
+            '''
             fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # Update "eg_payment_temp_session"
                     q = "INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
                     await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'], fmt_xda_device)
-                    self.settings['log'].info(" ## DB_CALL: Setting temporary transaction token %s in table eg_payment_temp_session.")
+                    if gateway_type != '-':
+                        # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
+                        q = "INSERT INTO eg_payment_webhook_temp_session(origin_wl_id, gateway_txnid) VALUES($1, $2);"
+                        await connection.execute(q, self.eg_hosttable_prefix, gateway_txnid)
 
 
 async def zeroAmountPrePayment(self, txnid, final_amount):
@@ -2355,13 +2402,133 @@ async def payTmPrePayment(self, txnid, package, final_amount, user):
     return txnid
 
 
+async def payPalPrePayment(self, txnid, package, final_amount, user):
+    PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
+    PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
+    basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
+    headers = {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
+    }
+    auth_data = 'grant_type=client_credentials'
+    async with aiohttp.ClientSession() as session:
+        auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
+    if auth.status == 200:
+        auth_response = await auth.json()
+        if 'error' in auth_response:
+            return None
+        STC_headers = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer %s' % auth_response['access_token']
+        }
+        STC_data = {
+            'tracking_id': txnid,
+            'additional_data':[{  
+                'key':'sender_account_id',
+                'value': self.current_user
+            },
+            {  
+                'key': 'sender_email',
+                'value': user['user_email']
+            },
+            {  
+                'key':'sender_phone',
+                'value':user['user_phone']
+            },
+            {  
+                'key':'sender_first_name',
+                'value':user['user_name']
+            },
+            {  
+                'key':'sender_country_code',
+                'value':'IN'
+            },
+            {  
+                'key':'sender_create_date',
+                'value':datetime.now().strftime('%Y-%m-%d')
+            }]
+        }
+        # Set transaction context
+        # Reference:- https://developer.paypal.com/docs/limited-release/raas/v1/api/#transaction-contexts_set
+        STC_API = os.getenv('PAYPAL_STC_API') + os.getenv('PAYPAL_MARCHENT_ID') + '/' + txnid
+        async with aiohttp.ClientSession() as session:
+            STC = await session.put(STC_API, data=escape.json_encode(STC_data), headers=STC_headers)
+        if STC.status == 200:
+            headers = {
+                'Authorization': 'Bearer %s' % auth_response['access_token'],
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+            }
+            order_data = {
+                'intent': 'CAPTURE',
+                'application_context':{
+                    'brand_name':'EduGorilla',
+                    'user_action':'PAY_NOW',
+                    'shipping_preference':'NO_SHIPPING',
+                    'payment_method':{  
+                        'payer_selected':'PAYPAL'
+                    }
+                },
+                'payer':{  
+                    'name':{  
+                        'given_name':user['user_name'],
+                        'surname':''
+                    },
+                    'email_address':user['user_email'],
+                    'phone':{  
+                        'phone_number':{
+                            'national_number':user['user_phone']
+                        }
+                    }
+                },
+                'purchase_units': [{
+                    'amount': {
+                        'currency_code': 'INR',
+                        'value': str(final_amount),
+                        'breakdown':{  
+                            'item_total':{  
+                                'currency_code':'INR',
+                                'value':str(final_amount)
+                            }
+                        }
+                    },
+                    'invoice_id': txnid,
+                    'soft_descriptor':'EduGorilla',
+                    'items':[{  
+                        'name':'EduGorilla TestSeries %s Payment' % package['pack_name'],
+                        'description':'EduGorilla TestSeries %s Payment' % package['pack_name'],
+                        'quantity':'1',
+                        'unit_amount':{
+                            'currency_code':'INR',
+                            'value':str(final_amount)
+                        },
+                        'category':'DIGITAL_GOODS'
+                    }]
+                }]
+            }
+            # Create order Api call
+            # Reference:- https://developer.paypal.com/docs/api/orders/v2/#orders_create
+            async with aiohttp.ClientSession() as session:
+                order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
+            if order.status == 201:
+                order_response = await order.json()
+                self.write_api_response({'orderId':order_response['id']})
+                return order_response['id']
+            else:
+                return None
+        else :
+            return None
+    else:
+        return None
+
+
 class ZeroAmountPostPayment(BaseHandler):
     async def post(self):
         gateway_txnid = await self.sanitize_input(self.get_body_argument('txnid'))
         status = await self.sanitize_input(self.get_body_argument('status'))
         amount = await self.sanitize_input(self.get_body_argument('amount'))
         if status == 'success':
-            return await awaitPaymentSuccess(self, gateway_txnid, amount)
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
         else:
             self.write_api_response("", False, status)
 
@@ -2388,7 +2555,7 @@ class PayUMoneyPostPayment(BaseHandler):
         gen_hash = sha.hexdigest().lower()
 
         if status == 'success' and get_hash == gen_hash:
-            return await awaitPaymentSuccess(self, gateway_txnid, amount)
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
         else:
             return self.write_api_response("", False, "payu error")
 
@@ -2450,7 +2617,7 @@ class RazorPayPostPayment(BaseHandler):
         if payment_response['status']:
             # Authorize payment in local table on success
             result = payment_response['result']
-            return await awaitPaymentSuccess(self, result['gateway_txnid'], result['amount'])
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, result['gateway_txnid'], result['amount']))
         else:
             # Response according to device mechanism on failure
             if self.x_device_auth_mech == 'header_based':
@@ -2473,73 +2640,226 @@ class PayTMPostPayment(BaseHandler):
         if res:
             res_data = await res.json()
             if res_data['STATUS'] == 'TXN_SUCCESS':
-                return await awaitPaymentSuccess(self, data['ORDERID'], res_data['TXNAMOUNT'])
+                return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
             else:
                 return self.write_api_response("", False, "paytm error")
 
 
-async def awaitPaymentSuccess(self, gateway_txnid, amount):
+class PaypalPostPayment(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        order_id = data['order_id']
+        payment_id = data['order_id']
+
+        PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
+        PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
+        basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
+        # Get txnid from payment_temp_session table
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT txnid FROM eg_%s_payment_temp_session WHERE gateway_txnid = $1" % self.eg_hosttable_prefix
+                txn = await connection.fetchrow(q, order_id)
+        headers = {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
+        }
+        auth_data = 'grant_type=client_credentials'
+        async with aiohttp.ClientSession() as session:
+            auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
+        if auth.status == 200:
+            auth_response = await auth.json()
+            if 'error' in auth_response:
+                return self.write_api_response(0)
+            headers = {
+                'Authorization': 'Bearer %s' % auth_response['access_token'],
+                'PayPal-Request-Id': 'USER%s' % txn['txnid'],
+                'PayPal-Client-Metadata-Id': txn['txnid'],
+                'Content-Type': 'application/json',
+                'Prefer': 'return=representation'
+            }
+            async with aiohttp.ClientSession() as session:
+                payment = await session.post(os.getenv('PAYPAL_ORDER_API') + order_id +'/capture', headers=headers)
+            # For successful payment capture, PayPal sends 201 response code.
+            # Error reference: https://developer.paypal.com/docs/api/reference/api-responses/#http-status-codes
+            if payment.status == 201:
+                payment_response = await payment.json()
+                if payment_response['status'] == 'COMPLETED':
+                    gateway_txnid = payment_response['id']
+                    amount = payment_response['purchase_units'][0]['payments']['captures'][0]['amount']['value']
+                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
+                else:
+                    return self.write_api_response(0)
+            else:
+                return self.write_api_response(0)
+
+
+# Webhook for payment confirmation
+class PaymentWebhook(BaseHandler):
+    async def post(self, gateway_type):
+        if gateway_type not in ['razor']:
+            return
+        '''
+        gateway_txnid:- Payment gateway transaction id that is required to verify the payment
+        amount:- Transaction amount
+        '''
+        gateway_txnid = None
+        amount = None
+        if gateway_type == 'razor':
+            # Webhook Docs:- https://razorpay.com/docs/webhooks/
+            raw_data = self.request.body
+            # Need to set RAZORPAY_WEBHOOK_SECRET in server to verify the authenticity
+            razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_WEBHOOK_SECRET'), 'utf-8'), msg, sha256)
+            sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_data)
+            razorpay_gen_hash= sha.hexdigest()
+            razorpay_get_hash = self.request.headers['X-Razorpay-Signature']
+            if razorpay_gen_hash == razorpay_get_hash:
+                data = escape.json_decode(raw_data)
+                status = data['payload']['payment']['entity']['status']
+                gateway_txnid = data['payload']['payment']['entity']['order_id']
+                amount = int(data['payload']['payment']['entity']['amount'])/100
+
+                if status != 'captured':
+                    return
+            else:
+                return
+        
+        async with self.settings['pool'].acquire() as connection:
+            # Get "origin_wl_id"
+            q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
+            origin_wl_id = await connection.fetchval(q, gateway_txnid)
+            if origin_wl_id is None:
+                return
+
+        # Create a self replica to be used by "genPaySuccessAttrs()" to create proper variables.
+        # "genPaySuccessAttrs()" was created to prevent filter out the required variables from a real "self" (instance of BaseHandler).
+        # This was done to prevent setting wrong expectation by not directly passing "self", as other attributes might not belong to the choosen "origin_wl_id"
+        self_replica = lambda: None
+        setattr(self_replica, "settings", {'pool': self.settings['pool']})
+        setattr(self_replica, "eg_hosttable_prefix", origin_wl_id)
+        setattr(self_replica, "x_device_auth_mech", None)
+        setattr(self_replica, "write_api_response", self.write_api_response)
+        setattr(self_replica, "redirect", self.redirect)
+
+        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True))
+
+
+async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False):
     '''
-    Once the payment succeeds, below is the followed algorithm:
+    Argument details:
+        • pool                  - DB connection pool key found in dictionary for "settings" attribute of "BaseHandler" instance defined in "handlers/base.py"
+        • eg_hosttable_prefix   - Unique client id attribute of "BaseHandler" instance defined in "handlers/base.py"
+        • x_device_auth_mech    - Device specific authentication mode attribute of "BaseHandler" instance defined in "handlers/base.py"
+        • handler_api_response  - A refernce to handler "write_api_response()" for "BaseHandler" instance defined in "handlers/base.py"
+        • handler_redirect      - A refernce to handler "redirect()" for "BaseHandler" instance defined in "handlers/base.py"
+        • gateway_txnid         - Payment gateway transaction id that may be required for any verification purpose
+        • amount                - Amount of transaction
+        • called_by_webhook     - Boolean flag indication whether it was called by Webhook integration or not
+    To easily obtain arguments all the arguments from "self", use the function "genPaySuccessAttrs()" defined in settings.py
+
+    Once the post-paymnet request is successfully verified, this function is triggered.
+    It can be called by our own web/android client or via configured webhooks. Its designed such that payment flow is uniformly dealt via single function.
+    As it can be called multiple times by the integrations like our-client and web-hooks, there are few differences, based on order of call.
+    Depending on who calls this function first:
+        1. Only first call will lead to moving data from "eg_payment_temp_session" to "eg_payment_transactions" with coupon data update
+        2. Only first call will lead to an email confirmation sent by our servers to users, admin, affiliates, etc.
+    Subsequent calls will at-least ignore the above 2 steps.
+
+    Note: To distinguish between first and subsequent calls we are using the variable: "payment_already_completed"
+
+    In general below is algorithm of this function:
         1. Delete and obtain the transaction record using "gateway_txnid" that was saved temporarily in "eg_payment_temp_session"
-        2. Update it into table "eg_payment_transactions"
-        3. If coupon was used, update its count in table "eg_coupons"
-        4. Update eg_user_id_package_map so that use can access the tests of the package
-        5. Send response based on the payment gateways
+            • It may happen that the transaction record is not present in "eg_payment_temp_session".
+            • It signifies that the payment was already approved.
+            • In such cases we obtain the full payment details from "eg_payment_transactions" to continue with the remainign parts of this function
+        2. If the the transaction record was found in "eg_payment_temp_session":
+            • we approve the payment by updating it into table "eg_payment_transactions"
+            • if coupon was also used, we update its usage count in table "eg_coupons"
+        3. If called by webhook, delete the webhook entry in table "eg_payment_webhook_temp_session"
+        4. Send email notifications to related parties based on the use case
+        5. Update "eg_user_id_package_map" so that user can access the tests of the package
+        6. Send response based on the payment gateways
     '''
-    gateway_type = None
-    async with self.settings['pool'].acquire() as connection:
+    ############################################### TRANSACTION ########################################################
+    gateway_type, transaction_id = None, None
+    payment_already_completed = False
+    async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % self.eg_hosttable_prefix
+            # Complete transaction and update value of variables "gateway_type", "transaction_id", "payment_already_completed"
+            q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
-            self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
             if temp_session:
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
-                q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % self.eg_hosttable_prefix
+                q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % eg_hosttable_prefix
                 transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['xda_device'])
-                self.settings['log'].info(" ## DB_CALL: Updated eg_payment_transactions for gateway_txnid %s." % gateway_txnid)
                 # Update coupon used count
-                q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
+                q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['coupon_id'])
                 # Updating eg_user_id_package_map
                 # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
-                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
-                self.settings['log'].info(" ## DB_CALL: Updated eg_user_id_package_map for user %s and package %s" % (temp_session['user_id'], temp_session['package_id']))
-
-    # Send notification to user
-    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
-    # Send notification to admin
-    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
-    if float(amount) > 0:
-        # Send notification to affiliate only if amount is greater than 0
-        await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
-
-    # Response back
-    if gateway_type is not None:
-        if gateway_type in ['payu', 'paytm']:
-            if self.x_device_auth_mech == 'header_based':
-                self.write_api_response(1)
             else:
-                self.redirect("/payment/success")
-        elif gateway_type == 'razor':
-            self.write_api_response(1)
+                # Check whether payment is already completed. Otherwise return control from this point as the "gateway_txnid" is invalid
+                q = "SELECT gateway_type, ID FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
+                result = await connection.fetchrow(q, gateway_txnid)
+                if result:
+                    payment_already_completed = True
+                    gateway_type, transaction_id = result['gateway_type'], result['id']
+                else:
+                    # Return control as "gateway_txnid" is invalid
+                    return handler_api_response("", False, "Invalid transaction")
+
+            # Delete the temp reference saved in webhook table
+            if called_by_webhook:
+                q = "DELETE FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
+                await connection.execute(q, gateway_txnid)
+    ####################################################################################################################
+
+    ############################################## NOTIFICATION ########################################################
+    if not payment_already_completed:
+        # Send notification to user
+        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
+        # Send notification to admin
+        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
+        if float(amount) > 0:
+            # Send notification to affiliate only if amount is greater than 0
+            await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
+    ####################################################################################################################
+
+    ############################################## RESPONSE ############################################################
+    # If its called by webhook then just create a default response and return control.
+    # Its done because no genuine client is waiting based on "x_device_auth_mech" waiting for a response
+    if called_by_webhook:
+        return handler_api_response(1)
+
+    # Write proper resposne to be sent to the client for non-webhook cases
+    if gateway_type is not None:
+        success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
+        if gateway_type in ['payu', 'paytm']:
+            if x_device_auth_mech == 'header_based':
+                handler_api_response(1)
+            else:
+                 handler_redirect("/payment/success?q=%s" % success_uri_data)
+        elif gateway_type in ['razor', 'paypl']:
+            if x_device_auth_mech == 'header_based':
+                handler_api_response(1)
+            else:
+                handler_api_response({'status': 1, 'uri': success_uri_data})
         elif gateway_type == 'COD':
             # Control comes here from wl_admin.py by explicitly calling this function. As of now it doesn't needs any explicitlt response
             pass
         elif gateway_type == '-':
-            if self.x_device_auth_mech == 'header_based':
-                self.write_api_response(1)
+            if x_device_auth_mech == 'header_based':
+                handler_api_response(1)
             else:
-                self.redirect("/payment/success")
+                 handler_redirect("/payment/success?q=%s" % success_uri_data)
         else:
-            self.settings['log'].info(" >> Inavlid gateway type: %s" % gateway_type)
-            self.write_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
+            handler_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
     else:
-        self.settings['log'].info(" >> No matching gateway_txnid found in database: %s" % gateway_txnid)
-        self.write_api_response("", False, "No matching gateway_txnid found in database: %s" % gateway_txnid)
+        handler_api_response("", False, "No matching gateway_txnid found in database: %s" % gateway_txnid)
+    ####################################################################################################################
 
 
 # Ajax Exam Name Search
@@ -2642,7 +2962,7 @@ class LeadsForm1Submit(BaseHandler):
         Current android lead form submit logic is that when a user signs up, automatically his data will be sent to LeadGen Project.
         Next when the user completes the form, we notify the LeadGen service to update the user details.
 
-        If the request body is not empty, then the below keys are manadory
+        If the request body is not empty, then the below keys are mandatory
         For android below keys can be submitted:
             course_category     :   Array
             query               :   Array
@@ -2729,3 +3049,18 @@ class LeadsForm1Submit(BaseHandler):
 
         # Return response
         self.write_api_response(1)
+
+
+class CurrentAffair(BaseHandler):
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT id, title, content, date_created
+                FROM eg_current_affairs
+                WHERE origin_wl_id=$1
+                GROUP BY id
+                ORDER BY date_created DESC LIMIT 10;
+                '''
+            res = await connection.fetch(q, self.eg_hosttable_prefix)
+        data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
+        self.write_api_response(data)

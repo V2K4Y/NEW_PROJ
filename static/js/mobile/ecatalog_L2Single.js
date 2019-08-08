@@ -138,18 +138,26 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.normal_test_count12_pack = 0;
 	$scope.packMinPrice = '';
 	$scope.schemaGenerated = false;
+	$scope.langObj = {};
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
 	
 	$scope.load = function() {
+		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
-		// if($location.hash() == 'unlockTest' || $location.hash() == 'home' || $location.hash() == 'menu2') {
-		// 	$scope.show_pk();
-		// }
 	}
+
+	$scope.langLoad = function() {
+		$http.get('/static/json/languages_map.json').then(function(response) {
+			$scope.langObj = response.data;
+		},
+		function(error) {
+			console.log(error);
+		});
+	};
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
 		var req = {
@@ -207,21 +215,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
         });
 	}
 
-	$scope.check_l5_zero = function () {
-		if($scope.sub_data.L4.length == 0) {
-			$scope.zero_L5 = true;
-		}
-		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
-			if ($scope.sub_data.L4[i].L5.length > 0) {
-				$scope.zero_L5 = false;
-				break;
-			}
-			else {
-				$scope.zero_L5 = true;
-			}
-		}
-	}
-
 	$scope.load_another_data = function(sub_name, next_url) {
 		$scope.zero_test = 0;
 		$scope.moreValue = $scope.ajaxLoading = false;
@@ -237,6 +230,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.get_test_details("GET", next_url, sub_name);
 		}
 	}
+
+	$scope.check_l5_zero = function () {
+		if($scope.sub_data.L4.length == 0) {
+			$scope.zero_L5 = true;
+		}
+		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+			if ($scope.sub_data.L4[i].L5.length > 0) {
+				$scope.zero_L5 = false;
+				break;
+			}
+			else {
+				$scope.zero_L5 = true;
+			}
+		}
+	}
+
 	$scope.show_pk = function(){
 		$scope.pk = true;
 		current_subdata_id = $scope.sub_data.id;
@@ -264,10 +273,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.load_packages();
 		}
 	}
-	$scope.close_pk = function(){$scope.pk = false;}
+	
+	$scope.close_pk = function(){
+		$scope.pk = false;
+	}
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
+		$scope.noPackMsg = "";
 		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
 			var data = response.data;
 			if (data.status) {
@@ -505,14 +518,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var path_link = $("#descPath").text();
 		var title = document.getElementById('L2_name').textContent;
 		var brand_name = document.getElementById('brand_name').textContent;
-		if(!path_link) {
-			path_link = $("#prevDescPath").text();
-		}
-		req = {
-			method: 'GET',
-			url: path_link
-		};
-		$http(req).then(function(response) {
+
+		$http.get(path_link).then(function(response) {
 			var meta_data = response.data.meta_data;
 			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
@@ -528,20 +535,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
 				}
 			});
-			$timeout(function() {
-				var elmnt = document.getElementsByClassName("quest_paper_tab");
-				$scope.quest_paper_tab_scrollWidth = elmnt[0].scrollWidth;
-				$scope.quest_paper_tab_clientWidth = elmnt[0].clientWidth;
-				if($scope.quest_paper_tab_clientWidth < $scope.quest_paper_tab_scrollWidth) {
-					$scope.quest_paper_tab_button = true;
-				}
-			});
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
 			$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
             console.log("Something went wrong! Please try again later!");
-        });
+		});
 	}
 	$scope.transformSpace = function(data) {
 		return data ? data.replace(/ /g, '_') : data;
@@ -685,7 +684,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return Math.floor(Math.random()*(max-min+1)+min);
 	};
 	$scope.readMore = function () {
-		// var divHeight = $(".intro_div").height();
 		$("#firstAbout").css('max-height', 'unset');
 		$('#read_more').hide();
 	};

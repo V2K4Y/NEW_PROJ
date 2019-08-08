@@ -19,6 +19,42 @@
         gtag('js', new Date());
         gtag('config', 'UA-77283231-2');
     </script>
+    {% if request.host == 'testseries.edugorilla.com' %}
+    <!-- Facebook Pixel Code -->
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '237726977141137');
+        fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
+    <script>
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+        if (getUrlArgument('q')) {
+            var raw = atob(getUrlArgument('q'));
+            var data = raw.split('+');
+            var time_diff = (new Date().getTime() - (data[1]*1000))/1000;
+            if (time_diff < 5) {
+                fbq('track', 'Purchase', {value: data[0], currency: 'INR'});
+            }
+        }
+    </script>
+    {% end %}
 </head>
 
 <body>

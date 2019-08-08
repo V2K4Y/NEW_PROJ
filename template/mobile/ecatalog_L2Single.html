@@ -1,7 +1,15 @@
 {% extends base.html %}
 
 {% block head %}
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<title>{{ data['seo_page_title'] or data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	<meta property="og:title" content="{{ data['seo_page_title'] or data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:title" content="{{ data['seo_page_title'] or data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+	{% else %}
 	<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	<meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
 	<script src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
 	<link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
@@ -34,20 +42,20 @@
 		<div class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') no-repeat">
 			<div class="container">
 					<div class="row exam_course_details">
-							<h1 class="exam_course_heading" ng-bind="all_test.name"></h1>
+							<h1 class="exam_course_heading">{{ data['seo_l2_name'] or data['L2_name'] }}</h1>
 							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
 								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')">Start free test</button>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
-									<h2 ng-bind="all_test.tests_available"></h2>
+									<b ng-bind="all_test.tests_available.toLocaleString('en-IN')"></b>
 									<p>Test Available</p>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
-									<h2 ng-bind="all_test.tests_taken"></h2>
+									<b ng-bind="all_test.tests_taken.toLocaleString('en-IN')"></b>
 									<p>Tests Taken</p>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
-									<h2 ng-bind="all_test.students+'+'"></h2>
+									<b ng-bind="adjustStudentCount(all_test.students)"></b>
 									<p>Students</p>
 							</div>
 					</div>
@@ -122,14 +130,14 @@
 															</div>
 															<div class="exam_course_test_paper_start" ng-if="paper[4] == 1">
 																<p class="lang_style">
-																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
+																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 																</p>
 																<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Re attempt</a>
 																<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Start Test</a>
 															</div>
 															<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">
 																<p class="lang_style">
-																		<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index"><span ng-if="x=='1'" title="English">E</span><span ng-if="x=='2'" title="हिन्दी">ह</span><span ng-if="x=='3'">BL</span><span ng-if="x=='4'">తే</span></span>
+																		<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 																</p>
 																<a ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> Unlock</a>
 															</div>
@@ -161,6 +169,9 @@
 				<div id="footer"></div>
 			</div>
 			<div id="unlockTest">&nbsp;</div>
+		</div>
+		<div ng-if="noPackMsg">
+			<h2 class="text-center" ng-bind="noPackMsg"></h2>
 		</div>
 		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk">
 				<div class="container">
@@ -583,12 +594,6 @@
 									<ul>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span>Trusted by 1 Million students</span></li>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span>Online speed test as per latest pattern</span></li>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span>Get One Counseling Free</span></li>
-									</ul>
-								</div>
-								<div class="tsUn_KeyInfo">
-									<ul>
-										<li><i class="fa fa-star" aria-hidden="true"></i><span>A virtual tutor to access your test</span></li>
 										<li><i class="fa fa-star" aria-hidden="true"></i><span>Save 50% from market price</span></li>
 									</ul>
 								</div>
@@ -683,6 +688,7 @@
 		<p id="L1_name">{{ data['L1_name'] }}</p>
 		<p id="L1_url">{{ data['L1_url'] }}</p>
 		<p id="L2_name">{{ data['L2_name'] }}</p>
+		<p id="seo_l2_name">{{ data['seo_l2_name'] }}</p>
 		<p id="descPath">{{ data['L2Single_desc_path'] }}</p>
 		<p id="prevDescPath">{{ data['priv_L2Single_desc_path'] }}</p>
 		<p id="brand_name">{{ r_data['name_brand'] }}</p>

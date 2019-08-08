@@ -860,4 +860,28 @@ border:1px solid #333333;
 	width: 100%;
 	z-index: 999;
 	box-shadow: 0 4px 8px 0 rgba(95, 95, 95, .2), 0 6px 20px 0 rgba(146, 146, 146, .2);
+	border-radius: unset !important;
  }
+ .EgPayment_text {
+	display: block;
+	color: #fff;
+	border-top: 1px solid #292929;
+	padding: 20px 0 0 0;
+	margin: 30px 0 0 0;
+ }
+ .EgPayment_method {
+	list-style: none;
+	padding: 0 0 0 0;
+	margin: 15px 0 0 0;
+ }
+ .EgPayment_method >li {
+	display: inline-block;
+	margin: 0 10px 0 0;
+ }
+ .EgPayment_text {
+    border: none;
+    padding: 0px 0 0 0;
+}
+.EgPayment_method {
+   margin: 5px 0 0 0;
+}

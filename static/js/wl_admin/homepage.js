@@ -1,60 +1,680 @@
-// General quick solution just for demo, to be replaced
-var DEVICE_EXAM_DATA = {};
-var BG_COLORS = [];
-var TOTAL_BG_COLORS = 500;
-
-// store recently clicked label of signup/payment distribution graph
-var PIE_CHART_CLICK_STATE_LABEL = {
-    signup: null,
-    payment: null,
+var PIE_CHART_BG_COLORS = [];                                   // Dataset to store unique colors for pie-chart
+var PIE_CHART_MAX_UNIQUE_BG_COLORS = 500;                       // Allowed max colors in "PIE_CHART_BG_COLORS"
+var PIE_CHART_CLICK_STATE_LABEL = {                             // Store recently clicked label of signup/payment distribution graph
+    'signup_distribution': {},
+    'payment_distribution': {},
+    'free_tests_attempted_distribution': {}
 };
+var PIE_CHART_DATASETS = {                                      // Dataset to store API data for signup and payment pie-chart
+    'signup_distribution': {},
+    'payment_distribution': {},
+    'free_tests_attempted_distribution': {}
+};
+var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
+    'payment_distribution': '/wl_admin/activity/payment',
+    'signup_distribution': '/wl_admin/activity/student',
+};
+
+var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar chart on single page of signup-payment bar-chart
+var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for signup-payment bar-chart
+var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
 
 window.onload = init();
 
 function init() {
     var default_days = 7;
-    $("#signup_retrieval").val(`${default_days}`);
-    $("#payment_retrieval").val(`${default_days}`);
-    generateBGColors();                                 // generate colors which later be used
-    sessionStorageDataCheckAndRestore();                // store and restore session
-    drawGraph(default_days);                            // draw pie chart for various distribution
+    updateNoActivityHTML();                                     // Update the no data HTML case
+    updateDaysDropdown();                                       // Update the select dropdown values
+    $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
+    generateBGColors();                                         // generate colors which later be used
+    updateHomepageElements(default_days);                       // draw pie chart for various distribution
+    sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
 }
 
-function sessionStorageDataCheckAndRestore() {
-    var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
-    if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
-        var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
-        var time_gap = (new Date().getTime() - sess_json.DUMP_TIME) / 1000;
-        console.log('time gap:', time_gap);
-        if (time_gap < sess_json.STORE_AGE) {
-            $(".egAlertTop strong").html(sess_json.MSG);
-            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
-        }
-        sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
-    }
-}
-
-function drawGraph(days) {
-    // function to draw graph on canvas
+function updateHomepageElements(days) {
+    // Update all the homepage elemts at ones
     var url = `/api/v1/wl_admin/ajax_homepage?action=all&days=${days}`;
     $.get(url, function (resp) {
+        // Update card stats 
         var resp_data = resp.result.data;
-        $('#user_count').html(resp_data.user_count);
-        $('#exam_count').html(resp_data.exam_count);
+    
+        // Prepare dataset for bar-chart & pie-charts
+        updateGlobalBarChartDataset(resp_data);
+        updateGlobalPieChartDataset(resp_data);
 
-        prepareDeviceAndExamDataset(resp_data);
-        drawPieChart(DEVICE_EXAM_DATA.exam_dist, 'exam_dist');
-        drawPieChart(DEVICE_EXAM_DATA.signup_dist, 'signup_dist', true);
-        drawPieChart(DEVICE_EXAM_DATA.payment_dist, 'payment_dist', true);
+        // Update all homepage elements
+        drawSignupPaymentBarChart();                                                // Bar-chart
+        directDrawPieChart('exam_distribution');                                    // Pie-Chart
+        directDrawPieChart('signup_distribution');                                  // Pie-Chart
+        directDrawPieChart('payment_distribution');                                 // Pie-Chart
+        directDrawPieChart('free_tests_attempted_distribution');                    // Pie-Chart
+        $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));        // Single-card
+        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));        // Single-card
     });
 }
 
-function drawPieChart(dataset, id, pointer_on_hover = false) {
+function updateGlobalBarChartDataset(api_response) {
+    function deviceNameInterpret(name) {
+        if(!name.trim())
+            return null;
+
+        var device_info_array = name.split('|');
+        var device = device_info_array[0].trim();
+        if(device_info_array.length == 1) {                                         // Device has only primary name for e.g web_desktop, sso, mobile etc
+            return device;
+        }
+        if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+            device = device_info_array[2].trim().split('.')[2];
+        } else {
+            device = "unknown_android";
+        }
+        return device;
+    }
+
+    function aggregateDataByDeviceName(dataset) {
+        var device_array_index = {};                                                // Dictionary to hold the index of device in BAR_CHART_DATASETS
+
+        // Just like in signup graph, we only show unknown primary name cases when there is no other option.
+        // We do so here as well to keep the a synchronous idea.
+        var dont_consider_unknown_device = false;                                   // Flag to decide whether no-device cases should be considered
+        $.each(dataset['signup_distribution'], function (_, node) {
+            if(node[0] != "") {
+                dont_consider_unknown_device = true;
+                return false;
+            }
+        });
+
+        var total_signup_volume=0, total_payment_volumne=0;
+        $.each(dataset['signup_distribution'], function(_, node) {
+            var device_name = deviceNameInterpret(node[0]);
+            // We return when device name is null. This is to keep the idea same as that of "signup_activity" and "dont_consider_unknown_device"
+            if(!device_name) {
+                if(dont_consider_unknown_device) {
+                    // When its decided to not consider unknown device we skip it from getting considered for graph.
+                    return;
+                } else {
+                    device_name = "Unknown Device";
+                }
+            }
+
+            var signup_value = node[1];
+            var payment_value = (dataset['payment_distribution'][node[0]] || 0);
+            total_signup_volume += signup_value;
+            total_payment_volumne += payment_value;
+
+            if(device_name in device_array_index) {
+                var curr_value = BAR_CHART_DATASETS[device_array_index[device_name]].value;
+                curr_value[0] += signup_value;
+                curr_value[1] += payment_value;
+            } else {
+                BAR_CHART_DATASETS.push({
+                    'label' : device_name,
+                    'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
+                });
+                device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
+            }
+        });
+
+        // Convert absolute values in BAR_CHART_DATASETS into %. Its not done while calculating because when devices get clubbed we
+        // will start aggregating approximation errors.
+        function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
+        BAR_CHART_DATASETS.forEach(node => {
+            node['value'][0] = roundDecimals(node['value'][0]*100/total_signup_volume);
+            if(total_payment_volumne)
+                // There can be cases when "total_payment_volumne" is 0 as device type may signup but not pay necessarily
+                node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
+            // Difference between payment and signup volume.
+            node['value'][2] = roundDecimals(node['value'][0] - node['value'][1]);
+        });
+    }
+
+    BAR_CHART_DATASETS = [];
+    aggregateDataByDeviceName(api_response);
+    sortBarChartDataset();
+    // Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentBarChart()",
+    // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
+    $("#signup_payment_chart_pagination_display").html('');
+}
+
+function durationChangeUpdateBarChart(el) {
+    var card_id = $(el).parents('.card').attr('id');                                // Get current card_id
+    var selected_dropdown_days = $(el)[0].value;                                    // Get day value selected in dropdown
+
+    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}`;
+    $.get(url, function (resp) {
+        var resp_data = resp.result.data;
+        updateGlobalBarChartDataset(resp_data);
+        drawSignupPaymentBarChart();
+    });
+}
+
+function sortParamterChangeUpdateBarChart() {
+    // STEP 1: Sort dataset based on new requirement
+    sortBarChartDataset();
+    // STEP 2: Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentBarChart()",
+    // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
+    $("#signup_payment_chart_pagination_display").html('');
+    // STEP 3: Plot stacked bar chart
+    drawSignupPaymentBarChart();
+}
+
+function sortBarChartDataset(value=null) {
+    if(value == null) {
+        value = $("#bar_chart_sort_param_dropdown").val();                          // If value is null, get default selected value of 'Sort By' dropdown
+    }
+    BAR_CHART_DATASETS.sort(function(a, b) {
+        if(value == 'signup') {
+            return b['value'][0] - a['value'][0];                                   // Sort by signup value
+        } else if(value == 'payment') {
+            return b['value'][1] - a['value'][1];                                   // Sort by payment value
+        } else {
+            return (b['value'][2] - a['value'][2]);                                 // Sort by differnce between signup and payment value
+        }
+    });
+}
+
+function drawSignupPaymentBarChart(plot_direction=0) {
+    /*
+    This function has 2 responsibilities:
+        STEP 1 - Calculate "curr_page_number" and "next_page_number" using "plot_direction". This will help in later calculations.
+        STEP 2 - Update arrow display and pagination numbers on signup-payment bar-chart
+        STEP 3 - Extract the current page data from "BAR_CHART_DATASETS"
+        STEP 4 - Draw bar-chart
+
+    You will also notice the argument "plot_direction". Its nature is described below:
+       -1   : Plot for previous page
+        0   : Keep on current page (useful when chart is drawn for first time as there is no point for previous or next)
+        1   : Plot for next page
+    */
+
+    var total_pages = Math.ceil(BAR_CHART_DATASETS.length/MAX_BAR_CHART_PER_PAGE);
+    var curr_page_number = null, next_page_number = null;
+
+    if(total_pages) {
+        /* STEP 1 - Calculate "curr_page_number" and "next_page_number" using "plot_direction". This will help in later calculations. */
+        var pagination_data = $("#signup_payment_chart_pagination_display").html().trim();
+        if(!pagination_data) {
+            // This implies that its the first page as no pagination data is present
+            curr_page_number = 1;
+        } else {
+            pagination_data = pagination_data.split('/');
+            curr_page_number = parseInt(pagination_data[0]);
+        }
+
+        if(plot_direction == -1) {
+            next_page_number =  Math.max(1, curr_page_number-1);
+        } else if (plot_direction == 0) {
+            next_page_number = curr_page_number;
+        } else {
+            next_page_number = Math.min(total_pages, curr_page_number+1);
+        }
+
+        if(pagination_data && curr_page_number == next_page_number) {
+            // Pagination data should also be checked because for first page this data will not be present
+            // And yet "curr_page_number" == "next_page_number"
+            return;
+        }
+
+        /* STEP 2 - Update arrow display and pagination numbers on signup-payment bar-chart */
+        if(total_pages == 1) {
+            // Hide arrows parent container and pagination data
+            $('.bar_chart_arrow').parent().fadeOut();
+            $("#signup_payment_chart_pagination_display").fadeOut();
+        } else {
+            function arrowEnableDisable(arrow_id, enable_state) {
+                // Function to update texture and event-listeners on arrow
+                if(enable_state) {
+                    $(arrow_id).removeClass("text-muted");
+                    $(arrow_id).on("click");
+                } else {
+                    $(arrow_id).addClass("text-muted");
+                    $(arrow_id).on("click");
+                }
+            }
+
+            // Display arrows parent container and pagination data
+            $('.bar_chart_arrow').parent().fadeIn();
+            $("#signup_payment_chart_pagination_display").fadeIn();
+
+            // Update texture and event-listeners for arrows
+            var left_arrow='.bar_chart_arrow:eq(0)', right_arrow='.bar_chart_arrow:eq(1)';
+            if(next_page_number > 1) {
+                arrowEnableDisable(left_arrow, true);
+            } else {
+                arrowEnableDisable(left_arrow, false);
+            }
+            if(next_page_number < total_pages) {
+                arrowEnableDisable(right_arrow, true);
+            } else {
+                arrowEnableDisable(right_arrow, false);
+            }
+        }
+        $("#signup_payment_chart_pagination_display").html(`${next_page_number} / ${total_pages}`);
+
+        /* STEP 3 - Extract the cutrrent page data from "BAR_CHART_DATASETS" */
+        var graph_ds = {
+            'labels': [],
+            'datasets': [
+                {
+                    "label": "Payment Volume",
+                    "data": [],
+                    'backgroundColor': [],
+                },
+                {
+                    "label": "Signup Volume",
+                    "data": [],
+                    'backgroundColor': []
+                },
+                {
+                    "label": "Difference Volume",
+                    "data": [],
+                    'backgroundColor': [],
+                },
+            ],
+        };
+
+        var start_idx = (next_page_number-1)*MAX_BAR_CHART_PER_PAGE;
+        // Below logic becomes relevant on last page when total value will be less than: start_idx+MAX_BAR_CHART_PER_PAGE
+        var end_idx = Math.min(start_idx+MAX_BAR_CHART_PER_PAGE, BAR_CHART_DATASETS.length);
+
+        for(var idx=start_idx; idx < end_idx; idx++) {
+            // Label value
+            graph_ds['labels'].push(BAR_CHART_DATASETS[idx]['label']);
+
+            // Payment Value
+            graph_ds['datasets'][0]['data'].push(BAR_CHART_DATASETS[idx]['value'][1]);
+            graph_ds['datasets'][0]['backgroundColor'].push("#fe5a1d");
+
+            // Signup Value
+            graph_ds['datasets'][1]['data'].push(BAR_CHART_DATASETS[idx]['value'][0]);
+            graph_ds['datasets'][1]['backgroundColor'].push("rgb(75, 192, 192)");
+
+            // Difference Value
+            graph_ds['datasets'][2]['data'].push(BAR_CHART_DATASETS[idx]['value'][2]);
+            graph_ds['datasets'][2]['backgroundColor'].push("rgba(255,255,255,0)");
+        }
+
+        /* STEP 4 - Draw bar-chart */
+        var points_area_constant = 30;
+        var canvass_width = points_area_constant*graph_ds['labels'].length;
+        var container_width = $('#payment_vs_signup_graph .card-body').width();
+
+        if (canvass_width > container_width) {
+            $('.canvasAreaWrapper').css('width', canvass_width);
+        } else {
+            // This is also important when graph is re-drawn, so that original bigger width can be reduced
+            $('.canvasAreaWrapper').css('width', container_width);
+        }
+        $('.canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
+
+        // Showing graph initially makes the graph animation visible
+        $('#payment_vs_signup_graph').fadeIn();                         // Show card
+        $('#payment_vs_signup_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+        $('#payment_vs_signup_graph .no_data').hide();                  // Hide no-data message
+
+        // Destroy chart if already present
+        if(BAR_CHART_INSTANCE) {
+            BAR_CHART_INSTANCE.destroy();
+        }
+
+        // Draw chart
+        BAR_CHART_INSTANCE = new Chart($('#payment_vs_signup_graph canvas'), {
+            responsive: true,
+            type: 'bar',
+            data: graph_ds,
+            options: {
+                scales: {
+                    xAxes: [{
+                        maxBarThickness: 30,
+                        stacked: true
+                    }],
+                    yAxes: [{
+                        stacked: false,
+                        ticks: {
+                            callback: function (value) {
+                                return `${value}%`;
+                            }
+                        }
+                    }]
+                },
+                tooltips: {
+                    mode: 'label',
+                    callbacks: {
+                        label: function(tooltipItem, data) {
+                            // We are re-arranging the tool-tip information to make the "difference paramter" goto-bottom for more user-friendly experience
+                            // This is done here because we cannot change the data stack order in "graph_ds"
+                            if(tooltipItem.datasetIndex == 0) {
+                                tooltipItem.datasetIndex = 1;
+                            } else if(tooltipItem.datasetIndex == 1) {
+                                tooltipItem.datasetIndex = 0
+                            }
+                            var label_name = data.datasets[tooltipItem.datasetIndex].label;
+                            var label_value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem['index']];
+                            return `${label_name}: ${label_value}%`;
+                        },
+                        labelColor: function(tooltipItem, chart) {
+                            // Since tooltip for the signup and payment datasets are re-arranged, which makes legend-color and label-color for these datasets 
+                            // inconsistent. Hence it is important to re-arrange their label-color as well, so as to make sure their consistency with 
+                            // legend-color doesn't break.
+                            var index = tooltipItem.datasetIndex;
+                            if(tooltipItem.datasetIndex == 0) {
+                                index = 1;
+                            } else if(tooltipItem.datasetIndex == 1) {
+                                index = 0;
+                            }
+                            var bg_color = chart.config.data.datasets[index].backgroundColor[tooltipItem['index']];
+                            return { backgroundColor : bg_color }
+                        }
+                    }
+                },
+                legend: {
+                    labels: {
+                        filter: function(item, chart) {
+                            // Remove Difference volume from the legend as bar chart for difference volume should remain hidden.
+                            // It is drawn only to get information about signup and payment volume difference in the tooltip
+                            return !item.text.includes('Difference Volume'); 
+                        }
+                    },
+                    onClick: function (evt) {
+                        // Graph drawn should show comparison between signup and payment volume, showing bar chart individually does not make sense
+                        // in such scenario. That's why legend onclick event should not occur, stacked bar chart for their comparison should show
+                        // all the time
+                        evt.stopPropagation();
+                    }
+                },
+                maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            }
+        });
+
+    } else {
+        $('.bar_chart_arrow').parent().fadeOut();                       // Hide arrow container
+        $("#signup_payment_chart_pagination_display").fadeOut();        // Hide pagination container
+        $('#payment_vs_signup_graph').fadeIn();                         // Show card
+        $("#payment_vs_signup_graph .canvasAreaWrapper").fadeOut();     // Hide canvass
+        $("#payment_vs_signup_graph .no_data").fadeIn(500);             // Show no-data message
+    }
+}
+
+function updateGlobalPieChartDataset(api_response) {
+    /* This is one of the most crucial function that aggregates all the child functions used to generate PieChart DS for various situations */
+
+    function prepareFreeTestPieChartDS(data) {
+        /*
+        Create chartJS dataset from standard free test attempted distribution dataset.
+        The standatd device distribution dataset looks like: [["L2 name", "device_name_in_standard_format", count], ..., ...]
+        where "device_name_in_standard_format" is = 'label_1' - 'label_2' - 'label_3'
+        */
+        
+        var data_grouped_by_platform = {};
+        var data_grouped_by_exam = {};
+        var total = 0;
+        $.each(data, function(idx, node) {
+            var platform = node[1].split("|")[0].trim();
+            if(!platform) return;
+
+            if(!(platform in data_grouped_by_platform)) {
+                data_grouped_by_platform[platform] = 0
+                data_grouped_by_exam[platform] = {};
+            }
+            data_grouped_by_platform[platform] += node[2]
+            total += node[2];
+            if(!(node[0] in data_grouped_by_exam[platform])) {
+                data_grouped_by_exam[platform][node[0]] = 0
+            }
+            data_grouped_by_exam[platform][node[0]] += node[2];
+        });
+        $.each(data_grouped_by_exam, function(platform, node) {
+            data_grouped_by_exam[platform] = generateSortedPieChartDS(node, data_grouped_by_platform[platform]);
+        });
+        var final_device_dist = {
+            'data_grouped_by_platform': generateSortedPieChartDS(data_grouped_by_platform, total),
+            'data_grouped_by_l2': data_grouped_by_exam
+        };
+        return final_device_dist;
+    }
+    function prepareDevicePieChartDS(data) {
+        /*
+        Create chartJS dataset from standard device ditribution dataset.
+        The standatd device distribution dataset looks like: [["device_name_in_standard_format", count], ..., ...]
+        where "device_name_in_standard_format" is = 'label_1' - 'label_2' - 'label_3'
+        */
+
+        /*
+        The dataset created by this function has the adavantage of generating 2 pie charts that can be connected with each other.
+        The first dataset can be created by "device_dist". And for each of the key in it, we have another DS "device_label_dist"
+        which even stores more detail of that device type. And both of them are stored in a way that it can be directly passed to function drawPieChart()
+
+        It has following steps:
+            1. Decide whether to consider empty devices
+                If any known device is found then unknown devices will not be displayed on pie chart.
+                This is just a backward support for datasets that didn't have any device data
+            2. Group data by devices
+            3. Group data by more finer details of labels associated with each of the devices in previous step
+        */
+
+        var data_grouped_by_device = {};
+        var data_grouped_by_label = {};
+        var total_device = 0;
+        var dont_consider_unknown_device = false;
+
+        $.each(data, function (_, node) {
+            if(node[0] != "") {
+                dont_consider_unknown_device = true;
+                return false;
+            }
+        });
+        $.each(data, function (_, node) {
+            var device = node[0].split("|");
+            // Device label grouping
+            if(device[0].trim() == '') {
+                // EMpty device cases are delat here
+                if(dont_consider_unknown_device) {
+                    // Don't entertain these cases when there are devices with names
+                    // Empty device names are not entertained becuase they are coming from time when device capturing ws not enabled
+                    return;
+                } else {
+                    // In these we entertain the empty data because it was concluded there are no devices with a non-empty name.
+                    device[0] = "unknown device";
+                }
+            }
+            if(!(device[0] in data_grouped_by_device)) {
+                data_grouped_by_device[device[0]] = 0;
+            }
+            data_grouped_by_device[device[0]] += node[1];
+            total_device += node[1];
+            // device package cannot be empty, if not given there will be '-'. Ignore all these packages  
+            if(device.length < 3 || device[2].trim() == '-') {
+                return;
+            }
+            // Device label grouping
+            if(!(device[0] in data_grouped_by_label)) {
+                data_grouped_by_label[device[0]] = {};
+            }
+            if(!(device[2] in data_grouped_by_label[device[0]])) {
+                data_grouped_by_label[device[0]][device[2]] = 0;
+            }
+            data_grouped_by_label[device[0]][device[2]] += node[1];
+        });
+        // Convert the aggregated data in chart.js pie chart consumable format
+        var final_device_dist = {
+            'device_dist': {},
+            'device_label_dist': {}
+        };
+        final_device_dist['device_dist'] = generateSortedPieChartDS(data_grouped_by_device, total_device);
+        $.each(data_grouped_by_label, function(device, value) {
+            final_device_dist['device_label_dist'][device] = generateSortedPieChartDS(value,  data_grouped_by_device[device]);
+        });
+        return final_device_dist;
+    }
+    function generateSortedPieChartDS(dataset, total_value) {
+        /*
+        Based on standard DS this function creates a chartJS consumable dataset.
+        The input standatd DS is of the following format: {label_1: count_1, label_2: count_2, ... }
+        Ex. Input standrad DS generated by function "prepareDevicePieChartDS()"
+        */
+        var sortable = [];
+        $.each(dataset, function(key, value) {
+            sortable.push([key, value]);
+        })
+        sortable = sortable.sort(function(a, b) {
+            return b[1] - a[1];
+        });
+        // re-organize into form structure consumable by chart.js
+        var pie_chart_ds = {
+            'data_names': [],
+            'data_values': [],
+            'bg_colors': [],
+        };
+        $.each(sortable, function(idx, data) {
+            pie_chart_ds['data_names'].push(data[0]),
+            pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2))),
+            pie_chart_ds['bg_colors'].push(PIE_CHART_BG_COLORS[idx % PIE_CHART_MAX_UNIQUE_BG_COLORS]);
+        });
+        return pie_chart_ds;
+    }
+
+    /*
+    The keys presence is checked in API response befoe updating the global dataset because this function "updateGlobalPieChartDataset()" can also be called by individual cards after time duration change.
+    In such cases data is retrieved only for those cards only and other keys are empty. Hence it prevents un-necessary over-writes.
+    */
+    // Exam Dataset
+    if(api_response['exam_distribution'] != null) {
+        var total_exam = 0;
+        var exam_distribution = {}
+        $.each(api_response['exam_distribution'], function(_, value) {
+            exam_distribution[value[0]] = value[1];
+            total_exam += value[1];
+        });
+        PIE_CHART_DATASETS['exam_distribution'] = generateSortedPieChartDS(exam_distribution, total_exam);
+    }
+
+    // Signup Dataset
+    if(api_response['signup_distribution'] != null) {
+        PIE_CHART_DATASETS['signup_distribution'] = prepareDevicePieChartDS(api_response['signup_distribution']);
+    }
+
+    // Payment Dataset
+    if(api_response['payment_distribution'] != null) {
+        var payment_ds = [];
+        $.each(api_response['payment_distribution'], function(key, value) {     // prepareDevicePieChartDS accepts only array values, so it is necessary to convert 'payment_distribution' object to an array
+            payment_ds.push([key, value]);
+        });
+        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(payment_ds);
+    }
+
+    // Free Test Dataset
+    if(api_response['free_tests_attempted_distribution'] != null) {
+        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
+    }
+}
+
+function directDrawPieChart(card_id) {
+    chart_class_name = `chart_level_0`;
+    var canvas_wrapper_node = $(`#${card_id} .${chart_class_name}`);
+    if(card_id == 'exam_distribution') {
+        drawPieChart(PIE_CHART_DATASETS[card_id], canvas_wrapper_node);
+    } else if(card_id == 'signup_distribution') {
+        drawPieChart(PIE_CHART_DATASETS[card_id]['device_dist'], canvas_wrapper_node, true);
+    } else if(card_id == 'payment_distribution') {
+        drawPieChart(PIE_CHART_DATASETS[card_id]['device_dist'], canvas_wrapper_node, true);
+    } else if(card_id == 'free_tests_attempted_distribution') {
+        drawPieChart(PIE_CHART_DATASETS[card_id]['data_grouped_by_platform'], canvas_wrapper_node, true);
+    }
+}
+
+function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=true) {
+    /*
+    This function draws the next graph in succession and toggles the state of existing graphs.
+    In certain situation like autmatoed updating the graph, we might need to call it automatically. In suce cases, we
+    exclusively pass "curr_label".
+
+    Also we have the argument "toggle" for cases when we update the current chart, while updating others in background.
+    This happens for cases when we are in the inner levels, and clickEventDrawPieChart() is explicitly called from "durationChangeUpdatePieChart()"
+    */
+    if(!curr_label) {
+        // If current click label is not exclusively passed, obtain it from the click event
+        var activePoints = $(el).data('graph').getElementsAtEvent(evt);
+        if(activePoints.length) {
+            var curr_label = $(el).data('graph').data.labels[activePoints[0]["_index"]];
+        }
+    }
+    if(curr_label) {
+        var hover=false;
+        // ###########################################################
+        var card_id = $(el).parents('.card').attr('id');                            // Get current card_id
+        PIE_CHART_CLICK_STATE_LABEL[card_id][chart_level] = curr_label;             // Save the current selection label for later use
+        // ###########################################################
+        if(card_id == 'free_tests_attempted_distribution') {
+            if(chart_level == 0) {
+                dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][curr_label];
+                if(!dataset) return;
+            }
+        } else {
+            dataset = PIE_CHART_DATASETS[card_id]['device_label_dist'][curr_label];
+            if(!dataset) return;
+        }
+        var next_chart_node = $(`#${card_id} .chart_level_${chart_level+1}`);
+        if(toggle) {
+            // Toggle Charts and Back Arrows. We might want to skip this step when label is exclusively passed and
+            // we want to updatet the current grap only in a visible manner, while updating others in the background
+            var curr_arrow_node = $(`#${card_id} .arrow_level_${chart_level}`);
+            var next_arrow_node = $(`#${card_id} .arrow_level_${chart_level+1}`);
+            toggleNodes(curr_arrow_node, next_arrow_node);                          // Make current level arrow invisible, and next visible
+            toggleNodes($(el).parent(), next_chart_node);                           // Hide current Pie-chart wrapper, and make the next one visible
+        }
+        // Draw pie charts
+        drawPieChart(dataset, next_chart_node, hover);                              // Draw next pie chart, as it gets destroyed
+    }
+}
+
+function backArrowClick(object, level=1) {
+    var card_id = $(object).parents('.card').attr('id');
+    var curr_arrow_node = $(`#${card_id} .arrow_level_${level}`);
+    var prev_arrow_node = $(`#${card_id} .arrow_level_${level-1}`);
+    var curr_chart_node = $(`#${card_id} .chart_level_${level}`);
+    var prev_chart_node = $(`#${card_id} .chart_level_${level-1}`);
+    toggleNodes(curr_chart_node, prev_arrow_node);                                  // Toggle arrow display
+    toggleNodes(curr_arrow_node, prev_chart_node);                                  // Toggle pie-chart display
+    // Destroy the inner pie-chart to clean memory
+    curr_chart_node.find('canvas').data('graph').destroy();
+    // Delete saved state of pie chart
+    delete PIE_CHART_CLICK_STATE_LABEL[card_id][level-1];
+}
+
+function durationChangeUpdatePieChart(el) {
+    /* Function to update pie chart based on the days change */
+    var card_id = $(el).parents('.card').attr('id');                                // Get current card_id
+    var chart_level = Object.keys(PIE_CHART_CLICK_STATE_LABEL[card_id]).length;     // Get current level of pie chart
+    var selected_dropdown_days = $(el)[0].value;                                    // Get day value selected in dropdown
+    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}`;
+    $.get(url, function (resp) {
+        var resp_data = resp.result.data;
+        updateGlobalPieChartDataset(resp_data);
+        // Redraw all graphs in the card
+        var curr_level = chart_level;
+        for(; curr_level >=0; curr_level--) {
+            if(curr_level == 0) {
+                directDrawPieChart(card_id);
+            } else {
+                // We need to get the canvas object to properly call the function "clickEventDrawPieChart()"
+                var prev_label = PIE_CHART_CLICK_STATE_LABEL[card_id][curr_level-1];
+                var prev_canvas = $(`#${card_id} .chart_level_${curr_level-1}`);
+                clickEventDrawPieChart(null, prev_canvas, curr_level-1, prev_label, toggle=false);
+            }
+        }
+    });
+}
+
+function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
+    var canvas_node = canvas_wrapper_node.find('canvas')
+    // Destroy existing chart of already exists
+    if(canvas_node.data('graph')) {
+        canvas_node.data('graph').destroy();
+    }
     // Funtion to draw pie chart on Canvas
-    var id_prefix = id.split('_')[0];
     if (dataset != undefined && dataset.data_values.length) {
-        $(`#${id_prefix}_no_data`).hide();
-        var pieChart = new Chart($(`#${id}`), {
+        canvas_wrapper_node.find('.no_data').hide();
+        var drawPieChart = new Chart(canvas_node, {
             type: 'pie',
             animationEnabled: true,
             data: {
@@ -66,8 +686,6 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
             },
             options: {
                 tooltips: {
-                   mode: 'label',
-                   label:   `${id}_label`,
                    callbacks: {
                        label: function(tooltipItem, data) {
                            return data.labels[tooltipItem.index] + ": " +data.datasets[0].data[tooltipItem.index] + "%";
@@ -81,10 +699,10 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
                 legendCallback: function(chart) {
                     var text = [];
                     if(chart.legend.legendItems.length > 8) {
-                        $(`#${id}_legend`).css('height', "130px");
+                        canvas_wrapper_node.find('div').css('height', "130px");
                     }
                     $(chart.legend.legendItems).each(function(index, legend) {
-                        text.push(`<div id="${id}_index" style="padding:0 5px;display:inline-block;">`);
+                        text.push(`<div style="padding:0 5px;display:inline-block;">`);
                         text.push('<span style="background-color:' + legend.fillStyle + ';"></span>');
                         text.push(legend.text);
                         text.push("</div> ");
@@ -93,215 +711,81 @@ function drawPieChart(dataset, id, pointer_on_hover = false) {
                 },
                 hover: {
                     onHover: function(e, el) {
-                        if(pointer_on_hover) $(`#${id}`).css("cursor", el[0] ? "pointer" : "default");
+                        if(pointer_on_hover) canvas_node.css("cursor", el[0] ? "pointer" : "default");
                     }
                 }
             }
         });
-        $(`#${id}_legend`).html(pieChart.generateLegend());
-        $(`#${id}`).data('graph', pieChart);
+        if(canvas_wrapper_node.parent().find('.no_data').is(':visible')) {
+            // Only make the graph visible when it was hidden out due to absence of data.
+            // Because a graph may also be in hidden state when user choose to enter inside it
+            canvas_wrapper_node.parent().find('.no_data').fadeOut();
+            canvas_wrapper_node.show();
+        }
+        canvas_wrapper_node.find('div').html(drawPieChart.generateLegend());    // Update legend
+        canvas_node.data('graph', drawPieChart);                                // Draw chart
     } else {
-        PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
-        $(`#${id_prefix}_dist_legend`).html('');
-        $(`#${id_prefix}_lable_dist_legend`).html('');
-        if ($(`#${id_prefix}_dist`).data('graph')) {
-            $(`#${id_prefix}_dist`).data('graph').destroy();
-        }
-        if ($(`#${id_prefix}_label_dist`).data('graph')) {
-            $(`#${id_prefix}_label_dist`).data('graph').destroy();
-        }
-        $(`#${id_prefix}_no_data`).show();
+        canvas_wrapper_node.fadeOut(400, function() {
+            canvas_wrapper_node.parent().find('.no_data').fadeIn();
+        });
     }
 }
 
-function changeToLabelPieChart(evt, id_prefix) {
-    // render new pie chart for the label of existing pie chart. It will replace the existing pie chart.
-    var activePoints = $(`#${id_prefix}_dist`).data('graph').getElementsAtEvent(evt);
+
+// ####################### UTILITY FUNCTIONS ##################################
+
+
+function redirectToStudentActivityPage(evt, el) {
+    // This function will redirect to student/payment activity page with query arguments device and days.
+    var id = $(el).parents('.card').attr('id'); 
+    var canvas_wrapper_class = $(el).parent()[0].className; 
+    var no_of_days = $(`#${id} .time_interval`).val();
+    var activePoints = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').getElementsAtEvent(evt);
+    var label = null;
     if(activePoints.length) {
         var clickedElementindex = activePoints[0]["_index"];
-        var label = $(`#${id_prefix}_dist`).data('graph').data.labels[clickedElementindex];
-        PIE_CHART_CLICK_STATE_LABEL[id_prefix] = label;
-        if(label in DEVICE_EXAM_DATA[`${id_prefix}_label_dist`]) {
-            toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
-            $(`#back_${id_prefix}`).show();
-            drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_label_dist`][label], `${id_prefix}_label_dist`);
-        } else {
-            PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
-            $(`#${id_prefix}_lable_dist_legend`).html('');
-        }
+        label = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.labels[clickedElementindex];
+    } else {
+        label = activePoints[0]._view.label;
     }
+    window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${PIE_CHART_CLICK_STATE_LABEL[id][0].trim()}&device=${label.trim()}&days=${no_of_days}`;
 }
 
-function prepareDeviceData(res_data) {
-    // this function will group same dataset by device name
-    var data_grouped_by_device = {};
-    var data_grouped_by_label = {};
-    var total_device = 0;
-    
-    // If any known device is found then Unknown devices will not be displayed on pie chart
-    // otherwise only unknown devices will be displayed with label "Unknown device"
-    var dont_consider_unknown_device = false;
-    $.each(res_data, function (_, node) {
-        if(node[0] != "") {
-            dont_consider_unknown_device = true;
-            return false;
-        }
-    });
-
-    $.each(res_data, function (_, node) {
-        var device = node[0].split("|");
-        // device can be empty so ignore it
-        if(device[0].trim() == '') {
-            if(dont_consider_unknown_device) {
-                return;
-            } else {
-                device[0] = "unknown device";
-            }
-        }
-        if(device[0] in data_grouped_by_device) {
-            data_grouped_by_device[device[0]] += node[1];
-        } else {
-            data_grouped_by_device[device[0]] = node[1];
-        }
-        total_device += node[1];
-        // device package cannot be empty, if not given there will be '-'. Ignore all these packages  
-        if(device.length < 3 || device[2].trim() == '-') {
-            return;
-        }
-        if(!(device[0] in data_grouped_by_label)) {
-            data_grouped_by_label[device[0]] = {};
-        }
-        if(device[2] in data_grouped_by_label[device[0]]) {
-            data_grouped_by_label[device[0]][device[2]] += node[1];
-        } else {
-            data_grouped_by_label[device[0]][device[2]] = node[1];
-        }
-    });
-    var final_device_dist = {
-        device_dist: {},
-        device_label_dist: {},
-    };
-    var device_data = sortDeviceAndExamData(data_grouped_by_device, total_device);
-    final_device_dist.device_dist = populateDataset(device_data);
-
-    $.each(data_grouped_by_label, function(device, value) {
-        var device_label_data = sortDeviceAndExamData(value,  data_grouped_by_device[device]);
-        final_device_dist.device_label_dist[device] = populateDataset(device_label_data);
-    });
-    return final_device_dist;
-}
-
-function sortDeviceAndExamData(dataset, total_value) {
-    // Sort device data in non increasing order
-    var dist = [];
-    $.each(dataset, function(device, value) {
-        dist.push({
-            label: device,
-            data:  parseFloat(((value / total_value) * 100).toFixed(2)),
-        });
-    });
-    var device_data = dist.sort(function(a, b) {
-        return b.data - a.data;
-    });
-    return device_data;
-}
-
-function populateDataset(dataset) {
-    // populate DEVICE_EXAM_DATA
-    var res_dataset = makeObject();
-    $.each(dataset, function(index) {
-        res_dataset.data_names.push(this.label);
-        res_dataset.data_values.push(this.data);
-        res_dataset.bg_colors.push(BG_COLORS[index % TOTAL_BG_COLORS]);
-    });
-    return res_dataset;
-}
-
-function makeObject() {
-    // default layout of signup, payment and exam distribution is same
-    return {
-        data_names: [],
-        data_values: [],
-        bg_colors: [],
-    };
-}
-
-function prepareDeviceAndExamDataset(data) {
-    // exam dataset
-    var total_exam = 0;
-    var exam_dist = {}
-    $.each(data.exam_dist, function(_, value) {
-        exam_dist[value[0]] = value[1];
-        total_exam += value[1];
-    });
-    var exam_data = sortDeviceAndExamData(exam_dist, total_exam);
-    DEVICE_EXAM_DATA.exam_dist = populateDataset(exam_data);
-
-    // signup dataset
-    var signup_dist = prepareDeviceData(data.signup_dist);
-    DEVICE_EXAM_DATA.signup_dist = signup_dist.device_dist;
-    DEVICE_EXAM_DATA.signup_label_dist = signup_dist.device_label_dist;
-
-    // payment dataset
-    var payment_dist = prepareDeviceData(data.payment_dist);
-    DEVICE_EXAM_DATA.payment_dist = payment_dist.device_dist;
-    DEVICE_EXAM_DATA.payment_label_dist = payment_dist.device_label_dist;
-}
-
-function showMainPieChart(id_prefix) {
-    // This function will hide signup_label and payment_label chart and display signup and payment chart according to id_prefix
-    // id_prefix will be signup in case of signup chart
-    // and payment in case of payment chart
-    if ($(`#${id_prefix}_label_dist`).data('graph')) {
-        $(`#${id_prefix}_label_dist`).data('graph').destroy();
-    }
-    toggleCanvas(`#${id_prefix}_label_dist`, `#${id_prefix}_dist`);
-    $(`#back_${id_prefix}`).hide();
-    PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;    
-}
-
-function toggleCanvas(id1, id2) {
-    // funtion to decide which pie chart should be displayed on the canvas.
-    $(`${id1}_legend`).hide();
-    $(id1).hide();
-    $(`${id1}_wrapper`).hide();
-    
-    $(`${id2}_legend`).show();
-    $(id2).show();
-    $(`${id2}_wrapper`).show();
-}
-
-function updatePieChart(id_prefix, value) {
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${id_prefix}&days=${value}`;
-    $.get(url, function (resp) {
-        var resp_data = resp.result.data;
-        var data = prepareDeviceData(resp_data[`${id_prefix}_dist`]);
-        DEVICE_EXAM_DATA[`${id_prefix}_dist`] = data.device_dist;
-        DEVICE_EXAM_DATA[`${id_prefix}_label_dist`] = data.device_label_dist;
-        if ($(`#${id_prefix}_dist`).data('graph')) {
-            $(`#${id_prefix}_dist`).data('graph').destroy();
-        }
-        if ($(`#${id_prefix}_label_dist`).data('graph')) {
-            $(`#${id_prefix}_label_dist`).data('graph').destroy();
-        }
-        toggleCanvas(`#${id_prefix}_label_dist`, `#${id_prefix}_dist`);
-        $(`#back_${id_prefix}`).hide();
-        drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_dist`], `${id_prefix}_dist`, true);
-        
-        if(PIE_CHART_CLICK_STATE_LABEL[id_prefix] != null && PIE_CHART_CLICK_STATE_LABEL[id_prefix] in DEVICE_EXAM_DATA[`${id_prefix}_label_dist`]) {
-            toggleCanvas(`#${id_prefix}_dist`, `#${id_prefix}_label_dist`);
-            $(`#back_${id_prefix}`).show();
-            drawPieChart(DEVICE_EXAM_DATA[`${id_prefix}_label_dist`][PIE_CHART_CLICK_STATE_LABEL[id_prefix]], `${id_prefix}_label_dist`);
-        } else {
-            PIE_CHART_CLICK_STATE_LABEL[id_prefix] = null;
-        }
-    });
+function toggleNodes(curr_wrapper_node, next_wrapper_node) {
+    /* Handy function to hide the current passed node, and show the next node */
+    curr_wrapper_node.hide();
+    next_wrapper_node.show();
 }
 
 function generateBGColors() {
-    for(var i = 0; i < TOTAL_BG_COLORS; i ++) {
-        BG_COLORS.push(getRandomColorHex2(i + 1));
+    for(var i = 0; i < PIE_CHART_MAX_UNIQUE_BG_COLORS; i ++) {
+        PIE_CHART_BG_COLORS.push(getRandomColorHex2(i + 1));
     }
+}
+
+function updateDaysDropdown() {
+    var html = `
+        <option value="0"> Today </option>
+        <option value="1"> Yesterday </option>
+        <option value="3"> 3 Days </option>
+        <option value="7"> 1 Week </option>
+        <option value="14"> 2 Weeks </option>
+        <option value="30"> 1 Month </option>
+        <option value="60"> 2 Months </option>
+        <option value="90"> 3 Months </option>
+        <option value="180"> 6 Months </option>
+        <option value="365"> 1 Year </option>
+    `;
+    $('.time_interval').html(html);
+}
+
+function updateNoActivityHTML() {
+    var html = `
+        <div class="text-center">
+            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+            <div class="text-muted">No Activity</div>
+        </div>`;
+    $('.no_data').html(html);
 }
 
 /* Initial function for static color generation
@@ -329,4 +813,17 @@ function getRandomColorHex2(val) {
         val ++;
     }
     return color;
+}
+
+function sessionStorageDataCheckAndRestore() {
+    var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
+    if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
+        var sess_json = JSON.parse(sessionStorage.getItem(SESSION_STORE_KEY_NAME));
+        var time_gap = (new Date().getTime() - sess_json.DUMP_TIME) / 1000;
+        if (time_gap < sess_json.STORE_AGE) {
+            $(".egAlertTop strong").html(sess_json.MSG);
+            $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+        }
+        sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
+    }
 }

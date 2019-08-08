@@ -20,7 +20,7 @@ function init() {
 
 function getCouponStatus() {
     // Update card showing coupon allotment existing status
-    var url = "/api/v1/coupon/status?action=get_coupon_status_data";
+    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_status_data";
     $.get(url, function(resp) {
         var html = "";
         var data = resp.result.data;
@@ -32,7 +32,7 @@ function getCouponStatus() {
                         <td>${row[6]}</td>
                         <td>${row[5]}</td>
                         <td>
-                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="">
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Special coupon group. Contact administrator for details.">
                                 <i class="fa fa-info-circle fa-lg"></i>
                             </button>
                         </td>
@@ -70,8 +70,10 @@ function getCouponStatus() {
         // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
         // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
         function updateToolTip() {
+            var tooltip_data = "";
             $.each(PURCHASABLE_COUPON_GROUP_DETAILS, function(cgid, cg_detail) {
-                $(`#cgid_${cgid} button[data-toggle="tooltip"]`).attr('data-original-title', cg_detail['coverage'].join(', '));
+                tooltip_data = tooltipDataFromCoverageDS(cg_detail['coverage']);
+                $(`#cgid_${cgid} button[data-toggle="tooltip"]`).attr('data-original-title', tooltip_data);
             });
             $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
         }
@@ -88,7 +90,7 @@ function loadPurchasableCouponGroups() {
     // Update the purchase card
     // Its not obtained from API call: initializePurchasableCouponGroupsDetails()
     // for maximum generalization and also the fact that its resposne needs no grouping.
-    var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups_price"
+    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_price"
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
@@ -105,7 +107,7 @@ function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/coupon/status?action=get_purchasable_coupon_groups_details"
+    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -118,10 +120,10 @@ function initializePurchasableCouponGroupsDetails() {
                 }
             }
             // Either "exam_name" or "section_name" can be present, not both
-            if(cg['exam_name']) {
-                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['exam_name']);
-            } else {
-                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['section_name']);
+            if(cg['exam_names']) {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['exam_names']);
+            } else if(cg['section_names']) {
+                PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['section_names']);
             }
         });
     });
@@ -132,7 +134,7 @@ function couponQuantityOrGroupChange() {
     var cg_id = $('#coupon_group select').val();
     var price_per_coupon = PURCHASABLE_COUPON_GROUP_PRICE[cg_id];
     var quantity = parseFloat($('#coupon_quantity input').val());
-    var tooltip_data = PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['coverage'].join(', ');
+    var tooltip_data = tooltipDataFromCoverageDS(PURCHASABLE_COUPON_GROUP_DETAILS[cg_id]['coverage']);
     if(isNaN(quantity)) {
         $('#coupon_quantity input').val("1");
         quantity = 1;
@@ -170,7 +172,7 @@ function paymentHandler() {
         quantity = 1;
     }
 
-    var url = '/api/v1/coupon/status?action=payment_handler';
+    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_handler';
     var coupongroup_id = $('#coupon_group select').val();
 
     var formData = {
@@ -193,7 +195,7 @@ function paymentHandler() {
 function zeroPayHandler(url, formData) {
     $.post(url, formData).done(function(resp) {
         if (resp.status) {
-            var url = '/api/v1/coupon/status?action=payment_success&type=zeropay';
+            var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success&type=zeropay';
             var formData = {
                 'gateway_txnid': resp.result.data.txnid
             };
@@ -245,7 +247,7 @@ function razorPayHandler(url, formData) {
 
 function razorpay_response(result) {
     // Update backend with details received, to get it verified with razorpay server, and complete the transaction
-    var url = '/api/v1/coupon/status?action=payment_success';
+    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success';
     var formData = {
         'order_id': result.razorpay_order_id,
         'payment_id': result.razorpay_payment_id,
@@ -276,6 +278,29 @@ function successfullPaymentRedirect() {
 }
 
 // #######################################################################################
+
+
+function tooltipDataFromCoverageDS(coverage) {
+    // User to generate tooltip data from the coverage_ds created in function "initializePurchasableCouponGroupsDetails()"
+    // If multiple packages are covered, then we create description with "either" otherwise "all"
+    var description = "";
+    if(coverage.length > 1) {
+        // These are coupon groups which cover multiple packages, but only 1  can be activated at a time
+        // Also its assumed here that each suck package unlocks only 1 exam at same level, which is why we are writing "arr[0]"
+        // E.g. Non-Prestigious
+        description += "Any 1 of ";
+        coverage = coverage.map(function(arr) { return arr[0]; });
+    } else if (coverage.length == 1) {
+        coverage = coverage[0];         // Reduce array dimension, as its nested inside array of size 1.
+        if(coverage.length > 1) {
+            // These are coupon groups having single package but unlock multiple exams at same level.
+            // E.g. Mega Package
+            description += "All ";
+        }
+    }
+    description += coverage.join(', ');
+    return description;
+}
 
 
 function getUrlArgument(arg) {

@@ -67,7 +67,7 @@
         }
     }]);
     
-    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$location', '$rootScope', function($scope, $http, $location, $rootScope){
+    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$location', '$rootScope', '$timeout', function($scope, $http, $location, $rootScope, $timeout){
     
         $scope.ajaxLoading = true;
         $scope.reviewed = true;
@@ -137,6 +137,36 @@
                     if ($scope.report_data.test_details.rating) {
                         $scope.reviewed = false;
                     }
+                    $timeout(function() {
+                        var element = $(".mob_pf_report_scroll");
+                        if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+                            $("#head_pkg_next").show();
+                        }
+                        else {
+                            $("#head_pkg_next").hide();
+                        }
+    
+                        $("#head_pkg_prev").click(function(){
+                            $(".mob_pf_report_scroll").animate({scrollLeft: "-=142px"});
+                        });
+                        $("#head_pkg_next").click(function(){
+                            $(".mob_pf_report_scroll").animate({scrollLeft: "+=142px"});
+                        });
+                        $(".mob_pf_report_scroll").scroll(function(){
+                            if(element.scrollLeft() > 0) {
+                                $("#head_pkg_prev").show();
+                            }
+                            else {
+                                $("#head_pkg_prev").hide();
+                            }
+                            if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+                                $("#head_pkg_next").show();
+                            }
+                            else {
+                                $("#head_pkg_next").hide();
+                            }
+                        });
+                    }, 500);
                     $scope.ajaxLoading = false;
                 }
             },

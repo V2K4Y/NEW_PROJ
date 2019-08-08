@@ -39,6 +39,18 @@
 			</div>
 		</div>
 	</div>
+	<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-show="optional_sec_error" id="optional_sec_error_id">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" ng-click="close_optional_sec_error()">&times;</button>
+				</div>
+				<div class="modal-body">
+					<p class="text-danger text-center">Choose optional section</p>
+				</div>
+			</div>
+		</div>
+	</div>
 	<div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer">
 		<div class="NwQs_ExamNameTab" style="width:40%;">
 			<a class="NwQs_logo_image" href="#"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="logo"></a>
@@ -622,7 +634,7 @@
 						</div>
 					</div>
 					<div class="scrollIns_Section_Second" ng-show="ins_step == 1">
-						<div class="Second_pgInstruction">
+						<div class="Second_pgInstruction" id="scrollTableDiv">
 							<p class="ques_heading_text" ng-if="viewLangINS=='ENG'">Read the following instructions carefully.</p>
 							<p class="ques_heading_text" ng-if="viewLangINS=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
 							<p class="ques_heading_text" ng-if="viewLangINS=='TEL'">కింది సూచనలను జాగ్రత్తగా చదవండి.</p>
@@ -686,7 +698,7 @@
 									</tr>
 								</tbody>
 							</table>
-							<div ng-if="optionalCats.length > 0">
+							<div ng-if="optionalCats.length > 0" id="optionalSectionDiv">
 								<table>
 									<tr>
 										<td><b class="text-danger">Choose maximum {{!test_data['mx_non_comp']}} Optional Section{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b></td>
@@ -760,7 +772,8 @@
 						</div>
 						<div class="stickyDiv_right">
 							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')">Next</button>
-							<button ng-if="ins_step == 1" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 1 && checkedCount < test_data['mn_non_comp']" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
 						</div>
 					</div>
 				</div>
@@ -797,6 +810,7 @@
 	}
 	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});
 	jQuery(document).ready(function($){
+		$("#optional_sec_error_id").show();
 		$(".left-NwQs_paddle").click (function(){
 			var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
 			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});

@@ -263,3 +263,12 @@ body{
   font-size: 13px;
   color: #565656;
 }
+.Ts_paylogin_Form .form-group {
+  position: relative;
+}
+.tsEyefield-icon {
+  margin-top: -25px;
+  position: absolute;
+  z-index: 2;
+  right: 40px;
+}

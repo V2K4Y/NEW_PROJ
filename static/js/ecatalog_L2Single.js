@@ -14,8 +14,7 @@
 			if (distance < 100) {
 				scrollTo(0, stopY); return;
 			}
-			var speed = 20; //Math.round(distance / 100);
-			// if (speed >= 20) speed = 20;
+			var speed = 20;
 			var step = Math.round(distance / 25);
 			var leapY = stopY > startY ? startY + step : startY - step;
 			var timer = 0;
@@ -135,15 +134,26 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.normal_test_count12_pack = 0;
 	$scope.packMinPrice = '';
 	$scope.schemaGenerated = false;
+	$scope.langObj = {};
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
 
 	$scope.load = function() {
+		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
 	}
+
+	$scope.langLoad = function() {
+		$http.get('/static/json/languages_map.json').then(function(response) {
+			$scope.langObj = response.data;
+		},
+		function(error) {
+			console.log(error);
+		});
+	};
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
 		var req = {
@@ -482,14 +492,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var path_link = $("#descPath").text();
 		var title = document.getElementById('titleL2').textContent;
 		var brand_name = document.getElementById('brand_name').textContent;
-		if(!path_link) {
-			path_link = $("#prevDescPath").text();
-		}
-		req = {
-			method: 'GET',
-			url: path_link
-		};
-		$http(req).then(function(response) {
+
+		$http.get(path_link).then(function(response) {
 			var meta_data = response.data.meta_data;
 			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
@@ -505,13 +509,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
 				}
 			});
-			// $scope.setSideBarPosition();
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
 			$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
             console.log("Something went wrong! Please try again later!");
-        });
+		});
 	}
 	$scope.setSideBarPosition = function (aa=null) {
 		$timeout(function() {
@@ -544,7 +547,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.updateCord = function () {
 		$timeout(function(arg = null) {
-			// $scope.top = $('#sidebar').offset().top - parseFloat($('#sidebar').css('marginTop').replace(/auto/, 0));
 			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
 			if(arg != null) {
@@ -673,7 +675,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return Math.floor(Math.random()*(max-min+1)+min);
 	};
 	$scope.readMore = function () {
-		// var divHeight = $(".intro_div").height();
 		$(".intro_div").css('max-height', 'unset');
 		$('#read_more').hide();
 		$scope.setSideBarPosition();

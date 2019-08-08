@@ -1,0 +1,30 @@
+.canvasWrapper {
+    position: relative;
+    overflow-x: auto;
+}
+
+.canvasWrapper > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.canvasAreaWrapper {
+    position: relative;
+}
+
+.bar_chart_arrow {
+    font-size: 1.6rem;
+}
+
+.noselect {
+    /* Handy class cuurently used on bar-chart arrows to prevent highlighting on continuous clicks */
+    -webkit-touch-callout: none; /* iOS Safari */
+      -webkit-user-select: none; /* Safari */
+       -khtml-user-select: none; /* Konqueror HTML */
+         -moz-user-select: none; /* Firefox */
+          -ms-user-select: none; /* Internet Explorer/Edge */
+              user-select: none; /* Non-prefixed version, currently
+                                    supported by Chrome and Opera */
+  }

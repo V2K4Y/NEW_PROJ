@@ -27,6 +27,10 @@ def getRange(x):
 async def deleteNotOwnedPackagesByConfig(db_commit=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
+    # Currently 6 month package is not added as it might increase the overall height of package purchase card
+    # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
+    np_6_month_package_range = [1499, 1516]
+
     '''
     The idea of various variable found below is:
         • allow_only_owned_packs
@@ -47,10 +51,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                    [937, 1005],                    # Normal L0 packages
-                    [1018, 1018],                   # Mega package
+                    [937, 1005],                    # Normal L0, Mega Packages
+                    [1018, 1018],                   # Mega package 90 days
                     [1164, 1164],                   # Specimen Copy
-                    [1270, 1272]                    # Prestigious 90 days
+                    [1270, 1272],                   # Prestigious 90 days
+                    [1488, 1490]                    # Normal L0
             ]
         },
         # Shortnotes
@@ -101,6 +106,30 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 [958, 958]                          # 1 year "Law, Arts, Commerce"
+            ]
+        },
+        # Exampur
+        77: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1491, 1498]                        # 1 year L2 packages create for exams in Railway
+            ]
+        },
+        # testseries.allin1commerceacademy.in (Manish)
+        94: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                np_6_month_package_range
+            ]
+        },
+        # testseries.pfda.in (Vipul)
+        95: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                np_6_month_package_range
             ]
         }
     }

@@ -32,11 +32,17 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def updatePackInfo(connection, eg_hosttable_prefix):
     # Get the active packages
     q = '''
-        SELECT EEP.ID AS pack_id, EEPWL.pack_name, EEP.level_applicable
+        SELECT EEP.ID AS pack_id, EEPWL.pack_name, EEP.level_applicable, EEP.pack_type
         FROM eg_%s_exam_package_wl_client AS EEPWL
         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID;
         ''' % eg_hosttable_prefix
     packages = await connection.fetch(q)
+
+    # Below pack types are the ones that unlock only 1 exam in the level they are applicable.
+    # This check will allow to ignore the current level name, and treat the package as though belonging to the next level
+    # just for the same of filling inner details
+    same_level_single_unlock = ['PT_1', 'PT_2', 'PT_4', 'PT_5']
+
     for pack in packages:
         #######################################################################################
         '''
@@ -45,7 +51,16 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
             • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
         '''
-        if pack['level_applicable'] == 0:
+
+        level_applicable = pack['level_applicable']
+        if pack['pack_type'] in same_level_single_unlock:
+            # Increase the level applicable so that contents of next level are shown in dscription
+            # This is needed because when a package is applicable at Level but it only unlocks 1 exam at that level.
+            # In that case there is no need to keep the top level name in the JSON as the views will be very empty.
+            # and inner details will come only on hover. So better to take the immediate inner levels to the outside.
+            level_applicable += 1
+
+        if level_applicable == 0:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, L2.ID AS count_param
@@ -61,7 +76,26 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 )
                 ORDER BY L1.popularity, L1.exam_name, L2.popularity;
                 ''' % eg_hosttable_prefix
-        elif pack['level_applicable'] == 2:
+
+        elif level_applicable == 1:
+            # Get the subscribed L2s with their parnet relationship whose name will come in description
+            # Currently no L1 package is defined. But sometimes a given L0 package is treated as L1 only for the sake of extracting name.
+            # This is well defined at the start of this function.
+            q = '''
+                SELECT L1.exam_name AS JA, L2.exam_name AS JB, L3.section_name AS JC, L2.ID AS count_param
+                FROM eg_exams AS L1
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
+                WHERE L3.ID IN (
+                    SELECT l3_id
+                    FROM eg_l3_id_package_map AS LIPM
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L1.popularity, L2.popularity, L3.popularity;
+                ''' % eg_hosttable_prefix
+
+        elif level_applicable == 2:
             # Get the subscribed L4s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS count_param
@@ -78,7 +112,8 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 )
                 ORDER BY L3.popularity, L4.popularity;
                 ''' % eg_hosttable_prefix
-        elif pack['level_applicable'] == 3:
+
+        elif level_applicable == 3:
             # Get the subscribed L5s with their parnet relationship whose name will come in description
             q = '''
                 SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, L3.id AS count_param
@@ -96,8 +131,29 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 )
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
                 ''' % eg_hosttable_prefix
+
+        elif level_applicable == 4:
+            # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
+            # This is well defined at the start of this function.
+            q = '''
+                SELECT L4.section_name AS JA, L5.test_name AS JB, L5.test_name AS JC, L4.id AS count_param
+                FROM eg_sections AS L4
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                WHERE L4.ID IN (
+                    SELECT _L4.ID
+                    FROM eg_l3_id_package_map AS LIPM
+                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
+                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
+                    WHERE LIPM.package_id = $1
+                )
+                ORDER BY L4.popularity, ETM.popularity;
+                ''' % eg_hosttable_prefix
+
         else:
             continue
+
         #######################################################################################
         # Aggregate and form insights
         candidates = await connection.fetch(q, pack['pack_id'])
@@ -112,7 +168,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 WHERE ES.%s=ANY($1::int[]) AND ES.level=4
             )
             AND ETM.visible=true;
-            ''' % (eg_hosttable_prefix, 'exam_id' if pack['level_applicable'] in [0, 2] else 'parent_id')
+            ''' % (eg_hosttable_prefix, 'exam_id' if level_applicable in [0, 1, 2] else ('parent_id' if level_applicable == 3  else 'id'))
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
 
@@ -123,7 +179,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 JA_groups[JA] = OrderedDict()
             if JB not in JA_groups[JA]:
                 JA_groups[JA][JB] = []
-            JA_groups[JA][JB].append( JC )
+            JA_groups[JA][JB].append(JC)
         #######################################################################################
         # Generate HTML
         breakdown_candidates = OrderedDict()
@@ -131,7 +187,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             temp = OrderedDict()
             for JB_name, JCs in JB_groups.items():
                 if len(JCs) == 1:
-                    # With 1 child, L2 and L1 name is same. So we keep the 3rd JC empty for symmetry, and let the end client not render it.
+                    # With 1 child, JA and JB name is same. So we keep the 3rd JC empty for symmetry, and let the end client not render it.
                     temp[JB_name] = []
                 else:
                     temp[JB_name] = JCs
@@ -147,7 +203,90 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         await connection.execute(q, DS, test_count, pack['pack_id'])
 
 
-async def autoSubscribeClients(connection, client_id, packages_created):
+async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
+    async with connection.transaction():
+        q = "SELECT ID, level_applicable FROM eg_coupon_groups WHERE activation_code_only=true;"
+        groups = await connection.fetch(q)
+
+        for grp in groups:
+            '''
+            Query level differentiation:
+                • JA is used to refer to L0 / L2 depending on level_applicable 1 / 2 respectively
+                • JB is used to refer to L1 / L3 depending on level_applicable 1 / 2 respectively
+                • JC is used to refer to L2 / L4 depending on level_applicable 1 / 2 respectively
+            '''
+            if grp['level_applicable'] == 0:
+                q = '''
+                    SELECT L0.exam_name AS JA, L1.exam_name AS JB, L2.exam_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EEPWC.pack_name, _L2.ID AS l2_id
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
+                        INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        INNER JOIN eg_sections as _L3 ON _L3.ID = EPM.l3_id
+                        INNER JOIN eg_exams as _L2 ON _L2.ID = _L3.exam_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            elif grp['level_applicable'] == 2:
+                q = '''
+                    SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EPM.l3_id, EEPWC.pack_name
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
+                        INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    ORDER BY L2.popularity, L3.popularity, L4.popularity;
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            elif grp['level_applicable'] == 3:
+                q = '''
+                    SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, X.package_id, X.pack_name
+                    FROM (
+                        SELECT EPM.package_id, EPM.l3_id, EEPWC.pack_name
+                        FROM eg_coupongroup_package_map AS CPM
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = CPM.package_id
+                        INNER JOIN eg_l3_id_package_map AS EPM ON CPM.package_id = EPM.package_id
+                        WHERE CPM.coupongroup_id=$1
+                    ) AS X
+                    INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    ORDER BY L3.popularity, L4.popularity;
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            else:
+                continue
+            res = await connection.fetch(q, grp['id'])
+            if not res:
+                continue
+            order = OrderedDict()
+            for r in res:
+                pack_name = r['pack_name']
+                JB, JC = r['jb'], r['jc']
+                if pack_name in order:
+                    if JB in order[pack_name][1]:
+                        order[pack_name][1][JB].append(JC)
+                    else:
+                        order[pack_name][1][JB] = [JC]
+                else:
+                    order[pack_name] = [r['package_id'], OrderedDict([(JB, [JC])])]
+            dmp_data = [[key, value[0], [*value[1].items()]] for key, value in order.items()]
+            with open('../../static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
+                f.write(json.dumps(dmp_data))
+
+
+async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created):
     print('\nAUTO SUBSCRIBING CLIENTS')
     # Below code is picked from the code of wl_admin.py, to maintain consistency in the process
     if client_id is None:
@@ -157,6 +296,23 @@ async def autoSubscribeClients(connection, client_id, packages_created):
 
     for wlc in wl_clients:
         eg_hosttable_prefix = wlc['id']
+        # Update coupon pop-up JSON in general
+        await updateCouponPopupJSON(connection, eg_hosttable_prefix)
+
+        # Check if the package needs to be sent to the client. It may happen that the client doesn't have the exam_ids
+        if pack_level in [0, 1, 2]:
+            q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE ID = ANY($1::int[]);" % eg_hosttable_prefix
+            if not await connection.fetchval(q, exam_ids):
+                print('>> Skipping domain as PSU is not present:', wlc['domain'])
+                continue
+        elif pack_level == 3:
+            q = "SELECT COUNT(1) FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]);" % eg_hosttable_prefix
+            if not await connection.fetchval(q, exam_ids):
+                print('>> Skipping domain as PSU is not present:', wlc['domain'])
+                continue
+        else:
+            raise Exception("Inavlid level provided")
+
         # Insert references into WL clients table from above chosen packages if, they don't exist already
         q = '''
             INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
@@ -166,12 +322,12 @@ async def autoSubscribeClients(connection, client_id, packages_created):
                 AND ID NOT IN (
                     SELECT ID
                     FROM eg_%s_exam_package_wl_client
-                ) AND ID = ANY($1::int[])
+                ) AND ID = ANY($1::int[]) AND visibility=9
             RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
         res = await connection.fetch(q, packages_created)
         if res:
-            print('>> Package added for client:', wlc['domain'])
             await updatePackInfo(connection, eg_hosttable_prefix)
+            print('>> Inherited following packages')
             for r in res:
                 print('   |', r)
 
@@ -281,21 +437,23 @@ async def createPackL3(connection, PACKAGE_NAME, L3_IDS, PACKAGE_TYPE, flavours)
     return packages_created
 
 
-EXISTING_PACKAGE_TYPE = ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6']
+EXISTING_PACKAGE_TYPE = ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6', 'PT_7', 'PT_8', 'PT_9', 'PT_10']
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
     ################################################################################
-    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[0]
+    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[1]
     visibility = 9                                                  # Package visibility
-    COUPON_GRP_CODES_TO_UPDATE = ['1008']                           # "1008" is by default added as it covers all the packages
-    flavours = [(visibility, 90, 798, 399)]                         # [visibility, validity, original_price, current_price]
+    COUPON_GRP_CODES_TO_UPDATE = ['1008', '1009', '1014', '1045']   # "1008" is by default added as it covers all the packages
+    flavours = [(visibility, 90, 398, 199)]                         # [visibility, validity, original_price, current_price]
     ################################################################################
     PACKAGE_NAME = None                                             # When left None, the 1st exam_id name will be taken
-    exam_ids = []
+    exam_ids = [742]
     ################################################################################
     client_id = None                                                # Client id for which the package will be auto-updated. When left None, its updated for all
+
+    pack_level = 0                                                  # It will be used only for the function "autoSubscribeClients()"
 
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -312,7 +470,7 @@ async def main():
                 print('Updated coupon package map for coupon group:', cgi['group_name'])
 
             # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
-            await autoSubscribeClients(connection, client_id, packages_created)
+            await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created)
 
     print('Packages created:', packages_created)
 

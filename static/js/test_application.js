@@ -123,6 +123,7 @@
 		$scope.insideInstruction = false;
 		$scope.instructionPage = 1;
 		$scope.allImagesData = [];
+		$scope.optional_sec_error = false;
 		
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -253,7 +254,6 @@
 						}
 						for(var i=0; i<$scope.allSectionsID.length; i++) {
 							var p_sec_index = json_data[0]['sec_details'].findIndex(a_key => a_key.sec_id == $scope.allSectionsID[i]);
-							console.log(json_data[0]['sec_details'][p_sec_index]);
 							json_data[0]['sec_details'].splice(p_sec_index, 1);
 						}
 					}
@@ -1097,6 +1097,17 @@
 			$timeout(function(){
 				$scope.instructionPage = 1;
 			}, 500);
+		}
+		$scope.checkOptionalSectionChecked = function () {
+			if($scope.optionalCats.length > 0) {
+				if($scope.checkedCount < $scope.test_data.mn_non_comp) {
+					document.getElementById('scrollTableDiv').scrollTop = document.getElementById("optionalSectionDiv").offsetTop - 150;
+					$scope.optional_sec_error = true;
+				}
+			}
+		}
+		$scope.close_optional_sec_error = function () {
+			$scope.optional_sec_error = false;
 		}
 	}]);
 })(angular);

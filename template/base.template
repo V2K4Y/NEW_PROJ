@@ -8,6 +8,32 @@
         {% if r_data.get('social_login_google_cl_id') %}
         <meta name="google-signin-client_id" content="{{r_data['social_login_google_cl_id']}}.apps.googleusercontent.com">
         {% end %}
+        <meta name="author" content="{{ r_data['name_brand'] }}"/>
+        <meta name="language" content="English"/>
+        <!-- facebook meta start -->
+        {% if r_data.get('whitelabel_priviledge_client') %}
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:type" content="website"/>
+        <meta property="og:url" content="{{ 'https://' + request.host + request.uri }}"/>
+        <meta property="og:site_name" content="{{ r_data['name_brand'] }} Test Series"/>
+        <meta property="og:image" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}"/>
+        <meta property="og:image:secure_url" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="{{ r_data['name_brand'] }} Test Series" />
+        {% end %}
+        {% if r_data.get('social_login_fb_app_id') %}
+        <meta property="fb:app_id" content="{{ r_data['social_login_fb_app_id'] }}" />
+        {% end %}
+        <!-- facebook meta end -->
+        <!-- twitter meta start -->
+        {% if r_data.get('whitelabel_priviledge_client') %}
+        <meta name="twitter:card" content="summary"/>
+        <meta name="twitter:site" content="@edugorilla" />
+        <meta name="twitter:image:src" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
+        <meta name="twitter:creator" content="@rohitmanglik" />
+        {% end %}
+        <!-- twitter meta end -->
         {% if r_data.get('whitelabel_priviledge_client') %}
         <script src="https://smartlock.google.com/client"></script>
         <link rel="manifest" href="/manifest.json" />
@@ -56,7 +82,7 @@
             gtag('config', 'UA-77283231-6');
         </script>
         {% end %}
-        {% if r_data.get('whitelabel_priviledge_client') %}
+        {% if request.host == 'testseries.edugorilla.com' %}
         <!-- Facebook Pixel Code -->
         <script>
             !function(f,b,e,v,n,t,s)
@@ -154,7 +180,7 @@
                     </div>
                     <div class="TS_PromoMmodal_body">
                         <div class="TS_promoCode_part_1" ng-show="rmodel_sub==1">
-                            <h2 class="TS_promo_heading">Please enter your 10 digit Activation Key below</h2>
+                            <b class="TS_promo_heading">Please enter your 10 digit Activation Key below</b>
                             <form class="TS_code_enter_form">
                                 <div class="form-group">
                                     <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
@@ -164,7 +190,7 @@
                             <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
                         </div>
                         <div class="TS_promoCode_part_2" ng-show="rmodel_sub==2">
-                            <h2 class="TS_promo_heading unlock_text_heading">Select your test package and unlock it</h2>
+                            <b class="TS_promo_heading unlock_text_heading">Select your test package and unlock it</b>
                             <ul class="ts_unlock_test_list style_scroll">
                                 <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
                                     <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
@@ -342,6 +368,11 @@
                                     </li>
                                 </ul>
                             </div>
+                            <!-- Desktop payment start -->
+                            <span class="EgPayment_text">Payment Method</span>
+                            <ul class="EgPayment_method">
+                                <li><a itemprop="url" href="#"><img src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image"></a></li>
+                            </ul>
                             {% end %}
                             <div id="google_translate_element"></div>      
                         </div>                
@@ -361,34 +392,38 @@
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/">We are hiring</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/knowledge-base/topic/karma-points/">Karma Points</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu">Support</a></li>
                         </ul> 
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-2">          
                         <p class="footer_heading">STUDENT</p>
                         <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://courses.edugorilla.com/">Video Courses</a></li>
                             <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/">List of Coachings</a></li>
                             <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/schools/">List of Schools</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/forum/">Forum</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
                             <li><a target="_blank" itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/quick-links/">Quick Links</a></li>
                         </ul> 
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-2">          
                         <p class="footer_heading">BUSINESS</p>
                         <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/register-vendor/">Start Selling</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/comprehensive-page1/">Advertise with us</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/comprehensive-page-2/">Integrated Solutions</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/featured-listing">Featured Listing</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/guest-post/">Guest Post</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/my-listings/">My Listing</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/register-institute/">Register Your Institute</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/guest-post/">Write For Us</a></li>
+                            <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lazyloaded" data-was-processed="true"></a></li>
                         </ul> 
+                        <!-- Desktop payment start -->
+                        <!-- <span class="EgPayment_text">Payment Method</span>
+                        <ul class="EgPayment_method">
+                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/paypal.png') }}" alt="Paypal" class="EgPayment_Image"></a></li>
+                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/paytm.png') }}" alt="Paytm" class="EgPayment_Image"></a></li>
+                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/razorpay.png') }}" alt="Razorpay" class="EgPayment_Image"></a></li>
+                        </ul> -->
                     </div>
                     {% else %}
                     <div class="col-xs-12 col-sm-6 col-md-2">          
