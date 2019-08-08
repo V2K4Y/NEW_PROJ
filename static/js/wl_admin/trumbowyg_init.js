@@ -103,7 +103,8 @@ function cleanHtml(html) {
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
     html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
-    // Remove div wrapper with 'table-responsive' class from table if present.
+    // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
+    // So for it to generalize in cases when already present, we are removing by default.
     html = html.replace(/<div class="table-responsive"\s*>\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
     // Make table responsive by adding 'table-responsive' class in parent <div> tag. 
     // <div> wrapper with 'table-responsive' class is used to wrap table as bootstrap v3 is used in the file where table will be injected
