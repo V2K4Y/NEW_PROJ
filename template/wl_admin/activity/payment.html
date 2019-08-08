@@ -14,6 +14,18 @@
     th, td {
         vertical-align: middle !important;
     }
+    /* Medium devices (desktops, 768px and up) */
+    @media (min-width: 768px) {
+        .pull-left-md {
+            float: left;
+        }
+        .pull-right-md {
+            float: right;
+        }
+        .right-border-md {
+            border-right: 1px dashed #333;
+        }
+    }
 </style>
 {% end %}
 
@@ -52,13 +64,20 @@
             <div class="card-body">
                 <!-- Total Amount -->
                 <div class="row text-center">
-                    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                        <div class="col-sm-12 col-md-12">
-                            <strong class="h4">Total Amount: </strong>
-                            <strong class="h4" id="total_amount"></strong>
-                            <strong class="h2"> | </strong>
-                            <strong class="h4">Total Volume: </strong>
-                            <strong class="h4" id="total_volume"></strong>
+                    <div class="col-sm-12 col-md-6 right-border-md">
+                        <div class="pull-right-md">
+                            <span class="h5">
+                                <strong>Total Amount: </strong>
+                                <span id="total_amount"></span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-6">
+                        <div class="pull-left-md">
+                            <span class="h5">
+                                <strong>Total Volume: </strong>
+                                <span id="total_volume"></span>
+                            </span>
                         </div>
                     </div>
                 </div>
