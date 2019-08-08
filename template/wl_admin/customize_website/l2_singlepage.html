@@ -2,6 +2,7 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.0.13/themes/mobile/theme.min.js">
 <style>
     .egAlertTop {
         position: fixed;
@@ -185,5 +186,6 @@
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.0.13/tinymce.min.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/tinymce_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/l2_singlepage.js') }}"></script>
 {% end %}

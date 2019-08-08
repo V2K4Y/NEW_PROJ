@@ -407,6 +407,10 @@ $(window).on('scroll',function(){
         if(isInViewPort(val) && !(exam_id in tinymce.editors)) {
             // initialize textarea with tinymce if it is in viewport and not already initialized
             initializeTinyMCE(exam_id);
+            // Html 'required' attribute does not work in tinymce. In order to make it functional add 'showtextarea' class in textarea which overrides inline css which is 
+            // applied by tinymce. Since required won't work if element is hidden hence to make it functional override 'display: none' style and 
+            // add 'opacity: 0; height: 0px'. This will show textarea in apparent way.
+            $(`#${exam_id}`).addClass('showtextarea');
         }
     });
 });
@@ -415,7 +419,7 @@ function removeInlineCssFromTextOnPasteEvent(el) {
     // Remove inline css from text-editor when paste event occur on text-editor. 
     // Text editor will be enabled when 'toggle to editor' will be clicked
     var pasted_text = el.clipboardData.getData('text');
-    var style_issue_cleaned = cleanHtml(pasted_text);
+    var style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
     document.execCommand('insertText', false, style_issue_cleaned);
     el.preventDefault();
 }
@@ -432,39 +436,4 @@ function isInViewPort(el) {
         bottom: boundsTop + el.clientHeight,
     }
     return ( bounds.bottom >= viewport.top && bounds.bottom <= viewport.bottom ) || ( bounds.top <= viewport.bottom && bounds.top >= viewport.top );
-}
-
-function initializeTinyMCE(id) {
-    tinymce.init({
-        selector: `#${id}`,
-        plugins: 'table advlist lists paste charmap',
-        toolbar: 'bold italic underline strikethrough | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table',
-        menubar: false,
-        statusbar: false,
-        branding: false,
-        resize: false,
-        paste_enable_default_filters: false,
-        entity_encoding: 'raw', 
-        height: 400,
-        setup: function (editor) {
-            editor.on('change keyup', function () {
-                editor.save();
-                $(editor.getElement()).trigger('change');
-            });
-        },
-        paste_preprocess: function(plugin, e) {
-            e.content = cleanHtml(e.content);
-        },
-    });
-    $(`#${id}`).addClass('showtextarea');
-}
-
-function cleanHtml(html) {
-    // Remove inline css from text-editor when paste event occur on tinymce editor. 
-    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
-    // Remove div wrapper with 'table-responsive' class from table if present
-    html = html.replace(/<div class="table-responsive"\s*>\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
-    // Make table responsive by adding 'table-responsive' class in parent <div> tag
-    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/g, '<div class="table-responsive"><table$1>$2</table></div>');
-    return html;
 }
