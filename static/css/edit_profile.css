@@ -473,3 +473,16 @@ input[type="file"] {
     margin-top: 35px;
   }
 }
+.TS_edit_uploadPic img {
+  height: 60px;
+  width: 60px;
+}
+.TS_edit_uploadPic, .TS_edit_upload_btn {
+   vertical-align: middle;
+}
+.TS_edit_upload_btn p {
+   transform: translateY(5px);
+}
+.custom-file-upload {
+   transform: translateY(11px);
+}
