@@ -80,7 +80,7 @@ function getPaymentDetails(page_id=1) {
                     // Destroy previous graph if exist 
                     TRANSACTION_GRAPH.destroy();
                 }
-                $('#card_transactions_graph').fadeTo(500, 1);
+                $('#card_transactions_graph').fadeTo(400, 1);
                 $('#card_transactions_graph .canvasAreaWrapper').hide();
                 $('#card_transactions_graph .no_data').fadeIn();
             }
@@ -126,7 +126,7 @@ function getPaymentDetails(page_id=1) {
             $('#table_data').html(html);                                                    // Update table
             $("#card_transactions_table .card-footer").html('');                            // Update footer
         }
-        $('#card_transactions_table').fadeTo(500, 1);                                       // Fade-in card
+        $('#card_transactions_table').fadeTo(400, 1);                                       // Fade-in card
     });
 }
 
@@ -194,7 +194,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
 
     // Showing graph initially makes the graph animation visible
-    $('#card_transactions_graph').fadeTo(500, 1);
+    $('#card_transactions_graph').fadeTo(400, 1);
     $('#card_transactions_graph .canvasAreaWrapper').fadeIn();      // Show canvas
     $('#card_transactions_graph .no_data').hide();                  // Hide no-data message
     if (TRANSACTION_GRAPH != null) {
