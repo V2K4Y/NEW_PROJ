@@ -238,7 +238,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                     ticks: {
                         autoSkip: true,
                         autoSkipPadding: 90,
-                        maxRotation: 0          // We don't trust chart.js for this
+                        maxRotation: 0                          // We don't trust chart.js for this
                     }
                 }],
                 yAxes: [
@@ -258,7 +258,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         position: 'right',
                         id: 'y-axis-2',
                         gridLines: {
-                            drawOnChartArea: false, // only want the grid lines for one axis to show up
+                            drawOnChartArea: false,             // only want the grid lines for one axis to show up
                         },
                         scaleLabel: {
                             display: true,
@@ -268,8 +268,8 @@ function createGraph(sales_graph_ds, date_format, unit) {
                 ],
             },
             tooltips: {
-                mode: 'index',          // Show information of all datasets on hover
-                intersect: false        // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                mode: 'index',                  // Show information of all datasets on hover
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
@@ -385,7 +385,7 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     var prev_date = undefined, current_date=undefined;
     $.each(dataset, function (_, data) {
         sales_graph_ds['total_amount'] += data[1];
-        sales_graph_ds['total_volume'] ++;
+        sales_graph_ds['total_volume']++;
         current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
         if(prev_date != current_date) {
             if(prev_date != undefined) {
@@ -398,7 +398,7 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
             prev_volume = 0;
         }
         prev_amount += data[1];     // aggregate date of same year/month/day.
-        prev_volume ++;
+        prev_volume++;
     });
     sales_graph_ds['amount'].push(prev_amount);
     sales_graph_ds['volume'].push(prev_volume);
