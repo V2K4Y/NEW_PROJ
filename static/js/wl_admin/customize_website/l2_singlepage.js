@@ -400,6 +400,20 @@ function generateAlert(status, msg) {
 }
 
 $(window).on('scroll',function(){ 
+    function isInViewPort(el) {
+        const scroll = window.scrollY || window.pageYOffset
+        const boundsTop = el.getBoundingClientRect().top + scroll
+        const viewport = {
+            top: scroll,
+            bottom: scroll + window.innerHeight,
+        }
+        const bounds = {
+            top: boundsTop,
+            bottom: boundsTop + el.clientHeight,
+        }
+        return ( bounds.bottom >= viewport.top && bounds.bottom <= viewport.bottom ) || ( bounds.top <= viewport.bottom && bounds.top >= viewport.top );
+    }
+
     $('.exam_desc').each(function(_, val) {
         var exam_id = $(val)[0].id;
         if(isInViewPort(val) && !(exam_id in tinymce.editors)) {
@@ -421,18 +435,4 @@ function removeInlineCssFromTextOnPasteEvent(el) {
     var style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
     document.execCommand('insertText', false, style_issue_cleaned);
     el.preventDefault();
-}
-
-function isInViewPort(el) {
-    const scroll = window.scrollY || window.pageYOffset
-    const boundsTop = el.getBoundingClientRect().top + scroll
-    const viewport = {
-        top: scroll,
-        bottom: scroll + window.innerHeight,
-    }
-    const bounds = {
-        top: boundsTop,
-        bottom: boundsTop + el.clientHeight,
-    }
-    return ( bounds.bottom >= viewport.top && bounds.bottom <= viewport.bottom ) || ( bounds.top <= viewport.bottom && bounds.top >= viewport.top );
 }
