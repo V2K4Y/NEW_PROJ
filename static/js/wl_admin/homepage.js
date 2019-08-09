@@ -283,11 +283,11 @@ function drawSignupPaymentBarChart(plot_direction=0) {
 
             // Payment Value
             graph_ds['datasets'][0]['data'].push(BAR_CHART_DATASETS[idx]['value'][1]);
-            graph_ds['datasets'][0]['backgroundColor'].push("#fe5a1d");
+            graph_ds['datasets'][0]['backgroundColor'].push("#36a2eb");
 
             // Signup Value
             graph_ds['datasets'][1]['data'].push(BAR_CHART_DATASETS[idx]['value'][0]);
-            graph_ds['datasets'][1]['backgroundColor'].push("rgb(75, 192, 192)");
+            graph_ds['datasets'][1]['backgroundColor'].push("#ff6384");
 
             // Difference Value
             graph_ds['datasets'][2]['data'].push(BAR_CHART_DATASETS[idx]['value'][2]);
