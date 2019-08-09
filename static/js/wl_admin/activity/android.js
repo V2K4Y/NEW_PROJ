@@ -41,7 +41,7 @@ function updateGlobalBarChartDataset(days) {
             package_index_in_dataset[android_package_name] = BAR_CHART_DATASETS.length;
             BAR_CHART_DATASETS.push({
                 'label': android_package_name,
-                'value': [node[1], 0, 0]
+                'value': [node[1], 0, node[1]]
             });
         });
 
@@ -70,7 +70,7 @@ function updateGlobalBarChartDataset(days) {
 
         // Sort dataset for direct plotting
         sortBarChartDataset();
-        
+
         // Pagination data should be emptied for graph re-draw because in the function "drawInstallSignupBarChart()",
         // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
         $("#app_install_vs_signup_graph .pagination_display").html('');
@@ -239,11 +239,11 @@ function drawInstallSignupBarChart(plot_direction=0) {
 
             // App isntall
             graph_ds['datasets'][0]['data'].push(BAR_CHART_DATASETS[idx]['value'][1]);
-            graph_ds['datasets'][0]['backgroundColor'].push("#fe5a1d");
+            graph_ds['datasets'][0]['backgroundColor'].push("#ff6384");
 
             // App Signup
             graph_ds['datasets'][1]['data'].push(BAR_CHART_DATASETS[idx]['value'][0]);
-            graph_ds['datasets'][1]['backgroundColor'].push("rgb(75, 192, 192)");
+            graph_ds['datasets'][1]['backgroundColor'].push("#36a2eb");
 
             // Difference
             graph_ds['datasets'][2]['data'].push(BAR_CHART_DATASETS[idx]['value'][2]);
@@ -251,14 +251,14 @@ function drawInstallSignupBarChart(plot_direction=0) {
         }
 
         /* STEP 4 - Draw bar-chart */
-        var points_area_constant = 30;
+        var points_area_constant = 60;
         var canvass_width = points_area_constant*graph_ds['labels'].length;
         var container_width = $('#app_install_vs_signup_graph .card-body').width();
 
         // Showing graph initially makes the graph animation visible
         $('#app_install_vs_signup_graph .canvasAreaWrapper').fadeIn();      // Show canvas
         $('#app_install_vs_signup_graph .no_data').hide();                  // Hide no-data message
-        
+
         if (canvass_width > container_width) {
             $('.canvasAreaWrapper').css('width', canvass_width);
         } else {
@@ -303,8 +303,8 @@ function drawInstallSignupBarChart(plot_direction=0) {
                             return `${label_name}: ${label_value}`;
                         },
                         labelColor: function(tooltipItem, chart) {
-                            // Since tooltip for the app_install and app_signup datasets are re-arranged, which makes legend-color and label-color for these datasets 
-                            // inconsistent. Hence it is important to re-arrange their label-color as well, so as to make sure their consistency with 
+                            // Since tooltip for the app_install and app_signup datasets are re-arranged, which makes legend-color and label-color for these datasets
+                            // inconsistent. Hence it is important to re-arrange their label-color as well, so as to make sure their consistency with
                             // legend-color doesn't break.
                             var index = tooltipItem.datasetIndex;
                             if(tooltipItem.datasetIndex == 0) {
@@ -332,7 +332,32 @@ function drawInstallSignupBarChart(plot_direction=0) {
                     }
                 },
                 maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
-            }
+            },
+            plugins: {
+                afterDatasetsDraw: function (context, easing) {
+                    // Plugin to show ratio between signup and install on the top of bar chart
+                    function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
+                    var ctx = context.chart.ctx;
+                    var chart_ds = {};
+                    $.each(context.data.datasets, function(idx, node) {
+                        chart_ds[node.label] = node;
+                    });
+                    ctx.font = Chart.helpers.fontString(Chart.defaults.global.defaultFontSize, Chart.defaults.global.defaultFontStyle, Chart.defaults.global.defaultFontFamily);
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    var meta = Object.values(chart_ds['Install']._meta)[0];
+                    $.each(meta.data, function(idx, bar) {
+                        var ratio = roundDecimals((chart_ds['Signup'].data[idx] / (chart_ds['Install'].data[idx] || 1)) * 100);
+                        ctx.fillText(ratio+'%', bar._model.x, bar._model.y - 5);
+                    });
+                },
+                afterInit: function(chart, options) {
+                    // Plugin to increase space between legend and chart so that ratio of bar chart does not overlap with the legends
+                    chart.legend.afterFit = function () {
+                        this.height = this.height + 15;
+                    };
+                }
+            },
         });
     } else {
         $('.bar_chart_arrow').parent().fadeOut();                           // Hide arrow container
