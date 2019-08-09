@@ -262,7 +262,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         },
                         scaleLabel: {
                             display: true,
-                            labelString: 'Number of Transaction',
+                            labelString: 'Number of Transactions',
                         }
                     }
                 ],
