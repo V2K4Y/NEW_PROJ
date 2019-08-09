@@ -926,8 +926,8 @@ color: #434345;
 font-size: 16px;
 max-width: 97%;
 overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
+/* text-overflow: ellipsis;
+white-space: nowrap; */
 }
 .tsUn_ExamLevel_first li .fa {
 color: #82d97a;

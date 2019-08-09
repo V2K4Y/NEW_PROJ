@@ -393,7 +393,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					if(clientHeight < scrollHeight) {
 						down_keys[0].style.display = 'block';
 					}
-					$(".ts_Mob_plus").click(function(){$(this).toggleClass('fa-plus');$(this).toggleClass('fa-minus');$(this).parent().next().toggle('slow');});
+					$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
 				}, 1000);
 			}
 			else {
