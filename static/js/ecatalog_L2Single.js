@@ -376,7 +376,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.mega_test_count = $scope.package_data.meta.PT_3.test_total;
 					$scope.subPKG[1] = refreshData($scope.package_data.meta.PT_3.desc, 'mega');
 				}
-				generateStructureData();
+				if (location.host == 'testseries.edugorilla.com') {
+					generateStructureData();
+				}
 				$scope.ajaxLoadingPk = false;
 			}
 			else {
@@ -638,34 +640,93 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var str = new Date().getTime();
 		var a = `<script type = "application/ld+json" > {
 			"@context": "https://schema.org/",
-			"@type": "Product",
-			"name": "${$scope.all_test.name}",
-			"image": [
-				"${location.origin}/static/images/L0_Images/${l2_id}.png"
-			],
-			"description": "Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.",
-			"sku": "${sku}",
-			"mpn": "N/A",
-			"brand": {
-				"@type": "Organization ",
-				"name": "${brand_name}"
-			},
-			"review": [
-				${all_reviews}
-			],
-			"aggregateRating": {
-				"@type": "AggregateRating",
-				"ratingValue": "${parseFloat(((Math.random()*0.9)+4).toFixed(1))}",
-				"reviewCount": "${parseInt(str.toString().slice(2, str.length)*0.00000000009 * parseInt(l2_id))}"
-			},
-			"offers": {
-				"@type": "Offer",
-				"url": "${location.origin+location.pathname}",
-				"priceCurrency": "INR",
-				"price": "${$scope.packMinPrice}",
-				"priceValidUntil": "2020-05-29",
-				"availability": "http://schema.org/InStock"
-			}
+			"@graph": [
+				{
+				"@type": "BreadcrumbList",
+				"itemListElement": [
+					{
+						"@type": "ListItem",
+						"position": 1,
+						"item": {
+						"@type": "WebSite",
+						"@id": "${location.origin}",
+						"name": "${document.getElementById('brand_name').innerText} Testseries"
+						}
+					},
+					{
+						"@type": "ListItem",
+						"position": 2,
+						"item": {
+						"@type": "WebPage",
+						"@id": "${location.origin + '/exams/' + document.getElementById('L0_url').innerText + '/' + document.getElementById('idL2').innerText}",
+						"name": "${document.getElementById('L0_name').innerText}"
+						}
+					},
+					{
+						"@type": "ListItem",
+						"position": 3,
+						"item": {
+						"@type": "WebPage",
+						"@id": "${location.origin + location.pathname}",
+						"name": "${document.title}"
+						}
+					}
+				]
+				},
+				{
+				"@type": "Article",
+				"mainEntityOfPage": {
+					"@type": "WebPage",
+					"@id": "${location.origin + location.pathname}"
+				},
+				"image": "${location.origin}/static/images/og_image.png",
+				"headline": "${document.title}",
+				"datePublished": "2019-08-02T07:00:00.000Z",
+				"dateModified": "2019-08-02T07:00:00.000Z",
+				"author": {
+					"@type": "Organization",
+					"name": "${document.getElementById('brand_name').innerText}"
+				},
+				"publisher": {
+					"@type": "Organization",
+					"name": "${document.getElementById('brand_name').innerText}",
+					"logo": {
+						"@type": "ImageObject",
+						"url": "${location.origin}/static/images/og_image.png"
+					}
+				},
+				"description": "Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now."
+				},
+				{
+				"@type": "Product",
+				"name": "${$scope.all_test.name}",
+				"image": [
+					"${location.origin}/static/images/L0_Images/${l2_id}.png"
+				],
+				"description": "Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.",
+				"sku": "${sku}",
+				"mpn": "N/A",
+				"brand": {
+					"@type": "Organization ",
+					"name": "${brand_name}"
+				},
+				"review": [
+					${all_reviews}
+				],
+				"aggregateRating": {
+					"@type": "AggregateRating",
+					"ratingValue": "${parseFloat(((Math.random()*0.9)+4).toFixed(1))}",
+					"reviewCount": "${parseInt(str.toString().slice(2, str.length)*0.00000000009 * parseInt(l2_id))}"
+				},
+				"offers": {
+					"@type": "Offer",
+					"url": "${location.origin+location.pathname}",
+					"priceCurrency": "INR",
+					"price": "${$scope.packMinPrice}",
+					"priceValidUntil": "2020-05-29",
+					"availability": "http://schema.org/InStock"
+				}
+			}]
 		} </script>`;
 		$scope.schemaGenerated = true;
 		$("head").append(a);
