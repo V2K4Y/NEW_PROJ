@@ -303,16 +303,31 @@
 										<li><span style="background-color: white;" class="iid"></span><span>మీరు ఇంకా ప్రశ్నని సందర్శించలేదు.</span></li>
 									</ul>
 								</div>
+								<div ng-if="viewLang=='BEN'">
+									<ol class="ts_inst_list">
+										<li>পরীক্ষার মোট সময়কাল <span ng-bind="min_converter(test_data['test_time'])"></span> ।</li>
+										<li>আপনার ঘড়িটি সার্ভারে সেট করা হবে। পর্দার উপরের ডানদিকে কোণার কাউন্টডাউন টাইমার আপনার পরীক্ষা শেষ করার জন্য উপলভ্য অবশিষ্ট সময় প্রদর্শন করবে। টাইমার শূন্যে পৌঁছে গেলে পরীক্ষা নিজেই শেষ হবে। আপনার পরীক্ষা শেষ করার বা আপনার পেপার জমা দেওয়ার দরকার নেই।</li>
+										<li>স্ক্রিনের ডানদিকে প্রদর্শিত প্রশ্ন প্যালেট নীচের চিহ্নগুলি ব্যবহার করে প্রতিটি প্রশ্নের স্থিতি প্রদর্শন করবে:</li>
+									</ol>
+									<ul class="ts_inst_quest_instrcn">
+										<li><span style="background-color: #57bd72;" class="iid"></span><span>আপনি প্রশ্নের উত্তর দিয়েছেন।</span></li>
+										<li><span style="background-color: #da5450;" class="iid"></span><span>আপনি পরিদর্শন করেছেন কিন্তু এখনও প্রশ্নের উত্তর দেননি।</span></li>
+										<li><span style="background-color: #eeca38;" class="iid"></span><span>আপনি প্রশ্নের উত্তর না দিয়ে পর্যালোচনার জন্য চিহ্নিত করেছেন।</span></li>
+										<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>আপনি প্রশ্নের উত্তর দিয়েছেন তবে পর্যালোচনার জন্য চিহ্নিত করেছেন।</span></li>
+										<li><span style="background-color: white;" class="iid"></span><span>আপনি এখনও প্রশ্নটি পরিদর্শন করেন নি।</span></li>
+									</ul>
+								</div>
 							</div>
 							<div class="scrollIns_Section_Second" ng-show="instructionPage == 2">
 								<div class="Second_pgInstruction">
 									<p class="ques_heading_text" ng-if="viewLang=='ENG'">Read the following instructions carefully.</p>
 									<p class="ques_heading_text" ng-if="viewLang=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
 									<p class="ques_heading_text" ng-if="viewLang=='TEL'">కింది సూచనలను జాగ్రత్తగా చదవండి.</p>
+									<p class="ques_heading_text" ng-if="viewLang=='BEN'">নিম্নলিখিত নির্দেশাবলী মনোযোগ সহকারে পড়ুন।</p>
 									<table class="table table-bordered ts_inst_marks_table">
 										<thead ng-if="viewLang=='ENG'">
 											<tr>
-												<th>Sr No.</th>
+												<th>Sl No.</th>
 												<th>Section Name</th>
 												<th>No. of Question</th>
 												<th>Maximum Marks</th>
@@ -344,6 +359,18 @@
 												<th>అనుకూల మార్కులు</th>
 												<th ng-if="test_data.sec_timing">సెక్షనల్ టైమింగ్</th>
 												<th ng-if="optionalCats.length > 0">రకం</th>
+											</tr>
+										</thead>
+										<thead ng-if="viewLang=='BEN'">
+											<tr>
+												<th>ক্রম নং</th>
+												<th>বিভাগের নাম</th>
+												<th>প্রশ্নের সংখ্যা</th>
+												<th>সর্বোচ্চ নম্বর</th>
+												<th>নেতিবাচক নম্বর</th>
+												<th>ইতিবাচক নম্বর</th>
+												<th ng-if="test_data.sec_timing">বিভাগীয় সময়</th>
+												<th ng-if="optionalCats.length > 0">ধরন</th>
 											</tr>
 										</thead>
 										<tbody>
@@ -401,6 +428,11 @@
 										<li>పరీక్ష మొత్తం వ్యవధి <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
 										<li>మీ గడియారం సర్వర్లో సెట్ చేయబడుతుంది. స్క్రీన్ పూర్తి కుడి మూలలో కౌంట్డౌన్ టైమర్ మీరు పరీక్ష పూర్తి చేయడానికి అందుబాటులో మిగిలిన సమయం ప్రదర్శిస్తుంది. టైమర్ సున్నాకి చేరుకున్నప్పుడు, పరీక్ష అంతటా ముగుస్తుంది. మీరు పరీక్షను రద్దు చేయరాదు లేదా మీ కాగితాన్ని సమర్పించాలి.</li>
 										<li class="default_lang_text" ng-if="test_data.sec_timing">అయితే, ఈ పరీక్ష సెక్షన్ల సమయాలతో నిర్వహించబడుతుంది. మీరు పేర్కొన్న సమయంలో ఒక విభాగాన్ని పూర్తి చేయాలి. మీరు దాని కేటాయించిన సమయం ఫ్రేమ్లో ప్రస్తుత విభాగాన్ని ముగించకపోతే మీరు తదుపరి విభాగానికి వెళ్లలేరు.</li>
+									</ol>
+									<ol class="ts_inst_list" ng-if="viewLang=='ENG'">
+										<li>পরীক্ষার মোট সময়কাল <span ng-bind="min_converter(test_data['test_time'])"></span>।</li>
+										<li>আপনার ঘড়িটি সার্ভারে সেট করা হবে। পর্দার উপরের ডানদিকে কোণার কাউন্টডাউন টাইমার আপনার পরীক্ষা শেষ করার জন্য উপলভ্য অবশিষ্ট সময় প্রদর্শন করবে। টাইমার শূন্যে পৌঁছে গেলে পরীক্ষা নিজেই শেষ হবে। আপনার পরীক্ষা শেষ করার বা আপনার পেপার জমা দেওয়ার দরকার নেই।</li>
+										<li class="default_lang_text" ng-if="test_data.sec_timing">তবে এই পরীক্ষাটিতে বিভাগীয় সময় রয়েছে। আপনাকে উল্লিখিত সময়ে একটি প্রদত্ত বিভাগ সম্পূর্ণ করতে হবে। আপনি বরাদ্দ সময়সীমার মধ্যে বর্তমান বিভাগটি শেষ না করা পর্যন্ত পরবর্তী বিভাগে অগ্রসর হতে পারবেন না।</li>
 									</ol>
 								</div>
 							</div>
@@ -577,6 +609,7 @@
 							<p ng-if="viewLangINS=='ENG'"><ins>General Instructions:</ins></p>
 							<p ng-if="viewLangINS=='HIN'"><ins>सामान्य निर्देश:</ins></p>
 							<p ng-if="viewLangINS=='TEL'"><ins>సాధారణ సూచనలు:</ins></p>
+							<p ng-if="viewLangINS=='BEN'"><ins>সাধারণ নির্দেশনা:</ins></p>
 						</div>
 						<div class="NwQs_langS NwQs_langSelectOption">
 							<div class="form-group NwQsSelect_Lang">
@@ -585,6 +618,7 @@
 									<option value="ENG">English</option>
 									<option value="HIN">हिन्दी</option>
 									<option value="TEL" ng-show="confAlang('TEL')">తెలుగు</option>
+									<option value="BEN" ng-show="confAlang('BEN')">বাংলা</option>
 							  </select>
 							</div> 
 						</div>
@@ -632,12 +666,27 @@
 								<li><span style="background-color: white;" class="iid"></span><span>మీరు ఇంకా ప్రశ్నని సందర్శించలేదు.</span></li>
 							</ul>
 						</div>
+						<div ng-if="viewLangINS=='BEN'">
+							<ol class="ts_inst_list">
+								<li>পরীক্ষার মোট সময়কাল <span ng-bind="min_converter(test_data['test_time'])"></span> ।</li>
+								<li>আপনার ঘড়িটি সার্ভারে সেট করা হবে। পর্দার উপরের ডানদিকে কোণার কাউন্টডাউন টাইমার আপনার পরীক্ষা শেষ করার জন্য উপলভ্য অবশিষ্ট সময় প্রদর্শন করবে। টাইমার শূন্যে পৌঁছে গেলে পরীক্ষা নিজেই শেষ হবে। আপনার পরীক্ষা শেষ করার বা আপনার পেপার জমা দেওয়ার দরকার নেই।</li>
+								<li>স্ক্রিনের ডানদিকে প্রদর্শিত প্রশ্ন প্যালেট নীচের চিহ্নগুলি ব্যবহার করে প্রতিটি প্রশ্নের স্থিতি প্রদর্শন করবে:</li>
+							</ol>
+							<ul class="ts_inst_quest_instrcn">
+								<li><span style="background-color: #57bd72;" class="iid"></span><span>আপনি প্রশ্নের উত্তর দিয়েছেন।</span></li>
+								<li><span style="background-color: #da5450;" class="iid"></span><span>আপনি পরিদর্শন করেছেন কিন্তু এখনও প্রশ্নের উত্তর দেননি।</span></li>
+								<li><span style="background-color: #eeca38;" class="iid"></span><span>আপনি প্রশ্নের উত্তর না দিয়ে পর্যালোচনার জন্য চিহ্নিত করেছেন।</span></li>
+								<li><span style="background-color: #eeca38;" class="iid yellow-iid"></span><span>আপনি প্রশ্নের উত্তর দিয়েছেন তবে পর্যালোচনার জন্য চিহ্নিত করেছেন।</span></li>
+								<li><span style="background-color: white;" class="iid"></span><span>আপনি এখনও প্রশ্নটি পরিদর্শন করেন নি।</span></li>
+							</ul>
+						</div>
 					</div>
 					<div class="scrollIns_Section_Second" ng-show="ins_step == 1">
 						<div class="Second_pgInstruction" id="scrollTableDiv">
 							<p class="ques_heading_text" ng-if="viewLangINS=='ENG'">Read the following instructions carefully.</p>
 							<p class="ques_heading_text" ng-if="viewLangINS=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
 							<p class="ques_heading_text" ng-if="viewLangINS=='TEL'">కింది సూచనలను జాగ్రత్తగా చదవండి.</p>
+							<p class="ques_heading_text" ng-if="viewLangINS=='BEN'">নিম্নলিখিত নির্দেশাবলী মনোযোগ সহকারে পড়ুন।</p>
 							<table class="table table-bordered ts_inst_marks_table">
 								<thead ng-if="viewLangINS=='ENG'">
 									<tr>
@@ -673,6 +722,18 @@
 										<th>అనుకూల మార్కులు</th>
 										<th ng-if="test_data.sec_timing">సెక్షనల్ టైమింగ్</th>
 										<th ng-if="optionalCats.length > 0">రకం</th>
+									</tr>
+								</thead>
+								<thead ng-if="viewLangINS=='BEN'">
+									<tr>
+										<th>ক্রম নং</th>
+										<th>বিভাগের নাম</th>
+										<th>প্রশ্নের সংখ্যা</th>
+										<th>সর্বোচ্চ নম্বর</th>
+										<th>নেতিবাচক নম্বর</th>
+										<th>ইতিবাচক নম্বর</th>
+										<th ng-if="test_data.sec_timing">বিভাগীয় সময়</th>
+										<th ng-if="optionalCats.length > 0">ধরন</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -745,9 +806,14 @@
 								<li>మీ గడియారం సర్వర్లో సెట్ చేయబడుతుంది. స్క్రీన్ పూర్తి కుడి మూలలో కౌంట్డౌన్ టైమర్ మీరు పరీక్ష పూర్తి చేయడానికి అందుబాటులో మిగిలిన సమయం ప్రదర్శిస్తుంది. టైమర్ సున్నాకి చేరుకున్నప్పుడు, పరీక్ష అంతటా ముగుస్తుంది. మీరు పరీక్షను రద్దు చేయరాదు లేదా మీ కాగితాన్ని సమర్పించాలి.</li>
 								<li class="default_lang_text" ng-if="test_data.sec_timing">అయితే, ఈ పరీక్ష సెక్షన్ల సమయాలతో నిర్వహించబడుతుంది. మీరు పేర్కొన్న సమయంలో ఒక విభాగాన్ని పూర్తి చేయాలి. మీరు దాని కేటాయించిన సమయం ఫ్రేమ్లో ప్రస్తుత విభాగాన్ని ముగించకపోతే మీరు తదుపరి విభాగానికి వెళ్లలేరు.</li>
 							</ol>
+							<ol class="ts_inst_list" ng-if="viewLangINS=='BEN'">
+								<li>পরীক্ষার মোট সময়কাল <span ng-bind="min_converter(test_data['test_time'])"></span>।</li>
+								<li>আপনার ঘড়িটি সার্ভারে সেট করা হবে। পর্দার উপরের ডানদিকে কোণার কাউন্টডাউন টাইমার আপনার পরীক্ষা শেষ করার জন্য উপলভ্য অবশিষ্ট সময় প্রদর্শন করবে। টাইমার শূন্যে পৌঁছে গেলে পরীক্ষা নিজেই শেষ হবে। আপনার পরীক্ষা শেষ করার বা আপনার পেপার জমা দেওয়ার দরকার নেই।</li>
+								<li class="default_lang_text" ng-if="test_data.sec_timing">তবে এই পরীক্ষাটিতে বিভাগীয় সময় রয়েছে। আপনাকে উল্লিখিত সময়ে একটি প্রদত্ত বিভাগ সম্পূর্ণ করতে হবে। আপনি বরাদ্দ সময়সীমার মধ্যে বর্তমান বিভাগটি শেষ না করা পর্যন্ত পরবর্তী বিভাগে অগ্রসর হতে পারবেন না।</li>
+							</ol>
 						</div>
 						<div class="NwIns_startExam">
-							<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span><span ng-if="viewLangINS=='TEL'">మీ డిఫాల్ట్ భాషను ఎంచుకోండి</span> &nbsp;
+							<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span><span ng-if="viewLangINS=='TEL'">మీ డిఫాల్ట్ భాషను ఎంచుకోండి</span><span ng-if="viewLangINS=='BEN'">আপনার ডিফল্ট ভাষা বেছে নিন</span> &nbsp;
 								<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
 									<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 								</select>
@@ -755,10 +821,12 @@
 		      				<p class="default_lang_text" ng-if="viewLangINS=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
 							<p class="default_lang_text" ng-if="viewLangINS=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
 							<p class="default_lang_text" ng-if="viewLangINS=='TEL'">దయచేసి మీ డిఫాల్ట్ భాషలో అన్ని ప్రశ్నలు కనిపిస్తాయని దయచేసి గమనించండి. తర్వాత ఒక ప్రత్యేక ప్రశ్న కోసం ఈ భాషను మార్చవచ్చు.</p>
+							<p class="default_lang_text" ng-if="viewLangINS=='BEN'">দয়া করে নোট করুন যে সমস্ত প্রশ্ন আপনার ডিফল্ট ভাষায় প্রদর্শিত হবে। এই ভাষাটি পরে কোনও নির্দিষ্ট প্রশ্নের জন্য পরিবর্তন করা যেতে পারে।</p>
 							<label class="ts_inst_cnfrm_text">
 								<span ng-if="viewLangINS=='ENG'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
 								<span ng-if="viewLangINS=='HIN'">मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।</span>
 								<span ng-if="viewLangINS=='TEL'">నేను సూచనలను చదివి అర్థం చేసుకున్నాను. నాకు కేటాయించిన అన్ని కంప్యూటర్ హార్డ్వేర్లు సరైన పని పరిస్థితిలో ఉన్నాయి. మొబైల్ ఫోన్, బ్లూటూత్ పరికరాలు మొదలైనవి / నాతో ఏదైనా నిషేధిత పదార్థం పరీక్షా హాల్లోకి ఏ విధమైన నిషేధిత గాడ్జెట్ను కలిగి ఉండటం లేదు / ధరించడం లేదు. సూచనలను పాటించకపోయినా, ఈ టెస్ట్ మరియు / లేదా ఒక క్రమశిక్షణా చర్య నుండి నిషేధించబడతాయని నేను అంగీకరిస్తున్నాను, భవిష్యత్తు పరీక్షలు / పరీక్షల నుండి నిషేధం ఉండవచ్చు.</span>
+								<span ng-if="viewLangINS=='BEN'">আমি নির্দেশাবলী পড়েছি এবং বুঝতে পেরেছি। আমি ঘোষণা করছি যে আমার কাছে মোবাইল ফোন, ব্লুটুথ ডিভাইস ইত্যাদি কোনও নিষিদ্ধ সামগ্রী নেই । আমি সম্মত হচ্ছি যে যদি আমি এই নির্দেশাবলীর অনুসরণ না করি সেক্ষেত্রে আমি এই পরীক্ষা থেকে যে কোনও শাস্তিমূলক ব্যবস্থার দায়বদ্ধ থাকব এবং / অথবা ভবিষ্যতের পরীক্ষা / পরীক্ষাগুলির নিষেধাজ্ঞার অন্তর্ভুক্ত থাকতে পারি।</span>
 								<input type="checkbox" ng-model="terms_condition">
 								<span class="cnfrm_text_checkmark"></span>
 							</label>

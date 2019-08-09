@@ -113,6 +113,7 @@ body{
 .MobN_lg,.ques_heading_text {
 	color: #202020;
 	font-size: 16px;
+	margin-top: 1px;
 }
 .MobN_Qs_cnfrm_text {
   display: block;
