@@ -419,10 +419,6 @@ $(window).on('scroll',function(){
         if(isInViewPort(val) && !(exam_id in tinymce.editors)) {
             // initialize textarea with tinymce if it is in viewport and not already initialized
             initializeTinyMCE(exam_id);
-            // Html 'required' attribute does not work in tinymce. In order to make it functional add 'showtextarea' class in textarea which overrides inline css which is 
-            // applied by tinymce. Since required won't work if element is hidden hence to make it functional override 'display: none' style and 
-            // add 'opacity: 0; height: 0px'. This will show textarea in apparent way.
-            $(`#${exam_id}`).addClass('showtextarea');
         }
     });
 });

@@ -1,3 +1,15 @@
+/*
+Html 'required' attribute does not work in tinymce. In order to make it functional add 'showtextarea' class in textarea which overrides inline css which is 
+applied by tinymce. Since required won't work if element is hidden hence to make it functional override 'display: none' style and 
+add 'opacity: 0; height: 0px'. This will show textarea in apparent way.
+.showtextarea {
+    height: 0px!important;
+    min-height: 0!important;
+    padding: 0!important;
+    opacity: 0!important;
+    display: block!important;
+}
+*/
 function initializeTinyMCE(id) {
     tinymce.init({
         selector: `#${id}`,
@@ -19,6 +31,9 @@ function initializeTinyMCE(id) {
         paste_preprocess: function(plugin, e) {
             e.content = cleanHtmlAndMakeTableResponsive(e.content);
         },
+        init_instance_callback: function (editor) {
+            $(`#${id}`).addClass('showtextarea');            // Add showtextarea class after initialization in order to remove flashing effect from the editor
+        }
     });
 }
 
