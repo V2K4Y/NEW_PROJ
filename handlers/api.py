@@ -1484,16 +1484,21 @@ class ForgotPassword_ST2(BaseHandler):
         • version 1
             This version of the handler just updates the password based on the OTP submitted by the user
         • version 2
-            This version was designed such that after OTP verification, user is provided with an option to reset password as well
+            This version was designed such that after OTP verification, user is provided with an option to reset password as well.
+            Two types of query arguments are used in version 2 to distinguish between two behaviour of this handler
+            • verify_OTP:- For OTP verification
+            • update_password:- Update the password in database
         '''
+        # Get query argument data to distinguish between verify OTP and update password
         reset_type = await self.sanitize_input(self.get_argument('type', None))
         # Get otp submitted in the form
         data = escape.json_decode(self.request.body)
         user_otp = await self.sanitize_input(data["otp"])
+        # giving compatibility to old flow
+        if version == '1':
+            password = self.hash_password(user_otp + user_otp[::-1])[:10]
         if reset_type == 'update_password':
             password = await self.sanitize_input(data["password"])
-        elif version == '1':
-            password = self.hash_password(user_otp + user_otp[::-1])[:10]
         # Get token data from cookie, and obtain corresponding OTP 
         auth_data = self.auth_data_get(mode=2)
         if auth_data:
@@ -1517,7 +1522,6 @@ class ForgotPassword_ST2(BaseHandler):
                         await connection.execute(q, hpassword, res['user_phone'])
                         # giving compatibility to old flow
                         if version == '1':
-                            print(version)
                             # Send the raw password to user via message
                             await sendOTP(password, res['user_phone'], m_type=2)
                             self.settings['log'].info(" >> New password sent to registered mobile.")
