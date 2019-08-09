@@ -32,7 +32,7 @@ function initializeTinyMCE(id) {
             e.content = cleanHtmlAndMakeTableResponsive(e.content);
         },
         init_instance_callback: function (editor) {
-            $(`#${id}`).toggleClass('showtextarea');        // Add showtextarea class after initialization in order to remove flashing effect from the editor
+            $(`#${id}`).addClass('showtextarea');            // Add showtextarea class after initialization in order to remove flashing effect from the editor
         }
     });
 }
