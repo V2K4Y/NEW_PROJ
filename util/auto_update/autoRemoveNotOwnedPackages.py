@@ -131,6 +131,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 np_6_month_package_range
             ]
+        },
+        # exam.sarthakias.com
+        100: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1517, 1528]                        # These are L2 packages for Civil Services > Upsc Prelims
+            ]
         }
     }
 
