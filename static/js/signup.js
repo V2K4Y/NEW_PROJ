@@ -77,7 +77,9 @@
 			$http(req).then(function(response){
 				$scope.otp_ = 0;
 				if (response.data.status) {
-					fbq('track', 'CompleteRegistration');
+					if(location.host == 'testseries.edugorilla.com') {
+						fbq('track', 'CompleteRegistration');
+					}
 					// $scope.signup_process = 2;
 					var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 					$http(req).then(function(response) {

@@ -336,10 +336,9 @@ function tabGraphAction() {
         var to_date = JSON_DATA[0][0];
         var from_date = JSON_DATA[JSON_DATA.length - 1][0];
         var sales_graph_ds = {
-            'amount': [],
+            'data': [],
             'date': [],
-            'xAxisDate': [],
-            'total_amount': 0,
+            'total': 0,
             }
         // ###############################################
         var date_format = null;
@@ -359,7 +358,7 @@ function tabGraphAction() {
             date_format = 'MMM D';
             unit = 'day';
         }
-        updateGraphDS(JSON_DATA, sales_graph_ds, unit, 'amount');
+        updateGraphDS(JSON_DATA, sales_graph_ds, unit);
         createGraph(sales_graph_ds, date_format, unit, tab_id);
     });
 }
@@ -385,10 +384,9 @@ function tabCouponUsage() {
         var to_date = JSON_DATA.coupon_usage[0][0];
         var from_date = JSON_DATA.coupon_usage[JSON_DATA.coupon_usage.length - 1][0];
         var coupon_usage_ds = {
-            'coupon': [],
+            'data': [],
             'date': [],
-            'xAxisDate': [],
-            'total_coupon': 0,
+            'total': 0,
             };
         // ###############################################
         var date_format = null;
@@ -409,34 +407,18 @@ function tabCouponUsage() {
             unit = 'day';
         }
 
-        updateGraphDS(JSON_DATA.coupon_usage, coupon_usage_ds, unit, 'coupon');
+        updateGraphDS(JSON_DATA.coupon_usage, coupon_usage_ds, unit);
         var coupon_ds = {
             'coupon_usage_ds': coupon_usage_ds,
         };
-        // Server will accept dates of format like 'MON YYYY, DD', hence preprocessing dates in order to make dates acceptable there.
-        var formatted_dates = [...coupon_usage_ds['date']]; // make a shallow copy of coupon_usage_ds['date']
-        $.each(formatted_dates, function(idx, value) {
-            if(date_format == 'YYYY') {
-                formatted_dates[idx] = 'DEC ' + value + ", 30";
-            } else if(date_format == 'MMM YYYY') {
-                formatted_dates[idx] = value + ", 30";
-            } else {
-                var date = value.trim().split(' ')
-                var year = new Date().getFullYear();
-                var month = date[0];
-                var day = date[1];
-                formatted_dates[idx] = month + " " + year + ", " + day;
-            }
-        });
 
-        // Getting data for available coupon
+        // Getting data for available coupon for each date of coupon usage
         url = `/api/v1/global_user/ajax_clients?action=available_coupon&client_id=${getCurrentClientId()}`;
-        $.post(url, JSON.stringify(formatted_dates), function(resp) {
+        $.post(url, JSON.stringify(coupon_usage_ds['date']), function(resp) {
             if(resp.status) {
                 var available_coupon_ds = {
-                    'available_coupon': resp.result.data.available_coupon,
-                    'xAxisDate': [],
-                }
+                    'data': resp.result.data.available_coupon,
+                };
                 coupon_ds['available_coupon_ds'] = available_coupon_ds;
                 createGraph(coupon_ds, date_format, unit, tab_id, false);
             }
@@ -461,26 +443,26 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
     */
     var datasets = [], labels = [], width = 0;
     if(transaction_graph) {
-        width = dataset['amount'].length;
+        width = dataset['data'].length;
         labels = dataset['date'];
         datasets = [{
             "label": 'Transaction Amount',
-            "data": dataset['amount'],
+            "data": dataset['data'],
             "fill" : false,
             "borderColor": "rgb(75, 192, 192)",
         }];
     } else {
-        width = dataset.coupon_usage_ds['coupon'].length;
+        width = dataset.coupon_usage_ds['data'].length;
         labels = dataset.coupon_usage_ds['date'];
         datasets =  [{
             "label": "Coupon Usage",
-            "data": dataset.coupon_usage_ds['coupon'],
+            "data": dataset.coupon_usage_ds['data'],
             "fill": false,
             "borderColor": "rgb(75, 192, 192)",
         }, 
         {
             "label": "Available Coupons",
-            "data":  dataset.available_coupon_ds["available_coupon"],
+            "data":  dataset.available_coupon_ds['data'],
             "fill": false,
             "borderColor": "#fe5a1d",
         }];
@@ -530,28 +512,20 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
     GRAPH[tab_id] = myLineChart;
 }
 
-function updateGraphDS(JSON_DATA, dataset, unit, value) {
+function updateGraphDS(JSON_DATA, dataset, unit) {
     // Function to update sales graph dataset and coupon usage dataset according to unit
     // Based on the unit passed it aggregates the value for that period, for meaningful data plotting
     // value is amount for sales graph and coupon for coupon usage dataset
-    var unit_function_map = {
-        'day': function getCurrentDate(date) {
-            return (new Date(date)).toLocaleString('en-us', { month: 'short', day: 'numeric'});
-            },
-        'month': function getCurrentMonth(date) {
-            return (new Date(date)).toLocaleString('en-us', { year: 'numeric', month: 'short' });
-            },
-        'year': function getCurrentYear(date) {
-            return (new Date(date)).toLocaleString('en-us', { year: 'numeric' });
-            }
-        }
+    function unitFunctionMap(unit, date) {
+        return moment(date).startOf(unit).format('YYYY-MM-DD');
+    }
     var prev_value = 0;
     var prev_date = undefined, current_date=undefined;
     $.each(JSON_DATA, function (_, data) {
-        current_date = unit_function_map[unit](data[0]);
+        current_date = unitFunctionMap(unit, data[0]);
         if(prev_date != current_date) {
             if(prev_date != undefined) {
-                dataset[value].push(prev_value);
+                dataset['data'].push(prev_value);
                 dataset['date'].push(prev_date);
             }
             prev_date = current_date;
@@ -559,7 +533,7 @@ function updateGraphDS(JSON_DATA, dataset, unit, value) {
         }
         prev_value += data[1];     // aggregate date of same year/month/day.
     });
-    dataset[value].push(prev_value);
+    dataset['data'].push(prev_value);
     dataset['date'].push(prev_date);
 }
 
@@ -724,12 +698,25 @@ function getCurrentClientId() {
 }
 
 function showFormattedDate(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('+')[0].split('.')[0].replace(/\-/g, ' ') + " UTC");
+
     var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+    return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
 function getTimeDifference(date) {
-    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('+')[0].split('.')[0].replace(/\-/g, ' ') + " UTC");
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);

@@ -1,0 +1,215 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
+<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    th, td {
+        vertical-align: middle !important;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .textbox_heading {
+        margin-bottom: -18px;
+        text-align: left;
+    }
+    .image_hover_container:hover img {
+        opacity: 0.3;
+    }
+    .image_hover_container:hover > div {
+        opacity: 1;
+    }
+    .image_hover_container > div {
+        transition: .5s ease;
+        opacity: 0;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        -ms-transform: translate(-50%, -50%);
+        text-align: center;
+    }
+    .image_hover_container > div > button {
+        color: white;
+        font-size: 16px;
+    }
+    .current_affair_modal_title_name {
+        font-weight: bold;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
+        <!-- Level 0 Taxonomy band -->
+        <div class="card card_001" id="taxonomy_band" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Create New Current Affair</strong>
+            </div>
+            <div class="card-body text-center">
+                <form class="mb-3">
+                <div class="row justify-content-center">
+                    <div class="text-center">
+                        <div class="btn-group animated_long fadeIn">
+                            <div class="btn-group-vertical">
+                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                                <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                                    <select id='L0' name='L0' onchange="reset_L1_Dropdown(this);" required>
+                                    </select>
+                                    <!-- It wil be used to fill dynamically created L1 dropdown -->
+                                    <select id='L1' name='L1' style="display: none;"> 
+                                    </select>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <input type="submit" style="display: none;">
+                </form>
+                <button type="button" class="btn btn-sm btn-primary" onclick="createCurrentAffairLayout('step_create_test');">
+                    <span style="font-weight: bold; vertical-align: middle;"> Next </span>
+                    <i class="fa fa-arrow-right" style="vertical-align: middle; font-size: x-small;"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Create Current Affairs -->
+        <div class="card data_card" id="create_current_affairs" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong></strong>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row mt-2">
+                            <label class="col-md-3 col-form-label">Title :</label>
+                            <div class="col-md-9">  
+                                <input class="form-control title" id="current_affair_title" type="text" name="current_affair_title" required>
+                                <div class="small text-muted">Title for current affair</div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Tags :</label>
+                            <div class="col-md-9">
+                                <div class="mb-3">
+                                    <select id="l1_tag" name="l1_tag" onchange="update_L2_TagDropdown(this.value);"></select>
+                                    <div class="small text-muted"><span style="text-decoration: underline dotted">Level 1 tags</span>: Select to update the level 2 dropdown below</div>
+                                </div>
+                                <div>
+                                    <select id="l2_tag" name="l2_tag" multiple="multiple" required></select>
+                                    <div class="small text-muted"><span style="text-decoration: underline dotted">Level 2 tags</span>: Current affair will be tagged with these tags</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">Image :</label>
+                            <div class="col-md-9">
+                                <input type="file" name="current_affair_img" onchange="showAddedImage(this);" required>
+                                <!-- Sample display of image -->
+                                <div class="image_hover_container" id="sample_image_container" style="display: none;">
+                                    <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
+                                    <div>
+                                        <button class="btn btn-sm btn-warning" type="button" onclick="changeExistingImage()">Change</button>
+                                    </div>
+                                </div>
+                                <div class="small text-muted">Card image for the current affair</div>
+                            </div>
+                            <!-- Old file. Its value gets updated, when offer gets edited. -->
+                            <input type="text" name="old_image_url" value="" style="display: none">
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Description :</label>
+                            <div class="col-md-9">
+                                <div class="textbox_heading">
+                                    <button class="btn btn-sm btn-primary" id="toggle_editor" type="button" onclick="toggleEditor();">Toggle to HTML</button>
+                                </div>
+                                <textarea id="current_affair_desc" name="current_affair_desc" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>
+                                </textarea>
+                                <div class="small text-muted">Supports HTML tags</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Below input will save the id of the current affair getting edited  -->
+                    <input type="text" name="edit_current_affair_id" style="display: none">
+                    <!-- Below submit will be used to trigger form check -->
+                    <input type="submit" style="display: none;">
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-warning back" type="button" onclick="buttonBackClick()">
+                    <i class="fa fa-arrow-left" style="vertical-align: middle; font-size: x-small;"></i>
+                    <span style="font-weight: bold; vertical-align: middle;"> Back </span>
+                </button>
+                <button class="btn btn-sm btn-success" type="button" onclick="submitCurrentAffairs();">
+                    <i class="fa fa-dot-circle-o"></i>
+                    <span style="font-weight: bold;"> Save </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Show already created current affairs -->
+        <div class="card data_card" id="show_existing_current_affairs" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Existing Current Affairs</strong>
+            </div>
+            <div class="card-body">
+                <div style="display:none;" class="no_data"></div>
+                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="display:none;" id="current_affairs_table">
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="row" style="z-index: 999999;">
+    <div class="modal fade" id="dangerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Confirm Delete</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>This will delete the current affair titled: <span class="current_affair_modal_title_name"></span><br>Are you sure ?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" id = "deletebtn" type="button" onclick="deleteCurrentAffairs();">Delete</button>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                </div>
+                <!-- Stores the current affair id which triggered this modal -->
+                <input type="text" name="current_affair_id_to_delete" style="display: none;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Succesfully Updated</strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
+<script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/customize_website/current_affairs.js') }}"></script>
+{% end %}

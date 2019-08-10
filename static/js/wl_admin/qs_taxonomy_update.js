@@ -42,15 +42,6 @@ function ajax(url, id, callback) {
             obj = document.getElementById(id);
             obj.innerHTML = options;
 
-            /*
-            Dispatch custom event below
-            This is useful in following scenarios:
-                >> Because the dropdown is updated by JS, its easy to hook any action with the update of any level.
-                   Otherwise it would require MutationObserver to detect changes in DOM
-            */
-           var event = new Event('taxonomy_dropdown_updated');
-           obj.dispatchEvent(event);
-
             console.log(">> 68 :", id, "cookie value", getCookies()["qs_" + id])
             c_val = getCookies()["qs_" + id];
             if (c_val) {
@@ -58,6 +49,19 @@ function ajax(url, id, callback) {
             } else {
                 obj.selectedIndex = -1;
             }
+
+            /*
+            Dispatch custom event below, but only after updating the select value is updated above.
+            It should be triggered after update because when any other script detects the event "taxonomy_dropdown_updated", they would expect that the select is also updated.
+
+            This is useful in following scenarios:
+                >> Because the dropdown is updated by JS, its easy to hook any action with the update of any level.
+                   Otherwise it would require MutationObserver to detect changes in DOM
+            */
+           var event = new Event('taxonomy_dropdown_updated');
+           obj.dispatchEvent(event);
+
+            // Invoke callback if attached
             if (callback) {
                 chain(id);
             }
@@ -142,7 +146,14 @@ function updateL5_SectionMarksCallback(data) {
         'slug_neg': data.slug_neg,
         'curr_que': data.curr_que
     });
-    // Update the modal select for loading data from another question
+    // Update the modal used for loading data from another question.
+    /*
+    This function is meant to update the modal in case of new question addition.
+    There is one more way the load question dropdown can be updated and that is during the edit case.
+    Most of the things that happen during edit case are done by other parts just to make things efficient to not do any more API call.
+    Such design decision was made to optimize every milli-second as this page would be used by many content-ops people.
+    It has done some good but at the same time messed up the clarity of overall control flow.
+    */ 
     var html = "";
     for(var q_no=1; q_no < data.curr_que; ++q_no) {
         // As per the convention, the number which is sent to backend will follow the index rule of starting from 0

@@ -149,7 +149,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
 
 function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
     // Function to add single slide in the page data card.
-    // Additionally if data is passed, it will fill the form elements with it and initialize the trumbowyg editor.
+    // Additionally if data is passed, it will fill the form elements with it and lazy initialize the tinymce editor i.e., editor will be initialized when the textarea will be in viewport.
     // Also while filling data, ensure that the existing slides are valid.
     if(!isPageDataFormValid()) {
         return;
@@ -175,8 +175,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
                     <div class="textbox_heading">
                         <button class="btn btn-sm btn-primary" type="button" id="toggle_editor_${slide_id}" onclick="toggleEditor(${slide_id});">Toggle to HTML</button>
                     </div>
-                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" required>
-                    </textarea>
+                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 400px;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
                     <div class="small text-muted">Supports HTML tags</div>
                 </div>
             </div>
@@ -185,11 +184,10 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
             </div>
         </div>`;
         $('#edit_page_layout').append(html);
-        init_trumbowyg([`#exam_desc_${slide_id}`]);      // Initialize trumbowyg
-    if(card_desc) {
-        // Inject the content in trumbowyg as well, if explicitly passed
-        $(`#exam_desc_${slide_id}`).trumbowyg('html', card_desc);
-    }
+        if(card_desc) {
+            $(`#exam_desc_${slide_id}`).val(card_desc);     // update textarea with exam_description if editing is done on existing customization
+        }
+        $(window).scroll();                                 // trigger scroll event to initialize tinymce-editor
 }
 
 function addMetaSlide(meta_tag = null, meta_data = null) {
@@ -272,20 +270,18 @@ function dataSubmit(page_edit=false, meta_edit=true) {
     }
     var l2_id = $('#l2_id_getting_edited').val();
     // #########################################################################
-    // Fill basic form elements
-    var formData = new FormData($('#edit_page_layout').parent()[0]);
     var slide_ids = [];
     // Server will serach only on the ids aggregated here.
     // This helps to notify the server about the IDs it should expect. For each of the ID, there are 3 keys associated with it in page_data.
     // They are exam_title, exam_description and exam_sidebar_title.
-
-    for(var pair of formData.entries()) {
-        var regex = /exam_title_([\d]+)$/; 
-        var sid = regex.exec(pair[0]);
-        if(sid) {
-            slide_ids.push(sid[1]);
-        }
-    }
+    $('.exam_title').each(function(_, val) {
+        var title_id = $(val)[0].id;
+        var sid = title_id.split('_')[2];
+        slide_ids.push(sid);
+    });
+    // #########################################################################
+    // Fill basic form elements
+    var formData = new FormData($('#edit_page_layout').parent()[0]);
     formData.append('meta_data', generateMetaHTMLFromFormData());
     // #########################################################################
     // Append 2 keys `slide_id` & `l2_id` in POST form data. This will help server to get the right keys from POST data
@@ -353,6 +349,7 @@ function getNewSlideID() {
 
 function buttonBackClick() {
     // This function prepares the step 1 card and empties the data in step 2 cards
+    tinymce.remove();
     $('#edit_page_layout').html('');            // Empty the page editing layout
     $('#edit_meta_layout').html('');            // Empty the meta editing layout
     $('#step_2').hide();                        // Hide the card container of editing layout
@@ -382,9 +379,10 @@ function isMetaDataFormValid() {
 
 function toggleEditor(slide_id) {
     // Toggle between HTML & WYSIWYG modes
-    var editor_id = `#exam_desc_${slide_id}`;
+    var editor_id = `exam_desc_${slide_id}`;
     var btn_id = `#toggle_editor_${slide_id}`;
-    $(editor_id).trumbowyg('toggle');
+    $(`#${editor_id}`).toggleClass('showtextarea');
+    tinymce.execCommand('mceToggleEditor', false, editor_id);
     $(btn_id).text(($(btn_id).text().trim() == 'Toggle to HTML'? 'Toggle to Editor': 'Toggle to HTML'));
 }
 
@@ -399,4 +397,38 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+$(window).on('scroll',function(){ 
+    function isInViewPort(el) {
+        const scroll = window.scrollY || window.pageYOffset
+        const boundsTop = el.getBoundingClientRect().top + scroll
+        const viewport = {
+            top: scroll,
+            bottom: scroll + window.innerHeight,
+        }
+        const bounds = {
+            top: boundsTop,
+            bottom: boundsTop + el.clientHeight,
+        }
+        return ( bounds.bottom >= viewport.top && bounds.bottom <= viewport.bottom ) || ( bounds.top <= viewport.bottom && bounds.top >= viewport.top );
+    }
+
+    $('.exam_desc').each(function(_, val) {
+        var exam_id = $(val)[0].id;
+        if(isInViewPort(val) && !(exam_id in tinymce.editors)) {
+            // initialize textarea with tinymce if it is in viewport and not already initialized
+            initializeTinyMCE(exam_id);
+        }
+    });
+});
+
+function removeInlineCssFromTextOnPasteEvent(el) {
+    // Remove inline css from text-editor when paste event occur on text-editor. 
+    // Text editor will be enabled when 'toggle to editor' will be clicked
+    var pasted_text = el.clipboardData.getData('text');
+    // clean pasted_text from inline styling and make table-responsive by calling 'cleanHtmlAndMakeTableResponsive()' which is defined in tinymce_init.js
+    var style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
+    document.execCommand('insertText', false, style_issue_cleaned);
+    el.preventDefault();
 }

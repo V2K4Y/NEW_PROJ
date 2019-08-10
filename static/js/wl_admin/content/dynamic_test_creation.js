@@ -111,7 +111,7 @@ function addNewL5Section() {
                 elem = `<input class="form-control ${class_name}" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
             } else if (type == 'number') {
                 // Required
-                elem = `<input class="form-control ${class_name}" type="number" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" required>`;
+                elem = `<input class="form-control ${class_name}" type="number" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="0.001" required>`;
             } else if (type == 'checkbox') {
                 // Optional
                 elem = `<input class="pull-left-md ${class_name}" type="checkbox" name="${input_name}" value="1">`;
@@ -359,13 +359,14 @@ function showFinalTestOverview() {
 
     var sections_html = "";
     $.each(getNewlyAddedL5SectionData(), function(_, sec) {
+        var total_marks = roundDecimals(sec_id_que_organization_ds[sec['sec_id']]*sec['pos_marks']);
         sections_html += `
             <tr>
                 <td>${sec['readable_name']}</td>
                 <td>${sec_id_que_organization_ds[sec['sec_id']]}</td>
                 <td><input class="form-control" value="${sec['pos_marks']}" disabled></td>
                 <td><input class="form-control" value="${sec['neg_marks']}" disabled></td>
-                <td><input class="form-control" value="${sec_id_que_organization_ds[sec['sec_id']]*sec['pos_marks']}" disabled></td>
+                <td><input class="form-control" value="${total_marks}" disabled></td>
             </tr>`;
     });
     sections_html = `
@@ -746,4 +747,8 @@ function generateAlert(status, msg, neutral_class_name=false) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(700).delay(6000).fadeOut();
+}
+
+function roundDecimals(x) { 
+    return Number(Math.round(x+'e2')+'e-2'); 
 }

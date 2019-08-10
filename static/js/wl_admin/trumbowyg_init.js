@@ -3,6 +3,7 @@
 //window.onload = init_trumbowyg();
 
 function init_trumbowyg(t_elements) {
+    initializeTrumbowygCleanPastePlugin();
     // initialize trumbowyg elements
     $.each(t_elements, function(_, elem_id) {
         $(elem_id).trumbowyg(createOption(elem_id));
@@ -30,6 +31,7 @@ function createOption(id) {
             ['strong', 'em', 'underline', '|'],
             ['superscript', 'subscript'],
             ['unorderedList', 'orderedList'],
+            ['align'],
             ['symbols'],
             ['removeformat'],
         ],
@@ -41,6 +43,12 @@ function createOption(id) {
                     'since', 'for_all', 'division'],
                 title: '&Darr;',
                 hasIcon: false
+            },
+            align: {
+                dropdown: ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'],
+                title: 'Align text',
+                ico: 'justifyLeft',
+                hasIcon: true
             },
             sum: getBtn(id, '&Sum;'),
             delta: getBtn(id, '&Delta;'),
@@ -78,6 +86,57 @@ function createOption(id) {
             division: getBtn(id, '&#247;'),
             since: getBtn(id, '&#8757;')
         },
-        autogrow: false
+        autogrow: false,
+        semantic: {
+            // trumbowyg replaces <div> tag by <p> tag for semantic purpose but sometimes it is important to use div as a block level element
+            // because <p> tag cannot include anyother block level element. For e.g. <table> cannot be nested inside a <p> tag as both are block level element
+            // hence we are changing semantic of trumbowyg for div tag. Now trumbowyg will not replace <div> by <p> tag, as mentioned here 
+            // https://alex-d.github.io/Trumbowyg/documentation/#semantic
+            'div': 'div'  // Editor does nothing on div tags now
+        }
     };
+}
+
+function cleanHtmlAndMakeTableResponsive(html) {
+    /*
+    This function has 2 responsibilities:
+        STEP 1 - Remove inline CSS from pasted text
+        STEP 2 - Make table responsive by adding div wrapper with table-responsive class
+    */
+
+    /* STEP 1 - Remove inline CSS from pasted text */
+    // Remove inline css from text-editor when paste event occur on trumbowyg editor. 
+    // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
+    // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
+    // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
+    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+
+    /* STEP 2 - Make table responsive */
+    // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
+    // So for it to generalize in cases when already present, we are removing by default.
+    html = html.replace(/<div class="table-responsive"\s*>\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
+    // Make table responsive by adding 'table-responsive' class in parent <div> tag. 
+    // <div> wrapper with 'table-responsive' class is used to wrap table as bootstrap v3 is used in the file where table will be injected
+    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/g, '<div class="table-responsive"><table$1>$2</table></div>');
+    return html;
+}
+
+function initializeTrumbowygCleanPastePlugin() {
+    // trumbowyg plugin to clean html on paste event and make table responsive.
+    $.extend(true, $.trumbowyg, {
+        plugins: {
+            cleanPaste: {
+                init: function (trumbowyg) {
+                    trumbowyg.pasteHandlers.push(function () {
+                        setTimeout(function () {
+                            try {
+                                trumbowyg.$ed.html(cleanHtmlAndMakeTableResponsive(trumbowyg.$ed.html()));
+                            } catch (c) {
+                            }
+                        }, 0);
+                    });
+                }
+            }
+        }
+    });
 }

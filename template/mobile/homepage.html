@@ -38,7 +38,48 @@
    <script src="{{ static_url('js/mobile/homepage.js') }}"></script>
    <link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
-	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+   <script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery.adaptive-backgrounds/1.0.3/jquery.adaptive-backgrounds.min.js"></script>
+   {% if r_data.get('whitelabel_priviledge_client') %}
+	<script type="application/ld+json"> {
+		"@context": "https://schema.org",
+		"@type": "Organization",
+		"name": "EduGorilla",
+		"identifier": "https://edugorilla.com/#organization",
+		"url": "https://edugorilla.com",
+		"logo": "https://testseries.edugorilla.com/static/media/wl_client_images/261b6257b07841e09ed2e61ac4702081.png",
+		"description": "EduGorilla is a one-stop community in Education for students, faculty and Institutes. Students can find answers to their career related queries, download study material, search Coaching, School or College and much more.",
+		"contactPoint": [
+		{
+			"@type": "ContactPoint",
+			"telephone": "+91-9410-007-819",
+			"contactType": "customer service"
+		},
+		{
+			"@type": "ContactPoint",
+			"telephone": "+91-9410-007-819",
+			"contactType": "customer support"
+		}
+		],
+		"sameAs": [
+		"https://www.facebook.com/edugorillacommunity",
+		"https://twitter.com/edugorilla",
+		"https://www.linkedin.com/company/edugorilla-community",
+		"https://www.instagram.com/edugorilla/"
+		],
+		"address": [
+		{
+			"@type": "PostalAddress",
+			"addressCountry": "IN",
+			"addressLocality": "Indira nagar, Lucknow",
+			"addressRegion": "Uttar Pradesh",
+			"postalCode": "226016",
+			"streetAddress": "12/651 First Floor Opp. Arvindo Park, Near Jama Masjid, Indira Nagar, Lucknow"
+		}
+		]
+	}
+	</script>
+	{% end %}
 {% end %}
 
 {% block body %}
@@ -77,7 +118,7 @@
                      <div class="MobTs_days_left">
                         <div class="Ts_offLock_text">
                            <div class="offLock_text_center">
-                              <p>Unlock <span ng-bind="pack[5][0]"></span> ({{!getLIfromData(pack[5][2], pack[5][0], true)}} & <span ng-bind="pack[5][1] + '+'"></span> more tests</p>
+                              <p>Unlock <span ng-bind="pack[6][0]"></span> ({{!getLIfromData(pack[6][2], pack[6][0], true)}} & <span ng-bind="pack[6][1] + '+'"></span> more tests</p>
                            </div>
                         </div>
                         <span class="mobOff_Tap" id="menu_{{!checkIndexNo(pack[3])}}" onclick="showHoverData(event)">View all Exams <i class="fa fa-angle-down" aria-hidden="true"></i></span>
@@ -231,19 +272,19 @@
       <div class="container">
          <div class="row mbH_tst_user_exam">
             <div class="col-xs-3 col-sm-3 col-md-3  mbH_tst_user_exam_nob  mbH_tst_user_exam_seprator">
-               <h2 ng-bind="adjustStudentCount(allData.users_month)"></h2>
+               <b ng-bind="adjustStudentCount(allData.users_month)"></b>
                <p>Users</p>
             </div>
             <div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob mbH_tst_user_exam_seprator">
-               <h2 ng-bind="allData.exams_covered.toLocaleString('en-IN')"></h2>
+               <b ng-bind="allData.exams_covered.toLocaleString('en-IN')"></b>
                <p>Exams Covered</p>
             </div>
             <div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob mbH_tst_user_exam_seprator">
-               <h2 ng-bind="allData.tests_available.toLocaleString('en-IN')"></h2>
+               <b ng-bind="allData.tests_available.toLocaleString('en-IN')"></b>
                <p>Tests Available</p>
             </div>
             <div class="col-xs-3 col-sm-3 col-md-3 mbH_tst_user_exam_nob">
-               <h2 ng-bind="adjustStudentCount(allData.questions_attempted)"></h2>
+               <b ng-bind="adjustStudentCount(allData.questions_attempted)"></b>
                <p>Questions Attempted</p>
             </div>
          </div>
@@ -251,7 +292,7 @@
             <div class="col-xs-12 col-sm-12 col-md-12 mbH_ts_stamp_div">
                <div class="mbH_stamp_heading">
                   <!-- let the world know how big idiots BSC are as they forced us to make this change  -->
-                  <h1 class="mbH_tst_series_heading">India's {% if r_data['id'] == 69 %}Premier{% else %}best{% end %} Online Test Series</h1>
+                  <h1 class="mbH_tst_series_heading">{% if r_data['id'] == 89 %}World{% else %}India{% end %}'s {% if r_data['id'] == 69 %}Premier{% else %}best{% end %} Online Test Series</h1>
                   <div class="mbH_tst_border_line"></div>
                </div>
                {% if r_data.get('whitelabel_priviledge_client') %}
@@ -325,6 +366,96 @@
       </div>
    </div>
    {% else %}
+   <div class="testSeies_ExamName" ng-show="currentAffairsData.length > 0">
+      <div class="container">
+         <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 text-center">
+               <h2 class="tst_series_heading">GK & Current Affairs</h2>
+               <div class="tst_border_line"></div>
+               <p class="tst_series_text">We offer best solutions in online education by making best use of technology to help students learn and test themselves, at their convenience. Let’s discover them right now!</p>
+            </div>
+         </div>
+         <div class="row">
+            <div class="CurrentAff_Slider">
+                  <div class="MS-content desktop_GkSlide">
+                  <div class="item" ng-repeat="CAD in currentAffairsData">
+                        <div class="CAf_display">
+                           <div class="CAf_image" style="background:url('{{! CAD[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
+                              <!-- <span class="CAf_label">Awards and honors</span> -->
+                              <div class="CAf_title_date">
+                                 <h4 title="{{!CAD[1]}}" ng-bind="CAD[1]"></h4>
+                                 <p class="CAf_time" title="{{!getUsableDate(CAD[3])}}" ng-bind="getUsableDate(CAD[3])"></p>
+                              </div>
+                           <!-- <div class="TS_onln_examLink TS_socialShare"><a href="javascript:void(0)"><i class="fa fa-share-alt"></i></a>
+                              <div class="TS_onln_more_open" id="TS_share_modal">
+                                 <ul class="Ts_Onln_exmShow">
+                                    <li><a href=""><i class="fa fa-facebook" aria-hidden="true"></i>Facebook</a></li>
+                                    <li><a href=""><i class="fa fa-twitter" aria-hidden="true"></i>Twitter</a></li>
+                                    <li><a href=""><i class="fa fa-whatsapp" aria-hidden="true"></i>WhatsApp</a></li>
+                                 </ul>
+                              </div>
+                           </div> -->
+                           </div>
+                           <div class="CAf_details">
+                              <ul class="CAf_subCatg">
+                                 <li ng-repeat="TAGS in CAD[2][2]" title="{{!TAGS[0]}}" ng-if="$index < 3"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
+                              </ul>
+                              <p class="caf_scrollText" ng-bind-html="toTrustedHTML(CAD[2][0])"></p>
+                              <p class="text-center">
+                                 <a href="javascript:void(0)" data-toggle="modal" data-target="#CAf_details_Modal" ng-click="openCApopUp($index)">View Details</a>
+                              </p>
+                           </div>
+                        </div>
+                  </div>
+               </div>
+               <div class="MS-controls">
+                     <button class="MS-left"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+                     <button class="MS-right"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+                 </div>
+            </div>
+
+         </div>
+         <!-- Modal -->
+         <div class="modal fade TS_CAf_Modal" id="CAf_details_Modal" role="dialog">
+            <div class="modal-dialog">
+               <div class="modal-content">
+                  <div class="modal-header">
+                      <button type="button" class="close" data-dismiss="modal" ng-click="closeCApopUp()">&times;</button>
+                  </div>
+                  <div class="modal-body">
+                     <div class="CAf_display ca_modal_slider">
+                        <div>
+                           <div class="CAf_image TS_CAfHead" style="background:url('{{! singleCAdata[2][1] }}') no-repeat;background-size: 100% 100%;background-position: center;">
+                              <!-- <span class="CAf_label">Awards and honors</span> -->
+                           </div>
+                           <div class="CAf_details">
+                              <ul class="CAf_subCatg1" ng-if="singleCAdata.length > 0">
+                                 <li ng-repeat="TAGS in singleCAdata[2][2]"><a target="_self" ng-href="{{!TAGS[1]}}" ng-bind="TAGS[0]"></a></li>
+                              </ul>
+                              <div class="TS_CAf_Content">
+                                 <h4 ng-bind="singleCAdata[1]"></h4>
+                                 <p class="CAf_time" ng-bind="getUsableDate(singleCAdata[3])"></p>
+                                 <!-- <div class="TS_onln_examLink TS_socialShare">
+                                    <a href="javascript:void(0)"><i class="fa fa-share-alt"></i></a>
+                                    <div class="TS_onln_more_open" id="TS_share_modal">
+                                       <ul class="Ts_Onln_exmShow">
+                                          <li><a href=""><i class="fa fa-facebook" aria-hidden="true"></i>Facebook</a></li>
+                                          <li><a href=""><i class="fa fa-twitter" aria-hidden="true"></i>Twitter</a></li>
+                                          <li><a href=""><i class="fa fa-whatsapp" aria-hidden="true"></i>WhatsApp</a></li>
+                                       </ul>
+                                    </div>
+                                 </div> -->
+                                 <p class="CAf_ContentText" ng-bind-html="toTrustedHTML(singleCAdata[2][0])"></p>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
    <div class="mbH_testSeies_demo_slide">
       <div class="container">
          <div class="row">
@@ -381,7 +512,7 @@
                         <p style="white-space: pre-wrap;">{% raw r_data['homepage_banner']['descr'] %}</p>
                      </div>
                   </div>
-                  <div class="row item">
+                  <!-- <div class="row item">
                      <div class="mbH_item_right_image banner_image_class">
                         <img src="{{ static_url('images/freecounseling.png') }}" class="img-responsive " alt="ExamImage">
                      </div>
@@ -389,7 +520,7 @@
                         <h3>GET FREE COUNSELING</h3>
                         <p>Confused about exams, eligibility criteria, preparation strategy, courses etc.? Get a free counselling session from our experts on the purchase of EduGorilla Test Series</p>
                      </div>
-                  </div>
+                  </div> -->
                </div>
             </div>
             {% else %}
@@ -410,6 +541,18 @@
          <h2 class="mbH_tst_series_heading">Testimonials</h2>
          <div class="mbH_tstStudent_Slider">
             <div class="col-md-12 MS-content">
+               <div class="item">
+                  <img src="{{ static_url('images/gaurav.png') }}" class="img-responsive " alt="student_image">
+                  <p class="tst_review">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761</p>
+                  <h3  class="tst_student_name">Gourav Kumawat</h3>
+                  <p class="tst_examname">IISER Bhopal</p>
+               </div>
+               <div class="item">
+                  <img src="{{ static_url('images/testimonial4.png') }}" class="img-responsive " alt="student_image">
+                  <p class="tst_review">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
+                  <h3  class="tst_student_name">Ayushi Agarwal</h3>
+                  <p class="tst_examname">NCHM JEE 2019</p>
+               </div>
                <div class="item">
                   <img src="{{ static_url('images/3.png') }}" class="img-responsive " alt="student_image">
                   <p class="tst_review">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>

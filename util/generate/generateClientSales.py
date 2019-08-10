@@ -24,6 +24,7 @@ GATEWAYTYPE_FULLNAMES = {
     'payu': 'PayU',
     'razor': 'Razorpay',
     'paytm': 'PayTM',
+    'paypl': 'PayPal',
     '-': '-',
     'COD': 'Cash on delivery'
 }

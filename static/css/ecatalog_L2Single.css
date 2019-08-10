@@ -943,7 +943,7 @@ overflow: hidden;
 width: 100%;
 }
 .tsUn_KeyInfo {
-width: 24%;
+width: 33%;
 float: left;
 font-family:Raleway-Medium;
 }
@@ -1292,12 +1292,14 @@ cursor: pointer;
   position: relative;
 }
 
-.tst_user_exam_nob h2 {
+.tst_user_exam_nob b {
   color: #fff;
   font-size: 36px;
   font-family: Roboto;
   font-weight: 700;
   margin: 0 0 7px 0;
+  display: block;
+  line-height: 1.1;
  }
  .tst_user_exam_nob {
   text-align: center;
@@ -1324,4 +1326,16 @@ cursor: pointer;
 .intro_div {
   max-height: 100px;
   overflow: hidden;
+}
+.custom_L2_table {
+  display: block;
+  border: black;
+}
+.exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
+  padding: 5px 0;
+}
+@media (min-width:280px) and (max-width:767px){
+   .exam_course_test_paper_name h3,.tst_exam_topic_name_lft h3 {
+       padding: 4px 0;
+   }
 }

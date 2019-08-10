@@ -1,0 +1,93 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<style>
+    th, td {
+        vertical-align: middle !important;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 1;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    html [type="button"] {
+    -webkit-appearance: none;
+    }
+    select {
+        border: none;
+    }
+    .card-header {
+        font-weight: bold;
+    }
+    .row_hover {
+        background-color:#ececf6;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
+        <!-- STEP 1: Choose which level exam needs to be re-ordered -->
+        <div class="card" id="step_1" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> Choose Level
+            </div>
+            <div class="card-body text-center">
+                <div class="btn-group-vertical">
+                    <button class="btn btn-md btn-outline-primary" type="button" onclick="updateOrderingLayoutCard(0)">Reorder Exam at Level 0</button>
+                    <button class="btn btn-md btn-outline-primary" type="button" onclick="updateOrderingLayoutCard(1)">Reorder Exam at Level 1</button>
+                    <button class="btn btn-md btn-outline-primary" type="button" onclick="updateOrderingLayoutCard(2)">Reorder Exam at Level 2</button>
+                    <button class="btn btn-md btn-outline-primary" type="button" onclick="updateOrderingLayoutCard(3)">Reorder Exam at Level 3</button>
+                    <button class="btn btn-md btn-outline-primary" type="button" onclick="updateOrderingLayoutCard(4)">Reorder Exam at Level 4</button>
+                </div>
+            </div>
+        </div>
+        <!-- STEP 2: Display the layout to edit choosen level exams -->
+        <div class="card" id="step_2" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> Reorder Exams
+            </div>
+            <div class="card-body text-center">
+                <!-- Taxonomy Band -->
+                <div id="taxonomy_band">
+                </div>
+                <!-- Ordering table layout -->
+                <div id="ordering_layout_table">
+                </div>
+                <!-- Navigation buttons -->
+                <div id="navigation_buttons">
+                    <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
+                        <i class="fa fa-arrow-left" style="vertical-align: middle; font-size: x-small;"></i>
+                        <span style="font-weight: bold; vertical-align: middle;"> Back </span>
+                    </button>
+                    <button id="submit_button" class="btn btn-sm btn-success" type="button" onclick="submitData();">
+                        <i class="fa fa-dot-circle-o"></i>
+                        <span style="font-weight: bold;"> Save </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src='http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.5/jquery-ui.min.js'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/customize_website/exam_reordering.js') }}"></script>
+{% end %}

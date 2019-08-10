@@ -1,5 +1,8 @@
-(function(){	
-	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', function($scope, $sce, $http, $rootScope, $interval, $timeout){
+(function(){
+	TestSeries.config(['$locationProvider',function($locationProvider) {
+        $locationProvider.html5Mode(true);
+    }]);	
+	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
 		$scope.product = [];
 		$scope.totalPrice = 0;
 		$scope.couponApplied = false;
@@ -33,12 +36,18 @@
             return keyValue ? keyValue[2] : null;
         }
 		$scope.load = function () {
-			fbq('track', 'AddToCart');
+			var couponQuery = $location.search();
+			if (couponQuery.q) {
+				$scope.applyCoupon(atob(couponQuery.q));
+			}
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'AddToCart');
+			}
 			// paypal.Buttons({
 			// 	createOrder: paypalCreateOrder,
 			// 	onApprove: paypalDoPayment
 			// }).render('#paypal-button-container');
-
+			
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
 			}
@@ -182,7 +191,9 @@
 						$(".myaccountbtn").show();
 						$scope.loggedin = true;
 					}, 1500);
-					fbq('track', 'CompleteRegistration');
+					if(location.host == 'testseries.edugorilla.com') {
+						fbq('track', 'CompleteRegistration');
+					}
 				}
 				else {
 					$scope.verifyMSG = "<p class='text-danger'>Invalid OTP!</p>";
@@ -224,7 +235,9 @@
 			},1000);
 		}
 		$scope.send_payment = function (arg) {
-			fbq('track', 'InitiateCheckout');
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'InitiateCheckout');
+			}
 			gateway_type = arg;
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
@@ -289,7 +302,9 @@
 			});
 		};
 		$scope.razorpay_st1 = function () {
-			fbq('track', 'InitiateCheckout');
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'InitiateCheckout');
+			}
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -355,42 +370,6 @@
 				console.log('Something went wrong! Please try again later!');
 			});
 		};
-		// var paypalCreateOrder = function (data, actions) {
-		// 	var pack_id = $("#pack_id").val();
-		// 	var coupon_code = $("#coupon_code").val();
-		// 	var req = {
-		// 		method: 'POST',
-		// 		url: '/payment',
-		// 		data: {
-		// 			'coupon_code': coupon_code,
-		// 			'pack_id': pack_id,
-		// 			'gateway_type': 'paypal'
-		// 		},
-		// 		headers: {'Content-Type': 'application/x-www-form-urlencoded'}
-		// 	};
-		// 	$http(req).then(function(response){
-		// 		if(response.data.status){
-		// 			var data = response.data.result.data;
-		// 			return data.orderID;
-		// 		}
-		// 	},
-		// 	function () {
-		// 		console.log('Something went wrong! Please try again later!');
-		// 	});
-		// };
-		// var paypalDoPayment = function (data, actions) {
-		// 	var req = {
-		// 		method: 'POST',
-		// 		url: '/payment/gateways/paypal',
-		// 		data: {
-		// 			'gateway_type': 'razor',
-		// 			'data': {
-						
-		// 			}
-		// 		},
-		// 		headers: {'Content-Type': 'application/x-www-form-urlencoded'}
-		// 	};
-		// };
 		$scope.unlock_full_coupon = function () {
 			var coupon_code = $("#coupon_code").val();
 			var product_id = $("#pack_id").val();
@@ -434,7 +413,9 @@
 			});
 		};
 		$scope.init_COD = function(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone) {
-			fbq('track', 'InitiateCheckout');
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'InitiateCheckout');
+			}
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();

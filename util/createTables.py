@@ -13,10 +13,25 @@ CREATE DATABASE edugorilla_db
 ################################################################################################################
 # For basic taxonomy & global content
 
+'''
+• seo_page_title
+    HTML page title being set for optimization by SEO team.
+    Otherwise for normal clients we will be using the "exam_name" itself
+
+• seo_exam_name
+    Exam name appearing inside the page. This is also kept coinfigurable by SEO team for optimization.
+
+• popularity
+    This stores the global popularity value of the exam.
+    So whenever any whitelabel clients imports exams, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
+    However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
+'''
 eg_exams = '''
 CREATE TABLE eg_exams (
     ID SERIAL NOT NULL,
     exam_name VARCHAR(255) NOT NULL,
+    seo_page_title VARCHAR(255),
+    seo_exam_name VARCHAR(255),
     level NUMERIC(1) NOT NULL,
     parent_id INTEGER,
     popularity INTEGER NOT NULL DEFAULT 0,
@@ -26,6 +41,11 @@ CREATE TABLE eg_exams (
 '''
 
 '''
+• popularity
+    This stores the global popularity value of the section.
+    So whenever any whitelabel clients imports section, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
+    However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
+
 • more_tests_coming
     This flag indicates to show whether the L2 single page should show more tests coming or not
     It gets configured through admin panel.
@@ -104,7 +124,11 @@ For local client subscriptions
 
 • image_url
     This stores the image URL for the exams uploaded via wl_admin dashboard
-    Its stored in local tables to allow the local clients to take control of the image upload
+    Its stored in local tables to allow the local clients to take control of the image upload.
+• popularity
+    This is local popularity column whose initial value will be inherited from "eg_exams".
+    Its used to sort the order of exams and the idea is similar to that of a rank.
+    Lower the value higher will be the position of exam
 '''
 
 eg_exam_subscription = '''
@@ -112,15 +136,23 @@ CREATE TABLE eg_%s_exam_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
     image_url VARCHAR(255) DEFAULT NULL,
+    popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
 '''
 
+'''
+• popularity
+    This is local popularity column whose initial value will be inherited from "eg_sections".
+    Its used to sort the order of exams and the idea is similar to that of a rank.
+    Lower the value higher will be the position of exam
+'''
 eg_section_subscription = '''
 CREATE TABLE eg_%s_section_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
+    popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_sections(ID)
 );
@@ -570,17 +602,23 @@ Reasons for having this table:
 
 Also we are having both the columns "exam_id", "section_id" because the offered package can be from any level L0, L1, L2, L3.
 So "section_id" becomes relevant if the offered package belongs to level 3.
+
+You may also notice the UNIQUE constraint. Ideally we want the triplet (package_id, exam_id, section_id) to be unique.
+But we can't express this as one of the columns among "exam_id", "section_id" can be NULL. So we are expressing individually.
+And individual pairing won't be an issue if any column is NULL and yet the pair is exactly same.
 '''
 eg_examid_package_map_theoretical = '''
 CREATE TABLE eg_examid_package_map_theoretical (
     ID SERIAL NOT NULL,
+    package_id INTEGER NOT NULL,
     exam_id INTEGER,
     section_id INTEGER,
-    package_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
-    FOREIGN KEY (section_id) REFERENCES eg_sections(ID)
+    FOREIGN KEY (section_id) REFERENCES eg_sections(ID),
+    UNIQUE(package_id, exam_id),
+    UNIQUE(package_id, section_id)
 );
 '''
 
@@ -692,6 +730,22 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
+
+'''
+This table will be used by the payment webhook handler to obtain the "origin_wl_id" for the whitelabel client using the "gateway_txnid" of transaction.
+Its created because the same webhook handler will be called by the various payment gateways which dont have any awareness of the 
+"origin_wl_id" that they are responsible for.
+'''
+eg_payment_webhook_temp_session = '''
+CREATE TABLE eg_payment_webhook_temp_session (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
@@ -1024,6 +1078,41 @@ CREATE TABLE eg_%s_offline_payment_session (
 );
 '''
 
+'''
+This stores record of current affairs
+  • title           : Title of current affiar
+  • content         : description of current affair including 
+  • TODO            : l0_id can be removed in the future as l2_id is also stored in eg_current_affair_tags which can be used to get the same l0_id.
+'''
+eg_current_affairs = '''
+CREATE TABLE eg_current_affairs (
+    ID SERIAL NOT NULL,
+    l0_id INTEGER NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content jsonb NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Stores record of current affair tags for a particular current affair
+'''
+eg_current_affair_tags = '''
+CREATE TABLE eg_current_affair_tags (
+    ID SERIAL NOT NULL,
+    current_affair_id INTEGER NOT NULL,
+    l2_id INTEGER,
+    PRIMARY KEY (ID),
+    FOREIGN KEY(current_affair_id) REFERENCES eg_current_affairs(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1091,6 +1180,8 @@ async def addMainTables(pool):
             await connection.execute(eg_notification_messages)
             await connection.execute(eg_coupon_group_payment_temp_session)
             await connection.execute(eg_coupon_group_payments)
+            await connection.execute(eg_current_affairs)
+            await connection.execute(eg_current_affair_tags)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:

@@ -1,71 +1,81 @@
 {% extends base.html %}
 
 {% block resources_header %}
-<style>
-    .egAlertTop {
-        position: fixed;
-        top: 60px;
-        z-index: 999999;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
-    /* For legend styling */
-    .chart-legend span {
-        display: inline-block;
-        width: 30px;
-        height: 10px;
-        margin-right: 5px;
-    }
-    .chart-legend {
-        overflow:auto;
-        margin-top: 0.5rem;
-    }
-
-    /* Make left arrow attractive */
-    .cui-arrow-left {
-        display:none;
-        float:left;
-        color:black;
-        font-weight:bold;
-        cursor:pointer;
-    }
-    select {
-        background-color: transparent;
-        box-shadow: transparent;
-        border-radius: 0px;
-        border-color: rgb(169, 169, 169);
-        outline: none !important;
-    }
-</style>
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-md-2 col-sm-6">
+    <div class="col-md-2 col-6">
         <div class="card text-white bg-info text-center">
             <div class="card-body">
                 <div class="text-muted small text-uppercase font-weight-bold">Users</div>
                 <div class="text-value-lg py-3" id="user_count">0</div>
-                <div class="h1 text-muted text-center mb-4">
+                <div class="h1 text-muted text-center mb-2">
                     <i class="icon-people"></i>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-md-2 col-sm-6">
+    <div class="col-md-2 col-6">
         <div class="card text-white bg-info text-center">
             <div class="card-body">
-                <div class="text-muted small text-uppercase font-weight-bold">Exams Available</div>
+                <div class="text-muted small text-uppercase font-weight-bold">Test Papers</div>
                 <div class="text-value-lg py-3" id="exam_count">0</div>
-                <div class="h1 text-muted text-center mb-4">
+                <div class="h1 text-muted text-center mb-2">
                     <i class="cui-file"></i>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 <div class="row justify-content-center">
+    <!-- Payment vs Signup Graph -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="payment_vs_signup_graph">
+            <div class="card-header text-center">
+                <div class="row">
+                    <!-- Heading with pagination data -->
+                    <div class="col-12">
+                        <span><strong>Signup vs. Payment Volume</strong></span>
+                        <span class="pull-right text-muted small" id="signup_payment_chart_pagination_display"></span>
+                    </div>
+                    <!-- Arrow display -->
+                    <div class="col-12 mb-1 noselect">
+                        <span class="pull-right mt-1 mb-1" style="display: none;">
+                            <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawSignupPaymentBarChart(-1);"></i>
+                            <i class="icons fa fa-arrow-circle-o-right bar_chart_arrow" onclick="drawSignupPaymentBarChart(1);"></i>
+                        </span>
+                    </div>
+                    <!-- Dropdowns for duration and sort -->
+                    <div class="col-12">
+                        <span style="margin: 0 1em;">
+                            <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
+                            </select>
+                        </span>
+                        <span>
+                            Sort By : 
+                            <select id="bar_chart_sort_param_dropdown" onchange="sortParamterChangeUpdateBarChart(this.value);">
+                                <option value="difference">Difference</option>
+                                <option value="signup">Signup</option>
+                                <option value="payment">Payment</option>
+                            </select>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor"></canvas>
+                    </div>
+                    <div style="display:none;" class="no_data text-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Signup Device Distribution -->
     <div class="col-md-5 col-sm-12">
         <div class="card" id="signup_distribution">
@@ -118,7 +128,7 @@
                     </div>
                 </div>
                 <div class="chart_level_1" style="position: relative; display: none;" >
-                    <canvas class="chartjs-render-monitor"></canvas>
+                    <canvas class="chartjs-render-monitor" onclick="redirectToStudentActivityPage(event, this);"></canvas>
                     <div class="chart-legend text-center">
                     </div>
                 </div>

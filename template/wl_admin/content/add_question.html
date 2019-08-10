@@ -1,7 +1,7 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
-<link rel="stylesheet" href="{{ static_url('node_modules/trumbowyg/dist/ui/trumbowyg.min.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/content/add_question.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <style>
@@ -300,7 +300,11 @@
                 </div>
                 <div class="modal-body text-center">
                    <p>This will load <u>question text</u>, <u>options</u>, <u>explanation</u> from the question number choosen below:</p>
-                   <select style="width: 80px;">
+                   <!--
+                        The border is set to be "none" in general for select boxes. It makes them look beautiful to flawlessly merge with the background.
+                        That works in most cases except here as the there is no background. Hence we explicitly setting value of border below.
+                    -->
+                   <select style="width: 80px; border: solid thin;">
                    </select>
                 </div>
                 <div class="modal-footer">
@@ -314,7 +318,7 @@
 {% end %}
 
 {% block resources_footer %}
-<script src="{{ static_url('node_modules/trumbowyg/dist/trumbowyg.min.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/add_question.js') }}"></script>

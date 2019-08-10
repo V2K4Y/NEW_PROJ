@@ -858,15 +858,7 @@ class TaxonomyReorder(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     def get(self):
-        if self.get_argument('L1', None) is not None:
-            return self.render("admin/taxonomy/taxonomy_reorder_L1.html")
-        elif self.get_argument('L2', None) is not None:
-            return self.render("admin/taxonomy/taxonomy_reorder_L2.html")
-        elif self.get_argument('L3', None) is not None:
-            return self.render("admin/taxonomy/taxonomy_reorder_L3.html")
-        elif self.get_argument('L4', None) is not None:
-            return self.render("admin/taxonomy/taxonomy_reorder_L4.html")
-        elif self.get_argument('L5', None) is not None:
+        if self.get_argument('L5', None) is not None:
             return self.render("admin/taxonomy/taxonomy_reorder_L5.html")
 
     @privdomainauthenticated
@@ -880,23 +872,7 @@ class TaxonomyReorder(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                if key == 'L1':
-                    for exid, popularity in data:
-                        q = "UPDATE eg_exams SET popularity=$1 WHERE ID=$2;"
-                        await connection.execute(q, popularity, exid)
-                if key == 'L2':
-                    for exid, popularity in data:
-                        q = "UPDATE eg_exams SET popularity=$1 WHERE ID=$2;"
-                        await connection.execute(q, popularity, exid)
-                elif key == 'L3':
-                    for exid, popularity in data:
-                        q = "UPDATE eg_sections SET popularity=$1 WHERE ID=$2;"
-                        await connection.execute(q, popularity, exid)
-                elif key == 'L4':
-                    for exid, popularity in data:
-                        q = "UPDATE eg_sections SET popularity=$1 WHERE ID=$2;"
-                        await connection.execute(q, popularity, exid)
-                elif key == 'L5':
+               if key == 'L5':
                     for exid, popularity in data:
                         q = "UPDATE eg_test_meta SET popularity=$1 WHERE ID=$2;"
                         await connection.execute(q, popularity, exid)
@@ -1184,7 +1160,7 @@ class UpdateAjaxL0(BaseHandler):
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                     WHERE EE.level=0
-                    ORDER BY EE.popularity;
+                    ORDER BY EES.popularity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL0 ajax.")
@@ -1203,7 +1179,7 @@ class UpdateAjaxL1(BaseHandler):
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                     WHERE EE.parent_id=$1 AND EE.level=1
-                    ORDER BY EE.popularity;
+                    ORDER BY EES.popularity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L0_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL1 ajax.")
@@ -1222,7 +1198,7 @@ class UpdateAjaxL2(BaseHandler):
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                     WHERE EE.parent_id=$1 AND EE.level=2
-                    ORDER BY EE.popularity;
+                    ORDER BY EES.popularity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
@@ -1244,7 +1220,7 @@ class UpdateAjaxL3(BaseHandler):
                     FROM eg_sections AS ES
                     INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     WHERE ES.exam_id=$1 AND ES.level=3 AND ES.origin_wl_id = ANY($2::int[])
-                    ORDER BY ES.popularity;
+                    ORDER BY ESS.popularity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L2_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
@@ -1266,7 +1242,7 @@ class UpdateAjaxL4(BaseHandler):
                     FROM eg_sections AS ES
                     INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     WHERE ES.parent_id=$1 AND ES.origin_wl_id = ANY($2::int[])
-                    ORDER BY ES.popularity;
+                    ORDER BY ESS.popularity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L3_id), allowed_origin_wl_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")

@@ -93,6 +93,11 @@
         $scope.homeStripData = [];
         $scope.currentSearchTitle = "";
         $scope.currentSearchHref = "";
+        $scope.currentAffairsData = [];
+        $scope.singleCAdata = [];
+        $scope.allVerticalData = {};
+        $scope.verticalActiveL2 = [];
+        $scope.vCurrentL1Index = [];
 
         $scope.goToScroll = function () {
             var t = 100;
@@ -104,7 +109,11 @@
         $scope.load = function () {
             getFrontStripData(document.getElementById('homePageStripUrl').innerText);
             $scope.getOfferData();
+            $scope.getCurrentAffairsData();
             $scope.getData("GET", "/api/v1/ecatalog/L0", "all", 0);
+            if(location.host == 'testseries.javatpoint.com') {
+                $scope.getVerticalData();
+            }
         }
         $scope.getData = function (method, url, type, indexId) {
             $scope.homeAjaxLoading = true;
@@ -169,6 +178,13 @@
                 $scope.goToScroll();
             }
             l1Clicked = false;
+        }
+        $scope.getVerticalData = function () {
+            $scope.homeAjaxLoading = true;
+            $http.get('static/json/homepage_vertical_design/89.json').then(function(response) {
+                $scope.allVerticalData = response.data;
+                $scope.homeAjaxLoading = false;
+            });
         }
         $scope.examAjaxSearch = function (arg, e) {
             if (!arg) {
@@ -357,42 +373,99 @@
                 sHTML = '',
                 data = JSON.parse(html),
                 rawData = data.descendents;
-            // if (name != 'Mega Package') {
-            //     rawData = data.descendents[Object.keys(rawData)[0]];
-            //     for (var [key, value] of Object.entries(rawData)) {
-            //         var i = 1;
-            //         value.forEach(function(_, index) {
-            //             i = index + 1;
-            //         });
-            //         rHTML += `<li title="${key}">${key}(${i})</li>`;
-            //         var s_temp = sHTML + ', ' + key;
-            //         if(s_temp.length < 36) {
-            //             sHTML += ', ' + key;
-            //         }
-                    
-            //     }
-            // }
-            // else {
-                for (var [key, value] of Object.entries(rawData)) {
-                    var i = 1;
-                    for (var [key1, value1] of Object.entries(value)) {
-                        if (value1.length == 0) {
-                            i++;
-                        }
-                        else {
-                            value1.forEach(function(_, index) {
-                                i++;
-                            });
-                        }
+            for (var [key, value] of Object.entries(rawData)) {
+                var i = 1;
+                for (var [key1, value1] of Object.entries(value)) {
+                    if (value1.length == 0) {
+                        i++;
                     }
-                    rHTML += `<li title="${key}">${key}(${i})</li>`;
-                    var s_temp = sHTML + ', ' + key;
-                    if(s_temp.length < 36) {
-                        sHTML += ', ' + key;
+                    else {
+                        value1.forEach(function(_, index) {
+                            i++;
+                        });
                     }
                 }
-            // }
+                rHTML += `<li title="${key}">${key}(${i})</li>`;
+                var s_temp = sHTML + ', ' + key;
+                if(s_temp.length < 36) {
+                    sHTML += ', ' + key;
+                }
+            }
             return t_type ? sHTML.replace(', ', '') : rHTML;
+        };
+        $scope.getCurrentAffairsData = function() {
+            $http.get('/api/v1/current_affairs/homepage').then(function(response){
+                var data = response.data.result.data;
+                for(var i=0; i<data.length; i++) {
+                    data[i][2] = JSON.parse(data[i][2]);
+                }
+                $scope.currentAffairsData = data;
+                $timeout(function() {
+                    var showChar = 100;
+                    var ellipsestext = "...";
+                    var moretext = "more";
+                    var lesstext = "less";
+                    $('.more').each(function() {
+                        var content = $(this).html();
+                        if(content.length > showChar) {
+                            var c = content.substr(0, showChar);
+                            var h = content.substr(showChar-1, content.length - showChar);
+
+                            var html = c + '<span class="moreellipses">' + ellipsestext+ '&nbsp;</span><span class="CAf_morecontent"><span>' + h + '</span>&nbsp;&nbsp;<a href="" class="morelink">' + moretext + '</a></span>';
+                            $(this).html(html);
+                        }
+                    });
+                    $(".morelink").click(function(){
+                        if($(this).hasClass("less")) {
+                            $(this).removeClass("less");
+                            $(this).html(moretext);
+                        } else {
+                            $(this).addClass("less");
+                            $(this).html(lesstext);
+                        }
+                        $(this).parent().prev().toggle();
+                        $(this).prev().toggle();
+                        return false;
+                    });
+                    $('.desktop_GkSlide').slick({
+                        autoplay: true,
+                        autoplaySpeed: 3000,
+                        speed: 1000,
+                        arrows: false
+                    });
+                    $('.CurrentAff_Slider > .MS-controls > .MS-left').click(function(){
+                        $('.desktop_GkSlide').slick('slickPrev');
+                    });
+                    $('.CurrentAff_Slider > .MS-controls > .MS-right').click(function(){
+                        $('.desktop_GkSlide').slick('slickNext');
+                    });
+                
+                    $(".TS_socialShare").hover(function() {
+                        $(this).children().eq(1).css('visibility', 'visible');
+                    }, function () {
+                        $(this).children().eq(1).css('visibility', 'hidden');
+                    });
+                }, 500);
+            }, function(error) {
+                console.log(error);
+            });
+        };
+        $scope.getUsableDate = function(arg) {
+            var d = new Date(arg);
+            var options = {year: 'numeric', month: 'long', day: 'numeric'};
+            return d.toLocaleDateString("en-IN", options);
         }
+        $scope.openCApopUp = function (index) {
+            $('.desktop_GkSlide').slick("slickPause");
+            $scope.singleCAdata = $scope.currentAffairsData[index];
+        }
+        $scope.closeCApopUp = function () {
+            $('.desktop_GkSlide').slick("slickPlay");
+        }
+        $(".TS_CAf_Modal").click(function(e) {
+            if (e.target.id == 'CAf_details_Modal') {
+                $('.desktop_GkSlide').slick("slickPlay");
+            }
+        });
     }]);
 })(angular);

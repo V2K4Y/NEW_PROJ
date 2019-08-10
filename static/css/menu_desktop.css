@@ -433,6 +433,9 @@ color: #b6261e;
   text-align: center;
   line-height: 41px;
   margin: 0 0 0 0;
+  font-size: 30px;
+  display: block;
+  line-height: 1.1;
 }
 .TS_code_enter_form .form-control {
   width: 70%;

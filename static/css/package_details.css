@@ -60,6 +60,7 @@ body{
     background: #f6f6f6;
     margin: 15px -15px 0;
     padding: 0 30px;
+    cursor: auto;
 }
 .Ts_paySeprator {
     position: absolute;
@@ -505,7 +506,7 @@ body{
         margin: 28px auto 20px;
     }
     .TS_Method_Tabs li {
-        height: 104px;
+        height: 108px;
         width: 110px;
         margin: 0px 9px 17px 9px;
     }
@@ -790,3 +791,86 @@ body{
     z-index: 2;
     right: 46px;
 }
+.special_offer_tab {
+    padding: 0 0px 20px 0;
+}
+
+@media (min-width:280px) and (max-width:767px){
+    .special_offer_tab {
+        padding: 0 0px 12px 0;
+    }
+    .offer_parent {
+        padding: 0 12px;
+    }
+    #paypal-button-container {
+        margin: -13px auto 35px;
+    }
+    .TS_Method_Tabs {
+        margin: 35px auto 15px;
+    }
+}
+@media (min-width: 300px) and (max-width: 350px){
+    .TS_pay_SignUp {
+        padding: 0 9px;
+    }
+}
+.TS_specialOff {
+    padding: 0 0 5px 5px;
+    background: #f6f6f6;
+ }
+ .S_offText_First img {
+    display: inline-block;
+    height: 20px;
+    width: 20px;
+    vertical-align: top;
+    margin-right: 5px;
+    margin-top: 3px;
+ }
+ .S_offText_First {
+    color: #979797;
+    font-size: 20px;
+ }
+ /* .S_offText_Second::before {
+    display: inline-block;
+    content: '';
+    -webkit-border-radius: .375rem;
+    border-radius: .375rem;
+    height: .6rem;
+    width: .6rem;
+    margin-right: .5rem;
+    background-color: #717171;
+    vertical-align: middle;
+ } */
+ .S_offText_Second {
+    color: #727272;
+    font-family: Roboto;
+    font-size: 15px;
+    margin: 0 0 10px 25px;
+ }
+ @media (min-width: 280px) and (max-width: 767px) {
+    .TS_specialOff {
+        padding: 0 15px 5px 15px;
+        background: #f6f6f6;
+        margin: 0 -15px 0 -15px;
+    }
+    .S_offText_First {
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
+    .S_offText_Second {
+        font-size: 12px;
+        margin: 0px 0 10px 9px;
+    }
+    .S_offText_First img {
+        height: 20px;
+        width: 20px;
+        margin-top: 0px;
+    }
+    .TS_paypal_add img {
+        margin: 10px auto 25px;
+        max-width: 100%;
+    }
+ }
+ .TS_paypal_add img {
+    margin: 25px auto 40px;
+ }
