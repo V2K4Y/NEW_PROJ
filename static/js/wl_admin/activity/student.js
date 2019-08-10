@@ -41,9 +41,8 @@ function loadGraphAndTableData(page_id = 1) {
         // Update graph only if its page 1
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
             var json_data = response.result.data;
-            var max_days_gap = getDaysGapBetweenDate(request_ds['from_date'], request_ds['to_date']);
             var only_primary_name = $('#xda_device').val() != 'android';
-            preparePlotlyGraphDataset(json_data, max_days_gap, only_primary_name);
+            preparePlotlyGraphDataset(json_data, only_primary_name);
             if(MULTI_LINE_PLOTLY_DS['data'].length) {
                 // Plot graph
                 createGraph();
@@ -111,7 +110,7 @@ function loadGraphAndTableData(page_id = 1) {
     }
 }
 
-function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary_name=true) {
+function preparePlotlyGraphDataset(api_response_data, only_primary_name=true) {
     /*
     Dataset is created in following steps:
         STEP 1: Club api response data by devicename and date: dataset_clubbed_by_device_and_date
@@ -158,7 +157,12 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
         'data': [],
         'total_value': 0,
     };
-
+    var from_date = null, to_date = null;
+    if(api_response_data.length) {
+        from_date = api_response_data[0][1];
+        to_date = api_response_data[api_response_data.length - 1][1];
+    }
+    var max_days_gap = getDaysGapBetweenDate(from_date, to_date);
     var unit = null;
     if (max_days_gap > 365) { unit = 'year'; }
     else if (max_days_gap > 31) { unit = 'month'; }
