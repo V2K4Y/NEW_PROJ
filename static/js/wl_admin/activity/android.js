@@ -32,7 +32,7 @@ function updateGlobalBarChartDataset(days) {
 
     return new Promise((resolve, reject) => $.get(url, (resp) => {
         var api_response = resp.result.data;
-
+        var total_install = 0, total_signup = 0;
         // Reject any app update that was done after the "oldest_app_install_report"
         // We are doing this because we wan't 1 uniforn line. Otherwise we might end up sending the last update time for all apps
         var package_index_in_dataset = {}, android_package_name = null;
@@ -66,8 +66,13 @@ function updateGlobalBarChartDataset(days) {
             array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
             array_handle[1] += node[1];
             array_handle[2] = array_handle[0]-array_handle[1];
+            total_signup += array_handle[1];                    // total signups for all devices
+            total_install += array_handle[0];                           // total installs for all devices
         });
 
+        function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
+        var signup_to_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
+        $("#signup_to_install_ratio").html(signup_to_install_ratio+'%');
         // Sort dataset for direct plotting
         sortBarChartDataset();
 
