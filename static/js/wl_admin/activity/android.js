@@ -73,6 +73,8 @@ function updateGlobalBarChartDataset(days) {
         function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
         var signup_to_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
         $("#signup_to_install_ratio").html(signup_to_install_ratio+'%');
+        $("#signup_to_install_ratio").parents('.card').fadeTo(400, 1);  // Show signup_to_install_ratio card
+
         // Sort dataset for direct plotting
         sortBarChartDataset();
 
