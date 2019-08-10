@@ -66,7 +66,7 @@ function updateGlobalBarChartDataset(days) {
             array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
             array_handle[1] += node[1];
             array_handle[2] = array_handle[0]-array_handle[1];
-            total_signup += array_handle[1];                    // total signups for all devices
+            total_signup += array_handle[1];                            // total signups for all devices
             total_install += array_handle[0];                           // total installs for all devices
         });
 
