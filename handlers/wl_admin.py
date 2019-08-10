@@ -575,9 +575,10 @@ class TaxonomyCreateL5(BaseHandler):
             '''
             This implies a normal test creation via WL Admin dashboard.
             It will not be visible, until the its explicitly marked by team to be published.
+            By default its in the state of "In Review"
             '''
             origin_source = str(self.current_user)
-            test_visible = False
+            test_visibilty = 7
         else:
             '''
             This belong to API input as "origin_source" argument was explicitly passed.
@@ -592,7 +593,7 @@ class TaxonomyCreateL5(BaseHandler):
             # CHECK 1: L4 id should be numeric
             if origin_source.isdigit():
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
-            test_visible = True
+            test_visibilty = 9
 
         # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
         if enable_optional_sec:
@@ -745,8 +746,8 @@ class TaxonomyCreateL5(BaseHandler):
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visible, lang_supported) VALUES($1, $2, $3, $4, $5);"
-                await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visible, escape.json_encode(lang_supported))
+                q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported) VALUES($1, $2, $3, $4, $5);"
+                await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.
         # In case you modify it please update the logic in that place as well.
@@ -2132,7 +2133,7 @@ class ajaxCW_Homepage(BaseHandler):
                                         SELECT ET.section_id, COUNT(*) AS total
                                         FROM eg_tests AS ET
                                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                                        WHERE ETM.visible = true
+                                        WHERE ETM.visibility = 9
                                         GROUP BY ET.section_id
                                     ) AS L5 ON L4.ID = L5.section_id
                                     WHERE L4.exam_id = $1
@@ -3246,7 +3247,7 @@ class ajaxPublishPending(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
-                    WHERE ETM.origin_wl_id=$1 AND ETM.visible=false
+                    WHERE ETM.origin_wl_id=$1 AND ETM.visibility=7
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, self.eg_hosttable_prefix)
@@ -3261,7 +3262,7 @@ class ajaxPublishPending(BaseHandler):
             updated = None
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_test_meta SET visible=true WHERE ID=$1 AND origin_wl_id=$2 RETURNING ID;"
+                    q = "UPDATE eg_test_meta SET visibility=9 WHERE ID=$1 AND origin_wl_id=$2 RETURNING ID;"
                     updated = await connection.fetchval(q, int(l5_id), self.eg_hosttable_prefix)
                     if updated is not None:
                         return self.write("1")

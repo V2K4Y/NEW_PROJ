@@ -94,8 +94,14 @@ To store meta data of tests
     • origin_wl_id
         The whitelabel client id who owns it. This decides the visibility of a test in a domain.
         Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
-    • visible
-        If set to false the test won't be visible to general users.
+    • visibility
+        This column decides the visibility of the tests. Tests can be in the below levels of visibility:
+            1. Published    : Not displayed to user
+                              visibility - 9
+            2. In Review    : Test just uploaded and is under review. It will not be displayed to user.
+                              visibility - 7
+            3. Archieve     : Test just kept for historical purpose
+                              visibility - 5
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
         Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
@@ -106,7 +112,7 @@ CREATE TABLE eg_test_meta (
     lang_supported VARCHAR(45) NOT NULL,
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
-    visible BOOLEAN NOT NULL DEFAULT TRUE,
+    visibility NUMERIC(1) NOT NULL DEFAULT 9,
     origin_source VARCHAR(5),
     origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,

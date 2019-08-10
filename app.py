@@ -152,7 +152,6 @@ class Application(tornado.web.Application):
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/user_create", handlers.admin.UserCreate),
-            (r"/admin/testmeta_edit", handlers.admin.TestMetaEdit),
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
@@ -191,7 +190,6 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxL5_SectionMarks", handlers.admin.UpdateAjaxL5_SectionMarks),
             (r"/admin/updateAjaxQuePreload", handlers.admin.updateAjaxQuePreload),
             (r"/admin/updateAjaxL5_SectionQuestion", handlers.admin.UpdateAjaxL5_SectionQuestion),
-            (r"/admin/updateAjaxTestMeta", handlers.admin.UpdateAjaxTestMeta),
             (r"/admin/updateAjaxTaxonomyReorder", handlers.admin.updateAjaxTaxonomyReorder),
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
