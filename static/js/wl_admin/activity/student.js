@@ -119,6 +119,9 @@ function preparePlotlyGraphDataset(api_response_data, only_primary_name=true) {
 
     var from_date = null, to_date = null;
     if(api_response_data.length) {
+        // max_days_gap is calculated from api_response_data as calculating it from filter data is not feasible in the case when date_filter is empty.
+        // Also calculating it from api_response_data will show clear information in the graph, i.e., the graph be less clustered and show info for only 
+        // that timeline for which the data will be available
         from_date = api_response_data[0][1];
         to_date = api_response_data[api_response_data.length - 1][1];
     }
