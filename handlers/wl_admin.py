@@ -2932,7 +2932,20 @@ class ajaxCoupons(BaseHandler):
     async def get(self):
         action = self.get_argument('action')
 
-        if action == "get_coupon_status_data":
+        if action == 'get_coupon_usage_graph_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DATE_TRUNC('week', PT.date_created)::TEXT AS truncated_date, COUNT(PT.coupon_id)
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE PT.coupon_id IS NOT NULL
+                    GROUP BY  truncated_date
+                    ORDER BY truncated_date DESC;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q)
+                data = [(_['truncated_date'], _['count']) for _ in res] 
+            self.write_api_response(data)
+
+        elif action == "get_coupon_status_data":
             # This is used to get the "Total Coupons Purchased (TC)" and "Currently Available Coupons (AC)"
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -3087,6 +3100,31 @@ class ajaxCoupons(BaseHandler):
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, payment_response['msg'])
+
+        elif action == "get_available_coupon":
+            # Data for available coupon will be calculated after processing response of coupon_usage api
+            # For each date of coupon_usage_ds, we calculate number of available coupon
+            # Number of dates will never exceed 30 in any case. 
+            dates = escape.json_decode(self.request.body)
+            date_format = 'YYYY-MM-DD'
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(Coupon.id)
+                    FROM eg_%s_coupons AS coupon 
+                    WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
+                    coupon.id NOT IN (
+                        SELECT coupon_id 
+                        FROM eg_%s_payment_transactions AS payment
+                        WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
+                    );
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                available_coupon = []
+                for date in dates:
+                    res = await connection.fetchval(q, date, date_format)
+                    available_coupon.append(res or 0)
+            response_ds = { 'available_coupon': available_coupon }
+            self.write_api_response(response_ds)
 
 
 async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
