@@ -71,6 +71,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var sec = Math.floor(sec_ - (min*60));
 		return min + " Min " + ((sec>0) ? sec + " Sec": "");
 	}
+	$scope.categoryPopupStatus = false;
 	$scope.show_name = "";
 	$scope.zero_test = 0;
 	$scope.all_test = {};
@@ -176,6 +177,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
+					$scope.quest_paper_tab_button = true;
 					if($location.search().id) {
 						var searchId = $location.search().id;
 						var L3IndexId = $scope.all_test.L3.findIndex(akey => akey.id == searchId);
@@ -229,6 +231,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.ajaxLoading = true;
 			$scope.get_test_details("GET", next_url, sub_name);
 		}
+		$scope.toggleCategoryPopUp();
 	}
 
 	$scope.check_l5_zero = function () {
@@ -276,6 +279,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	
 	$scope.close_pk = function(){
 		$scope.pk = false;
+	}
+	$scope.toggleCategoryPopUp = function () {
+		$scope.categoryPopupStatus = !$scope.categoryPopupStatus;
 	}
 
 	$scope.load_packages = function (arg) {
