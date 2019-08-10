@@ -224,9 +224,12 @@ class Application(tornado.web.Application):
             # SSO Public use apis
             (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage)
         ]
-        tornado.web.Application.__init__(self, handlers=routes, **config)
+        super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
-        self.listen(port, address='127.0.0.1')
+        http_server = self.listen(port, address='127.0.0.1')
+        # Set "xheaders" as true. Currently we are using this so that the over-write behaviour on "remote_ip" can be done
+        # using the request headers present "X-Real-Ip" / "X-Forwarded-For". This is important as in our architecture Tornado sits behind a proxy server
+        http_server.xheaders = True
 
 
 async def init():
