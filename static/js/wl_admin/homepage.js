@@ -50,6 +50,8 @@ function updateHomepageElements(days) {
         directDrawPieChart('free_tests_attempted_distribution');                    // Pie-Chart
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));        // Single-card
         $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));        // Single-card
+        $('#user_count').parents('.card').fadeTo(400, 1);                           // Show user_count card
+        $('#exam_count').parents('.card').fadeTo(400, 1);                           // Show Exam count card
     });
 }
 
