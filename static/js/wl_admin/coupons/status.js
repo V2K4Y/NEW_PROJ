@@ -112,46 +112,28 @@ function drawCouponUsageGraph() {
 function drawCouponUsageLineChart(unit, date_format) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     // Showing graph initially makes the graph animation visible
-    $("#coupon_usage_graph").fadeTo(500, 1);
     $('#coupon_usage_graph .canvasAreaWrapper').fadeIn();      // Show canvas
     $('#coupon_usage_graph .no_data').hide();                  // Hide no-data message
     if (LINE_CHART_INSTANCE != null) {
         // To update the current graph, its important to destroy the original
         LINE_CHART_INSTANCE.destroy();
     }
-    /*
-    Also the width of graph has to be adjusted to prevent too much cluttering of points.
-    And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
-        1. Squeezing away the width when point are very low
-        2. Prevents adding scrollbar when not required
-    Regarding height we explicitly set it, to ensure a consistent look.
-    */
-    var width = LINE_CHART_DATASETS.coupon_usage['data'].length;
     var labels = LINE_CHART_DATASETS.coupon_usage['date'];
     var datasets =  [
         {
             "label": "Coupon Usage",
             "data": LINE_CHART_DATASETS.coupon_usage['data'],
             "fill": false,
-            "borderColor": "rgb(75, 192, 192)",
+            "borderColor": "#ff6384",
         }, 
         {
             "label": "Available Coupons",
             "data":  LINE_CHART_DATASETS.available_coupon['data'],
             "fill": false,
-            "borderColor": "#fe5a1d",
+            "borderColor": "#36a2eb",
         },
     ];
 
-    var points_area_constant = 10;
-    var canvass_width = points_area_constant * width;
-    var container_width = $('#coupon_usage_graph').width();
-    if (canvass_width > container_width) {
-        $('#coupon_usage_graph .canvasAreaWrapper').css('width', canvass_width);
-    } else {
-        // This is also important when graph is re-drawn, so that original bigger width can be reduced
-        $('#coupon_usage_graph .canvasAreaWrapper').css('width', container_width);
-    }
     // Explicit height setting
     $('#coupon_usage_graph canvas').prop('height', 200);
     // Prepare chart
@@ -184,6 +166,7 @@ function drawCouponUsageLineChart(unit, date_format) {
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
+    $("#coupon_usage_graph").fadeTo(500, 1);    // Show Card
 }
 
 function getCouponStatus() {
