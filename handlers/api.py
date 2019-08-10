@@ -1526,6 +1526,8 @@ class Signup_ST1(BaseHandler):
         mobile_no = await self.sanitize_input(data["phone"])
         if 'email' in data:
             email = await self.sanitize_input(data["email"])
+            # saving email in lower format
+            email = email.lower()
         else:
             '''
             Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
@@ -1681,6 +1683,8 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
         FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
         FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+        # saving email in lower format
+        email_r = email_r.lower()
 
         # Ensure token authenticity with back-end server
         params = dict()
@@ -1703,7 +1707,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
-                        user_data = await connection.fetchrow(q, email_r.lower())
+                        user_data = await connection.fetchrow(q, email_r)
                         if not user_data:
                             # If user doesn't exist, then we need their phone number. This would require a partial signup flow
                             hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
