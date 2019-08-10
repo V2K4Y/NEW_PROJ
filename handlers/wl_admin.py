@@ -3038,6 +3038,9 @@ class ajaxCoupons(BaseHandler):
                     return self.write_api_response("", False, payment_response['msg'])
 
         elif action == "get_available_coupon":
+            # Data for available coupon will be calculated after processing response of coupon_usage api
+            # For each date of coupon_usage_ds, we calculate number of available coupon
+            # Number of dates will never exceed 30 in any case. 
             dates = escape.json_decode(self.request.body)
             date_format = 'YYYY-MM-DD'
 
