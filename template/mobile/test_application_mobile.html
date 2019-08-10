@@ -63,7 +63,7 @@
 				<div class="Mobins_firstPage" ng-if="ins_step == 0">
 					<div class="MobQsIns_head">
 						<div class="MobQsIns_text">
-                            <p class="MobQsGen_ins" ng-if="viewLangINS=='ENG'"><ins>General Instructions:</ins></p>
+                            <p class="MobQsGen_ins" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'"><ins>General Instructions:</ins></p>
                             <p class="MobQsGen_ins" ng-if="viewLangINS=='HIN'"><ins>सामान्य निर्देश:</ins></p>
                             <p class="MobQsGen_ins" ng-if="viewLangINS=='TEL'"><ins>సాధారణ సూచనలు:</ins></p>
                             <p class="MobQsGen_ins" ng-if="viewLangINS=='BEN'"><ins>সাধারণ নির্দেশনা:</ins></p>
@@ -75,10 +75,11 @@
 								<option value="HIN">हिन्दी</option>
                                 <option value="TEL" ng-show="confAlang('TEL')">తెలుగు</option>
                                 <option value="BEN" ng-show="confAlang('BEN')">বাংলা</option>
+                                <option value="MAR" ng-show="confAlang('MAR')">मराठी</option>
 						 	 </select>
 						</div>
 					</div>
-					<div class="MobQsIns_notes" ng-if="viewLangINS=='ENG'">
+					<div class="MobQsIns_notes" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">
                         <ol class="ts_inst_list">
                             <li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
                             <li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
@@ -260,17 +261,18 @@
                                 <option value="HIN">हिन्दी</option>
                                 <option value="TEL" ng-show="confAlang('TEL')">తెలుగు</option>
                                 <option value="BEN" ng-show="confAlang('BEN')">বাংলা</option>
+                                <option value="MAR" ng-show="confAlang('MAR')">मराठी</option>
 						 	</select>
 						</div>
 					</div>
 					<div class="Second_MobQs_instruction" id="scrollTableDiv">
-                        <p class="ques_heading_text" ng-if="viewLangINS=='ENG'">Read the following instructions carefully.</p>
+                        <p class="ques_heading_text" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">Read the following instructions carefully.</p>
                         <p class="ques_heading_text" ng-if="viewLangINS=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
                         <p class="ques_heading_text" ng-if="viewLangINS=='TEL'">కింది సూచనలను జాగ్రత్తగా చదవండి.</p>
                         <p class="ques_heading_text" ng-if="viewLangINS=='BEN'">নিম্নলিখিত নির্দেশাবলী মনোযোগ সহকারে পড়ুন।</p>
                         <div class="MobQs_tableControl">
                             <table class="table table-bordered MobQsIns_marks_table">
-                                <thead ng-if="viewLangINS=='ENG'">
+                                <thead ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">
                                     <tr>
                                         <th>Sr No.</th>
                                         <th>Section Name</th>
@@ -366,7 +368,7 @@
                         </div>
                         <!-- <b class="table-arrow table-left-arrow" id="leftArrow"><i class="fa fa-angle-left"></i></b>
 						<b class="table-arrow table-right-arrow" id="rightArrow"><i class="fa fa-angle-right"></i></b> -->
-						<ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
+						<ol class="ts_inst_list" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">
                             <li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
                             <li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
                             <li class="default_lang_text" ng-if="test_data.sec_timing">However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame.</li>
@@ -406,17 +408,17 @@
                         </ol>
 					</div>
 					<div class="MobN_Qs_startExam">
-						<div class="MobN_lg"><span ng-if="viewLangINS=='ENG'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span><span ng-if="viewLangINS=='TEL'">మీ డిఫాల్ట్ భాషను ఎంచుకోండి</span><span ng-if="viewLangINS=='BEN'">আপনার ডিফল্ট ভাষা বেছে নিন</span> &nbsp;
+						<div class="MobN_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span><span ng-if="viewLangINS=='TEL'">మీ డిఫాల్ట్ భాషను ఎంచుకోండి</span><span ng-if="viewLangINS=='BEN'">আপনার ডিফল্ট ভাষা বেছে নিন</span> &nbsp;
 							<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
                                 <option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 			      			</select>
 	      				</div>
-	      				<p class="MobD_lang_text" ng-if="viewLangINS=='ENG'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
+	      				<p class="MobD_lang_text" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">Please note all questions will appear in your default language. This language can be changed for a particular question later on.</p>
                         <p class="MobD_lang_text" ng-if="viewLangINS=='HIN'">कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।</p>
                         <p class="MobD_lang_text" ng-if="viewLangINS=='TEL'">దయచేసి మీ డిఫాల్ట్ భాషలో అన్ని ప్రశ్నలు కనిపిస్తాయని దయచేసి గమనించండి. తర్వాత ఒక ప్రత్యేక ప్రశ్న కోసం ఈ భాషను మార్చవచ్చు.</p>
 						<p class="MobD_lang_text" ng-if="viewLangINS=='BEN'">দয়া করে নোট করুন যে সমস্ত প্রশ্ন আপনার ডিফল্ট ভাষায় প্রদর্শিত হবে। এই ভাষাটি পরে কোনও নির্দিষ্ট প্রশ্নের জন্য পরিবর্তন করা যেতে পারে।</p>
                         <label class="MobN_Qs_cnfrm_text">
-                            <span ng-if="viewLangINS=='ENG'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
+                            <span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.</span>
                             <span ng-if="viewLangINS=='HIN'">मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।</span>
                             <span ng-if="viewLangINS=='TEL'">దయచేసి మీ డిఫాల్ట్ భాషలో అన్ని ప్రశ్నలు కనిపిస్తాయని దయచేసి గమనించండి. తర్వాత ఒక ప్రత్యేక ప్రశ్న కోసం ఈ భాషను మార్చవచ్చు.</span>                       
                             <span ng-if="viewLangINS=='BEN'">আমি নির্দেশাবলী পড়েছি এবং বুঝতে পেরেছি। আমি ঘোষণা করছি যে আমার কাছে মোবাইল ফোন, ব্লুটুথ ডিভাইস ইত্যাদি কোনও নিষিদ্ধ সামগ্রী নেই । আমি সম্মত হচ্ছি যে যদি আমি এই নির্দেশাবলীর অনুসরণ না করি সেক্ষেত্রে আমি এই পরীক্ষা থেকে যে কোনও শাস্তিমূলক ব্যবস্থার দায়বদ্ধ থাকব এবং / অথবা ভবিষ্যতের পরীক্ষা / পরীক্ষাগুলির নিষেধাজ্ঞার অন্তর্ভুক্ত থাকতে পারি।</span>
@@ -589,7 +591,7 @@
             </div>
             <div class="MobQs_ins_scroll" ng-show="insideInstruction">
                 <div class="Mobins_firstPage" ng-show="instructionPage == 1">
-                    <div class="MobQsIns_notes" ng-if="viewLangINS=='ENG'">
+                    <div class="MobQsIns_notes" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">
                         <ol class="ts_inst_list">
                             <li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
                             <li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
@@ -764,12 +766,12 @@
                 </div>
                 <div class="Mobins_secondPage" ng-show="instructionPage == 2">
                     <div class="Second_MobQs_instruction" style="height:100%;">
-                        <p class="ques_heading_text" ng-if="viewLangINS=='ENG'">Read the following instructions carefully.</p>
+                        <p class="ques_heading_text" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">Read the following instructions carefully.</p>
                         <p class="ques_heading_text" ng-if="viewLangINS=='HIN'">निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।</p>
                         <p class="ques_heading_text" class="ques_heading_text" ng-if="viewLangINS=='TEL'">కింది సూచనలను జాగ్రత్తగా చదవండి.</p>
                         <div class="MobQs_tableControl">
                             <table class="table table-bordered MobQsIns_marks_table">
-                                <thead ng-if="viewLangINS=='ENG'">
+                                <thead ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">
                                     <tr>
                                         <th>Sr No.</th>
                                         <th>Section Name</th>
@@ -849,7 +851,7 @@
                                 </div>
                             </div> -->
                         </div>
-                        <ol class="ts_inst_list" ng-if="viewLangINS=='ENG'">
+                        <ol class="ts_inst_list" ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">
                             <li>Total duration of the examination is <span ng-bind="min_converter(test_data['test_time'])"></span> .</li>
                             <li>Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.</li>
                             <li class="default_lang_text" ng-if="test_data.sec_timing">However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame.</li>
