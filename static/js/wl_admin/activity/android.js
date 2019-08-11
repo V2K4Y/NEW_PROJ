@@ -33,8 +33,9 @@ function updateGlobalBarChartDataset(days) {
     return new Promise((resolve, reject) => $.get(url, (resp) => {
         var api_response = resp.result.data;
         var total_install = 0, total_signup = 0;
-        // Reject any app update that was done after the "oldest_app_install_report"
-        // We are doing this because we wan't 1 uniforn line. Otherwise we might end up sending the last update time for all apps
+
+        // In the below case its gauaranteed by the API call thet a package name will occur only ones
+        // Hence we directly keep appending at the back.
         var package_index_in_dataset = {}, android_package_name = null;
         $.each(api_response['user_installs'], (_, node) => {
             android_package_name = node[0].split('.')[2];
@@ -54,6 +55,7 @@ function updateGlobalBarChartDataset(days) {
             return null;
         }
 
+        // In the below case, a package name can occur twice. Hence we need to aggregate data by accessing the old entry as well.
         var array_handle = null;
         $.each(api_response['user_signups'], (_, node) => {
             android_package_name = xdaDeviceNameToPackageName(node[0]);

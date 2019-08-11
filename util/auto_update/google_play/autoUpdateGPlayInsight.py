@@ -115,12 +115,29 @@ def getCurrentUTCTime():
     return datetime.utcnow().replace(tzinfo=timezone.utc)
 
 
+def getFileLastModifiedDelayInHours(fpath):
+    from datetime import datetime
+    curr_time = datetime.utcnow()
+    file_modified_time = datetime.utcfromtimestamp(os.path.getmtime(fpath))
+    time_delta = curr_time - file_modified_time
+    hours = round(time_delta.days*24 + time_delta.seconds/3600)
+    return hours
+
+
 def runComd(cmd):
+    ###############################################################
+    # Cache file will only be used if the gap from last modified date is less than "MAX_CACHE_AGE_IN_HOURS"
+    # This acts as a preventive measure for repetitive downloading same files. Hence old cache files will get invalidated.
+    MAX_CACHE_AGE_IN_HOURS = 2
+    ###############################################################
+
     cache_file = "%s/%s.cache" % (CACHE_DUMP_FOLDER, md5(cmd.encode()).hexdigest()[:10])
     cache_file = cache_file.replace('\\', '/')      # This just helps to use the cache between: Unix & Windows
     if os.path.exists(cache_file):
-        with open(cache_file, 'rb') as f:
-            return f.read()
+        # Check if cache is old enough to be avoided
+        if getFileLastModifiedDelayInHours(cache_file) < MAX_CACHE_AGE_IN_HOURS:
+            with open(cache_file, 'rb') as f:
+                return f.read()
 
     # Wait for process termination
     proc = Popen(cmd, shell=True, stdout=PIPE)
