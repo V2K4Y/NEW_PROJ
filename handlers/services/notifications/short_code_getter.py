@@ -87,7 +87,18 @@ async def EVE_USER_SIGNUP_BY_user_id(connection, eg_hosttable_prefix, user_id):
     """ Get `USER_SIGNUP` event shortcodes using `user_id` """
     q = "SELECT date_created FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
     date_created = await connection.fetchval(q, user_id)
-    return {'signup_datetime':  datetime_Readable(datetime_UTC_ToLocal(date_created))}
+    q = '''
+        SELECT x1.total_exams AS total_exams, x2.total_tests AS total_tests FROM
+        (SELECT COUNT(1) AS total_exams FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=2) AS x1,
+        (SELECT COUNT(1) as total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id) AS x2;
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+    test_exams = await connection.fetchrow(q)
+    DS = {
+        'signup_datetime': datetime_Readable(datetime_UTC_ToLocal(date_created)),
+        'company_exams_count': str(test_exams['total_exams']),
+        'company_tests_count': str(test_exams['total_tests'])
+    }
+    return DS
 
 async def EVE_TEST_COMPLETE_BY_report_id(connection, eg_hosttable_prefix, report_id):
     """ Get `TEST_COMPLETE` event shortcodes using `report_id` """

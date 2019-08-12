@@ -6,7 +6,7 @@ from .registered_notifications import (
 )
 
 from .registered_delivery_agents import (
-    delivery_GMAIL, delivery_sendPulse
+    delivery_GMAIL, delivery_sendPulse, delivery_awsSES
 )
 
 from os import getenv
@@ -30,6 +30,7 @@ NOTIFICATIONS['NOTIFICATION_DASHBOARD_USERCREATION_USER'] = NOTIFICATION_DASHBOA
 DELIVERY_AGENTS = dict()
 DELIVERY_AGENTS[0] = delivery_GMAIL
 DELIVERY_AGENTS[1] = delivery_sendPulse
+DELIVERY_AGENTS[2] = delivery_awsSES
 ####################################################################################################################
 
 ####################################################################################################################
