@@ -1173,12 +1173,13 @@ class MyTestsAttempted(BaseHandler):
 
                     # Get data of packages bought
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id
+                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id AS pack_id
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
+                        LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
                         WHERE PT.user_id=$1
                         ORDER BY PT.date_created DESC;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     bought = await connection.fetch(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
 
@@ -1210,9 +1211,9 @@ class MyTestsAttempted(BaseHandler):
                 'bought': ['Packages Bought', []],
                 'offline_purchases': ['Offline Purchases', []]
             }
-            # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
+            # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details] 'pack_expired']
             for x in bought:
-                DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
+                DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], [], True if x['pack_id'] else False])
 
             # For pending purchases done through offline mode DS
             for x in pending_purchases:
