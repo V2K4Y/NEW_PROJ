@@ -3267,6 +3267,23 @@ class ajaxPublishPending(BaseHandler):
 
 class ajaxPaymentActivity(BaseHandler):
     @userLevel5
+    async def get(self):
+        action = self.get_argument('action')
+        if action == '30_days_report':
+            # Fetch last 30 days payment details
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    WHERE PT.coupon_id IS NULL AND PT.date_created > current_date - interval '30 day'
+                    ORDER BY PT.date_created DESC
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q)
+            DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['xda_device']] for _ in results]
+        self.write_api_response(DS)
+    @userLevel5
     async def post(self):
         action = self.get_argument('action')
         '''
