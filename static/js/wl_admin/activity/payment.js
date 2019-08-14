@@ -143,15 +143,15 @@ function get30DaysPaymentReport() {
 
         // Check if the element is already in DOM
         if (!document.getElementById("csvHiddenLink")) {
-            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');               // Need to append a hidden link in present DOM
+            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
         }
         var hiddenElement = document.getElementById("csvHiddenLink");
-        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);  // Add the string formated payment data into the href in encoded URI format
+        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
         hiddenElement.target = '_blank';
-        hiddenElement.download = 'payment_report_last_30_days.csv';               // File name
-        hiddenElement.click();                                                    // Auto click the hidden link to generate the CSV file
+        hiddenElement.download = 'payment_report_last_30_days.csv';                         // File name
+        hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
     }).fail(function() {
-        generateAlert(false, 'Unable to download!');
+        generateAlert(false, 'You are not allowed to download!');
     });
 }
 
