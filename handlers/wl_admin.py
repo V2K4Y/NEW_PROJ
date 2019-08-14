@@ -3279,10 +3279,11 @@ class ajaxPaymentActivity(BaseHandler):
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     WHERE PT.coupon_id IS NULL AND PT.date_created > current_date - interval '30 day'
                     ORDER BY PT.date_created DESC
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q)
             DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['xda_device']] for _ in results]
         self.write_api_response(DS)
+
     @userLevel5
     async def post(self):
         action = self.get_argument('action')
