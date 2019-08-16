@@ -158,7 +158,7 @@
 		
 		$scope.load = function () {
 			if($location.host() == 'recruitment.edugorilla.com') {
-				$scope.specialHost = true;
+				$scope.specialHost = false;
 				$scope.security = true;
 			}
 			if ($location.search().render == 'test_mode') {
@@ -167,9 +167,6 @@
 			fetchLang();
 			$scope.get_user_details("GET", "/api/v1/mytests/profilecard");
 			
-			/* 
-				Testing Code for Language Data
-			*/
 			fetchLangData();
 		}
 		
@@ -1121,9 +1118,7 @@
 		// Function to fetch Language Data JSON file
 		var fetchLangData = function () {
 			$http({method:'GET',url:'/static/json/languages_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
-				// $scope.allLang = Object.values(response.data);
 				$scope.all_lang_instructions = response.data;
-				// console.log($scope.all_lang_instructions);
 			});
 		}
 	}]);
