@@ -111,7 +111,7 @@
 		$scope.warningCount = 0;
 		$scope.showWarningTimer = false;
 		$scope.onGoingTestSubmit = false;
-		$scope.specialHost = false;
+		$scope.specialHost = true;
 		$scope.currentSecIndex = 0;
 		$scope.questionTimer = "00:00";
 		$scope.allLang = [];
@@ -125,6 +125,8 @@
 		$scope.allImagesData = [];
 		$scope.optional_sec_error = false;
 		
+		$scope.all_lang_instructions = {}; //Instructions in all Language
+
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
@@ -163,7 +165,12 @@
 				$scope.test_mode = true;
 			}
 			fetchLang();
-            $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+			$scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+			
+			/* 
+				Testing Code for Language Data
+			*/
+			fetchLangData();
 		}
 		
 		$scope.changeDefaultLang = function(arg) {
@@ -1108,6 +1115,16 @@
 		}
 		$scope.close_optional_sec_error = function () {
 			$scope.optional_sec_error = false;
+		}
+
+
+		// Function to fetch Language Data JSON file
+		var fetchLangData = function () {
+			$http({method:'GET',url:'/static/json/languages_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
+				// $scope.allLang = Object.values(response.data);
+				$scope.all_lang_instructions = response.data;
+				// console.log($scope.all_lang_instructions);
+			});
 		}
 	}]);
 })(angular);
