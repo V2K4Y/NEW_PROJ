@@ -1273,7 +1273,11 @@ class ProfileUpdate(BaseHandler):
         city = await self.sanitize_input(self.get_body_argument("city"))
         state = await self.sanitize_input(self.get_body_argument("state"))
         coi = await self.sanitize_input(self.get_body_argument("coi"))
-        coi = [int(x) for x in coi.split(',')]
+        # course of interest (COI) empty or not
+        if coi:
+            coi = [int(x) for x in coi.split(',')]
+        else:
+            coi = []
         if self.request.files.get('profile_pic'):
             filehandle = self.request.files['profile_pic'][0]
             filename = filehandle['filename']
@@ -1303,7 +1307,8 @@ class ProfileUpdate(BaseHandler):
                     q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id=$1 AND meta_key='profile_pic';" % self.eg_hosttable_prefix
                     old_filename = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Checking old profile_pic usermata.")
-                    if old_filename:
+                    # checks old file exists or not
+                    if old_filename and os.path.exists("%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), old_filename)):
                         os.remove("%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), old_filename))
                         self.settings['log'].info(" >> Old profile picture deleted from disk.")
                     q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE user_id=$2 AND meta_key='profile_pic';" % self.eg_hosttable_prefix
