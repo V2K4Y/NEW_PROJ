@@ -6,7 +6,8 @@
 		$scope.go_fb_login_error_otp = "";
 		$scope.resent_fb_go = false;
 		$scope.resend_fb_go_msg = "";
-		$scope.fb_go_otp_verified = false;
+        $scope.fb_go_otp_verified = false;
+        $scope.forgot_pwd_error_msg = "";
         $scope.load = function () {
             $scope.loadder();
         }
@@ -59,6 +60,7 @@
             }
         }
         $scope.send_otp = function (){
+            $scope.forgot_pwd_error_msg = ''; 
             phone = $scope.phone_no;
             $scope.rot = 1;
             $scope.s = '';
@@ -72,6 +74,10 @@
                         set_timer(60);
                     }
                     $scope.rot = 0;
+                }
+                else{
+                    $scope.rot = 0;
+                    $scope.forgot_pwd_error_msg = data.msg;
                 }
             },
             function(error) {

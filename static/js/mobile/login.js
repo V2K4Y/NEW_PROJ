@@ -52,6 +52,7 @@
             }
         }
         $scope.send_otp = function (){
+            $scope.forgot_pwd_error_msg = ''; 
             phone = $scope.phone_no;
             $scope.rot = 1;
             $scope.s = '';
@@ -65,6 +66,10 @@
                         set_timer(60);
                     }
                     $scope.rot = 0;
+                }
+                else{
+                    $scope.rot = 0;
+                    $scope.forgot_pwd_error_msg = data.msg;
                 }
             },
             function(error) {
