@@ -224,15 +224,15 @@
 		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="testSeies_head">
 		{% else %}
-		<div class="testSeies_head" style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});">
+		<div class="testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
 		{% end %}
 			<div class="container">
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<h3 class="tst_banner_text">Save your study time upto 40%</h3>
 				{% else %}
-				<h3 class="tst_banner_text">{{ r_data['homepage_masthead']['tagline'] }}</h3>
+				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
 				{% end %}
-				<div class="row tst_explore_text">
+				<div class="row tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
 						<p>Perform</p>
 					</div>
