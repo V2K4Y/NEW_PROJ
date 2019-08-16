@@ -111,7 +111,7 @@
 		$scope.warningCount = 0;
 		$scope.showWarningTimer = false;
 		$scope.onGoingTestSubmit = false;
-		$scope.specialHost = true;
+		$scope.specialHost = false;
 		$scope.currentSecIndex = 0;
 		$scope.questionTimer = "00:00";
 		$scope.allLang = [];
@@ -158,7 +158,7 @@
 		
 		$scope.load = function () {
 			if($location.host() == 'recruitment.edugorilla.com') {
-				$scope.specialHost = false;
+				$scope.specialHost = true;
 				$scope.security = true;
 			}
 			if ($location.search().render == 'test_mode') {
