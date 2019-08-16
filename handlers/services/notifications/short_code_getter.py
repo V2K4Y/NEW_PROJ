@@ -85,18 +85,18 @@ async def AUD_AFFILIATE_BY_payment_transaction_id(connection, eg_hosttable_prefi
 
 async def EVE_USER_SIGNUP_BY_user_id(connection, eg_hosttable_prefix, user_id):
     """ Get `USER_SIGNUP` event shortcodes using `user_id` """
-    q = "SELECT date_created FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
-    date_created = await connection.fetchval(q, user_id)
     q = '''
-        SELECT x1.total_exams AS total_exams, x2.total_tests AS total_tests FROM
-        (SELECT COUNT(1) AS total_exams FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=2) AS x1,
-        (SELECT COUNT(1) as total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id) AS x2;
-        ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-    test_exams = await connection.fetchrow(q)
+        SELECT EU.date_created AS date_created, x1.total_exams AS total_exams, x2.total_tests AS total_tests FROM
+        eg_%s_users AS EU,
+        (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
+        (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2
+        WHERE ID=$1;
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+    res = await connection.fetchrow(q, user_id)
     DS = {
-        'signup_datetime': datetime_Readable(datetime_UTC_ToLocal(date_created)),
-        'company_exams_count': str(test_exams['total_exams']),
-        'company_tests_count': str(test_exams['total_tests'])
+        'signup_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
+        'company_exams_count': str(res['total_exams']),
+        'company_tests_count': str(res['total_tests'])
     }
     return DS
 
