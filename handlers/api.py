@@ -202,8 +202,8 @@ class EC_L0(BaseHandler):
                 res = await connection.fetch(q)
                 q = '''
                     SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                        (SELECT COUNT(1) AS total_exams FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=2) AS x1,
-                        (SELECT COUNT(1) as total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id) AS x2,
+                        (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
+                        (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2,
                         (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 stats = await connection.fetchrow(q)
@@ -1154,7 +1154,7 @@ class MyTestsAttempted(BaseHandler):
                     ) AS report ON report.test_id = test.ID
                     ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
                     ''' % self.eg_hosttable_prefix
-                attempted = await connection.fetch(q, self.current_user, offset)
+                user_attempted_tests = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
 
                 # Because we are using the same API call for serving packages bought, test-given, and offline purchase,
@@ -1162,45 +1162,45 @@ class MyTestsAttempted(BaseHandler):
                 if page_no == 1:
                     # Get total no of tests given by user
                     q = '''
-                        SELECT count(test.ID) FROM eg_tests AS test
+                        SELECT COUNT(1) FROM eg_tests AS test
                         INNER JOIN (
                             SELECT test_id FROM eg_%s_user_report
                             WHERE user_id=$1
                         ) AS report ON report.test_id = test.ID;
-                    ''' % self.eg_hosttable_prefix
+                        ''' % self.eg_hosttable_prefix
                     attempted_count = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
 
                     # Get data of packages bought
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id
+                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
+                        LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
                         WHERE PT.user_id=$1
                         ORDER BY PT.date_created DESC;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    bought = await connection.fetch(q, self.current_user)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    packages_bought = await connection.fetch(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
 
                     # Get any pending purchases made by user
                     q = '''
-                        SELECT OPS.id AS order_id, OPS.pay_type, EEPWC.pack_name, OPS.txnid, OPS.amount, OPS.status, OPS.date_created
+                        SELECT OPS.id AS order_id, OPS.pay_type, EEPWC.pack_name, OPS.txnid, OPS.amount::FLOAT, OPS.status::INTEGER, OPS.date_created
                         FROM eg_%s_offline_payment_session AS OPS
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = OPS.package_id
                         WHERE user_id=$1 AND status = ANY(array[0, 1]);
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    pending_purchases = await connection.fetch(q, self.current_user)
-
+                    offline_purchases = await connection.fetch(q, self.current_user)
 
         # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
         attemped_ds = []
-        for x in attempted:
-            sect_data = escape.json_decode(x['sect_data'])
+        for test in user_attempted_tests:
+            sect_data = escape.json_decode(test['sect_data'])
             questions, marks = 0, 0
             for val in sect_data.values():
                 questions += val['q_count']
                 marks += val['max_marks']
-            attemped_ds.append([x['test_name'], questions, marks, x['duration'], '/my_report/%s/%s' % (self.current_user, x['report_id']), x['test_id'], str(x['date_submitted'])])
+            attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
 
         # Currently "packages bought" & "offline purchase" don't have pagination because of lack of abundance nature, hence served only on page 1
         if page_no == 1:
@@ -1210,13 +1210,13 @@ class MyTestsAttempted(BaseHandler):
                 'bought': ['Packages Bought', []],
                 'offline_purchases': ['Offline Purchases', []]
             }
-            # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details]]
-            for x in bought:
-                DS['bought'][1].append([x['pack_name'], x['transaction_id'], [], []])
+            # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
+            for pack in packages_bought:
+                DS['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id']])
 
             # For pending purchases done through offline mode DS
-            for x in pending_purchases:
-                DS['offline_purchases'][1].append([x['order_id'], x['pay_type'], x['pack_name'], x['txnid'], float(x['amount']), int(x['status']), str(x['date_created'])])
+            for pack in offline_purchases:
+                DS['offline_purchases'][1].append([pack['order_id'], pack['pay_type'], pack['pack_name'], pack['txnid'], pack['amount'], pack['status'], str(pack['date_created'])])
 
             # Return final DS
             self.write_api_response(DS)
@@ -1273,7 +1273,11 @@ class ProfileUpdate(BaseHandler):
         city = await self.sanitize_input(self.get_body_argument("city"))
         state = await self.sanitize_input(self.get_body_argument("state"))
         coi = await self.sanitize_input(self.get_body_argument("coi"))
-        coi = [int(x) for x in coi.split(',')]
+        # course of interest (COI) empty or not
+        if coi:
+            coi = [int(x) for x in coi.split(',')]
+        else:
+            coi = []
         if self.request.files.get('profile_pic'):
             filehandle = self.request.files['profile_pic'][0]
             filename = filehandle['filename']
@@ -1303,7 +1307,8 @@ class ProfileUpdate(BaseHandler):
                     q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id=$1 AND meta_key='profile_pic';" % self.eg_hosttable_prefix
                     old_filename = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Checking old profile_pic usermata.")
-                    if old_filename:
+                    # checks old file exists or not
+                    if old_filename and os.path.exists("%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), old_filename)):
                         os.remove("%s/%s" % (os.getenv("USER_MEDIA_IMAGE_PATH"), old_filename))
                         self.settings['log'].info(" >> Old profile picture deleted from disk.")
                     q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE user_id=$2 AND meta_key='profile_pic';" % self.eg_hosttable_prefix
@@ -1891,6 +1896,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
                 5. Check if 'per_user_count' is within total activations made by the current user
                 6. Check if given package id is applicable on given coupon
             '''
+            
             # Check 1
             q = "SELECT * FROM eg_%s_coupons WHERE coupon_code=$1;" % eg_hosttable_prefix
             coupon = await connection.fetchrow(q, coupon_code.lower())
