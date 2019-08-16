@@ -264,21 +264,21 @@
 							<div class="scrollIns_Section_first" ng-show="instructionPage == 1">
 								<div>
 									<ol class="ts_inst_list">
-										<li ng-repeat="list1 in all_lang_instructions.page_1[viewLang].list_1" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>										
+										<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLang]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>										
 									</ol>
 									<ul class="ts_inst_quest_instrcn">
-										<li ng-repeat="list2 in all_lang_instructions.page_1[viewLang].list_2"><span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span><span ng-bind="list2"></span></li>
+										<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLang]"><span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span><span ng-bind="list2"></span></li>
 						
 									</ul>
 								</div>
 							</div>
 							<div class="scrollIns_Section_Second" ng-show="instructionPage == 2">
 								<div class="Second_pgInstruction">
-									<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2[viewLang].ins_1"></p>
+									<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLang]"></p>
 									<table class="table table-bordered ts_inst_marks_table">
 										<thead>
 											<tr>
-												<th ng-repeat="head in all_lang_instructions.page_2[viewLang].table_head" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
+												<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLang]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
 											</tr>
 										</thead>
 										<tbody>
@@ -305,11 +305,11 @@
 										</tbody>
 									</table>
 									<ol class="ts_inst_list">
-										<li ng-repeat="list in all_lang_instructions.page_2[viewLang].list" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
+										<li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
 										<li class="default_lang_text" ng-if="specialHost">
-											{{!all_lang_instructions.page_2[viewLang].special_host.ins}}
+											{{!all_lang_instructions.page_2.special_host.ins[viewLang]}}
 											<ul>
-												<li ng-repeat="special in all_lang_instructions.page_2[viewLang].special_host.list" ng-bind="special"></li>
+												<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>
 											</ul>
 										</li>
 									</ol>
@@ -486,7 +486,7 @@
 				<div class="NwIns_scroll_Section">
 					<div class="NwQs_ExamTopic NwIns_genIns">
 						<div class="NwQs_ExamNameTab">
-							<p><ins ng-bind="all_lang_instructions.page_1[viewLangINS].heading"></ins></p>
+							<p><ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]"></ins></p>
 						</div>
 						<div class="NwQs_langS NwQs_langSelectOption">
 							<div class="form-group NwQsSelect_Lang">
@@ -502,20 +502,20 @@
 					<div class="scrollIns_Section_first" ng-if="ins_step == 0">
 						<div>
 							<ol class="ts_inst_list">
-								<li ng-repeat="list1 in all_lang_instructions.page_1[viewLangINS].list_1" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
+								<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
 							</ol>
 							<ul class="ts_inst_quest_instrcn">
-								<li ng-repeat="list2 in all_lang_instructions.page_1[viewLangINS].list_2"><span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span><span ng-bind="list2"></span></li>
+								<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]"><span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span><span ng-bind="list2"></span></li>
 							</ul>
 						</div>
 					</div>
 					<div class="scrollIns_Section_Second" ng-show="ins_step == 1">
 						<div class="Second_pgInstruction" id="scrollTableDiv">
-							<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2[viewLangINS].ins_1"></p>
+							<p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLangINS]"></p>
 							<table class="table table-bordered ts_inst_marks_table">
 								<thead>
 									<tr>
-										<th ng-repeat="head in all_lang_instructions.page_2[viewLangINS].table_head" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
+										<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
 									</tr>
 								</thead>
 								<tbody>
@@ -556,11 +556,11 @@
 								</table>
 							</div>
 							<ol class="ts_inst_list">
-								<li ng-repeat="list in all_lang_instructions.page_2[viewLangINS].list" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
+								<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
 								<li class="default_lang_text" ng-if="specialHost">
-										{{!all_lang_instructions.page_2[viewLangINS].special_host.ins}}
+										{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
 									<ul>
-										<li ng-repeat="special in all_lang_instructions.page_2[viewLangINS].special_host.list" ng-bind="special"></li>
+										<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
 									</ul>
 								</li>
 							</ol>
@@ -571,9 +571,9 @@
 									<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 								</select>
 		      				</div>
-		      				<p class="default_lang_text" ng-bind="all_lang_instructions.note[viewLangINS].note_1"></p>
+		      				<p class="default_lang_text" ng-bind="all_lang_instructions.note.note_1[viewLangINS]"></p>
 							<label class="ts_inst_cnfrm_text">
-								<span ng-bind="all_lang_instructions.note[viewLangINS].note_2"></span>
+								<span ng-bind="all_lang_instructions.note.note_2[viewLangINS]"></span>
 							
 								<input type="checkbox" ng-model="terms_condition">
 								<span class="cnfrm_text_checkmark"></span>

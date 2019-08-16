@@ -1147,7 +1147,7 @@
 
 		// Fetch all languages
 		var fetchLangData = function () {
-			$http({method:'GET',url:'/static/json/languages_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
+			$http({method:'GET',url:'/static/json/L5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
 				$scope.all_lang_instructions = response.data;
 			});
 		}

@@ -63,7 +63,7 @@
 				<div class="Mobins_firstPage" ng-if="ins_step == 0">
 					<div class="MobQsIns_head">
 						<div class="MobQsIns_text">
-                            <p class="MobQsGen_ins"><ins ng-bind="all_lang_instructions.page_1[viewLangINS].heading"></ins></p>
+                            <p class="MobQsGen_ins"><ins ng-bind="all_lang_instructions.page_1.heading[viewLangINS]"></ins></p>
 						</div>
 						<div class="MobQsIns_SelectLang">
 							<label for="sel1">View in:</label>
@@ -76,10 +76,10 @@
 					</div>
 					<div class="MobQsIns_notes">
                         <ol class="ts_inst_list">
-                            <li ng-repeat="list1 in all_lang_instructions.page_1[viewLangINS].list_1" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
+                            <li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
                         </ol>
                         <ul class="ts_inst_quest_instrcn">
-                            <li ng-repeat="list2 in all_lang_instructions.page_1[viewLangINS].list_2" ng-class="$index==3?'Qs_tick_green':''"><div class="Mob_ins_sq">
+                            <li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]" ng-class="$index==3?'Qs_tick_green':''"><div class="Mob_ins_sq">
                                     <span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid"></span>
                                     <div class="Qs_checkmark Qs_mark_top Qs_mark_instr" ng-if="$index==3">
                                         <div class="Qs_checkmark_stem"></div>
@@ -90,135 +90,6 @@
                             </li>
                         </ul>
                     </div>
-
-                    <!-- <div class="MobQsIns_notes" ng-if="viewLangINS=='HIN'">
-                        <ol class="ts_inst_list">
-                            <li>परीक्षा की कुल अवधि <span ng-bind="min_converter(test_data['test_time'])"></span> है।</li>
-                            <li>आपकी घड़ी सर्वर पर सेट की जाएगी। स्क्रीन के ऊपरी दाएं कोने में टाइमर परीक्षा पूरी करने के लिए उपलब्ध शेष समय प्रदर्शित करेगा। जब टाइमर शून्य तक पहुंच जाता है, तो परीक्षा स्वयं ही खत्म हो जाएगी। आपको परीक्षा समाप्त करने या अपना पेपर जमा करने की आवश्यकता नहीं है।</li>
-                            <li>स्क्रीन के दाईं ओर प्रदर्शित प्रश्न पैलेट के निम्नलिखित प्रतीकों में से किसी एक का उपयोग करके आप प्रत्येक प्रश्न की स्थिति देख सकते हैं:</li>
-                        </ol>
-                        <ul class="ts_inst_quest_instrcn">
-                            <li><div class="Mob_ins_sq">
-                                    <span style="background-color: #57bd72;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>आपने सवाल का जवाब दिया है।</span></div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #da5450;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>आपने अभी तक सवाल का जवाब नहीं दिया है।</span> </div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #eeca38;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>आपने प्रश्न का उत्तर नहीं दिया है लेकिन बाद में हल के रूप में चिह्नित किया है।</span></div>
-                            </li>
-                            <li class="Qs_tick_green">
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #eeca38;" class="iid"></span>
-                                    <div class="Qs_checkmark Qs_mark_top Qs_mark_instr">
-                                        <div class="Qs_checkmark_stem"></div>
-                                        <div class="Qs_checkmark_kick"></div>
-                                    </div>
-                                </div>
-                                <div class="Mob_ins_text"><span>आपने प्रश्न का उत्तर दिया है लेकिन समीक्षा के लिए चिह्नित किया है।</span></div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: white;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>आपने अभी तक सवाल नहीं देखा है।</span></div>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="MobQsIns_notes" ng-if="viewLangINS=='TEL'">
-                        <ol class="ts_inst_list">
-                            <li>పరీక్ష మొత్తం వ్యవధి <span ng-bind="min_converter(test_data['test_time'])"></span>.</li>
-                            <li>మీ గడియారం సర్వర్లో సెట్ చేయబడుతుంది. స్క్రీన్ పూర్తి కుడి మూలలో కౌంట్డౌన్ టైమర్ మీరు పరీక్ష పూర్తి చేయడానికి అందుబాటులో మిగిలిన సమయం ప్రదర్శిస్తుంది. టైమర్ సున్నాకి చేరుకున్నప్పుడు, పరీక్ష అంతటా ముగుస్తుంది. మీరు పరీక్షను రద్దు చేయరాదు లేదా మీ కాగితాన్ని సమర్పించాలి.</li>
-                            <li>స్క్రీన్ కుడి వైపున ప్రదర్శించబడిన ప్రశ్న పాలెట్ ఈ క్రింది చిహ్నాల్లో ఒకదానిని ఉపయోగించి ప్రతి ప్రశ్న యొక్క స్థితిని చూపుతుంది:</li>
-                        </ol>
-                        <ul class="ts_inst_quest_instrcn">
-                            <li><div class="Mob_ins_sq">
-                                    <span style="background-color: #57bd72;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>మీరు ప్రశ్నకు సమాధానమిచ్చారు.</span></div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #da5450;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>మీరు ఇంకా సందర్శించారు కానీ ఇంకా ప్రశ్నకు సమాధానం ఇవ్వలేదు.</span> </div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #eeca38;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>మీరు ప్రశ్నకు సమాధానానికి సమాధానం ఇవ్వలేదు కాని తర్వాత పరిష్కరించడానికి మార్క్ చేసారు.</span></div>
-                            </li>
-                            <li class="Qs_tick_green">
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #eeca38;" class="iid"></span>
-                                    <div class="Qs_checkmark Qs_mark_top Qs_mark_instr">
-                                        <div class="Qs_checkmark_stem"></div>
-                                        <div class="Qs_checkmark_kick"></div>
-                                    </div>
-                                </div>
-                                <div class="Mob_ins_text"><span>మీరు ప్రశ్నకు సమాధానమిచ్చారు కానీ సమీక్ష కోసం గుర్తు పెట్టారు.</span></div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: white;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>మీరు ఇంకా ప్రశ్నని సందర్శించలేదు.</span></div>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="MobQsIns_notes" ng-if="viewLangINS=='BEN'">
-                        <ol class="ts_inst_list">
-                            <li>পরীক্ষার মোট সময়কাল <span ng-bind="min_converter(test_data['test_time'])"></span> ।</li>
-                            <li>আপনার ঘড়িটি সার্ভারে সেট করা হবে। পর্দার উপরের ডানদিকে কোণার কাউন্টডাউন টাইমার আপনার পরীক্ষা শেষ করার জন্য উপলভ্য অবশিষ্ট সময় প্রদর্শন করবে। টাইমার শূন্যে পৌঁছে গেলে পরীক্ষা নিজেই শেষ হবে। আপনার পরীক্ষা শেষ করার বা আপনার পেপার জমা দেওয়ার দরকার নেই।</li>
-                            <li>স্ক্রিনের ডানদিকে প্রদর্শিত প্রশ্ন প্যালেট নীচের চিহ্নগুলি ব্যবহার করে প্রতিটি প্রশ্নের স্থিতি প্রদর্শন করবে:</li>
-                        </ol>
-                        <ul class="ts_inst_quest_instrcn">
-                            <li><div class="Mob_ins_sq">
-                                    <span style="background-color: #57bd72;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>আপনি প্রশ্নের উত্তর দিয়েছেন।</span></div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #da5450;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>আপনি পরিদর্শন করেছেন কিন্তু এখনও প্রশ্নের উত্তর দেননি।</span> </div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #eeca38;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>আপনি প্রশ্নের উত্তর না দিয়ে পর্যালোচনার জন্য চিহ্নিত করেছেন।</span></div>
-                            </li>
-                            <li class="Qs_tick_green">
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: #eeca38;" class="iid"></span>
-                                    <div class="Qs_checkmark Qs_mark_top Qs_mark_instr">
-                                        <div class="Qs_checkmark_stem"></div>
-                                        <div class="Qs_checkmark_kick"></div>
-                                    </div>
-                                </div>
-                                <div class="Mob_ins_text"><span>আপনি প্রশ্নের উত্তর দিয়েছেন তবে পর্যালোচনার জন্য চিহ্নিত করেছেন।</span></div>
-                            </li>
-                            <li>
-                                <div class="Mob_ins_sq">
-                                    <span style="background-color: white;" class="iid"></span>
-                                </div>
-                                <div class="Mob_ins_text"><span>আপনি এখনও প্রশ্নটি পরিদর্শন করেন নি।</span></div>
-                            </li>
-                        </ul>
-                    </div> -->
 				</div>
 				<div class="Mobins_secondPage" ng-show="ins_step == 1">
 					<div class="MobQsIns_head MobQs_Head_2">
@@ -232,12 +103,12 @@
 						</div>
 					</div>
 					<div class="Second_MobQs_instruction" id="scrollTableDiv">
-                        <p class="ques_heading_text" ng-bind="all_lang_instructions.page_2[viewLangINS].ins_1"></p>
+                        <p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLangINS]"></p>
                         <div class="MobQs_tableControl">
                             <table class="table table-bordered MobQsIns_marks_table">
                                 <thead>
                                     <tr>
-                                        <th ng-repeat="head in all_lang_instructions.page_2[viewLangINS].table_head" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0)"></th>
+                                        <th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0)"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -289,11 +160,11 @@
                         <!-- <b class="table-arrow table-left-arrow" id="leftArrow"><i class="fa fa-angle-left"></i></b>
 						<b class="table-arrow table-right-arrow" id="rightArrow"><i class="fa fa-angle-right"></i></b> -->
 						<ol class="ts_inst_list">
-                            <li ng-repeat="list in all_lang_instructions.page_2[viewLangINS].list" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>                            
+                            <li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>                            
                             <li class="default_lang_text" ng-if="specialHost">
-                                {{!all_lang_instructions.page_2[viewLangINS].special_host.ins}}
+                                {{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
                                 <ul>
-                                    <li ng-repeat="special in all_lang_instructions.page_2[viewLangINS].special_host.list" ng-bind="special"></li>
+                                    <li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
                                 </ul>
                             </li>
                         </ol>
@@ -304,10 +175,10 @@
                                 <option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 			      			</select>
 	      				</div>
-	      				<p class="MobD_lang_text" ng-bind="all_lang_instructions.note[viewLangINS].note_1"></p>
+	      				<p class="MobD_lang_text" ng-bind="all_lang_instructions.note.note_1[viewLangINS]"></p>
         
                         <label class="MobN_Qs_cnfrm_text">
-                            <span ng-bind="all_lang_instructions.note[viewLangINS].note_2"></span>
+                            <span ng-bind="all_lang_instructions.note.note_2[viewLangINS]"></span>
                            
                             <input type="checkbox" ng-model="terms_condition">
 							<span class="cnfrm_text_checkmark"></span>
@@ -480,10 +351,10 @@
                 <div class="Mobins_firstPage" ng-show="instructionPage == 1">
                     <div class="MobQsIns_notes">
                         <ol class="ts_inst_list">
-                            <li ng-repeat="list1 in all_lang_instructions.page_1[viewLang].list_1" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
+                            <li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLang]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
                         </ol>
                         <ul class="ts_inst_quest_instrcn">
-                            <li ng-repeat="list2 in all_lang_instructions.page_1[viewLang].list_2" ng-class="$index==3?'Qs_tick_green':''"><div class="Mob_ins_sq">
+                            <li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLang]" ng-class="$index==3?'Qs_tick_green':''"><div class="Mob_ins_sq">
                                     <span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid"></span>
                                     <div class="Qs_checkmark Qs_mark_top Qs_mark_instr" ng-if="$index==3">
                                         <div class="Qs_checkmark_stem"></div>
@@ -497,12 +368,12 @@
                 </div>
                 <div class="Mobins_secondPage" ng-show="instructionPage == 2">
                     <div class="Second_MobQs_instruction" style="height:100%;">
-                        <p class="ques_heading_text" ng-bind="all_lang_instructions.page_2[viewLang].ins_1"></p>
+                        <p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLang]"></p>
                         <div class="MobQs_tableControl">
                             <table class="table table-bordered MobQsIns_marks_table">
                                 <thead ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">
                                     <tr>
-                                        <th ng-repeat="head in all_lang_instructions.page_2[viewLang].table_head" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0)"></th>
+                                        <th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLang]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0)"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -538,11 +409,11 @@
                             </div> -->
                         </div>
                         <ol class="ts_inst_list">
-                            <li ng-repeat="list in all_lang_instructions.page_2[viewLang].list" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
+                            <li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
                             <li class="default_lang_text" ng-if="specialHost">
                                 {{!all_lang_instructions.page_2[viewLang].special_host.ins}}
                                 <ul>
-                                    <li ng-repeat="special in all_lang_instructions.page_2[viewLang].special_host.list" ng-bind="special"></li>
+                                    <li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>
                                     
                                 </ul>
                             </li>
