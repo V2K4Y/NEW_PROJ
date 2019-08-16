@@ -202,8 +202,8 @@ class EC_L0(BaseHandler):
                 res = await connection.fetch(q)
                 q = '''
                     SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                        (SELECT COUNT(1) AS total_exams FROM eg_exams AS EE INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID WHERE EE.level=2) AS x1,
-                        (SELECT COUNT(1) as total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ET.section_id) AS x2,
+                        (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
+                        (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2,
                         (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 stats = await connection.fetchrow(q)
