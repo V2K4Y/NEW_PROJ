@@ -13,7 +13,7 @@ var LINE_CHART_INSTANCE = null;                                 // Holds the cha
 window.onload = init();
 
 function init() {
-    initializePurchasableCouponGroupsDetails();             // Initialize the data in global variable
+    initializePurchasableCouponGroupsDetails();                 // Initialize the data in global variable
     drawCouponUsageGraph();
     getCouponStatus();
     loadPurchasableCouponGroups();
@@ -36,13 +36,10 @@ function drawCouponUsageGraph() {
         // Function to make coupon usage dataset according to unit
         // Based on the unit passed it aggregates the value for that period, for meaningful data plotting
         // value is coupon for coupon usage dataset
-        function unitFunctionMap(unit, date) {
-            return moment(date).startOf(unit).format('YYYY-MM-DD');
-        }
         var prev_value = 0;
         var prev_date = undefined, current_date=undefined;
         $.each(filter_data, function (_, data) {
-            current_date = unitFunctionMap(unit, data[0]);
+            current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
             if(prev_date != current_date) {
                 if(prev_date != undefined) {
                     dataset['data'].push(prev_value);
@@ -64,15 +61,15 @@ function drawCouponUsageGraph() {
             // dataset is sorted in reverse chronological order.
             var to_date = api_response[0][0];
             var from_date = api_response[api_response.length - 1][0];
-            // ###############################################
-            var unit = null, date_format =null;
             // Get days gap between initial & final transaction to decide the unit of x-axis
-            var no_of_days = getDaysGapBetweenDate(from_date, to_date);
-            if(no_of_days > 365) {
+            var max_days_gap  = getDaysGapBetweenDate(from_date, to_date);
+            var unit = null, date_format =null;
+
+            if(max_days_gap > 365) {
                 // Graph will be draw according to year;
                 date_format = 'YYYY';
                 unit = 'year';
-            } else if(no_of_days > 31) {
+            } else if(max_days_gap > 31) {
                 // Graph will be draw according to month
                 date_format = 'MMM YYYY';
                 unit = 'month';
@@ -118,22 +115,6 @@ function drawCouponUsageLineChart(unit, date_format) {
         // To update the current graph, its important to destroy the original
         LINE_CHART_INSTANCE.destroy();
     }
-    var labels = LINE_CHART_DATASETS.coupon_usage['date'];
-    var datasets =  [
-        {
-            "label": "Coupon Usage",
-            "data": LINE_CHART_DATASETS.coupon_usage['data'],
-            "fill": false,
-            "borderColor": "#ff6384",
-        }, 
-        {
-            "label": "Available Coupons",
-            "data":  LINE_CHART_DATASETS.available_coupon['data'],
-            "fill": false,
-            "borderColor": "#36a2eb",
-        },
-    ];
-
     // Explicit height setting
     $('#coupon_usage_graph canvas').prop('height', 200);
     // Prepare chart
@@ -141,8 +122,23 @@ function drawCouponUsageLineChart(unit, date_format) {
         responsive: true,
         type: 'line',
         data: {
-            labels: labels,
-            datasets: datasets,
+            labels: LINE_CHART_DATASETS.coupon_usage['date'],
+            datasets: [
+                {
+                    "label": "Coupon Usage",
+                    "data": LINE_CHART_DATASETS.coupon_usage['data'],
+                    "fill": false,
+                    "borderColor": "#ff6384",
+                    'yAxisID': 'y-axis-1',
+                }, 
+                {
+                    "label": "Available Coupons",
+                    "data":  LINE_CHART_DATASETS.available_coupon['data'],
+                    "fill": false,
+                    "borderColor": "#36a2eb",
+                    'yAxisID': 'y-axis-2',
+                },
+            ],
         },
         options: {
             scales: {
@@ -156,17 +152,43 @@ function drawCouponUsageLineChart(unit, date_format) {
                     ticks: {
                         autoSkip: true,
                         autoSkipPadding: 90,
-                        maxRotation: 0          // We don't trust chart.js for this
+                        maxRotation: 0                          // We don't trust chart.js for this
                     }
                 }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Earning',
+                        }
+                    },
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        id: 'y-axis-2',
+                        gridLines: {
+                            drawOnChartArea: false,             // only want the grid lines for one axis to show up
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Number of Transaction',
+                        }
+                    }
+                ],
             },
             tooltips: {
-                intersect: false
+                mode: 'index',                                  // Show information of all datasets on hover
+                intersect: false                                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
             },
-            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            maintainAspectRatio: false,                         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
-    $("#coupon_usage_graph").fadeTo(500, 1);    // Show Card
+    $("#coupon_usage_graph").fadeTo(500, 1);                    // Show Card
 }
 
 function getCouponStatus() {
