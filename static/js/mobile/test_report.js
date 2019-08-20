@@ -85,7 +85,21 @@
         $scope.current_sec = 0;
         var element = "";
         $scope.user_name = 'My';
-
+        /* Assigning Default values to remove NaN */
+        $scope.your_data['Overall'] = {
+            accuracy: 0,
+            attempted: 0,
+            avg_time: 0,
+            correct: 0,
+            incorrect: 0,
+            not_attempted: 0,
+            not_visited: 0,
+            percentage: 0,
+            percentile: 0.00,
+            total_questions: 0,
+            total_score: 0,
+            your_score: 0
+        };
         $scope.load = function() {
             if ($location.search().user) {
                 $scope.user_name = decodeURI($location.search().user)+"'s";
@@ -168,6 +182,7 @@
                         });
                     }, 500);
                     $scope.ajaxLoading = false;
+                    
                 }
             },
             function(error) {

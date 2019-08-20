@@ -124,7 +124,7 @@
 		$scope.instructionPage = 1;
 		$scope.allImagesData = [];
 		$scope.optional_sec_error = false;
-		
+		$scope.test_time_default = 0;
 		$scope.all_lang_instructions = {}; //Instructions in all Language
 
 		angular.forEach($scope.items, function(item) {
@@ -166,7 +166,7 @@
 			}
 			fetchLang();
 			$scope.get_user_details("GET", "/api/v1/mytests/profilecard");
-			
+
 			fetchLangData();
 		}
 		
@@ -247,6 +247,8 @@
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
+
+					
 					if($scope.checkedItems.length > 0) {
 						for(var i=0; i<json_data[0]['sec_details'].length; i++) {
 							if (json_data[0]['sec_details'][i].non_comp) {
@@ -379,6 +381,8 @@
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
+		
+					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for(var i = 0; i < json_data[2].length; i++) {

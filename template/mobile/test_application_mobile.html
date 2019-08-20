@@ -76,7 +76,7 @@
 					</div>
 					<div class="MobQsIns_notes">
                         <ol class="ts_inst_list">
-                            <li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
+                            <li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
                         </ol>
                         <ul class="ts_inst_quest_instrcn">
                             <li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]" ng-class="$index==3?'Qs_tick_green':''"><div class="Mob_ins_sq">

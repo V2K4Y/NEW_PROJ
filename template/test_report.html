@@ -43,7 +43,7 @@
 							<h3><span ng-bind="your_data['Overall'].accuracy"></span>%</h3>
 							<p>Accuracy</p>
 						</div>
-						<div class="test_report_marks">
+						<div class="test_report_marks" ng-if="report_data.overall_performance.air[1] > 10">
 							<h3><span ng-bind="report_data.overall_performance.air[0]"></span>/<span ng-bind="report_data.overall_performance.air[1]"></span></h3>
 							<p>AIR</p>
 						</div>
