@@ -15,7 +15,7 @@
 		<div class="row mob_pf_test_perform">
 			<div class="mob_pf_leader_board">
 				<button type="button" data-toggle="modal" data-target="#myModal"><img src="{{ static_url('images/leaderboard.png') }}" alt="image"></button>
-					<div class="modal fade" id="myModal" role="dialog">
+					<div ng-if="report_data.overall_performance.air[1] > 10" class="modal fade" id="myModal" role="dialog">
     					<div class="modal-dialog">
       						<div class="modal-content mobPf_modal_content">
 						        <div class="modal-header mobPf_modal-header">
@@ -50,8 +50,8 @@
 							<h3 ng-bind="your_data['Overall'].accuracy+'%'"></h3>
 							<p>Accuracy</p>
 						</div>
-						<div class="mob_pf_test_report_marks" ng-if="report_data.overall_performance.air[1] > 10">
-							<h3 ng-bind="report_data.overall_performance.air[0]+'/'+report_data.overall_performance.air[1]"></h3>
+						<div class="mob_pf_test_report_marks">
+							<h3 ng-bind="report_data.overall_performance.air[1] > 10?report_data.overall_performance.air[0]+'/'+report_data.overall_performance.air[1]:report_data.overall_performance.air[0]"></h3>
 							<p>AIR</p>
 						</div>
 						<div class="mob_pf_test_report_marks">
