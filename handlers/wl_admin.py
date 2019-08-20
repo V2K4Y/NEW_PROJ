@@ -1309,11 +1309,11 @@ class AndroidActivity(BaseHandler):
                         WHERE date_created BETWEEN $1 AND $2
                         GROUP BY android_app_id
                     ) AS APPI ON APPI.android_app_id = APP.ID
-                    INNER JOIN(
-                        SELECT DISTINCT ON (android_app_id) android_app_id, date_created AS last_updated
+                    INNER JOIN (
+                        SELECT android_app_id, MAX(date_created) AS last_updated
                         FROM eg_googleplay_android_apps_insight
                         WHERE date_created BETWEEN $1 AND $2
-                        ORDER BY android_app_id, date_created DESC
+                        GROUP BY android_app_id
                     ) AS LAST_UPDATED_TABLE ON LAST_UPDATED_TABLE.android_app_id = APP.ID;
                     '''
                 results_user_installs = await connection.fetch(q, datetime_start, datetime_end)
@@ -1323,14 +1323,14 @@ class AndroidActivity(BaseHandler):
                     earliest_last_update = min(results_user_installs, key=lambda x: x['last_updated'])['last_updated']
                     # Extract signup_distribution based on "earliest last update" of all apps in given timeframe
                     # We are using "earliest last update" because we have signup information captured automatically but app install is dumped by external agents into database
-                    # Hence if the extrenal agent doesn't dumps for an app, we might end up with a data having more signups than install.
-                    # To capture this we are taking the lowest last update data of all apps in the timne-frame, otherwise we might need to pass data on a per-app-basis.
-                    # This designs is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
+                    # Hence if the external agent doesn't dumps for an app, we might end up with a data having more signups than install.
+                    # To capture this we are taking the lowest last update data of all apps in the time-frame, otherwise we might need to pass data on a per-app-basis.
+                    # This design is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
                     q = '''
-                        SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, COUNT(1) AS user_signups
+                        SELECT xda_device, COUNT(1) AS user_signups
                         FROM eg_%s_users AS EU
                         WHERE date_created BETWEEN $1 AND $2
-                        GROUP BY (truncated_date, xda_device);
+                        GROUP BY xda_device;
                         ''' % (self.eg_hosttable_prefix)
                     results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
                     response_ds['user_signups'] = [(_['xda_device'], _['user_signups']) for _ in results_user_signup]

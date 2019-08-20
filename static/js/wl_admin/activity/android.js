@@ -34,11 +34,20 @@ function updateGlobalBarChartDataset(days) {
         var api_response = resp.result.data;
         var total_install = 0, total_signup = 0;
 
+        var xdaDeviceNameToPackageName = (name) => {
+            // Return only android name from the name of XDA device. If null is returned the app data is skipped
+            var device_info_array = name.split('.');
+            if (device_info_array.length > 2) {
+                return device_info_array[2].trim();
+            }
+            return null;
+        }
+
         // In the below case its gauaranteed by the API call thet a package name will occur only ones
         // Hence we directly keep appending at the back.
         var package_index_in_dataset = {}, android_package_name = null;
         $.each(api_response['user_installs'], (_, node) => {
-            android_package_name = node[0].split('.')[2];
+            android_package_name = xdaDeviceNameToPackageName(node[0]);
             package_index_in_dataset[android_package_name] = BAR_CHART_DATASETS.length;
             BAR_CHART_DATASETS.push({
                 'label': android_package_name,
@@ -46,23 +55,14 @@ function updateGlobalBarChartDataset(days) {
             });
         });
 
-        var xdaDeviceNameToPackageName = (name) => {
-            // Return only android name from the full name of XDA device. If null is returned the app data is skipped
-            var device_info_array = name.split('|');
-            if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-                return device_info_array[2].trim().split('.')[2];
-            }
-            return null;
-        }
-
         // In the below case, a package name can occur twice. Hence we need to aggregate data by accessing the old entry as well.
         var array_handle = null;
         $.each(api_response['user_signups'], (_, node) => {
             android_package_name = xdaDeviceNameToPackageName(node[0]);
             if(!android_package_name) return;
             if(!(android_package_name in package_index_in_dataset)) {
-                generateAlert(false, `Android app install data un-available for "${android_package_name}"`);
-                return;
+                alert(`Android app install data un-available for "${android_package_name}"`);
+                throw `Android app install data un-available for "${android_package_name}"`;
             }
             // It should be remebered that an android_package_name can occur multiple times
             array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
@@ -437,17 +437,4 @@ function getTimeDifferenceFromCurrentTime(date) {
     } else {
         return genMessage('month');
     }
-}
-
-function generateAlert(status, msg) {
-    $('.egAlertTop div').removeClass('alert-success');
-    $('.egAlertTop div').removeClass('alert-danger');
-    if (status) {
-        $('.egAlertTop div').addClass('alert-success');
-        $('.egAlertTop div strong').html(msg);
-    } else {
-        $('.egAlertTop div').addClass('alert-danger');
-        $('.egAlertTop div strong').html(msg);
-    }
-    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
