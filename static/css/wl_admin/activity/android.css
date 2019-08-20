@@ -1,3 +1,11 @@
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 1;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
 .canvasWrapper {
     position: relative;
     overflow-x: auto;
@@ -27,4 +35,4 @@
           -ms-user-select: none; /* Internet Explorer/Edge */
               user-select: none; /* Non-prefixed version, currently
                                     supported by Chrome and Opera */
-  }
+}

@@ -61,8 +61,8 @@ function updateGlobalBarChartDataset(days) {
             android_package_name = xdaDeviceNameToPackageName(node[0]);
             if(!android_package_name) return;
             if(!(android_package_name in package_index_in_dataset)) {
-                alert(`Android app install data un-available for "${android_package_name}"`);
-                throw `Android app install data un-available for "${android_package_name}"`;
+                generateAlert(false, `Android app install data un-available for "${android_package_name}"`);
+                return;
             }
             // It should be remebered that an android_package_name can occur multiple times
             array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
@@ -437,4 +437,17 @@ function getTimeDifferenceFromCurrentTime(date) {
     } else {
         return genMessage('month');
     }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
