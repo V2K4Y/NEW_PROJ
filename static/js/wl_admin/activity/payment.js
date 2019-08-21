@@ -169,6 +169,7 @@ function resetFilters() {
     });
     // Reset min_amount value to 1
     $('#min_amount').val('1');
+    $('#card_transactions_table .card-header button:eq(0)').html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');        // Reset Text of button
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
