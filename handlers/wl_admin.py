@@ -3295,6 +3295,8 @@ class ajaxPaymentActivity(BaseHandler):
                 If not passed its considered to be time of latest transaction recorded
             • xda_device
                 If not passed query will not have this in argument
+            • min_amount
+                Always present in query argument, no need to check for None explicitly
             • page (optional)
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''

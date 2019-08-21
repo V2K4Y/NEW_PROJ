@@ -167,6 +167,7 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+    // Reset min_amount value to 1
     $('#min_amount').val('1');
     // Reset date filter
     updateDatedaterangepickerValue();
@@ -326,11 +327,13 @@ function generateRequestDS() {
 }
 
 function toggleTransactionOfNoMoney(el) {
+    // function to toogle min_amount value from zero to one and vice-versa.
+    // min_amount value let us take data for which transaction amount greater than or equal to this value.
     var value = $('#min_amount').val();
-    if(value == "1") {
+    if(value == "1") {                                                          // If value is 1, change it to 0
         $("#min_amount").val("0");
         $(el).html('<i class="fa fa-dollar"></i> Hide &#8377;0 Transactions');
-    } else {
+    } else {                                                                    // If value is 0, change it to 1
         $("#min_amount").val("1");
         $(el).html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');
     }
