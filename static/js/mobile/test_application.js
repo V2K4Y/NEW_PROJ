@@ -127,6 +127,7 @@
 		$scope.allImagesData = [];
 		$scope.optional_sec_error = false;
 		$scope.all_lang_instructions = {};
+		$scope.test_time_default = 0;
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
@@ -392,6 +393,8 @@
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
+
+					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for(var i = 0; i < json_data[2].length; i++) {
 						$scope.totalLang.push(enLangChange(json_data[2][i], true));

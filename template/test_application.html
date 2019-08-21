@@ -502,7 +502,7 @@
 					<div class="scrollIns_Section_first" ng-if="ins_step == 0">
 						<div>
 							<ol class="ts_inst_list">
-								<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
+								<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
 							</ol>
 							<ul class="ts_inst_quest_instrcn">
 								<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]"><span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span><span ng-bind="list2"></span></li>

@@ -44,7 +44,7 @@
 							<p>Accuracy</p>
 						</div>
 						<div class="test_report_marks">
-							<h3><span ng-bind="report_data.overall_performance.air[0]"></span>/<span ng-bind="report_data.overall_performance.air[1]"></span></h3>
+							<h3><span ng-bind="report_data.overall_performance.air[0]"></span><span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span></h3>
 							<p>AIR</p>
 						</div>
 						<div class="test_report_marks">
@@ -90,7 +90,7 @@
 						<button type="button" ng-if="show_one" ng-click="toogle_div('close')" class="btn btn-primary btn-lg" style="width:100%;">View Solutions</button>
 						<button type="button" ng-if="!show_one" ng-click="toogle_div('open')" class="btn btn-success btn-lg" style="width:100%;">Performance Analysis</button>
 					</div>
-					<div class="test_join_student" ng-if="show_one">
+					<div class="test_join_student" ng-if="show_one && report_data.overall_performance.air[1] > 10">
 						<div class="report_leader">
 							<h4>Leaderboard</h4>
 						</div>
