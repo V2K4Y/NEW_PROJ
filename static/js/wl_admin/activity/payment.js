@@ -236,14 +236,14 @@ function createGraph(sales_graph_ds, date_format, unit) {
             labels: sales_graph_ds['date'],
             datasets: [
                 {
-                    "label": "Earning",
+                    "label": "Earnings",
                     "data": sales_graph_ds['amount'],
                     "fill": false,
                     "borderColor": "#ff6384",
                     "yAxisID": 'y-axis-1'
                 },
                 {
-                    "label": "Number of Transaction",
+                    "label": "Number of Transactions",
                     "data": sales_graph_ds['volume'],
                     "fill": false,
                     "borderColor": "#36a2eb",
@@ -274,7 +274,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         id: 'y-axis-1',
                         scaleLabel: {
                             display: true,
-                            labelString: 'Earning',
+                            labelString: 'Earnings',
                         }
                     },
                     {
@@ -287,7 +287,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         },
                         scaleLabel: {
                             display: true,
-                            labelString: 'Number of Transaction',
+                            labelString: 'Number of Transactions',
                         }
                     }
                 ],
