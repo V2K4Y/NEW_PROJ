@@ -1482,10 +1482,28 @@ class ForgotPassword_ST1(BaseHandler):
 
 
 class ForgotPassword_ST2(BaseHandler):
-    async def post(self):
+    async def post(self, version):
+        '''
+        This handler is currentluy used for 2 versions (v1 & v2). We have kept both the versions active for compatibility of Android apps.
+        Ones they all apps are upgraded we will deprecetae the version 1. Both versions are discussed below:
+        • version 1
+            This version of the handler just updates the password based on the OTP submitted by the user
+        • version 2
+            This version was designed such that after OTP verification, user is provided with an option to reset password as well.
+            Two types of query arguments are used in version 2 to distinguish between two behaviour of this handler
+            • verify_OTP:- For OTP verification
+            • update_password:- Update the password in database
+        '''
+        # Get query argument data to distinguish between verify OTP and update password
+        reset_type = await self.sanitize_input(self.get_argument('type', None))
         # Get otp submitted in the form
         data = escape.json_decode(self.request.body)
         user_otp = await self.sanitize_input(data["otp"])
+        # giving compatibility to old flow
+        if version == '1':
+            password = self.hash_password(user_otp + user_otp[::-1])[:10]
+        if reset_type == 'update_password':
+            password = await self.sanitize_input(data["password"])
         # Get token data from cookie, and obtain corresponding OTP 
         auth_data = self.auth_data_get(mode=2)
         if auth_data:
@@ -1500,15 +1518,18 @@ class ForgotPassword_ST2(BaseHandler):
                     # Its very import to check the existence of phone number, otherwise everyone's password will be reset.
                     if res and str(int(res['otp'])) == user_otp and len(res['user_phone']) == 10:
                         self.settings['log'].info(" >> OTP successfully verified")
+                        if version == '2' and reset_type == 'verify_OTP':
+                            return self.write_api_response(1)
                         # Create a password from the OTP. Jumbling the otp so that it becomes more random and avoid people to know our cipher.
-                        password = self.hash_password(user_otp + user_otp[::-1])[:10]
                         hpassword = self.hash_password(password)
                         # Update the hashed password in Database
                         q = "UPDATE eg_%s_users SET user_pass=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
                         await connection.execute(q, hpassword, res['user_phone'])
-                        # Send the raw password to user via message
-                        await sendOTP(password, res['user_phone'], m_type=2)
-                        self.settings['log'].info(" >> New password sent to registered mobile.")
+                        # giving compatibility to old flow
+                        if version == '1':
+                            # Send the raw password to user via message
+                            await sendOTP(password, res['user_phone'], m_type=2)
+                            self.settings['log'].info(" >> New password sent to registered mobile.")
                         # Clear the temp auth
                         self.auth_data_delete(mode=2)
                         return self.write_api_response(1)

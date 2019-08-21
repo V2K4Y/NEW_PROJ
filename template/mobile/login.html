@@ -104,7 +104,20 @@
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==2">
-						<p>The password has been sent to your phone. Kindly <b><a target="_self" href="/login">login</a></b> again.</p>
+						<p>Set New Password</p>
+						<form>
+							<div class="form-group">
+								<input type="password" class="form-control" ng-model="new_password" placeholder="Enter new password" pattern=".{6,}">
+							</div>
+							<div class="form-group">
+								<input type="password" class="form-control" ng-model="confirm_new_password" placeholder="Confirm new password" pattern=".{6,}">
+								<p class="text-danger" ng-bind="msg"></p>
+							</div>
+							<button ng-disabled="((!new_password || !confirm_new_password || (new_password != confirm_new_password) || rot_v==1)? true : false)" type="button" class="btn btn-default" ng-click="setNewPassword()">Submit<span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+						</form> 
+					</div>
+					<div class="test_series_modal-body" ng-show="ph==3">
+						<p>The password has been updated successfully. Kindly <b><a target="_self" href="/login">login</a></b> again.</p>
 					</div>
 					<div class="test_series_modal-body" ng-show="forgot_pwd_error_msg">
 						<p class="text-danger" ng-bind="forgot_pwd_error_msg"></p>
