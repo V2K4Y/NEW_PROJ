@@ -410,7 +410,7 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     var prev_date = undefined, current_date=undefined;
     $.each(dataset, function (_, data) {
         sales_graph_ds['total_amount'] += data[1];
-        sales_graph_ds['total_volume']++;
+        sales_graph_ds['total_volume'] += (data[1] > 0);
         current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
         if(prev_date != current_date) {
             if(prev_date != undefined) {
