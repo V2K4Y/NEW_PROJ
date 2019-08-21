@@ -1305,7 +1305,7 @@ class AndroidActivity(BaseHandler):
                     FROM eg_googleplay_android_apps AS APP
                     INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
                     WHERE APPI.date_created BETWEEN $1 AND $2
-                    GROUP BY APP.android_package_name;
+                    GROUP BY APP.ID;
                     '''
                 results_user_installs = await connection.fetch(q, datetime_start, datetime_end)
                 response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
