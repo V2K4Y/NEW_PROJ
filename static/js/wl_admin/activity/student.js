@@ -41,9 +41,8 @@ function loadGraphAndTableData(page_id = 1) {
         // Update graph only if its page 1
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
             var json_data = response.result.data;
-            var max_days_gap = getDaysGapBetweenDate(request_ds['from_date'], request_ds['to_date']);
             var only_primary_name = $('#xda_device').val() != 'android';
-            preparePlotlyGraphDataset(json_data, max_days_gap, only_primary_name);
+            preparePlotlyGraphDataset(json_data, only_primary_name);
             if(MULTI_LINE_PLOTLY_DS['data'].length) {
                 // Plot graph
                 createGraph();
@@ -111,34 +110,26 @@ function loadGraphAndTableData(page_id = 1) {
     }
 }
 
-function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary_name=true) {
+function preparePlotlyGraphDataset(api_response_data, only_primary_name=true) {
     /*
     Dataset is created in following steps:
         STEP 1: Club api response data by devicename and date: dataset_clubbed_by_device_and_date
         STEP 2: Aggregating values in "dataset_clubbed_by_device_and_date" by approximating the date to nearest unit based in "max_days_gap"
     */
 
-    function aggregateApproximatingToDaysUnit(graph_ds, unit, device_dataset) {
-        var prev_value = 0;
-        var prev_date = undefined, current_date = undefined;
-        $.each(device_dataset, function (raw_date, value) {
-            graph_ds['total_value'] += value;
-            current_date = moment(raw_date).startOf(unit).format('YYYY-MM-DD');
-            if(prev_date != current_date) {
-                if(prev_date != undefined) {
-                    graph_ds['values'].push(prev_value);
-                    graph_ds['dates'].push(prev_date);
-                    graph_ds['max_value'] = Math.max(graph_ds['max_value'], prev_value);
-                }
-                prev_date = current_date;
-                prev_value = 0;
-            }
-            prev_value += value;     // aggregate date of same year/month/day.
-        });
-        graph_ds['values'].push(prev_value);
-        graph_ds['dates'].push(prev_date);
-        graph_ds['max_value'] = Math.max(graph_ds['max_value'], prev_value);
+    var from_date = null, to_date = null;
+    if(api_response_data.length) {
+        // max_days_gap is calculated from api_response_data as calculating it from filter data is not feasible in the case when date_filter is empty.
+        // Also calculating it from api_response_data will show clear information in the graph, i.e., the graph be less clustered and show info for only 
+        // that timeline for which the data will be available
+        from_date = api_response_data[0][1];
+        to_date = api_response_data[api_response_data.length - 1][1];
     }
+    var max_days_gap = getDaysGapBetweenDate(from_date, to_date);
+    var unit = null;
+    if (max_days_gap > 365) { unit = 'year'; }
+    else if (max_days_gap > 31) { unit = 'month'; }
+    else { unit = 'day'; }
 
     /* STEP 1: Club api response data by devicename and date */
     var dataset_clubbed_by_device_and_date = {};
@@ -147,38 +138,32 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
         if(!(device in dataset_clubbed_by_device_and_date)) {
             dataset_clubbed_by_device_and_date[device] = {};
         }
-        if(!(node[1] in dataset_clubbed_by_device_and_date[device])) {
-            dataset_clubbed_by_device_and_date[device][node[1]] = 0;
+        var current_date = moment(node[1]).startOf(unit).format('YYYY-MM-DD');
+        if(!(current_date in dataset_clubbed_by_device_and_date[device])) {
+            dataset_clubbed_by_device_and_date[device][current_date] = 0;
         }
-        dataset_clubbed_by_device_and_date[device][node[1]] += node[2];
+        dataset_clubbed_by_device_and_date[device][current_date] += node[2];
     });
 
-    /* STEP 2: Generate multi line plotly data-structure after aggregating value by approximating date as per "max_days_gap" */
+    /* STEP 2: Generate multi line plotly data-structure */
     MULTI_LINE_PLOTLY_DS = {
         'data': [],
         'total_value': 0,
     };
 
-    var unit = null;
-    if (max_days_gap > 365) { unit = 'year'; }
-    else if (max_days_gap > 31) { unit = 'month'; }
-    else { unit = 'day'; }
-
     $.each(dataset_clubbed_by_device_and_date, function(device, node) {
-        var graph_ds = {
-            'values': [],
-            'dates': [],
-            'total_value': 0,
-            'max_value': 0,
-        };
-        // Club date by approximating it according to unit based on overall "max_days_gap"
-        aggregateApproximatingToDaysUnit(graph_ds, unit, node);
+        var total_value = 0, labels = [], data = [];
+        $.each(node, function (date, value) {
+            data.push(value);
+            labels.push(date);
+            total_value += value;
+        });
         // Push to multi-line plotly DS
         MULTI_LINE_PLOTLY_DS.data.push({
             name: device,
             type: 'scatter',
-            x: graph_ds['dates'],
-            y: graph_ds['values'],
+            x: labels,
+            y: data,
             line: {
                 shape: 'spline',
                 smoothing: 0.9,
@@ -187,11 +172,11 @@ function preparePlotlyGraphDataset(api_response_data, max_days_gap, only_primary
             visible: true,
             text: device,
             hoverinfo: 'x+y+text',
-            total_value: graph_ds['total_value'],
+            total_value: total_value,
         });
-        MULTI_LINE_PLOTLY_DS.total_value += graph_ds['total_value'];
+        MULTI_LINE_PLOTLY_DS.total_value += total_value;
     });
-    // sort line series by maximum signup value. It will help to draw legends with some sense of ordering
+    // sort line series by total signup value. It will help to draw legends with some sense of ordering
     MULTI_LINE_PLOTLY_DS['data'].sort(function(a, b) {
         return b.total_value - a.total_value;
     });
