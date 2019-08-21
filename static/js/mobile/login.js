@@ -91,7 +91,7 @@
         $scope.verify_otp = function (){
             $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
             otp_data = $scope.otp;
-            var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst2',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            var req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=verify_OTP',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 data = response.data;
                 if (data.status) {

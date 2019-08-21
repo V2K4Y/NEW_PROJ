@@ -32,12 +32,7 @@ body {
     color: black;
   font-weight: 600;
 }
-#login_background_img{
-    background-image: url("../../images/bg-image.png");
-    background-repeat: repeat;
-    padding-bottom: 50px;
-    margin-top: 35px;
-}
+
 .section_first h3 {
     margin-top: 0px;
     padding-top: 30px;
@@ -69,6 +64,12 @@ padding: 48px;
   width:96%;
   border:none;
   border-bottom:1px solid #757575;
+}
+#login_background_img{
+  background-image: url("../../images/bg-image.png");
+  background-repeat: repeat;
+  padding-bottom: 50px;
+  margin-top: 35px;
 }
 .sign_in_group input:focus{ 
   outline:none; 
