@@ -84,8 +84,8 @@
         $scope.current_sec = 0;
         $scope.sec_home = [];
         $scope.user_name = 'My';
-
-
+        $scope.sec_id;
+        $scope.sec_name;
         /* Assigning Default values to remove NaN */
         $scope.your_data['Overall'] = {
             accuracy: 0,
@@ -155,6 +155,7 @@
                     }
                     $scope.ajaxLoading = false;
                 }
+              
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -177,7 +178,7 @@
             else if (str == 'weakness') {return 'red';}
             else if (str == 'strengths') {return 'green';}
         }
-    
+        
         $scope.send_review_data = function (rid, rate) {
             var req = {
                 method: 'POST',
@@ -219,26 +220,35 @@
                     $scope.show_single_data = $scope.show_data[0];
                 }
                 $scope.ajaxLoading = false;
+                jQuery(document).ready(function($) {
+                    $('.Select_report').select2({
+                        placeholder: "Type of Error",
+                        dropdownParent: $("#ReportQuesModal")
+                    });
+                });
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
             });
+            
         }
         $scope.get_sec_details = function (index_id) {
             $scope.current_index = 0;
             $scope.current_sec = index_id;
-            var sec_id = $scope.report_data.scorecard[index_id][7];
+            $scope.sec_id = $scope.report_data.scorecard[index_id][7];
+            $scope.sec_name = $scope.report_data.scorecard[index_id][0];
             if ($scope.p_analytics_data[index_id].data.length > 0) {
                 $scope.show_data = $scope.p_analytics_data[index_id].data;
                 $scope.show_single_data = $scope.show_data[0];
             }
             else {
-                $scope.get_details_analytics(sec_id, index_id);
+                $scope.get_details_analytics($scope.sec_id, index_id);
             }
         }
         $scope.next_jump = function (index) {
             $scope.show_single_data = $scope.show_data[index];
             $scope.current_index = index;
+            console.log($scope.show_single_data);
         }
         $scope.toogle_div = function (arg) {
             if (arg == 'close') {
@@ -289,6 +299,45 @@
         }
         $scope.add_zero_front = function(arg) {
 			return (arg < 10) ? "0"+arg : arg;
-		} 
+        }
+        
+        /* Report Question */
+        $scope.reportQuestion = function (q_index, reportType, commentBox) {
+            var qid = btoa($scope.report_data.test_details.tid + $scope.sec_id + q_index);
+            qid = qid.substring(0, qid.length - 1);
+			$scope.onGoingReport = true;
+			$scope.reportOn = false;
+            $scope.reportStatus = false;
+			var req = {
+				method: 'POST',
+				url: '/api/v1/testapp/questionerrorreport',
+				data: {
+					'qid': qid,
+					'test_id': $scope.report_data.test_details.tid,
+					'report_key': reportType,
+					'comment': commentBox,
+					'sec_id': $scope.sec_id,
+					'sec_name': $scope.sec_name,
+					'q_no': q_index+1
+				},
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			};
+			$http(req).then(function (response) {
+				$scope.onGoingReport = false;
+				if (response.data.status) {
+					$scope.reportStatus = true;
+				}
+				else {
+					$scope.errorMSG = response.data.error;
+				}
+				$scope.reportOn = true;
+			},
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
+        } 
+        
     }]);
 })(angular);

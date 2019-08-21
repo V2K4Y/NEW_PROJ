@@ -592,3 +592,220 @@ label.star:before {
  #head_pkg_prev {
 	 display: none;
  }
+
+ /* Report Modal CSS */
+.NwQsExplore_modal {
+	position: relative;
+	cursor: pointer;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	right: 0px;
+	color: #949494;
+	top: 0;
+	display: inline-block;
+	margin-left: 7px;
+  }
+
+  .NwQsExplore_modal{
+	position:absolute;
+	cursor:pointer;
+	-webkit-user-select:none;
+	-moz-user-select:none;
+	-ms-user-select:none;
+	user-select:none;
+	right:16px;
+	color:#949494;
+	top:9px
+  }
+  .NwQsExplore_modal {
+    position: relative;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    right: 0px;
+    color: #949494;
+    top: -2px;
+    display: inline-block;
+}
+  .NwQsExplore_modal .NwQsText_open p{
+	font-family: 'Roboto';
+	letter-spacing:1px;
+	line-height:30px
+  }
+  .NwQsExplore_modal .NwQsText_open:after,.NwQsExplore_modal .NwQsText_open:before{
+	bottom:100%;
+	left:67%;
+	border:solid transparent;
+	content:" ";
+	height:0;
+	width:0;
+	position:absolute;
+	pointer-events:none
+  }
+  .NwQsExplore_modal .NwQsText_open:after{
+	border-color:rgba(255,255,255,0);
+	border-bottom-color:#fff;
+	border-width:10px;
+	margin-left:-10px
+  }
+  .NwQsExplore_modal .NwQsText_open:before{
+	border-color:rgba(225,225,225,0);
+	border-bottom-color:#e1e1e1;
+	border-width:11px;
+	margin-left:-11px
+  }
+  .NwQsExplore_modal .NwQsText_open ul{
+	list-style:none;
+	padding:0
+  }
+  .NwQsExplore_modal .NwQsText_open ul li{
+	padding:4px 0 2px
+  }
+  .NwQsExplore_modal .NwQsText_open ul li a{
+	color:#000;
+	text-decoration:none
+  }
+  .NwQsExplore_modal .show{
+	visibility:visible;
+	-webkit-animation:fadeIn 1s;
+	animation:fadeIn 1s
+  }
+
+  .ts_reportQModel .modal-content {
+    padding: 18px 15px 7px 24px;
+  }
+  .ts_reportQModel {
+    top: 17%;
+  }
+  .ts_reportQModel .modal-header {
+    border-bottom: unset;
+    position: relative;
+  }
+  .ts_reportQModel .close {
+    opacity: 1;
+    font-size: 38px;
+    position: absolute;
+    right: 3px;
+    top: -10px;
+  }
+  .ts_reportQModel .modal-content {
+    padding: 18px 15px 7px 24px;
+  }
+  .ts_reportQModel .modal-header {
+    border-bottom: unset;
+    position: relative;
+  }
+  .ts_reportQModel .close {
+    opacity: 1;
+    font-size: 38px;
+    position: absolute;
+    right: 3px;
+    top: -10px;
+  }
+  .confSubmitModel {
+    background: #000000b0;
+    top: 0;
+    z-index: 9999;
+    transition: all 1s ease-out;
+  }
+  .confSubmitModel.ng-hide {
+    opacity: 0;
+}
+.marginConf {
+    margin-top: 20%;
+  }
+  .Ts_report_input .form-control {
+    margin: 27px 0 0 0;
+    border-radius: 0px;
+    border: 1px solid #ebebeb;
+    box-shadow: unset;
+    max-width: 97%;
+    min-width: 97%;
+    font-size: 16px;
+  }
+  .Ts_report_input .form-control::placeholder {
+    color: #b6b3b3;
+    font-family: 'Roboto';
+  }
+  .Ts_report_input .form-control {
+    margin: 27px 0 0 0;
+    border-radius: 0px;
+    border: 1px solid #ebebeb;
+    box-shadow: unset;
+    max-width: 97%;
+    min-width: 97%;
+    font-size: 16px;
+  }
+  .Ts_report_input .form-control::placeholder {
+    color: #b6b3b3;
+    font-family: 'Roboto';
+  }
+  .ts_select_reprt .select2.select2-container.select2-container--default {
+    max-width: 100%;
+    min-width: 97%;
+  }
+  .ts_select_reprt .select2-selection.select2-selection--single {
+    height: 39px;
+    border-radius: 0px;
+    border: 1px solid #ebebeb;
+  }
+  .ts_select_reprt .select2-selection__placeholder {
+    color: #b7b7b7;
+    font-style: italic;
+  }
+  .ts_select_reprt .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 36px;
+    font-size: 16px;
+    color: #2f9cdb;
+    background: #f8f8f8;
+  }
+  .ts_select_reprt .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 12px;
+    width: 12px;
+    position: absolute;
+    top: 11px;
+    right: 10px;
+    pointer-events: none;
+    border: solid #bababa;
+    border-top-width: medium;
+    border-right-width: medium;
+    border-bottom-width: medium;
+    border-left-width: medium;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    -webkit-transform: rotate(45deg);
+  }
+  .ts_select_reprt .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    display: none;
+  }
+  .report_submit {
+    text-align: right;
+    padding: 0 16px 0 13px;
+  }
+  .report_submit button {
+    background: #bc1f18;
+    border: 1px solid #bc1f18;
+    border-radius: 5px;
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 16px;
+    font-family: 'Roboto';
+    margin: 6px 0 4px 0;
+  }
+  .report_submit .yes_conf, .report_submit .no_conf {
+    width: unset;
+  }
+  .TS_timerWatch {
+    width: 74%;
+    display: inline-block;
+    text-align: right;
+    padding: 9px 6px 0 0;
+}
+.NwQsExplore_modal .icon_nob_cirle img {
+    height: 22px;
+    margin-right: 5px;
+}
