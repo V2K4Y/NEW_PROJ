@@ -3286,6 +3286,8 @@ class ajaxPaymentActivity(BaseHandler):
                 If not passed its considered to be time of latest transaction recorded
             • xda_device
                 If not passed query will not have this in argument
+            • min_amount
+                Always present in query argument, no need to check for None explicitly
             • page (optional)
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
@@ -3295,6 +3297,7 @@ class ajaxPaymentActivity(BaseHandler):
         transaction_id = self.get_body_argument('transaciton_id')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
+        min_amount = int(self.get_body_argument('min_amount'))
 
         ###################################################
         optional_q = []
@@ -3326,6 +3329,10 @@ class ajaxPaymentActivity(BaseHandler):
             q = 'PT.xda_device ILIKE $%s' % str(len(optional_q) + 1)
             xda_device = '%'+xda_device+'%'
             optional_q.append(q); optional_q_args.append(xda_device)
+        # CASE: min_amount
+        if min_amount:
+            q = 'PT.amount >= $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(min_amount)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)

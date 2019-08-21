@@ -64,6 +64,7 @@
                         <strong>Transactions</strong>
                     </div>
                     <div class="col-6 text-right">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTransactionOfNoMoney(this)"><i class="fa fa-dollar"></i> Show &#8377;0 Transactions</button>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="get30DaysPaymentReport()"><i class="fa fa-download"></i> Last 30 days report</button>
                     </div>
                 </div>
@@ -121,6 +122,10 @@
                                 <input class="form-control" type="search" id="xda_device" name="xda_device">
                             </div>
                         </div>
+                        <!-- By default, transaction data will not contain any transaction of ₹0. That's why we set default value of min_amount to 1
+                            It will be changed to zero by `toggleTransactionOfNoMoney` button, which toogle min_amount value from zero to one and vice-versa
+                        -->
+                        <input style="display: none;" id="min_amount" name="min_amount" value="1">
                     </div>
                     <div class="row">
                         <div class="col-12 mb-3 text-center">
