@@ -560,7 +560,10 @@ label.star:before {
 @media (min-width: 280px) and (max-width: 767px) {
     .timer_section .col-xs-6 {
         padding: 0 15px !important;
-    }
+	}
+	.Ques_attemptTime.col-xs-6 {
+		 padding: 12px 15px !important; 
+	}
 }
 .btn_tsR_paddle_box {
 	position: absolute;
@@ -803,9 +806,13 @@ label.star:before {
     width: 74%;
     display: inline-block;
     text-align: right;
-    padding: 9px 6px 0 0;
+    padding: 0px 6px 0 0;
 }
 .NwQsExplore_modal .icon_nob_cirle img {
     height: 22px;
     margin-right: 5px;
+}
+.Ques_attemptTime {
+    text-align: right;
+    padding: 12px 15px;
 }

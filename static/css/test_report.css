@@ -888,6 +888,9 @@ ul.TS_breadcrumb_div li a:hover {
     min-width: 97%;
     font-size: 16px;
   }
+  .ts_select_reprt{
+	  text-align: left;
+  }
   .Ts_report_input .form-control::placeholder {
     color: #b6b3b3;
     font-family: 'Roboto';
@@ -951,9 +954,18 @@ ul.TS_breadcrumb_div li a:hover {
     width: 80%;
     display: inline-block;
     text-align: right;
-    padding: 9px 20px 0 0;
+    padding: 0px 20px 0 0;
 }
 .NwQsExplore_modal .icon_nob_cirle img {
     height: 22px;
-    margin-right: 5px;
+	margin-right: 7px;
+	transform: translateY(-2px);
+}
+.Ques_attemptTime {
+    text-align: right;
+    padding: 12px 15px;
+}
+
+span.select2-container.select2-container--default.select2-container--open {
+    text-align: left;
 }

@@ -66,7 +66,7 @@
         }
     }]);
     
-    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$location', '$rootScope', function($scope, $http, $location, $rootScope){
+    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$location', '$timeout','$rootScope', function($scope, $http, $location, $timeout,$rootScope){
     
         $scope.ajaxLoading = true;
         $scope.reviewed = true;
@@ -86,6 +86,8 @@
         $scope.user_name = 'My';
         $scope.sec_id;
         $scope.sec_name;
+        $scope.showReport = false;
+        $scope.errorMSG = "";
         /* Assigning Default values to remove NaN */
         $scope.your_data['Overall'] = {
             accuracy: 0,
@@ -248,7 +250,6 @@
         $scope.next_jump = function (index) {
             $scope.show_single_data = $scope.show_data[index];
             $scope.current_index = index;
-            console.log($scope.show_single_data);
         }
         $scope.toogle_div = function (arg) {
             if (arg == 'close') {
@@ -300,7 +301,9 @@
         $scope.add_zero_front = function(arg) {
 			return (arg < 10) ? "0"+arg : arg;
         }
-        
+        $scope.toggleFeedbackDiv = function(){
+            $scope.showReport = !$scope.showReport;
+        }
         /* Report Question */
         $scope.reportQuestion = function (q_index, reportType, commentBox) {
             var qid = btoa($scope.report_data.test_details.tid + $scope.sec_id + q_index);
@@ -327,10 +330,16 @@
 			$http(req).then(function (response) {
 				$scope.onGoingReport = false;
 				if (response.data.status) {
-					$scope.reportStatus = true;
+                    $scope.reportStatus = true;
+                    $timeout(function(){
+						$scope.toggleFeedbackDiv();
+					},500);
 				}
 				else {
-					$scope.errorMSG = response.data.error;
+                    $scope.errorMSG = response.data.msg;
+                    $timeout(function(){
+                        $scope.toggleFeedbackDiv();
+                    },500);
 				}
 				$scope.reportOn = true;
 			},

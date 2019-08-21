@@ -84,9 +84,10 @@
         $scope.active_class = "Overall";
         $scope.current_index = 0;
         $scope.current_sec = 0;
+        $scope.errorMSG = "";
         var element = "";
         $scope.user_name = 'My';
-        
+        $scope.showReport = false;
         /* Assigning Default values to remove NaN */
         $scope.your_data['Overall'] = {
             accuracy: 0,
@@ -346,10 +347,16 @@
 			$http(req).then(function (response) {
 				$scope.onGoingReport = false;
 				if (response.data.status) {
-					$scope.reportStatus = true;
+                    $scope.reportStatus = true;
+                    $timeout(function(){
+						$scope.showReport = false;
+					},500);
 				}
 				else {
-					$scope.errorMSG = response.data.error;
+                    $scope.errorMSG = response.data.msg;
+                    $timeout(function(){
+						$scope.showReport = false;
+					},500);
 				}
 				$scope.reportOn = true;
 			},
