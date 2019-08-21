@@ -6,7 +6,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device'];
+var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'min_amount'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
@@ -167,6 +167,7 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+    $('#min_amount').val('1');
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
@@ -324,6 +325,18 @@ function generateRequestDS() {
     return request_ds;
 }
 
+function toggleTransactionOfNoMoney(el) {
+    var value = $('#min_amount').val();
+    if(value == "1") {
+        $("#min_amount").val("0");
+        $(el).html('<i class="fa fa-dollar"></i> Hide &#8377;0 Transactions');
+    } else {
+        $("#min_amount").val("1");
+        $(el).html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');
+    }
+    applyFilters();
+}
+
 // ##################################### EVENT LISTENERS ##############################################
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
@@ -410,7 +423,7 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     var prev_date = undefined, current_date=undefined;
     $.each(dataset, function (_, data) {
         sales_graph_ds['total_amount'] += data[1];
-        sales_graph_ds['total_volume'] += (data[1] > 0);
+        sales_graph_ds['total_volume']++;
         current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
         if(prev_date != current_date) {
             if(prev_date != undefined) {

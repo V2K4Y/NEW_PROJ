@@ -3304,7 +3304,7 @@ class ajaxPaymentActivity(BaseHandler):
         transaction_id = self.get_body_argument('transaciton_id')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
-
+        min_amount = int(self.get_body_argument('min_amount'))
         ###################################################
         optional_q = []
         optional_q_args = []
@@ -3335,7 +3335,10 @@ class ajaxPaymentActivity(BaseHandler):
             q = 'PT.xda_device ILIKE $%s' % str(len(optional_q) + 1)
             xda_device = '%'+xda_device+'%'
             optional_q.append(q); optional_q_args.append(xda_device)
-
+        # CASE: min_amount
+        if min_amount:
+            q = 'PT.amount >= $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(min_amount)
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
         mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
