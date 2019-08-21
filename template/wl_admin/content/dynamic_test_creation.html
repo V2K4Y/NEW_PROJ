@@ -20,6 +20,10 @@
     .taxonomy_band {
         text-align: center;
     }
+    .static-header {
+        overflow-y: auto;
+        max-height: 42rem;
+    }
 </style>
 {% end %}
 
@@ -150,7 +154,7 @@
         <div class="card" id="step_question_selection" style = "display: none;">
             <div class="card-header card_heading_style">
             </div>
-            <div class="card-body">
+            <div class="card-body static-header">
             </div>
             <div class="card-footer text-center">
                 <button class="btn btn-sm btn-primary" type="button" onclick="backButtonClick('step_question_selection')">
