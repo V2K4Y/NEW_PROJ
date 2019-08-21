@@ -1301,14 +1301,11 @@ class AndroidActivity(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Extract user install insight of all apps in given timeframe
                 q = '''
-                    SELECT APP.android_package_name, APPI.user_installs, APPI.last_updated
+                    SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs, MAX(APPI.date_created) AS last_updated
                     FROM eg_googleplay_android_apps AS APP
-                    INNER JOIN (
-                        SELECT android_app_id, SUM(daily_user_installs) AS user_installs, MAX(date_created) AS last_updated
-                        FROM eg_googleplay_android_apps_insight
-                        WHERE date_created BETWEEN $1 AND $2
-                        GROUP BY android_app_id
-                    ) AS APPI ON APPI.android_app_id = APP.ID;
+                    INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
+                    WHERE APPI.date_created BETWEEN $1 AND $2
+                    GROUP BY APP.android_package_name;
                     '''
                 results_user_installs = await connection.fetch(q, datetime_start, datetime_end)
                 response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
