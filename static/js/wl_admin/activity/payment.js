@@ -5,6 +5,7 @@ const CONST_MIN = CONST_SEC*60;
 const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
+var ROW_CBOX_FUNC_PREV_CALL_TIME = 0    // Usage is extensively documented in function "toggleTransactionOfNoMoney()"
 
 var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'min_amount'];
 var TRANSACTION_GRAPH = null;
@@ -169,7 +170,8 @@ function resetFilters() {
     });
     // Reset min_amount value to 1
     $('#min_amount').val('1');
-    $('#card_transactions_table .card-header button:eq(0)').html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');        // Reset Text of button
+    // Reset no_money_transaction_checkbox
+    $('input[name="no_money_transaction_checkbox"]').prop('checked', false);
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
@@ -327,18 +329,26 @@ function generateRequestDS() {
     return request_ds;
 }
 
-function toggleTransactionOfNoMoney(el) {
-    // function to toogle min_amount value from zero to one and vice-versa.
-    // min_amount value let us take data for which transaction amount greater than or equal to this value.
-    var value = $('#min_amount').val();
-    if(value == "1") {                                                          // If value is 1, change it to 0
-        $("#min_amount").val("0");
-        $(el).html('<i class="fa fa-dollar"></i> Hide &#8377;0 Transactions');
-    } else {                                                                    // If value is 0, change it to 1
-        $("#min_amount").val("1");
-        $(el).html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');
+function toggleTransactionOfNoMoney() {
+    /*
+    We have made the entire row to catch click event and trigger checkbox select.
+    This becomes an issue when checkbox is itself clicked as the natural behaviour of checkbox selection gets reversed because
+    parent container will trigger this function of toggling as well.
+
+    So when a checkbox is clicked we call this function to register the time of first call, without doing anything to the state of checkbox.
+    Then as the event propogates and parent element also calls this function it will do nothing because the time difference will be almost 0.
+
+    An alternate idea of using event listeners won't be feasible as the DOM elements are dynamic.
+    */
+    if ((Date.now() - ROW_CBOX_FUNC_PREV_CALL_TIME) > 150) {
+        // toogle min_amount value from zero to one and vice-versa.
+        // min_amount value let us take data for which transaction amount greater than or equal to this value.
+        var value = ($('#min_amount').val() == "1") ? 0 : 1;
+        $("#min_amount").val(value);
+        $('input[name="no_money_transaction_checkbox"]').prop("checked", !value);
+        ROW_CBOX_FUNC_PREV_CALL_TIME = Date.now();
+        applyFilters();
     }
-    applyFilters();
 }
 
 // ##################################### EVENT LISTENERS ##############################################

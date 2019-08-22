@@ -26,6 +26,12 @@
             border-right: 1px dashed #333;
         }
     }
+    /* Small devices  (767px and low) */
+    @media (max-width: 767px) {
+        .margin-top-sm {
+            margin-top: 0.3rem;
+        }
+    }
 </style>
 {% end %}
 
@@ -57,16 +63,18 @@
 
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="card" style="opacity: 0;" id="card_transactions_table">
-            <div class="card-header">
-                <div class="row">
-                    <div class="col-6">
-                        <i class="fa fa-align-justify"></i>
-                        <strong>Transactions</strong>
+            <div class="card-header text-center">
+                <div class="pull-left-md">
+                    <i class="fa fa-align-justify"></i>
+                    <strong>Transactions</strong>
+                </div>
+                <div class="pull-right-md">
+                    <!-- If you are wondering why "toggleTransactionOfNoMoney()" is used twice, check function definition body for extensive documentation. -->
+                    <div class="btn btn-secondary btn-sm margin-top-sm" onclick="toggleTransactionOfNoMoney()">
+                        <input type="checkbox" name="no_money_transaction_checkbox" onclick="toggleTransactionOfNoMoney()" style="vertical-align: middle">
+                        <span>Show &#8377;0 Transactions</span>
                     </div>
-                    <div class="col-6 text-right">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTransactionOfNoMoney(this)"><i class="fa fa-dollar"></i> Show &#8377;0 Transactions</button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="get30DaysPaymentReport()"><i class="fa fa-download"></i> Last 30 days report</button>
-                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm margin-top-sm" onclick="get30DaysPaymentReport()"><i class="fa fa-download"></i> Last 30 days report</button>
                 </div>
             </div>
             <div class="card-body">
