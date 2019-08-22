@@ -2964,6 +2964,19 @@ class ajaxCoupons(BaseHandler):
                     for ins in insight]
             self.write_api_response(data)
 
+        elif action == "get_alloted_coupon_data":
+            coupon_group_id = int(self.get_argument('coupon_group_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT coupon_code, date_created::TEXT, activation_count::FLOAT
+                    FROM eg_%s_coupons
+                    WHERE activation_count >= total_issueable AND coupongroup_id = $1
+                    ORDER BY date_created DESC;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, coupon_group_id)
+            data = [(_['coupon_code'], _['date_created'], _['activation_count']) for _ in res]
+            self.write_api_response(data)
+
         elif action == "get_purchasable_coupon_groups_price":
             # This is used to fill all coupon groups available in the dropdown for purchasing.
             # Only the coupons of those groups will be allowed for purchase, which are purchasable and an entry exists for them in meta table json

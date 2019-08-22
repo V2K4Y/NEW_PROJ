@@ -1,5 +1,14 @@
 "use strict";
 
+// #########################################
+// Constants used by function 'getTimeDifferenceFromCurrentTime()' for time beautification 
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
+// #########################################
 // Below 2 global variables are from coming from separate API calls hence not kept into same variable.
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};    // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_PRICE = {};      // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
@@ -179,9 +188,16 @@ function getCouponStatus() {
             $.each(data, function(_, row) {
                 html += `
                     <tr id="cgid_${row[0]}">
-                        <td>${row[1]}</td>
-                        <td>${row[6]}</td>
-                        <td>${row[5]}</td>
+                        <td>
+                            <div style="display:inline-table">${row[1]}</div>
+                            <div style="display: inline-table" data-toggle="tooltip" data-original-title="Show alloted coupons.">
+                                <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]})" ${row[2] == row[3]? 'disabled': ''}>
+                                    <i class="fa fa-clone fa-flip-horizontal"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>${row[6] ? row[6]: 'Not Applicable'}</td>
+                        <td>${row[5] ? row[5]: 'Not Applicable'}</td>
                         <td>
                             <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Special coupon group. Contact administrator for details.">
                                 <i class="fa fa-info-circle fa-lg"></i>
@@ -233,6 +249,51 @@ function getCouponStatus() {
         } else {
             // If the global data wasn't initialized at this point try again after 1 second
             setTimeout(updateToolTip, 1000);
+        }
+    });
+}
+
+function getAllotedCouponDetails(coupon_group_id) {
+    var url = `/api/v1/wl_admin/ajax_coupons?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            var api_response_data = resp.result.data;
+            var html = "";
+            if(api_response_data.length) {
+                $.each(api_response_data, function(idx, node) {
+                    html += `
+                        <tr>
+                            <td>${idx+1}</td>
+                            <td>${node[0]}</td>
+                            <td>${node[2]}</td>
+                            <td style="min-width: 8em;">
+                                <div>${localDatetimeString(node[1])}</div>
+                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[1])}</div>
+                            </td>
+                        </tr>`;
+                });
+                html = `
+                    <table class="table table-responsive-sm table-bordered table-sm text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Coupon Code</th>
+                                <th>Activation Count</th>
+                                <th>Creation Date</th>
+                            </tr>
+                        </thead>
+                        <tbody">
+                            ${html}
+                        </tbody>
+                    </table>`;
+            } else {
+                html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Coupons</div>
+                    </div>`;
+            }
+            $("#alloted_coupon_details").html(html);
         }
     });
 }
@@ -476,4 +537,43 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    function genMessage(unit) {
+        var handle = combination_pairs[unit]; var unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            var remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
 }
