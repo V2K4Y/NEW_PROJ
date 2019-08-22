@@ -163,7 +163,7 @@ function drawCouponUsageLineChart(unit, date_format) {
                         id: 'y-axis-1',
                         scaleLabel: {
                             display: true,
-                            labelString: 'Earning',
+                            labelString: 'Coupon Usage',
                         }
                     },
                     {
@@ -176,7 +176,7 @@ function drawCouponUsageLineChart(unit, date_format) {
                         },
                         scaleLabel: {
                             display: true,
-                            labelString: 'Number of Transaction',
+                            labelString: 'Available Coupons',
                         }
                     }
                 ],
