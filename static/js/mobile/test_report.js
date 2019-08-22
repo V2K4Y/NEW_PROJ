@@ -86,8 +86,11 @@
         $scope.current_sec = 0;
         $scope.errorMSG = "";
         var element = "";
+        $scope.reportOn = false;
         $scope.user_name = 'My';
         $scope.showReport = false;
+        $scope.reportType = "";
+        $scope.commentBox = "";
         /* Assigning Default values to remove NaN */
         $scope.your_data['Overall'] = {
             accuracy: 0,
@@ -108,12 +111,7 @@
                 $scope.user_name = decodeURI($location.search().user)+"'s";
             }
             $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
-            jQuery(document).ready(function($) {
-                $('.Select_report').select2({
-                  placeholder: "Type of Error",
-                  dropdownParent: $("#ReportQuesModal")
-              });
-            });
+            $scope.initializeSelect2();
         }
         $scope.nu_ex = function (arg) {
             return isNaN(arg) ? 0 : arg;
@@ -321,6 +319,14 @@
         $scope.add_zero_front = function(arg) {
 			return (arg < 10) ? "0"+arg : arg;
         } 
+        $scope.initializeSelect2 = function(){
+            jQuery(document).ready(function($) {
+                $('.Select_report').select2({
+                  placeholder: "Type of Error",
+                  dropdownParent: $("#ReportQuesModal")
+              });
+            });
+        }
         /* Report Question */
         $scope.reportQuestion = function (q_index, reportType, commentBox) {
             var qid = btoa($scope.report_data.test_details.tid + $scope.sec_id + q_index);
@@ -345,20 +351,30 @@
 				}
 			};
 			$http(req).then(function (response) {
-				$scope.onGoingReport = false;
+                $scope.onGoingReport = false;
+                $scope.reportOn = true;
 				if (response.data.status) {
                     $scope.reportStatus = true;
                     $timeout(function(){
-						$scope.showReport = false;
+                        $scope.showReport = false;
+                        $scope.reportType = "";
+                        $scope.commentBox = "";
+                        $scope.initializeSelect2();
+                        $scope.reportOn = false;
 					},500);
 				}
 				else {
                     $scope.errorMSG = response.data.msg;
+                    $scope.reportOn = true;
                     $timeout(function(){
-						$scope.showReport = false;
+                        $scope.showReport = false;
+                        $scope.reportType = "";
+                        $scope.commentBox = "";
+                        $scope.errorMSG = "";
+                        $scope.initializeSelect2();
+                        $scope.reportOn = false;
 					},500);
 				}
-				$scope.reportOn = true;
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");

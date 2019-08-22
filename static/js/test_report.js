@@ -87,7 +87,10 @@
         $scope.sec_id;
         $scope.sec_name;
         $scope.showReport = false;
+        $scope.reportType = "";
+        $scope.commentBox = "";
         $scope.errorMSG = "";
+        $scope.reportOn = false;
         /* Assigning Default values to remove NaN */
         $scope.your_data['Overall'] = {
             accuracy: 0,
@@ -222,12 +225,7 @@
                     $scope.show_single_data = $scope.show_data[0];
                 }
                 $scope.ajaxLoading = false;
-                jQuery(document).ready(function($) {
-                    $('.Select_report').select2({
-                        placeholder: "Type of Error",
-                        dropdownParent: $("#ReportQuesModal")
-                    });
-                });
+                // $scope.initializeSelect2();
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -303,6 +301,9 @@
         }
         $scope.toggleFeedbackDiv = function(){
             $scope.showReport = !$scope.showReport;
+            $scope.errorMSG = "";
+            $scope.initializeSelect2();
+            // $scope.reportOn = false;
         }
         /* Report Question */
         $scope.reportQuestion = function (q_index, reportType, commentBox) {
@@ -328,24 +329,36 @@
 				}
 			};
 			$http(req).then(function (response) {
-				$scope.onGoingReport = false;
+                $scope.onGoingReport = false;
+                $scope.reportOn = true;
 				if (response.data.status) {
                     $scope.reportStatus = true;
                     $timeout(function(){
-						$scope.toggleFeedbackDiv();
+                        $scope.toggleFeedbackDiv();
+                        $scope.reportOn = false;
 					},500);
 				}
 				else {
                     $scope.errorMSG = response.data.msg;
                     $timeout(function(){
                         $scope.toggleFeedbackDiv();
+                        $scope.reportOn = false;
                     },500);
-				}
-				$scope.reportOn = true;
+                }
+                
+			
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");
 	        });
+        }
+        $scope.initializeSelect2 = function(){
+            jQuery(document).ready(function($) {
+                $('.Select_report').select2({
+                    placeholder: "Type of Error",
+                    dropdownParent: $("#ReportQuesModal")
+                });
+            });
         } 
         
     }]);

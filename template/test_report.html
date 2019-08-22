@@ -279,14 +279,14 @@
 												<h3>Question <span ng-bind="current_index+1"></span>:</h3>
 											</div>
 											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
-												<h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4><div class="NwQsExplore_modal" ng-click="toggleFeedbackDiv()"><span class="icon_nob_cirle"><img src="{{ static_url('images/report-Icon.png') }}" alt="report"></span>Report</div>
+												<h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4><div class="NwQsExplore_modal" ng-click="toggleFeedbackDiv();commentBox='';reportType=null"><span class="icon_nob_cirle"><img src="{{ static_url('images/report-Icon.png') }}" alt="report"></span>Report</div>
 												<!-- report popup start -->
 												<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
 													<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
 														<div class="modal-dialog marginConf">
 															<div class="modal-content">
 																<div class="modal-header">
-																	<button type="button" class="close" ng-click="toggleFeedbackDiv();reportType='';commentBox='';reportOn=false;">&times;</button>
+																	<button type="button" class="close" ng-click="toggleFeedbackDiv();reportOn=false;commentBox=''">&times;</button>
 																</div>
 																<div class="modal-body">
 																	<div class="Ts_report_blog">
