@@ -1006,6 +1006,8 @@ class QuestionErrorReport(BaseHandler):
         comment = "No Description"
         user_result = ""
         data = escape.json_decode(self.request.body)
+        # Get device data
+        device = getFormattedXDAHeaders(self)
         # Check if comment is null or not
         if 'comment' in data:
             comment = await self.sanitize_input(data['comment'])
@@ -1022,8 +1024,8 @@ class QuestionErrorReport(BaseHandler):
 
                     if res_count == 0:
                         # Insert the data into the database
-                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2)
+                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2, device)
                         
                         # Fetch user data
                         q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
@@ -1040,7 +1042,7 @@ class QuestionErrorReport(BaseHandler):
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
                 ticket = {
-                    'subject': error_type[int(data['report_key'])-1] + " ( Test ID:- " + str(data['test_id']) + ", Section Name:- " + str(data['sec_name']) + ", Question No:- " + str(data['q_no']) + ", Site:- " + str(self.eg_hosttable_meta['fqdn']) + ")",
+                    'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s, Device:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn']), device),
                     'description': comment,
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],

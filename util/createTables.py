@@ -816,6 +816,7 @@ CREATE TABLE eg_%s_report_question (
     user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
+    xda_device VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
