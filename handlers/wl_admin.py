@@ -754,7 +754,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
 class AddExamImages(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -775,7 +775,7 @@ class AddExamImages(BaseHandler):
             DS = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['image_url']] for _ in res]
             self.write_api_response(DS)
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         def saveFileUsingFileHandle(filehandle):
             base_path = "%s/%s" % (os.getenv("WHITELABEL_CLIENT_EXAM_IMAGES"), self.eg_hosttable_prefix)
