@@ -13,7 +13,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap,
-                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders)
+                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders, getDateUnitUsingDaysgap)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -3361,17 +3361,22 @@ class ajaxPaymentActivity(BaseHandler):
         ###################################################
 
         if action == 'get_graph_data':
+            if not (from_date and to_date):                                         # if from_date and to_date is not passed, get date_unit by assuming days_gap is 0
+                date_unit = getDateUnitUsingDaysgap(0, None)
+            else:
+                date_unit = getDateUnitUsingDaysgap(None, [from_date, to_date])     # if from_date and to_date passed, get date_unit by calculating days_gap from datrange of (from_date, to_date)
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.amount::FLOAT, PT.date_created
+                    SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     WHERE PT.coupon_id IS NULL %s
-                    ORDER BY PT.date_created;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    GROUP BY truncated_date ORDER BY truncated_date;
+                    ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetch(q, *optional_q_args)
-            DS = [(str(res['date_created']), res['amount']) for res in results]
+            DS = [(res['truncated_date'], res['amount'], res['count']) for res in results]
             return self.write_api_response(DS)
 
         if action == 'get_table_data':
@@ -3529,15 +3534,20 @@ class ajaxStudentActivity(BaseHandler):
         ###################################################
 
         if action == "get_graph_data":
-            q = '''
-                SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, count(1)
-                FROM eg_%s_users AS U
-                %s
-                GROUP BY (truncated_date, xda_device) ORDER BY truncated_date;
-                ''' % (self.eg_hosttable_prefix, mod_optional_q)
+            if not (from_date and to_date):                                         # if from_date and to_date is not passed, get date_unit by assuming days_gap is 0
+                date_unit = getDateUnitUsingDaysgap(0, None)
+            else:
+                date_unit = getDateUnitUsingDaysgap(None, [from_date, to_date])     # if from_date and to_date passed, get date_unit by calculating days_gap from datrange of (from_date, to_date)
+
             async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT xda_device, date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
+                    FROM eg_%s_users AS U
+                    %s
+                    GROUP BY (truncated_date, xda_device) ORDER BY truncated_date;
+                    ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetch(q, *optional_q_args)
-            DS = [[x['xda_device'], str(x['truncated_date']), x['count']] for x in results]
+            DS = [[x['xda_device'], x['truncated_date'], x['count']] for x in results]
             return self.write_api_response(DS)
 
         elif action == "get_student_details":

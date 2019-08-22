@@ -112,6 +112,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
                                             Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
     18. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
                                             Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
+    19. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
 '''
 
 def seo_transform(x):
@@ -827,6 +828,22 @@ def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
         **kwargs
     }
 
+def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
+    '''
+    Function to calculate nearest unit of date from days_gap.
+    If days_gap is not explicitly passed it will be calculated from daterange_timestamp.
+    daterange_timestamp is an array object that contains start_date at index 0 and end_date at index 1
+    Unit of date, return by this function, is acceptable by date_trunc of postgresql. In other words date unit corresponds to postgresql standard format.
+    '''
+    if days_gap is None:
+        days_gap = (daterange_timestamp[1] - daterange_timestamp[0]).days + 1
+
+    if days_gap > 365: 
+        return 'year'
+    elif days_gap > 31: 
+        return 'month'
+    else: 
+        return 'day'
 
 ################################################################################################################################
 
