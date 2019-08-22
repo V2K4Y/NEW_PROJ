@@ -4,7 +4,13 @@
       "ENG": "General Instructions:",
       "HIN": "सामान्य निर्देश:",
       "TEL": "సాధారణ సూచనలు:",
-      "BEN": "সাধারণ নির্দেশনা:"
+      "BEN": "সাধারণ নির্দেশনা:",     
+      "SAN": "General Instructions:",
+      "MAR": "General Instructions:",
+      "GUJ": "General Instructions:",
+      "KAN": "General Instructions:",
+      "BIL": "General Instructions:",
+      "ODI": "General Instructions:"
     },
     "list_1": {
       "ENG": [
@@ -26,6 +32,37 @@
         "পরীক্ষার মোট সময়কাল",
         "আপনার ঘড়িটি সার্ভারে সেট করা হবে। পর্দার উপরের ডানদিকে কোণার কাউন্টডাউন টাইমার আপনার পরীক্ষা শেষ করার জন্য উপলভ্য অবশিষ্ট সময় প্রদর্শন করবে। টাইমার শূন্যে পৌঁছে গেলে পরীক্ষা নিজেই শেষ হবে। আপনার পরীক্ষা শেষ করার বা আপনার পেপার জমা দেওয়ার দরকার নেই।",
         "স্ক্রিনের ডানদিকে প্রদর্শিত প্রশ্ন প্যালেট নীচের চিহ্নগুলি ব্যবহার করে প্রতিটি প্রশ্নের স্থিতি প্রদর্শন করবে:"
+      ],
+
+   	"SAN": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:"
+      ],
+	"MAR": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:"
+      ],
+	"GUJ": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:"
+      ],
+	"KAN": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:"
+      ],
+	"BIL": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:"
+      ],
+	"ODI": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:"
       ]
     },
     "list_2": {
@@ -56,6 +93,49 @@
         "আপনি প্রশ্নের উত্তর না দিয়ে পর্যালোচনার জন্য চিহ্নিত করেছেন।",
         "আপনি প্রশ্নের উত্তর দিয়েছেন তবে পর্যালোচনার জন্য চিহ্নিত করেছেন।",
         "আপনি এখনও প্রশ্নটি পরিদর্শন করেন নি।"
+      ],
+
+     "SAN": [
+        "You have answered the question.",
+        "You have visited but not answered the question yet.",
+        "You have not answered the question but have marked for review.",
+        "You have answered the question but have marked for review.",
+        "You have not visited the question yet."
+      ],
+	 "MAR": [
+        "You have answered the question.",
+        "You have visited but not answered the question yet.",
+        "You have not answered the question but have marked for review.",
+        "You have answered the question but have marked for review.",
+        "You have not visited the question yet."
+      ],
+	 "GUJ": [
+        "You have answered the question.",
+        "You have visited but not answered the question yet.",
+        "You have not answered the question but have marked for review.",
+        "You have answered the question but have marked for review.",
+        "You have not visited the question yet."
+      ],
+	 "KAN": [
+        "You have answered the question.",
+        "You have visited but not answered the question yet.",
+        "You have not answered the question but have marked for review.",
+        "You have answered the question but have marked for review.",
+        "You have not visited the question yet."
+      ],
+	 "BIL": [
+        "You have answered the question.",
+        "You have visited but not answered the question yet.",
+        "You have not answered the question but have marked for review.",
+        "You have answered the question but have marked for review.",
+        "You have not visited the question yet."
+      ],
+	 "ODI": [
+        "You have answered the question.",
+        "You have visited but not answered the question yet.",
+        "You have not answered the question but have marked for review.",
+        "You have answered the question but have marked for review.",
+        "You have not visited the question yet."
       ]
     }
   },
@@ -64,7 +144,13 @@
       "ENG": "Read the following instructions carefully.",
       "HIN": "निम्नलिखित निर्देश सावधानीपूर्वक पढ़ें।",
       "TEL": "కింది సూచనలను జాగ్రత్తగా చదవండి.",
-      "BEN": "নিম্নলিখিত নির্দেশাবলী মনোযোগ সহকারে পড়ুন।"
+      "BEN": "নিম্নলিখিত নির্দেশাবলী মনোযোগ সহকারে পড়ুন।",
+      "SAN": "Read the following instructions carefully.",
+	  "MAR": "Read the following instructions carefully.",
+	  "GUJ": "Read the following instructions carefully.",
+	  "KAN": "Read the following instructions carefully.",
+	  "BIL": "Read the following instructions carefully.",
+	  "ODI": "Read the following instructions carefully."
     },
     "table_head": {
       "ENG": [
@@ -105,6 +191,66 @@
         "নেতিবাচক নম্বর",
         "বিভাগীয় সময়",
         "ধরন"
+      ],
+      "SAN": [
+        "Sl No.",
+        "Section Name",
+        "No. of Question",
+        "Maximum Marks",
+        "Negative Marks",
+        "Positive Marks",
+        "Sectional Timing",
+        "Type"
+      ],
+	  "MAR": [
+        "Sl No.",
+        "Section Name",
+        "No. of Question",
+        "Maximum Marks",
+        "Negative Marks",
+        "Positive Marks",
+        "Sectional Timing",
+        "Type"
+      ],
+	  "GUJ": [
+        "Sl No.",
+        "Section Name",
+        "No. of Question",
+        "Maximum Marks",
+        "Negative Marks",
+        "Positive Marks",
+        "Sectional Timing",
+        "Type"
+      ],
+	  "KAN": [
+        "Sl No.",
+        "Section Name",
+        "No. of Question",
+        "Maximum Marks",
+        "Negative Marks",
+        "Positive Marks",
+        "Sectional Timing",
+        "Type"
+      ],
+      "BIL": [
+        "Sl No.",
+        "Section Name",
+        "No. of Question",
+        "Maximum Marks",
+        "Negative Marks",
+        "Positive Marks",
+        "Sectional Timing",
+        "Type"
+      ],
+	  "ODI": [
+        "Sl No.",
+        "Section Name",
+        "No. of Question",
+        "Maximum Marks",
+        "Negative Marks",
+        "Positive Marks",
+        "Sectional Timing",
+        "Type"
       ]
     },
     "list": {
@@ -127,6 +273,36 @@
         "পরীক্ষার মোট সময়কাল",
         "আপনার ঘড়িটি সার্ভারে সেট করা হবে। পর্দার উপরের ডানদিকে কোণার কাউন্টডাউন টাইমার আপনার পরীক্ষা শেষ করার জন্য উপলভ্য অবশিষ্ট সময় প্রদর্শন করবে। টাইমার শূন্যে পৌঁছে গেলে পরীক্ষা নিজেই শেষ হবে। আপনার পরীক্ষা শেষ করার বা আপনার পেপার জমা দেওয়ার দরকার নেই।",
         "তবে এই পরীক্ষাটিতে বিভাগীয় সময় রয়েছে। আপনাকে উল্লিখিত সময়ে একটি প্রদত্ত বিভাগ সম্পূর্ণ করতে হবে। আপনি বরাদ্দ সময়সীমার মধ্যে বর্তমান বিভাগটি শেষ না করা পর্যন্ত পরবর্তী বিভাগে অগ্রসর হতে পারবেন না।"
+      ],
+      "SAN": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame."
+      ],
+	  "MAR": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame."
+      ],
+	  "GUJ": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame."
+      ],
+	  "KAN": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame."
+      ], 
+      "BIL": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame."
+      ],
+	  "ODI": [
+        "Total duration of the examination is",
+        "Your clock will be set at the server. The countdown timer at the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You need not terminate the examination or submit your paper.",
+        "However, this exam will be conducted with sectional timing. You need to complete a given section in the mentioned time. You will not be able to proceed to the next section unless you finish the current section in its allotted time frame."
       ]
     },
     "special_host": {
@@ -155,13 +331,31 @@
   		"ENG": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
   		"HIN": "कृपया ध्यान दें कि सभी प्रश्न आपकी डिफ़ॉल्ट भाषा में दिखाई देंगे। इस भाषा को बाद में किसी विशेष प्रश्न के लिए बदला जा सकता है।",
   		"TEL": "దయచేసి మీ డిఫాల్ట్ భాషలో అన్ని ప్రశ్నలు కనిపిస్తాయని దయచేసి గమనించండి. తర్వాత ఒక ప్రత్యేక ప్రశ్న కోసం ఈ భాషను మార్చవచ్చు.",
-  		"BEN": "দয়া করে নোট করুন যে সমস্ত প্রশ্ন আপনার ডিফল্ট ভাষায় প্রদর্শিত হবে। এই ভাষাটি পরে কোনও নির্দিষ্ট প্রশ্নের জন্য পরিবর্তন করা যেতে পারে।"
+  		"BEN": "দয়া করে নোট করুন যে সমস্ত প্রশ্ন আপনার ডিফল্ট ভাষায় প্রদর্শিত হবে। এই ভাষাটি পরে কোনও নির্দিষ্ট প্রশ্নের জন্য পরিবর্তন করা যেতে পারে।",
+  		"SAN": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
+		"MAR": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
+		"GUJ": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
+		"KAN": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
+		"BIL": "Please note all questions will appear in your default language. This language can be changed for a particular question later on.",
+		"ODI": "Please note all questions will appear in your default language. This language can be changed for a particular question later on."
   	},
   	"note_2": {
   		"ENG": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
   		"HIN": "मैंने निर्देशों को पढ़ और समझ लिया है। मेरे लिए आवंटित सभी कंप्यूटर हार्डवेयर उचित काम करने की स्थिति में हैं। मैं घोषणा करता हूँ / करती हूँ कि मैंने अपने साथ कोई भी निषिद्ध गैजेट जैसे मोबाइल फ़ोन, ब्लूटूथ डिवाइस इत्यादि परीक्षा कक्ष में अपने साथ नहीं रखा है। मैं मानता हूं / मानती हूं कि निर्देशों का पालन न करने पर, मैं इस टेस्ट से वंचित होने / अनुशासनात्मक कार्रवाई के लिए उत्तरदायी हूं, जिसमें भविष्य के टेस्ट / परीक्षाओं से प्रतिबंध शामिल हो सकता है।",
   		"TEL": "నేను సూచనలను చదివి అర్థం చేసుకున్నాను. నాకు కేటాయించిన అన్ని కంప్యూటర్ హార్డ్వేర్లు సరైన పని పరిస్థితిలో ఉన్నాయి. మొబైల్ ఫోన్, బ్లూటూత్ పరికరాలు మొదలైనవి / నాతో ఏదైనా నిషేధిత పదార్థం పరీక్షా హాల్లోకి ఏ విధమైన నిషేధిత గాడ్జెట్ను కలిగి ఉండటం లేదు / ధరించడం లేదు. సూచనలను పాటించకపోయినా, ఈ టెస్ట్ మరియు / లేదా ఒక క్రమశిక్షణా చర్య నుండి నిషేధించబడతాయని నేను అంగీకరిస్తున్నాను, భవిష్యత్తు పరీక్షలు / పరీక్షల నుండి నిషేధం ఉండవచ్చు.",
-  		"BEN": "আমি নির্দেশাবলী পড়েছি এবং বুঝতে পেরেছি। আমি ঘোষণা করছি যে আমার কাছে মোবাইল ফোন, ব্লুটুথ ডিভাইস ইত্যাদি কোনও নিষিদ্ধ সামগ্রী নেই । আমি সম্মত হচ্ছি যে যদি আমি এই নির্দেশাবলীর অনুসরণ না করি সেক্ষেত্রে আমি এই পরীক্ষা থেকে যে কোনও শাস্তিমূলক ব্যবস্থার দায়বদ্ধ থাকব এবং / অথবা ভবিষ্যতের পরীক্ষা / পরীক্ষাগুলির নিষেধাজ্ঞার অন্তর্ভুক্ত থাকতে পারি।"
+  		"BEN": "আমি নির্দেশাবলী পড়েছি এবং বুঝতে পেরেছি। আমি ঘোষণা করছি যে আমার কাছে মোবাইল ফোন, ব্লুটুথ ডিভাইস ইত্যাদি কোনও নিষিদ্ধ সামগ্রী নেই । আমি সম্মত হচ্ছি যে যদি আমি এই নির্দেশাবলীর অনুসরণ না করি সেক্ষেত্রে আমি এই পরীক্ষা থেকে যে কোনও শাস্তিমূলক ব্যবস্থার দায়বদ্ধ থাকব এবং / অথবা ভবিষ্যতের পরীক্ষা / পরীক্ষাগুলির নিষেধাজ্ঞার অন্তর্ভুক্ত থাকতে পারি।",
+  		"SAN": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
+		"MAR": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
+		"GUJ": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
+		"KAN": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
+		"BIL": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations.",
+		"ODI": "I have read and understood the instructions. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of /not wearing /not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to a disciplinary action, which may include ban from future Tests/Examinations."
   	}
-  }
+  },
+  "available_langs": [
+    "ENG",
+    "HIN",
+    "TEL",
+    "BEN"
+  ]
 }

@@ -267,7 +267,7 @@
 						</ul>
 					</div> 
 				</div>
-				<div class="MobQs_paper_2">
+				<div class="MobQs_paper_2" ng-if="totalLang.length > 1">
 					<div class="form-group">
                         <select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
                             <option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
