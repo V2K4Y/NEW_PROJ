@@ -192,13 +192,6 @@
                             </li>
                         </ul>
                     </li>
-                    {% if not rdata['ft_allow_clap'] %} 
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/classroom_assist/create_user">
-                            <i class="nav-icon icon-user-follow"></i>Add User
-                        </a>
-                    </li>
-                    {% end %}
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Customize Website</a>
                         <ul class="nav-dropdown-items">
@@ -265,6 +258,13 @@
                             </li>
                         </ul>
                     </li>
+                    {% if not rdata['ft_allow_clap'] %} 
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wl_admin/classroom_assist/create_user">
+                            <i class="nav-icon icon-user-follow"></i>Add User
+                        </a>
+                    </li>
+                    {% end %}
                     <li class="nav-item">
                         <a class="nav-link" target="_blank" href="https://edugorilla.freshdesk.com/support/home">
                             <i class="nav-icon icon-earphones-alt"></i>Support

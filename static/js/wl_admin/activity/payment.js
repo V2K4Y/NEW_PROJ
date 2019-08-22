@@ -6,7 +6,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device'];
+var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'min_amount'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
@@ -167,6 +167,9 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+    // Reset min_amount value to 1
+    $('#min_amount').val('1');
+    $('#card_transactions_table .card-header button:eq(0)').html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');        // Reset Text of button
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
@@ -236,14 +239,14 @@ function createGraph(sales_graph_ds, date_format, unit) {
             labels: sales_graph_ds['date'],
             datasets: [
                 {
-                    "label": "Earning",
+                    "label": "Earnings",
                     "data": sales_graph_ds['amount'],
                     "fill": false,
                     "borderColor": "#ff6384",
                     "yAxisID": 'y-axis-1'
                 },
                 {
-                    "label": "Number of Transaction",
+                    "label": "Number of Transactions",
                     "data": sales_graph_ds['volume'],
                     "fill": false,
                     "borderColor": "#36a2eb",
@@ -274,7 +277,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         id: 'y-axis-1',
                         scaleLabel: {
                             display: true,
-                            labelString: 'Earning',
+                            labelString: 'Earnings',
                         }
                     },
                     {
@@ -287,7 +290,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         },
                         scaleLabel: {
                             display: true,
-                            labelString: 'Number of Transaction',
+                            labelString: 'Number of Transactions',
                         }
                     }
                 ],
@@ -322,6 +325,20 @@ function generateRequestDS() {
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
     return request_ds;
+}
+
+function toggleTransactionOfNoMoney(el) {
+    // function to toogle min_amount value from zero to one and vice-versa.
+    // min_amount value let us take data for which transaction amount greater than or equal to this value.
+    var value = $('#min_amount').val();
+    if(value == "1") {                                                          // If value is 1, change it to 0
+        $("#min_amount").val("0");
+        $(el).html('<i class="fa fa-dollar"></i> Hide &#8377;0 Transactions');
+    } else {                                                                    // If value is 0, change it to 1
+        $("#min_amount").val("1");
+        $(el).html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');
+    }
+    applyFilters();
 }
 
 // ##################################### EVENT LISTENERS ##############################################
