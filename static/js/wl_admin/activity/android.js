@@ -43,7 +43,7 @@ function updateGlobalBarChartDataset(days) {
             return null;
         }
 
-        // In the below case its gauaranteed by the API call thet a package name will occur only ones
+        // In the below case its gauaranteed by the API call that a package name will occur only once
         // Hence we directly keep appending at the back.
         var package_index_in_dataset = {}, android_package_name = null;
         $.each(api_response['user_installs'], (_, node) => {
@@ -53,6 +53,7 @@ function updateGlobalBarChartDataset(days) {
                 'label': android_package_name,
                 'value': [node[1], 0, node[1]]
             });
+            total_install += node[1];                           // total installs for all devices
         });
 
         // In the below case, a package name can occur twice. Hence we need to aggregate data by accessing the old entry as well.
@@ -68,8 +69,7 @@ function updateGlobalBarChartDataset(days) {
             array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
             array_handle[1] += node[1];
             array_handle[2] = array_handle[0]-array_handle[1];
-            total_signup += array_handle[1];                            // total signups for all devices
-            total_install += array_handle[0];                           // total installs for all devices
+            total_signup += node[1];                            // total signups for all devices
         });
 
         function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
