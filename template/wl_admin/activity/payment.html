@@ -32,6 +32,10 @@
             margin-top: 0.3rem;
         }
     }
+    /* margin top bottom */
+    .margin-tb {
+        margin: 0.6rem 0;
+    }
 </style>
 {% end %}
 
@@ -105,7 +109,7 @@
                 <form>
                     <div class="row">
                         <div class="col-sm-12 col-md-4">
-                            <div class="callout callout-info">
+                            <div class="callout callout-info margin-tb">
                                 <small class="text-muted">Search By Date</small>
                                 <div class="input-group">
                                     <!-- Cursor for date_filter will not be visible by applying inline styling -->
@@ -117,31 +121,38 @@
                             </div>
                         </div>
                         <div class="col-sm-12 col-md-4">
-                            <div class="callout callout-info">
+                            <div class="callout callout-info margin-tb">
                                 <small class="text-muted">Search By Name, Email or Phone No.</small><br>
                                 <input type="text" class="form-control" name="user_info" id="user_info">
                             </div>
                         </div>
                         <div class="col-sm-12 col-md-4">
-                            <div class="callout callout-info">
+                            <div class="callout callout-info margin-tb">
                                 <small class="text-muted">Search By Transaction ID</small><br>
                                 <input class="form-control" id="transaciton_id" name="transaciton_id">
                             </div>
                         </div>
-                        <div class="col-sm-12 offset-md-4 col-md-4">
-                            <div class="callout callout-info">
+                        <div class="col-sm-12 offset-md-2 col-md-4">
+                            <div class="callout callout-info margin-tb">
                                 <small class="text-muted">Search By Device</small><br>
                                 <input class="form-control" type="search" id="xda_device" name="xda_device">
                             </div>
                         </div>
-                        <!-- By default, transaction data will not contain any transaction of ₹0. That's why we set default value of min_amount to 1
+                        <div class="col-sm-12 col-md-4">
+                            <div class="callout callout-info margin-tb">
+                                <small class="text-muted">Search By Package Name</small><br>
+                                <input class="form-control" type="search" id="package_name" name="package_name">
+                            </div>
+                        </div>
+                        <!-- 
+                            By default, transaction data will not contain any transaction of ₹0. That's why we set default value of min_amount to 1
                             It will be changed to zero by `toggleTransactionOfNoMoney` button, which toogle min_amount value from zero to one and vice-versa
                         -->
                         <input style="display: none;" id="min_amount" name="min_amount" value="1">
                     </div>
                     <div class="row">
-                        <div class="col-12 mb-3 text-center">
-                            <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters(1)">Apply</button>
+                        <div class="col-12 mb-4 mt-3 text-center">
+                            <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
                             <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
                         </div>
                     </div>

@@ -3288,6 +3288,8 @@ class ajaxPaymentActivity(BaseHandler):
                 If not passed query will not have this in argument
             • min_amount
                 Always present in query argument, no need to check for None explicitly
+            • package_name
+                If not passed query will not have this in argument
             • page (optional)
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
@@ -3298,6 +3300,7 @@ class ajaxPaymentActivity(BaseHandler):
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
         min_amount = int(self.get_body_argument('min_amount'))
+        package_name = self.get_body_argument('package_name')
 
         ###################################################
         optional_q = []
@@ -3333,6 +3336,11 @@ class ajaxPaymentActivity(BaseHandler):
         if min_amount:
             q = 'PT.amount >= $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(min_amount)
+        # CASE: Package Name
+        if package_name:
+            package_name = '%' + package_name + '%'
+            q ='EEP.pack_name ILIKE $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(package_name)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
@@ -3345,6 +3353,7 @@ class ajaxPaymentActivity(BaseHandler):
                     SELECT PT.amount::FLOAT, PT.date_created
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     WHERE PT.coupon_id IS NULL %s
                     ORDER BY PT.date_created;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
@@ -3360,7 +3369,8 @@ class ajaxPaymentActivity(BaseHandler):
                     SELECT COUNT(1) 
                     FROM eg_%s_payment_transactions AS PT 
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id 
-                    WHERE coupon_id IS NULL %s
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    WHERE PT.coupon_id IS NULL %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
                     SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device
