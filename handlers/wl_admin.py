@@ -2968,7 +2968,7 @@ class ajaxCoupons(BaseHandler):
             coupon_group_id = int(self.get_argument('coupon_group_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT coupon_code, date_created::TEXT, activation_count::FLOAT
+                    SELECT coupon_code, date_created::TEXT, activation_count::INTEGER
                     FROM eg_%s_coupons
                     WHERE activation_count >= total_issueable AND coupongroup_id = $1
                     ORDER BY date_created DESC;
