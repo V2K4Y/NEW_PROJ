@@ -142,7 +142,15 @@
 		}
 
 		$scope.confAlang = function (arg) {
-			var index_id = $scope.totalLang.findIndex(a_key=>a_key[0] == arg);
+			if(typeof $scope.all_lang_instructions.available_langs == 'undefined' ){
+				return;
+			}
+			var index_id = $scope.all_lang_instructions.available_langs.findIndex(function(element, index, array){
+				return element == arg;
+			});
+			if(index_id > -1){
+				index_id = $scope.totalLang.findIndex(a_r => a_r[0] == arg);
+			}
 			return index_id > -1;
 		}
 		$scope.changeLang = function (arg) {

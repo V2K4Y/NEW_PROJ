@@ -141,7 +141,15 @@
 		}
 
 		$scope.confAlang = function (arg) {
-			var index_id = $scope.totalLang.findIndex(a_key=>a_key[0] == arg);
+			if(typeof $scope.all_lang_instructions.available_langs == 'undefined' ){
+				return;
+			}
+			var index_id = $scope.all_lang_instructions.available_langs.findIndex(function(element, index, array){
+				return element == arg;
+			});
+			if(index_id > -1){
+				index_id = $scope.totalLang.findIndex(a_r => a_r[0] == arg);
+			}
 			return index_id > -1;
 		}
 		$scope.changeLang = function (arg) {
@@ -390,9 +398,9 @@
 					}
 					$scope.viewLangInt = json_data[2][0];
 					$scope.viewLang = enLangChange($scope.viewLangInt, false);
-					if($scope.viewLang != 'BIL') {
+					/* if($scope.viewLang != 'BIL') {
 						$scope.viewLangINS = $scope.viewLang;
-					}
+					} */
 					$scope.defaultLangINT = json_data[2][0];
 					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
