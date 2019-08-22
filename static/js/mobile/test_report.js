@@ -373,7 +373,7 @@
                         $scope.errorMSG = "";
                         $scope.initializeSelect2();
                         $scope.reportOn = false;
-					},500);
+					},1000);
 				}
 			},
 	        function(error) {

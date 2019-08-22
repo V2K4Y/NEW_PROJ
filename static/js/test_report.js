@@ -343,7 +343,7 @@
                     $timeout(function(){
                         $scope.toggleFeedbackDiv();
                         $scope.reportOn = false;
-                    },500);
+                    },1000);
                 }
                 
 			
