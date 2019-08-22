@@ -169,7 +169,8 @@ function resetFilters() {
     });
     // Reset min_amount value to 1
     $('#min_amount').val('1');
-    $('#card_transactions_table .card-header button:eq(0)').html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');        // Reset Text of button
+    // Reset no_money_transaction_checkbox
+    $('input[name="no_money_transaction_checkbox"]').prop('checked', false);
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
@@ -327,17 +328,10 @@ function generateRequestDS() {
     return request_ds;
 }
 
-function toggleTransactionOfNoMoney(el) {
-    // function to toogle min_amount value from zero to one and vice-versa.
-    // min_amount value let us take data for which transaction amount greater than or equal to this value.
-    var value = $('#min_amount').val();
-    if(value == "1") {                                                          // If value is 1, change it to 0
-        $("#min_amount").val("0");
-        $(el).html('<i class="fa fa-dollar"></i> Hide &#8377;0 Transactions');
-    } else {                                                                    // If value is 0, change it to 1
-        $("#min_amount").val("1");
-        $(el).html('<i class="fa fa-dollar"></i> Show &#8377;0 Transactions');
-    }
+function toggleTransactionOfNoMoney() {
+    var value = ($('#min_amount').val() == "1") ? 0 : 1;
+    $("#min_amount").val(value);
+    $('input[name="no_money_transaction_checkbox"]').prop("checked", !value);
     applyFilters();
 }
 
