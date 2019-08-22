@@ -6,7 +6,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'min_amount'];
+var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'min_amount', 'package_name'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
