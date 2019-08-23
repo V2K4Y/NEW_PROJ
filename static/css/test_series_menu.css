@@ -885,3 +885,30 @@ border:1px solid #333333;
 .EgPayment_method {
    margin: 5px 0 0 0;
 }
+@media (min-width: 768px) and (max-width: 810px) {
+	.TsH_Navigation {
+		padding: 6px 8px;
+	}
+	.TsH_logo_image {
+		width: 15%;
+	}
+	.TsH_searchBar {
+		width: 21%;
+	}
+	.TsH_rightMenu_nav {
+		width: 60%;
+	}
+	.TsH_rgtMenu_link > li > a {
+		padding: 4px 3px 5px 3px;
+	}
+	.TsH_rgtMenu_link > li {
+		font-size: 14px;
+		margin-right: 2px;
+	}
+	.tS_Phone_modal {
+		margin-left: 12px;
+	}
+	.TsH_rightMenu_nav {
+		margin-right: 1px;
+	}
+}

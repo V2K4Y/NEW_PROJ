@@ -2301,3 +2301,10 @@ div.our-partners > a > span {
  ::-webkit-scrollbar-thumb {
 	background-color: #b3b3b3;
  }
+ @media (min-width: 768px) and (max-width: 996px) {
+	.addrss {
+		padding-top: 33px;
+		margin: 0px auto 0px;
+		text-align: center;
+	}
+ }

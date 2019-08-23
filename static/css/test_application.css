@@ -1195,3 +1195,58 @@ img.ins_image {
 .NwQs_ExamNameTab p {
   margin: 0;
 }
+@media (min-width: 768px) and (max-width: 1024px) {
+  .NwQsSelect_Lang .form-control {
+      width: 59%;
+  }
+  .Second_pgInstruction {
+    overflow-y: auto;
+    height: -moz-calc(100vh - (40px +  469px));
+    height: -webkit-calc(100vh - (40px +  469px));
+    height: calc(100vh - (40px + 469px));
+  }
+  .NwQs_ExamTopic {
+    padding: 5px 10px 5px 15px;
+  }
+  .NwQs_ExamNameTab {
+    width: 69%;
+  }
+  .NwQs_langSelectOption {
+    width: 27% !important;
+    margin-left: 7px;
+  }
+  .NwQs_ExTiming .NwQs_ExamNameTab {
+    width: 31%;
+  }
+  .NwQs_langS {
+    width: 65%;
+  }
+  .TsC_calender {
+    width: 270px;
+    margin: 25px 0 25px -26px;
+  }
+  .TsC_weekdays{
+    font-size: 12px;
+  }
+  .TsC_days li {
+    
+    width: 14%;
+  }
+  .TsC_weekdays li {
+    width: 31px;
+  }
+  .NwQsSelect_Lang .form-control {
+      width: 44% !important;
+  }
+  .ques_paper_breadcrumb {
+      padding: 0px 11px !important;
+  }
+  .NwQs_ResponseBtn {
+      margin: 0 0 5px 0;
+  }
+}
+@media (min-width: 768px) and (max-width: 1300px) {
+  .ques_review_modal-content {
+    width: 500px;
+  }
+}

@@ -1339,3 +1339,38 @@ cursor: pointer;
        padding: 4px 0;
    }
 }
+@media (min-width: 768px) and (max-width: 1024px) {
+  .tsUn_pkgExamTabs {
+    display: block;
+    white-space: nowrap;
+    overflow: scroll;
+  }
+  .tsUn_pkgExamTabs li {
+      display: inline-block;
+      float: unset;
+  }
+  .tsUn_pkgForm_radio [type="radio"]:checked + label, .tsUn_pkgForm_radio [type="radio"]:not(:checked) + label {
+    padding-left: 32px;
+  }
+  .tsUn_pkgForm_radio [type="radio"]:checked + label::before, .tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::before {
+    left: 6px;
+  }
+  .tsUn_pkgForm_radio [type="radio"]:checked + label::after, .tsUn_pkgForm_radio [type="radio"]:not(:checked) + label::after {
+    left: 9px;
+  }
+  .tsUn_pkgDays {
+    font-size: 23px;
+  }
+  .tsP_paper_price .tsP_priceless {
+    font-size: 21px;
+  }
+    .tsP_paper_price .tsP_realprice {
+      font-size: 16px;
+  }
+  .allBundle_examsTest li {
+    width: 45%;
+  }
+  .TStopic_sub_links li {
+      padding: 5px 10px 0px 19px;
+  }
+}

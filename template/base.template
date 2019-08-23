@@ -378,7 +378,7 @@
                         </div>                
                     </div>
                     {% if r_data.get('whitelabel_priviledge_client') %}
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">ABOUT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
@@ -387,7 +387,7 @@
                             <li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/our_vendors/">Our Partners</a></li>
                         </ul> 
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">HELP</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
@@ -397,7 +397,7 @@
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu">Support</a></li>
                         </ul> 
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">STUDENT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/">List of Coachings</a></li>
@@ -410,7 +410,7 @@
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/quick-links/">Quick Links</a></li>
                         </ul> 
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">BUSINESS</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/register-institute/">Register Your Institute</a></li>
@@ -426,25 +426,25 @@
                         </ul> -->
                     </div>
                     {% else %}
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">ABOUT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
                         </ul> 
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">HELP</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_contact_us'] }}">Contact</a></li>
                         </ul> 
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">STUDENT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_blog'] }}">Blog</a></li>
                         </ul> 
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-2">          
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">BUSINESS</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}">Advertise with us</a></li>
