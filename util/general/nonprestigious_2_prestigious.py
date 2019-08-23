@@ -73,11 +73,13 @@ Algorithm:
        As we will be later alloting them with separate packages.
         @@ DELETE FROM eg_coupongroup_package_map WHERE coupongroup_id IN (43, 49, 50, 150) AND package_id IN (949, 998, 954, 982, 1018, 992, 1500, 971, 1501, 981, 1513, 979, 950, 994, 1164, 972, 993, 1512, 953, 978);
 
-    7. Allot all the students who bought mega-package with same validity of packages of all the 4 exams
+    7. Remove these non-prestigipus exams present in mappings of Mega Package lying in table "eg_examid_package_map_theoretical"
+
+    8. Allot all the students who bought mega-package with same validity of packages of all the 4 exams
        having same day of transaction as that of "Mega Package". This is necessary because the sudents wh might have bought Meg Package
        for only the 4 exams (which we are moved from Non-Prestigious to Prestigious) will loose their access.
 
-    8. Update the pricing of packages to match that of Prestigious
+    9. Update the pricing of packages to match that of Prestigious
 '''
 
 
@@ -134,8 +136,16 @@ async def main(db_commit):
             if db_commit:
                 await connection.execute(q)
 
-            # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
             mega_package_variants = [981, 982, 1018]
+
+            # Delete mappings from "eg_examid_package_map_theoretical"
+            q = '''
+                DELETE FROM eg_examid_package_map_theoretical
+                WHERE package_id = ANY($1::int[]) AND exam_id IN (541, 519, 522, 535);
+                '''
+            await connection.execute(q, mega_package_variants)
+
+            # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
             non_prestigious_variants = {
                 30: [978, 949, 953],
                 90: [998, 992, 994],
