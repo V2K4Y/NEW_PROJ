@@ -1907,3 +1907,21 @@ padding: 0 0 0 27px;
 .M_catg_modal.ng-hide {
   opacity: 0;
 }
+@media only screen 
+and (min-device-width : 414px) 
+and (max-device-width : 736px) { 
+.getTs_paddle {
+    min-height: unset;
+    background: #f7f7f7;
+    position: relative;
+    border-radius: 50%;
+    border: 1px solid #e3dede;
+    font-size: 18px;
+    text-align: center;
+    color: #515151;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,.15), 0 6px 20px 0 rgba(0,0,0,.14);
+    height: 22px;
+    width: 22px;
+    line-height: 19px;
+  }
+}

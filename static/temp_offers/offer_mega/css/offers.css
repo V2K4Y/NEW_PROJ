@@ -13,6 +13,13 @@
   src: url(../pt-sans/PTC55F.ttf) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+	font-family: 'BebasNeue-Bold';
+	font-style: normal;
+	font-weight: 400;
+	src: url(../BebasNeue/BebasNeue-Bold.ttf) format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
 .MegaPkg_banner {
 	background: linear-gradient(#c92627,#f8693d);
 	border-bottom-right-radius: 381px;
@@ -36,7 +43,7 @@
 .MgPkg_offText {
 	color: #f6ff00;
 	font-size: 100px;
-	font-family: 'BebasNeueRegular';
+	font-family: 'BebasNeue-Bold';
 	margin: 0 0 0 0;
 }
 .MgPkg_Exam_no {
@@ -57,7 +64,7 @@
 	display: block;
 }
 .MgPkg_price {
-	font-family: 'BebasNeueRegular';
+	font-family: 'BebasNeue-Bold';
 	color: #fff;
 }
 .MgP_Disc_price {
@@ -468,7 +475,7 @@
 }
 @media (min-width: 768px) and (max-width: 1000px){
 	.MegaPkg_banner img {
-		top: -6px;
+		top: 43px;
 	}
 	.with_MegaPackage {
 		margin: 213px 0 0 0;
@@ -512,5 +519,45 @@
 	}
 	.MgPkg_FeatureTitle p, .MgPkg_listDesc p, .cmntSlider_list p, .MgPkg_app_Text {
 		font-size: 20px;
+	}
+}
+.MegaPkg_mobFixed_tab{
+	display: none;
+}
+/*fixed mob button*/
+@media (min-width: 280px) and (max-width: 767px){
+	.MegaPkg_mobFixed_tab{
+		display: block;
+	}
+	.MegaPkg_mobFixed_tab {
+		box-shadow: 0 1px 5px 5px rgba(185, 182, 182, 0.17);
+		padding: 9px 0;
+		position: fixed;
+		bottom: 0px;
+		width: 100%;
+		background: #fff;
+		z-index: 99;
+	}
+	.megaP_bottomPrice {
+		background: #36d561;
+		width: 90%;
+		margin: 0px auto 0px;
+		display: block;
+		border: none;
+		border-radius: 5px;
+		padding: 0 0;
+	}
+	.megaP_bottomPrice .MgPkg_getText,.megaP_bottomPrice .MgPkg_price {
+		display: inline-block;
+		vertical-align: middle;
+	}
+	.megaP_bottomPrice .MgPkg_getText {
+		font-size: 21px;
+	}
+	.megaP_bottomPrice .MgPkg_price {
+		margin: 0 0 0 0;
+	}
+	.megaP_bottomPrice .MgP_crossLine {
+		font-size: 27px;
 	}
 }

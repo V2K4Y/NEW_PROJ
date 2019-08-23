@@ -874,3 +874,20 @@ body{
  .TS_paypal_add img {
     margin: 25px auto 40px;
  }
+ @media (min-width: 768px) and (max-width: 1024px) {
+    .TS_pay_RightPart {
+        margin: 15px -15px 0 -10px;
+    }
+    .TS_pkgDesText {
+        font-size: 14px;
+    }
+    .TS_payExamsName li{
+        width: 100%;
+    }
+    .tsUn_allExam {
+        right: -11px;
+    }
+    .tsUn_allExam::after {
+        left: 24%;
+    }
+ }

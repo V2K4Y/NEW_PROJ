@@ -2156,7 +2156,6 @@ display: none;
     border-radius: 10px;
   }
   .offM_CenterAlign {
-    float: left;
     padding: 0;
   }
   .offM_leftPart img {
@@ -3038,4 +3037,54 @@ text-decoration: none !important;
   border-bottom: none;
   border-bottom-left-radius: 0px;
   border-bottom-right-radius: 0px;
+}
+@media (min-width: 768px) and (max-width: 804px) {
+  .Ts_autoWidth_left {
+    width: 27%;
+  }
+  .Ts_autoWidth_left, .Ts_autoWidth_right {
+    display: inline-block;
+    vertical-align: middle;
+    float: unset;
+  }
+  .Ts_offLock_text {
+    width: 195px;
+    padding: 9px 15px 9px 19px;
+    overflow: visible;
+    border-radius: 4px;
+  }
+  .Ts_autoWidth_right {
+    width: 68%;
+  }
+  .Ts_offLock_text p {
+    font-size: 13px;
+  }
+  .Ts_offLock_text img {
+    top: 33px;
+    left: -20px;
+  }
+}
+@media (min-width: 768px) and (max-width: 990px) {
+  .tst_user_exam_nob b {
+    font-size: 32px;
+  }
+  .tst_series_exam {
+    width: 44%;
+  }
+  .item_left_text p, .tst_successApp p {
+    font-size: 20px;
+    line-height: 30px;
+  }
+}
+@media (min-width: 768px) and (max-width: 990px) {
+  .tsUn_pkgExamTabs {
+    display: block;
+    white-space: nowrap;
+    overflow: scroll;
+  }
+}
+@media (min-width: 768px) and (max-width: 1366px) {
+    .mbH_header_seriesNameCard {
+      width: 175px;
+  }
 }

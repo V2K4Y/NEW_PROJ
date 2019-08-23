@@ -898,3 +898,19 @@ border:1px solid #333333;
 .text-warning-custom {
 	color: #236aa2;
 }
+@media (min-width: 768px) and (max-width: 1024px) {
+	.TsC_calender {
+	  width: 270px;
+	  margin: 25px 0 25px -26px;
+	}
+	.TsC_weekdays{
+	  font-size: 12px;
+	}
+	.TsC_days li {
+		font-size: 12px;
+	  width: 14%;
+	}
+	.TsC_weekdays li {
+	  width: 31px;
+	}
+  }

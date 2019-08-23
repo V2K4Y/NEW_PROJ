@@ -769,52 +769,36 @@ width: 19px;
 .ts_lgText_section {
 	margin: 0 0 50px 0;
 }
-@media (min-width:280px) and (max-width:800px){
+@media (min-width:768px) and (max-width:1024px){
+	.ts_lgSide_image span {
+		font-size: 22px;
+		width: 95%;
+	}
 	.Ts_loginPage {
 		width: 100%;
-		padding: 21px 20px;
-	}
-	.ts_lg_heading {
-		font-size: 20px;
-	}
-	.ts_lg_text {
-		margin: 2px 0 12px 0;
-	}
-	.ts_lgForm .form-control {
-		height: 36px;
-		margin-bottom: 20px;
-		font-size: 14px;
-	}
-	.ts_log_btn,.ts_lg_text{
-		font-size: 16px;
-	}
-	.ts_lgSide_image span {
-		font-size: 20px;
-		width: 92%;
-		margin: 12px auto 27px;
-	}
-	.TestSeriesLoginPage {
-		background: unset;
-		background-color: #fff !important;
-	}
-	.ts_lg_rightPart, .ts_lg_leftPart {
-		display: block;
-		float: unset;
-		padding: 0 10px;
-		width: 100%;
-	}
-	.ts_lg_rightPart {
-		position: relative;
-	}
-	.ts_lg_leftPart {
-		display: none;
-	}
-	.ts_lgText_section {
-		margin: 0 0 25px 0;
+		margin: 0px auto 0px;
+		padding: 22px 22px;
+		font-family: Roboto;
 	}
 	.ts_lgConnect::before, .ts_lgConnect::after {
-		width: 5rem;
-	}
+		width: 8rem;
+  }
+  .ts_lgSide_image span {
+      font-size: 23px;
+      margin: 65px auto 0px !important;
+  }
+  .ts_lg_leftPart {
+      width: 52%;
+  }
+  .ts_lg_rightPart {
+    width: 47% !important;
+  }
+  .Ts_loginPage {
+    padding: 30px 20px;
+  }
+  .TestSeriesLoginPage {
+    background-position: left -112px bottom -74px !important;
+  }
 }
 @media (min-width:801px) and (max-width:1000px){
 	.ts_lgSide_image span {
