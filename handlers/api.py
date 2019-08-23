@@ -1007,7 +1007,7 @@ class QuestionErrorReport(BaseHandler):
         user_result = ""
         data = escape.json_decode(self.request.body)
         # Get device data
-        device = getFormattedXDAHeaders(self)
+        xda_device = getFormattedXDAHeaders(self)
         # Check if comment is null or not
         if 'comment' in data:
             comment = await self.sanitize_input(data['comment'])
@@ -1025,7 +1025,7 @@ class QuestionErrorReport(BaseHandler):
                     if res_count == 0:
                         # Insert the data into the database
                         q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2, device)
+                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2, xda_device)
                         
                         # Fetch user data
                         q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
@@ -1042,13 +1042,14 @@ class QuestionErrorReport(BaseHandler):
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
                 ticket = {
-                    'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s, Device:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn']), device),
+                    'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
                     'description': comment,
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],
                     'phone': user_result['user_phone'],
                     'priority': 1,
-                    'status': 2
+                    'status': 2,
+                    'tags': [xda_device]
                 }
                 # Calling FRESHDESK api to create ticket
                 async with aiohttp.ClientSession() as session:
