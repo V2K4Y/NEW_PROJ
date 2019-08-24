@@ -222,7 +222,10 @@ class Application(tornado.web.Application):
             (r"/sso_client/auth_callback", handlers.openid_client.SSO_Auth_Callback),
             (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),     # This should be moved to a SSO public api after updating the plugin for Oswal
             # SSO Public use apis
-            (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage)
+            (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage),
+            ##########################################################################################
+            # Android specific handlers
+            (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

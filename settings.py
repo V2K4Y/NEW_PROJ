@@ -65,6 +65,23 @@ if not exists("static/sitemaps"):
 
 ################################################################################################################################
 # Generate config for tornado
+
+'''
+Below L0 exams are currently listed in prestigious
+
+ id  |             exam_name              | level
+-----+------------------------------------+-------
+ 518 | Civil Services                     |     0
+ 519 | Management                         |     0
+ 520 | Medical                            |     0
+ 522 | Designing                          |     0
+ 528 | Engineering Entrance               |     0
+ 535 | Graduate Engineering               |     0
+ 541 | IT Placement Papers                |     0
+
+You will find a reference to these IDs in the setting key "prestigious_exam_l0_ids" below.
+'''
+
 async def get_config():
     return {
         'template_path': join(dirname(__file__), 'template'),
@@ -76,6 +93,7 @@ async def get_config():
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
+        'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541},
         'recruitment_client_id': 28,
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger()
