@@ -110,7 +110,7 @@ function updateGlobalBarChartDataset(api_response) {
                 curr_value[1] += payment_value;
             } else {
                 BAR_CHART_DATASETS.push({
-                    'label' : device_name,
+                    'label' : getNiceName(device_name),
                     'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
@@ -413,9 +413,10 @@ function updateGlobalPieChartDataset(api_response) {
         $.each(data, function(idx, node) {
             var platform = node[1].split("|")[0].trim();
             if(!platform) return;
+            platform = getNiceName(platform);
 
             if(!(platform in data_grouped_by_platform)) {
-                data_grouped_by_platform[platform] = 0
+                data_grouped_by_platform[platform] = 0;
                 data_grouped_by_exam[platform] = {};
             }
             data_grouped_by_platform[platform] += node[2]
@@ -476,9 +477,10 @@ function updateGlobalPieChartDataset(api_response) {
                     return;
                 } else {
                     // In these we entertain the empty data because it was concluded there are no devices with a non-empty name.
-                    device[0] = "unknown device";
+                    device[0] = "Unknown Device";
                 }
             }
+            device[0] = getNiceName(device[0]);
             if(!(device[0] in data_grouped_by_device)) {
                 data_grouped_by_device[device[0]] = 0;
             }
@@ -488,14 +490,15 @@ function updateGlobalPieChartDataset(api_response) {
             if(device.length < 3 || device[2].trim() == '-') {
                 return;
             }
+            var android_package = getNiceName(device[2].split('.')[2].trim());
             // Device label grouping
             if(!(device[0] in data_grouped_by_label)) {
                 data_grouped_by_label[device[0]] = {};
             }
-            if(!(device[2] in data_grouped_by_label[device[0]])) {
-                data_grouped_by_label[device[0]][device[2]] = 0;
+            if(!(android_package in data_grouped_by_label[device[0]])) {
+                data_grouped_by_label[device[0]][android_package] = 0;
             }
-            data_grouped_by_label[device[0]][device[2]] += node[1];
+            data_grouped_by_label[device[0]][android_package] += node[1];
         });
         // Convert the aggregated data in chart.js pie chart consumable format
         var final_device_dist = {
@@ -609,11 +612,9 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
         if(card_id == 'free_tests_attempted_distribution') {
             if(chart_level == 0) {
                 dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][curr_label];
-                if(!dataset) return;
             }
         } else {
             dataset = PIE_CHART_DATASETS[card_id]['device_label_dist'][curr_label];
-            if(!dataset) return;
         }
         var next_chart_node = $(`#${card_id} .chart_level_${chart_level+1}`);
         if(toggle) {
@@ -675,7 +676,6 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
     }
     // Funtion to draw pie chart on Canvas
     if (dataset != undefined && dataset.data_values.length) {
-        canvas_wrapper_node.find('.no_data').hide();
         var drawPieChart = new Chart(canvas_node, {
             type: 'pie',
             animationEnabled: true,
@@ -700,8 +700,8 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
                 },
                 legendCallback: function(chart) {
                     var text = [];
-                    if(chart.legend.legendItems.length > 8) {
-                        canvas_wrapper_node.find('div').css('height', "130px");
+                    if(chart.legend.legendItems.length > 10) {
+                        canvas_wrapper_node.find('div').css('height', "80px");
                     }
                     $(chart.legend.legendItems).each(function(index, legend) {
                         text.push(`<div style="padding:0 5px;display:inline-block;">`);
@@ -721,14 +721,18 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
         if(canvas_wrapper_node.parent().find('.no_data').is(':visible')) {
             // Only make the graph visible when it was hidden out due to absence of data.
             // Because a graph may also be in hidden state when user choose to enter inside it
-            canvas_wrapper_node.parent().find('.no_data').fadeOut();
-            canvas_wrapper_node.show();
+            canvas_wrapper_node.parent().find('.no_data').hide();
+            canvas_wrapper_node.fadeIn();
         }
         canvas_wrapper_node.find('div').html(drawPieChart.generateLegend());    // Update legend
         canvas_node.data('graph', drawPieChart);                                // Draw chart
     } else {
+        var chart_element = canvas_wrapper_node.parents('.card');
+        if(chart_element.find('.arrow_level_1').is(':visible')) {
+            chart_element.find('.arrow_level_1').trigger('click');
+        }
         canvas_wrapper_node.fadeOut(400, function() {
-            canvas_wrapper_node.parent().find('.no_data').fadeIn();
+            chart_element.find('.no_data').fadeIn();                            // Show no-data message
         });
     }
 }
@@ -750,13 +754,15 @@ function redirectToStudentActivityPage(evt, el) {
     } else {
         label = activePoints[0]._view.label;
     }
-    window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${PIE_CHART_CLICK_STATE_LABEL[id][0].trim()}&device=${label.trim()}&days=${no_of_days}`;
+    var primary_device = PIE_CHART_CLICK_STATE_LABEL[id][0].trim().toLowerCase();
+    var device = label.trim().toLowerCase();
+    window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${device}&days=${no_of_days}`;
 }
 
 function toggleNodes(curr_wrapper_node, next_wrapper_node) {
     /* Handy function to hide the current passed node, and show the next node */
     curr_wrapper_node.hide();
-    next_wrapper_node.show();
+    next_wrapper_node.fadeIn();
 }
 
 function generateBGColors() {
@@ -828,4 +834,15 @@ function sessionStorageDataCheckAndRestore() {
         }
         sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
     }
+}
+
+function getNiceName(word) {
+    if(word == "web_mobile") {
+        return "Mobile Site"                                        // Change "web_mobile" to "Mobile Site"
+    } else if(word == "web_desktop") {
+        return "Desktop Site";                                      // Change "web_desktop" to "Desktop Site"
+    } else if(word == "sso") {
+        return "SSO";                                               // Change "sso" to "SSO"
+    }
+    return word.charAt(0).toUpperCase() + word.slice(1);            // Capitalize first letter of word
 }
