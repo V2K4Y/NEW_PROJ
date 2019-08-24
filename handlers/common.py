@@ -271,6 +271,17 @@ class PaymentFailure(BaseHandler):
         self.write("<h1>Damn ! The payment failed miserably.</h1>")
 ##############################################
 
+##############################################
+# 404 page
+
+class Default404Handler(BaseHandler):
+    def get(self):
+        self.set_status(404)
+        if self.isMobile():
+            self.render("mobile/404.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("404.html", r_data=self.eg_hosttable_meta)
+##############################################
 
 async def testAlreadySubmitted(self, l5_id=None, report_id=None):
     async with self.settings['pool'].acquire() as connection:

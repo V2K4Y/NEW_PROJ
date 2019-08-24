@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 from tornado.web import escape
 
 from handlers.services.notifications.main import Mail_Notification
+from handlers import common
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -78,7 +79,8 @@ async def get_config():
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
         'recruitment_client_id': 28,
         'languages_supported': getSupportedLanguages(),
-        'log': logging.getLogger()
+        'log': logging.getLogger(),
+        'default_handler_class': common.Default404Handler
     }
 ################################################################################################################################
 
