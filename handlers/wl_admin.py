@@ -2966,16 +2966,22 @@ class ajaxCoupons(BaseHandler):
 
         elif action == "get_alloted_coupon_data":
             coupon_group_id = int(self.get_argument('coupon_group_id'))
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 10
             async with self.settings['pool'].acquire() as connection:
-                q = '''
+                q_count = "SELECT COUNT(1) FROM eg_%s_coupons WHERE activation_count >= total_issueable AND coupongroup_id=$1" % self.eg_hosttable_prefix
+                q_data = '''
                     SELECT coupon_code, date_created::TEXT, activation_count::INTEGER
                     FROM eg_%s_coupons
                     WHERE activation_count >= total_issueable AND coupongroup_id = $1
-                    ORDER BY date_created DESC;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, coupon_group_id)
-            data = [(_['coupon_code'], _['date_created'], _['activation_count']) for _ in res]
-            self.write_api_response(data)
+                    ORDER BY date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, 10, offset)
+                paged_results = await connection.fetch(q_data, coupon_group_id)
+                count = await connection.fetchval(q_count, coupon_group_id)
+            DS = dict()
+            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['activation_count']) for _ in paged_results]
+            DS['count'] = count
+            self.write_api_response(DS)
 
         elif action == "get_purchasable_coupon_groups_price":
             # This is used to fill all coupon groups available in the dropdown for purchasing.
