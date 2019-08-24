@@ -2244,6 +2244,7 @@ class ajaxHomePage(BaseHandler):
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
+            'total_earnings': 0,
             'exam_distribution': None,
             'signup_distribution': None,
             'payment_distribution': None,
@@ -2312,6 +2313,8 @@ class ajaxHomePage(BaseHandler):
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COALESCE(SUM(amount), 0)::FLOAT FROM eg_%s_payment_transactions;" % self.eg_hosttable_prefix
+                total_earnings = await connection.fetchval(q)
                 # extract data for payment_distribution
                 q = '''
                     SELECT xda_device, COUNT(user_id) 
@@ -2320,6 +2323,7 @@ class ajaxHomePage(BaseHandler):
                     GROUP BY xda_device;
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
+            response_ds['total_earnings'] = total_earnings
             response_ds['payment_distribution'] = {_['xda_device']: _['count'] for _ in resp}
 
         if action in ['free_tests_attempted_distribution', 'all']:

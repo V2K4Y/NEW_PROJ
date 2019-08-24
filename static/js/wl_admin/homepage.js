@@ -43,15 +43,17 @@ function updateHomepageElements(days) {
         updateGlobalPieChartDataset(resp_data);
 
         // Update all homepage elements
-        drawSignupPaymentBarChart();                                                // Bar-chart
-        directDrawPieChart('exam_distribution');                                    // Pie-Chart
-        directDrawPieChart('signup_distribution');                                  // Pie-Chart
-        directDrawPieChart('payment_distribution');                                 // Pie-Chart
-        directDrawPieChart('free_tests_attempted_distribution');                    // Pie-Chart
-        $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));        // Single-card
-        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));        // Single-card
-        $('#user_count').parents('.card').fadeTo(400, 1);                           // Show user_count card
-        $('#exam_count').parents('.card').fadeTo(400, 1);                           // Show Exam count card
+        drawSignupPaymentBarChart();                                                      // Bar-chart
+        directDrawPieChart('exam_distribution');                                          // Pie-Chart
+        directDrawPieChart('signup_distribution');                                        // Pie-Chart
+        directDrawPieChart('payment_distribution');                                       // Pie-Chart
+        directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
+        $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
+        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));              // Single-card
+        $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));      // Single-card
+        $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
+        $('#exam_count').parents('.card').fadeTo(400, 1);                                 // Show Exam count card
+        $('#total_earnings').parents('.card').fadeTo(400, 1);                             // Show total_earnings card
     });
 }
 
