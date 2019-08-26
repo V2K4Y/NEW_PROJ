@@ -103,6 +103,7 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+
 async def main(db_commit):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -224,6 +225,58 @@ async def main(db_commit):
                         await connection.execute(q, price, orig_price, l0_pack['pack_id'])
 
 
+async def packageAutoAllotFromLastUpdate(db_commit):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Get last auto-allot-details
+            q = "SELECT date_created FROM eg_1_payment_transactions WHERE txnid LIKE 'EG_PRIV_%' ORDER BY date_created DESC;"
+            last_update = await connection.fetchval(q)
+
+            # Add packages for students after last_update
+            # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
+            mega_package_variants = [981, 982, 1018]
+            non_prestigious_variants = {
+                30: [978, 949, 953],
+                90: [998, 992, 994],
+                180: [954, 979, 950],
+                365: [954, 979, 950]
+            }
+            wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+
+            for wlc in wl_clients:
+                q = '''
+                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                    INNER JOIN eg_%s_users AS U ON U.ID = PT.user_id
+                    WHERE UIPM.package_id = ANY($1::int[]) AND PT.date_created > $2
+                    ORDER BY PT.user_id;
+                    ''' % (wlc['id'], wlc['id'], wlc['id'])
+                active_mega_users = await connection.fetch(q, mega_package_variants, last_update)
+
+                if active_mega_users:
+                    print('>> Updating for client:', wlc['domain'])
+                    for amu in active_mega_users:
+                        user_id, date_created, pack_validity, xda_device = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device']
+                        print('  | Updating for user_id:', user_id)
+                        print('  | Mega pack_validity:', pack_validity)
+                        for pack_id in non_prestigious_variants[pack_validity]:
+                            txn_id = 'EG_PRIV_%s' % (uuid4().hex[:6])
+                            q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ID;" % wlc['id']
+                            if db_commit:
+                                transaction_id = await connection.fetchval(q, user_id, pack_id, None, txn_id, txn_id, '-', 0, date_created, xda_device)
+                            q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wlc['id']
+                            if db_commit:
+                                await connection.execute(q, user_id, pack_id, transaction_id)
+                            print('      alloted new pack_id:', pack_id)
+
+
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(db_commit=True))
+    if 0:
+        loop.run_until_complete(main(db_commit=False))
+    else:
+        loop.run_until_complete(packageAutoAllotFromLastUpdate(db_commit=False))
