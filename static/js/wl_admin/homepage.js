@@ -1,5 +1,3 @@
-var PIE_CHART_BG_COLORS = [];                                   // Dataset to store unique colors for pie-chart
-var PIE_CHART_MAX_UNIQUE_BG_COLORS = 500;                       // Allowed max colors in "PIE_CHART_BG_COLORS"
 var PIE_CHART_CLICK_STATE_LABEL = {                             // Store recently clicked label of signup/payment distribution graph
     'signup_distribution': {},
     'payment_distribution': {},
@@ -26,7 +24,6 @@ function init() {
     updateNoActivityHTML();                                     // Update the no data HTML case
     updateDaysDropdown();                                       // Update the select dropdown values
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
-    generateBGColors();                                         // generate colors which later be used
     updateHomepageElements(default_days);                       // draw pie chart for various distribution
     sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
 }
@@ -530,12 +527,10 @@ function updateGlobalPieChartDataset(api_response) {
         var pie_chart_ds = {
             'data_names': [],
             'data_values': [],
-            'bg_colors': [],
         };
-        $.each(sortable, function(idx, data) {
-            pie_chart_ds['data_names'].push(data[0]),
-            pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2))),
-            pie_chart_ds['bg_colors'].push(PIE_CHART_BG_COLORS[idx % PIE_CHART_MAX_UNIQUE_BG_COLORS]);
+        $.each(sortable, function(_, data) {
+            pie_chart_ds['data_names'].push(data[0]);
+            pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2)));
         });
         return pie_chart_ds;
     }
@@ -717,6 +712,11 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
                     onHover: function(e, el) {
                         if(pointer_on_hover) canvas_node.css("cursor", el[0] ? "pointer" : "default");
                     }
+                },
+                plugins: {
+                    colorschemes: {
+                        scheme: 'tableau.Classic10',
+                    }
                 }
             }
         });
@@ -767,12 +767,6 @@ function toggleNodes(curr_wrapper_node, next_wrapper_node) {
     next_wrapper_node.fadeIn();
 }
 
-function generateBGColors() {
-    for(var i = 0; i < PIE_CHART_MAX_UNIQUE_BG_COLORS; i ++) {
-        PIE_CHART_BG_COLORS.push(getRandomColorHex2(i + 1));
-    }
-}
-
 function updateDaysDropdown() {
     var html = `
         <option value="0"> Today </option>
@@ -808,22 +802,6 @@ function getRandomColorHex1(name) {
     return color;
 }
 */
-
-function getRandomColorHex2(val) {
-    function random(val) {
-        // function to generate same random values every time
-        var seed = 1;
-        var r = Math.PI * (val ^ seed);
-        return Math.floor((r - Math.floor(r)) * 16);
-    }
-    var hex = "0123456789ABCDEF",
-        color = "#";
-    for (var i = 1; i <= 6; i++) {
-        color += hex[random(val)];
-        val ++;
-    }
-    return color;
-}
 
 function sessionStorageDataCheckAndRestore() {
     var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
