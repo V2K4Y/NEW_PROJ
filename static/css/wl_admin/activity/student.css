@@ -30,10 +30,8 @@ th, td {
 }
 
 .canvasAreaWrapper {
-    position: relative;
-    min-width: 500px;
-    height: 350px;
-    color: #1f77b4;
+    min-width: 600px;
+    height: 300px;
 }
 
 /* For legend styling */
@@ -43,8 +41,9 @@ th, td {
     height: 10px;
     margin-right: 5px;
 }
+
 .chart-legend {
-    min-width: 500px;
+    min-width: 600px;
     overflow:auto;
     margin-top: 0.5rem;
     margin-bottom: 5px;
@@ -52,12 +51,6 @@ th, td {
 
 .strike-through-text {
     text-decoration: line-through;
-}
-
-.legend-div {
-    padding:0 5px;
-    display: inline-block;
-    cursor: pointer;
 }
 
 .cross {

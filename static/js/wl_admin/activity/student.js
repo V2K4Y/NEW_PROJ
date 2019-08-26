@@ -11,8 +11,8 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 //#########################################
-
-var MULTI_LINE_PLOTLY_DS = {};
+var MULTI_LINE_CHART_DS = {};
+var MULTI_LINE_CHART_INSTANCE = null;
 
 window.onload = init();
 
@@ -42,19 +42,9 @@ function loadGraphAndTableData(page_id = 1) {
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
             var json_data = response.result.data;
             var only_primary_name = $('#xda_device').val() != 'android';
-            preparePlotlyGraphDataset(json_data, only_primary_name);
-            if(MULTI_LINE_PLOTLY_DS['data'].length) {
-                // Plot graph
-                createGraph();
-            } else {
-                Plotly.purge('canvas_div');                         // Delete existing graph
-                $("#card_signup_graph .canvasAreaWrapper").hide();
-                $("#card_signup_graph .chart-legend").hide();
-                $("#card_signup_graph .no_data").fadeIn(500);
-                $('#card_signup_graph').fadeIn();
-            }
-            // Update total_signup
-            $("#total_signup").html(MULTI_LINE_PLOTLY_DS['total_value'].toLocaleString("en-IN"));
+            prepareGraphDataset(json_data, only_primary_name);                                      // Prepare graph dataset
+            createGraph();                                                                          // draw multi line series
+            $("#total_signup").html(MULTI_LINE_CHART_DS['total_value'].toLocaleString("en-IN"));    // update total signup value
        });
     }
 
@@ -110,7 +100,7 @@ function loadGraphAndTableData(page_id = 1) {
     }
 }
 
-function preparePlotlyGraphDataset(api_response_data, only_primary_name=true) {
+function prepareGraphDataset(api_response_data, only_primary_name=true) {
     /*
     Dataset is created in following steps:
         STEP 1: Club api response data by devicename and date: dataset_clubbed_by_device_and_date
@@ -126,10 +116,19 @@ function preparePlotlyGraphDataset(api_response_data, only_primary_name=true) {
         to_date = api_response_data[api_response_data.length - 1][1];
     }
     var max_days_gap = getDaysGapBetweenDate(from_date, to_date);
-    var unit = null;
-    if (max_days_gap > 365) { unit = 'year'; }
-    else if (max_days_gap > 31) { unit = 'month'; }
-    else { unit = 'day'; }
+    var unit = null, date_format = null;
+    if (max_days_gap > 365) { 
+        unit = 'year'; 
+        date_format = 'YYYY';
+    }
+    else if (max_days_gap > 31) { 
+        unit = 'month';
+        date_format = 'MMM YYYY';
+    }
+    else { 
+        unit = 'day'; 
+        date_format = 'MMM D';
+    }
 
     /* STEP 1: Club api response data by devicename and date */
     var dataset_clubbed_by_device_and_date = {};
@@ -145,87 +144,119 @@ function preparePlotlyGraphDataset(api_response_data, only_primary_name=true) {
         dataset_clubbed_by_device_and_date[device][current_date] += node[2];
     });
 
-    /* STEP 2: Generate multi line plotly data-structure */
-    MULTI_LINE_PLOTLY_DS = {
+    /* STEP 2: Generate multi line chartjs data-structure */
+    MULTI_LINE_CHART_DS = {
         'data': [],
+        'unit': unit,
+        'date_format': date_format,
         'total_value': 0,
     };
-
     $.each(dataset_clubbed_by_device_and_date, function(device, node) {
         var total_value = 0, labels = [], data = [];
         $.each(node, function (date, value) {
-            data.push(value);
-            labels.push(date);
+            data.push({ x: date, y: value });
             total_value += value;
         });
-        // Push to multi-line plotly DS
-        MULTI_LINE_PLOTLY_DS.data.push({
-            name: device,
-            type: 'scatter',
-            x: labels,
-            y: data,
-            line: {
-                shape: 'spline',
-                smoothing: 0.9,
-                width: 2.5,
-            },
-            visible: true,
-            text: device,
-            hoverinfo: 'x+y+text',
+        // Push to multi-line chartjs DS
+        MULTI_LINE_CHART_DS.data.push({
+            label: getNiceName(device),
+            data: data,
+            fill: false,
+            borderWidth: 2,
             total_value: total_value,
+            pointRadius: 2,
+            pointHoverRadius: 2,
         });
-        MULTI_LINE_PLOTLY_DS.total_value += total_value;
+        MULTI_LINE_CHART_DS.total_value += total_value;
     });
     // sort line series by total signup value. It will help to draw legends with some sense of ordering
-    MULTI_LINE_PLOTLY_DS['data'].sort(function(a, b) {
+    MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
         return b.total_value - a.total_value;
     });
 }
 
 function createGraph() {
+    if(MULTI_LINE_CHART_INSTANCE != null) {
+        MULTI_LINE_CHART_INSTANCE.destroy();
+    }
+    if(!MULTI_LINE_CHART_DS['data'].length) {
+        $("#card_signup_graph .canvasAreaWrapper").hide();
+        $("#card_signup_graph .chart-legend").hide();
+        $("#card_signup_graph .no_data").fadeIn(500);
+        $('#card_signup_graph').fadeIn();
+        return;
+    }
     // Showing graph initially makes the graph animation visible
-    $('#card_signup_graph .no_data').hide();
-    $('#card_signup_graph').fadeIn(500);
-    $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);
+    $('#card_signup_graph').fadeIn(500);                        // Show card
+    $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);     // Show Canvas
+    $('#card_signup_graph .no_data').hide();                    // Hide no-data message
+    $('#card_signup_graph .chart-legend').css('height', "");    // Reset Height of legend div
+    $('#card_signup_graph .chart-legend').fadeIn(500)           // Show legend div
 
-    var layout = {                  // layout of line chart
-        hovermode:'closest',
-        autosize: true,
-        showlegend: false,
-        xaxis: {
-            fixedrange: true,
+    MULTI_LINE_CHART_INSTANCE = new Chart($('#card_signup_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: MULTI_LINE_CHART_DS['data'],
         },
-        yaxis: {
-            fixedrange: true,
-        },
-        margin: {
-            t: 0,
-            b: 30,
-        },
-    };
-
-    var config = {                  // configuration for line chart
-        responsive: true,           // Make Plotly Graph responsive
-        displaylogo: false,         // Hide Plotly logo
-        displayModeBar: false,      // Hide Plotly toolbar
-    };
-    // Draw line series
-    Plotly.newPlot('canvas_div', MULTI_LINE_PLOTLY_DS['data'], layout, config).then(function(val) {
-        var html = "";
-        $("#card_signup_graph .chart-legend").css('height', "");
-        if($(val)[0]._fullData.length > 20) {
-            $("#card_signup_graph .chart-legend").css('height', "130px");
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: MULTI_LINE_CHART_DS['date_format'],
+                        unit: MULTI_LINE_CHART_DS['unit'],
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0           // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,
+            },
+            legend: {
+                display: false,
+            },
+            legendCallback: function(chart) {
+                var text = [];
+                if(chart.legend.legendItems.length > 15) {
+                    $('#card_signup_graph .chart-legend').css('height', "85px");
+                }
+                $(chart.legend.legendItems).each(function(index, legend) {
+                    text.push(`<div class="legend-${index}" style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(${index})">`);
+                    text.push('<span style="background-color:' + legend.strokeStyle + ';"></span>');
+                    text.push(legend.text);
+                    text.push("</div> ");
+                });
+                return text.join("");
+            },
+            hover: {
+                animationDuration: 0,           // duration of animations when hovering an item
+            },
+            animation: {
+                duration: 0,                    // general animation time
+            },
+            plugins: {
+                colorschemes: {
+                  scheme: 'tableau.Classic10',
+                }
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
-        $.each($(val)[0]._fullData, function(idx, val) {
-            html += `
-                <div class="legend-div" onclick="togglePlotlyLineShow(this, ${idx})">
-                    <span style="background-color:${val.line.color};"></span>${val.name}
-                </div>`;
-                MULTI_LINE_PLOTLY_DS['data'][idx]['line']['color'] = val.line.color;                // save line color as redrawing the same graph in 'togglePlotlyLineShow' function changes line color everytime
-        });
-        $("#card_signup_graph .chart-legend").html(html);
-        $("#card_signup_graph .chart-legend").fadeIn();
     });
+    $('#card_signup_graph .chart-legend').html(MULTI_LINE_CHART_INSTANCE.generateLegend());    // Update legend
+}
+
+function toggleLineShow(dataset_index) {
+    var meta = MULTI_LINE_CHART_INSTANCE.getDatasetMeta(dataset_index);
+    meta.hidden = meta.hidden === null? !MULTI_LINE_CHART_INSTANCE.data.datasets[dataset_index].hidden : null;
+    MULTI_LINE_CHART_INSTANCE.update();
+    $(`.legend-${dataset_index}`).toggleClass('strike-through-text');
 }
 
 function generateTableHTML(filter_data, page_id = 1) {
@@ -233,7 +264,9 @@ function generateTableHTML(filter_data, page_id = 1) {
     $.each(filter_data, function (index, data) {
         var device_info_array = data[7].split('|');
         var device_name = device_info_array[0];
-        if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
+        if(!device_name) {
+            device_name = "Unknown Device";
+        } else if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
             device_name += " : " + device_info_array[2];
         }
         html += `
@@ -380,12 +413,6 @@ function generateRequestDS() {
     return request_ds;
 }
 
-function togglePlotlyLineShow(el, idx) { 
-    MULTI_LINE_PLOTLY_DS['data'][idx].visible = !MULTI_LINE_PLOTLY_DS['data'][idx].visible;
-    Plotly.redraw('canvas_div');
-    $(el).toggleClass('strike-through-text');
-}
-
 function pagination(current, last) {
     // pagination system with dot
     var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
@@ -442,9 +469,9 @@ function deviceNameInterpret(name, only_primary_name) {
 
     // Below is needed when we are exclusively interested in secondary name of primary device
     if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-        device = device_info_array[2].trim();
+        device = device_info_array[2].split('.')[2].trim();
     } else {
-        device = "unknown_android";
+        device = "Unknown Android";
     }
     return device;
 }
@@ -551,6 +578,17 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function getNiceName(word) {
+    if(word == "web_mobile") {
+        return "Mobile Site"                                        // Change "web_mobile" to "Mobile Site"
+    } else if(word == "web_desktop") {
+        return "Desktop Site";                                      // Change "web_desktop" to "Desktop Site"
+    } else if(word == "sso") {
+        return "SSO";                                               // Change "sso" to "SSO"
+    }
+    return word.charAt(0).toUpperCase() + word.slice(1);            // Capitalize first letter of word
 }
 
 //#######################################################################################
