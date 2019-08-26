@@ -421,7 +421,7 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
     var prev_date = undefined, current_date=undefined;
     $.each(dataset, function (_, data) {
         sales_graph_ds['total_amount'] += data[1];
-        sales_graph_ds['total_volume']++;
+        sales_graph_ds['total_volume'] += data[2];
         current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
         if(prev_date != current_date) {
             if(prev_date != undefined) {
@@ -434,7 +434,7 @@ function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
             prev_volume = 0;
         }
         prev_amount += data[1];     // aggregate date of same year/month/day.
-        prev_volume++;
+        prev_volume += data[2];
     });
     sales_graph_ds['amount'].push(prev_amount);
     sales_graph_ds['volume'].push(prev_volume);
