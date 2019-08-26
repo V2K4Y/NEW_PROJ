@@ -100,7 +100,7 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
-class Transactions(BaseHandler):
+class TransactionsAnalytics(BaseHandler):
     @userLevel5
     def get(self):
         self.render("wl_admin/analytics/transactions.html", rdata=self.eg_hosttable_meta)
@@ -112,7 +112,7 @@ class PaymentOffline(BaseHandler):
         self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
 
 
-class Signups(BaseHandler):
+class SignupsAnalytics(BaseHandler):
     @userLevel6
     def get(self):
         self.render("wl_admin/analytics/signups.html", rdata=self.eg_hosttable_meta)
@@ -161,7 +161,7 @@ class ClassroomAssistGroups(BaseHandler):
 
 ##############################################################################################
 
-class Revenue(BaseHandler):
+class RevenueAnalytics(BaseHandler):
     @userLevel5
     def get(self):
         self.render("wl_admin/analytics/revenue.html", rdata=self.eg_hosttable_meta)
@@ -1274,7 +1274,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
         self.write_api_response(1)
 
 
-class Android(BaseHandler):
+class AndroidAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
@@ -3279,7 +3279,7 @@ class ajaxPublishPending(BaseHandler):
         raise HTTPError(403, "ERROR")
 
 
-class ajaxTransactions(BaseHandler):
+class ajaxTransactionsAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action')
@@ -3468,7 +3468,7 @@ class ajaxPaymentOffline(BaseHandler):
         self.write_api_response(1)
 
 
-class ajaxSignups(BaseHandler):
+class ajaxSignupsAnalytics(BaseHandler):
     @userLevel6
     async def get(self):
         action = self.get_argument('action')
@@ -3576,7 +3576,7 @@ class ajaxSignups(BaseHandler):
             return self.write_api_response(DS)
 
 
-class ajaxActivityRevenue(BaseHandler):
+class ajaxRevenueAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         if self.get_argument('revenue_breakdown', False):
