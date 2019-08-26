@@ -11,8 +11,8 @@ var PIE_CHART_DATASETS = {                                      // Dataset to st
     'free_tests_attempted_distribution': {}
 };
 var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
-    'payment_distribution': '/wl_admin/activity/payment',
-    'signup_distribution': '/wl_admin/activity/student',
+    'payment_distribution': '/wl_admin/analytics/transactions',
+    'signup_distribution': '/wl_admin/analytics/signups',
 };
 
 var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar chart on single page of signup-payment bar-chart
@@ -743,8 +743,8 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
 // ####################### UTILITY FUNCTIONS ##################################
 
 
-function redirectToStudentActivityPage(evt, el) {
-    // This function will redirect to student/payment activity page with query arguments device and days.
+function redirectToAnalyticsPage(evt, el) {
+    // This function will redirect to student/payment analytics page with query arguments device and days.
     var id = $(el).parents('.card').attr('id'); 
     var canvas_wrapper_class = $(el).parent()[0].className; 
     var no_of_days = $(`#${id} .time_interval`).val();
