@@ -441,7 +441,7 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
         2. Prevents adding scrollbar when not required
     Regarding height we explicitly set it, to ensure a consistent look.
     */
-    var datasets = [], labels = [], width = 0;
+    var datasets = [], labels = [], width = 0, y_axes;
     if(transaction_graph) {
         width = dataset['data'].length;
         labels = dataset['date'];
@@ -449,8 +449,9 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
             "label": 'Transaction Amount',
             "data": dataset['data'],
             "fill" : false,
-            "borderColor": "rgb(75, 192, 192)",
+            "borderColor": "#36a2eb",
         }];
+        y_axes = [];
     } else {
         width = dataset.coupon_usage_ds['data'].length;
         labels = dataset.coupon_usage_ds['date'];
@@ -458,14 +459,41 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
             "label": "Coupon Usage",
             "data": dataset.coupon_usage_ds['data'],
             "fill": false,
-            "borderColor": "rgb(75, 192, 192)",
+            "borderColor": "#ff6384",
+            'yAxisID': 'y-axis-1',
         }, 
         {
             "label": "Available Coupons",
             "data":  dataset.available_coupon_ds['data'],
             "fill": false,
-            "borderColor": "#fe5a1d",
+            "borderColor": "#36a2eb",
+            'yAxisID': 'y-axis-2',
         }];
+        y_axes = [
+            {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                id: 'y-axis-1',
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Coupon Usage',
+                }
+            },
+            {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                id: 'y-axis-2',
+                gridLines: {
+                    drawOnChartArea: false,     // only want the grid lines for one axis to show up
+                },
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Available Coupons',
+                }
+            }
+        ];
     }
 
     var points_area_constant = 10;
@@ -502,8 +530,11 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
                         maxRotation: 0          // We don't trust chart.js for this
                     }
                 }],
+                yAxes: y_axes,
             },
             tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
                 intersect: false
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
