@@ -61,6 +61,7 @@ CREATE TABLE eg_googleplay_android_apps_insight (
     daily_average_rating NUMERIC(3, 2),
     total_average_rating NUMERIC(3, 2), 
     PRIMARY KEY(ID),
+    UNIQUE (android_app_id, date_created)
     FOREIGN KEY (android_app_id) REFERENCES eg_googleplay_android_apps(ID)
 );
 '''
@@ -483,12 +484,22 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
                     # Update android_app_id 
                     row['android_app_id'] = android_app_id
                     new_rows_to_insert_in_db.append([row[attribute] for attribute in table_attribute_list])
+
+            """
+            Google play statistics data is not in accordance with one another, i.e., it is possible that for any date we have data for app's rating but no data for
+            app install for any app. In this case data will be inserted in database by keeping install attributes NULL and values for rating's attributes. 
+            After Some time when google dumps data for app's installs for the same date. Here instead of inserting new row, update on existing record should be done. 
+            """
+            # update query arguments
+            update_q = ["%s=$%s" % (attr, idx + 3) for idx, attr in enumerate(table_attribute_list[2:])]
             async with connection.transaction():
                 q = '''
                     INSERT INTO eg_googleplay_android_apps_insight
                         (%s)
-                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
-                    ''' % ", ".join(table_attribute_list)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                    ON CONFLICT (android_app_id, date_created)
+                    DO UPDATE SET %s;
+                    ''' % (", ".join(table_attribute_list), ", ".join(update_q))
                 await connection.executemany(q, new_rows_to_insert_in_db)
 
 
