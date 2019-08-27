@@ -1008,6 +1008,11 @@ class QuestionErrorReport(BaseHandler):
         data = escape.json_decode(self.request.body)
         # Get device data
         xda_device = getFormattedXDAHeaders(self)
+        freshdesk_dev_name_tags = [xda_device]
+        if 'android' in xda_device:
+            freshdesk_dev_name_tags = xda_device.split(" | ")
+            freshdesk_dev_name_tags[1] = 'v%s' % freshdesk_dev_name_tags[1]
+            freshdesk_dev_name_tags[2] = freshdesk_dev_name_tags[2].split(".")[-1]
         # Check if comment is null or not
         if 'comment' in data:
             comment = await self.sanitize_input(data['comment'])
@@ -1061,7 +1066,7 @@ class QuestionErrorReport(BaseHandler):
                     'phone': user_result['user_phone'],
                     'priority': 1,
                     'status': 2,
-                    'tags': [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], xda_device]
+                    'tags': [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]
                 }
                 # Calling FRESHDESK api to create ticket
                 async with aiohttp.ClientSession() as session:
