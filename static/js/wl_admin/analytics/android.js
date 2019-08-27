@@ -28,7 +28,7 @@ function updateGlobalBarChartDataset(days) {
     /* This function is to update the global data variable for "Android App Install vs. Signup" card that will be used to draw the paginated view of stacked bar chart */
 
     BAR_CHART_DATASETS = [];
-    var url = `/wl_admin/activity/android?action=user_install_signup&days=${days}`;
+    var url = `/wl_admin/analytics/android?action=user_install_signup&days=${days}`;
 
     return new Promise((resolve, reject) => $.get(url, (resp) => {
         var api_response = resp.result.data;

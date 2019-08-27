@@ -11,7 +11,7 @@ function pageLoadUpdates() {
         1. Settlement Relationship
         2. Revenue Graph
     */
-    var url = "/api/v1/wl_admin/activity/ajax_revenue";
+    var url = "/api/v1/wl_admin/analytics/ajax_revenue";
     $.getJSON(url, function (resp) {
         // Update current settlement relationship table
         var settlement_relationship_table = getSettlementRelationShipTable(JSON.parse(resp.result.data.revenue_relationship), false);
@@ -131,7 +131,7 @@ function getRevenueBreakdown() {
     date = date.slice(0, idx_colon) + date.slice(idx_colon+1);
     // Encode to preserve the + sign in URI
     date = encodeURIComponent(date);
-    var url = `/api/v1/wl_admin/activity/ajax_revenue?revenue_breakdown=1&date=${date}`;
+    var url = `/api/v1/wl_admin/analytics/ajax_revenue?revenue_breakdown=1&date=${date}`;
     $.getJSON(url, function (resp) {
         var revenue_relationship = JSON.parse(resp.result.data['revenue_relationship']);
         var settlement_breakdown = JSON.parse(resp.result.data['settlement_breakdown']);

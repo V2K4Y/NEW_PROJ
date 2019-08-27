@@ -14,7 +14,7 @@ function init() {
 }
 
 function getOfflinePaymentDetails(){
-    var url = "/api/v1/wl_admin/ajax_payment_offline_activity";
+    var url = "/api/v1/wl_admin/ajax_payment_offline";
     $.getJSON(url, function (response) {
         var html = "";
         var json_data = response.result.data;
@@ -99,7 +99,7 @@ function getTimeDifference(date) {
 
 function getFullDetails(payment_id, status) {
     if(payment_id) {
-        var url = "/api/v1/wl_admin/ajax_payment_offline_activity?id=" + payment_id;
+        var url = "/api/v1/wl_admin/ajax_payment_offline?id=" + payment_id;
         $.getJSON(url, function (response) {
             var html = '';
             var json_data = response.result.data;
@@ -203,7 +203,7 @@ function updateOrder(id, status) {
     }
 
     $.ajax({
-        url: '/api/v1/wl_admin/ajax_payment_offline_activity',
+        url: '/api/v1/wl_admin/ajax_payment_offline',
         type: 'post',
         data: JSON.stringify({'id': parseInt(id), 'status': parseInt(status)}),
         headers: {

@@ -61,33 +61,26 @@
                     </li>
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">
-                            Activity
+                            Analytics
                         </a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/student">
-                                    <i class="nav-icon cui-user"></i>Student Activity
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/payment">
-                                    <i class="nav-icon cui-dollar"></i>Payment Activity
-                                </a>
-                            </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/android">
-                                    <i class="nav-icon fa fa-android"></i></i>Android Activity
+                                <a class="nav-link" href="/wl_admin/analytics/android">
+                                    <i class="nav-icon fa fa-android"></i></i>Android
                                 </a>
                             </li>
                             {% end %}
-                            {% if rdata['ft_allow_offline_pay'] %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/payment_offline">
-                                    <i class="nav-icon fa fa-money"></i></i>Offline Payment
+                                <a class="nav-link" href="/wl_admin/analytics/signups">
+                                    <i class="nav-icon cui-user"></i>Signups
                                 </a>
                             </li>
-                            {% end %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/analytics/transactions">
+                                    <i class="nav-icon fa fa-rupee"></i>Transactions
+                                </a>
+                            </li>
                         </ul>
                     </li>
                     <li class="nav-item nav-dropdown">
@@ -265,6 +258,13 @@
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/classroom_assist/create_user">
                             <i class="nav-icon icon-user-follow"></i>Add User
+                        </a>
+                    </li>
+                    {% end %}
+                    {% if rdata['ft_allow_offline_pay'] %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wl_admin/payment_offline">
+                            <i class="nav-icon fa fa-money"></i></i>Offline Payment
                         </a>
                     </li>
                     {% end %}

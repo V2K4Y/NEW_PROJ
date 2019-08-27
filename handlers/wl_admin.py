@@ -100,22 +100,22 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
-class PaymentActivity(BaseHandler):
+class TransactionsAnalytics(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/payment.html", rdata=self.eg_hosttable_meta)
+        self.render("wl_admin/analytics/transactions.html", rdata=self.eg_hosttable_meta)
 
 
-class PaymentOfflineActivity(BaseHandler):
+class PaymentOffline(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/payment_offline.html", rdata=self.eg_hosttable_meta)
+        self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
 
 
-class StudentActivity(BaseHandler):
+class SignupsAnalytics(BaseHandler):
     @userLevel6
     def get(self):
-        self.render("wl_admin/activity/student.html", rdata=self.eg_hosttable_meta)
+        self.render("wl_admin/analytics/signups.html", rdata=self.eg_hosttable_meta)
 
 
 class PackagesEditPrice(BaseHandler):
@@ -161,10 +161,10 @@ class ClassroomAssistGroups(BaseHandler):
 
 ##############################################################################################
 
-class Revenue(BaseHandler):
+class RevenueAnalytics(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/revenue.html", rdata=self.eg_hosttable_meta)
+        self.render("wl_admin/analytics/revenue.html", rdata=self.eg_hosttable_meta)
 
 
 class TaxonomyCreateL3L4(BaseHandler):
@@ -1274,12 +1274,12 @@ class SEO_L2PageTitleExamname(BaseHandler):
         self.write_api_response(1)
 
 
-class AndroidActivity(BaseHandler):
+class AndroidAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            return self.render("wl_admin/activity/android.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/analytics/android.html", rdata=self.eg_hosttable_meta)
         
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         days = int(self.get_argument('days'))
@@ -3279,7 +3279,7 @@ class ajaxPublishPending(BaseHandler):
         raise HTTPError(403, "ERROR")
 
 
-class ajaxPaymentActivity(BaseHandler):
+class ajaxTransactionsAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action')
@@ -3415,7 +3415,7 @@ class ajaxPaymentActivity(BaseHandler):
             DS['count'] = count
         self.write_api_response(DS)
 
-class ajaxPaymentOfflineActivity(BaseHandler):
+class ajaxPaymentOffline(BaseHandler):
     @userLevel6
     async def get(self):
         payment_id = self.get_argument('id', None)
@@ -3473,7 +3473,7 @@ class ajaxPaymentOfflineActivity(BaseHandler):
         self.write_api_response(1)
 
 
-class ajaxStudentActivity(BaseHandler):
+class ajaxSignupsAnalytics(BaseHandler):
     @userLevel6
     async def get(self):
         action = self.get_argument('action')
@@ -3586,7 +3586,7 @@ class ajaxStudentActivity(BaseHandler):
             return self.write_api_response(DS)
 
 
-class ajaxActivityRevenue(BaseHandler):
+class ajaxRevenueAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         if self.get_argument('revenue_breakdown', False):
