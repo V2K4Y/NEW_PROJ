@@ -22,6 +22,7 @@ from tornado.ioloop import IOLoop
 import aiohttp
 import smtplib, json
 from base64 import b64encode
+import boto3                                                    # AWS SDK
 
 async def delivery_GMAIL(mail_data, delivery_agent_info):
     def blockingCall():
@@ -90,3 +91,38 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
     }
     auth_token = await getAccessToken()     # Get auth token
     await send(auth_token, data)            # Send mail
+
+
+async def delivery_awsSES(mail_data, delivery_agent_info):
+    # doc:- https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ses.html#SES.Client.send_email
+    # blocking call to send email using boto3
+    def sendEmail(ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source):
+        # Create a new SES resource and specify a region.
+        client = boto3.client('ses',aws_access_key_id=ACCESS_KEY,aws_secret_access_key=SECRET_KEY,region_name=AWS_REGION)
+        # send mail
+        client.send_email(Destination=destination,Message=body_html,Source=source)
+    # AWS credientials
+    ACCESS_KEY = 'AKIAXL2ZU3CID7QF32W6'
+    SECRET_KEY = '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'
+    AWS_REGION = 'us-west-2'
+    CHARSET = "UTF-8"
+    # To data
+    destination = {
+        'ToAddresses': [mail_data['to']['email']]
+    }
+    # From data should be in 'name <email>' fomat
+    source = '%s <%s>' % (mail_data['from']['name'], mail_data['from']['email'])
+    # Email body, you have to add email content and message in this format
+    body_html = {
+        'Body': {
+            'Html': {
+                'Charset': CHARSET,
+                'Data': mail_data['message'],
+            }
+        },
+        'Subject': {
+            'Charset': CHARSET,
+            'Data': mail_data['subject'],
+        }
+    }
+    await IOLoop.current().run_in_executor(None, sendEmail, ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source)

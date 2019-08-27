@@ -85,9 +85,20 @@ async def AUD_AFFILIATE_BY_payment_transaction_id(connection, eg_hosttable_prefi
 
 async def EVE_USER_SIGNUP_BY_user_id(connection, eg_hosttable_prefix, user_id):
     """ Get `USER_SIGNUP` event shortcodes using `user_id` """
-    q = "SELECT date_created FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
-    date_created = await connection.fetchval(q, user_id)
-    return {'signup_datetime':  datetime_Readable(datetime_UTC_ToLocal(date_created))}
+    q = '''
+        SELECT EU.date_created AS date_created, x1.total_exams::TEXT, x2.total_tests::TEXT
+        FROM eg_%s_users AS EU,
+        (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
+        (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2
+        WHERE EU.ID=$1;
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+    res = await connection.fetchrow(q, user_id)
+    DS = {
+        'signup_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
+        'company_exams_count': res['total_exams'],
+        'company_tests_count': res['total_tests']
+    }
+    return DS
 
 async def EVE_TEST_COMPLETE_BY_report_id(connection, eg_hosttable_prefix, report_id):
     """ Get `TEST_COMPLETE` event shortcodes using `report_id` """
