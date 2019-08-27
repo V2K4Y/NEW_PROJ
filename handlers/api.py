@@ -1012,7 +1012,7 @@ class QuestionErrorReport(BaseHandler):
         if 'comment' in data:
             comment = await self.sanitize_input(data['comment'])
         # Check question id, test id and report key null or not
-        if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id')):
+        if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     '''
@@ -1030,11 +1030,23 @@ class QuestionErrorReport(BaseHandler):
                         # Fetch user data
                         q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
                         user_result = await connection.fetchrow(q, self.current_user)
+
+                        # Fetch L0, L1 and L2 name related to the test id
+                        q = '''
+                            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+                            FROM eg_exams AS L0
+                            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                            INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                            INNER JOIN eg_tests AS L5 ON L5.section_id = L3.ID
+                            WHERE L5.ID = $1;
+                            '''
+                        exam_data = await connection.fetchrow(q, data['test_id'])
                     else:
                         DS['status'] = False
                         DS['msg'] = "You have already reported!"
 
-            if user_result:
+            if user_result and exam_data:
                 '''
                 Create a ticket in Freshdesk
                 To understand the parameters, please read the freshdesk api documentation
@@ -1049,7 +1061,7 @@ class QuestionErrorReport(BaseHandler):
                     'phone': user_result['user_phone'],
                     'priority': 1,
                     'status': 2,
-                    'tags': [xda_device]
+                    'tags': [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], xda_device]
                 }
                 # Calling FRESHDESK api to create ticket
                 async with aiohttp.ClientSession() as session:
