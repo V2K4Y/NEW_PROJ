@@ -329,8 +329,7 @@
         }
         /* Report Question */
         $scope.reportQuestion = function (q_index, reportType, commentBox) {
-            var qid = btoa($scope.report_data.test_details.tid + $scope.sec_id + q_index);
-            qid = qid.substring(0, qid.length - 1);
+            var qid = $scope.show_single_data[12];
 			$scope.onGoingReport = true;
 			$scope.reportOn = false;
             $scope.reportStatus = false;

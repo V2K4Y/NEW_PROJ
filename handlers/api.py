@@ -913,7 +913,7 @@ class TestReportSubmissionData(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer])
+                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid']])
         self.write_api_response(DS)
 
 
