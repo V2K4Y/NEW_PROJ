@@ -22,7 +22,7 @@ from tornado.ioloop import IOLoop
 import aiohttp
 import smtplib, json
 from base64 import b64encode
-import boto3 # AWS SDK
+import boto3                                                    # AWS SDK
 
 async def delivery_GMAIL(mail_data, delivery_agent_info):
     def blockingCall():
