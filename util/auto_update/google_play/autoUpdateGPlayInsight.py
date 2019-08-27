@@ -464,8 +464,12 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
             # Update insight from files into table
             db_last_update = db_packages_last_update.get(package_name)
             new_rows_to_insert_in_db = []
+
             # Get all attributes of table "eg_googleplay_android_apps_insight"
-            table_attribute_list = ['android_app_id', 'date_created'] + [y[1] for x in ANDROID_SPECS.values() for y in x]
+            # Extra columns in "eg_googleplay_android_apps_insight"
+            extra_attributes = ['android_app_id', 'date_created']
+            android_specs_attributes = [y[1] for x in ANDROID_SPECS.values() for y in x]
+            table_attribute_list = extra_attributes + android_specs_attributes
 
             for report in report_files_ds:
                 file_name = os.path.basename(report[1])
@@ -489,9 +493,10 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
             Google play statistics data is not in accordance with one another, i.e., it is possible that for any date we have data for app's rating but no data for
             app install for any app. In this case data will be inserted in database by keeping install attributes NULL and values for rating's attributes. 
             After Some time when google dumps data for app's installs for the same date. Here instead of inserting new row, update on existing record should be done. 
+            Docs about CONFLICT: https://www.postgresql.org/docs/10/sql-insert.html#SQL-ON-CONFLICT
             """
             # update query arguments
-            update_q = ["%s=$%s" % (attr, idx + 3) for idx, attr in enumerate(table_attribute_list[2:])]
+            update_q = ["%s=$%s" % (attr, idx + len(extra_attributes) + 1) for idx, attr in enumerate(android_specs_attributes)]
             async with connection.transaction():
                 q = '''
                     INSERT INTO eg_googleplay_android_apps_insight
