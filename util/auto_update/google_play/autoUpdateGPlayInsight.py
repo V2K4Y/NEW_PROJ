@@ -34,15 +34,32 @@ Column definitions:
     • uninstall_events
         How many times the app has been uninstalled.
 
+    • daily_crash_count
+        Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data. 
+    
+    • daily_anr_count
+        Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
+
+    • daily_average_rating
+        Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating, 
+        only their most recent rating of the app is counted.
+
+    • total_average_rating
+        Average star rating this app has received across all ratings submitted.
+
 CREATE TABLE eg_googleplay_android_apps_insight (
     ID SERIAL NOT NULL,
     android_app_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE NOT NULL,
-    daily_user_installs INTEGER NOT NULL,
-    active_device_installations INTEGER NOT NULL,
-    install_events INTEGER NOT NULL,
-    update_events INTEGER NOT NULL,
-    uninstall_events INTEGER NOT NULL,
+    daily_user_installs INTEGER,
+    active_device_installations INTEGER,
+    install_events INTEGER,
+    update_events INTEGER,
+    uninstall_events INTEGER,
+    daily_crash_count INTEGER,
+    daily_anr_count INTEGER,
+    daily_average_rating NUMERIC(3, 2),
+    total_average_rating NUMERIC(3, 2), 
     PRIMARY KEY(ID),
     FOREIGN KEY (android_app_id) REFERENCES eg_googleplay_android_apps(ID)
 );
@@ -110,6 +127,11 @@ ANDROID_BUCKET_IDS = OrderedDict((
 
 ########################################################################################
 
+ANDROID_SPECS = {
+    'installs': [('Daily User Installs', 'daily_user_installs'), ('Active Device Installs', 'active_device_installations'), ('Install events', 'install_events'), ('Update events', 'update_events'), ('Uninstall events', 'uninstall_events')],
+    'ratings': [('Daily Average Rating', 'daily_average_rating'), ('Total Average Rating', 'total_average_rating')],
+    'crashes': [('Daily Crashes', 'daily_crash_count'), ('Daily ANRs', 'daily_anr_count')]
+}
 
 def getCurrentUTCTime():
     return datetime.utcnow().replace(tzinfo=timezone.utc)
@@ -147,7 +169,52 @@ def runComd(cmd):
     return out
 
 
-def readGCPFileData(file_path):
+def readGCPFileData(log_dump_location, install_file_name):
+    """ Read the GCP dumped files and converts the string date into a python timezone aware datetime object """
+    def getDataFromFile(file_path, keys_of_interest, init_dict_ds):
+        with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
+            reader = csv.DictReader(f)
+            for row in reader:
+                # As the dump is generated at the end of day make sure to append that in the timestamp as it won't be present by default,
+                # and make the timestamp timezone aware
+                row['Date'] += " 23:59:59"
+                captured_date = datetime.strptime(row['Date'], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
+                row['Date'] = captured_date
+
+                if row['Package Name'] not in app_data_structure:
+                    app_data_structure[row['Package Name']] = OrderedDict()
+
+                if row['Date'] not in app_data_structure[row['Package Name']]:
+                    app_data_structure[row['Package Name']][row['Date']] = init_dict_ds
+
+                for key in keys_of_interest:
+                    if row[key[0]].isdigit():
+                        row[key[0]] = int(row[key[0]])
+                    elif row[key[0]] == "NA":
+                        row[key[0]] = None
+                    else:
+                        row[key[0]] = float(row[key[0]])
+                    app_data_structure[row['Package Name']][row['Date']][key[1]] = row[key[0]]
+
+                app_data_structure[row['Package Name']][row['Date']]['date_created'] = row['Date']
+
+    app_data_structure = OrderedDict()
+    file_name_array, init_dict_ds = install_file_name.split('_'), dict(map(lambda x: (x[1], None), [y for x in ANDROID_SPECS.values() for y in x]))
+    for spec_name, keys_of_interest in ANDROID_SPECS.items():
+        file_name_array[0] = spec_name
+        file_path = '_'.join(file_name_array)
+        file_path = "%s/%s" % (log_dump_location, file_path)
+        if os.path.exists(file_path):
+            getDataFromFile(file_path, keys_of_interest, init_dict_ds)
+
+    file_data_rows = []
+    for package_name, date_record in app_data_structure.items():
+        for date, record in date_record.items():
+            file_data_rows.append(record)
+
+    return file_data_rows
+
+def readGCPInstallFileData(file_path):
     """ Read the GCP dumped files and converts the string date into a python timezone aware datetime object """
     file_data_rows = []
     with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
@@ -168,23 +235,40 @@ def getCurrentlyGeneratedFileInsight(acc_email, bucket_id):
     if not os.path.exists(boto_config_file):
         raise Exception("Config file not present at mentioned location")
     os.environ['BOTO_CONFIG'] = boto_config_file
-    cmd = "gsutil ls gs://%s/stats/installs/*.csv" % bucket_id
-    response = runComd(cmd).decode().split()
 
     # Aggregate apps and report generation dates
     apps_gbucked_file_data = OrderedDict()
-    for abs_path in response:
-        basename = os.path.basename(abs_path)
-        match = re.search(r'installs_(\S+)_(\d{6,6})_overview\.csv', basename)
-        if match:
-            package_name = match.group(1)
-            raw_date = match.group(2)
-            # As the file is generated at the start of month, its time part of timestamp would be in sync by being at default value of 00:00:00
-            date_time = datetime.strptime(raw_date, "%Y%m").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
-            if package_name not in apps_gbucked_file_data:
-                apps_gbucked_file_data[package_name] = [(date_time, abs_path)]
-            else:
-                apps_gbucked_file_data[package_name].append((date_time, abs_path))
+    def getFile(cmd, pattern):
+        # Update access key location for google storage bucket access
+        response = runComd(cmd).decode().split()
+        # Aggregate apps and report generation dates
+        for abs_path in response:
+            basename = os.path.basename(abs_path)
+            match = re.search(pattern, basename)
+            if match:
+                package_name = match.group(1)
+                raw_date = match.group(2)
+                # As the file is generated at the start of month, its time part of timestamp would be in sync by being at default value of 00:00:00
+                date_time = datetime.strptime(raw_date, "%Y%m").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
+                if package_name not in apps_gbucked_file_data:
+                    apps_gbucked_file_data[package_name] = [(date_time, abs_path)]
+                else:
+                    apps_gbucked_file_data[package_name].append((date_time, abs_path))
+
+    # Install Data
+    cmd = "gsutil ls gs://%s/stats/installs/*.csv" % bucket_id
+    pattern = r'installs_(\S+)_(\d{6,6})_overview\.csv'
+    getFile(cmd, pattern)
+
+    # Rating Data
+    cmd = "gsutil ls gs://%s/stats/ratings/*.csv" % bucket_id
+    pattern = r'ratings_(\S+)_(\d{6,6})_overview\.csv'
+    getFile(cmd, pattern)
+
+    # Crash Data
+    cmd = "gsutil ls gs://%s/stats/crashes/*.csv" % bucket_id
+    pattern = r'crashes_(\S+)_(\d{6,6})_overview\.csv'
+    getFile(cmd, pattern)
     return apps_gbucked_file_data
 
 
@@ -263,7 +347,7 @@ async def updateLatestAppVersionData(pool, acc_email, bucket_id, db_packages_las
     new_rows_to_insert_in_db = []
     for package_name, file_name in download_files_ordered.items():
         file_path = "%s/%s" % (log_dump_location, os.path.basename(file_name))
-        file_data_rows = readGCPFileData(file_path)
+        file_data_rows = readGCPInstallFileData(file_path)
 
         db_last_update = db_packages_last_update[package_name]
         curr_app_max_version = -1
@@ -379,31 +463,32 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
             # Update insight from files into table
             db_last_update = db_packages_last_update.get(package_name)
             new_rows_to_insert_in_db = []
+            # Get all attributes of table "eg_googleplay_android_apps_insight"
+            table_attribute_list = ['android_app_id', 'date_created'] + [y[1] for x in ANDROID_SPECS.values() for y in x]
+
             for report in report_files_ds:
-                file_path = "%s/%s" % (log_dump_location, os.path.basename(report[1]))
-                file_data_rows = readGCPFileData(file_path)
+                file_name = os.path.basename(report[1])
+                if file_name.split('_')[0] != 'installs':
+                    # Since download_files_ordered contains files for [installs, rating, review] and we are aggreagating data for all these files in readGCPFileData
+                    # by calculating package_name date from any one of these file (in this case 'installs'). That's why we allow only one file (installs) to get data
+                    continue
+                file_data_rows = readGCPFileData(log_dump_location, file_name)
                 for row in file_data_rows:
                     # Because we have the month file, we need to skip data rows until we get to the current date
-                    if db_last_update and db_last_update >= row['Date']:
-                        logger.info('Skipping row data for app "%s" for date %s (Last Update: %s)' % (package_name, row['Date'], db_last_update))
+                    if db_last_update and db_last_update >= row['date_created']:
+                        logger.info('Skipping row data for app "%s" for date %s (Last Update: %s)' % (package_name, row['date_created'], db_last_update))
                         continue
                     # Append the recent entries
-                    logger.info('New row data for app "%s" for date: %s' % (package_name, row['Date']))
-                    new_rows_to_insert_in_db.append([
-                        android_app_id,
-                        row['Date'],
-                        int(row['Daily User Installs']),
-                        int(row['Active Device Installs']),
-                        int(row['Install events']),
-                        int(row['Update events']),
-                        int(row['Uninstall events']),
-                        ])
+                    logger.info('New row data for app "%s" for date: %s' % (package_name, row['date_created']))
+                    # Update android_app_id 
+                    row['android_app_id'] = android_app_id
+                    new_rows_to_insert_in_db.append([row[attribute] for attribute in table_attribute_list])
             async with connection.transaction():
                 q = '''
                     INSERT INTO eg_googleplay_android_apps_insight
-                        (android_app_id, date_created, daily_user_installs, active_device_installations, install_events, update_events, uninstall_events)
-                    VALUES($1, $2, $3, $4, $5, $6, $7);
-                    '''
+                        (%s)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                    ''' % ", ".join(table_attribute_list)
                 await connection.executemany(q, new_rows_to_insert_in_db)
 
 

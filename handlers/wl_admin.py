@@ -1304,7 +1304,7 @@ class AndroidActivity(BaseHandler):
                     SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs, MAX(APPI.date_created) AS last_updated
                     FROM eg_googleplay_android_apps AS APP
                     INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
-                    WHERE APPI.date_created BETWEEN $1 AND $2
+                    WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
                     GROUP BY APP.ID;
                     '''
                 results_user_installs = await connection.fetch(q, datetime_start, datetime_end)
