@@ -1066,6 +1066,9 @@ class QuestionErrorReport(BaseHandler):
                 # Calling FRESHDESK api to create ticket
                 async with aiohttp.ClientSession() as session:
                     await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+            else:
+                DS['status'] = False
+                DS['msg'] = "User or exam data missing!"
         else:
             DS['status'] = False
             DS['msg'] = "Insufficient Report"
