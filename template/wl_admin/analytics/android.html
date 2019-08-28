@@ -18,6 +18,7 @@
         </div>
     </div>
 </div>
+
 <div class="row justify-content-center">
     <!-- Install vs Signup Graph -->
     <div class="col-sm-12 col-md-10">
@@ -31,7 +32,7 @@
                     </div>
                     <!-- Arrow display -->
                     <div class="col-12 mb-1 noselect">
-                        <span class="text-muted small" id="google_play_data_last_fetch"></span>
+                        <span class="text-muted small google_play_data_last_fetch"></span>
                         <span class="pull-right mt-1 mb-1" style="display: none;">
                             <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawInstallSignupBarChart(-1);"></i>
                             <i class="icons fa fa-arrow-circle-o-right bar_chart_arrow" onclick="drawInstallSignupBarChart(1);"></i>
@@ -40,7 +41,7 @@
                     <!-- Dropdowns for duration and sort -->
                     <div class="col-12">
                         <span style="margin: 0 1em;">
-                            <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
+                            <select class="time_interval" onchange="durationChangeUpdateChart(this)" required>
                             </select>
                         </span>
                         <span>
@@ -65,10 +66,48 @@
             </div>
         </div>
     </div>
+
+    <!-- App Crash Graph -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="app_crash_graph" style="opacity: 0">
+            <div class="card-header text-center">
+                <div class="row">
+                    <!-- Heading with pagination data -->
+                    <div class="col-12">
+                        <span><strong>Android App Crash Graph</strong></span>
+                    </div>
+                     <!-- Google play last fetch info -->
+                     <div class="col-12 mb-1 noselect">
+                        <span class="text-muted small google_play_data_last_fetch"></span>
+                    </div>
+                    <!-- Dropdowns for duration -->
+                    <div class="col-12">
+                        <span style="margin: 0 1em;">
+                            <select class="time_interval" onchange="durationChangeUpdateChart(this)" required>
+                            </select>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper" style="min-width: 800px;">
+                        <canvas class="chartjs-render-monitor"></canvas>
+                    </div>
+                    <div class="text-center chart-legend" style="display: none;"></div>
+                    <div style="display:none;" class="no_data text-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
 <script src="{{ static_url('js/wl_admin/analytics/android.js') }}"></script>
 {% end %}
