@@ -780,6 +780,11 @@ background-color: #6894f7;
     font-family: 'Roboto';
     margin: 6px 0 4px 0;
   }
+  .report_submit button[disabled] {
+    cursor: not-allowed;
+    background: #b3b3b3;
+    border: 1px solid #b3b3b3;
+  }
   .report_submit .yes_conf, .report_submit .no_conf {
     width: unset;
   }

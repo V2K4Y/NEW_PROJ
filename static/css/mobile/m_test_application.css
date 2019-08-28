@@ -886,6 +886,11 @@ ul.mobQS_quest_ans_click {
   font-family: 'Raleway-Medium';
   margin: 6px 0 4px 0;
 }
+.mobQS_report_submit button[disabled] {
+	cursor: not-allowed;
+	background: #b3b3b3;
+    border: 1px solid #b3b3b3;
+}
 /*report popup end*/
 
   .padding_zero {

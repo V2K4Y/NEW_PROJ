@@ -505,7 +505,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <button type="button" class="close" ng-click="toggleReport();reportType='';commentBox='';reportOn=false;">&times;</button>
+                    <button type="button" class="close" ng-click="toggleReport();commentBox='';reportOn=false;">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="mobQS_report_blog">
@@ -531,7 +531,7 @@
 
                                     <span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
                                 </b>
-                                <button type="submit">Submit Report</button>
+                                <button type="submit" ng-disabled="onGoingReport">Submit Report</button>
                             </div>
                         </form>
                     </div>

@@ -1027,7 +1027,7 @@ class QuestionErrorReport(BaseHandler):
                     q = "SELECT count(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
                     res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
 
-                    if res_count == 0:
+                    if not res_count:
                         # Insert the data into the database
                         q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
                         await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2, xda_device)
@@ -1050,30 +1050,30 @@ class QuestionErrorReport(BaseHandler):
                     else:
                         DS['status'] = False
                         DS['msg'] = "You have already reported!"
-
-            if user_result and exam_data:
-                '''
-                Create a ticket in Freshdesk
-                To understand the parameters, please read the freshdesk api documentation
-                '''
-                url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
-                headers = {'Content-Type':'application/json'}
-                ticket = {
-                    'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
-                    'description': comment,
-                    'name': user_result['user_name'],
-                    'email': user_result['user_email'],
-                    'phone': user_result['user_phone'],
-                    'priority': 1,
-                    'status': 2,
-                    'tags': [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]
-                }
-                # Calling FRESHDESK api to create ticket
-                async with aiohttp.ClientSession() as session:
-                    await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
-            else:
-                DS['status'] = False
-                DS['msg'] = "User or exam data missing!"
+            if not res_count:
+                if user_result and exam_data:
+                    '''
+                    Create a ticket in Freshdesk
+                    To understand the parameters, please read the freshdesk api documentation
+                    '''
+                    url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
+                    headers = {'Content-Type':'application/json'}
+                    ticket = {
+                        'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
+                        'description': comment,
+                        'name': user_result['user_name'],
+                        'email': user_result['user_email'],
+                        'phone': user_result['user_phone'],
+                        'priority': 1,
+                        'status': 2,
+                        'tags': [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]
+                    }
+                    # Calling FRESHDESK api to create ticket
+                    async with aiohttp.ClientSession() as session:
+                        await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+                else:
+                    DS['status'] = False
+                    DS['msg'] = "User or exam data missing!"
         else:
             DS['status'] = False
             DS['msg'] = "Insufficient Report"

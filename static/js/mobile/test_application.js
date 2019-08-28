@@ -128,6 +128,7 @@
 		$scope.optional_sec_error = false;
 		$scope.all_lang_instructions = {};
 		$scope.test_time_default = 0;
+		$scope.onGoingReport = false;
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
@@ -915,6 +916,7 @@
 		$scope.reportQuestion = function (reportType, commentBox) {
 			$scope.reportOn = false;
 			$scope.reportStatus = false;
+			$scope.onGoingReport = true;
 			var req = {
 				method: 'POST',
 				url: '/api/v1/testapp/questionerrorreport',
@@ -932,16 +934,26 @@
 				}
 			};
 			$http(req).then(function (response) {
+				$scope.onGoingReport = false;
 				if (response.data.status) {
 					$scope.reportStatus = true;
-					$timeout(function(){
-						$scope.toggleReport();
-					},500);
 				}
 				else {
-					$scope.errorMSG = response.data.error;
+					$scope.errorMSG = response.data.msg;
 				}
 				$scope.reportOn = true;
+				$timeout(function(){
+					$scope.toggleReport();
+					$scope.reportType='';
+					$scope.commentBox='';
+					$scope.reportOn=false;
+					jQuery(document).ready(function($) {
+						$('.Select_report').select2({
+						  placeholder: "Select your problem",
+						  dropdownParent: $("#mobQS_ReportQuesModal")
+					  });
+					});
+				},1000);
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");

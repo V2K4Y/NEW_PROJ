@@ -919,9 +919,22 @@
 					$scope.reportStatus = true;
 				}
 				else {
-					$scope.errorMSG = response.data.error;
+					$scope.errorMSG = response.data.msg;
 				}
 				$scope.reportOn = true;
+				$timeout(function(){
+					$scope.showReport = false;
+					$scope.showReport=false;
+					$scope.reportType='';
+					$scope.commentBox='';
+					$scope.reportOn=false;
+					jQuery(document).ready(function($) {
+						$('.Select_report').select2({
+						  placeholder: "Type of Error",
+						  dropdownParent: $("#ReportQuesModal")
+					  });
+					});
+				},1000);
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");

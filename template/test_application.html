@@ -350,7 +350,7 @@
 				<div class="modal-dialog marginConf">
 					<div class="modal-content">
 						<div class="modal-header">
-							<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
+							<button type="button" class="close" ng-click="showReport=false;commentBox='';reportOn=false;">&times;</button>
 						</div>
 						<div class="modal-body">
 							<div class="Ts_report_blog">
@@ -372,11 +372,11 @@
 									</div>
 									<div class="report_submit">
 										<b ng-if="reportOn">
-											<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle-o"></i> Success</span>
+											<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle"></i> Success</span>
 
-											<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
+											<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle"></i> <span ng-bind="errorMSG"></span></span>
 										</b>
-										<button type="submit">Submit Report</button>
+										<button type="submit" ng-disabled="onGoingReport">Submit Report</button>
 									</div>
 								</form>
 							</div>
