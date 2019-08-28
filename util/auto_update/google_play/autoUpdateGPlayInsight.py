@@ -169,52 +169,6 @@ def runComd(cmd):
         f.write(out)
     return out
 
-
-def readGCPFileData(log_dump_location, install_file_name):
-    """ Read the GCP dumped files and converts the string date into a python timezone aware datetime object """
-    def getDataFromFile(file_path, keys_of_interest, init_dict_ds):
-        with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
-            reader = csv.DictReader(f)
-            for row in reader:
-                # As the dump is generated at the end of day make sure to append that in the timestamp as it won't be present by default,
-                # and make the timestamp timezone aware
-                row['Date'] += " 23:59:59"
-                captured_date = datetime.strptime(row['Date'], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
-                row['Date'] = captured_date
-
-                if row['Package Name'] not in app_data_structure:
-                    app_data_structure[row['Package Name']] = OrderedDict()
-
-                if row['Date'] not in app_data_structure[row['Package Name']]:
-                    app_data_structure[row['Package Name']][row['Date']] = init_dict_ds
-
-                for key in keys_of_interest:
-                    if row[key[0]].isdigit():
-                        row[key[0]] = int(row[key[0]])
-                    elif row[key[0]] == "NA":
-                        row[key[0]] = None
-                    else:
-                        row[key[0]] = float(row[key[0]])
-                    app_data_structure[row['Package Name']][row['Date']][key[1]] = row[key[0]]
-
-                app_data_structure[row['Package Name']][row['Date']]['date_created'] = row['Date']
-
-    app_data_structure = OrderedDict()
-    file_name_array, init_dict_ds = install_file_name.split('_'), dict(map(lambda x: (x[1], None), [y for x in ANDROID_SPECS.values() for y in x]))
-    for spec_name, keys_of_interest in ANDROID_SPECS.items():
-        file_name_array[0] = spec_name
-        file_path = '_'.join(file_name_array)
-        file_path = "%s/%s" % (log_dump_location, file_path)
-        if os.path.exists(file_path):
-            getDataFromFile(file_path, keys_of_interest, init_dict_ds)
-
-    file_data_rows = []
-    for package_name, date_record in app_data_structure.items():
-        for date, record in date_record.items():
-            file_data_rows.append(record)
-
-    return file_data_rows
-
 def readGCPInstallFileData(file_path):
     """ Read the GCP dumped files and converts the string date into a python timezone aware datetime object """
     file_data_rows = []
@@ -471,14 +425,52 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
             android_specs_attributes = [y[1] for x in ANDROID_SPECS.values() for y in x]
             table_attribute_list = extra_attributes + android_specs_attributes
 
+            init_dict_ds = dict(map(lambda x: (x[1], None), [y for x in ANDROID_SPECS.values() for y in x]))
+            # data structure to store package data index by date
+            app_data_structure = OrderedDict()
+            def readGCPFileData(file_path, spec):
+                """
+                Read the GCP dumped files and converts the string date into a python timezone aware datetime object.
+                This function is used to read three types of files `[install, ratings, crashes]` and based on these files it will update
+                app_data_structure by getting `keys_of_interest` from `spec` and checking whether `row[key]` belongs to the same `key_of_interest` or not.
+                """
+                def getDataFromFile(file_path, keys_of_interest):
+                    with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
+                        reader = csv.DictReader(f)
+                        for row in reader:
+                            # As the dump is generated at the end of day make sure to append that in the timestamp as it won't be present by default,
+                            # and make the timestamp timezone aware
+                            row['Date'] += " 23:59:59"
+                            captured_date = datetime.strptime(row['Date'], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
+                            row['Date'] = captured_date
+                            if row['Package Name'] not in app_data_structure:
+                                app_data_structure[row['Package Name']] = OrderedDict()
+
+                            if row['Date'] not in app_data_structure[row['Package Name']]:
+                                app_data_structure[row['Package Name']][row['Date']] = init_dict_ds.copy()
+
+                            for key in keys_of_interest:
+                                if row[key[0]].isdigit():
+                                    row[key[0]] = int(row[key[0]])
+                                elif row[key[0]] == "NA":
+                                    row[key[0]] = None
+                                else:
+                                    row[key[0]] = float(row[key[0]])
+                                app_data_structure[row['Package Name']][row['Date']][key[1]] = row[key[0]]
+
+                            app_data_structure[row['Package Name']][row['Date']]['date_created'] = row['Date']
+
+                keys_of_interest = ANDROID_SPECS[spec]
+                # get data from file and update app_data_structure by this file data.
+                getDataFromFile(file_path, keys_of_interest)
+
             for report in report_files_ds:
                 file_name = os.path.basename(report[1])
-                if file_name.split('_')[0] != 'installs':
-                    # Since download_files_ordered contains files for [installs, rating, review] and we are aggreagating data for all these files in readGCPFileData
-                    # by calculating package_name date from any one of these file (in this case 'installs'). That's why we allow only one file (installs) to get data
-                    continue
-                file_data_rows = readGCPFileData(log_dump_location, file_name)
-                for row in file_data_rows:
+                file_path = "%s/%s" % (log_dump_location, file_name)
+                readGCPFileData(file_path, file_name.split('_')[0])
+
+            for package_name, date_record in app_data_structure.items():
+                for date, row in date_record.items():
                     # Because we have the month file, we need to skip data rows until we get to the current date
                     if db_last_update and db_last_update >= row['date_created']:
                         logger.info('Skipping row data for app "%s" for date %s (Last Update: %s)' % (package_name, row['date_created'], db_last_update))
