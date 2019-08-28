@@ -1082,11 +1082,13 @@ class RecentExams(BaseHandler):
                         INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                         INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
                         INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
+                        INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = L3.ID
                         INNER JOIN eg_tests AS L5 ON L5.section_id=L3.ID
-                        WHERE L2.level=2
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                        WHERE L2.level=2 AND ETM.origin_wl_id=$1
                         GROUP BY L0.ID, L1.ID, L2.ID
                     ) AS A;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.date_created::TEXT, COUNT(1) AS l5_count
                     FROM eg_exams AS L2
@@ -1094,13 +1096,15 @@ class RecentExams(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
                     INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = L3.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id=L3.ID
-                    WHERE L2.level=2
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE L2.level=2 AND ETM.origin_wl_id=$1
                     GROUP BY L0.ID, L1.ID, L2.ID
                     ORDER BY L2.date_created DESC, L2.ID LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, 50, offset)
-                count = await connection.fetchval(q_count)
-                res = await connection.fetch(q_data)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, 50, offset)
+                count = await connection.fetchval(q_count, self.eg_hosttable_prefix)
+                res = await connection.fetch(q_data, self.eg_hosttable_prefix)
 
             DS = dict()
             DS['count'] = count
