@@ -1686,7 +1686,8 @@ class ajaxClassroomSchedules(BaseHandler):
                             SELECT TS.id AS sch_id, TS.name as sch_name, TS.description AS sch_descr, TS.sch_start, TS.sch_end,
                                    UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
                             FROM eg_%s_test_schedules AS TS
-                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id;
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
+                            ORDER BY TS.sch_start, TS.sch_end;
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q)
                 DS = [[data['grp_id'], data['grp_name'], data['grp_descr'], data['sch_id'], data['sch_name'], data['sch_descr'], str(data['sch_start']), str(data['sch_end'])] for data in res]
@@ -1702,7 +1703,8 @@ class ajaxClassroomSchedules(BaseHandler):
                             INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
                             INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
                             INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
-                            WHERE TS.id = $1;
+                            WHERE TS.id = $1
+                            ORDER BY TS.sch_start, TS.sch_end;
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q, int(sch_id))
                 DS = [
