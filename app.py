@@ -103,6 +103,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/publish_pending", handlers.wl_admin.PublishPending),
             (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
+            (r"/wl_admin/content/recent_exams", handlers.wl_admin.RecentExams),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),

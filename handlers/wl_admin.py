@@ -1059,6 +1059,44 @@ class DynamicTestCreation(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong while duplicating question. Deleted temporary created tests !")
 
 
+class RecentExams(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/content/recent_exams.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_l2_exams':
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 50
+
+            async with self.settings['pool'].acquire() as connection:
+                # Inner join needs to be done becuase there are abandoned L2s floating around which needs to be cleaned
+                # Ones they are cleaned, we can go with direct count using level 2 checks
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
+                    WHERE L2.level=2;
+                    '''
+                q_data = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.date_created::TEXT
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
+                    WHERE L2.level=2
+                    ORDER BY L2.date_created DESC, l0_name, l1_name, l2_name LIMIT %s OFFSET %s;
+                    ''' % (50, offset)
+                count = await connection.fetchval(q_count)
+                res = await connection.fetch(q_data)
+
+            DS = dict()
+            DS['count'] = count
+            DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['date_created']) for _ in res]
+            self.write_api_response(DS)
+
+
 class CurrentAffairs(BaseHandler):
     @userLevel6
     async def get(self):
