@@ -1075,25 +1075,40 @@ class RecentExams(BaseHandler):
                 # Ones they are cleaned, we can go with direct count using level 2 checks
                 q_count = '''
                     SELECT COUNT(1)
-                    FROM eg_exams AS L2
-                    INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
-                    INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
-                    WHERE L2.level=2;
-                    '''
+                    FROM (
+                        SELECT COUNT(1)
+                        FROM eg_exams AS L2
+                        INNER JOIN eg_%s_exam_subscription  AS LL2 ON LL2.ID = L2.ID
+                        INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                        INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
+                        INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = L3.ID
+                        INNER JOIN eg_tests AS L5 ON L5.section_id=L3.ID
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                        WHERE L2.level=2 AND ETM.origin_wl_id=$1
+                        GROUP BY L0.ID, L1.ID, L2.ID
+                    ) AS A;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 q_data = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.date_created::TEXT
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.date_created::TEXT, COUNT(1) AS l5_count
                     FROM eg_exams AS L2
-                    INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
-                    INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
-                    WHERE L2.level=2
-                    ORDER BY L2.date_created DESC, l0_name, l1_name, l2_name LIMIT %s OFFSET %s;
-                    ''' % (50, offset)
-                count = await connection.fetchval(q_count)
-                res = await connection.fetch(q_data)
+                    INNER JOIN eg_%s_exam_subscription  AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = L3.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id=L3.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE L2.level=2 AND ETM.origin_wl_id=$1
+                    GROUP BY L0.ID, L1.ID, L2.ID
+                    ORDER BY L2.date_created DESC, L2.ID LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, 50, offset)
+                count = await connection.fetchval(q_count, self.eg_hosttable_prefix)
+                res = await connection.fetch(q_data, self.eg_hosttable_prefix)
 
             DS = dict()
             DS['count'] = count
-            DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['date_created']) for _ in res]
+            DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['date_created'], _['l5_count']) for _ in res]
             self.write_api_response(DS)
 
 

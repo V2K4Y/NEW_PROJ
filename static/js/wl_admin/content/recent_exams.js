@@ -67,6 +67,7 @@ function generateTableHTML(filter_data, current_page) {
                 <td>${node[0]}</td>
                 <td>${node[1]}</td>
                 <td>${node[2]}</td>
+                <td>${node[4]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(node[3])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
@@ -82,6 +83,7 @@ function generateTableHTML(filter_data, current_page) {
                         <th>L0 Name</th>
                         <th>L1 Name</th>
                         <th>L2 Name</th>
+                        <th>Test Count</th>
                         <th>L2 Creation Date</th>
                     </tr>
                 </thead>
