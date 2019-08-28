@@ -426,9 +426,14 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
             table_attribute_list = extra_attributes + android_specs_attributes
 
             init_dict_ds = dict(map(lambda x: (x[1], None), [y for x in ANDROID_SPECS.values() for y in x]))
+            # data structure to store package data index by date
             app_data_structure = OrderedDict()
             def readGCPFileData(file_path, spec):
-                """ Read the GCP dumped files and converts the string date into a python timezone aware datetime object """
+                """
+                Read the GCP dumped files and converts the string date into a python timezone aware datetime object.
+                This function is used to read three types of files `[install, ratings, crashes]` and based on these files it will update
+                app_data_structure by getting `keys_of_interest` from `spec` and checking whether `row[key]` belongs to the same `key_of_interest` or not.
+                """
                 def getDataFromFile(file_path, keys_of_interest):
                     with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
                         reader = csv.DictReader(f)
@@ -456,6 +461,7 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
                             app_data_structure[row['Package Name']][row['Date']]['date_created'] = row['Date']
 
                 keys_of_interest = ANDROID_SPECS[spec]
+                # get data from file and update app_data_structure by this file data.
                 getDataFromFile(file_path, keys_of_interest)
 
             for report in report_files_ds:
