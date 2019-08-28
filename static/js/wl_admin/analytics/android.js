@@ -10,6 +10,9 @@ var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for app_install-app_signup bar-chart
 var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
 
+var MULTI_LINE_CHART_DS = [];                                   // Store dataset for LTV graph in the format acceptable by Chart.js
+var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js reference for line chart
+
 window.onload = init();
 
 function init() {
@@ -17,83 +20,85 @@ function init() {
     updateNoActivityHTML();                                     // Update the no data HTML case
     updateDaysDropdown();                                       // Update the select dropdown values
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all graphs
+    updateAndroidGraphs('all', default_days);                   // Draw different charts for various distribution
+}
 
-    updateGlobalBarChartDataset(default_days).then((data) => {
-        $('#app_install_vs_signup_graph').fadeTo(400, 1);       // Show card
-        drawInstallSignupBarChart();
+function updateAndroidGraphs(action, days) {
+    var url = `/wl_admin/analytics/android?action=${action}&days=${days}`;
+    $.get(url, function(resp) {
+        var resp_data = resp.result.data;
+
+        if(resp_data['app_install_vs_signup_graph'] != null) {
+            updateGlobalBarChartDataset(resp_data['app_install_vs_signup_graph']);              // Update bar-chart 
+            drawInstallSignupBarChart();                                                        // Draw Install vs Signup Graph
+        }
+
+        if(resp_data['app_crash_graph'] != null) {
+            updateGlobalLineChartDataset(resp_data['app_crash_graph']);                         // Update line-chart dataset
+            drawAppCrashLineChart();                                                            // Draw Life-Time-Value Graph
+        }
     });
 }
 
-function updateGlobalBarChartDataset(days) {
+// ####################### BAR CHART -> Android App Install vs. Signup ##################################
+
+function updateGlobalBarChartDataset(api_response) {
     /* This function is to update the global data variable for "Android App Install vs. Signup" card that will be used to draw the paginated view of stacked bar chart */
+    var xdaDeviceNameToPackageName = (name) => {
+        // Return only android name from the name of XDA device. If null is returned the app data is skipped
+        var device_info_array = name.split('.');
+        if (device_info_array.length > 2) {
+            return device_info_array[2].trim();
+        }
+        return null;
+    }
 
     BAR_CHART_DATASETS = [];
-    var url = `/wl_admin/analytics/android?action=user_install_signup&days=${days}`;
+    var total_install = 0, total_signup = 0;
 
-    return new Promise((resolve, reject) => $.get(url, (resp) => {
-        var api_response = resp.result.data;
-        var total_install = 0, total_signup = 0;
-
-        var xdaDeviceNameToPackageName = (name) => {
-            // Return only android name from the name of XDA device. If null is returned the app data is skipped
-            var device_info_array = name.split('.');
-            if (device_info_array.length > 2) {
-                return device_info_array[2].trim();
-            }
-            return null;
-        }
-
-        // In the below case its gauaranteed by the API call that a package name will occur only once
-        // Hence we directly keep appending at the back.
-        var package_index_in_dataset = {}, android_package_name = null;
-        $.each(api_response['user_installs'], (_, node) => {
-            android_package_name = xdaDeviceNameToPackageName(node[0]);
-            package_index_in_dataset[android_package_name] = BAR_CHART_DATASETS.length;
-            BAR_CHART_DATASETS.push({
-                'label': android_package_name,
-                'value': [node[1], 0, node[1]]
-            });
-            total_install += node[1];                           // total installs for all devices
+    // In the below case its gauaranteed by the API call that a package name will occur only once
+    // Hence we directly keep appending at the back.
+    var package_index_in_dataset = {}, android_package_name = null;
+    $.each(api_response['user_installs'], (_, node) => {
+        android_package_name = xdaDeviceNameToPackageName(node[0]);
+        package_index_in_dataset[android_package_name] = BAR_CHART_DATASETS.length;
+        BAR_CHART_DATASETS.push({
+            'label': getNiceName(android_package_name),
+            'value': [node[1], 0, node[1]]
         });
+        total_install += node[1];                           // total installs for all devices
+    });
 
-        // In the below case, a package name can occur twice. Hence we need to aggregate data by accessing the old entry as well.
-        var array_handle = null;
-        $.each(api_response['user_signups'], (_, node) => {
-            android_package_name = xdaDeviceNameToPackageName(node[0]);
-            if(!android_package_name) return;
-            if(!(android_package_name in package_index_in_dataset)) {
-                alert(`Android app install data un-available for "${android_package_name}"`);
-                throw `Android app install data un-available for "${android_package_name}"`;
-            }
-            // It should be remebered that an android_package_name can occur multiple times
-            array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
-            array_handle[1] += node[1];
-            array_handle[2] = array_handle[0]-array_handle[1];
-            total_signup += node[1];                            // total signups for all devices
-        });
-
-        function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
-        var signup_to_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
-        $("#signup_to_install_ratio").html(signup_to_install_ratio+'%');
-        $("#signup_to_install_ratio").parents('.card').fadeTo(400, 1);  // Show signup_to_install_ratio card
-
-        // Sort dataset for direct plotting
-        sortBarChartDataset();
-
-        // Pagination data should be emptied for graph re-draw because in the function "drawInstallSignupBarChart()",
-        // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
-        $("#app_install_vs_signup_graph .pagination_display").html('');
-
-        // Update app install last fetch information
-        if(api_response['earliest_last_update'] != null) {
-            // It can be null when there is no data
-            var conertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-            var earliest_last_update = conertToTimestamp(api_response['earliest_last_update']);
-            var message = `Data old by: ${getTimeDifferenceFromCurrentTime(earliest_last_update)}`;
-            $('#google_play_data_last_fetch').html(message);
+    // In the below case, a package name can occur twice. Hence we need to aggregate data by accessing the old entry as well.
+    var array_handle = null;
+    $.each(api_response['user_signups'], (_, node) => {
+        android_package_name = xdaDeviceNameToPackageName(node[0]);
+        if(!android_package_name) return;
+        if(!(android_package_name in package_index_in_dataset)) {
+            alert(`Android app install data un-available for "${android_package_name}"`);
+            throw `Android app install data un-available for "${android_package_name}"`;
         }
-        resolve();
-    }));
+        // It should be remebered that an android_package_name can occur multiple times
+        array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
+        array_handle[1] += node[1];
+        array_handle[2] = array_handle[0]-array_handle[1];
+        total_signup += node[1];                            // total signups for all devices
+    });
+
+    function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
+    var signup_to_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
+    $("#signup_to_install_ratio").html(signup_to_install_ratio+'%');
+    $("#signup_to_install_ratio").parents('.card').fadeTo(400, 1);  // Show signup_to_install_ratio card
+
+    // Sort dataset for direct plotting
+    sortBarChartDataset();
+
+    // Pagination data should be emptied for graph re-draw because in the function "drawInstallSignupBarChart()",
+    // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
+    $("#app_install_vs_signup_graph .pagination_display").html('');
+
+    // Update app install last fetch information
+    updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'app_install_vs_signup_graph');
 }
 
 function sortBarChartDataset(value=null) {
@@ -109,19 +114,6 @@ function sortBarChartDataset(value=null) {
         } else {
             return (b['value'][2] - a['value'][2]);                         // Sort by differnce between app_install and app_signup value
         }
-    });
-}
-
-function durationChangeUpdateBarChart(el) {
-    /*
-    This function is called when the days dropdown selection is changed for "Android App Install vs. Signup" card
-        STEP 1: Extract selected dropdown days from card
-        STEP 2: Call API to update dataset as per the sorting required
-        STEP 3: Draw the chart with the new dataset
-    */
-    var selected_dropdown_days = $(el)[0].value;                            // Get day value selected in dropdown
-    updateGlobalBarChartDataset(selected_dropdown_days).then( () => {       // Update datset with sorting
-        drawInstallSignupBarChart();
     });
 }
 
@@ -267,14 +259,15 @@ function drawInstallSignupBarChart(plot_direction=0) {
         // Showing graph initially makes the graph animation visible
         $('#app_install_vs_signup_graph .canvasAreaWrapper').fadeIn();      // Show canvas
         $('#app_install_vs_signup_graph .no_data').hide();                  // Hide no-data message
+        $('#app_install_vs_signup_graph').fadeTo(500, 1);                   // Show card
 
         if (canvass_width > container_width) {
-            $('.canvasAreaWrapper').css('width', canvass_width);
+            $('#app_install_vs_signup_graph .canvasAreaWrapper').css('width', canvass_width);
         } else {
             // This is also important when graph is re-drawn, so that original bigger width can be reduced
-            $('.canvasAreaWrapper').css('width', container_width);
+            $('#app_install_vs_signup_graph .canvasAreaWrapper').css('width', container_width);
         }
-        $('.canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
+        $('#app_install_vs_signup_graph .canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
 
         // Destroy chart if already present
         if(BAR_CHART_INSTANCE) {
@@ -371,15 +364,212 @@ function drawInstallSignupBarChart(plot_direction=0) {
     } else {
         $('.bar_chart_arrow').parent().fadeOut();                           // Hide arrow container
         $("#app_install_vs_signup_graph .pagination_display").fadeOut();    // Hide pagination container
-        $('#app_install_vs_signup_graph').fadeIn();                         // Show card
+        $('#app_install_vs_signup_graph').fadeTo(500, 1);                   // Show card
         $("#app_install_vs_signup_graph .canvasAreaWrapper").fadeOut();     // Hide canvass
         $("#app_install_vs_signup_graph .no_data").fadeIn(500);             // Show no-data message
     }
 }
 
+// ####################### LINE CHART -> Android App Crash Graph ##################################
+
+function updateGlobalLineChartDataset(api_response) {
+    /* This function is to update the global data variable for "Android App's LTV value" card that will be used to draw the multi line series */
+    function getDaysGapBetweenDate(from_date, to_date) {
+        // Return number of days between from_date and to_date
+        from_date = new Date(from_date);
+        to_date = new Date(to_date);
+        return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+    }
+
+    var dataset = api_response['app_crash_data'];
+    var from_date = null, to_date = null;
+    if(dataset.length) {
+        from_date = dataset[0][1];
+        to_date = dataset[dataset.length - 1][1];
+    }
+    var max_days_gap = getDaysGapBetweenDate(from_date, to_date);
+    var unit = null, date_format = null;
+    if (max_days_gap > 365) { 
+        unit = 'year'; 
+        date_format = 'YYYY';
+    }
+    else if (max_days_gap > 31) { 
+        unit = 'month';
+        date_format = 'MMM YYYY';
+    }
+    else { 
+        unit = 'day'; 
+        date_format = 'MMM D';
+    }
+
+    /* STEP 1: Club api response data by devicename and date */
+    var dataset_clubbed_by_device_and_date = {};
+    $.each(dataset, function(_, node) {
+        var device = node[0].trim().split('.')[2];
+        if(!(device in dataset_clubbed_by_device_and_date)) {
+            dataset_clubbed_by_device_and_date[device] = {};
+        }
+        var current_date = moment(node[1]).startOf(unit).format('YYYY-MM-DD');
+        if(!(current_date in dataset_clubbed_by_device_and_date[device])) {
+            dataset_clubbed_by_device_and_date[device][current_date] = 0;
+        }
+        dataset_clubbed_by_device_and_date[device][current_date] += node[2];
+    });
+
+    /* STEP 2: Generate multi line data-structure */
+    MULTI_LINE_CHART_DS = {
+        'data': [],
+        'unit': unit,
+        'date_format': date_format
+    };
+    $.each(dataset_clubbed_by_device_and_date, function(device, node) {
+        var total_value = 0, data = [];
+        $.each(node, function (date, value) {
+            data.push({ x: date, y: value });
+            total_value += value;
+        });
+        // Push to multi-line DS
+        MULTI_LINE_CHART_DS['data'].push({
+            label: getNiceName(device),
+            data: data,
+            fill: false,
+            borderWidth: 2,
+            pointRadius: 2,
+            pointHoverRadius: 2,
+            total_value: total_value,
+        });
+    });
+    // sort line series by total signup value. It will help to draw legends with some sense of ordering
+    MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
+        return b.total_value - a.total_value;
+    });
+    // Update app install last fetch information
+    updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'app_crash_graph');
+}
+
+function drawAppCrashLineChart() {
+    // Showing graph initially makes the graph animation visible
+    $('#app_crash_graph').fadeTo(500, 1);
+
+    if(MULTI_LINE_CHART_INSTANCE != null) {
+        MULTI_LINE_CHART_INSTANCE.destroy();
+    }
+
+    if(!MULTI_LINE_CHART_DS['data'].length) {
+        $('#app_crash_graph .canvasAreaWrapper').hide();
+        $("#app_crash_graph .chart-legend").hide();
+        $('#app_crash_graph .no_data').fadeIn(500);
+        return;
+    }
+
+    $('#app_crash_graph .no_data').hide();
+    $('#app_crash_graph .canvasAreaWrapper').fadeIn(500);
+    $('#app_crash_graph .chart-legend').css('height', "");
+    $('#app_crash_graph .chart-legend').fadeIn(500);
+    $('#app_crash_graph canvas').prop('height', 300);
+
+    MULTI_LINE_CHART_INSTANCE = new Chart($('#app_crash_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: MULTI_LINE_CHART_DS['data'],
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: MULTI_LINE_CHART_DS['date_format'],
+                        unit: MULTI_LINE_CHART_DS['unit'],
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0           // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,
+            },
+            legend: {
+                display: false,
+            },
+            legendCallback: function(chart) {
+                var text = [];
+                if(chart.legend.legendItems.length > 20) {
+                    $('#app_crash_graph .chart-legend').css('height', "85px");
+                }
+                $(chart.legend.legendItems).each(function(index, legend) {
+                    text.push(`<div class="legend-${index}" style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(${index})">`);
+                    text.push('<span style="background-color:' + legend.strokeStyle + ';"></span>');
+                    text.push(legend.text);
+                    text.push("</div> ");
+                });
+                return text.join("");
+            },
+            hover: {
+                animationDuration: 0,           // duration of animations when hovering an item
+            },
+            animation: {
+                duration: 0,                    // general animation time
+            },
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+    $('#app_crash_graph .chart-legend').html(MULTI_LINE_CHART_INSTANCE.generateLegend());    // Update legend
+}
+
+function toggleLineShow(dataset_index) {
+    var meta = MULTI_LINE_CHART_INSTANCE.getDatasetMeta(dataset_index);
+    meta.hidden = meta.hidden === null ? !MULTI_LINE_CHART_INSTANCE.data.datasets[dataset_index].hidden : null;
+    $(`.legend-${dataset_index}`).toggleClass('strike-through-text');
+    MULTI_LINE_CHART_INSTANCE.update();
+}
 
 // ####################### UTILITY FUNCTIONS ##################################
 
+
+function durationChangeUpdateChart(el) {
+    /*
+    This function is called when the days dropdown selection is changed
+        STEP 1: Extract selected dropdown days from card
+        STEP 2: Draw the chart with the new dataset
+    */
+    var card_id = $(el).parents('.card')[0].id;                                  // Get card_id
+    var selected_dropdown_days = $(el)[0].value;                                 // Get day value selected in dropdown
+    updateAndroidGraphs(card_id, selected_dropdown_days);                        // update global dataset and draw graph
+}
+
+function updateGooglePlayLastFetchInfo(earliest_last_update, card_id) {
+    if(earliest_last_update != null) {
+        // It can be null when there is no data
+        var convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+        earliest_last_update = convertToTimestamp(earliest_last_update);
+        var message = `Data old by: ${getTimeDifferenceFromCurrentTime(earliest_last_update)}`;
+        $(`#${card_id} .google_play_data_last_fetch`).html(message);
+    } else {
+        $(`#${card_id} .google_play_data_last_fetch`).html('');
+    }
+}
+
+function getNiceName(word) {
+    if(word == "web_mobile") {
+        return "Mobile Site"                                        // Change "web_mobile" to "Mobile Site"
+    } else if(word == "web_desktop") {
+        return "Desktop Site";                                      // Change "web_desktop" to "Desktop Site"
+    } else if(word == "sso") {
+        return "SSO";                                               // Change "sso" to "SSO"
+    }
+    return word.charAt(0).toUpperCase() + word.slice(1);            // Capitalize first letter of word
+}
 
 function updateNoActivityHTML() {
     var html = `

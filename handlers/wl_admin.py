@@ -1291,7 +1291,12 @@ class AndroidAnalytics(BaseHandler):
             datetime_end = getCurrentTime()             # Now at UTC timezone
             datetime_start -= timedelta(days=days)      # Any previous date at 12 am
 
-        if action == 'user_install_signup':
+        global_response_ds = {
+            'app_install_vs_signup_graph': None,
+            'app_crash_graph': None
+        }
+
+        if action in ['app_install_vs_signup_graph', 'all']:
             response_ds = {
                 'user_installs': [],
                 'user_signups': [],
@@ -1311,7 +1316,16 @@ class AndroidAnalytics(BaseHandler):
                 response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
 
                 if len(results_user_installs) != 0:
-                    earliest_last_update = min(results_user_installs, key=lambda x: x['last_updated'])['last_updated']
+                    # Get earliest last update time
+                    q = '''
+                        SELECT MIN(LAST_UPDATED_TABLE.last_updated_date) FROM (
+                            SELECT MAX(date_created) AS last_updated_date
+                            FROM eg_googleplay_android_apps_insight 
+                            WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2
+                            GROUP BY android_app_id
+                        ) AS LAST_UPDATED_TABLE;
+                        '''
+                    earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
                     # Extract signup_distribution based on "earliest last update" of all apps in given timeframe
                     # We are using "earliest last update" because we have signup information captured automatically but app install is dumped by external agents into database
                     # Hence if the external agent doesn't dumps for an app, we might end up with a data having more signups than install.
@@ -1326,7 +1340,41 @@ class AndroidAnalytics(BaseHandler):
                     results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
                     response_ds['user_signups'] = [(_['xda_device'], _['user_signups']) for _ in results_user_signup]
                     response_ds['earliest_last_update'] = str(earliest_last_update)
-            return self.write_api_response(response_ds)
+                global_response_ds['app_install_vs_signup_graph'] = response_ds
+
+        if action in ['app_crash_graph', 'all']:
+            date_unit = getDateUnitUsingDaysgap(days, None)
+            async with self.settings['pool'].acquire() as connection:
+                response_ds = {
+                    'app_crash_data': None,
+                    'earliest_last_update': None,
+                }
+                q = '''
+                    SELECT APP.android_package_name, SUM(APPI.daily_crash_count) AS crash_count,  date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                    FROM eg_googleplay_android_apps AS APP
+                    INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
+                    WHERE APPI.daily_crash_count IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                    GROUP BY (APP.ID, truncated_date) 
+                    ORDER BY truncated_date;
+                    ''' % date_unit
+                results = await connection.fetch(q, datetime_start, datetime_end)
+
+                # Get earliest last update time
+                q = '''
+                    SELECT MIN(LAST_UPDATED_TABLE.last_updated_date)::TEXT FROM (
+                        SELECT MAX(date_created) AS last_updated_date
+                        FROM eg_googleplay_android_apps_insight 
+                        WHERE daily_crash_count IS NOT NULL AND date_created BETWEEN $1 AND $2
+                        GROUP BY android_app_id
+                    ) AS LAST_UPDATED_TABLE;
+                    '''
+                earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
+
+                response_ds['app_crash_data'] = [[_['android_package_name'], _['truncated_date'], _['crash_count']] for _ in results]
+                response_ds['earliest_last_update'] = earliest_last_update
+            global_response_ds['app_crash_graph'] = response_ds
+
+        return self.write_api_response(global_response_ds)
 
 
 ##################################################################################################
