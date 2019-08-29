@@ -1357,6 +1357,23 @@ class AndroidAnalytics(BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
+                # Get earliest last update time
+                q = '''
+                    SELECT MIN(LAST_UPDATED_TABLE.last_updated_date) FROM (
+                        SELECT MAX(date_created) AS last_updated_date
+                        FROM eg_googleplay_android_apps_insight
+                        WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2
+                        GROUP BY android_app_id
+                    ) AS LAST_UPDATED_TABLE;
+                    '''
+                earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
+
+                # Extract install and signup data based on "earliest last update" of all apps in given timeframe
+                # We are using "earliest last update" because we have signup information captured automatically but app install is dumped by external agents into database
+                # Hence if the external agent doesn't dumps for an app, we might end up with a data having more signups than install.
+                # To capture this we are taking the lowest last update data of all apps in the time-frame, otherwise we might need to pass data on a per-app-basis.
+                # This design is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
+
                 # Extract user install insight of all apps in given timeframe
                 q = '''
                     SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs, MAX(APPI.date_created) AS last_updated
@@ -1365,25 +1382,10 @@ class AndroidAnalytics(BaseHandler):
                     WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
                     GROUP BY APP.ID;
                     '''
-                results_user_installs = await connection.fetch(q, datetime_start, datetime_end)
+                results_user_installs = await connection.fetch(q, datetime_start, earliest_last_update)
                 response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
 
                 if len(results_user_installs) != 0:
-                    # Get earliest last update time
-                    q = '''
-                        SELECT MIN(LAST_UPDATED_TABLE.last_updated_date) FROM (
-                            SELECT MAX(date_created) AS last_updated_date
-                            FROM eg_googleplay_android_apps_insight 
-                            WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2
-                            GROUP BY android_app_id
-                        ) AS LAST_UPDATED_TABLE;
-                        '''
-                    earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
-                    # Extract signup_distribution based on "earliest last update" of all apps in given timeframe
-                    # We are using "earliest last update" because we have signup information captured automatically but app install is dumped by external agents into database
-                    # Hence if the external agent doesn't dumps for an app, we might end up with a data having more signups than install.
-                    # To capture this we are taking the lowest last update data of all apps in the time-frame, otherwise we might need to pass data on a per-app-basis.
-                    # This design is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
                     q = '''
                         SELECT xda_device, COUNT(1) AS user_signups
                         FROM eg_%s_users AS EU
@@ -1413,14 +1415,7 @@ class AndroidAnalytics(BaseHandler):
                 results = await connection.fetch(q, datetime_start, datetime_end)
 
                 # Get earliest last update time
-                q = '''
-                    SELECT MIN(LAST_UPDATED_TABLE.last_updated_date)::TEXT FROM (
-                        SELECT MAX(date_created) AS last_updated_date
-                        FROM eg_googleplay_android_apps_insight 
-                        WHERE date_created BETWEEN $1 AND $2
-                        GROUP BY android_app_id
-                    ) AS LAST_UPDATED_TABLE;
-                    '''
+                q = "SELECT MAX(date_created)::TEXT FROM eg_googleplay_android_apps_insight WHERE date_created BETWEEN $1 AND $2;"
                 earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
 
                 response_ds['app_crash_data'] = [[_['android_package_name'], _['truncated_date'], _['crash_count']] for _ in results]
