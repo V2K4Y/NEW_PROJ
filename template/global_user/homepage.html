@@ -2,29 +2,30 @@
 
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-md-2 col-sm-4">
-        <div class="card text-white bg-info text-center" style="display: none;" id="top_cards">
+    <div class="col-md-2 col-6">
+        <div class="card text-white bg-primary" style="opacity: 0;">
             <div class="card-body">
-                <div class="text-muted small text-uppercase font-weight-bold">Client Count</div>
-                <div class="text-value-lg py-3" id="client_count">0</div>
-                <div class="h1 text-muted text-center mb-4">
+                <div class="h1 text-muted text-right mb-2">
                     <i class="icon-people"></i>
                 </div>
+                <div class="text-value" id="client_count"></div>
+                <small class="text-muted text-uppercase font-weight-bold">Client Count</small>
             </div>
         </div>
     </div>
-    <div class="col-md-2 col-sm-4">
-        <div class="card text-white bg-info text-center">
+    <div class="col-md-2 col-6">
+        <div class="card text-white bg-primary" style="opacity: 0">
             <div class="card-body">
-                <div class="text-muted small text-uppercase font-weight-bold">Total Sales</div>
-                <div class="text-value-lg py-3" id="total_sales">0</div>
-                <div class="h1 text-muted text-center mb-4">
-                    <i class="cui-dollar"></i>
+                <div class="h1 text-muted text-right mb-2">
+                    <i class="fa fa-rupee"></i>
                 </div>
+                <div class="text-value"  id="total_sales"></div>
+                <small class="text-muted text-uppercase font-weight-bold">Total Sales</small>
             </div>
         </div>
     </div>
 </div>
+
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-5">
         <div class="card" id="total_sales_dist" style="display: none;">
@@ -52,5 +53,6 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
 <script src="{{ static_url('js/global_user/homepage.js') }}"></script>
 {% end %}
