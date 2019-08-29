@@ -41,7 +41,6 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
     $.each(total_sales_dist, function(_, sales) {
         param_pie_chart.name.push(clients_meta_reformed[sales[0]].name_brand);
         param_pie_chart.sales_sum.push(parseFloat(sales[1]));
-        param_pie_chart.bg_color.push(getRandomColorHex2());
         param_cards.client_count += 1;
         param_cards.total_sales += parseFloat(sales[1]);
     });
@@ -50,7 +49,6 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
         data: {
             datasets: [{
                 data:param_pie_chart.sales_sum,
-                backgroundColor: param_pie_chart.bg_color,
             }],
             labels: param_pie_chart.name
         },
@@ -58,11 +56,17 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
             legend: {
                 display: false,
             },
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
         }
     });
-    $('#client_count').html(param_cards.client_count);
-    $('#total_sales').html(param_cards.total_sales);
-    $('#top_cards').fadeIn(500);
+    $('#client_count').html(param_cards.client_count.toLocaleString("en-IN"));
+    $('#total_sales').html(param_cards.total_sales.toLocaleString("en-IN"));
+    $('#client_count').parents('.card').fadeTo(500, 1);
+    $('#total_sales').parents('.card').fadeTo(500, 1);
     $('#total_sales_dist').fadeIn(500);
 }
 
@@ -138,15 +142,6 @@ function getTimeDifference(date) {
         unit_val = Math.round(difference_ms / CONST_DAY);
         return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
     }
-}
-
-function getRandomColorHex2() {
-    var hex = "0123456789ABCDEF",
-        color = "#";
-    for (var i = 1; i <= 6; i++) {
-        color += hex[Math.floor(Math.random() * 16)];
-    }
-    return color;
 }
 
 //############################################################
