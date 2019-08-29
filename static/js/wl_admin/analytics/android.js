@@ -10,7 +10,7 @@ var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for app_install-app_signup bar-chart
 var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
 
-var MULTI_LINE_CHART_DS = [];                                   // Store dataset for LTV graph in the format acceptable by Chart.js
+var MULTI_LINE_CHART_DS = [];                                   // Store dataset for app crash graph in the format acceptable by Chart.js
 var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js reference for line chart
 
 window.onload = init();
@@ -35,7 +35,7 @@ function updateAndroidGraphs(action, days) {
 
         if(resp_data['app_crash_graph'] != null) {
             updateGlobalLineChartDataset(resp_data['app_crash_graph']);                         // Update line-chart dataset
-            drawAppCrashLineChart();                                                            // Draw Life-Time-Value Graph
+            drawAppCrashLineChart();                                                            // Draw App-Crash Graph
         }
     });
 }
@@ -373,7 +373,7 @@ function drawInstallSignupBarChart(plot_direction=0) {
 // ####################### LINE CHART -> Android App Crash Graph ##################################
 
 function updateGlobalLineChartDataset(api_response) {
-    /* This function is to update the global data variable for "Android App's LTV value" card that will be used to draw the multi line series */
+    /* This function is to update the global data variable for "Android App Crash Graph" card that will be used to draw the multi line series */
     function getDaysGapBetweenDate(from_date, to_date) {
         // Return number of days between from_date and to_date
         from_date = new Date(from_date);

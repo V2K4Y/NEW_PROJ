@@ -1417,7 +1417,7 @@ class AndroidAnalytics(BaseHandler):
                     SELECT MIN(LAST_UPDATED_TABLE.last_updated_date)::TEXT FROM (
                         SELECT MAX(date_created) AS last_updated_date
                         FROM eg_googleplay_android_apps_insight 
-                        WHERE daily_crash_count IS NOT NULL AND date_created BETWEEN $1 AND $2
+                        WHERE date_created BETWEEN $1 AND $2
                         GROUP BY android_app_id
                     ) AS LAST_UPDATED_TABLE;
                     '''
