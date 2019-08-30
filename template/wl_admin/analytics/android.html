@@ -6,20 +6,6 @@
 
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-md-2 col-6">
-        <div class="card text-white bg-primary" style="opacity: 0;">
-            <div class="card-body">
-                <div class="h1 text-muted text-right mb-2">
-                    <i class="icon-people"></i>
-                </div>
-                <div class="text-value" id="signup_to_install_ratio"></div>
-                <small class="text-muted text-uppercase font-weight-bold">Signup-Install Ratio</small>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row justify-content-center">
     <!-- Install vs Signup Graph -->
     <div class="col-sm-12 col-md-10">
         <div class="card" id="app_install_vs_signup_graph" style="opacity: 0;">
@@ -27,21 +13,26 @@
                 <div class="row">
                     <!-- Heading with pagination data -->
                     <div class="col-12">
-                        <span><strong>Android App Install vs. Signup</strong></span>
+                        <span>
+                            <strong style="vertical-align: middle;">App Install vs. Signup:</strong>
+                            <span class="bg-white btn btn-sm" style="cursor: default" data-toggle="tooltip" data-original-title="">
+                                <strong class="signup_install_ratio"></strong>
+                            </span>
+                        </span>
                         <span class="pull-right text-muted small pagination_display"></span>
                     </div>
                     <!-- Arrow display -->
                     <div class="col-12 mb-1 noselect">
-                        <span class="text-muted small google_play_data_last_fetch"></span>
-                        <span class="pull-right mt-1 mb-1" style="display: none;">
+                        <span class="text-muted small google_play_data_last_fetch" style="vertical-align: middle;"></span>
+                        <span class="pull-right" style="display: none;">
                             <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawInstallSignupBarChart(-1);"></i>
                             <i class="icons fa fa-arrow-circle-o-right bar_chart_arrow" onclick="drawInstallSignupBarChart(1);"></i>
                         </span>
                     </div>
                     <!-- Dropdowns for duration and sort -->
                     <div class="col-12">
-                        <span style="margin: 0 1em;">
-                            <select class="time_interval" onchange="durationChangeUpdateChart(this)" required>
+                        <span style="margin: 0 0.5em;">
+                            <select class="time_interval" onchange="durationChangeUpdateChart(this)">
                             </select>
                         </span>
                         <span>
@@ -74,7 +65,12 @@
                 <div class="row">
                     <!-- Heading with pagination data -->
                     <div class="col-12">
-                        <span><strong>Android App Crash Graph</strong></span>
+                        <span>
+                            <strong style="vertical-align: middle;">App Crash:</strong>
+                            <span class="bg-white btn btn-sm" style="cursor: default;" data-toggle="tooltip" data-original-title="">
+                                <strong class="crash_count"></strong>
+                            </span>
+                        </span>
                     </div>
                      <!-- Google play last fetch info -->
                      <div class="col-12 mb-1 noselect">
@@ -83,7 +79,7 @@
                     <!-- Dropdowns for duration -->
                     <div class="col-12">
                         <span style="margin: 0 1em;">
-                            <select class="time_interval" onchange="durationChangeUpdateChart(this)" required>
+                            <select class="time_interval" onchange="durationChangeUpdateChart(this)">
                             </select>
                         </span>
                     </div>

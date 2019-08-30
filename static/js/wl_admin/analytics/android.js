@@ -21,6 +21,10 @@ function init() {
     updateDaysDropdown();                                       // Update the select dropdown values
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all graphs
     updateAndroidGraphs('all', default_days);                   // Draw different charts for various distribution
+
+    updateTooltipMessage('app_install_vs_signup_graph');        // Update tooltip info of signup-install ratio
+    updateTooltipMessage('app_crash_graph');                    // Update tooltip info of app_crash_count
+    $('[data-toggle="tooltip"]').tooltip();
 }
 
 function updateAndroidGraphs(action, days) {
@@ -86,9 +90,8 @@ function updateGlobalBarChartDataset(api_response) {
     });
 
     function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
-    var signup_to_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
-    $("#signup_to_install_ratio").html(signup_to_install_ratio+'%');
-    $("#signup_to_install_ratio").parents('.card').fadeTo(400, 1);  // Show signup_to_install_ratio card
+    var signup_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
+    $('#app_install_vs_signup_graph .signup_install_ratio').html(signup_install_ratio + "%");
 
     // Sort dataset for direct plotting
     sortBarChartDataset();
@@ -422,6 +425,7 @@ function updateGlobalLineChartDataset(api_response) {
         'unit': unit,
         'date_format': date_format
     };
+    var total_crash = 0;
     $.each(dataset_clubbed_by_device_and_date, function(device, node) {
         var total_value = 0, data = [];
         $.each(node, function (date, value) {
@@ -438,7 +442,10 @@ function updateGlobalLineChartDataset(api_response) {
             pointHoverRadius: 2,
             total_value: total_value,
         });
+        total_crash += total_value;
     });
+
+    $('#app_crash_graph .crash_count').html(total_crash.toLocaleString("en-IN"));
     // sort line series by total signup value. It will help to draw legends with some sense of ordering
     MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
         return b.total_value - a.total_value;
@@ -545,7 +552,8 @@ function durationChangeUpdateChart(el) {
     */
     var card_id = $(el).parents('.card')[0].id;                                  // Get card_id
     var selected_dropdown_days = $(el)[0].value;                                 // Get day value selected in dropdown
-    updateAndroidGraphs(card_id, selected_dropdown_days);                        // update global dataset and draw graph
+    updateAndroidGraphs(card_id, selected_dropdown_days);                        // Update global dataset and draw graph
+    updateTooltipMessage(card_id);                                               // Update Tooltip message
 }
 
 function updateGooglePlayLastFetchInfo(earliest_last_update, card_id) {
@@ -626,5 +634,14 @@ function getTimeDifferenceFromCurrentTime(date) {
         return genMessage('day');
     } else {
         return genMessage('month');
+    }
+}
+
+function updateTooltipMessage(card_id) {
+    var duration = $(`#${card_id} .time_interval`).find('option:selected').text().toLowerCase();
+    if(card_id == 'app_install_vs_signup_graph') {
+        $(`#${card_id} .signup_install_ratio`).parents().attr('data-original-title', `Total signup-install ratio of ${duration}`);
+    } else if(card_id == 'app_crash_graph') {
+        $(`#${card_id} .crash_count`).parents().attr('data-original-title', `Total app crash in ${duration}`);
     }
 }
