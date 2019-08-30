@@ -48,3 +48,7 @@
 .strike-through-text {
     text-decoration: line-through;
 }
+
+.span-block {
+    padding: 2px 8px;
+}
