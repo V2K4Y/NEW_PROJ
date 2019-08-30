@@ -91,7 +91,7 @@ function updateGlobalBarChartDataset(api_response) {
 
     function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
     var signup_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
-    $('#app_install_vs_signup_graph .signup_install_ratio').html(signup_install_ratio + "%");
+    $('#app_install_vs_signup_graph .total_value strong').html(signup_install_ratio + "%");
 
     // Sort dataset for direct plotting
     sortBarChartDataset();
@@ -445,7 +445,7 @@ function updateGlobalLineChartDataset(api_response) {
         total_crash += total_value;
     });
 
-    $('#app_crash_graph .crash_count').html(total_crash.toLocaleString("en-IN"));
+    $('#app_crash_graph .total_value strong').html(total_crash.toLocaleString("en-IN"));
     // sort line series by total signup value. It will help to draw legends with some sense of ordering
     MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
         return b.total_value - a.total_value;
@@ -639,9 +639,5 @@ function getTimeDifferenceFromCurrentTime(date) {
 
 function updateTooltipMessage(card_id) {
     var duration = $(`#${card_id} .time_interval`).find('option:selected').text().toLowerCase();
-    if(card_id == 'app_install_vs_signup_graph') {
-        $(`#${card_id} .signup_install_ratio`).parents().attr('data-original-title', `Total signup-install ratio of ${duration}`);
-    } else if(card_id == 'app_crash_graph') {
-        $(`#${card_id} .crash_count`).parents().attr('data-original-title', `Total app crash in ${duration}`);
-    }
+    $(`#${card_id} .total_value`).attr('data-original-title', `Total in ${duration}`);
 }
