@@ -17,7 +17,9 @@
             <div class="card-body">
                 <!-- This construct allows for scrolling -->
                 <div class="canvasWrapper">
-                    <div class="canvasAreaWrapper" id="canvas_div" style="display: none;"></div>
+                    <div class="canvasAreaWrapper" id="canvas_div" style="display: none;">
+                        <canvas class="chartjs-render-monitor"></canvas>
+                    </div>
                     <div class="text-center chart-legend" style="display: none;"></div>
                     <div class="no_data text-center" style="display: none;">
                         <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
@@ -129,7 +131,8 @@
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
-<script src="{{ static_url('js/wl_admin/activity/plotly-basic.min.js') }}"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/wl_admin/activity/student.js') }}"></script>
 {% end %}
