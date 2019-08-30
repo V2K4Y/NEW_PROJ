@@ -6,6 +6,7 @@ Below L0 ids will be moved to Prestigious:
 522     Designing
 535     Graduate Engineering
 
+Note: "Designing" was never part of Mega Package, hence no mapping had to be removed from coupon groups for it.
 
 Algorithm:
     1. Get the packages that are associated to above L0 exams
@@ -148,10 +149,10 @@ async def main(db_commit):
 
             # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
             non_prestigious_variants = {
-                30: [978, 949, 953],
-                90: [998, 992, 994],
-                180: [954, 979, 950],
-                365: [954, 979, 950]
+                30: [978, 949, 953, 971],
+                90: [998, 992, 994, 993],
+                180: [954, 979, 950, 972],
+                365: [954, 979, 950, 972]
             }
             wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
 
@@ -238,10 +239,10 @@ async def packageAutoAllotFromLastUpdate(db_commit):
             # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
             mega_package_variants = [981, 982, 1018]
             non_prestigious_variants = {
-                30: [978, 949, 953],
-                90: [998, 992, 994],
-                180: [954, 979, 950],
-                365: [954, 979, 950]
+                30: [978, 949, 953, 971],
+                90: [998, 992, 994, 993],
+                180: [954, 979, 950, 972],
+                365: [954, 979, 950, 972]
             }
             wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
 
