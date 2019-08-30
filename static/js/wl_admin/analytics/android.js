@@ -407,7 +407,7 @@ function updateGlobalLineChartDataset(api_response) {
 
     /* STEP 1: Club api response data by devicename and date */
     var dataset_clubbed_by_device_and_date = {};
-    // total_crash_key is used to create dataset for total crash line series. The graph of total_crash line series will show the same legend as that of total_crash_key.
+    // "total_crash_key" is used to create dataset for total crash line series. The graph of total_crash line series will show the same legend as that of "total_crash_key".
     // This is also done to optimize the code i.e., not to iterate the same loop again for total_crash dataset and dataset for each individual app. By this key, both 
     // dataset will be prepared in a single iteration.
     var total_crash_key = 'Total Crash';
