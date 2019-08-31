@@ -300,8 +300,8 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1) {
                             <tr>
                                 <th>#</th>
                                 <th>Coupon Code</th>
-                                <th>Activation Count</th>
-                                <th>Creation Date</th>
+                                <th>User</th>
+                                <th>Activation Date</th>
                             </tr>
                         </thead>
                         <tbody">

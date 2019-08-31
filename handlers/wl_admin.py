@@ -3071,17 +3071,25 @@ class ajaxCoupons(BaseHandler):
             page_no = int(self.get_argument('page'))
             offset = (page_no - 1) * 10
             async with self.settings['pool'].acquire() as connection:
-                q_count = "SELECT COUNT(1) FROM eg_%s_coupons WHERE activation_count >= total_issueable AND coupongroup_id=$1" % self.eg_hosttable_prefix
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
+                    INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
+                    WHERE EC.coupongroup_id=$1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 q_data = '''
-                    SELECT coupon_code, date_created::TEXT, activation_count::INTEGER
-                    FROM eg_%s_coupons
-                    WHERE activation_count >= total_issueable AND coupongroup_id = $1
-                    ORDER BY date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, 10, offset)
+                    SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
+                    INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
+                    WHERE EC.coupongroup_id=$1
+                    ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, 10, offset)
                 paged_results = await connection.fetch(q_data, coupon_group_id)
                 count = await connection.fetchval(q_count, coupon_group_id)
             DS = dict()
-            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['activation_count']) for _ in paged_results]
+            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name']) for _ in paged_results]
             DS['count'] = count
             self.write_api_response(DS)
 
