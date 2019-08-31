@@ -230,7 +230,11 @@ def getCurrentlyGeneratedFileInsight(acc_email, bucket_id):
 async def getPackageDBLastUpdateDates(pool):
     """ Get dates from database for the various Android apps, when their usage data was updated """
     # Notice that we have used LEFT JOIN. The idea of the data in "db_packages_last_update" is not only to capture
-    # the last update date, but also to know whether an app already exists in table "eg_googleplay_android_apps"
+    # the last update date, but also to know whether an app already exists in table "eg_googleplay_android_apps".
+    # We have also used the condition `daily_user_installs IS NOT NULL` as we are updating three files
+    # (installs, crashes, ratings) data in a single table `eg_google_play_android_apps_insight`. It may possible
+    # that we don't have `installs` file for an app but the files for `ratings` and `crashes` is present. This 
+    # happens becuase of the way google updates bulk reports for `installs` files.
     async with pool.acquire() as connection:
         q = '''
             SELECT AA.android_package_name, AAI.date_created AS last_update_date
@@ -238,6 +242,7 @@ async def getPackageDBLastUpdateDates(pool):
             LEFT JOIN (
                 SELECT DISTINCT ON (android_app_id) android_app_id, date_created
                 FROM eg_googleplay_android_apps_insight
+                WHERE daily_user_installs IS NOT NULL
                 ORDER BY android_app_id, date_created DESC
             ) AS AAI ON AAI.android_app_id = AA.ID
             ORDER BY AA.ID;
@@ -271,9 +276,14 @@ async def updateLatestAppVersionData(pool, acc_email, bucket_id, db_packages_las
 
     for package_name in owned_packages:
         db_last_update = db_packages_last_update[package_name]
-        dblast_update_local_time = db_last_update.astimezone(tz=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
-        app_version_fname = "gs://{0}/stats/installs/installs_{1}_{2}{3:0>2}_app_version.csv".format(bucket_id, package_name, dblast_update_local_time.year, dblast_update_local_time.month)
-        download_files_ordered[package_name] = app_version_fname
+        """
+        If db_last_update for a package is None, it means there is no install file for this package till this time.
+        That's why we are not updating the app version data of this package until the file is not dumped by google.
+        """
+        if db_last_update:
+            dblast_update_local_time = db_last_update.astimezone(tz=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
+            app_version_fname = "gs://{0}/stats/installs/installs_{1}_{2}{3:0>2}_app_version.csv".format(bucket_id, package_name, dblast_update_local_time.year, dblast_update_local_time.month)
+            download_files_ordered[package_name] = app_version_fname
 
     logger.info('Total files download: %s' % len(download_files_ordered))
     #####################################################################################
