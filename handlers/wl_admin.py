@@ -1101,7 +1101,7 @@ class RecentExams(BaseHandler):
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
                     WHERE L2.level=2 AND ETM.origin_wl_id=$1
                     GROUP BY L0.ID, L1.ID, L2.ID
-                    ORDER BY L2.date_created DESC, L2.ID LIMIT %s OFFSET %s;
+                    ORDER BY L2.date_created DESC, L2.ID DESC LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, 50, offset)
                 count = await connection.fetchval(q_count, self.eg_hosttable_prefix)
                 res = await connection.fetch(q_data, self.eg_hosttable_prefix)
