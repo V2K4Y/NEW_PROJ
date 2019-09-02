@@ -43,7 +43,18 @@ function loadGraphAndTableData(page_id = 1) {
             var json_data = response.result.data;
             var only_primary_name = $('#xda_device').val() != 'android';
             prepareGraphDataset(json_data, only_primary_name);                                      // Prepare graph dataset
-            createGraph();                                                                          // draw multi line series
+            if(MULTI_LINE_CHART_DS['data'][0].length <= 1) {
+                // If there is at most one device, plot trend graph and hide "signup_trend_checkbox"
+                // Plotting total_signup graph for one device doesn't make any sense. That's why we are plotting graph for that device instead of total_signup graph
+                createGraph(0);
+                $('#signup_trend_checkbox').parent().parent().fadeTo(500, 0);
+            } else {
+                // Plot graph according to "signup_trend_checkbox" value
+                // + is added to the value in order to make boolean value integer
+                var value = $('#signup_trend_checkbox').prop("checked");
+                createGraph(+!value);
+                $('#signup_trend_checkbox').parent().parent().fadeTo(500, 1);
+            }
             $("#total_signup").html(MULTI_LINE_CHART_DS['total_value'].toLocaleString("en-IN"));    // update total signup value
        });
     }
@@ -131,34 +142,51 @@ function prepareGraphDataset(api_response_data, only_primary_name=true) {
     }
 
     /* STEP 1: Club api response data by devicename and date */
+    // "total_signup_key" is used to create dataset for total signup line series. The graph of total_signup line series will show the
+    // same legend as that of "total_signup_key". This is also done to optimize the code i.e., not to iterate the same loop again for 
+    // total_crash dataset and dataset for each individual app. By this key, both dataset will be prepared in a single iteration.
+    var total_signup_key = 'Total Signup';
     var dataset_clubbed_by_device_and_date = {};
+    var total_signup = 0;
     $.each(api_response_data, function(_, node) {
         var device = deviceNameInterpret(node[0], only_primary_name);
         if(!(device in dataset_clubbed_by_device_and_date)) {
             dataset_clubbed_by_device_and_date[device] = {};
         }
+        if(!(total_signup_key in dataset_clubbed_by_device_and_date)) {
+            dataset_clubbed_by_device_and_date[total_signup_key] = {};
+        }
         var current_date = moment(node[1]).startOf(unit).format('YYYY-MM-DD');
         if(!(current_date in dataset_clubbed_by_device_and_date[device])) {
             dataset_clubbed_by_device_and_date[device][current_date] = 0;
         }
+        if(!(current_date in dataset_clubbed_by_device_and_date[total_signup_key])) {
+            dataset_clubbed_by_device_and_date[total_signup_key][current_date] = 0;
+        }
         dataset_clubbed_by_device_and_date[device][current_date] += node[2];
+        dataset_clubbed_by_device_and_date[total_signup_key][current_date] += node[2];
+        total_signup += node[2];
     });
 
     /* STEP 2: Generate multi line chartjs data-structure */
     MULTI_LINE_CHART_DS = {
-        'data': [],
+        'data': {
+            0: [],                   // Store separate dataset for each app
+            1: [],                   // Store dataset for "total_signup" line series which is the total sum of signups of all devices
+        },
         'unit': unit,
         'date_format': date_format,
-        'total_value': 0,
+        'total_value': total_signup,
     };
     $.each(dataset_clubbed_by_device_and_date, function(device, node) {
-        var total_value = 0, labels = [], data = [];
+        var total_value = 0, data = [];
         $.each(node, function (date, value) {
             data.push({ x: date, y: value });
             total_value += value;
         });
+        var idx =  (device == total_signup_key) ? 1: 0;
         // Push to multi-line chartjs DS
-        MULTI_LINE_CHART_DS.data.push({
+        MULTI_LINE_CHART_DS.data[idx].push({
             label: getNiceName(device),
             data: data,
             fill: false,
@@ -167,19 +195,18 @@ function prepareGraphDataset(api_response_data, only_primary_name=true) {
             pointRadius: 2,
             pointHoverRadius: 2,
         });
-        MULTI_LINE_CHART_DS.total_value += total_value;
     });
     // sort line series by total signup value. It will help to draw legends with some sense of ordering
-    MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
+    MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
         return b.total_value - a.total_value;
     });
 }
 
-function createGraph() {
+function createGraph(dataset_index) {
     if(MULTI_LINE_CHART_INSTANCE != null) {
         MULTI_LINE_CHART_INSTANCE.destroy();
     }
-    if(!MULTI_LINE_CHART_DS['data'].length) {
+    if(!MULTI_LINE_CHART_DS['data'][dataset_index].length) {
         $("#card_signup_graph .canvasAreaWrapper").hide();
         $("#card_signup_graph .chart-legend").hide();
         $("#card_signup_graph .no_data").fadeIn(500);
@@ -197,7 +224,7 @@ function createGraph() {
         responsive: true,
         type: 'line',
         data: {
-            datasets: MULTI_LINE_CHART_DS['data'],
+            datasets: MULTI_LINE_CHART_DS['data'][dataset_index],
         },
         options: {
             scales: {
@@ -452,6 +479,11 @@ $('form').on('keypress', function(e) {
 
 //##################################### UTILITY FUNCTIONS #################################
 
+
+function toggleTotalLineSeries(value) {
+    // function to toggle between signup trend graph and total_signup graph
+    createGraph(+!value);
+}
 
 function deviceNameInterpret(name, only_primary_name) {
     /*

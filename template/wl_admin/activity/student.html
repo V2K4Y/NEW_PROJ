@@ -13,6 +13,12 @@
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Signup Graph</strong>
+                <div class="btn btn-secondary btn-sm pull-right" style="opacity: 0;">
+                    <label for="signup_trend_checkbox" style="margin-bottom: 0">
+                        <input type="checkbox" id="signup_trend_checkbox" style="vertical-align: middle;" onclick="toggleTotalLineSeries(this.checked)">
+                        <span>Show Trend</span>
+                    </label>
+                </div>
             </div>
             <div class="card-body">
                 <!-- This construct allows for scrolling -->
