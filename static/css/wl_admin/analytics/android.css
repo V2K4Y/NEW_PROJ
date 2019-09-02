@@ -12,6 +12,7 @@
 
 .canvasAreaWrapper {
     position: relative;
+    min-width: 800px;
 }
 
 .bar_chart_arrow {
