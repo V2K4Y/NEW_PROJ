@@ -26,7 +26,7 @@ function init() {
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all graphs
     updateAndroidGraphs('all', default_days);                   // Draw different charts for various distribution
 
-    updateTooltipMessage('app_install_vs_signup_graph');        // Update tooltip info of signup-install ratio
+    updateTooltipMessage('signup_install_graph');               // Update tooltip info of signup-install ratio
     updateTooltipMessage('app_crash_graph');                    // Update tooltip info of app_crash_count
     $('[data-toggle="tooltip"]').tooltip();
 }
@@ -36,8 +36,8 @@ function updateAndroidGraphs(action, days) {
     $.get(url, function(resp) {
         var resp_data = resp.result.data;
 
-        if(resp_data['app_install_vs_signup_graph'] != null) {
-            updateGlobalSignupInstallBarDataset(resp_data['app_install_vs_signup_graph']);      // Update bar-chart 
+        if(resp_data['signup_install_graph'] != null) {
+            updateGlobalSignupInstallBarDataset(resp_data['signup_install_graph']);             // Update bar-chart 
             drawInstallSignupBarChart();                                                        // Draw Install vs Signup Graph
         }
 
@@ -96,17 +96,17 @@ function updateGlobalSignupInstallBarDataset(api_response) {
 
     function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
     var signup_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
-    $('#app_install_vs_signup_graph .total_value strong').html(signup_install_ratio + "%");
+    $('#signup_install_graph .total_value strong').html(signup_install_ratio + "%");
 
     // Sort dataset for direct plotting
     sortBarChartDataset();
 
     // Pagination data should be emptied for graph re-draw because in the function "drawInstallSignupBarChart()",
     // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
-    $("#app_install_vs_signup_graph .pagination_display").html('');
+    $("#signup_install_graph .pagination_display").html('');
 
     // Update app install last fetch information
-    updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'app_install_vs_signup_graph');
+    updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'signup_install_graph');
 }
 
 function sortBarChartDataset(value=null) {
@@ -134,7 +134,7 @@ function sortParamterChangeUpdateBarChart() {
         STEP 3: Plot stacked bar chart
     */
     sortBarChartDataset();
-    $("#app_install_vs_signup_graph .pagination_display").html('');
+    $("#signup_install_graph .pagination_display").html('');
     drawInstallSignupBarChart();
 }
 
@@ -157,7 +157,7 @@ function drawInstallSignupBarChart(plot_direction=0) {
 
     if(total_pages) {
         /* STEP 1 - Calculate "curr_page_number" and "next_page_number" using "plot_direction". This will help in later calculations. */
-        var pagination_data = $("#app_install_vs_signup_graph .pagination_display").html().trim();
+        var pagination_data = $("#signup_install_graph .pagination_display").html().trim();
         if(!pagination_data) {
             // This implies that its the first page as no pagination data is present
             curr_page_number = 1;
@@ -183,8 +183,8 @@ function drawInstallSignupBarChart(plot_direction=0) {
         /* STEP 2 - Update arrow display and pagination numbers on app_install-app_signup bar-chart */
         if(total_pages == 1) {
             // Hide arrows parent container and pagination data
-            $('.bar_chart_arrow').parent().fadeOut();
-            $("#app_install_vs_signup_graph .pagination_display").fadeOut();
+            $('#signup_install_graph .bar_chart_arrow').parent().fadeTo(400, 0);
+            $("#signup_install_graph .pagination_display").fadeTo(400, 0);
         } else {
             function arrowEnableDisable(arrow_id, enable_state) {
                 // Function to update texture and event-listeners on arrow
@@ -198,8 +198,8 @@ function drawInstallSignupBarChart(plot_direction=0) {
             }
 
             // Display arrows parent container and pagination data
-            $('.bar_chart_arrow').parent().fadeIn();
-            $("#app_install_vs_signup_graph .pagination_display").fadeIn();
+            $('#signup_install_graph .bar_chart_arrow').parent().fadeTo(400, 1);
+            $("#signup_install_graph .pagination_display").fadeTo(400, 1);
 
             // Update texture and event-listeners for arrows
             var left_arrow='.bar_chart_arrow:eq(0)', right_arrow='.bar_chart_arrow:eq(1)';
@@ -214,7 +214,7 @@ function drawInstallSignupBarChart(plot_direction=0) {
                 arrowEnableDisable(right_arrow, false);
             }
         }
-        $("#app_install_vs_signup_graph .pagination_display").html(`${next_page_number} / ${total_pages}`);
+        $("#signup_install_graph .pagination_display").html(`${next_page_number} / ${total_pages}`);
 
         /* STEP 3 - Extract the cutrrent page data from "BAR_CHART_DATASETS" */
         var graph_ds = {
@@ -262,20 +262,20 @@ function drawInstallSignupBarChart(plot_direction=0) {
         /* STEP 4 - Draw bar-chart */
         var points_area_constant = 60;
         var canvass_width = points_area_constant*graph_ds['labels'].length;
-        var container_width = $('#app_install_vs_signup_graph .card-body').width();
+        var container_width = $('#signup_install_graph .card-body').width();
 
         // Showing graph initially makes the graph animation visible
-        $('#app_install_vs_signup_graph .canvasAreaWrapper').fadeIn();      // Show canvas
-        $('#app_install_vs_signup_graph .no_data').hide();                  // Hide no-data message
-        $('#app_install_vs_signup_graph').fadeTo(500, 1);                   // Show card
+        $('#signup_install_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+        $('#signup_install_graph .no_data').hide();                  // Hide no-data message
+        $('#signup_install_graph').fadeTo(500, 1);                   // Show card
 
         if (canvass_width > container_width) {
-            $('#app_install_vs_signup_graph .canvasAreaWrapper').css('width', canvass_width);
+            $('#signup_install_graph .canvasAreaWrapper').css('width', canvass_width);
         } else {
             // This is also important when graph is re-drawn, so that original bigger width can be reduced
-            $('#app_install_vs_signup_graph .canvasAreaWrapper').css('width', container_width);
+            $('#signup_install_graph .canvasAreaWrapper').css('width', container_width);
         }
-        $('#app_install_vs_signup_graph .canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
+        $('#signup_install_graph .canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
 
         // Destroy chart if already present
         if(BAR_CHART_INSTANCE) {
@@ -283,7 +283,7 @@ function drawInstallSignupBarChart(plot_direction=0) {
         }
 
         // Draw chart
-        BAR_CHART_INSTANCE = new Chart($('#app_install_vs_signup_graph canvas'), {
+        BAR_CHART_INSTANCE = new Chart($('#signup_install_graph canvas'), {
             responsive: true,
             type: 'bar',
             data: graph_ds,
@@ -370,11 +370,11 @@ function drawInstallSignupBarChart(plot_direction=0) {
             },
         });
     } else {
-        $('.bar_chart_arrow').parent().fadeOut();                           // Hide arrow container
-        $("#app_install_vs_signup_graph .pagination_display").fadeOut();    // Hide pagination container
-        $('#app_install_vs_signup_graph').fadeTo(500, 1);                   // Show card
-        $("#app_install_vs_signup_graph .canvasAreaWrapper").fadeOut();     // Hide canvass
-        $("#app_install_vs_signup_graph .no_data").fadeIn(500);             // Show no-data message
+        $('#signup_install_graph .bar_chart_arrow').parent().fadeTo(400, 0);            // Hide arrow container
+        $("#signup_install_graph .pagination_display").fadeTo(400, 0);                  // Hide pagination container
+        $('#signup_install_graph').fadeTo(500, 1);                                      // Show card
+        $("#signup_install_graph .canvasAreaWrapper").fadeOut();                        // Hide canvass
+        $("#signup_install_graph .no_data").fadeIn(500);                                // Show no-data message
     }
 }
 

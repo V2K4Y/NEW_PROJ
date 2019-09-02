@@ -1345,11 +1345,11 @@ class AndroidAnalytics(BaseHandler):
             datetime_start -= timedelta(days=days)      # Any previous date at 12 am
 
         global_response_ds = {
-            'app_install_vs_signup_graph': None,
+            'signup_install_graph': None,
             'app_crash_graph': None
         }
 
-        if action in ['app_install_vs_signup_graph', 'all']:
+        if action in ['signup_install_graph', 'all']:
             response_ds = {
                 'user_installs': [],
                 'user_signups': [],
@@ -1395,7 +1395,7 @@ class AndroidAnalytics(BaseHandler):
                     results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
                     response_ds['user_signups'] = [(_['xda_device'], _['user_signups']) for _ in results_user_signup]
                     response_ds['earliest_last_update'] = str(earliest_last_update)
-                global_response_ds['app_install_vs_signup_graph'] = response_ds
+                global_response_ds['signup_install_graph'] = response_ds
 
         if action in ['app_crash_graph', 'all']:
             date_unit = getDateUnitUsingDaysgap(days, None)

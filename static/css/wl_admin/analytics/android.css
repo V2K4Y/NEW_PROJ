@@ -49,3 +49,10 @@
 .strike-through-text {
     text-decoration: line-through;
 }
+
+/* Medium devices (desktops, 768px and up) */
+@media (min-width: 768px) {
+    .margin-left-md {
+        margin-left: 4em;
+    }
+}
