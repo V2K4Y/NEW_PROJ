@@ -10,8 +10,12 @@ var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for app_install-app_signup bar-chart
 var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
 
-var MULTI_LINE_CHART_DS = [];                                   // Store dataset for app crash graph in the format acceptable by Chart.js
-var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js reference for line chart
+var MULTI_LINE_CHART_DS = {                                     // Store dataset for app crash graph in the format acceptable by Chart.js
+    'app_crash_graph': [],
+}
+var MULTI_LINE_CHART_INSTANCE = {                               // Holds the chart.js reference for line chart
+    'app_crash_graph': null,
+}
 
 window.onload = init();
 
@@ -33,20 +37,21 @@ function updateAndroidGraphs(action, days) {
         var resp_data = resp.result.data;
 
         if(resp_data['app_install_vs_signup_graph'] != null) {
-            updateGlobalBarChartDataset(resp_data['app_install_vs_signup_graph']);              // Update bar-chart 
+            updateGlobalSignupInstallBarDataset(resp_data['app_install_vs_signup_graph']);      // Update bar-chart 
             drawInstallSignupBarChart();                                                        // Draw Install vs Signup Graph
         }
 
         if(resp_data['app_crash_graph'] != null) {
-            updateGlobalLineChartDataset(resp_data['app_crash_graph']);                         // Update line-chart dataset
-            drawAppCrashLineChart();                                                            // Draw App-Crash Graph
+            var value = $('#app_crash_graph .trend_checkbox').prop('checked');
+            updateGlobalAppCrashDataset(resp_data['app_crash_graph']);                         // Update line-chart dataset
+            drawLineChart('app_crash_graph', +!value);                                         // Draw App-Crash Graph
         }
     });
 }
 
 // ####################### BAR CHART -> Android App Install vs. Signup ##################################
 
-function updateGlobalBarChartDataset(api_response) {
+function updateGlobalSignupInstallBarDataset(api_response) {
     /* This function is to update the global data variable for "Android App Install vs. Signup" card that will be used to draw the paginated view of stacked bar chart */
     var xdaDeviceNameToPackageName = (name) => {
         // Return only android name from the name of XDA device. If null is returned the app data is skipped
@@ -375,7 +380,7 @@ function drawInstallSignupBarChart(plot_direction=0) {
 
 // ####################### LINE CHART -> Android App Crash Graph ##################################
 
-function updateGlobalLineChartDataset(api_response) {
+function updateGlobalAppCrashDataset(api_response) {
     /* This function is to update the global data variable for "Android App Crash Graph" card that will be used to draw the multi line series */
     function getDaysGapBetweenDate(from_date, to_date) {
         // Return number of days between from_date and to_date
@@ -433,7 +438,7 @@ function updateGlobalLineChartDataset(api_response) {
     });
 
     /* STEP 2: Generate multi line data-structure */
-    MULTI_LINE_CHART_DS = {
+    MULTI_LINE_CHART_DS['app_crash_graph'] = {
         'data': {
             0: [],              // Store separate dataset for each app
             1: [],              // store dataset for total_crash line series which is the total sum of crash of all app of a particular date
@@ -449,7 +454,7 @@ function updateGlobalLineChartDataset(api_response) {
         });
         // Push to multi-line DS
         var idx =  (device == total_crash_key) ? 1: 0;
-        MULTI_LINE_CHART_DS['data'][idx].push({
+        MULTI_LINE_CHART_DS['app_crash_graph']['data'][idx].push({
             label: getNiceName(device),
             data: data,
             fill: false,
@@ -462,46 +467,43 @@ function updateGlobalLineChartDataset(api_response) {
 
     $('#app_crash_graph .total_value strong').html(total_crash.toLocaleString("en-IN"));
 
-    // Initially total crash graph will show, hence make the total_crash_line_checkbox checked
-    $('#total_crash_line_checkbox').prop("checked", true);
-
     // sort multi-line series data by total signup value. It will help to draw legends with some sense of ordering
-    MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
+    MULTI_LINE_CHART_DS['app_crash_graph']['data'][0].sort(function(a, b) {
         return b.total_value - a.total_value;
     });
     // Update app install last fetch information
     updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'app_crash_graph');
 }
 
-function drawAppCrashLineChart(index = 1) {
+function drawLineChart(card_id, dataset_index) {
     // This function is used to draw app crash graph. It will draw separate line for each individual app if index is 0 
     // otherwise a single line series for total crash app.
 
     // Showing graph initially makes the graph animation visible
-    $('#app_crash_graph').fadeTo(500, 1);
+    $(`#${card_id}`).fadeTo(500, 1);
 
-    if(MULTI_LINE_CHART_INSTANCE != null) {
-        MULTI_LINE_CHART_INSTANCE.destroy();
+    if(MULTI_LINE_CHART_INSTANCE[card_id] != null) {
+        MULTI_LINE_CHART_INSTANCE[card_id].destroy();
     }
 
-    if(!MULTI_LINE_CHART_DS['data'][index].length) {
-        $('#app_crash_graph .canvasAreaWrapper').hide();
-        $("#app_crash_graph .chart-legend").hide();
-        $('#app_crash_graph .no_data').fadeIn(500);
+    if(!MULTI_LINE_CHART_DS[card_id]['data'][dataset_index].length) {
+        $(`#${card_id} .canvasAreaWrapper`).hide();
+        $(`#${card_id} .chart-legend`).hide();
+        $(`#${card_id} .no_data`).fadeIn(500);
         return;
     }
 
-    $('#app_crash_graph .no_data').hide();
-    $('#app_crash_graph .canvasAreaWrapper').fadeIn(500);
-    $('#app_crash_graph .chart-legend').css('height', "");
-    $('#app_crash_graph .chart-legend').fadeIn(500);
-    $('#app_crash_graph canvas').prop('height', 300);
+    $(`#${card_id} .no_data`).hide();
+    $(`#${card_id} .canvasAreaWrapper`).fadeIn(500);
+    $(`#${card_id} .chart-legend`).css('height', "");
+    $(`#${card_id} .chart-legend`).fadeIn(500);
+    $(`#${card_id} canvas`).prop('height', 300);
 
-    MULTI_LINE_CHART_INSTANCE = new Chart($('#app_crash_graph canvas'), {
+    MULTI_LINE_CHART_INSTANCE[card_id] = new Chart($(`#${card_id} canvas`), {
         responsive: true,
         type: 'line',
         data: {
-            datasets: MULTI_LINE_CHART_DS['data'][index],
+            datasets: MULTI_LINE_CHART_DS[card_id]['data'][dataset_index],
         },
         options: {
             scales: {
@@ -509,8 +511,8 @@ function drawAppCrashLineChart(index = 1) {
                     type: 'time',
                     distribution: 'series',
                     time: {
-                        tooltipFormat: MULTI_LINE_CHART_DS['date_format'],
-                        unit: MULTI_LINE_CHART_DS['unit'],
+                        tooltipFormat: MULTI_LINE_CHART_DS[card_id]['date_format'],
+                        unit: MULTI_LINE_CHART_DS[card_id]['unit'],
                     },
                     ticks: {
                         autoSkip: true,
@@ -529,10 +531,10 @@ function drawAppCrashLineChart(index = 1) {
             legendCallback: function(chart) {
                 var text = [];
                 if(chart.legend.legendItems.length > 20) {
-                    $('#app_crash_graph .chart-legend').css('height', "85px");
+                    $(`#${card_id} .chart-legend`).css('height', "85px");
                 }
                 $(chart.legend.legendItems).each(function(index, legend) {
-                    text.push(`<div class="legend-${index}" style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(${index})">`);
+                    text.push(`<div class="legend-${index}" style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(this, ${index})">`);
                     text.push('<span style="background-color:' + legend.strokeStyle + ';"></span>');
                     text.push(legend.text);
                     text.push("</div> ");
@@ -553,22 +555,24 @@ function drawAppCrashLineChart(index = 1) {
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
-    $('#app_crash_graph .chart-legend').html(MULTI_LINE_CHART_INSTANCE.generateLegend());    // Update legend
-}
-
-function toggleLineShow(dataset_index) {
-    var meta = MULTI_LINE_CHART_INSTANCE.getDatasetMeta(dataset_index);
-    meta.hidden = meta.hidden === null ? !MULTI_LINE_CHART_INSTANCE.data.datasets[dataset_index].hidden : null;
-    $(`.legend-${dataset_index}`).toggleClass('strike-through-text');
-    MULTI_LINE_CHART_INSTANCE.update();
-}
-
-function toggleTotalLineSeries(value) {
-    drawAppCrashLineChart(+value);
+    $(`#${card_id} .chart-legend`).html(MULTI_LINE_CHART_INSTANCE[card_id].generateLegend());    // Update legend
 }
 
 // ####################### UTILITY FUNCTIONS ##################################
 
+
+function toggleLineShow(el, dataset_index) {
+    var card_id = $(el).parents('.card')[0].id;
+    var meta = MULTI_LINE_CHART_INSTANCE[card_id].getDatasetMeta(dataset_index);
+    meta.hidden = meta.hidden === null ? !MULTI_LINE_CHART_INSTANCE[card_id].data.datasets[dataset_index].hidden : null;
+    $(`#${card_id} .legend-${dataset_index}`).toggleClass('strike-through-text');
+    MULTI_LINE_CHART_INSTANCE[card_id].update();
+}
+
+function toggleTotalLineSeries(el, value) {
+    var card_id = $(el).parents('.card')[0].id;
+    drawLineChart(card_id, +!value);
+}
 
 function durationChangeUpdateChart(el) {
     /*
@@ -590,7 +594,7 @@ function updateGooglePlayLastFetchInfo(earliest_last_update, card_id) {
         var message = `Data old by: ${getTimeDifferenceFromCurrentTime(earliest_last_update)}`;
         $(`#${card_id} .google_play_data_last_fetch`).html(message);
     } else {
-        $(`#${card_id} .google_play_data_last_fetch`).html('');
+        $(`#${card_id} .google_play_data_last_fetch`).html("No Data");
     }
 }
 

@@ -83,9 +83,9 @@
                             </select>
                         </span>
                         <span class="bg-white" style="padding: 2px 8px;">
-                            <label for="total_crash_line_checkbox">
-                                <input type="checkbox" id="total_crash_line_checkbox" style="vertical-align: middle" onclick="toggleTotalLineSeries(this.checked)" checked>
-                                <span>Show Total</span>
+                            <label for="app_crash_trend_checkbox" style="margin: 0;">
+                                <input type="checkbox" class="trend_checkbox" id="app_crash_trend_checkbox" style="vertical-align: middle" onclick="toggleTotalLineSeries(this, this.checked)">
+                                <span>Show Trend</span>
                             </label>
                         </span>
                     </div>
@@ -94,7 +94,7 @@
             <div class="card-body">
                 <!-- This construct allows for scrolling -->
                 <div class="canvasWrapper">
-                    <div class="canvasAreaWrapper" style="min-width: 800px;">
+                    <div class="canvasAreaWrapper">
                         <canvas class="chartjs-render-monitor"></canvas>
                     </div>
                     <div class="text-center chart-legend" style="display: none;"></div>
