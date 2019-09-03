@@ -58,8 +58,8 @@ function getPaymentDetails(page_id=1) {
             // Update sales_graph_ds, this will be used by createGraph
             $.each(dataset, function(_, data) {
                 sales_graph_ds['date'].push(data[0]);
-                sales_graph_ds['amount'].push(data[2]);
-                sales_graph_ds['volume'].push(data[1]);
+                sales_graph_ds['amount'].push(data[1]);
+                sales_graph_ds['volume'].push(data[2]);
                 total_amount += data[1];
                 total_volume += data[2];
             });
