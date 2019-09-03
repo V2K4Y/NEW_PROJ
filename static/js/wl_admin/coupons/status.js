@@ -218,8 +218,8 @@ function getCouponStatus() {
                                 </button>
                             </div>
                         </td>
-                        <td>${row[6] ? row[6]: 'Not Applicable'}</td>
-                        <td>${row[5] ? row[5]: 'Not Applicable'}</td>
+                        <td>${(row[6] != null) ? row[6]: 'Not Applicable'}</td>
+                        <td>${(row[5] != null) ? row[5]: 'Not Applicable'}</td>
                         <td>
                             <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Special coupon group. Contact administrator for details">
                                 <i class="fa fa-info-circle fa-lg"></i>
