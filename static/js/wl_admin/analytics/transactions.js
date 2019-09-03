@@ -18,7 +18,7 @@ function init() {
 }
 
 function getPaymentDetails(page_id=1) {
-    var url = "/api/v1/wl_admin/ajax_transactions";
+    var url = "/wl_admin/analytics/transactions";
     // #########################################################################
     // Aggregate DS
     var request_ds = generateRequestDS();
@@ -113,7 +113,7 @@ function getPaymentDetails(page_id=1) {
 
 // Get last 30 days payment data
 function get30DaysPaymentReport() {
-    $.getJSON('/api/v1/wl_admin/ajax_transactions?action=30_days_report', function(response) {
+    $.getJSON('/wl_admin/analytics/transactions?action=30_days_report', function(response) {
         // Generate last 30 days payment details CSV file
         var data = response.result.data;
         var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';

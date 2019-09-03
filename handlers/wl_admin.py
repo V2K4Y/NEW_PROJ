@@ -100,12 +100,6 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
-class TransactionsAnalytics(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/analytics/transactions.html", rdata=self.eg_hosttable_meta)
-
-
 class PaymentOffline(BaseHandler):
     @userLevel5
     def get(self):
@@ -3400,10 +3394,13 @@ class ajaxPublishPending(BaseHandler):
         raise HTTPError(403, "ERROR")
 
 
-class ajaxTransactionsAnalytics(BaseHandler):
+class TransactionsAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/analytics/transactions.html", rdata=self.eg_hosttable_meta)
+
         if action == '30_days_report':
             # Fetch last 30 days payment details
             async with self.settings['pool'].acquire() as connection:
