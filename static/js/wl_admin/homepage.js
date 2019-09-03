@@ -29,8 +29,9 @@ function init() {
 }
 
 function updateHomepageElements(days) {
+    var payment_graph_type = $('select[name="payment_graph_type"]').val();
     // Update all the homepage elemts at ones
-    var url = `/api/v1/wl_admin/ajax_homepage?action=all&days=${days}`;
+    var url = `/api/v1/wl_admin/ajax_homepage?action=all&days=${days}&payment_graph_type=${payment_graph_type}`;
     $.get(url, function (resp) {
         // Update card stats 
         var resp_data = resp.result.data;
@@ -99,7 +100,7 @@ function updateGlobalBarChartDataset(api_response) {
             }
 
             var signup_value = node[1];
-            var payment_value = (dataset['payment_distribution'][node[0]] || 0);
+            var payment_value = (dataset['payment_transaction_data'][node[0]] || 0);
             total_signup_volume += signup_value;
             total_payment_volumne += payment_value;
 
@@ -557,11 +558,7 @@ function updateGlobalPieChartDataset(api_response) {
 
     // Payment Dataset
     if(api_response['payment_distribution'] != null) {
-        var payment_ds = [];
-        $.each(api_response['payment_distribution'], function(key, value) {     // prepareDevicePieChartDS accepts only array values, so it is necessary to convert 'payment_distribution' object to an array
-            payment_ds.push([key, value]);
-        });
-        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(payment_ds);
+        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(api_response['payment_distribution']);
     }
 
     // Free Test Dataset
@@ -591,7 +588,7 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
     exclusively pass "curr_label".
 
     Also we have the argument "toggle" for cases when we update the current chart, while updating others in background.
-    This happens for cases when we are in the inner levels, and clickEventDrawPieChart() is explicitly called from "durationChangeUpdatePieChart()"
+    This happens for cases when we are in the inner levels, and clickEventDrawPieChart() is explicitly called from "UpdatePieChart()"
     */
     if(!curr_label) {
         // If current click label is not exclusively passed, obtain it from the click event
@@ -641,12 +638,17 @@ function backArrowClick(object, level=1) {
     delete PIE_CHART_CLICK_STATE_LABEL[card_id][level-1];
 }
 
-function durationChangeUpdatePieChart(el) {
+function updatePieChart(el) {
     /* Function to update pie chart based on the days change */
     var card_id = $(el).parents('.card').attr('id');                                // Get current card_id
     var chart_level = Object.keys(PIE_CHART_CLICK_STATE_LABEL[card_id]).length;     // Get current level of pie chart
-    var selected_dropdown_days = $(el)[0].value;                                    // Get day value selected in dropdown
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}`;
+    var selected_dropdown_days = $(`#${card_id} .time_interval`)[0].value;          // Get day value selected in dropdown
+    var extra_args = "";
+    if(card_id == 'payment_distribution') {
+        var payment_graph_type = $('select[name="payment_graph_type"]').val();
+        extra_args = `payment_graph_type=${payment_graph_type}`;
+    }
+    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}&${extra_args}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
         updateGlobalPieChartDataset(resp_data);

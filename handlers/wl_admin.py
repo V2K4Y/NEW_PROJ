@@ -2346,6 +2346,7 @@ class ajaxHomePage(BaseHandler):
             'exam_distribution': None,
             'signup_distribution': None,
             'payment_distribution': None,
+            'payment_transaction_data': None,
             'free_tests_attempted_distribution': None
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
@@ -2410,19 +2411,32 @@ class ajaxHomePage(BaseHandler):
             response_ds['signup_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
+            payment_graph_type = self.get_argument('payment_graph_type', None)
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COALESCE(SUM(amount), 0)::FLOAT FROM eg_%s_payment_transactions;" % self.eg_hosttable_prefix
                 total_earnings = await connection.fetchval(q)
                 # extract data for payment_distribution
-                q = '''
-                    SELECT xda_device, COUNT(user_id) 
-                    FROM eg_%s_payment_transactions 
-                    WHERE date_created BETWEEN $1 AND $2
-                    GROUP BY xda_device;
-                    ''' % (self.eg_hosttable_prefix)
-                resp = await connection.fetch(q, datetime_start, datetime_end)
+                if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
+                    q = '''
+                        SELECT xda_device, COUNT(user_id)
+                        FROM eg_%s_payment_transactions
+                        WHERE date_created BETWEEN $1 AND $2
+                        GROUP BY xda_device;
+                        ''' % (self.eg_hosttable_prefix)
+                    resp = await connection.fetch(q, datetime_start, datetime_end)
+                    response_ds['payment_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
+                    response_ds['payment_transaction_data'] = {_['xda_device']: _['count'] for _ in resp}
+
+                if payment_graph_type == 'amount':
+                    q = '''
+                        SELECT xda_device, SUM(amount)::FLOAT AS amount
+                        FROM eg_%s_payment_transactions
+                        WHERE date_created BETWEEN $1 AND $2
+                        GROUP BY xda_device;
+                        ''' % (self.eg_hosttable_prefix)
+                    resp = await connection.fetch(q, datetime_start, datetime_end)
+                    response_ds['payment_distribution'] = [(_['xda_device'], _['amount']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
-            response_ds['payment_distribution'] = {_['xda_device']: _['count'] for _ in resp}
 
         if action in ['free_tests_attempted_distribution', 'all']:
             async with self.settings['pool'].acquire() as connection:

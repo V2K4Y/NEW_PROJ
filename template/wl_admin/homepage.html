@@ -97,7 +97,7 @@
                         <strong> Device Distribution - Signup </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
-                        <select class="time_interval" onchange="durationChangeUpdatePieChart(this)" required>
+                        <select class="time_interval" onchange="updatePieChart(this)" required>
                         </select>
                     </div>
                 </div>
@@ -126,7 +126,11 @@
                         <strong> Device Distribution - Payment </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
-                        <select class="time_interval" onchange="durationChangeUpdatePieChart(this)" required>
+                        <select class="time_interval" style="margin:0 1em;" onchange="updatePieChart(this)" required>
+                        </select>
+                        <select name="payment_graph_type" onchange="updatePieChart(this)" required>
+                            <option value="transaction">Transaction</option>
+                            <option value="amount">Amount</option>
                         </select>
                     </div>
                 </div>
@@ -157,7 +161,7 @@
                         <strong>Device Distribution - Free Tests Attempted </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
-                        <select class="time_interval" onchange="durationChangeUpdatePieChart(this)" required>
+                        <select class="time_interval" onchange="updatePieChart(this)" required>
                         </select>
                     </div>
                 </div>
