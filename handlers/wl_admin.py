@@ -1333,7 +1333,8 @@ class AndroidAnalytics(BaseHandler):
         action = self.get_argument('action', None)
         if action is None:
             return self.render("wl_admin/analytics/android.html", rdata=self.eg_hosttable_meta)
-        
+
+        chart_type = self.get_argument('chart_type')
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         days = int(self.get_argument('days'))
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1353,6 +1354,7 @@ class AndroidAnalytics(BaseHandler):
             response_ds = {
                 'user_installs': [],
                 'user_signups': [],
+                'date_unit': None,
                 'earliest_last_update': None
             }
 
@@ -1374,18 +1376,18 @@ class AndroidAnalytics(BaseHandler):
                 # To capture this we are taking the lowest last update data of all apps in the time-frame, otherwise we might need to pass data on a per-app-basis.
                 # This design is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
 
-                # Extract user install insight of all apps in given timeframe
-                q = '''
-                    SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs, MAX(APPI.date_created) AS last_updated
-                    FROM eg_googleplay_android_apps AS APP
-                    INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
-                    WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
-                    GROUP BY APP.ID;
-                    '''
-                results_user_installs = await connection.fetch(q, datetime_start, earliest_last_update)
-                response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
-
-                if len(results_user_installs) != 0:
+                if chart_type == 'bar_graph' and earliest_last_update:
+                    # Extract user install insight of all apps in given timeframe
+                    q = '''
+                        SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs
+                        FROM eg_googleplay_android_apps AS APP
+                        INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
+                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        GROUP BY APP.ID;
+                        '''
+                    results_user_installs = await connection.fetch(q, datetime_start, earliest_last_update)
+                    response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
+                    # Extract user signup of all apps in given timeframe
                     q = '''
                         SELECT xda_device, COUNT(1) AS user_signups
                         FROM eg_%s_users AS EU
@@ -1395,6 +1397,31 @@ class AndroidAnalytics(BaseHandler):
                     results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
                     response_ds['user_signups'] = [(_['xda_device'], _['user_signups']) for _ in results_user_signup]
                     response_ds['earliest_last_update'] = str(earliest_last_update)
+
+                elif chart_type == 'line_graph' and earliest_last_update:
+                    date_unit = getDateUnitUsingDaysgap(None, [datetime_start, earliest_last_update])
+                        # Extract user install insight of all apps in given timeframe
+                    q = '''
+                        SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                        FROM eg_googleplay_android_apps AS APP
+                        INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
+                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        GROUP BY (APP.ID, truncated_date)
+                        ORDER BY truncated_date;
+                        ''' % date_unit
+                    res = await connection.fetch(q, datetime_start, earliest_last_update)
+                    response_ds['user_installs'] = [(_['android_package_name'], _['truncated_date'], _['user_installs']) for _ in res]
+                    # Extract user signup of all apps in given timeframe
+                    q = '''
+                        SELECT xda_device, COUNT(1) AS user_signups, date_trunc('%s', EU.date_created at time zone '-05:30')::TEXT AS truncated_date
+                        FROM eg_%s_users AS EU
+                        WHERE date_created BETWEEN $1 AND $2
+                        GROUP BY xda_device, truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
+                    response_ds['user_signups'] = [(_['xda_device'], _['truncated_date'], _['user_signups']) for _ in results_user_signup]
+                    response_ds['earliest_last_update'] = str(earliest_last_update)
+                    response_ds['date_unit'] = date_unit
                 global_response_ds['signup_install_graph'] = response_ds
 
         if action in ['app_crash_graph', 'all']:
