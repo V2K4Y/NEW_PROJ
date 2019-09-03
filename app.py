@@ -132,7 +132,6 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
             (r"/api/v1/wl_admin/ajax_content_publish_pending", handlers.wl_admin.ajaxPublishPending),
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
-            (r"/api/v1/wl_admin/ajax_transactions", handlers.wl_admin.ajaxTransactionsAnalytics),
             (r"/api/v1/wl_admin/ajax_payment_offline", handlers.wl_admin.ajaxPaymentOffline),
             (r"/api/v1/wl_admin/ajax_signups", handlers.wl_admin.ajaxSignupsAnalytics),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
