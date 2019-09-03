@@ -2345,8 +2345,8 @@ class ajaxHomePage(BaseHandler):
             'total_earnings': 0,
             'exam_distribution': None,
             'signup_distribution': None,
-            'payment_distribution': None,
-            'payment_transaction_data': None,
+            'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
+            'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
             'free_tests_attempted_distribution': None
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
@@ -2425,7 +2425,7 @@ class ajaxHomePage(BaseHandler):
                         ''' % (self.eg_hosttable_prefix)
                     resp = await connection.fetch(q, datetime_start, datetime_end)
                     response_ds['payment_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
-                    response_ds['payment_transaction_data'] = {_['xda_device']: _['count'] for _ in resp}
+                    response_ds['payment_distribution_transaction'] = {_['xda_device']: _['count'] for _ in resp}
 
                 if payment_graph_type == 'amount':
                     q = '''

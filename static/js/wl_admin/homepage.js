@@ -100,7 +100,7 @@ function updateGlobalBarChartDataset(api_response) {
             }
 
             var signup_value = node[1];
-            var payment_value = (dataset['payment_transaction_data'][node[0]] || 0);
+            var payment_value = (dataset['payment_distribution_transaction'][node[0]] || 0);
             total_signup_volume += signup_value;
             total_payment_volumne += payment_value;
 
