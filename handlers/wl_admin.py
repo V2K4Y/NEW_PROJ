@@ -1402,6 +1402,7 @@ class AndroidAnalytics(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 response_ds = {
                     'app_crash_data': None,
+                    'date_unit': date_unit,
                     'earliest_last_update': None,
                 }
                 q = '''

@@ -382,58 +382,42 @@ function drawInstallSignupBarChart(plot_direction=0) {
 
 function updateGlobalAppCrashDataset(api_response) {
     /* This function is to update the global data variable for "Android App Crash Graph" card that will be used to draw the multi line series */
-    function getDaysGapBetweenDate(from_date, to_date) {
-        // Return number of days between from_date and to_date
-        from_date = new Date(from_date);
-        to_date = new Date(to_date);
-        return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
+    function pushDataInGlobalDataset(index, data, label, total_value) {
+        MULTI_LINE_CHART_DS['app_crash_graph']['data'][index].push({
+            label: getNiceName(label),
+            data: data,
+            fill: false,
+            borderWidth: 2,
+            pointRadius: 2,
+            pointHoverRadius: 2,
+            total_value: total_value,
+        });
     }
 
     var dataset = api_response['app_crash_data'];
-    var from_date = null, to_date = null;
-    if(dataset.length) {
-        from_date = dataset[0][1];
-        to_date = dataset[dataset.length - 1][1];
-    }
-    var max_days_gap = getDaysGapBetweenDate(from_date, to_date);
-    var unit = null, date_format = null;
-    if (max_days_gap > 365) { 
-        unit = 'year'; 
+    var unit = api_response['date_unit'], date_format = null;
+    if (unit == 'year') { 
         date_format = 'YYYY';
-    }
-    else if (max_days_gap > 31) { 
-        unit = 'month';
+    } else if (unit == 'month') { 
         date_format = 'MMM YYYY';
-    }
-    else { 
-        unit = 'day'; 
+    } else { 
         date_format = 'MMM D';
     }
 
     /* STEP 1: Club api response data by devicename and date */
-    var dataset_clubbed_by_device_and_date = {};
-    // "total_crash_key" is used to create dataset for total crash line series. The graph of total_crash line series will show the same legend as that of "total_crash_key".
-    // This is also done to optimize the code i.e., not to iterate the same loop again for total_crash dataset and dataset for each individual app. By this key, both 
-    // dataset will be prepared in a single iteration.
-    var total_crash_key = 'Total Crash';
+    var dataset_clubbed_by_device = {}, total_crash_ds = {};
     var total_crash = 0;
+    // prepare individual app crash dataset and total app crash dataset
     $.each(dataset, function(_, node) {
         var device = node[0].trim().split('.')[2];
-        if(!(device in dataset_clubbed_by_device_and_date)) {
-            dataset_clubbed_by_device_and_date[device] = {};
+        if(!(device in dataset_clubbed_by_device)) {
+            dataset_clubbed_by_device[device] = [];
         }
-        if(!(total_crash_key in dataset_clubbed_by_device_and_date)) {
-            dataset_clubbed_by_device_and_date[total_crash_key] = {};
+        if(!(node[1] in total_crash_ds)) {
+            total_crash_ds[node[1]] = 0;
         }
-        var current_date = moment(node[1]).startOf(unit).format('YYYY-MM-DD');
-        if(!(current_date in dataset_clubbed_by_device_and_date[device])) {
-            dataset_clubbed_by_device_and_date[device][current_date] = 0;
-        }
-        if(!(current_date in dataset_clubbed_by_device_and_date[total_crash_key])) {
-            dataset_clubbed_by_device_and_date[total_crash_key][current_date] = 0;
-        }
-        dataset_clubbed_by_device_and_date[device][current_date] += node[2];
-        dataset_clubbed_by_device_and_date[total_crash_key][current_date] += node[2];
+        dataset_clubbed_by_device[device].push([node[1], node[2]]);
+        total_crash_ds[node[1]] += node[2];
         total_crash += node[2];
     });
 
@@ -446,24 +430,23 @@ function updateGlobalAppCrashDataset(api_response) {
         'unit': unit,
         'date_format': date_format
     };
-    $.each(dataset_clubbed_by_device_and_date, function(device, node) {
+
+    // Prepare MULTI_LINE_CHART_DS['app_crash_graph']
+    $.each(dataset_clubbed_by_device, function(device, node) {
         var total_value = 0, data = [];
-        $.each(node, function (date, value) {
-            data.push({ x: date, y: value });
-            total_value += value;
+        $.each(node, function (_, obj) {
+            data.push({ x: obj[0], y: obj[1] });
+            total_value += obj[1];
         });
         // Push to multi-line DS
-        var idx =  (device == total_crash_key) ? 1: 0;
-        MULTI_LINE_CHART_DS['app_crash_graph']['data'][idx].push({
-            label: getNiceName(device),
-            data: data,
-            fill: false,
-            borderWidth: 2,
-            pointRadius: 2,
-            pointHoverRadius: 2,
-            total_value: total_value,
-        });
+        pushDataInGlobalDataset(0, data, device, total_value);
     });
+
+    var data = [];
+    $.each(total_crash_ds, function(date, value) {
+        data.push({ x: date, y: value });
+    });
+    pushDataInGlobalDataset(1, data, 'Total Crash', total_crash);
 
     $('#app_crash_graph .total_value strong').html(total_crash.toLocaleString("en-IN"));
 
