@@ -3415,8 +3415,8 @@ class ajaxTransactionsAnalytics(BaseHandler):
                 If not passed its considered to be time of latest transaction recorded
             • xda_device
                 If not passed query will not have this in argument
-            • min_amount
-                Always present in query argument, no need to check for None explicitly
+            • show_zero_transaction
+                If True, query will not have this in argument, this will list all transaction inluding 0 amount
             • package_name
                 If not passed query will not have this in argument
             • page (optional)
@@ -3428,7 +3428,7 @@ class ajaxTransactionsAnalytics(BaseHandler):
         transaction_id = self.get_body_argument('transaciton_id')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
-        min_amount = int(self.get_body_argument('min_amount'))
+        show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))
         package_name = self.get_body_argument('package_name')
 
         ###################################################
@@ -3461,10 +3461,10 @@ class ajaxTransactionsAnalytics(BaseHandler):
             q = 'PT.xda_device ILIKE $%s' % str(len(optional_q) + 1)
             xda_device = '%'+xda_device+'%'
             optional_q.append(q); optional_q_args.append(xda_device)
-        # CASE: min_amount
-        if min_amount:
-            q = 'PT.amount >= $%s' % str(len(optional_q) + 1)
-            optional_q.append(q); optional_q_args.append(min_amount)
+        # CASE: Zero Transaction
+        if not show_zero_transaction:
+            q = 'PT.amount != $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(0)
         # CASE: Package Name
         if package_name:
             package_name = '%' + package_name + '%'
@@ -3473,7 +3473,7 @@ class ajaxTransactionsAnalytics(BaseHandler):
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
-        mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
         ###################################################
 
         if action == 'get_graph_data':
@@ -3488,7 +3488,7 @@ class ajaxTransactionsAnalytics(BaseHandler):
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
-                    WHERE PT.coupon_id IS NULL %s
+                    %s
                     GROUP BY truncated_date ORDER BY truncated_date;
                     ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetch(q, *optional_q_args)
@@ -3504,14 +3504,14 @@ class ajaxTransactionsAnalytics(BaseHandler):
                     FROM eg_%s_payment_transactions AS PT 
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id 
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
-                    WHERE PT.coupon_id IS NULL %s
+                    %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
                     SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
-                    WHERE PT.coupon_id IS NULL %s
+                    %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 paged_results = await connection.fetch(q_data, *optional_q_args)
