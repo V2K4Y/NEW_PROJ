@@ -23,6 +23,12 @@
                     </div>
                     <!-- Arrow display -->
                     <div class="col-12 mb-1 noselect">
+                        <span class="bg-white pull-left" style="padding: 0px 4px 2px;">
+                            <label for="signup_install_graph_checkbox" style="margin: 0">
+                                <input type="checkbox" id="signup_install_graph_checkbox" style="vertical-align: middle;" onclick="toggleSignupInstallGraph(this, this.checked)">
+                                <span>Bar Graph</span>
+                            </label>
+                        </span>
                         <span class="text-muted small margin-left-md google_play_data_last_fetch" style="vertical-align: middle;"></span>
                         <span class="pull-right" style="opacity: 0;">
                             <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawInstallSignupBarChart(-1);"></i>
@@ -35,7 +41,13 @@
                             <select class="time_interval" onchange="durationChangeUpdateChart(this)">
                             </select>
                         </span>
-                        <span data-toggle="tooltip" data-original-title="Sort dataset by">
+                        <span class="bg-white" style="padding: 2px 2px;">
+                            <label for="signup_install_trend_checkbox" style="margin: 0">
+                                <input type="checkbox" class="trend_checkbox" id="signup_install_trend_checkbox" style="vertical-align: middle;" onclick="toggleTotalLineSeries(this, this.checked)">
+                                <span>Show Trend</span>
+                            </label>
+                        </span>
+                        <span style="display: none;" data-toggle="tooltip" data-original-title="Sort dataset by">
                             <select id="bar_chart_sort_param_dropdown" onchange="sortParamterChangeUpdateBarChart(this.value);">
                                 <option value="difference">Difference</option>
                                 <option value="app_install">Install</option>
@@ -51,6 +63,7 @@
                     <div class="canvasAreaWrapper">
                         <canvas class="chartjs-render-monitor"></canvas>
                     </div>
+                    <div class="text-center chart-legend" style="display: none;"></div>
                     <div style="display:none;" class="no_data text-center"></div>
                 </div>
             </div>

@@ -11,9 +11,11 @@ var BAR_CHART_DATASETS = [];                                    // Dataset to st
 var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
 
 var MULTI_LINE_CHART_DS = {                                     // Store dataset for app crash graph in the format acceptable by Chart.js
+    'signup_install_graph': [],
     'app_crash_graph': [],
 }
 var MULTI_LINE_CHART_INSTANCE = {                               // Holds the chart.js reference for line chart
+    'signup_install_graph': null,
     'app_crash_graph': null,
 }
 
@@ -32,13 +34,25 @@ function init() {
 }
 
 function updateAndroidGraphs(action, days) {
-    var url = `/wl_admin/analytics/android?action=${action}&days=${days}`;
+    var extra_args = "chart_type=line_graph";
+    var show_bar_chart = $('#signup_install_graph_checkbox').prop('checked');
+    if(action == 'signup_install_graph' && show_bar_chart) {
+        extra_args = "chart_type=bar_graph";
+    }
+
+    var url = `/wl_admin/analytics/android?action=${action}&days=${days}&${extra_args}`;
     $.get(url, function(resp) {
         var resp_data = resp.result.data;
 
         if(resp_data['signup_install_graph'] != null) {
-            updateGlobalSignupInstallBarDataset(resp_data['signup_install_graph']);             // Update bar-chart 
-            drawInstallSignupBarChart();                                                        // Draw Install vs Signup Graph
+            if(show_bar_chart) {
+                updateGlobalSignupInstallBarDataset(resp_data['signup_install_graph']);        // Update signup-install bar chart dataset
+                drawInstallSignupBarChart();                                                   // draw signup-install bar chart dataset
+            } else {
+                var value = $('#signup_install_graph .trend_checkbox').prop('checked');
+                updateGlobalSignupInstallLineDataset(resp_data['signup_install_graph']);       // Update signup-install line chart dataset
+                drawLineChart('signup_install_graph', +!value);                                // Draw signup-install line chart
+            }
         }
 
         if(resp_data['app_crash_graph'] != null) {
@@ -53,15 +67,6 @@ function updateAndroidGraphs(action, days) {
 
 function updateGlobalSignupInstallBarDataset(api_response) {
     /* This function is to update the global data variable for "Android App Install vs. Signup" card that will be used to draw the paginated view of stacked bar chart */
-    var xdaDeviceNameToPackageName = (name) => {
-        // Return only android name from the name of XDA device. If null is returned the app data is skipped
-        var device_info_array = name.split('.');
-        if (device_info_array.length > 2) {
-            return device_info_array[2].trim();
-        }
-        return null;
-    }
-
     BAR_CHART_DATASETS = [];
     var total_install = 0, total_signup = 0;
 
@@ -94,7 +99,6 @@ function updateGlobalSignupInstallBarDataset(api_response) {
         total_signup += node[1];                            // total signups for all devices
     });
 
-    function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
     var signup_install_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);
     $('#signup_install_graph .total_value strong').html(signup_install_ratio + "%");
 
@@ -107,6 +111,11 @@ function updateGlobalSignupInstallBarDataset(api_response) {
 
     // Update app install last fetch information
     updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'signup_install_graph');
+
+    // Destroy signup-install line chart if already exist
+    if(MULTI_LINE_CHART_INSTANCE['signup_install_graph'] != null) {
+        MULTI_LINE_CHART_INSTANCE['signup_install_graph'].destroy();
+    }
 }
 
 function sortBarChartDataset(value=null) {
@@ -346,7 +355,6 @@ function drawInstallSignupBarChart(plot_direction=0) {
             plugins: {
                 afterDatasetsDraw: function (context, easing) {
                     // Plugin to show ratio between signup and install on the top of bar chart
-                    function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
                     var ctx = context.chart.ctx;
                     var chart_ds = {};
                     $.each(context.data.datasets, function(idx, node) {
@@ -378,48 +386,127 @@ function drawInstallSignupBarChart(plot_direction=0) {
     }
 }
 
+// ####################### LINE CHART -> Signup Install Trend ##################################
+
+function aggregateDataByDevice(dataset) {
+    // Prepare dataset_clubbed_by_device and total_dataset, which is the total sum of value of all app for each date.
+    var dataset_clubbed_by_device = {}, total_dataset = {};
+    var total_value = 0;
+    $.each(dataset, function(_, node) {
+        var device = node[0].trim().split('.')[2];
+        if(!device) return;
+        if(!(device in dataset_clubbed_by_device)) {
+            dataset_clubbed_by_device[device] = [];
+        }
+        if(!(node[1] in total_dataset)) {
+            total_dataset[node[1]] = 0;
+        }
+        dataset_clubbed_by_device[device].push([node[1], node[2]]);
+        total_dataset[node[1]] += node[2];
+        total_value += node[2];
+    });
+    return {
+        total_value : total_value,
+        total_dataset: total_dataset,
+        dataset_clubbed_by_device: dataset_clubbed_by_device,
+    }
+}
+
+function pushDataInGlobalDataset(card_id, index, data, label, total_value) {
+    MULTI_LINE_CHART_DS[card_id]['data'][index].push({
+        label: getNiceName(label),
+        data: data,
+        fill: false,
+        borderWidth: 2,
+        pointRadius: 2,
+        pointHoverRadius: 2,
+        total_value: total_value,
+    });
+}
+
+function updateGlobalSignupInstallLineDataset(api_response) {
+    /* This function is to update the global data variable for "Android App's Signup-Install Ratio Graph" card that will be used to draw the multi line series */
+    var unit = api_response['date_unit'];
+    var date_format = getDateFormatFromUnit(unit);
+
+    /* STEP 1: Club api response data by devicename and date */
+    var signup_dataset_obj = aggregateDataByDevice(api_response['user_signups']);
+    var install_dataset_obj = aggregateDataByDevice(api_response['user_installs']);
+
+    var total_signup = signup_dataset_obj.total_value;                                   // Total signups
+    var total_install = install_dataset_obj.total_value;                                 // Total Installs
+    var total_ratio = roundDecimals((total_signup / (total_install || 1)) * 100);        // Total signup-install ratio
+
+    /* STEP 2: Generate multi line data-structure */
+    MULTI_LINE_CHART_DS['signup_install_graph'] = {
+        'data': {
+            0: [],                  // Store separate dataset for each app
+            1: [],                  // store dataset for total_signup_install_ratio line series
+        },
+        'unit': unit,
+        'date_format': date_format,
+    };
+
+    $.each(install_dataset_obj.dataset_clubbed_by_device, function(android_package_name, node) {
+        var total_app_ratio = 0, data = [];
+        var data_index_by_date = {};
+        $.each(node, function(idx, obj) {
+            data.push({ x: obj[0], y: 0 });
+            data_index_by_date[obj[0]] = [idx, obj[1]];
+        });
+
+        $.each(signup_dataset_obj.dataset_clubbed_by_device[android_package_name], function(_, obj) {
+            if(!(obj[0] in data_index_by_date)) {
+                // Take care of the case when there is no install for an app but signup has been done
+                alert(`Android app install data un-available for "${android_package_name}"`);
+                throw `Android app install data un-available for "${android_package_name}"`;
+            }
+            var idx = data_index_by_date[obj[0]][0];
+            data[idx].y = roundDecimals(obj[1] / (data_index_by_date[obj[0]][1] || 1));
+            total_app_ratio += data[idx].y;
+        });
+        // Push to multi-line DS
+        pushDataInGlobalDataset('signup_install_graph', 0, data, android_package_name, total_app_ratio);
+    });
+
+    var data = [];
+    $.each(install_dataset_obj.total_dataset, function(date, install_count) {
+        var signup_count = 0;
+        if(date in signup_dataset_obj.total_dataset) {
+            signup_count = signup_dataset_obj.total_dataset[date];
+        }
+        var signup_install_ratio = roundDecimals(signup_count / (install_count || 1));
+        data.push({ x: date, y: signup_install_ratio });
+    });
+
+    pushDataInGlobalDataset('signup_install_graph', 1, data, 'Total Signup-Install Ratio', total_ratio);
+
+    // sort line series by total signup value. It will help to draw legends with some sense of ordering
+    MULTI_LINE_CHART_DS['signup_install_graph']['data'][0].sort(function(a, b) {
+        return b.total_value - a.total_value;
+    });
+    // Update total signup-install ratio
+    $('#signup_install_graph .total_value strong').html(total_ratio+'%');
+
+    // Update app install last fetch information
+    updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'signup_install_graph');
+
+    // Delete signup-install bar chart if already exist
+    if(BAR_CHART_INSTANCE != null) {
+        BAR_CHART_INSTANCE.destroy();
+    }
+}
+
 // ####################### LINE CHART -> Android App Crash Graph ##################################
 
 function updateGlobalAppCrashDataset(api_response) {
     /* This function is to update the global data variable for "Android App Crash Graph" card that will be used to draw the multi line series */
-    function pushDataInGlobalDataset(index, data, label, total_value) {
-        MULTI_LINE_CHART_DS['app_crash_graph']['data'][index].push({
-            label: getNiceName(label),
-            data: data,
-            fill: false,
-            borderWidth: 2,
-            pointRadius: 2,
-            pointHoverRadius: 2,
-            total_value: total_value,
-        });
-    }
-
-    var dataset = api_response['app_crash_data'];
-    var unit = api_response['date_unit'], date_format = null;
-    if (unit == 'year') { 
-        date_format = 'YYYY';
-    } else if (unit == 'month') { 
-        date_format = 'MMM YYYY';
-    } else { 
-        date_format = 'MMM D';
-    }
+    var unit = api_response['date_unit']
+    var date_format = getDateFormatFromUnit(unit);
 
     /* STEP 1: Club api response data by devicename and date */
-    var dataset_clubbed_by_device = {}, total_crash_ds = {};
-    var total_crash = 0;
-    // prepare individual app crash dataset and total app crash dataset
-    $.each(dataset, function(_, node) {
-        var device = node[0].trim().split('.')[2];
-        if(!(device in dataset_clubbed_by_device)) {
-            dataset_clubbed_by_device[device] = [];
-        }
-        if(!(node[1] in total_crash_ds)) {
-            total_crash_ds[node[1]] = 0;
-        }
-        dataset_clubbed_by_device[device].push([node[1], node[2]]);
-        total_crash_ds[node[1]] += node[2];
-        total_crash += node[2];
-    });
+    var dataset_obj = aggregateDataByDevice(api_response['app_crash_data']);
+    var total_crash = dataset_obj.total_value;                                      // Total app crash
 
     /* STEP 2: Generate multi line data-structure */
     MULTI_LINE_CHART_DS['app_crash_graph'] = {
@@ -432,21 +519,21 @@ function updateGlobalAppCrashDataset(api_response) {
     };
 
     // Prepare MULTI_LINE_CHART_DS['app_crash_graph']
-    $.each(dataset_clubbed_by_device, function(device, node) {
+    $.each(dataset_obj.dataset_clubbed_by_device, function(device, node) {
         var total_value = 0, data = [];
         $.each(node, function (_, obj) {
             data.push({ x: obj[0], y: obj[1] });
             total_value += obj[1];
         });
         // Push to multi-line DS
-        pushDataInGlobalDataset(0, data, device, total_value);
+        pushDataInGlobalDataset('app_crash_graph', 0, data, device, total_value);
     });
 
     var data = [];
-    $.each(total_crash_ds, function(date, value) {
+    $.each(dataset_obj.total_dataset, function(date, value) {
         data.push({ x: date, y: value });
     });
-    pushDataInGlobalDataset(1, data, 'Total Crash', total_crash);
+    pushDataInGlobalDataset('app_crash_graph', 1, data, 'Total Crash', total_crash);
 
     $('#app_crash_graph .total_value strong').html(total_crash.toLocaleString("en-IN"));
 
@@ -457,6 +544,8 @@ function updateGlobalAppCrashDataset(api_response) {
     // Update app install last fetch information
     updateGooglePlayLastFetchInfo(api_response['earliest_last_update'], 'app_crash_graph');
 }
+
+// ####################### Draw Line Series of App Crash Graph or Signup Install Ratio Graph ##################################
 
 function drawLineChart(card_id, dataset_index) {
     // This function is used to draw app crash graph. It will draw separate line for each individual app if index is 0 
@@ -481,6 +570,7 @@ function drawLineChart(card_id, dataset_index) {
     $(`#${card_id} .chart-legend`).css('height', "");
     $(`#${card_id} .chart-legend`).fadeIn(500);
     $(`#${card_id} canvas`).prop('height', 300);
+    $(`#${card_id} .canvasAreaWrapper`).css('width', '');
 
     MULTI_LINE_CHART_INSTANCE[card_id] = new Chart($(`#${card_id} canvas`), {
         responsive: true,
@@ -543,6 +633,47 @@ function drawLineChart(card_id, dataset_index) {
 
 // ####################### UTILITY FUNCTIONS ##################################
 
+
+function toggleSignupInstallGraph(el, value) {
+    var card_id = $(el).parents('.card')[0].id;
+    var selected_dropdown_days = $(`#${card_id} .time_interval`).val();
+    if(value) {
+        $('#signup_install_trend_checkbox').parent().parent().hide();           // Hide signup_install_trend checkbox
+        $(`#${card_id} .chart-legend`).hide();                                  // Hide Chart legend container
+        $('#bar_chart_sort_param_dropdown').parent().show();                    // Show sort dropdown
+        $('#bar_chart_sort_param_dropdown')[0].selectedIndex = 0;               // Set default value of sort dropdown
+    } else {
+        $('#bar_chart_sort_param_dropdown').parent().hide();                    // Hide Sort dropdown
+        $(`#${card_id} .pagination_display`).fadeTo(400, 0);                    // Hide pagination container
+        $(`#${card_id} .bar_chart_arrow`).parent().fadeTo(400, 0);              // Hide Arrow
+        $('#signup_install_trend_checkbox').parent().parent().show();           // Show signup_install_trend checkbox
+        $('#signup_install_trend_checkbox').prop('checked', false);             // Uncheck signup_install_trend checkbox if checked in previous state
+    }
+    updateAndroidGraphs(card_id, selected_dropdown_days);                       // Update dataset and drawGraph
+}
+
+function xdaDeviceNameToPackageName(name) {
+    // Return only android name from the name of XDA device. If null is returned the app data is skipped
+    var device_info_array = name.split('.');
+    if (device_info_array.length > 2) {
+        return device_info_array[2].trim();
+    }
+    return null;
+}
+
+function roundDecimals(x) {
+    return Number(Math.round(x+'e2')+'e-2');
+}
+
+function getDateFormatFromUnit(unit) {
+    if (unit == 'year') { 
+        return 'YYYY';
+    } else if (unit == 'month') { 
+        return 'MMM YYYY';
+    } else { 
+        return 'MMM D';
+    }
+}
 
 function toggleLineShow(el, dataset_index) {
     var card_id = $(el).parents('.card')[0].id;
