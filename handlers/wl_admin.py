@@ -1400,7 +1400,7 @@ class AndroidAnalytics(BaseHandler):
 
                 elif chart_type == 'line_graph' and earliest_last_update:
                     date_unit = getDateUnitUsingDaysgap(None, [datetime_start, earliest_last_update])
-                        # Extract user install insight of all apps in given timeframe
+                    # Extract user install insight of all apps in given timeframe
                     q = '''
                         SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
                         FROM eg_googleplay_android_apps AS APP
