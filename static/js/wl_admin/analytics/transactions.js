@@ -36,54 +36,35 @@ function getPaymentDetails(page_id=1) {
     if(page_id == 1) {
         // Update graph only if its page 1
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
-            function getDaysGapBetweenDate(from_date, to_date) {
-                from_date = new Date(from_date);
-                to_date = new Date(to_date);
-                return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
-            }
-            var dataset = response.result.data;
+            var json_data = response.result.data;
+            var dataset = json_data['data'];
+            var unit = json_data['date_unit'], date_format = null;
             var total_amount = 0, total_volume = 0;
-            if(dataset.length) {
-                var sales_graph_ds = {
-                    'total_amount': 0,
-                    'total_volume': 0,
-                    'amount': [],
-                    'volume': [],
-                    'date': [],
-                };
-                // ################################################################################
-                var date_format = null;
-                var unit = null;
-                // Get days gap between initial & final transaction to decide the unit of x-axis
-                var no_of_days = getDaysGapBetweenDate(dataset[0][0], dataset[dataset.length-1][0]);
-                if(no_of_days > 365) {
-                    // Graph will be draw according to year;
-                    date_format = 'YYYY';
-                    unit = 'year';
-                } else if(no_of_days > 31) {
-                    // Graph will be draw according to month
-                    date_format = 'MMM YYYY';
-                    unit = 'month';
-                } else {
-                    // Graph will be draw according to day.
-                    date_format = 'MMM D';
-                    unit = 'day';
-                }
-                // Update the DS that will be used by createGraph
-                updateSalesGraphDS(sales_graph_ds, unit, dataset);
-                // Draw graph
-                createGraph(sales_graph_ds, date_format, unit);
-                total_amount = sales_graph_ds['total_amount'];
-                total_volume = sales_graph_ds['total_volume'];
+            var sales_graph_ds = {
+                'total_amount': 0,
+                'total_volume': 0,
+                'amount': [],
+                'volume': [],
+                'date': [],
+            };
+            // ################################################################################
+            if(unit == 'year') {
+                date_format = 'YYYY';
+            } else if(unit == 'month') {
+                date_format = 'MMM YYYY';
             } else {
-                if (TRANSACTION_GRAPH != null) {
-                    // Destroy previous graph if exist 
-                    TRANSACTION_GRAPH.destroy();
-                }
-                $('#card_transactions_graph').fadeTo(400, 1);
-                $('#card_transactions_graph .canvasAreaWrapper').hide();
-                $('#card_transactions_graph .no_data').fadeIn();
+                date_format = 'MMM D';
             }
+            // Update sales_graph_ds, this will be used by createGraph
+            $.each(dataset, function(_, data) {
+                sales_graph_ds['date'].push(data[0]);
+                sales_graph_ds['amount'].push(data[2]);
+                sales_graph_ds['volume'].push(data[1]);
+                total_amount += data[1];
+                total_volume += data[2];
+            });
+            // Draw graph
+            createGraph(sales_graph_ds, date_format, unit);
             $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
             $("#total_volume").html(total_volume.toLocaleString("en-IN"));
        });
@@ -219,17 +200,25 @@ function generateTableHTML(filter_data, page_id = null) {
 
 function createGraph(sales_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-
-    // Showing graph initially makes the graph animation visible
     $('#card_transactions_graph').fadeTo(400, 1);
-    $('#card_transactions_graph .canvasAreaWrapper').fadeIn();      // Show canvas
-    $('#card_transactions_graph .no_data').hide();                  // Hide no-data message
+
     if (TRANSACTION_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH.destroy();
     }
-    // Explicit height setting
-    $('.canvasAreaWrapper canvas').prop('height', 200);
+
+    if(!sales_graph_ds['date'].length) {
+        // Handler No data case
+        $('#card_transactions_graph .canvasAreaWrapper').hide();
+        $('#card_transactions_graph .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_transactions_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#card_transactions_graph .no_data').hide();                  // Hide no-data message
+    $('.canvasAreaWrapper canvas').prop('height', 200);             // Explicit height setting
+
     // Prepare chart
     TRANSACTION_GRAPH = new Chart($('#card_transactions_graph canvas'), {
         responsive: true,
@@ -411,33 +400,6 @@ function updateDatedaterangepickerValue(days=null) {
     $("#date_filter").data('daterangepicker').setEndDate(end_date);
 }
 
-function updateSalesGraphDS(sales_graph_ds, unit, dataset) {
-    // Function to update sales graph dataset according to unit
-    // Based on the unit passed it aggregates the amount for that period, for meaningful data plotting
-    var prev_amount = 0, prev_volume = 0;
-    var prev_date = undefined, current_date=undefined;
-    $.each(dataset, function (_, data) {
-        sales_graph_ds['total_amount'] += data[1];
-        sales_graph_ds['total_volume'] += data[2];
-        current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
-        if(prev_date != current_date) {
-            if(prev_date != undefined) {
-                sales_graph_ds['amount'].push(prev_amount);
-                sales_graph_ds['volume'].push(prev_volume);
-                sales_graph_ds['date'].push(prev_date);
-            }
-            prev_date = current_date;
-            prev_amount = 0;
-            prev_volume = 0;
-        }
-        prev_amount += data[1];     // aggregate date of same year/month/day.
-        prev_volume += data[2];
-    });
-    sales_graph_ds['amount'].push(prev_amount);
-    sales_graph_ds['volume'].push(prev_volume);
-    sales_graph_ds['date'].push(prev_date);
-}
-
 function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
     $('#date_filter').daterangepicker({
@@ -480,25 +442,24 @@ function clearDateFilter() {
     applyFilters();
 }
 
-function localDatetimeString(date) {
-    // Generate a user friendly, readable & local time from a string version of standard timestamp
-
+function getStandardDate(date) {
     // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
     // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
     // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
     // be omitted.
     date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
 
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
 function getTimeDifferenceFromCurrentTime(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    date = getStandardDate(date);
     var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {

@@ -3477,23 +3477,38 @@ class ajaxTransactionsAnalytics(BaseHandler):
         ###################################################
 
         if action == 'get_graph_data':
-            if not (from_date and to_date):                                         # if from_date and to_date is not passed, get date_unit by assuming days_gap is 0
-                date_unit = getDateUnitUsingDaysgap(0, None)
-            else:
-                date_unit = getDateUnitUsingDaysgap(None, [from_date, to_date])     # if from_date and to_date passed, get date_unit by calculating days_gap from datrange of (from_date, to_date)
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
 
             async with self.settings['pool'].acquire() as connection:
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
                 q = '''
-                    SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     %s
-                    GROUP BY truncated_date ORDER BY truncated_date;
-                    ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                results = await connection.fetch(q, *optional_q_args)
-            DS = [(res['truncated_date'], res['amount'], res['count']) for res in results]
-            return self.write_api_response(DS)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                results = await connection.fetchrow(q, *optional_q_args)
+
+                if results['from_date'] and results['to_date']:
+                    # Get payment data in required timeframe. 
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                        %s
+                        GROUP BY truncated_date ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    results = await connection.fetch(q, *optional_q_args)
+                    response_ds['data'] = [(res['truncated_date'], res['amount'], res['count']) for res in results]
+                    response_ds['date_unit'] = date_unit
+            return self.write_api_response(response_ds)
 
         if action == 'get_table_data':
             page_no = int(self.get_body_argument('page'))
