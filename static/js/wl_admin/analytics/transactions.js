@@ -6,7 +6,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'min_amount', 'package_name'];
+var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'package_name'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
@@ -167,10 +167,8 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
-    // Reset min_amount value to 1
-    $('#min_amount').val('1');
     // Reset no_money_transaction_checkbox
-    $('input[name="no_money_transaction_checkbox"]').prop('checked', false);
+    $('#no_money_transaction_checkbox').prop('checked', false);
     // Reset date filter
     updateDatedaterangepickerValue();
     getPaymentDetails();
@@ -325,13 +323,12 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
+    // Convert show_zero_transaction boolean value to integer which is processed by the server easily
+    request_ds['show_zero_transaction'] = +$('#no_money_transaction_checkbox').prop('checked');
     return request_ds;
 }
 
 function toggleTransactionOfNoMoney() {
-    var value = ($('#min_amount').val() == "1") ? 0 : 1;
-    $("#min_amount").val(value);
-    $('input[name="no_money_transaction_checkbox"]').prop("checked", !value);
     applyFilters();
 }
 

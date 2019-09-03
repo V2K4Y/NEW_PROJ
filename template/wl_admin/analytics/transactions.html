@@ -73,9 +73,11 @@
                     <strong>Transactions</strong>
                 </div>
                 <div class="pull-right-md">
-                    <div class="btn btn-secondary btn-sm margin-top-sm" onclick="toggleTransactionOfNoMoney()">
-                        <input type="checkbox" name="no_money_transaction_checkbox" style="vertical-align: middle">
-                        <span>Show &#8377;0 Transactions</span>
+                    <div class="btn btn-secondary btn-sm margin-top-sm">
+                        <label for="no_money_transaction_checkbox" style="margin: 0;">
+                            <input type="checkbox" id="no_money_transaction_checkbox" style="vertical-align: middle" onclick="toggleTransactionOfNoMoney()">
+                            <span>Show &#8377;0 Transactions</span>
+                        </label>
                     </div>
                     <button type="button" class="btn btn-secondary btn-sm margin-top-sm" onclick="get30DaysPaymentReport()"><i class="fa fa-download"></i> Last 30 days report</button>
                 </div>
@@ -144,11 +146,6 @@
                                 <input class="form-control" type="search" id="package_name" name="package_name">
                             </div>
                         </div>
-                        <!-- 
-                            By default, transaction data will not contain any transaction of ₹0. That's why we set default value of min_amount to 1
-                            It will be changed to zero by `toggleTransactionOfNoMoney` button, which toogle min_amount value from zero to one and vice-versa
-                        -->
-                        <input style="display: none;" id="min_amount" name="min_amount" value="1">
                     </div>
                     <div class="row">
                         <div class="col-12 mb-4 mt-3 text-center">
