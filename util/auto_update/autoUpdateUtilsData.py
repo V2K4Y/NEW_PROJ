@@ -33,13 +33,14 @@ async def main(first_time):
                     ''' % (wid, wid)
                 total_exam_tests = await connection.fetchrow(q)
                 q = '''
-                    SELECT DISTINCT COUNT(EUR.test_id) AS test_count, EE.exam_name, ET.sect_data
+                    SELECT DISTINCT COUNT(EUR.test_id) AS test_count, EE.exam_name, ET.sect_data, EES.image_url
                     FROM eg_tests as ET
                     INNER JOIN eg_%s_user_report AS EUR ON EUR.test_id = ET.ID
                     INNER JOIN eg_sections AS ES ON ES.id = ET.section_id
                     INNER JOIN eg_exams AS EE ON EE.ID = ES.exam_id
-                    GROUP BY (EE.exam_name, ET.sect_data) ORDER BY COUNT(EUR.test_id) DESC
-                    ''' % wid
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    GROUP BY (EE.exam_name, ET.sect_data, EES.image_url) ORDER BY COUNT(EUR.test_id) DESC
+                    ''' % (wid, wid)
                 user_attempted_tests = await connection.fetch(q)
 
                 if total_exam_tests and user_attempted_tests:
@@ -52,7 +53,8 @@ async def main(first_time):
                         if idx < 10:
                             trending_l2 = {
                                 'name': test['exam_name'],
-                                'attempted': test['test_count']
+                                'attempted': test['test_count'],
+                                'image': test['image_url'] if test['image_url'] else 'static/images/default_exam.png'
                             }
                             trending_l2s.append(trending_l2)
                     if first_time:

@@ -1115,7 +1115,9 @@ CREATE TABLE eg_current_affair_tags (
 );
 '''
 
-
+'''
+Stores each portal's meta like total_tests, total_exams, total_questions_attempted e.t.c which are updated daily
+'''
 eg_utils_data = '''
 CREATE TABLE eg_utils_data (
     ID SERIAL NOT NULL,
