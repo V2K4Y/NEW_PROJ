@@ -50,7 +50,7 @@
         $scope.cityList = [];
         $scope.purchasedPackages = [];
         $scope.cityID = 0;
-        $scope.stateID = 0;
+        $scope.stateID = "";
         $scope.freeTests = [];
         $scope.freeMockTests = [];
         $scope.noOfPackagesBought = 0;
@@ -68,18 +68,22 @@
         $scope.liveData = {};
         $scope.page = 1;
         $scope.trendingEx = [];
+        $scope.showCity = [];
         $scope.langData = [];
+        $scope.profileUPdateResult = "";
+        $scope.ajaxLoading = true;
         $scope.toLoad = true; 
         // $scope.upcomingTestsStruct = [[]];
 
         $scope.load = function(){
             $scope.getLangs();
+            // $scope.ajaxLoading = true;
             $scope.getAttemptedExams(0);
-            $scope.getUserTransactions('/api/v2/userprofile?action=packageinfo');
+            // $scope.getUserTransactions();
             // $scope.getFreeMockTests('/static/json/states.json');
             // if($scope.cityList != null && $scope.statesList != null)
-            $scope.getProfileCard('/api/v2/userprofile?action=myaccount');
-            $scope.getCitiesStates();
+            $scope.getProfileCard();
+            
             $scope.getSchedule();
             $scope.getLiveData();
             
@@ -119,9 +123,11 @@
                     $scope.user_data = response.data.result.data;
                     $rootScope.root_user_data = response.data.result.user;
                     $scope.updated_image = $scope.user_data.profile_image;
-                    if (!reload_) {
-                        $scope.getAttemptedExams(1, '/api/v1/mytests/attempted?page=1');
-                    }
+                    /* if (!reload_) {
+                        $scope.ajaxLoading$scope = true;
+                        $scope.getAttemptedExams(1, '/api/v1/mytests/attempted
+                        ?page=1');
+                    } */
                 }
             },
             function(error) {
@@ -161,6 +167,7 @@
             return JSON.parse(arg);
         }
         $scope.getAttemptedExams = function(page) {
+            $scope.ajaxLoading = true;
             $scope.page += page;
             if($scope.page > 1 && $scope.toLoad)
                 var url = '/api/v2/userprofile?action=mytest&page='+$scope.page ;
@@ -194,15 +201,17 @@
                         $scope.__freeMockTests = [...$scope.freeMockTests];
                     }
                     // console.log($scope.freeMockTests);
+                    $scope.ajaxLoading = false;
                 }
                 // console.log($scope.boughtPackages.length());
+                
             },
             function(error){
                 console.log(error);
             });
         }
         $scope.subTestDetails = function(test_id, showSubTest, i){
-            
+            $scope.ajaxLoading = true;
             var index_id = $scope.showSubTest.findIndex(function(element, index, array){
                 return element == true;
             });
@@ -229,6 +238,7 @@
                     $scope.showSubTest[i] = !$scope.showSubTest[i]; 
                     // console.log($scope.subTestList);
                 }
+                $scope.ajaxLoading = false;
             }, 
             function(error){
                 console.log(error);
@@ -247,10 +257,11 @@
             return return_str.replace(',', ' at');
         };
 
-        $scope.getProfileCard = function(url){
+        $scope.getProfileCard = function(){
+            $scope.ajaxLoading = true;
             var req = {
                 method: 'GET',
-                url: url,
+                url: '/api/v2/userprofile?action=myaccount',
                 headers: {
                     'Content-Type': 'application/json'
                 }
@@ -258,7 +269,13 @@
             $http(req).then(function(response){
                 if(response.status){
                     $scope.userData = response.data.result.data;
+                    $scope.userName = $scope.userData.name;
+                    $scope.updated_image = $scope.userData.profile_image;
+                    console.log($scope.userData);
+                    $scope.getCitiesStates();
+                    // $scope.getCitiesStates();
                 }
+                $scope.ajaxLoading = false;
                 
             }, function(error){
                 console.log(error);
@@ -283,11 +300,16 @@
             $http(stateReq).then(function(response){ 
                 $scope.statesList = response.data;
                 $scope.stateID = $scope.findCityStateID($scope.userData.address.split(', ')[1], 'state');    
+                // $scope.stateID = $scope.userData.address.split(', ')[1];    
+                console.log($scope.stateID);
+                $http(cityReq).then(function(response){ 
+                    $scope.cityList = response.data;
+                    $scope.showCity = [...$scope.cityList];
+                    // $scope.cityID = $scope.findCityStateID($scope.userData.address.split(',')[0], 'city');
+                    $scope.cityID = $scope.userData.address.split(',')[0];
+                });
             });
-            $http(cityReq).then(function(response){ 
-                $scope.cityList = response.data;
-                $scope.cityID = $scope.findCityStateID($scope.userData.address.split(',')[0], 'city');
-            });
+            
             
         }
 
@@ -297,7 +319,7 @@
                     for(var i = 0; i < $scope.statesList.length; i++) {
                        
                         if(name == $scope.statesList[i].name) {
-                            return $scope.statesList[i].id;
+                            return $scope.statesList[i];
                         }
                     }
                 }
@@ -314,9 +336,11 @@
         }
 
         $scope.getUserTransactions = function(url) {
-            $http({method: 'GET', url: url, headers: { 'Content-Type': 'application/json' }}).then(function(response){
+            $scope.ajaxLoading = true;
+            $http({method: 'GET', url: '/api/v2/userprofile?action=packageinfo', headers: { 'Content-Type': 'application/json' }}).then(function(response){
                 // console.log(response);
                 $scope.purchasedPackages = response.data.result.data;
+                $scope.ajaxLoading = false;
             }, 
             function(error){
                 console.log(error);
@@ -387,6 +411,7 @@
         }
 
         $scope.getSchedule = function() {
+            // $scope.ajaxLoading = true;
             var d = new Date();
             var option_date = {month: '2-digit', year: 'numeric'};
             var period = d.toLocaleTimeString('en-IN', option_date);
@@ -408,15 +433,15 @@
                 for(var i = 0; i < $scope.upcomingTests.length; i++){
                     $scope.getTimer($scope.upcomingTests[i][3], i);
                 }
-                console.log($scope.upcomingTests);    
-                $scope.startDate = new Date($scope.upcomingTests[1][3]);
-                $scope.endDate = new Date($scope.upcomingTests[1][4]);
-                
+                // $scope.ajaxLoading = false;
+                // $scope.startDate = new Date($scope.upcomingTests[1][3]);
+                // $scope.endDate = new Date($scope.upcomingTests[1][4]);
+
             },            
             function(error){
                 console.log(error);
             });
-
+            
         }
         var refreshData = function(data) {
             parent = [];
@@ -440,17 +465,17 @@
         }
         //update profile data
         $scope.update_data = function (event) {
-        	$scope.ajaxLoading = true;
+        	// $scope.ajaxLoading = true;
         	$scope.profileUPdateResult = "";
             var coi_ids = [];
-            for (var i=0; i<$scope.COI.length; i++) {
+           /*  for (var i=0; i<$scope.COI.length; i++) {
                 coi_ids.push($scope.COI[i][0]);
-            }
+            } */
             var payload = new FormData();
             ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
-            payload.append('name', $scope.u_name);
-            payload.append('city', $scope.city.name);
-            payload.append('state', $scope.state.name);
+            payload.append('name', $scope.userName);
+            payload.append('city', $scope.cityID);
+            payload.append('state', $scope.stateID.name);
             payload.append('coi', coi_ids);
             $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
 				data = response.data;
@@ -481,6 +506,15 @@
                 });
             };
             reader.readAsDataURL(file);
+        }
+        $scope.loadCities = function(state){
+            // console.log(state);
+            $scope.showCity = [];
+            for (var i = 0; i < $scope.cityList.length; i++) {
+                if (state.id == $scope.cityList[i].state_id) {
+                    $scope.showCity.push($scope.cityList[i]);
+                }
+            }
         }
     }]);
 })(angular);
