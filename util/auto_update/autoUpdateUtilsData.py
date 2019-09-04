@@ -69,7 +69,7 @@ async def main(first_time):
                         await connection.execute(q, wid, str(total_exam_tests['total_tests']), str(total_exam_tests['total_exams']), str(questions), json.dumps(trending_l2s))
                     else:
                         q = '''
-                            UPDATE eg_cached_data_per_portal AS EUD
+                            UPDATE eg_cached_data_per_portal AS ECDPP
                             SET key_value = T.key_value
                             FROM (VALUES
                                 ('total_tests', $1),
@@ -77,7 +77,7 @@ async def main(first_time):
                                 ('total_question_attempted', $3),
                                 ('trending_l2s', $4)
                             ) AS T (key_name, key_value)
-                            WHERE EUD.origin_wl_id = $5 AND EUD.key_name = T.key_name
+                            WHERE ECDPP.origin_wl_id = $5 AND ECDPP.key_name = T.key_name
                             '''
                         await connection.execute(q, str(total_exam_tests['total_tests']), str(total_exam_tests['total_exams']), str(questions), json.dumps(trending_l2s), wid)
 
