@@ -38,9 +38,8 @@
       });
 
     TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$rootScope', '$interval', function ($scope, $sce, $http, $window, $location, $rootScope, $interval) {
-        $scope.user_data;
-        $scope.root_user_data;
-        $scope.updated_image;
+        $scope.user_data = {};
+        $scope.updated_image = "";
         $scope.boughtPackages = [];
         $scope.attemptedExams = [];
         $scope.subTestList = [];
@@ -56,12 +55,12 @@
         $scope.noOfPackagesBought = 0;
         $scope.selectedFilters = [];
         $scope.upcomingTests = [];
-        $scope.startDate;
-        $scope.endDate;
+        $scope.startDate = 0;
+        $scope.endDate = 0;
         $scope.days = [];
         $scope.hours = [];
         $scope.mins = [];
-        $scope.timer;
+        $scope.timer = 0;
         $scope.secs = [];
         $scope.__freeMockTests = [];
         $scope.toFilt = true;
@@ -195,7 +194,6 @@
                             $scope.toLoad = false;
                     }
 
-                    console.log($scope.attemptedExams);
                     if($scope.page < 2){ 
                         $scope.freeMockTests = response.data.result.data.free_tests;
                         $scope.__freeMockTests = [...$scope.freeMockTests];
@@ -269,9 +267,9 @@
             $http(req).then(function(response){
                 if(response.status){
                     $scope.userData = response.data.result.data;
+                    $rootScope.root_user_data = response.data.result.user;
                     $scope.userName = $scope.userData.name;
                     $scope.updated_image = $scope.userData.profile_image;
-                    console.log($scope.userData);
                     $scope.getCitiesStates();
                     // $scope.getCitiesStates();
                 }
@@ -300,8 +298,7 @@
             $http(stateReq).then(function(response){ 
                 $scope.statesList = response.data;
                 $scope.stateID = $scope.findCityStateID($scope.userData.address.split(', ')[1], 'state');    
-                // $scope.stateID = $scope.userData.address.split(', ')[1];    
-                console.log($scope.stateID);
+                // $scope.stateID = $scope.userData.address.split(', ')[1];
                 $http(cityReq).then(function(response){ 
                     $scope.cityList = response.data;
                     $scope.showCity = [...$scope.cityList];
@@ -336,7 +333,7 @@
         }
 
         $scope.getUserTransactions = function(url) {
-            $scope.ajaxLoading = true;
+            // $scope.ajaxLoading = true;
             $http({method: 'GET', url: '/api/v2/userprofile?action=packageinfo', headers: { 'Content-Type': 'application/json' }}).then(function(response){
                 // console.log(response);
                 $scope.purchasedPackages = response.data.result.data;
@@ -465,7 +462,7 @@
         }
         //update profile data
         $scope.update_data = function (event) {
-        	// $scope.ajaxLoading = true;
+        	$scope.ajaxLoading = true;
         	$scope.profileUPdateResult = "";
             var coi_ids = [];
            /*  for (var i=0; i<$scope.COI.length; i++) {

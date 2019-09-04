@@ -193,6 +193,14 @@ class EditProfile(BaseHandler):
         else:
             self.render("edit_profile.html", r_data=self.eg_hosttable_meta)
 
+class MyProfile(BaseHandler):
+    @authenticated
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("user_profile.html", r_data=self.eg_hosttable_meta)
+
 
 class MyTests(BaseHandler):
     @authenticated
