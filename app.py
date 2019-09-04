@@ -49,9 +49,13 @@ class Application(tornado.web.Application):
             (r"/api/v1/profile/profileupdate", handlers.api.ProfileUpdate),
             (r"/api/v1/profile/passwordupdate", handlers.api.PasswordUpdate),
             # API: Mytests page
+            (r"/api/v1/mytests/utils_data", handlers.api.MytestUtils),
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
+            (r"/api/v1/mytests/getexams", handlers.api.MytestGetExams),
+            (r"/api/v1/mytests/updatecoi", handlers.api.MytestUpdateCOI),
+            (r"/api/v1/mytests/packageinfos", handlers.api.MytestPackageInfos),
             # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),

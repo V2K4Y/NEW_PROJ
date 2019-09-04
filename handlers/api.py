@@ -1160,78 +1160,116 @@ class MyTestsAttempted(BaseHandler):
     '''
     @authenticated
     async def get(self):
+        exam_ids = []
         attempted_count = 0
         # For reverse compatibility, when no page number is passed, take page as 1
         page_no = int(self.get_argument('page', 1))
+        coi = self.get_argument('coi', None)
+        if coi:
+            coi = await self.sanitize_input(coi)
+            if coi is not 'all':
+                exam_ids.append(coi)
         offset = (page_no - 1) * 10
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                # Aggregate tests given by user based on page numnber and offset
-                q = '''
-                    SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id, report.date_submitted
-                    FROM eg_tests AS test
-                    INNER JOIN (
-                        SELECT ID, test_id, date_submitted FROM eg_%s_user_report
-                        WHERE user_id=$1
-                    ) AS report ON report.test_id = test.ID
-                    ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
-                    ''' % self.eg_hosttable_prefix
-                user_attempted_tests = await connection.fetch(q, self.current_user, offset)
-                self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
-
-                # Because we are using the same API call for serving packages bought, test-given, and offline purchase,
-                # except for page 1, "packages bought" & "offline purchase" don't have pagination. Hence no need to compute again on them.
-                if page_no == 1:
-                    # Get total no of tests given by user
+                if not coi:
+                    # Aggregate tests given by user based on page numnber and offset
                     q = '''
-                        SELECT COUNT(1) FROM eg_tests AS test
+                        SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id, report.date_submitted
+                        FROM eg_tests AS test
                         INNER JOIN (
-                            SELECT test_id FROM eg_%s_user_report
+                            SELECT ID, test_id, date_submitted FROM eg_%s_user_report
                             WHERE user_id=$1
-                        ) AS report ON report.test_id = test.ID;
+                        ) AS report ON report.test_id = test.ID
+                        ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
                         ''' % self.eg_hosttable_prefix
-                    attempted_count = await connection.fetchval(q, self.current_user)
-                    self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
+                    user_attempted_tests = await connection.fetch(q, self.current_user, offset)
+                    self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
 
-                    # Get data of packages bought
+                    # Because we are using the same API call for serving packages bought, test-given, and offline purchase,
+                    # except for page 1, "packages bought" & "offline purchase" don't have pagination. Hence no need to compute again on them.
+                    if page_no == 1:
+                        # Get total no of tests given by user
+                        q = '''
+                            SELECT COUNT(1) FROM eg_tests AS test
+                            INNER JOIN (
+                                SELECT test_id FROM eg_%s_user_report
+                                WHERE user_id=$1
+                            ) AS report ON report.test_id = test.ID;
+                            ''' % self.eg_hosttable_prefix
+                        attempted_count = await connection.fetchval(q, self.current_user)
+                        self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
+
+                        # Get data of packages bought
+                        q = '''
+                            SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
+                            FROM eg_%s_payment_transactions AS PT
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
+                            LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
+                            WHERE PT.user_id=$1
+                            ORDER BY PT.date_created DESC;
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        packages_bought = await connection.fetch(q, self.current_user)
+                        self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
+
+                        # Get any pending purchases made by user
+                        q = '''
+                            SELECT OPS.id AS order_id, OPS.pay_type, EEPWC.pack_name, OPS.txnid, OPS.amount::FLOAT, OPS.status::INTEGER, OPS.date_created
+                            FROM eg_%s_offline_payment_session AS OPS
+                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = OPS.package_id
+                            WHERE user_id=$1 AND status = ANY(array[0, 1]);
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        offline_purchases = await connection.fetch(q, self.current_user)
+
+                        # Get user's COI
+                        q = "SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2" % self.eg_hosttable_prefix
+                        res = await connection.fetchval(q, 'coi', self.current_user)
+                        if res:
+                            exam_ids = escape.json_decode(res)
+                if exam_ids:
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
-                        FROM eg_%s_payment_transactions AS PT
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
-                        LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
-                        WHERE PT.user_id=$1
-                        ORDER BY PT.date_created DESC;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    packages_bought = await connection.fetch(q, self.current_user)
-                    self.settings['log'].info(" ## DB_CALL: Aggregating packages bought by user")
+                        SELECT L0.exam_name AS l0_name, L2.id AS l2_id, l5.id AS test_id, L5.test_name AS test_name, L5.sect_data AS sect_data, L5.duration AS test_duration, ETM.lang_supported AS lang_supported
+                        FROM eg_tests AS L5
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID = ESS.ID
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                        WHERE L2.ID = ANY($1::int[]) AND ETM.test_free
+                        ''' % (self.eg_hosttable_prefix)
+                    free_tests = await connection.fetch(q, exam_ids)
+        
+        if exam_ids:
+            free_tests_ds = []
+            for free_test in free_tests:
+                sect_data = escape.json_decode(free_test['sect_data'])
+                questions, marks = 0, 0
+                for val in sect_data.values():
+                    questions += val['q_count']
+                    marks += val['max_marks']
+                free_tests_ds.append([free_test['l0_name'], free_test['l2_id'], free_test['test_name'], questions, marks, free_test['test_duration'], '/testapp/%s' % free_test['test_id'], free_test['lang_supported']])
 
-                    # Get any pending purchases made by user
-                    q = '''
-                        SELECT OPS.id AS order_id, OPS.pay_type, EEPWC.pack_name, OPS.txnid, OPS.amount::FLOAT, OPS.status::INTEGER, OPS.date_created
-                        FROM eg_%s_offline_payment_session AS OPS
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = OPS.package_id
-                        WHERE user_id=$1 AND status = ANY(array[0, 1]);
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    offline_purchases = await connection.fetch(q, self.current_user)
-
+        if not coi:
         # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
-        attemped_ds = []
-        for test in user_attempted_tests:
-            sect_data = escape.json_decode(test['sect_data'])
-            questions, marks = 0, 0
-            for val in sect_data.values():
-                questions += val['q_count']
-                marks += val['max_marks']
-            attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+            attemped_ds = []
+            for test in user_attempted_tests:
+                sect_data = escape.json_decode(test['sect_data'])
+                questions, marks = 0, 0
+                for val in sect_data.values():
+                    questions += val['q_count']
+                    marks += val['max_marks']
+                attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
 
         # Currently "packages bought" & "offline purchase" don't have pagination because of lack of abundance nature, hence served only on page 1
-        if page_no == 1:
+        if page_no == 1 and not coi:
             # General DS resonse for page 1
             DS = {
                 'attempted': ['Attempted', attemped_ds, attempted_count],
                 'bought': ['Packages Bought', []],
-                'offline_purchases': ['Offline Purchases', []]
+                'offline_purchases': ['Offline Purchases', []],
+                'free_tests': free_tests_ds
             }
             # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
             for pack in packages_bought:
@@ -1244,8 +1282,11 @@ class MyTestsAttempted(BaseHandler):
             # Return final DS
             self.write_api_response(DS)
         else:
-            # Pagination specific DS response
-            self.write_api_response(attemped_ds)
+            if not exam_ids:
+                # Pagination specific DS response
+                self.write_api_response(attemped_ds)
+            else:
+                self.write_api_response(free_tests_ds)
 
 
 class MyTestsProfileCard(BaseHandler):
@@ -1268,7 +1309,7 @@ class MyTestsProfileCard(BaseHandler):
                 coi = escape.json_decode(meta['coi'])
                 # Getting exam name as we had only ids stored
                 if coi:
-                    q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID = ANY($1::int[]);"
+                    q = "SELECT id, exam_name FROM eg_exams WHERE level=2 AND ID = ANY($1::int[]);"
                     coi = await connection.fetch(q, coi)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
@@ -1277,7 +1318,7 @@ class MyTestsProfileCard(BaseHandler):
             'name': res[0]['user_name'],
             'qualification': meta['qualification'],
             'address': "%s, %s" % (meta['city'], meta['state']),
-            'coi': [x['exam_name'] for x in coi],
+            'coi':[[x['id'], x['exam_name']] for x in coi],
             "profile_image": "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
             'email': res[0]['user_email'],
             'phone_no': res[0]['user_phone']
@@ -1355,6 +1396,57 @@ class ProfileUpdate(BaseHandler):
         self.write_api_response(1)
 
 
+class MytestGetExams(BaseHandler):
+    async def get(self):
+        DS = []
+        exam_type = await self.sanitize_input(self.get_argument('type', 'l0'))
+        exam_id = self.get_argument('id', None)
+        if exam_id:
+            exam_id = int(exam_id)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if exam_type == 'l0':
+                    q = '''
+                        SELECT DISTINCT L0.id AS l0_id, L0.exam_name AS l0_name, STRING_AGG(L1.exam_name, ',') as l1_name
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
+                        WHERE L0.level=0 GROUP BY (L0.id, L0.exam_name) ORDER BY L0.exam_name;
+                    ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q)
+                    self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
+                    if res:
+                        DS = [[x['l0_id'], x['l0_name'], x['l1_name']] for x in res]
+                elif exam_type == 'l1':
+                    q = '''
+                        SELECT DISTINCT L1.exam_name as l1_name, STRING_AGG(L2.id::TEXT, ',') AS l2_id, STRING_AGG(L2.exam_name, ',') AS l2_name
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        WHERE L1.level=1 AND L0.ID = $1 GROUP BY L1.exam_name ORDER BY L1.exam_name;
+                    ''' % self.eg_hosttable_prefix
+                    res = await connection.fetch(q, exam_id)
+                    self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
+                    if res:
+                        DS = [[x['l1_name'], x['l2_id'], x['l2_name']] for x in res]
+        self.write_api_response(DS)
+
+
+class MytestUpdateCOI(BaseHandler):
+    @authenticated
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        coi = self.sanitize_input(data['coi'])
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_%s_user_meta SET coi=$1 WHERE user_id=$2" % self.eg_hosttable_prefix
+                await connection.exacute(q, escape.json_encode(coi), self.current_user)
+                self.settings['log'].info(" ## DB_CALL: Updating COI in Mytest")
+        self.write_api_response(1)
+
+
+
 class PasswordUpdate(BaseHandler):
     @authenticated
     async def post(self):
@@ -1377,6 +1469,25 @@ class PasswordUpdate(BaseHandler):
                 else:
                     self.settings['log'].info(" >> Old password didn't match for user %s" % self.current_user)
                     return self.write_api_response(0)
+
+
+class MytestPackageInfos(BaseHandler):
+    async def get(self):
+        DS = []
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    SELECT EPT.txnid AS txnid, EPT.amount AS price, EPT.date_created as purchased_date, EEP.pack_name AS pack_name, EEP.validity AS validity, EEPWC.l5_test_count AS total_tests
+                    FROM eg_%s_payment_transactions AS EPT
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
+                    WHERE EPT.user_id = $1
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, self.current_user)
+        if res:
+            #[package_name, package_price, l5_count, parchased_date, validity, txnid]
+            DS = [[x['pack_name'], float(x['price']), x['total_tests'], str(x['purchased_date']), int(x['validity']), x['txnid']] for x in res]
+        self.write_api_response(DS)
 
 
 ###########################################################################################
@@ -3117,4 +3228,19 @@ class CurrentAffair(BaseHandler):
                 '''
             res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
+        self.write_api_response(data)
+
+
+class MytestUtils(BaseHandler):
+    async def get(self):
+        data = dict()
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT key_name, key_value 
+                FROM eg_utils_data 
+                WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
+                '''
+            res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
+        if res:
+            data = {x['key_name']: x['key_value'] for x in res}
         self.write_api_response(data)

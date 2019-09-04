@@ -1115,6 +1115,18 @@ CREATE TABLE eg_current_affair_tags (
 );
 '''
 
+
+eg_utils_data = '''
+CREATE TABLE eg_utils_data (
+    ID SERIAL NOT NULL,
+    key_name VARCHAR(64) NOT NULL,
+    key_value TEXT NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1184,6 +1196,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_group_payments)
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
+            await connection.execute(eg_utils_data)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
