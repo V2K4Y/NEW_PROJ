@@ -1,0 +1,1450 @@
+@font-face {
+  font-family: 'OpenSans-Semibold';
+  font-style: normal;
+  font-weight: 400;
+  src: url(../open-sans/OpenSans-Semibold.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 400;
+  src: url(../roboto/Roboto-Regular.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Roboto-Medium';
+  font-style: normal;
+  font-weight: 400;
+  src: url(../roboto/Roboto-Medium.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+.Mytest_View{
+  font-family: 'Roboto';
+  background: #f7f8fc;
+  padding: 45px 0;
+}
+.usrTS_tab {
+  background: #fff;
+  border: 1px solid #efefef;
+}
+.usrTS_tab button {
+  display: block;
+  background-color: inherit;
+  color: #333333;
+  padding: 11px 10px 11px 10px;
+  width: 100%;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 18px;
+  font-family: 'OpenSans-Semibold';
+  text-align: left;
+  border-left: 3px solid #fff;
+}
+.usrTS_tab button:hover, .usrTS_tab button.active {
+  border-left: 3px solid #e34e48;
+}
+.usrTS_Tab_links > .tabLink_icon {
+  display: inline-block;
+  background: url(../images/IconsBG.png) no-repeat;
+  overflow: hidden;
+  text-indent: -9999px;
+  text-align: left;
+  vertical-align: middle;
+  margin: 0 15px 0 0;
+  width: 35px;
+  height: 35px;
+}
+.usrTS_Tab_links.tabLink_Mtest > .tabLink_icon {
+  background-position: -8px -150px;
+}
+.usrTS_Tab_links.tabLink_MAttempted > .tabLink_icon {
+  background-position: -8px -80px;
+}
+.usrTS_Tab_links.tabLink_upExam > .tabLink_icon {
+  background-position: -8px -218px;
+}
+.usrTS_Tab_links.tabLink_Mpackages > .tabLink_icon {
+  background-position: -8px -8px;
+}
+.usrTS_Tab_links.tabLink_Maccount > .tabLink_icon {
+  background-position: -8px -285px;
+}
+
+/*.usrTS_Tab_links.tabLink_post:hover > .tabLink_icon,.usrTS_Tab_links.tabLink_post.active > .tabLink_icon{
+  background-position: -47px -13px;
+}
+*/
+
+.ts_MT_heading {
+  border: 1px solid #efefef;
+  background: #fff;
+  padding: 10px 15px 10px 15px;
+  margin: 0 0 20px 0;
+}
+.ts_MT_textH {
+  color: #3d3b3c;
+  margin: 0 0 10px 0;
+  font-family: 'OpenSans-Semibold';
+}
+.ts_MT_Ptext {
+  color: #888888;
+  font-size: 16px;
+  margin: 0 0 0 0;
+}
+.ts_MT_examTabs {
+    border: none;
+    margin: 0px 0px 20px 0;
+}
+.ts_MT_examTabs > li > a {
+  padding: 5px 12px;
+  margin-right: 14px;
+  color: #a5a5a5;
+  outline: none;
+  font-size: 22px;
+  border: none;
+  font-family: 'OpenSans-Semibold';
+}
+.ts_MT_examTabs > li.active > a, .ts_MT_examTabs > li > a:hover, 
+.ts_MT_examTabs > li > a:focus, .ts_MT_examTabs > li.active > a:hover, .ts_MT_examTabs > li.active > a:focus {
+  color: #333333;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid #e34e47;
+}
+.tsMt_exam_details {
+  border: 1px solid #efefef;
+  background: #fff;
+  padding: 10px 10px 10px 10px;
+  margin: 0 0 10px 0;
+  border-radius: 4px;
+}
+.tsMt_examLeft_p, .tsMt_examRight_p {
+  display: inline-block;
+  vertical-align: middle;
+}
+.tsMt_examLeft_p {
+  width: 74%;
+}
+.tsMt_examRight_p {
+  width: 24%;
+  padding-left: 10px;
+}
+.tsMt_tags {
+  list-style: none;
+  padding: 0 0 0 0;
+}
+.tsMt_tags li {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 3px 14px;
+  background: #eeeff3;
+  color: #a5a5a5;
+  border-radius: 4px;
+  font-size: 15px;
+}
+.tsMt_tags .tsmt_freeTag {
+  background: #fdecd8;
+  color: #f68e13;
+}
+.tsMt_examLeft_p h3 {
+  font-size: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 98%;
+  padding: 7px 0;
+  margin: 0 0 0 0;
+  font-family: 'Roboto-Medium';
+}
+.tsMt_examLeft_p p {
+  color: #888;
+  font-size: 16px;
+  margin: 0 0 0 0;
+}
+.tsMt_examRight_p {
+  text-align: center;
+}
+.tsMt_lang span {
+  display: inline-block;
+  height: 30px;
+  width: 30px;
+  background: #45c45d;
+  border-radius: 50px;
+  color: #fff;
+  font-size: 18px;
+  line-height: 30px;
+  margin-left: 5px;
+}
+.tsMt_startLink {
+  color: #44c25f;
+  border: 1px solid #44c25f;
+  border-radius: 4px;
+  padding: 3px 8px;
+  display: block;
+  font-size: 18px;
+  margin: 9px 0 9px 0;
+  text-decoration: none;
+  background: #eeffed;
+}
+.tsMt_re-start {
+  background: #feecea;
+  color: #e34e48;
+  border: 1px solid #e34e48;
+  padding: 3px 8px;
+}
+.tsMt_startLink:hover{
+  color: #44c25f;
+}
+.tsMt_re-start:hover {
+  color: #e34e48;
+}
+.tsMt_arrow {
+  text-align: right;
+}
+.tsMt_arrow .fa {
+    background-color: #f8f8f8;
+    padding: 7px 11px;
+    color: #989898;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    font-size: 23px;
+    cursor: pointer;
+}
+.tsMt_boughtPkg {
+  margin: 0 0 0 0;
+  border: 1px solid #e2e3e7;
+  border-radius: 0px;
+}
+.tsMt_boughtPkg .tsMt_examLeft_p h3 {
+  font-size: 24px;
+}
+.tsMt_boughtPkg .tsMt_examLeft_p p {
+  font-size: 18px;
+}
+.tsMt_SubCatgEaxm {
+  padding: 10px 9px 0 9px;
+  border: 1px solid #e2e3e7;
+  background: #f2f3f8;
+}
+
+.tsMt_upcomingTime {
+  padding: 7px 0 10px 0;
+}
+.tsMt_UpC_exam, .tsMt_UpC_Time {
+  display: inline-block;
+  vertical-align: middle;
+}
+.tsMt_UpC_exam {
+  width: 62%;
+}
+.tsMt_UpC_Time {
+  width: 37%;
+}
+.UpC_examH2 {
+  font-family: 'OpenSans-Semibold';
+  margin: 6px 0 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 98%;
+  padding: 4px 0;
+}
+.UpC_examH1 {
+  margin: 0 0 0px 0;
+  color: #484848;
+  font-size: 18px;
+  font-family: 'Roboto-Medium';
+}
+.UpC_examH1 .UpC_examTags {
+  background: #f3fdff;
+  color: #2dc6ff;
+  display: inline-block;
+  padding: 4px 9px;
+  font-size: 16px;
+  border-radius: 3px;
+  margin-left: 8px;
+}
+.UpC_examH1 .UpCtag_two {
+  background: #fcebd7;
+  color: #f58e17;
+}
+.UpC_examH1 .UpCtag_three {
+  background: #ffe5e4;
+  color: #e34e48;
+}
+.tsMt_Timer {
+  text-align: right;
+  margin: 0 0;
+}
+.tsMt_TimerBox {
+  display: inline-block;
+  color: #333333;
+  vertical-align: middle;
+  width: 56px;
+  border: 1px solid #f2f2f2;
+  border-radius: 3px;
+  padding: 13px 3px 8px 3px;
+  font-size: 31px;
+  line-height: 17px;
+  text-align: center;
+  font-family: 'Roboto-Medium';
+}
+.tsMt_Timer .Timer_Text {
+  font-size: 12px;
+}
+.upcomC_attLink {
+  background: #f6f6f6;
+  color: #999797;
+  border: 1px solid #eee;
+}
+.upcomC_attLink:hover{
+  color: #999797;                                                                                                                                                                                                                              
+}
+.tsMt_upcomeExam {
+  padding: 10px 0;
+}
+.tsMt_upcomeExam h3 {
+  font-size: 18px;
+}
+.tsMt_upcomeExam p {
+  font-size: 14px;
+}
+.upcomC_result {
+  color: #595f7f;
+  border: 1px solid #595f7f;
+  background: #f2f4ff;
+}
+.upcomC_result:hover{
+  color: #595f7f;
+}
+.Upc_exmView {
+  border: 1px solid #efefef;
+  background: #fff;
+  padding: 10px 15px 10px 15px;
+  margin: 0 0 10px 0;
+  border-radius: 4px;
+  position: relative;
+}
+.Upc_exmView::before {
+  content: '';
+  width: 3px;
+  bottom: 1px;
+  position: absolute;
+  left: 0px;
+  top: 1px;
+  background-color: #f68e15;
+}
+.exmView_Nob, .exmView_More {
+  display: inline-block;
+  vertical-align: middle;
+}
+.exmView_Nob {
+  width: 84%;
+}
+.exmView_More {
+  width: 14%;
+}
+.View_upC_exams {
+  font-family: 'OpenSans-Semibold';
+  margin: 0 0 0 0;
+  font-size: 20px;
+}
+.View_upC_exams span {
+  display: inline-block;
+  background: #fcebd7;
+  color: #f58e17;
+  border: 1px solid #fdb96a;
+  font-size: 16px;
+  padding: 3px 6px 3px 6px;
+  border-radius: 4px;
+  margin-left: 8px;
+}
+.usrM_rightPart {
+  /*margin: 0 -15px 0 -15px;*/
+}
+
+/*sidebar css start*/
+.Mtest_sidebar {
+  margin: 0 0px 0 0;
+}
+.Mtest_filterSlct {
+  border: 1px solid #efefef;
+  background: #fff;
+  padding: 10px 10px;
+  margin: 0 0 15px 0;
+}
+.MtestSearch .btn,.MtestSearch .form-control{
+  height: 43px;
+  font-size: 18px;
+}
+.MtestSearch .btn {
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+  border-right: none;
+  color: #a5a5a5;
+}
+.MtestSearch .form-control {
+  border-left: none;
+  box-shadow: unset;
+  border-top-right-radius: 0px;
+  border-bottom-right-radius: 0px;
+  font-style: italic;  
+}
+.MExamS_Tags {
+  list-style: none;
+  padding: 0 0 0 0;
+  margin: 12px 0 0 0;
+}
+.MExamS_Tags li {
+  position: relative;
+  background: #ecfafb;
+  width: auto;
+  display: inline-block;
+  margin: 5px 5px 5px 0;
+  text-align: center;
+  color: #484a49;
+  font-size: 16px;
+  padding: 2px 23px 2px 11px;
+  border-radius: 50px;
+  border: 1px solid #2bc5fb;
+  cursor: pointer;
+}
+.MExamS_Tags li .MExamS_cross {
+  display: inline-block;
+  padding: 6px 0 5px 10px;
+  font-size: 16px;
+  line-height: 10px;
+  position: absolute;
+  right: 8px;
+}
+.ExamS_Multiple,.MExamS_Tags li,.mtSt_addExam,.mtStCount_heading{
+  font-family: 'OpenSans-Semibold';
+}
+.MExamS_moreSelect {
+  margin: 15px 0 0 0;
+}
+.ExamS_Multiple {
+    display: block;
+    position: relative;
+    padding-left: 29px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    font-weight: normal;
+    color: #333333;
+}
+.cnfrm_text_Ts {
+  position: absolute;
+  top: 0px;
+  left: 0;
+  height: 20px;
+  width: 21px;
+  border-radius: 4px;
+  border: 1px solid #dbdbdb;
+}
+.ExamS_Multiple input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+.ExamS_Multiple:hover input ~ .cnfrm_text_Ts {
+    background-color: #ccc;
+}
+.ExamS_Multiple .cnfrm_text_Ts::after {
+    left: 7px;
+    top: 2px;
+    width: 7px;
+    height: 12px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+.cnfrm_text_Ts::after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+.ExamS_Multiple input:checked ~ .cnfrm_text_Ts::after {
+    display: block;
+}
+.ExamS_Multiple input:checked ~ .cnfrm_text_Ts {
+    background-color: #2dc6ff;
+     border: 1px solid #2dc6ff;
+}
+.mtSt_addExam {
+  color: #2a7df3;
+  text-decoration: underline;
+}
+.mtStCount_heading {
+  margin: 0px 0 12px 0;
+  color: #333333;
+}
+.mtStCount_heading span {
+  display: inline-block;
+  transform: translateY(5px);
+}
+.Count_nobLeft, .Count_nobRight {
+  display: inline-block;
+  vertical-align: middle;
+}
+.Count_nobLeft {
+  width: 20%;
+}
+.Count_nobRight {
+  width: 78%;
+  padding-left: 5px;
+}
+.Mtest_Count_nob {
+  padding: 5px 0;
+}
+.mtSt_bottom_line {
+  height: 1px;
+  background: #ededed;
+  margin: 10px -10px 10px;
+}
+.Count_nobRight h3 {
+  margin: 0 0 0 0;
+  font-size: 26px;
+  color: #343434;
+  font-family: 'Roboto-Medium';
+}
+.Count_nobRight p {
+  color: #333333;
+  margin: 0 0 0 0;
+}
+.trend_Details h3 {
+  font-size: 16px;
+  font-family: 'OpenSans-Semibold';
+}
+.trend_Details > p {
+  font-size: 13px;
+  margin: 3px 0 0 0;
+}
+.trend_Details > p span {
+  color: #a4a4a4;
+}
+.MtestInvite_blog {
+  text-align: center;
+}
+.MtestInvite_blog img {
+  margin: 6px auto 10px;
+}
+.inviteText_1, .inviteText_2 {
+  font-size: 18px;
+  margin: 0;
+  font-family: 'Roboto-Medium';
+}
+.inviteText_1 {
+  color: #333333; 
+}
+.inviteText_2 {
+  color: #a2a2a2;
+}
+.MtestInvite_blog .form-control {
+  box-shadow: unset;
+  border-radius: 0px;
+  margin: 15px 0 15px 0;
+  height: 45px;
+  background: #fafafc;
+  font-style: italic;
+  font-size: 16px;
+}
+.MtestInvite_blog .btn {
+  color: #fff;
+  background: #2ec5fe;
+  border: 1px solid #2ec5fe;
+  font-family: 'OpenSans-Semibold';
+  display: block;
+  width: 100%;
+  font-size: 20px;
+}
+.MtestInvite_blog .btn:hover{
+  background: #25a9db;
+}
+/*sidebar css end*/
+
+/*modal css start*/
+.usrMT_modal { 
+  display: none; 
+  position: fixed; 
+  z-index: 99; 
+  left: 0; 
+  top: 0; 
+  width: 100%; 
+  height: 100%; 
+  overflow: auto; 
+  background-color: rgb(0, 0, 0); 
+  background-color: rgba(0, 0, 0, 0.4); 
+  padding-top: 60px; 
+}   
+.usrMT_modal-content {
+background-color: #fefefe;
+margin: 110px auto 0px;
+border: 1px solid #888;
+width: 600px;
+border-radius: 6px;
+position: relative;
+}
+.usrMT_close {
+position: absolute;
+right: 15px;
+top: 0px;
+color: #000;
+font-size: 27px;
+font-weight: bold;
+cursor: pointer;
+} 
+.usrMT_close:hover, 
+.usrMT_close:focus { 
+  color: #343b67; 
+  cursor: pointer; 
+}
+.usrMT_exam_multiple [type="checkbox"] {
+border: 0; 
+clip: rect(0 0 0 0); 
+height: 1px; margin: -1px; 
+overflow: hidden; 
+padding: 0; 
+position: absolute; 
+width: 1px;
+} 
+.usrMT_exam_multiple .usrMT_examNameS:hover {
+background: #f5f9ff;
+} 
+.usrMT_exam_multiple .usrMT_examNameS {
+cursor: pointer;
+font-weight: normal;
+font-family: OpenSans-Semibold;
+width: 100%;
+border-radius: 4px;
+padding: 9px 8px;
+position: relative;
+display: block;
+word-break: break-word;
+margin: 0 0 16px 0;
+}
+.usrMT_exam_multiple [type="checkbox"] + span::before {
+right: 4px;
+top: 3px;
+content: "";
+position: absolute;
+border-radius: 50%;
+color: #000;
+height: 30px;
+width: 30px;
+background: #fff;
+display: none;
+text-align: center;
+}
+.usrMT_exam_multiple [type="checkbox"]:checked + span::before {
+  background: url(../images/tick.png) no-repeat !important;
+  color: #fff;
+  display: block;  
+}
+.usrMT_exam_multiple [type="checkbox"]:checked + .usrMT_exam_multiple .usrMT_examNameS:before{
+ border: 1px solid #fb8112; 
+}
+.usrMT_exam_multiple input:checked + .usrMT_exam_multiple .usrMT_examNameS {
+color: red;
+}
+.usrMT_modal-header {
+padding: 20px 25px;
+}
+.usrMT_MheaderLeft h3 {
+margin: 6px 6px 0 0;
+color: #282828;
+font-size: 29px;
+font-family: 'Roboto-Medium';
+}
+.usrMT_exam_multiple {
+padding: 0px 30px 15px;
+overflow: auto;
+position: relative;
+height: calc(514px - 61px);
+max-height: unset;
+min-height: unset;
+}
+.usrMT_MheaderLeft {
+width: 100%;
+}
+.chk_exams {
+display: block;
+}
+.chk_examsImg,.chk_examsNameDesp{
+display: inline-block;
+vertical-align: middle;
+}
+.chk_examsImg {
+width: 20%;
+}
+.chk_examsNameDesp {
+width: 78%;  
+}
+.chk_examsMain {
+font-size: 20px;
+margin: 0;
+font-family: 'Roboto-Medium';
+color: #343b67;
+}
+.chk_SubExams {
+color: #6c7187;
+font-size: 16px;
+margin: 0;
+}
+.chk_examsImg img {
+height: 57px;
+margin: 0px auto 0px;
+}
+.chk_SubExams a {
+color: #7a9bd1;
+text-decoration: underline;
+}
+.usrMT_selArrow {
+  display: inline-block;
+  vertical-align: middle;
+}
+.chk_examsImg {
+width: 18%;
+}
+.chk_examsNameDesp {
+width: 76%;
+}
+.usrMT_selArrow{
+width: 4%;
+text-align: center;
+}
+.usrMT_selArrow .fa {
+font-size: 41px;
+color: #343b67;
+}
+.PrepExam_first .MtestSearch {
+margin: 7px 0 26px 0;
+}
+.PrepExam_first .MtestSearch .btn {
+border-top-left-radius: 5px;
+border-bottom-left-radius: 5px;
+}
+.PrepExam_first .MtestSearch .form-control {
+border-top-right-radius: 5px;
+border-bottom-right-radius: 5px;
+}
+.PrepExam_first .MtestSearch .btn, .PrepExam_first .MtestSearch .form-control {
+height: 50px;
+}
+.PrepExam_first .MtestSearch .form-control:focus {
+border-color: #ccc;
+}
+.chk_examsMain .fa {
+margin-right: 10px;
+}
+.chk_examsMain {
+cursor: pointer;
+}
+.prepExamTags ul {
+list-style: none;
+padding: 0px 0 0 0px;
+margin: 8px 0 0px 0;
+}
+.prepExamTags ul li {
+width: 130px;
+border-radius: 50px;
+padding: 6px 10px 6px 10px;
+color: #495271;
+border: 1px solid #495271;
+text-align: center;
+display: inline-block;
+margin: 8px 6px 8px 0px;
+cursor: pointer;
+}
+.prepExamTags ul li .ExamNameTag,.prepExamTags ul li .TagIcon{
+display: inline-block;
+vertical-align: middle;
+}
+.prepExamTags ul li .ExamNameTag {
+width: 80%;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+font-size: 18px;
+}
+.prepExamTags ul li .TagIcon {
+width: 15%; 
+}
+.prepExamTags ul .prepExmSelect {
+background: #495271;
+color: #fff;
+}
+.PrepFixedBtn {
+padding: 12px 10px 12px 10px;
+position: absolute;
+text-align: center;
+box-shadow: 0px 0px 3px #e6e3e3;
+width: 100%;
+margin: 0px 0px 0px 0px;
+z-index: 99;
+background: #fff;
+bottom: -61px;
+}
+.PrepFixedBtn .btn {
+background: #e54d48;
+color: #fff;
+font-family: 'OpenSans-Semibold';
+font-size: 20px;
+}
+.PrepExam_Second {
+margin: 0 0 10px 0;
+}
+@media (min-width: 280px) and (max-width: 767px) {
+.usrMT_modal-content {
+  margin: 35px auto 0px;
+  width: 95%;
+}
+.usrMT_MheaderLeft h3 {
+  font-size: 18px;
+}
+.usrMT_modal-header {
+  padding: 10px 15px 15px;
+  margin: 15px 0 0 0;
+}
+.usrMT_close {
+  right: 9px;
+  top: -3px;
+  color: #000;
+  font-size: 27px;
+}
+.usrMT_exam_multiple {
+  padding: 0px 15px 15px;
+}
+.usrMT_exam_multiple .usrMT_examNameS {
+  padding: 10px 11px;
+}
+.chk_examsImg img {
+  height: 40px;
+}
+.chk_examsMain {
+  font-size: 18px;
+}
+.usrMT_RightSide_Bar {
+  margin-top: 7px;
+}
+.PrepExam_first .MtestSearch {
+  margin: 10px 0 10px 0;
+}
+.PrepExam_first .MtestSearch .btn, .PrepExam_first .MtestSearch .form-control {
+  height: 39px;
+}
+.usrMT_selArrow .fa {
+  font-size: 24px;
+}
+.usrMT_selArrow {
+  width: 3%;
+}
+.usrMT_exam_multiple {
+  height: calc(412px - 61px);
+}
+.prepExamTags ul li .ExamNameTag {
+  font-size: 16px;
+}
+.prepExamTags ul li {
+  width: 95px;
+  padding: 4px 8px 4px 7px;
+}
+.PrepFixedBtn .btn {
+  font-size: 15px;
+}
+.PrepFixedBtn {
+  bottom: -55px;
+}
+.chk_SubExams {
+  font-size: 14px;
+}
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+.usrMT_modal-content {
+  margin: 56px auto 0px;
+}
+}
+/*modal css end*/
+
+.usrMT_leftSide_Bar, .usrMT_RightSide_Bar {
+  width: 23%;
+}
+.usrMT_centerDiv {
+  width: 54%;
+}
+.MT-PkgDetails,.Upc_viewList1 {
+  width: 48%;
+  display: inline-block;
+  margin: 0 4px 0 4px;
+}
+.MT-PkgDetails .tsMt_exam_details {
+  box-shadow: 0 4px 8px 0 rgba(215, 214, 214, 0.11), 0 6px 20px 0 rgba(189, 189, 189, 0.2);
+  position: relative;
+}
+.MT-PkgDetails .tsMt_exam_details::before,.MT-PkgDetails .tsMt_exam_details::after{
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 10px;
+  z-index: 99;
+  background: url(../images/zig_zag_line.png) repeat;
+  display: block;
+}
+.MT-PkgDetails .tsMt_exam_details::before {  
+  top: -6px;
+  right: 0px;
+}
+.MT-PkgDetails .tsMt_exam_details::after {
+  bottom: -7px;
+  right: 0px;
+  -webkit-transform: rotate(180deg);
+  -moz-transform: rotate(180deg);
+}
+.ts_MTpkg_table {
+  width: 100%;
+  font-family: 'OpenSans-Semibold';
+}
+.ts_MTpkg_table > tbody > tr > td {
+  padding: 4px 0;
+  font-size: 14px;
+  word-break: break-all;
+}
+.ts_MTpkg_table {
+  width: 100%;
+  font-family: 'OpenSans-Semibold';
+  margin: 10px 0 0 0;
+}
+.pkgPrint_btn {
+  display: block;
+  margin: 16px auto 12px;
+  color: #4b5173;
+  font-size: 18px;
+  background: #f9faff;
+  border: 1px solid #c0c6ec;
+}
+.MT-PkgDetails .ts_MT_Ptext {
+  color: #3d3b3c;
+  font-size: 26px;
+}
+.tsMt_exam_details .ts_MT_Pkgnob,.MT-PkgDetails .ts_MT_Ptext{
+  font-family: 'Roboto-Medium';
+}
+.tsMt_exam_details .ts_MT_Pkgnob {
+  color: #a4a4a4;
+}
+.Upc_viewList1 {
+  margin: 25px 4px 0 4px;
+}
+.Upc_viewTags {
+  display: inline-block;
+  background: #eff0f4;
+  color: #a3a4a6;
+  padding: 2px 13px;
+  border-radius: 50px;
+}
+.Upc_viewList1 .ts_Upc_date {
+  color: #343434;
+  font-family: 'OpenSans-Semibold';
+}
+.Upc_viewList1 .ts_Upc_date .fa {
+  color: #c8c8c8;
+}
+.tsMT_profileEdit img {
+  height: 85px;
+  width: 85px;
+  max-width: 68%;
+  border-radius: 50%;
+  margin: 0px auto 0px;
+}
+.tsMT_profileEdit input[type="file"] {
+  display: none;
+}
+.custom-file-upload {
+  padding: 5px 16px;
+  cursor: pointer;
+  background: #066ef3;
+  color: #fff;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.16);
+  font-weight: normal;
+  font-size: 16px;
+  display: inline-block;
+  margin: 11px 0 0 0;
+  border-radius: 4px;
+  font-family: 'OpenSans-Semibold';
+}
+.tsMT_EditForm {
+  margin: 30px 0 0 0;
+  padding: 0 0 0 0;
+}
+.usrS_MT_inputs {
+  margin: 0 0 20px 0;
+}
+.usrS_MT_inputs label {
+  font-weight: normal;
+  display: block;
+  color: #262626;
+  font-size: 20px;
+}
+.usrS_MT_inputs .form-control {
+  border: 1px solid #c8c8c8;
+  box-shadow: unset;
+  border-radius: 3px;
+  height: 46px;
+  color: #959595;
+  font-size: 18px;
+}
+.usrS_MT_inputs .form-control:focus {
+  background: #fff;
+  border: 1px solid #497ee8;
+  color: #272727;
+}
+.usrS_MT_textArea .form-control {
+  height: auto;
+  max-width: 100%;
+}
+.usrS_MT_select2 .select2.select2-container {
+  max-width: 100%;
+  min-width: 100%;
+}
+.usrS_MT_select2 .select2-selection.select2-selection--single, .usrS_MT_select2 .select2-selection.select2-selection--multiple {
+  border-radius: 3px;
+  border: 1px solid #c8c8c8;
+}
+.usrS_MT_select2 .select2-selection.select2-selection--single {
+  height: 46px;
+}
+.usrS_MT_select2 .select2-selection.select2-selection--multiple {
+  height: 70px;
+  overflow: auto;
+  border: 1px solid #c8c8c8 !important;
+}
+.usrS_MT_select2 .select2-container--default .select2-selection--single .select2-selection__rendered {
+  line-height: 42px;
+  font-size: 18px;
+  color: #959595;
+}
+.usrS_MT_select2 .select2-selection.select2-selection--multiple {
+  font-size: 16px;
+  color: #959595;
+}
+.usrS_MT_select2 .select2-container--default .select2-search--inline .select2-search__field {
+    width: 100% !important;
+    font-style: italic;
+    font-size: 18px;
+    color: #828282;
+}
+.usrS_MT_select2 .select2-selection__choice {
+  background-color: #f3fdff !important;
+  color: #30c5ff;
+  padding: 5px 8px !important;
+  border: 1px solid #30c5ff !important;
+  border-radius: 50px !important;
+}
+.usrS_MT_select2 .select2-selection__choice__remove {
+  color: #2ec5fe !important;
+}
+.usrS_MT_select2 .select2-container--default .select2-selection--single .select2-selection__arrow b,
+.usrS_MT_select2  .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b
+ {
+  padding: 3px;
+  pointer-events: none;
+  border: solid #a4a3a3;
+  border-width: 0 1px 1px 0;
+  display: inline-block;
+  transform: rotate(45deg);
+  -webkit-transform: rotate(45deg);
+  height: 12px;
+  position: absolute;
+  width: 12px;
+  margin-left: -17px;
+  margin-top: -2px;
+}
+.usrS_MTEdit_link {
+  text-align: right;
+}
+.usrS_MT_formBtn {
+  font-size: 21px;
+  padding: 10px 23px;
+  margin: 0px 18px 21px 0;
+}
+.usrS_MT_Discard {
+  background: #fff;
+  color: #a4a4a4;
+  border: 1px solid #a4a4a4;
+}
+.usrS_MT_Discard:hover {
+  background: #e3e5e8;
+  color: #8e8c8c;
+}
+.usrS_MT_Update {
+  color: #fff;
+  background: #5dd750;
+}
+.usrS_MT_Update:hover {
+  color: #fff;
+  background: #58bf4d
+}
+.Mtst_trendExm img {
+  max-width: 85%;
+}
+.MTSt_downloadApp {
+  padding: 20px 20px;
+  margin: 18px 0;
+}
+.MTSt_downloadApp a {
+  display: block;
+  margin: 20px 0 0 0;
+}
+.MTSt_downloadApp .ts_MT_Ptext span {
+  color: #f7553c;
+}
+.Mtest_MobileFilter{
+    display: none;
+}
+@media (min-width: 1440px) and (max-width: 2000px) {
+  .usrMT_widthD {
+    width: 1400px;
+  }
+}
+@media (min-width: 1250px) and (max-width: 1439px) {
+  .usrMT_widthD {
+    width: 1200px;
+  }
+}
+
+@media (min-width: 280px) and (max-width: 767px) {
+  .usrMT_leftSide_Bar {
+    /*display: none;*/
+  }
+  .usrMT_centerDiv,.usrMT_RightSide_Bar{
+    padding: 0 10px;
+  }
+  .usrMT_centerDiv {
+    width: 100%;
+  }
+  .usrMT_leftSide_Bar, .usrMT_RightSide_Bar {
+    width: 100%;
+  }
+  .usrM_rightPart {
+    margin: 14px 0px 0 0px;
+  }
+  .mtStCount_heading,.ts_MT_textH,.tsMt_boughtPkg .tsMt_examLeft_p h3{
+    font-size: 20px;
+  }
+  .ts_MT_textH {
+    margin: 0 0 7px 0;
+  }
+  .ts_MT_examTabs > li > a {
+    padding: 4px 6px;
+    margin-right: 2px;
+  }
+  .tsMt_examLeft_p p ,.ts_MT_examTabs > li > a,.chk_SubExams {
+    font-size: 14px;
+  }
+  .tsMt_startLink {
+    padding: 3px 4px;
+    font-size: 14px;
+  }
+  .tsMt_examLeft_p {
+    width: 71%;
+  }
+  .tsMt_examRight_p {
+    width: 27%;
+    padding-left: 4px;
+  }
+  .Count_nobRight h3,.View_upC_exams ,.tsMt_examLeft_p h3,.MT-PkgDetails .ts_MT_Ptext{
+    font-size: 18px;
+  }
+  .tsMt_upcomingTime {
+    padding: 4px 0 4px 0;
+  }
+  .View_upC_exams span ,.MExamS_Tags li,.ExamS_Multiple{
+      font-size: 14px;
+  }
+  .UpC_examH1 {
+    font-size: 13px;
+  }
+  .UpC_examH1 .UpC_examTags {
+    padding: 4px 3px;
+    font-size: 12px;
+    margin-left: 1px;
+  }
+  .tsMt_TimerBox {
+    width: 30px;
+    padding: 8px 3px 4px 3px;
+    font-size: 14px;
+    line-height: 10px;
+  }
+  .tsMt_Timer .Timer_Text {
+    font-size: 8px;
+  }
+  .UpC_examH2 {
+    font-size: 16px;
+  }
+  .tsMt_arrow .fa {
+    padding: 5px 8px;
+    font-size: 19px;
+  }
+  .usrMT_modal-content {
+    margin: 35px auto 0px;
+    width: 95%;
+  }
+  .usrMT_MheaderLeft h3 {
+    font-size: 18px;
+  }
+  .usrMT_modal-header {
+    padding: 10px 15px 15px;
+    margin: 15px 0 0 0;
+  }
+  .usrMT_close {
+    right: 9px;
+    top: -3px;
+    color: #000;
+    font-size: 27px;
+  }
+  .usrMT_exam_multiple {
+    padding: 0px 15px 15px;
+  }
+  .usrMT_exam_multiple .usrMT_examNameS {
+    padding: 10px 11px;
+  }
+  .chk_examsImg img {
+    height: 40px;
+  }
+  .chk_examsMain {
+    font-size: 18px;
+  }
+  .usrMT_RightSide_Bar {
+    margin-top: 7px;
+  }
+  .MT-PkgDetails, .Upc_viewList1 {
+    width: 100%;
+  }
+  .usrS_MT_inputs label,.usrS_MT_inputs .form-control {
+    font-size: 16px;
+  }
+  .usrS_MT_select2 .select2-selection.select2-selection--single,.usrS_MT_inputs .form-control {
+    height: 38px;
+  }
+  .usrS_MT_inputs {
+    margin: 0 0 0px 0;
+  }
+  .usrS_MT_select2 .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 36px;
+    font-size: 16px;
+  }
+  .usrS_MT_inputs input[type="date"].form-control{
+    line-height: 24px;
+  }
+  .usrS_MT_select2 .select2-container--default .select2-selection--single .select2-selection__arrow b, 
+  .usrS_MT_select2 .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    margin-top: -5px;
+  }
+  .usrS_MT_formBtn {
+    font-size: 14px;
+    padding: 8px 12px;
+    margin: 7px 4px 21px 0;
+  }
+  .usrS_MT_select2 .select2-container--default .select2-search--inline .select2-search__field {
+      font-size: 16px;
+      color: #828282;
+  }
+  .Mtest_DeskTopFilter{
+    display: none;
+  }
+  .Mtest_MobileFilter{
+    display: block;
+  }
+  .Mb_filterOpen {
+    color: #333333;
+    font-family: 'OpenSans-Semibold';
+    font-size: 16px;
+    cursor: pointer;
+    margin: 0 0 0 0;
+  }
+  .Mb_filterOpen .Mb_filterArrow {
+    float: right;
+  }
+  #target{
+    display: none;
+  }
+  .MtestSearch {
+    margin: 10px 0 0 0;
+  }
+  .MtestSearch .btn, .MtestSearch .form-control {
+    height: 35px;
+    font-size: 16px;
+  }
+}
+@media only screen  and (min-device-width: 768px) and (max-device-width: 1024px) and (orientation: portrait) 
+  and (-webkit-min-device-pixel-ratio: 1) {
+    .usrMT_leftSide_Bar {
+      width: 30%;
+    }
+    .usrMT_centerDiv {
+      width: 70%;
+    }
+    .usrMT_RightSide_Bar {
+      width: 100%;
+      margin-top: 25px;
+    }
+    .usrMT_modal-content {
+      width: 685px;
+    }
+    .Count_nobLeft img {
+      margin: 0px auto;
+    }
+    .usrTS_tab button {
+      font-size: 16px;
+      padding: 11px 6px 11px 6px;
+    }
+    .ts_MT_examTabs > li > a {
+      font-size: 19px;
+    }
+    .usrTS_Tab_links > .tabLink_icon {
+      margin: 0 8px 0 0;
+    }
+    .usrM_rightPart {
+      margin: 0 -10px 0 -15px;
+    }
+    .tsMt_examLeft_p h3,.MT-PkgDetails .ts_MT_Ptext {
+      font-size: 20px;
+    }
+    .tsMt_boughtPkg .tsMt_examLeft_p h3,.UpC_examH2 {
+      font-size: 22px;
+    }
+    .tsMt_examLeft_p p {
+      font-size: 14px;
+    }
+    .tsMt_startLink,.UpC_examH1 {
+      font-size: 16px;
+    }
+    .tsMt_TimerBox {
+      width: 50px;
+      padding: 8px 3px 5px 3px;
+      font-size: 23px;
+    }
+    .usrS_MT_formBtn {
+      font-size: 16px;
+      padding: 7px 16px;
+    }
+}
+@media only screen and (min-device-width: 768px) and (max-device-width: 1024px) and (orientation: landscape) 
+  and (-webkit-min-device-pixel-ratio: 1) {
+    .usrMT_modal-content {
+      margin: 61px auto 0px;
+    }
+    .Count_nobRight {
+      width: 76%;
+    }
+    .MExamS_Tags li {
+      font-size: 13px;
+    }
+    .usrTS_tab button {
+      font-size: 16px;
+      padding: 11px 6px 11px 6px;
+    }
+    .usrM_rightPart {
+      margin: 0 -10px 0 -15px;
+    }
+    .tsMt_examLeft_p h3,.MT-PkgDetails .ts_MT_Ptext {
+      font-size: 20px;
+    }
+    .tsMt_boughtPkg .tsMt_examLeft_p h3,.UpC_examH2 {
+      font-size: 22px;
+    }
+    .tsMt_examLeft_p p {
+      font-size: 14px;
+    }
+    .tsMt_startLink,.UpC_examH1 {
+      font-size: 16px;
+    }
+    .tsMt_TimerBox {
+      width: 50px;
+      padding: 8px 3px 5px 3px;
+      font-size: 23px;
+    }
+    .ts_MT_examTabs > li > a {
+        font-size: 19px;
+    }
+    .usrS_MT_formBtn {
+      font-size: 16px;
+      padding: 7px 16px;
+    }
+    .usrS_MT_inputs {
+      margin: 0 0 7px 0;
+    }
+}
+@media only screen and (min-device-width: 1024px) and (max-device-width: 1366px) and (orientation: portrait)
+  and (-webkit-min-device-pixel-ratio: 1) {
+    .usrMT_leftSide_Bar, .usrMT_RightSide_Bar {
+        width: 23%;
+    }
+    .usrMT_centerDiv {
+      width: 54%;
+    }
+    .usrMT_RightSide_Bar {
+      margin-top: 0px;
+    }
+    .Count_nobRight {
+      width: 76%;
+    }
+    .MExamS_Tags li {
+      font-size: 13px;
+    }
+    .usrMT_widthD {
+      width: 1014px;
+    }
+    .usrS_MT_inputs {
+      margin: 0 0 7px 0;
+    }
+}
+@media only screen and (min-device-width: 1025px) and (max-device-width: 1366px) and (orientation: landscape)
+  and (-webkit-min-device-pixel-ratio: 1) {
+    .usrMT_widthD {
+        width: 1220px;
+    }
+    .usrMT_centerDiv {
+        width: 56%;
+    }
+    .usrMT_leftSide_Bar,.usrMT_RightSide_Bar {
+      width: 22%;
+    }
+}
+@media (min-width: 1026px) and (max-width: 1200px) {
+  .usrMT_widthD {
+    width: 1020px;
+  }
+  .usrTS_tab button,.MExamS_Tags li {
+    font-size: 14px;
+  }
+  .usrTS_Tab_links > .tabLink_icon {
+    margin: 0 8px 0 0;
+  }
+  .tsMt_TimerBox {
+    width: 48px;
+    padding: 9px 3px 5px 3px;
+    font-size: 23px;
+  }
+  .Count_nobRight {
+    width: 76%;
+  }
+}
+.Mt_Pkg_open{
+  display: none;
+ }
+ #load_more_test {
+  background: #f1f1f1;
+  text-align: center;
+  padding: 9px 0;
+}
