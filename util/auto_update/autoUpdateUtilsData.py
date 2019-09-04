@@ -59,7 +59,7 @@ async def main(first_time):
                             trending_l2s.append(trending_l2)
                     if first_time:
                         q = '''
-                            INSERT INTO eg_utils_data (origin_wl_id, key_name, key_value)
+                            INSERT INTO eg_cached_data_per_portal (origin_wl_id, key_name, key_value)
                             VALUES
                                 ($1, 'total_tests', $2),
                                 ($1, 'total_exams', $3),
@@ -69,7 +69,7 @@ async def main(first_time):
                         await connection.execute(q, wid, str(total_exam_tests['total_tests']), str(total_exam_tests['total_exams']), str(questions), json.dumps(trending_l2s))
                     else:
                         q = '''
-                            UPDATE eg_utils_data AS EUD
+                            UPDATE eg_cached_data_per_portal AS EUD
                             SET key_value = T.key_value
                             FROM (VALUES
                                 ('total_tests', $1),

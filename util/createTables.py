@@ -1118,13 +1118,13 @@ CREATE TABLE eg_current_affair_tags (
 '''
 Stores each portal's meta like total_tests, total_exams, total_questions_attempted e.t.c which are updated daily
 The available keys are
-    • total_tests:              L5 count
-    • total_exams:              L2 count
-    • total_question_attempted: Total count of questions derived from eg_tests and eg_user_report table
-    • trending_l2s:             Top 10 L2s with name, attempted no and image derived from eg_user_report
+    • total_tests              : L5 count
+    • total_exams              : L2 count
+    • total_question_attempted : Total count of questions derived from eg_tests and eg_user_report table
+    • trending_l2s             : Top 10 L2s with name, attempted no and image derived from eg_user_report
 '''
-eg_utils_data = '''
-CREATE TABLE eg_utils_data (
+eg_cached_data_per_portal = '''
+CREATE TABLE eg_cached_data_per_portal (
     ID SERIAL NOT NULL,
     key_name VARCHAR(64) NOT NULL,
     key_value TEXT NOT NULL,
@@ -1203,7 +1203,7 @@ async def addMainTables(pool):
             await connection.execute(eg_coupon_group_payments)
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
-            await connection.execute(eg_utils_data)
+            await connection.execute(eg_cached_data_per_portal)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:

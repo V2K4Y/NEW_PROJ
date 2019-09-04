@@ -1553,7 +1553,7 @@ class UserProfileHandler(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT key_name, key_value 
-                    FROM eg_utils_data 
+                    FROM eg_cached_data_per_portal 
                     WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
                     '''
                 res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
