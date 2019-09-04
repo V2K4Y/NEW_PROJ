@@ -53,8 +53,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
             # User Profile
-            (r"/api/v1/userprofile", handlers.api.UserProfileHandler),
-            (r"/api/v1/get_update_coi", handlers.api.GetUpdateCOI),
+            (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
+            (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
             # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),
