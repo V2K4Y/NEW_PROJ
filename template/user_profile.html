@@ -12,7 +12,7 @@
 
 	<div class="Mytest_View" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
 	
-		<div ng-show="ajaxLoading" class="update_loading update_loadings">
+		<div ng-show="ajaxLoading" class="update_loading">
 					<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 			</div>
 		<div class="container usrMT_widthD">
@@ -430,7 +430,7 @@
 					    	<!-- <div class="mtSt_bottom_line"></div> -->
 					    	<div class="Mtest_Count_nob Mtst_trendExm" ng-repeat="tr in trendingEx">
 					    		<div class="Count_nobLeft">
-					    			<img ng-src="{{!tr.image}}" class="img-responsive" alt="Trends">
+					    			<img src="{{!tr.image}}" class="img-responsive" alt="Trends">
 					    		</div>
 					    		<div class="Count_nobRight trend_Details">
 					    			<h3 ng-bind="tr.name"></h3>
@@ -451,9 +451,9 @@
 				</div>
 			</div>
 			<!-- modal start -->
-			<!-- <div id="exam_preP_Modal" class="usrMT_modal"> 
+			<div id="exam_preP_Modal" class="usrMT_modal"> 
 					<div class="usrMT_modal-content animate">
-						<span onclick="document.getElementById('exam_preP_Modal').style.display='none'" class="usrMT_close" title="Close Modal">×</span> 
+						<!-- <span onclick="document.getElementById('exam_preP_Modal').style.display='none'" class="usrMT_close" title="Close Modal">×</span>  -->
 						<div class="exmSlt_blockFirst" >
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
@@ -568,11 +568,12 @@
 							<button class="btn center-block">Add Exams</button>
 						</div>
 					</div> 
-				</div>  -->
+				</div> 
 			<!-- modal end -->
 			
 		</div>
-	</div>	
+	</div>
+<script src="js/select2.full.min.js"></script>	
 <script type="text/javascript">
 	function openActivity(evt, cityName) {
   	var i, tabcontent, tablinks;

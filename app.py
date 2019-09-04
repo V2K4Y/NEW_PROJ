@@ -20,7 +20,6 @@ class Application(tornado.web.Application):
             (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
             (r"/tests/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L2Single),
             (r"/testapp/(\d+)", handlers.common.TestApp),
-            (r"/my_profile", handlers.common.MyProfile),
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
             (r"/my_report/\d+/(\d+)", handlers.common.MyReport),
