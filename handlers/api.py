@@ -1396,6 +1396,9 @@ class UserProfileHandler(BaseHandler):
             • myaccount: Get user_profile details
             • live_data: Get total_tests, total_exams, total_questions_attempted and trending_l2s
         '''
+        # The output will be the as follows
+        #   page = 1: The collection of attempted test, package bought and free tests
+        #   page > 1: Only the remaining attempted tests limit to 10
         action = self.get_argument('action', None)
         if action == 'mytest':
             attempted_count = 0
@@ -1417,8 +1420,8 @@ class UserProfileHandler(BaseHandler):
                 user_attempted_tests = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
 
-                # Because we are using the same API call for serving packages bought, test-given, and offline purchase,
-                # except for page 1, "packages bought" & "offline purchase" don't have pagination. Hence no need to compute again on them.
+                # Because we are using the same API call for serving packages bought, test-given, and free tests,
+                # except for page 1, "packages bought" & "free tests" don't have pagination. Hence no need to compute again on them.
                 if page_no == 1:
                     # Get total no of tests given by user
                     q = '''
@@ -1447,6 +1450,7 @@ class UserProfileHandler(BaseHandler):
                     q = "SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2" % self.eg_hosttable_prefix
                     res = await connection.fetchval(q, 'coi', self.current_user)
                     if res:
+                        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
                         exam_ids = escape.json_decode(res)
                         q = '''
                             SELECT L0.exam_name AS l0_name, L2.id AS l2_id, l5.id AS test_id, L5.test_name AS test_name, L5.sect_data AS sect_data, L5.duration AS test_duration, ETM.lang_supported AS lang_supported
@@ -1457,9 +1461,9 @@ class UserProfileHandler(BaseHandler):
                             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
                             INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                             INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                            WHERE L2.ID = ANY($1::int[]) AND ETM.test_free
+                            WHERE L2.ID = ANY($1::int[]) AND L4.origin_wl_id = ANY($2::int[]) AND ETM.test_free
                             ''' % (self.eg_hosttable_prefix)
-                        free_tests = await connection.fetch(q, exam_ids)
+                        free_tests = await connection.fetch(q, exam_ids, allowed_origin_wl_ids)
 
             # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
             attemped_ds = []

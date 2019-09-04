@@ -1117,6 +1117,11 @@ CREATE TABLE eg_current_affair_tags (
 
 '''
 Stores each portal's meta like total_tests, total_exams, total_questions_attempted e.t.c which are updated daily
+The available keys are
+    • total_tests:              L5 count
+    • total_exams:              L2 count
+    • total_question_attempted: Total count of questions derived from eg_tests and eg_user_report table
+    • trending_l2s:             Top 10 L2s with name, attempted no and image derived from eg_user_report
 '''
 eg_utils_data = '''
 CREATE TABLE eg_utils_data (
