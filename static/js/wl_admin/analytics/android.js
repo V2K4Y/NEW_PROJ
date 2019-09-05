@@ -89,8 +89,9 @@ function updateGlobalSignupInstallBarDataset(api_response) {
         android_package_name = xdaDeviceNameToPackageName(node[0]);
         if(!android_package_name) return;
         if(!(android_package_name in package_index_in_dataset)) {
-            alert(`Android app install data un-available for "${android_package_name}"`);
-            throw `Android app install data un-available for "${android_package_name}"`;
+            var time_duration = $('#signup_install_graph .time_interval option:selected').text().trim();
+            console.log(`Android app install data un-available for "${android_package_name}" for ${time_duration}`);
+            return;
         }
         // It should be remebered that an android_package_name can occur multiple times
         array_handle = BAR_CHART_DATASETS[package_index_in_dataset[android_package_name]]['value'];
@@ -458,8 +459,8 @@ function updateGlobalSignupInstallLineDataset(api_response) {
         $.each(signup_dataset_obj.dataset_clubbed_by_device[android_package_name], function(_, obj) {
             if(!(obj[0] in data_index_by_date)) {
                 // Take care of the case when there is no install for an app but signup has been done
-                alert(`Android app install data un-available for "${android_package_name}"`);
-                throw `Android app install data un-available for "${android_package_name}"`;
+                console.log(`Android app install data un-available for "${android_package_name}" for ${obj[0]}`);
+                return;
             }
             var idx = data_index_by_date[obj[0]][0];
             data[idx].y = roundDecimals(obj[1] / (data_index_by_date[obj[0]][1] || 1));
