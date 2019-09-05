@@ -3062,17 +3062,34 @@ class ajaxCoupons(BaseHandler):
         action = self.get_argument('action')
 
         if action == 'get_coupon_usage_graph_data':
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
             async with self.settings['pool'].acquire() as connection:
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
                 q = '''
-                    SELECT DATE_TRUNC('week', PT.date_created)::TEXT AS truncated_date, COUNT(PT.coupon_id)
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
                     FROM eg_%s_payment_transactions AS PT
                     WHERE PT.coupon_id IS NOT NULL
-                    GROUP BY  truncated_date
-                    ORDER BY truncated_date DESC;
                     ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q)
-                data = [(_['truncated_date'], _['count']) for _ in res] 
-            self.write_api_response(data)
+                results = await connection.fetchrow(q)
+
+                if results['from_date'] and results['to_date']:
+                    # Get graph data according to date_unit
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
+                        FROM eg_%s_payment_transactions AS PT
+                        WHERE PT.coupon_id IS NOT NULL
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date DESC;
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    res = await connection.fetch(q)
+                    response_ds['data'] = [(_['truncated_date'], _['count']) for _ in res]
+                    response_ds['date_unit'] = date_unit
+            self.write_api_response(response_ds)
 
         elif action == "get_coupon_status_data":
             # This is used to get the "Total Coupons Purchased (TC)" and "Currently Available Coupons (AC)"
