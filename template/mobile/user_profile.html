@@ -2,7 +2,8 @@
 
 {% block head %}
 	<title>My Profile &#8211; {{ r_data['name_brand'] }}</title>
-	<link rel="stylesheet" href="{{ static_url('css/TS_user_myTest.css') }}">
+	<link href="https://fonts.googleapis.com/css?family=Open+Sans:600%7CRoboto&display=swap" rel="stylesheet"> 
+	<link rel="stylesheet" href="{{ static_url('css/mobile/TS_user_myTest.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<script src="{{ static_url('js/user_profile.js') }}"></script>
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
@@ -19,9 +20,9 @@
 						<div class="usrTS_tab">
 								<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"><span class="tabLink_icon"> </span>My Tests</button>
 								<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')"><span class="tabLink_icon"> </span>Attempted Tests</button>
-								<button class="usrTS_Tab_links tabLink_upExam" ng-if="upcomingTests.length > 0" onclick="openActivity(event, 'Upcoming_exam')"><span class="tabLink_icon"> </span>Upcoming Exams</button>
+								<button class="usrTS_Tab_links tabLink_upExam" onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule()"><span class="tabLink_icon"> </span>Upcoming Exams</button>
 								<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions()"><span class="tabLink_icon"> </span>Packages Info</button>
-								<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')"><span class="tabLink_icon"> </span>My Account</button>
+								<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates()"><span class="tabLink_icon"> </span>My Account</button>
 							</div>
 					<!-- <div class="usrTS_tab MTSt_downloadApp">
 						<h3 class="ts_MT_textH">Download Our App</h3>
@@ -91,7 +92,7 @@
 												<div class="tsMt_exam_details tsMt_boughtPkg" ng-repeat="packs in boughtPackages" ng-init="showSubTest[$index] = false"  ng-click="subTestDetails(packs[1], showSubTest, $index)">
 													<div class="tsMt_examLeft_p">
 														<h3 ng-bind="packs[0]"></h3>
-														<!-- <p>1,456 Exams</p> -->
+														<p ng-bind="packs[5]+' Exams'"></p>
 													</div>
 													<div class="tsMt_examRight_p">
 														<p class="tsMt_arrow"><i class="fa fa-angle-down"></i></p>
@@ -140,11 +141,14 @@
 								</div>
 							</div>
 						</div>
-						<div id="Upcoming_exam" class="usrTS_tab_open" ng-show="upcomingTests.length > 0">
+						<div id="Upcoming_exam" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
 									<h3 class="ts_MT_textH">Upcoming Exams</h3>
 									<p class="ts_MT_Ptext">Have a look at the exams approaching soon</p>
+								</div>
+								<div class="no-data-msg" ng-show="upcomingTests.length == 0">
+										<span>No Data Available!!!</span>
 								</div>
 								<div class="ts_MT_content">
 									<ul class="nav nav-tabs ts_MT_examTabs">
@@ -202,7 +206,7 @@
 												</div>
 											</div>
 										</div>
-										<div id="classAssistant" class="tab-pane fade in active">
+										<div id="classAssistant" class="tab-pane fade in active" ng-show="upcomingTests.length > 0">
 											<div class="tsMt_exam_details" ng-repeat="tests in upcomingTests">
 												<div class="tsMt_upcomingTime">
 													<div class="tsMt_UpC_exam">
@@ -224,7 +228,7 @@
 														<!-- <p>100 Question&nbsp;|&nbsp; 100 Marks&nbsp;|&nbsp;60 Mins</p> -->
 													</div>
 													<div class="tsMt_examRight_p">
-														<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink">Attempt</a>
+															<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink" ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'':'upcomC_attLink'">Attempt</a>
 													</div>
 												</div>
 											</div>
@@ -301,12 +305,12 @@
 														<input type="text" ng-model="userName" class="form-control">
 													</div>
 												</div>
-												<!-- <div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_MT_DOB">
-													<div class="form-group">
-														<label>Date of Birth*</label>
-														<input type="date" class="form-control">
-													</div>
-												</div> -->
+												<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_pwd">
+														<div class="form-group">
+															<label>Password</label>
+															<input type="password" class="form-control"><span class="pswChange_text" onclick="document.getElementById('Usr_changePswd').style.display='block'" style="width:auto;">Change</span>
+														</div>
+												</div>
 												<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 													<div class="form-group">
 														<label>Mobile number*</label>
@@ -423,16 +427,19 @@
 					    	<h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/trending.png')}}" class="img-responsive" alt="Icon"></span> Trending Exams</h3>
 					    	<div class="mtSt_bottom_line"></div>
 					    	
-					    	<!-- <div class="mtSt_bottom_line"></div> -->
-					    	<div class="Mtest_Count_nob Mtst_trendExm" ng-repeat="tr in trendingEx">
-					    		<div class="Count_nobLeft">
-					    			<img src="{{!tr.image}}" class="img-responsive" alt="Trends">
-					    		</div>
-					    		<div class="Count_nobRight trend_Details">
-					    			<h3 ng-bind="tr.name"></h3>
-					    			<p><span>Attempted by</span> {{!tr.attempted}} students</p>
-					    		</div>
-					    	</div>
+							<!-- <div class="mtSt_bottom_line"></div> -->
+							<div class="ts_trendsExamScroll">
+
+								<div class="Mtest_Count_nob Mtst_trendExm" ng-repeat="tr in trendingEx">
+									<div class="Count_nobLeft">
+										<img src="{{!tr.image}}" class="img-responsive" alt="Trends">
+									</div>
+									<div class="Count_nobRight trend_Details">
+										<h3 ng-bind="tr.name"></h3>
+										<p><span>Attempted by</span> {{!tr.attempted}} students</p>
+									</div>
+								</div>
+							</div>
 					    </div>
 					    <!-- <div class="Mtest_filterSlct MtestInvite_blog">
 					    	<img src="{{ static_url('images/my_test_page/invite_friends.png')}}" class="img-responsive" alt="inviteIcon">
@@ -566,10 +573,38 @@
 					</div> 
 				</div> 
 			<!-- modal end -->
+			<!-- password popup start -->
+			<div id="Usr_changePswd" class="usrMT_modal"> 
+				<div class="usrMT_modal-content animate">
+					<span onclick="document.getElementById('Usr_changePswd').style.display='none'" class="usrMT_close" title="Close Modal">×</span>
+					<div class="usrMT_modal-header">
+						<div class="usrMT_MheaderLeft">
+							<h3>Change Password</h3>
+						</div>
+					</div>
+					<div class="mtSt_bottom_line"></div>
+					<div class="changePswd_Form">
+						<form>
+							<div class="form-group chngPswd_input">
+								<input type="password" ng-model="old_pass" class="form-control" placeholder="Current Password*">
+							</div>
+							<div class="form-group chngPswd_input">
+								<input type="password" ng-model="new_pass" class="form-control" placeholder="New Password*">
+							</div>
+							<div class="form-group chngPswd_input">
+								<input type="password" ng-model="new_conf_pass" class="form-control" placeholder="Confirm New Password*">
+							</div>
+							<button class="btn center-block" ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass" type="button" class="btn Edit_save center-block" ng-click="update_pass()">SAVE</button>
+							<p ng-bind="passUpdateStr" style="text-align: center; margin-top: 3%;"></p>
+						</form>
+					</div> 
+				</div>
+			</div>
+			<!-- password popup end -->
 			
 		</div>
 	</div>
-<script src="js/select2.full.min.js"></script>	
+<!-- <script src="js/select2.full.min.js"></script>	 -->
 <script type="text/javascript">
 	function openActivity(evt, cityName) {
   	var i, tabcontent, tablinks;
@@ -620,5 +655,13 @@
 	    $('#target').toggle('slow');
 	    $("i", this).toggleClass("fa-angle-down fa-angle-up");
 	});
+	//Password change
+	var modal = document.getElementById('Usr_changePswd'); 
+  
+        window.onclick = function(event) { 
+            if (event.target == modal) { 
+                modal.style.display = "none"; 
+            } 
+        } 
 </script>
 {% end %}
