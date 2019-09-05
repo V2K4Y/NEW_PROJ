@@ -94,7 +94,7 @@ function loadGraphAndTableData(page_id = 1) {
         }
         $('#student_table').html(html_table);                                               // Update table
         $("#card_student_table .card-footer").html(html_footer);                            // Update footer
-        $('#card_student_table').fadeIn(500);                                               // Fade-in card
+        $('#card_student_table').fadeTo(500, 1);                                            // Fade-in card
     });
 
     if($('#xda_device').val() == 'android') {
@@ -210,11 +210,11 @@ function createGraph(dataset_index) {
         $("#card_signup_graph .canvasAreaWrapper").hide();
         $("#card_signup_graph .chart-legend").hide();
         $("#card_signup_graph .no_data").fadeIn(500);
-        $('#card_signup_graph').fadeIn();
+        $('#card_signup_graph').fadeTo(500, 1);
         return;
     }
     // Showing graph initially makes the graph animation visible
-    $('#card_signup_graph').fadeIn(500);                        // Show card
+    $('#card_signup_graph').fadeTo(500, 1);                     // Show card
     $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);     // Show Canvas
     $('#card_signup_graph .no_data').hide();                    // Hide no-data message
     $('#card_signup_graph .chart-legend').css('height', "");    // Reset Height of legend div
