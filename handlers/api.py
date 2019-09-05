@@ -1435,7 +1435,7 @@ class UserProfileHandler(BaseHandler):
 
                     # Get data of packages bought
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
+                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id, EEPWC.l5_test_count AS total_tests
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
                         LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
@@ -1494,7 +1494,7 @@ class UserProfileHandler(BaseHandler):
                 }
                 # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
-                    DS['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id']])
+                    DS['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id'], pack['total_tests']])
                 # Return final DS
                 self.write_api_response(DS)
             else:
