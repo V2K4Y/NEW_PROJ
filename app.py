@@ -122,6 +122,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/settings/social_login_sso", handlers.wl_admin.SocialLogin_SSO),
             (r"/wl_admin/analytics/transactions", handlers.wl_admin.TransactionsAnalytics),
             (r"/wl_admin/payment_offline", handlers.wl_admin.PaymentOffline),
+             (r"/wl_admin/test_series_print_kit", handlers.wl_admin.TestSeriesPrintKit),
             (r"/wl_admin/analytics/signups", handlers.wl_admin.SignupsAnalytics),
             (r"/wl_admin/analytics/revenue", handlers.wl_admin.RevenueAnalytics),
             (r"/wl_admin/analytics/android", handlers.wl_admin.AndroidAnalytics),
