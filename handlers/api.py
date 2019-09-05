@@ -1011,11 +1011,10 @@ class QuestionErrorReport(BaseHandler):
         freshdesk_dev_name_tags = [xda_device]
         if 'android' in xda_device:
             freshdesk_dev_name_tags = xda_device.split(" | ")
-            freshdesk_dev_name_tags[1] = 'v%s' % freshdesk_dev_name_tags[1]
             freshdesk_dev_name_tags[2] = freshdesk_dev_name_tags[2].split(".")[-1]
         # Check if comment is null or not
         if 'comment' in data:
-            comment = await self.sanitize_input(data['comment'])
+            comment = data['comment']
         # Check question id, test id and report key null or not
         if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
@@ -1029,8 +1028,8 @@ class QuestionErrorReport(BaseHandler):
 
                     if not res_count:
                         # Insert the data into the database
-                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), comment, getCurrentTime(), 2, xda_device)
+                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), getCurrentTime(), 2, xda_device)
                         
                         # Fetch user data
                         q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
