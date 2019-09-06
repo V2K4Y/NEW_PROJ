@@ -75,12 +75,22 @@
         $scope.expireMsg = [];
         $scope.old_pass = $scope.new_pass = $scope.new_conf_pass = null;
         $scope.passUpdateStr = "";
+        $scope.allL0 = [];
+        $scope.allL1 = [];
+        $scope.allL2 = [];
+        $scope.allL2id = [];
+        $scope.coiID = {coi:[]};
+        $scope.showCOIpopup = false;
+        $scope.addRemCOI = [];
+        $scope.show_l2 = false;
+        $scope.show_prep = false;
+ 
         // $scope.upcomingTestsStruct = [[]];
 
         $scope.load = function(){
             document.addEventListener('readystatechange', event => {
                 // console.log(event);
-                if (event.target.readyState === "complete") {      //same as:  document.addEventListener("DOMContentLoaded"...   // same as  jQuery.ready
+                if (event.target.readyState === "complete") {  
                     // $scope.ajaxLoading = true;
                     $scope.getAttemptedExams(0);
                     // $scope.getUserTransactions();
@@ -91,11 +101,6 @@
                     // $scope.getSchedule();
                     $scope.getLiveData();
                 }
-            
-               /*  if (event.target.readyState === "complete") {
-                    alert("Now external resources are loaded too, like css,src etc... ");
-                } */
-            
             });
             /* jQuery(window).on('loadend', function($){
 
@@ -112,6 +117,16 @@
             
         }
        
+        $rootScope.$on("getUserTransactions", function(){
+            $scope.getUserTransactions();
+        });
+        $rootScope.$on("getSchedule", function(){
+            $scope.getSchedule();
+        });
+        $rootScope.$on("getCitiesStates", function(){
+            $scope.getCitiesStates();
+        });
+
         $scope.getTimer = function(startDate, index){
             $scope.timer = $interval(function(){
                 if($scope.startDate != null){
@@ -169,6 +184,85 @@
             };
             $http(req).then(function(response){
                 $scope.langData = response.data;
+            }, function(error){});
+        }
+        $scope.getL0 = function(){
+            url = '/api/v2/get_update_coi';
+            var req = {
+                method: 'GET',
+                url: url,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    $scope.allL0 = response.data.result.data;
+                }
+            }, function(error){});
+        }
+        $scope.getL1 = function(id){
+            url = '/api/v2/get_update_coi?type=l1&id='+id;
+            var req = {
+                method: 'GET',
+                url: url,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    $scope.allL1 = response.data.result.data;
+                    // console.log($scope.allL1[1]);
+                  /*   $scope.allL2id = $scope.allL1[1].split(',');
+                    $scope.allL2 = $scope.allL1[2].split(','); */
+                    $scope.show_l2 = !$scope.show_l2;
+                    $scope.show_prep = false;
+                    // console.log($scope.allL1);
+                }
+            }, function(error){});
+        }
+
+        $scope.addCOI = function(id){
+            id = parseInt(id);
+            var i = $scope.coiID.coi.findIndex(function(element, index, array){
+                return element == id;
+            });
+            if(i == -1){
+                $scope.coiID.coi.push(id);
+                $scope.addRemCOI[id] = true;
+            }
+            else{
+                $scope.addRemCOI[id] = false;
+                $scope.coiID.coi.splice(i, 1);
+            }
+            // console.log($scope.coiID.coi);
+        }
+        $scope.checkCOI = function(id){
+            var i = $scope.coiID.coi.findIndex(function(element, index, array){
+                return element == id;
+            });
+            if(i == -1)
+                return false;
+            else
+                true; 
+        }
+
+        $scope.updateCOI = function(){
+            var url = '/api/v2/get_update_coi';
+            var req = {
+                method: 'POST',
+                url: url,
+                data: $scope.coiID,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    $scope.show_l2 = false;
+                //    console.log(response);
+                }
             }, function(error){});
         }
 
@@ -307,6 +401,15 @@
                     $rootScope.root_user_data = response.data.result.user;
                     $scope.userName = $scope.userData.name;
                     $scope.updated_image = $scope.userData.profile_image;
+
+                    for(var i = 0; i < $scope.userData.coi.length; i++){
+                        $scope.coiID.coi.push($scope.userData.coi[i][0]);
+                        $scope.addRemCOI[$scope.userData.coi[i][0]] = true;
+                    }
+                    if($scope.userData.coi.length == 0){
+                        $scope.getL0();
+                        $scope.showCOIpopup = true;}
+                    console.log($scope.coiID);
                     // $scope.getCitiesStates();
                     // $scope.getCitiesStates();
                 }
@@ -354,7 +457,7 @@
 
         $scope.findCityStateID = function(name, s) {
             if( s == "state" ) {
-                if(typeof $scope.statesList != 'undefined') {
+                if($scope.statesList.length > 0) {
                     for(var i = 0; i < $scope.statesList.length; i++) {
                        
                         if(name == $scope.statesList[i].name) {
@@ -363,7 +466,7 @@
                     }
                 }
             } else {
-                if(typeof $scope.cityList != 'undefined' ) {
+                if($scope.cityList.length > 0) {
                     // console.log(typeof $scope.cityList);
                     for(var i = 0; i < $scope.cityList.length; i++) {
                         if(name == $scope.cityList[i].name) {

@@ -155,8 +155,8 @@
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a> <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a></li>
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img src="{{ static_url('images/user_profile.png') }}" class="img-responsive"><span ng-bind="root_user_data.name"></span> <i class="fa fa-angle-down"></i> </a>
                                     <ul class="TsH_prof_Mmenu">
-                                        <li><a target="_self" href="/my_tests"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Tests</a> </li>
-                                        <li><a target="_self" href="/edit_profile"><i class="fa fa-user-circle" aria-hidden="true"></i>&nbsp;&nbsp; Edit Profile</a> </li>
+                                        <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Profile</a> </li>
+                                        <!-- <li><a target="_self" href="/edit_profile"><i class="fa fa-user-circle" aria-hidden="true"></i>&nbsp;&nbsp; Edit Profile</a> </li> -->
                                         <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i>&nbsp;&nbsp; Admin Panel</a> </li>
                                         <li><a target="_self" href="/logout"><i class="fa fa-sign-out" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
                                     </ul>

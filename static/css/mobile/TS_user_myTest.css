@@ -488,6 +488,8 @@
 .mtSt_addExam {
   color: #2a7df3;
   text-decoration: underline;
+  display: block;
+  text-align: center;
 }
 .mtStCount_heading {
   margin: 0px 0 12px 0;
@@ -521,13 +523,14 @@
   font-size: 26px;
   color: #343434;
   font-family: 'Roboto', sans-serif;
+  font-weight: 600;
 }
 .Count_nobRight p {
   color: #333333;
   margin: 0 0 0 0;
 }
 .trend_Details h3 {
-  font-size: 16px;
+  font-size: 16px !important;
   font-family: 'Open Sans', sans-serif;
 }
 .trend_Details > p {
@@ -701,9 +704,13 @@ font-family: 'Roboto', sans-serif;
 color: #343b67;
 }
 .chk_SubExams {
-color: #6c7187;
-font-size: 16px;
-margin: 0;
+  color: #6c7187;
+  font-size: 16px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Roboto';
 }
 .chk_examsImg img {
 height: 57px;
@@ -760,7 +767,6 @@ padding: 0px 0 0 0px;
 margin: 8px 0 0px 0;
 }
 .prepExamTags ul li {
-width: 130px;
 border-radius: 50px;
 padding: 6px 10px 6px 10px;
 color: #495271;
@@ -775,14 +781,9 @@ display: inline-block;
 vertical-align: middle;
 }
 .prepExamTags ul li .ExamNameTag {
-width: 80%;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
 font-size: 18px;
 }
-.prepExamTags ul li .TagIcon {
-width: 15%; 
+.prepExamTags ul li .TagIcon { 
 }
 .prepExamTags ul .prepExmSelect {
 background: #495271;
@@ -857,10 +858,9 @@ margin: 0 0 10px 0;
   height: calc(412px - 61px);
 }
 .prepExamTags ul li .ExamNameTag {
-  font-size: 16px;
+  font-size: 14px;
 }
 .prepExamTags ul li {
-  width: 95px;
   padding: 4px 8px 4px 7px;
 }
 .PrepFixedBtn .btn {
@@ -1164,7 +1164,7 @@ margin: 0 0 10px 0;
     font-size: 14px;
   }
   .ts_MT_examTabs > li > a{
-      font-size: 18px;
+    font-size: 15px;
   }
   .tsMt_startLink {
     padding: 3px 4px;
@@ -1216,7 +1216,9 @@ margin: 0 0 10px 0;
   }
   .usrMT_MheaderLeft h3 {
     font-size: 18px;
-  }
+    font-weight: 600;
+    margin: -6px 0 0 0;
+}
   .usrMT_modal-header {
     padding: 10px 15px 15px;
     margin: 15px 0 0 0;
@@ -1237,7 +1239,8 @@ margin: 0 0 10px 0;
     height: 40px;
   }
   .chk_examsMain {
-    font-size: 18px;
+      font-size: 16px;
+      font-weight: 600;
   }
   .usrMT_RightSide_Bar {
     margin-top: 7px;
@@ -1501,9 +1504,9 @@ margin: 0 0 10px 0;
   box-shadow: none;
   border-bottom: 2px solid #bbbbbb;
   border-radius: 0px;
-  font-size: 18px;
+  font-size: 15px;
   padding-left: 0;
- }
+}
  .changePswd_Form .btn {
   background: #4eb643;
   color: #fff;
@@ -1596,4 +1599,43 @@ margin: 0 0 10px 0;
 }
 .tsMt_upcomeExam h3 {
   font-size: 16px;
+}
+
+.boughtExam_logo, .boughtExam_lg_name {
+  display: inline-block;
+  vertical-align: middle;
+ }
+ .boughtExam_logo {
+  width: 13%;
+  margin-right: 11px;
+ }
+ .boughtExam_lg_name {
+  width: 83%;
+ }
+ .boughtExam_logo img {
+  margin: 0px auto 0px;
+  height: 60px;
+ }
+ @media (min-width: 300px) and (max-width: 767px) {
+  .boughtExam_logo img {
+    height: auto;
+  }
+  .boughtExam_logo {
+    width: 15%;
+    margin-right: 11px;
+  }
+  .boughtExam_lg_name {
+    width: 78%;
+  }
+ }
+ .usrCheckList_scroll {
+  max-height: 186px;
+  min-height: 186px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  overflow-x: hidden;
+}
+.MT-PkgDetails h3, .MT-PkgDetails .ts_MT_Ptext {
+  font-size: 20px;
+  font-weight: 600;
 }

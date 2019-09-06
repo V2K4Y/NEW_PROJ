@@ -4,7 +4,14 @@ TestSeries.filter('ceil', function() {
         return Math.ceil(input);
     };
 });
-TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
+TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $location,$timeout) {
+     /* For user profile page */
+    /*  $rootScope.showAcc = false;
+     $rootScope.showAtt = false;
+     $rootScope.showUpco = false;
+     $rootScope.showPack = false; */
+    if($location.url() == '/my_profile')
+        $rootScope.showMyTst = true;
     $rootScope.root_user_data;
     $rootScope.setAlertBoxTimeout = function (title, msg) {
         $rootScope.boughtPackageExpired = true;
@@ -170,6 +177,19 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
 		$scope.resent_fb_go = false;
 		$scope.resend_fb_go_msg = "";
 		$scope.fb_go_otp_verified = false;
+
+        
+    
+        $scope.getUserTransactions = function() {
+            $rootScope.$emit("getUserTransactions", {});
+        }
+        $scope.getSchedule = function() {
+            $rootScope.$emit("getSchedule", {});
+        }
+        $scope.getCitiesStates = function() {
+            $rootScope.$emit("getCitiesStates", {});
+        }
+    
 
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
