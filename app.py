@@ -22,6 +22,7 @@ class Application(tornado.web.Application):
             (r"/testapp/(\d+)", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
+            (r"/my_profile", handlers.common.MyProfile),
             (r"/my_report/\d+/(\d+)", handlers.common.MyReport),
             (r"/my_report/pdf/(\d+)", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
