@@ -1544,7 +1544,7 @@ margin: 0 0 10px 0;
  }
  .usrCheckList_scroll {
   max-height: 186px;
-  min-height: 186px;
+  min-height: 10px;
   overflow-y: auto;
   margin-bottom: 10px;
   overflow-x: hidden;
