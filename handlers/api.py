@@ -1606,12 +1606,12 @@ class GetUpdateCOI(BaseHandler):
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
-        coi = self.sanitize_input(data['coi'])
+        coi = escape.json_encode(data['coi'])
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_%s_user_meta SET coi=$1 WHERE user_id=$2" % self.eg_hosttable_prefix
-                await connection.exacute(q, escape.json_encode(coi), self.current_user)
+                q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2" % self.eg_hosttable_prefix
+                await connection.execute(q, coi, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Updating COI in Mytest")
         self.write_api_response(1)
 
