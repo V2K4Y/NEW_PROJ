@@ -464,7 +464,7 @@
 			<!-- modal start -->
 			<div id="exam_preP_Modal" class="usrMT_modal" ng-show="showCOIpopup" style="display: block;"> 
 					<div class="usrMT_modal-content animate" ng-init="show1stdiv = true">
-						<span ng-click="showCOIpopup = false" class="usrMT_close" title="Close Modal" ng-show="userData.coi.length > 0">×</span> 
+						<span ng-click="showCOIpopup = false" class="usrMT_close" title="Close Modal" ng-show="userData.coi.length > 0 && !show_prep">×</span> 
 						<div class="exmSlt_blockFirst" ng-show="!show_l2">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
@@ -487,7 +487,7 @@
 												</span>	
 												<span class="chk_examsNameDesp">
 													<p class="chk_examsMain" ng-bind="l0[1]"></p>
-													<p class="chk_SubExams">{{!l0[2]}} <a href="">see more</a></p>
+													<p class="chk_SubExams">{{!l0[2]}}</p>
 												</span>	
 												<span class="usrMT_selArrow">
 													<i class="fa fa-angle-right" aria-hidden="true"></i>
