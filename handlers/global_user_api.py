@@ -41,8 +41,8 @@ class Homepage(GlobalUser_BaseHandler):
                 # AFFILIATE - Get only registered clients
                 q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
                 clients = await connection.fetch(q, self.current_user)
-            elif self.access_level == 7:
-                # CSM TEAM
+            elif self.access_level in [0, 7]:
+                # ADMIN & CSM TEAM
                 q = "SELECT ID FROM eg_whitelabel_clients;"
                 clients = await connection.fetch(q)
             else:
@@ -87,8 +87,8 @@ class Clients(GlobalUser_BaseHandler):
                     # AFFILIATE - Get only registered clients
                     q = "SELECT ID, date_created FROM eg_whitelabel_clients WHERE affiliate_id=$1 ORDER BY date_created;"
                     clients = await connection.fetch(q, self.current_user)
-                elif self.access_level == 7:
-                    # CSM TEAM
+                elif self.access_level in [0, 7]:
+                    # ADMIN & CSM TEAM
                     q = "SELECT ID, date_created FROM eg_whitelabel_clients ORDER BY date_created;"
                     clients = await connection.fetch(q)
                 else:
