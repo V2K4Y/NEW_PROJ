@@ -1133,6 +1133,24 @@ CREATE TABLE eg_cached_data_per_portal (
 );
 '''
 
+'''
+This is a temporary solution to list transactions happening across all wl_clients and plot a corresponding graph in global user dashboard.
+And in this process only the "amount" data gets duplicated and we maintain a refernce of "local_primary_key" of table "eg_payment_transactions"
+for that "origin_wl_id" so that later when we need to get back to the actual details, we can easily do so.
+Again this table will get updated occassionally with a script at day-end.
+'''
+all_wl_clients_transactions = '''
+CREATE TABLE all_wl_client_payment_transactions (
+    ID SERIAL NOT NULL,
+    local_primary_key INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
