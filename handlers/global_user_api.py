@@ -2,6 +2,8 @@ from .global_user_base import GlobalUser_BaseHandler
 from .global_user_base import userAccessRoleManager
 from tornado.web import escape, HTTPError
 from tornado.web import escape
+from datetime import datetime
+from settings import getDateUnitUsingDaysgap
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -315,6 +317,89 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
             'clients_meta': [(row['client_id'],  row['meta_key'], row['meta_value']) for row in clients_meta]
             }
         return self.write_api_response(data)
+
+
+class Transactions(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument('action')
+
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))
+
+        optional_q, optional_q_args = [], []
+
+        # CASE: Date
+        if from_date:
+            q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(from_date)
+        if to_date:
+            q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(to_date)
+
+        # CASE: Zero Transaction
+        if not show_zero_transaction:
+            q = 'PT.amount != $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(0)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+        if action == 'get_graph_data':
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
+                q = '''
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+                    FROM all_wl_client_payment_transactions AS PT
+                    %s
+                    ''' %  mod_optional_q
+                results = await connection.fetchrow(q, *optional_q_args)
+
+                if results['from_date'] and results['to_date']:
+                    # Get payment data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
+                        FROM all_wl_client_payment_transactions AS PT
+                        %s
+                        GROUP BY truncated_date ORDER BY truncated_date;
+                        ''' % (date_unit,  mod_optional_q)
+                    results = await connection.fetch(q, *optional_q_args)
+                    response_ds['data'] = [(res['truncated_date'], res['amount'], res['count']) for res in results]
+                    response_ds['date_unit'] = date_unit
+            return self.write_api_response(response_ds)
+
+        if action == 'get_table_data':
+            page_no = int(self.get_body_argument('page'))
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM all_wl_client_payment_transactions AS PT
+                    %s
+                    ''' %  mod_optional_q
+                q_data = '''
+                    SELECT PT.amount::FLOAT, PT.date_created::TEXT
+                    FROM all_wl_client_payment_transactions AS PT
+                    %s
+                    ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (mod_optional_q, 50, offset)
+                paged_results = await connection.fetch(q_data, *optional_q_args)
+                count = await connection.fetchval(q_count, *optional_q_args)
+            DS = dict()
+            DS['paged_results'] = [[_['amount'], _['date_created']] for _ in paged_results]
+            DS['count'] = count
+        self.write_api_response(DS)
 
 
 class Revenue(GlobalUser_BaseHandler):

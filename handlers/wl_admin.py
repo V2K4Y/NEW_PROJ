@@ -3445,7 +3445,6 @@ class TransactionsAnalytics(BaseHandler):
 
     @userLevel5
     async def post(self):
-        action = self.get_argument('action')
         '''
         Incoming data is of following format:
             • from_date
@@ -3461,6 +3460,7 @@ class TransactionsAnalytics(BaseHandler):
             • page (optional)
                 Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
+        action = self.get_argument('action')
 
         from_date = self.get_body_argument('from_date')
         to_date = self.get_body_argument('to_date')
@@ -3471,8 +3471,8 @@ class TransactionsAnalytics(BaseHandler):
         package_name = self.get_body_argument('package_name')
 
         ###################################################
-        optional_q = []
-        optional_q_args = []
+        optional_q, optional_q_args = [], []
+
         # CASE: Date
         if from_date:
             q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
@@ -3534,7 +3534,7 @@ class TransactionsAnalytics(BaseHandler):
                 results = await connection.fetchrow(q, *optional_q_args)
 
                 if results['from_date'] and results['to_date']:
-                    # Get payment data in required timeframe. 
+                    # Get payment data in required timeframe
                     date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
                     q = '''
                         SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
@@ -3555,8 +3555,8 @@ class TransactionsAnalytics(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q_count = '''
                     SELECT COUNT(1) 
-                    FROM eg_%s_payment_transactions AS PT 
-                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id 
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
