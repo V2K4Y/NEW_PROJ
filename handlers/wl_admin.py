@@ -3775,3 +3775,9 @@ class ajaxRevenueAnalytics(BaseHandler):
                 'settlements': [(float(s['revenue']), str(s['date_created'])) for s in settlements]
                 }
             return self.write_api_response(data)
+
+
+class TestSeriesPrintKit(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)
