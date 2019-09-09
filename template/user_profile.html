@@ -2,6 +2,8 @@
 
 {% block head %}
 	<title>My Profile &#8211; {{ r_data['name_brand'] }}</title>
+	<!-- <link href="https://fonts.googleapis.com/css?family=Open+Sans%7CRoboto&display=swap" rel="stylesheet"> -->
+	<link href="https://fonts.googleapis.com/css?family=Open+Sans:600%7CRoboto&display=swap" rel="stylesheet"> 
 	<link rel="stylesheet" href="{{ static_url('css/TS_user_myTest.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<script src="{{ static_url('js/user_profile.js') }}"></script>
@@ -11,19 +13,18 @@
 {% block body %}
 
 	<div class="Mytest_View" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
-	
-		<div ng-show="ajaxLoading" class="update_loading">
-					<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
-			</div>
+		<div ng-show="ajaxLoading" class="update_loading update_loadings">
+			<center style="margin-top: 0%;"><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+		</div>
 		<div class="container usrMT_widthD">
 			<div class="row">
 				<div class="col-xs-12 col-sm-3 col-md-3 usrMT_leftSide_Bar">
 					<div class="usrTS_tab">
 						<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"><span class="tabLink_icon"> </span>My Tests</button>
 						<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')"><span class="tabLink_icon"> </span>Attempted Tests</button>
-						<button class="usrTS_Tab_links tabLink_upExam" ng-if="upcomingTests.length > 0" onclick="openActivity(event, 'Upcoming_exam')"><span class="tabLink_icon"> </span>Upcoming Exams</button>
+						<button class="usrTS_Tab_links tabLink_upExam"  onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule()"><span class="tabLink_icon"> </span>Upcoming Exams</button>
 						<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions()"><span class="tabLink_icon"> </span>Packages Info</button>
-						<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')"><span class="tabLink_icon"> </span>My Account</button>
+						<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates()"><span class="tabLink_icon"> </span>My Account</button>
 					</div>
 					{% if r_data.get('whitelabel_priviledge_client') %}
 					<div class="usrTS_tab MTSt_downloadApp">
@@ -42,8 +43,8 @@
 									<p class="ts_MT_Ptext">The tests are ready. Start practicing!</p>
 								</div>
 								<div class="Mtest_MobileFilter">
-									<div class="Mtest_filterSlct" ng-show="userData.coi.length > 0">
-										<p class="Mb_filterOpen">Filter Exams <span class="Mb_filterArrow"><i class="fa fa-angle-down" aria-hidden="true"></i></span></p>
+									<div class="Mtest_filterSlct">
+										<p class="Mb_filterOpen">Exam Category <span class="Mb_filterArrow"><i class="fa fa-angle-down" aria-hidden="true"></i></span></p>
 										<div class="MB_filter_listToggle" id="target">
 											<div class="input-group add-on MtestSearch">
 												<div class="input-group-btn">
@@ -61,7 +62,7 @@
 													<input type="checkbox" ng-click="filterTests(course)" value="{{!course}}">
 													<span class="cnfrm_text_Ts"></span>
 												</label>
-												<!-- <a href="javascript:void(0)" class="mtSt_addExam" onclick="document.getElementById('exam_preP_Modal').style.display='block'" style="width:auto;">Add more exams</a> -->
+												<a href="javascript:void(0)" class="mtSt_addExam" ng-click="getL0(); showCOIpopup = true;" class="mtSt_addExam">Add more exams</a>
 										    </div>
 										</div>
 									</div>
@@ -69,7 +70,7 @@
 								<div class="ts_MT_content">
 									<ul class="nav nav-tabs ts_MT_examTabs">
 									   <li ng-if="__freeMockTests.length > 0" ng-class="__freeMockTests.length > 0?'active':''"><a data-toggle="tab" href="#Free_mock_test">Free Mock Tests ({{!__freeMockTests.length}})</a></li>
-									   <li ng-class="__freeMockTests.length > 0?'':'active'"><a data-toggle="tab" href="#TS_Pack_bought">Package Bought (02)</a></li>
+									   <li ng-class="__freeMockTests.length > 0?'':'active'"><a data-toggle="tab" href="#TS_Pack_bought" ng-bind="'Package Bought ('+boughtPackages.length+')'"></a></li>
 									</ul>
 									<div class="tab-content">
 										<div id="Free_mock_test" class="tab-pane fade in active" ng-show="__freeMockTests.length > 0">
@@ -94,13 +95,21 @@
 											<div class="tsMt_Mainpkg">
 												<div class="tsMt_exam_details tsMt_boughtPkg" ng-repeat="packs in boughtPackages" ng-init="showSubTest[$index] = false"  ng-click="subTestDetails(packs[1], showSubTest, $index)">
 													<div class="tsMt_examLeft_p">
-														<h3 ng-bind="packs[0]"></h3>
-														<!-- <p>1,456 Exams</p> -->
+														<div class="boughtExam_logo">
+															<img ng-src="static/images/my_test_page/{{!packs[0]}}.svg" class="img-responsive" alt="exam_logo">
+														</div>
+														<div class="boughtExam_lg_name">
+															<h3 ng-bind="packs[0]"></h3>
+															<p ng-bind="packs[5]+' Exams'"></p>
+															<span class="text-danger" ng-bind="expireMsg[$index]"></span>
+														</div>
 													</div>
 													<div class="tsMt_examRight_p">
 														<p class="tsMt_arrow"><i class="fa fa-angle-down"></i></p>
+														
 													</div>
 													<div class="tsMt_SubCatgEaxm" ng-show="showSubTest[$index]">
+														
 														<div class="tsMt_exam_details" ng-repeat="list in subTestList[packs[1]]">
 															<div class="tsMt_examLeft_p">
 																<h3 ng-bind="list[0]"></h3>
@@ -133,7 +142,7 @@
 											</ul> -->
 											<h3 ng-bind="exams[0]"></h3>
 											<p ng-bind="exams[1] + ' Questions &nbsp;|&nbsp; '+exams[2]+' Marks&nbsp;|&nbsp;'+min_converter(exams[3])"></p>
-											<p ng-bind="getStrDate(exams[6])"></p>
+											<p ng-bind="getStrDate(exams[6])" class="tsM_dateT"></p>
 										</div>
 										<div class="tsMt_examRight_p">
 											<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self" class="tsMt_startLink tsMt_re-start">Re-attempt</a>
@@ -144,15 +153,18 @@
 								</div>
 							</div>
 						</div>
-						<div id="Upcoming_exam" class="usrTS_tab_open" ng-show="upcomingTests.length > 0">
+						<div id="Upcoming_exam" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
 									<h3 class="ts_MT_textH">Upcoming Exams</h3>
 									<p class="ts_MT_Ptext">Have a look at the exams approaching soon</p>
 								</div>
+								<div class="no-data-msg" ng-show="upcomingTests.length == 0">
+									<span>No Data Available!!!</span>
+								</div>
 								<div class="ts_MT_content">
 									<ul class="nav nav-tabs ts_MT_examTabs">
-										<li><a data-toggle="tab" href="#classAssistant">Classroom Assistant</a></li>
+										<li ng-show="upcomingTests.length > 0"><a data-toggle="tab" href="#classAssistant">Classroom Assistant</a></li>
 									   <!-- <li class="active"><a data-toggle="tab" href="#upcomingExam">Upcoming Exams</a></li> -->
 									</ul>
 									<div class="tab-content">
@@ -206,7 +218,7 @@
 												</div>
 											</div>
 										</div>
-										<div id="classAssistant" class="tab-pane fade in active">
+										<div id="classAssistant" class="tab-pane fade in active" ng-show="upcomingTests.length > 0">
 											<div class="tsMt_exam_details" ng-repeat="tests in upcomingTests">
 												<div class="tsMt_upcomingTime">
 													<div class="tsMt_UpC_exam">
@@ -228,7 +240,7 @@
 														<!-- <p>100 Question&nbsp;|&nbsp; 100 Marks&nbsp;|&nbsp;60 Mins</p> -->
 													</div>
 													<div class="tsMt_examRight_p">
-														<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink">Attempt</a>
+														<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink" ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'':'upcomC_attLink'">Attempt</a>
 													</div>
 												</div>
 											</div>
@@ -305,12 +317,12 @@
 													<input type="text" ng-model="userName" class="form-control">
 												</div>
 											</div>
-											<!-- <div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_MT_DOB">
-												<div class="form-group">
-												    <label>Date of Birth*</label>
-												    <input type="date" class="form-control">
-												</div>
-											</div> -->
+											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_pwd">
+													<div class="form-group">
+														<label>Password</label>
+														<input type="password" class="form-control"><span class="pswChange_text" onclick="document.getElementById('Usr_changePswd').style.display='block'" style="width:auto;">Change</span>
+													</div>
+											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
 												    <label>Mobile number*</label>
@@ -368,25 +380,29 @@
 				</div>
 				<div class="col-xs-12 col-sm-3 col-md-3 usrMT_RightSide_Bar">
 					<div class="Mtest_sidebar">
-						<div class="Mtest_DeskTopFilter" ng-show="userData.coi.length > 0">
+						<div class="Mtest_DeskTopFilter">
 							<div class="Mtest_filterSlct">
 								<div class="input-group add-on MtestSearch">
-									<div class="input-group-btn">
+									<!-- <div class="input-group-btn">
 							        	<button class="btn btn-default" type="submit"><i class="glyphicon glyphicon-search"></i></button>
-							      	</div>
-							      	<input class="form-control" placeholder="Filter exams..." name="srch-term" type="text">
-							    </div>
-							    <div class="MExamS_List">
+									  </div> -->
+									  <h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/list-01.png')}}" class="img-responsive" alt="Icon"></span> Exam Category</h3>
+							      	<!-- <input class="form-control" placeholder="Exam Category" name="srch-term" type="text" readonly> -->
+								</div>
+								<div class="mtSt_bottom_line"></div>
+							    <!-- <div class="MExamS_List">
 							    	<ul class="MExamS_Tags" ng-if="selectedFilters != null">
-							    		<li ng-repeat="s in selectedFilters"><span class="MExamS" ng-bind="s[1]"></span><span class="MExamS_cross" ng-click="filterTests(s)">×</span></li>
+							    		<li ng-repeat="s in selectedFilters"><span class="MExamS" ng-bind="s[1]"></span></li>
 							    	</ul>
-							    </div>
+							    </div> -->
 							    <div class="MExamS_moreSelect">
-							    	<label class="ExamS_Multiple" ng-repeat="course in userData.coi">{{!course[1]}}
-										<input type="checkbox" ng-click="filterTests(course)" value="{{!course[0]}}">
-										<span class="cnfrm_text_Ts"></span>
-									</label>
-									<!-- <a href="javascript:void(0)" class="mtSt_addExam" onclick="document.getElementById('exam_preP_Modal').style.display='block'" style="width:auto;">Add more exams</a> -->
+									<div class="usrCheckList_scroll">
+											<label class="ExamS_Multiple" ng-repeat="course in userData.coi">{{!course[1]}}
+											<input type="checkbox" ng-click="filterTests(course)" value="{{!course[0]}}">
+											<span class="cnfrm_text_Ts"></span>
+										</label>
+									</div>
+									<a href="javascript:void(0)" ng-click="getL0(); showCOIpopup = true;" class="mtSt_addExam">Add more exams</a>
 							    </div>
 							</div>
 						</div>
@@ -427,16 +443,19 @@
 					    	<h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/trending.png')}}" class="img-responsive" alt="Icon"></span> Trending Exams</h3>
 					    	<div class="mtSt_bottom_line"></div>
 					    	
-					    	<!-- <div class="mtSt_bottom_line"></div> -->
-					    	<div class="Mtest_Count_nob Mtst_trendExm" ng-repeat="tr in trendingEx">
-					    		<div class="Count_nobLeft">
-					    			<img src="{{!tr.image}}" class="img-responsive" alt="Trends">
-					    		</div>
-					    		<div class="Count_nobRight trend_Details">
-					    			<h3 ng-bind="tr.name"></h3>
-					    			<p><span>Attempted by</span> {{!tr.attempted}} students</p>
-					    		</div>
-					    	</div>
+							<!-- <div class="mtSt_bottom_line"></div> -->
+							<div class="ts_trendsExamScroll">
+
+								<div class="Mtest_Count_nob Mtst_trendExm" ng-repeat="tr in trendingEx">
+									<div class="Count_nobLeft">
+										<img ng-src="{{!tr.image}}" class="img-responsive" alt="Trends">
+									</div>
+									<div class="Count_nobRight trend_Details">
+										<h3 ng-bind="tr.name"></h3>
+										<p><span>Attempted by</span> {{!tr.attempted}} students</p>
+									</div>
+								</div>
+							</div>
 					    </div>
 					    <!-- <div class="Mtest_filterSlct MtestInvite_blog">
 					    	<img src="{{ static_url('images/my_test_page/invite_friends.png')}}" class="img-responsive" alt="inviteIcon">
@@ -451,10 +470,10 @@
 				</div>
 			</div>
 			<!-- modal start -->
-			<div id="exam_preP_Modal" class="usrMT_modal"> 
-					<div class="usrMT_modal-content animate">
-						<!-- <span onclick="document.getElementById('exam_preP_Modal').style.display='none'" class="usrMT_close" title="Close Modal">×</span>  -->
-						<div class="exmSlt_blockFirst" >
+			<div id="exam_preP_Modal" class="usrMT_modal" ng-show="showCOIpopup" style="display: block;"> 
+					<div class="usrMT_modal-content animate" ng-init="show1stdiv = true">
+						<span ng-click="showCOIpopup = false" class="usrMT_close" title="Close Modal" ng-show="userData.coi.length > 0 && !show_prep">×</span> 
+						<div class="exmSlt_blockFirst" ng-show="!show_l2">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
 									<h3>Tell us what are the exams you are preparing for...</h3>
@@ -469,56 +488,14 @@
 											  </div>
 											  <input class="form-control" placeholder="Search your exam here" name="srch-term" type="text">
 										</div>
-										<label for="St_banking" class="usrMT_examNameS">
-											<span class="chk_exams">
+										<label for="St_banking" class="usrMT_examNameS" ng-repeat="l0 in allL0">
+											<span class="chk_exams" ng-click="getL1(l0[0])">
 												<span class="chk_examsImg">
-													<img src="images/bank.svg" class="img-responsive" alt="examLogo">
+													<img ng-src="static/images/my_test_page/{{!l0[1]}}.svg" class="img-responsive" alt="examLogo">
 												</span>	
 												<span class="chk_examsNameDesp">
-													<p class="chk_examsMain">Banking</p>
-													<p class="chk_SubExams">IBPS, IBPS-RRB, SBI, RBI <a href="">see more</a></p>
-												</span>	
-												<span class="usrMT_selArrow">
-													<i class="fa fa-angle-right" aria-hidden="true"></i>
-												</span>						    	
-											</span>
-										</label>
-										<label for="St_ssc" class="usrMT_examNameS">
-											<span class="chk_exams">
-												<span class="chk_examsImg">
-													<img src="images/SSC.svg" class="img-responsive" alt="examLogo">
-												</span>	
-												<span class="chk_examsNameDesp">
-													<p class="chk_examsMain">SSC</p>
-													<p class="chk_SubExams">IBPS, IBPS-RRB, SBI, RBI</p>
-												</span>	
-												<span class="usrMT_selArrow">
-													<i class="fa fa-angle-right" aria-hidden="true"></i>
-												</span>						    	
-											</span>
-										</label>
-										<label for="St_banking" class="usrMT_examNameS">
-											<span class="chk_exams">
-												<span class="chk_examsImg">
-													<img src="images/bank.svg" class="img-responsive" alt="examLogo">
-												</span>	
-												<span class="chk_examsNameDesp">
-													<p class="chk_examsMain">Banking</p>
-													<p class="chk_SubExams">IBPS, IBPS-RRB, SBI, RBI <a href="">see more</a></p>
-												</span>	
-												<span class="usrMT_selArrow">
-													<i class="fa fa-angle-right" aria-hidden="true"></i>
-												</span>						    	
-											</span>
-										</label>
-										<label for="St_ssc" class="usrMT_examNameS">
-											<span class="chk_exams">
-												<span class="chk_examsImg">
-													<img src="images/SSC.svg" class="img-responsive" alt="examLogo">
-												</span>	
-												<span class="chk_examsNameDesp">
-													<p class="chk_examsMain">SSC</p>
-													<p class="chk_SubExams">IBPS, IBPS-RRB, SBI, RBI</p>
+													<p class="chk_examsMain" ng-bind="l0[1]"></p>
+													<p class="chk_SubExams">{{!l0[2]}}</p>
 												</span>	
 												<span class="usrMT_selArrow">
 													<i class="fa fa-angle-right" aria-hidden="true"></i>
@@ -529,51 +506,72 @@
 								</div>
 							</div>
 						</div>
-						<div class="exmSlt_blockSecond" >
+						<div class="exmSlt_blockSecond" ng-show="show_l2">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
-									<p class="chk_examsMain"><i class="fa fa-angle-left" aria-hidden="true"></i>Back </p>
+									<p class="chk_examsMain" ng-click="show_l2 = false; show_prep = true;"><i class="fa fa-angle-left" aria-hidden="true"></i>Back </p>
 								</div>
 							</div>
 							<div class="usrMT_exam_select">
 								<div class="usrMT_exam_multiple">
-									<div class="PrepExam_Second">
+									<div class="PrepExam_Second" ng-repeat="l1 in allL1">
 										<div class="PrepSelectList">
-											<p class="chk_examsMain">Bank PO / Clerk</p>
+											<p class="chk_examsMain" ng-bind="l1[0]"></p>
 										</div>
 										<div class="prepExamTags">
 											<ul>
-												<li class="prepExmSelect"><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-minus" aria-hidden="true"></i></span></li>
-												<li><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li>
-												<li><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li>
-											</ul>
-										</div>
-									</div>
-									<div class="PrepExam_Second">
-										<div class="PrepSelectList">
-											<p class="chk_examsMain">Bank PO / Clerk</p>
-										</div>
-										<div class="prepExamTags">
-											<ul>
-												<li class="prepExmSelect"><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-minus" aria-hidden="true"></i></span></li>
-												<li><span class="ExamNameTag">level 2</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li>
-												<li><span class="ExamNameTag">Level 1</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li>
+												<!-- <li class="prepExmSelect"><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-minus" aria-hidden="true"></i></span></li> -->
+												<li ng-repeat="l2 in l1[2].split(',')" ng-click="addCOI(l1[1].split(',')[$index])" ng-class="addRemCOI[l1[1].split(',')[$index]]?'prepExmSelect':''"><span class="ExamNameTag">{{!l2}}</span> <span class="TagIcon"><i class="fa" ng-class="addRemCOI[l1[1].split(',')[$index]]?'fa-minus':'fa-plus'" aria-hidden="true"></i></span></li>
+												<!-- <li><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li> -->
 											</ul>
 										</div>
 									</div>
 								</div>
 							</div>
 						</div>
-						<div class="PrepFixedBtn">
-							<button class="btn center-block">Add Exams</button>
+						<div class="PrepFixedBtn" ng-show="show_l2">
+							<button class="btn center-block" ng-show="show_l2" ng-click="updateCOI(); show_prep = true">Add Exams</button>
+						</div>
+						<div class="PrepFixedBtn" ng-show="show_prep">
+							<a href="/my_profile" target="_self" class="btn center-block">Start Preparation</a>
 						</div>
 					</div> 
 				</div> 
 			<!-- modal end -->
+
+
+			<!-- password popup start -->
+			<div id="Usr_changePswd" class="usrMT_modal"> 
+				<div class="usrMT_modal-content animate">
+					<span onclick="document.getElementById('Usr_changePswd').style.display='none'" class="usrMT_close" title="Close Modal">×</span>
+					<div class="usrMT_modal-header">
+						<div class="usrMT_MheaderLeft">
+							<h3>Change Password</h3>
+						</div>
+					</div>
+					<div class="mtSt_bottom_line"></div>
+					<div class="changePswd_Form">
+						<form>
+
+							<div class="form-group chngPswd_input">
+								<input type="password" ng-model="old_pass" class="form-control" placeholder="Current Password*">
+							</div>
+							<div class="form-group chngPswd_input">
+								<input type="password" ng-model="new_pass" class="form-control" placeholder="New Password*">
+							</div>
+							<div class="form-group chngPswd_input">
+								<input type="password" ng-model="new_conf_pass" class="form-control" placeholder="Confirm New Password*">
+							</div>
+							<button class="btn center-block" ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass" type="button" class="btn Edit_save center-block" ng-click="update_pass()">SAVE</button>
+							<p ng-bind="passUpdateStr" style="text-align: center; margin-top: 3%;"></p>
+						</form>
+					</div> 
+				</div>
+			</div>
+			<!-- password popup end -->
 			
 		</div>
-	</div>
-<script src="js/select2.full.min.js"></script>	
+	</div>	
 <script type="text/javascript">
 	function openActivity(evt, cityName) {
   	var i, tabcontent, tablinks;
@@ -592,13 +590,13 @@
 	document.getElementById("defaultOpen").click();
 
 //modal
-	var modal = document.getElementById('exam_preP_Modal'); 
+	/* var modal = document.getElementById('exam_preP_Modal'); 
   
         window.onclick = function(event) { 
             if (event.target == modal) { 
                 modal.style.display = "none"; 
             } 
-        } 
+        }  */
 
 //image edit
 	function readURL(input) {
@@ -624,5 +622,13 @@
 	    $('#target').toggle('slow');
 	    $("i", this).toggleClass("fa-angle-down fa-angle-up");
 	});
+	//Password change
+	var modal = document.getElementById('Usr_changePswd'); 
+  
+        window.onclick = function(event) { 
+            if (event.target == modal) { 
+                modal.style.display = "none"; 
+            } 
+        } 
 </script>
 {% end %}

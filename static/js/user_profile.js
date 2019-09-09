@@ -38,9 +38,8 @@
       });
 
     TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$rootScope', '$interval', function ($scope, $sce, $http, $window, $location, $rootScope, $interval) {
-        $scope.user_data;
-        $scope.root_user_data;
-        $scope.updated_image;
+        $scope.user_data = {};
+        $scope.updated_image = "";
         $scope.boughtPackages = [];
         $scope.attemptedExams = [];
         $scope.subTestList = [];
@@ -56,12 +55,12 @@
         $scope.noOfPackagesBought = 0;
         $scope.selectedFilters = [];
         $scope.upcomingTests = [];
-        $scope.startDate;
-        $scope.endDate;
+        $scope.startDate = 0;
+        $scope.endDate = 0;
         $scope.days = [];
         $scope.hours = [];
         $scope.mins = [];
-        $scope.timer;
+        $scope.timer = 0;
         $scope.secs = [];
         $scope.__freeMockTests = [];
         $scope.toFilt = true;
@@ -73,22 +72,61 @@
         $scope.profileUPdateResult = "";
         $scope.ajaxLoading = true;
         $scope.toLoad = true; 
+        $scope.expireMsg = [];
+        $scope.old_pass = $scope.new_pass = $scope.new_conf_pass = null;
+        $scope.passUpdateStr = "";
+        $scope.allL0 = [];
+        $scope.allL1 = [];
+        $scope.allL2 = [];
+        $scope.allL2id = [];
+        $scope.coiID = {coi:[]};
+        $scope.showCOIpopup = false;
+        $scope.addRemCOI = [];
+        $scope.show_l2 = false;
+        $scope.show_prep = false;
+ 
         // $scope.upcomingTestsStruct = [[]];
 
         $scope.load = function(){
-            $scope.getLangs();
-            // $scope.ajaxLoading = true;
-            $scope.getAttemptedExams(0);
-            // $scope.getUserTransactions();
-            // $scope.getFreeMockTests('/static/json/states.json');
-            // if($scope.cityList != null && $scope.statesList != null)
-            $scope.getProfileCard();
-            
-            $scope.getSchedule();
-            $scope.getLiveData();
+            document.addEventListener('readystatechange', event => {
+                // console.log(event);
+                if (event.target.readyState === "complete") {  
+                    // $scope.ajaxLoading = true;
+                    $scope.getAttemptedExams(0);
+                    // $scope.getUserTransactions();
+                    // $scope.getFreeMockTests('/static/json/states.json');
+                    // if($scope.cityList != null && $scope.statesList != null)
+                
+                    
+                    // $scope.getSchedule();
+                    $scope.getLiveData();
+                }
+            });
+            /* jQuery(window).on('loadend', function($){
+
+                // $scope.ajaxLoading = true;
+                $scope.getAttemptedExams(0);
+                // $scope.getUserTransactions();
+                // $scope.getFreeMockTests('/static/json/states.json');
+                // if($scope.cityList != null && $scope.statesList != null)
+               
+                
+                // $scope.getSchedule();
+                $scope.getLiveData();
+            }); */
             
         }
        
+        $rootScope.$on("getUserTransactions", function(){
+            $scope.getUserTransactions();
+        });
+        $rootScope.$on("getSchedule", function(){
+            $scope.getSchedule();
+        });
+        $rootScope.$on("getCitiesStates", function(){
+            $scope.getCitiesStates();
+        });
+
         $scope.getTimer = function(startDate, index){
             $scope.timer = $interval(function(){
                 if($scope.startDate != null){
@@ -148,6 +186,85 @@
                 $scope.langData = response.data;
             }, function(error){});
         }
+        $scope.getL0 = function(){
+            url = '/api/v2/get_update_coi';
+            var req = {
+                method: 'GET',
+                url: url,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    $scope.allL0 = response.data.result.data;
+                }
+            }, function(error){});
+        }
+        $scope.getL1 = function(id){
+            url = '/api/v2/get_update_coi?type=l1&id='+id;
+            var req = {
+                method: 'GET',
+                url: url,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    $scope.allL1 = response.data.result.data;
+                    // console.log($scope.allL1[1]);
+                  /*   $scope.allL2id = $scope.allL1[1].split(',');
+                    $scope.allL2 = $scope.allL1[2].split(','); */
+                    $scope.show_l2 = !$scope.show_l2;
+                    $scope.show_prep = false;
+                    // console.log($scope.allL1);
+                }
+            }, function(error){});
+        }
+
+        $scope.addCOI = function(id){
+            id = parseInt(id);
+            var i = $scope.coiID.coi.findIndex(function(element, index, array){
+                return element == id;
+            });
+            if(i == -1){
+                $scope.coiID.coi.push(id);
+                $scope.addRemCOI[id] = true;
+            }
+            else{
+                $scope.addRemCOI[id] = false;
+                $scope.coiID.coi.splice(i, 1);
+            }
+            // console.log($scope.coiID.coi);
+        }
+        $scope.checkCOI = function(id){
+            var i = $scope.coiID.coi.findIndex(function(element, index, array){
+                return element == id;
+            });
+            if(i == -1)
+                return false;
+            else
+                true; 
+        }
+
+        $scope.updateCOI = function(){
+            var url = '/api/v2/get_update_coi';
+            var req = {
+                method: 'POST',
+                url: url,
+                data: $scope.coiID,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    $scope.show_l2 = false;
+                //    console.log(response);
+                }
+            }, function(error){});
+        }
 
         $scope.getLiveData = function(){
             var req = {
@@ -195,13 +312,16 @@
                             $scope.toLoad = false;
                     }
 
-                    console.log($scope.attemptedExams);
                     if($scope.page < 2){ 
                         $scope.freeMockTests = response.data.result.data.free_tests;
                         $scope.__freeMockTests = [...$scope.freeMockTests];
                     }
-                    // console.log($scope.freeMockTests);
+                    $scope.getLangs();
                     $scope.ajaxLoading = false;
+                    
+                    $scope.getProfileCard();
+                    // console.log($scope.freeMockTests);
+                    
                 }
                 // console.log($scope.boughtPackages.length());
                 
@@ -221,7 +341,7 @@
                 if(index_id > -1 && index_id != i){
                     $scope.showSubTest[index_id] = false;
                 }
-                
+                $scope.ajaxLoading = false;
                 return;
             }
             
@@ -234,18 +354,27 @@
             };
             $http(req).then(function(response){
                 if(response.status){
-                    $scope.subTestList[test_id] = response.data.result.data[1];
-                    $scope.showSubTest[i] = !$scope.showSubTest[i]; 
+                    
+                    if(response.data.result.data[0][2][1] != "Expired"){
+
+                        $scope.subTestList[test_id] = response.data.result.data[1];
+                        $scope.showSubTest[i] = !$scope.showSubTest[i]; 
+                    }
+                    else{
+                        $scope.expireMsg[i] = "Your package has expired!!!";
+                    }
                     // console.log($scope.subTestList);
                 }
-                $scope.ajaxLoading = false;
             }, 
             function(error){
                 console.log(error);
             });
-           
+            
+            
             if(index_id > -1 && index_id != i)
                 $scope.showSubTest[index_id] = false;
+            $scope.ajaxLoading = false;
+            
         }
         
         $scope.getStrDate = function (dateStr) {
@@ -258,7 +387,7 @@
         };
 
         $scope.getProfileCard = function(){
-            $scope.ajaxLoading = true;
+            // $scope.ajaxLoading = true;
             var req = {
                 method: 'GET',
                 url: '/api/v2/userprofile?action=myaccount',
@@ -269,13 +398,22 @@
             $http(req).then(function(response){
                 if(response.status){
                     $scope.userData = response.data.result.data;
+                    $rootScope.root_user_data = response.data.result.user;
                     $scope.userName = $scope.userData.name;
                     $scope.updated_image = $scope.userData.profile_image;
-                    console.log($scope.userData);
-                    $scope.getCitiesStates();
+
+                    for(var i = 0; i < $scope.userData.coi.length; i++){
+                        $scope.coiID.coi.push($scope.userData.coi[i][0]);
+                        $scope.addRemCOI[$scope.userData.coi[i][0]] = true;
+                    }
+                    if($scope.userData.coi.length == 0){
+                        $scope.getL0();
+                        $scope.showCOIpopup = true;}
+                    // console.log($scope.coiID);
+                    // $scope.getCitiesStates();
                     // $scope.getCitiesStates();
                 }
-                $scope.ajaxLoading = false;
+                // $scope.ajaxLoading = false;
                 
             }, function(error){
                 console.log(error);
@@ -283,6 +421,10 @@
         }
 
         $scope.getCitiesStates = function(){
+            if($scope.statesList.length > 0 && $scope.cityList.length > 0)
+                return;
+            $scope.ajaxLoading = true;
+            
             var cityReq = {
                 method: 'GET',
                 url: '/static/json/cities.json',
@@ -300,13 +442,13 @@
             $http(stateReq).then(function(response){ 
                 $scope.statesList = response.data;
                 $scope.stateID = $scope.findCityStateID($scope.userData.address.split(', ')[1], 'state');    
-                // $scope.stateID = $scope.userData.address.split(', ')[1];    
-                console.log($scope.stateID);
+                // $scope.stateID = $scope.userData.address.split(', ')[1];
                 $http(cityReq).then(function(response){ 
                     $scope.cityList = response.data;
                     $scope.showCity = [...$scope.cityList];
                     // $scope.cityID = $scope.findCityStateID($scope.userData.address.split(',')[0], 'city');
                     $scope.cityID = $scope.userData.address.split(',')[0];
+                    $scope.ajaxLoading = false;
                 });
             });
             
@@ -315,7 +457,7 @@
 
         $scope.findCityStateID = function(name, s) {
             if( s == "state" ) {
-                if(typeof $scope.statesList != 'undefined') {
+                if($scope.statesList.length > 0) {
                     for(var i = 0; i < $scope.statesList.length; i++) {
                        
                         if(name == $scope.statesList[i].name) {
@@ -324,7 +466,7 @@
                     }
                 }
             } else {
-                if(typeof $scope.cityList != 'undefined' ) {
+                if($scope.cityList.length > 0) {
                     // console.log(typeof $scope.cityList);
                     for(var i = 0; i < $scope.cityList.length; i++) {
                         if(name == $scope.cityList[i].name) {
@@ -336,7 +478,7 @@
         }
 
         $scope.getUserTransactions = function(url) {
-            $scope.ajaxLoading = true;
+            // $scope.ajaxLoading = true;
             $http({method: 'GET', url: '/api/v2/userprofile?action=packageinfo', headers: { 'Content-Type': 'application/json' }}).then(function(response){
                 // console.log(response);
                 $scope.purchasedPackages = response.data.result.data;
@@ -465,18 +607,20 @@
         }
         //update profile data
         $scope.update_data = function (event) {
-        	// $scope.ajaxLoading = true;
+        	$scope.ajaxLoading = true;
         	$scope.profileUPdateResult = "";
             var coi_ids = [];
-           /*  for (var i=0; i<$scope.COI.length; i++) {
-                coi_ids.push($scope.COI[i][0]);
-            } */
+            for (var i=0; i<$scope.coiID.coi.length; i++) {
+                coi_ids.push($scope.coiID.coi[i]);
+            }
+          
+    ($scope.coiID);
             var payload = new FormData();
             ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
             payload.append('name', $scope.userName);
             payload.append('city', $scope.cityID);
             payload.append('state', $scope.stateID.name);
-            payload.append('coi', coi_ids);
+            payload.append('coi',  coi_ids);
             $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
 				data = response.data;
 				if (data.status) {
@@ -508,13 +652,46 @@
             reader.readAsDataURL(file);
         }
         $scope.loadCities = function(state){
-            console.log(state);
+            $scope.ajaxLoading = true;
             $scope.showCity = [];
             for (var i = 0; i < $scope.cityList.length; i++) {
                 if (state.id == $scope.cityList[i].state_id) {
                     $scope.showCity.push($scope.cityList[i]);
                 }
             }
+            $scope.ajaxLoading = false;
+        }
+         //password update
+         $scope.update_pass = function () {
+        	$scope.passUpdate = true;
+        	$scope.passUpdateStr = "";
+        	var req = {
+        		method: 'POST',
+        		url: '/api/v1/profile/passwordupdate',
+        		data: {
+        			'old_pass': $scope.old_pass,
+        			'new_pass': $scope.new_pass,
+        			'new_conf_pass': $scope.new_conf_pass
+        		},
+        		headers: {
+        			'Content-Type': 'application/json'
+        		}
+        	};
+        	$http(req).then(function (response) {
+        		data = response.data;
+				if (data.status) {
+					if (data.result.data == 1) {
+        				$scope.passUpdateStr = "Success!";
+					}
+					else {
+						$scope.passUpdateStr = "Old password didn't match!";
+					}
+					$scope.passUpdate = false;
+				}
+        	},
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
         }
     }]);
 })(angular);
