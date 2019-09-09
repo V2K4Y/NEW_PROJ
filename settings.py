@@ -381,6 +381,8 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 2:
+                # Below we have given an "INNER JOIN" on "Level 1" exams just for the sake of "ORDER BY" so that we can
+                # make all L2s belonging to the same L1 appear together in the popup JSON
                 q = '''
                     SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
                     FROM (
@@ -393,8 +395,9 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                    ORDER BY L2.popularity, L3.popularity, L4.popularity;
+                    ORDER BY L1.popularity, L1.ID, L2.popularity, L3.popularity, L4.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 3:
                 q = '''
