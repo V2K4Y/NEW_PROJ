@@ -49,14 +49,14 @@ function cleanHtmlAndMakeTableResponsive(html) {
     // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
-    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    html = html.replace(/<([\s\S]+?)style=["'][\s\S]*?["']([\s\S]*?)>/g, '<$1$2>');
 
     /* STEP 2 - Make table responsive */
     // Remove div wrapper with 'table-responsive' class from table tag if present because in the next step we are anyway wrapping it with 'table-responsive'.
     // So for it to generalize in cases when already present, we are removing by default.
-    html = html.replace(/<div class="table-responsive"\s*>\s*<table(.*?)>((.|\s)*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
-    // Make table responsive by adding 'table-responsive' class in parent <div> tag. 
+    html = html.replace(/<div class="table-responsive"\s*>\s*<table([\s\S]*?)>([\s\S]*?)<\/table>\s*<\/div>/g, '<table$1>$2</table>');
+    // Make table responsive by adding 'table-responsive' class in parent <div> tag.
     // <div> wrapper with 'table-responsive' class is used to wrap table as bootstrap v3 is used in the file where table will be injected
-    html = html.replace(/<table(.*?)>((.|\s)*?)<\/table>/g, '<div class="table-responsive"><table$1>$2</table></div>');
+    html = html.replace(/<table([\s\S]*?)>([\s\S]*?)<\/table>/g, '<div class="table-responsive"><table$1>$2</table></div>');
     return html;
 }
