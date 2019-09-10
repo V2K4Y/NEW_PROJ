@@ -13,7 +13,7 @@ const CONST_MONTH = CONST_DAY*30;
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};    // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_PRICE = {};      // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
 
-var LINE_CHART_DATASETS = {                                     // Dataset to store API data for coupon_usage line-chart
+var LINE_CHART_DATASETS = {                                     // Dataset to store API response data for coupon_usage line-chart
     'coupon_usage': {},
     'available_coupon': {},
 };
@@ -72,7 +72,7 @@ function drawCouponUsageLineChart(unit, date_format) {
     // Showing graph initially makes the graph animation visible
     $("#coupon_usage_graph").fadeTo(500, 1);
 
-    if(LINE_CHART_INSTANCE) {
+    if(LINE_CHART_INSTANCE != null) {
         LINE_CHART_INSTANCE.destroy();                              // Destroy graph if already exist
     }
 
@@ -98,20 +98,14 @@ function drawCouponUsageLineChart(unit, date_format) {
                     data: LINE_CHART_DATASETS['coupon_usage'],
                     fill: false,
                     borderColor: "#ff6384",
-                    yAxisID: 'y-axis-1',
-                    pointRadius: 2,
-                    borderWidth: 2.3,
-                    pointHoverRadius: 2
+                    yAxisID: 'y-axis-1'
                 }, 
                 {
                     label: "Available Coupons",
                     data:  LINE_CHART_DATASETS['available_coupon'],
                     fill: false,
                     borderColor: "#36a2eb",
-                    yAxisID: 'y-axis-2',
-                    pointRadius: 2,
-                    borderWidth: 2.3,
-                    pointHoverRadius: 2
+                    yAxisID: 'y-axis-2'
                 },
             ],
         },
