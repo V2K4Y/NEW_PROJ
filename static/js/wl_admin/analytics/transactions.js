@@ -6,7 +6,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaciton_id', 'user_info', 'xda_device', 'package_name'];
+var SEARCH_FIELDS = ['transaction_id', 'user_info', 'xda_device', 'package_name'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
@@ -136,25 +136,6 @@ function get30DaysPaymentReport() {
     });
 }
 
-function applyFilters() {
-    // If any filter is appliled, render graph and table data for that filter
-    getPaymentDetails();
-}
-
-function resetFilters() {
-    // Remove query arguments from URL
-    window.history.pushState({}, document.title, window.location.pathname);
-    // Reset form values
-    $.each(SEARCH_FIELDS, function(_, html_id) {
-        $(`#${html_id}`).val('');
-    });
-    // Reset no_money_transaction_checkbox
-    $('#no_money_transaction_checkbox').prop('checked', false);
-    // Reset date filter
-    updateDatedaterangepickerValue();
-    getPaymentDetails();
-};
-
 function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
@@ -227,18 +208,18 @@ function createGraph(sales_graph_ds, date_format, unit) {
             labels: sales_graph_ds['date'],
             datasets: [
                 {
-                    "label": "Earnings",
-                    "data": sales_graph_ds['amount'],
-                    "fill": false,
-                    "borderColor": "#ff6384",
-                    "yAxisID": 'y-axis-1'
+                    label: "Earnings",
+                    data: sales_graph_ds['amount'],
+                    fill: false,
+                    borderColor: "#ff6384",
+                    yAxisID: 'y-axis-1'
                 },
                 {
-                    "label": "Number of Transactions",
-                    "data": sales_graph_ds['volume'],
-                    "fill": false,
-                    "borderColor": "#36a2eb",
-                    "yAxisID": 'y-axis-2',
+                    label: "Number of Transactions",
+                    data: sales_graph_ds['volume'],
+                    fill: false,
+                    borderColor: "#36a2eb",
+                    yAxisID: 'y-axis-2'
                 },
             ]
         },
@@ -292,6 +273,52 @@ function createGraph(sales_graph_ds, date_format, unit) {
     });
 }
 
+// ##################################### EVENT LISTENERS ##############################################
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
+// ################################### UTILITY FUNCTIONS ##############################################
+
+function toggleTransactionOfNoMoney() {
+    applyFilters();
+}
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
+function applyFilters() {
+    // If any filter is applied, render graph and table data for that filter
+    getPaymentDetails();
+}
+
+function resetFilters() {
+    // Remove query arguments from URL
+    window.history.pushState({}, document.title, window.location.pathname);
+    // Reset form values
+    $.each(SEARCH_FIELDS, function(_, html_id) {
+        $(`#${html_id}`).val('');
+    });
+    // Reset no_money_transaction_checkbox
+    $('#no_money_transaction_checkbox').prop('checked', false);
+    // Reset date filter
+    updateDatedaterangepickerValue();
+    getPaymentDetails();
+};
+
 function generateRequestDS() {
     // Generate the datastructure that will be sent to the server as part of POST request
     var request_ds = {};
@@ -316,31 +343,6 @@ function generateRequestDS() {
     request_ds['show_zero_transaction'] = +$('#no_money_transaction_checkbox').prop('checked');
     return request_ds;
 }
-
-function toggleTransactionOfNoMoney() {
-    applyFilters();
-}
-
-// ##################################### EVENT LISTENERS ##############################################
-
-$('#date_filter').on('apply.daterangepicker', function(_, picker) {
-    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
-});
-
-// Make filter form enter button to prevent default submit and choose get
-$('form').on('keypress', function(e) {
-    var keyCode = e.keyCode || e.which;
-    if (keyCode === 13) { 
-        applyFilters();             // Call the custom filter handler
-        e.preventDefault();         // Prevent default behaviour
-        return false;               // Prevent default behaviour
-    }
-});
-
-// ####################################################################################################
-
-
-// ################################### UTILITY FUNCTIONS ##############################################
 
 function deviceNameInterpret(name) {
     /*
@@ -380,7 +382,9 @@ function updateFieldsByUrlArguments() {
     var user = getUrlArgument('user');
     var device = getUrlArgument('device');
     var days = getUrlArgument('days');
-    $("#user_info").val(user);
+    if(user) {
+        $("#user_info").val(user);
+    }
     if(device) {
         $("#xda_device").val(device);
     }
@@ -435,11 +439,6 @@ function getPaginationArrayWithDots(current, last) {
         }
     }
     return paginationData;
-}
-
-function clearDateFilter() {
-    $('#date_filter').val('');
-    applyFilters();
 }
 
 function getStandardDate(date) {

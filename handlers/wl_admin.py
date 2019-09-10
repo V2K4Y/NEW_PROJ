@@ -3457,14 +3457,16 @@ class TransactionsAnalytics(BaseHandler):
                 If True, query will not have this in argument, this will list all transaction inluding 0 amount
             • package_name
                 If not passed query will not have this in argument
+            • transaction_id
+                If not passed query will not have this in argument
             • page (optional)
-                Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
+                Default considered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
         action = self.get_argument('action')
 
         from_date = self.get_body_argument('from_date')
         to_date = self.get_body_argument('to_date')
-        transaction_id = self.get_body_argument('transaciton_id')
+        transaction_id = self.get_body_argument('transaction_id')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
         show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))

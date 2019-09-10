@@ -3,40 +3,6 @@
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/analytics/transactions.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-<style>
-    .egAlertTop {
-        position: fixed;
-        top: 60px;
-        z-index: 1;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-    th, td {
-        vertical-align: middle !important;
-    }
-    /* Medium devices (desktops, 768px and up) */
-    @media (min-width: 768px) {
-        .pull-left-md {
-            float: left;
-        }
-        .pull-right-md {
-            float: right;
-        }
-        .right-border-md {
-            border-right: 1px dashed #333;
-        }
-    }
-    /* Small devices  (767px and low) */
-    @media (max-width: 767px) {
-        .margin-top-sm {
-            margin-top: 0.3rem;
-        }
-    }
-    /* margin top bottom */
-    .margin-tb {
-        margin: 0.6rem 0;
-    }
-</style>
 {% end %}
 
 {% block main %}
@@ -115,7 +81,7 @@
                                 <small class="text-muted">Search By Date</small>
                                 <div class="input-group">
                                     <!-- Cursor for date_filter will not be visible by applying inline styling -->
-                                    <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
+                                    <input class="form-control hide-cursor" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
                                     <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
                                         <i class="cui-circle-x" style="font-size: 1.2em;"></i>
                                     </span>
@@ -131,7 +97,7 @@
                         <div class="col-sm-12 col-md-4">
                             <div class="callout callout-info margin-tb">
                                 <small class="text-muted">Search By Transaction ID</small><br>
-                                <input class="form-control" id="transaciton_id" name="transaciton_id">
+                                <input class="form-control" id="transaction_id" name="transaction_id">
                             </div>
                         </div>
                         <div class="col-sm-12 col-md-4">
