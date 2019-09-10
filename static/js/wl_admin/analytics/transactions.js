@@ -212,20 +212,14 @@ function createGraph(sales_graph_ds, date_format, unit) {
                     data: sales_graph_ds['amount'],
                     fill: false,
                     borderColor: "#ff6384",
-                    yAxisID: 'y-axis-1',
-                    pointRadius: 2,
-                    borderWidth: 2.3,
-                    pointHoverRadius: 2
+                    yAxisID: 'y-axis-1'
                 },
                 {
                     label: "Number of Transactions",
                     data: sales_graph_ds['volume'],
                     fill: false,
                     borderColor: "#36a2eb",
-                    yAxisID: 'y-axis-2',
-                    pointRadius: 2,
-                    borderWidth: 2.3,
-                    pointHoverRadius: 2
+                    yAxisID: 'y-axis-2'
                 },
             ]
         },
