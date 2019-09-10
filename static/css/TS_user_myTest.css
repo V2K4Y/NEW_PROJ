@@ -1637,4 +1637,36 @@ p.tsM_dateT {
   }
  }
  
- 
+ .selectedTagsClass {
+  border: 1px solid #e54d48;
+  padding: 2px;
+  color: #e54d48;
+  margin-left: 4%;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.tsmt_mExamName, .selectedTagsClass {
+  vertical-align: middle;
+  display: inline-block;
+}
+.tsmt_mExamName {
+  width: 64%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 280px) and (max-width: 767px) {
+   .tsmt_mExamName {
+       width: 46%;
+   }
+   .selectedTagsClass {
+       padding: 2px;
+       margin-left: 5px;
+   }
+}
+.tsMt_tags {
+  margin: 0 0 2px 0;
+}
+.ts_MTpkg_table > tbody > tr > td {
+  width: 44%;
+}

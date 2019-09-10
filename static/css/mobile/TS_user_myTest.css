@@ -141,11 +141,15 @@
 .tsMt_tags li {
   display: inline-block;
   margin-right: 6px;
-  padding: 3px 14px;
+  padding: 3px 9px;
   background: #eeeff3;
   color: #a5a5a5;
   border-radius: 4px;
-  font-size: 15px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 78px;
 }
 .tsMt_tags .tsmt_freeTag {
   background: #fdecd8;
@@ -1627,6 +1631,12 @@ margin: 0 0 10px 0;
   .boughtExam_lg_name {
     width: 78%;
   }
+  .Count_nobRight h3,.usrMT_MheaderLeft h3,.chk_examsMain{
+    font-weight: 500;
+  }
+  .Count_nobRight h3 {
+      font-family: open sans,sans-serif;
+  }
  }
  .usrCheckList_scroll {
   max-height: 186px;
@@ -1638,4 +1648,37 @@ margin: 0 0 10px 0;
 .MT-PkgDetails h3, .MT-PkgDetails .ts_MT_Ptext {
   font-size: 20px;
   font-weight: 600;
+}
+.selectedTagsClass {
+  border: 1px solid #e54d48;
+  padding: 2px;
+  color: #e54d48;
+  margin-left: 4%;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.tsmt_mExamName, .selectedTagsClass {
+  vertical-align: middle;
+  display: inline-block;
+}
+.tsmt_mExamName {
+  width: 64%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 280px) and (max-width: 767px) {
+   .tsmt_mExamName {
+       width: 46%;
+   }
+   .selectedTagsClass {
+       padding: 2px;
+       margin-left: 5px;
+   }
+}
+.tsMt_tags {
+  margin: 0 0 2px 0;
+}
+.ts_MTpkg_table > tbody > tr > td {
+  width: 44%;
 }
