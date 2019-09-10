@@ -271,10 +271,14 @@
 										        	<td>Validity;</td>
 										        	<td ng-bind="packages[4] + ' days'"></td>
 										      	</tr>
-										      	<!-- <tr>
+										      	<tr>
 											       	<td>Expires On:</td>
-											        <td>Doe</td>
-										      	</tr> -->
+													<td ng-bind="packages[6]"></td>
+										      	</tr>
+										      	<tr>
+											       	<td>Remaining Time:</td>
+													<td ng-bind="(packages[7] < 0)?'Expired':packages[7]+' Days Remaining'"></td>
+										      	</tr>
 										      	<tr>
 											       	<td>Transaction ID:</td>
 											        <td ng-bind="packages[5]"></td>
@@ -465,7 +469,7 @@
 			<div id="exam_preP_Modal" class="usrMT_modal" ng-show="showCOIpopup" style="display: block;"> 
 					<div class="usrMT_modal-content animate" ng-init="show1stdiv = true">
 						<span ng-click="showCOIpopup = false" class="usrMT_close" title="Close Modal" ng-show="userData.coi.length > 0 && !show_prep">×</span> 
-						<div class="exmSlt_blockFirst" ng-show="!show_l2">
+						<div class="exmSlt_blockFirst" ng-show="!show_l2_div">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
 									<h3>Tell us what are the exams you are preparing for...</h3>
@@ -486,7 +490,7 @@
 													<img ng-src="static/images/my_test_page/{{!l0[1]}}.svg" class="img-responsive" alt="examLogo">
 												</span>	
 												<span class="chk_examsNameDesp">
-													<p class="chk_examsMain" ng-bind="l0[1]"></p>
+													<p class="chk_examsMain">{{!l0[1]}}<span class ="selectedTagsClass" ng-if="selectedTags[l0[0]] > 0">{{!selectedTags[l0[0]]+' Exams Selected'}}</span></p>
 													<p class="chk_SubExams">{{!l0[2]}}</p>
 												</span>	
 												<span class="usrMT_selArrow">
@@ -498,10 +502,10 @@
 								</div>
 							</div>
 						</div>
-						<div class="exmSlt_blockSecond" ng-show="show_l2">
+						<div class="exmSlt_blockSecond" ng-show="show_l2_div">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
-									<p class="chk_examsMain" ng-click="show_l2 = false; show_prep = true;"><i class="fa fa-angle-left" aria-hidden="true"></i>Back </p>
+									<p class="chk_examsMain" ng-click="show_l2_div = false"><i class="fa fa-angle-left" aria-hidden="true"></i>Back </p>
 								</div>
 							</div>
 							<div class="usrMT_exam_select">
@@ -513,7 +517,7 @@
 										<div class="prepExamTags">
 											<ul>
 												<!-- <li class="prepExmSelect"><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-minus" aria-hidden="true"></i></span></li> -->
-												<li ng-repeat="l2 in l1[2].split(',')" ng-click="addCOI(l1[1].split(',')[$index])" ng-class="addRemCOI[l1[1].split(',')[$index]]?'prepExmSelect':''"><span class="ExamNameTag">{{!l2}}</span> <span class="TagIcon"><i class="fa" ng-class="addRemCOI[l1[1].split(',')[$index]]?'fa-minus':'fa-plus'" aria-hidden="true"></i></span></li>
+												<li ng-repeat="l2 in l1[2].split(',')" ng-click="addCOI(l1[1].split(',')[$index], selectedL0)" ng-class="addRemCOI[l1[1].split(',')[$index]]?'prepExmSelect':''"><span class="ExamNameTag">{{!l2}}</span> <span class="TagIcon"><i class="fa" ng-class="addRemCOI[l1[1].split(',')[$index]]?'fa-minus':'fa-plus'" aria-hidden="true"></i></span></li>
 												<!-- <li><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li> -->
 											</ul>
 										</div>
@@ -606,7 +610,11 @@
   		$('.Userform_select').select2({
 			placeholder: "Add more exams..."
 		});
-  	});
+		$('.usrMT_close').on('click', function(e){
+			jQuery('html, body').css('overflowY', '');
+		});
+	});
+	  
 //mob filterlist
   	$('.Mb_filterOpen').click(function() {
 	    $('#target').toggle('slow');

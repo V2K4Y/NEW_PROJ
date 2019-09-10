@@ -19,20 +19,23 @@
 		<div class="container usrMT_widthD">
 			<div class="row">
 				<div class="col-xs-12 col-sm-3 col-md-3 usrMT_leftSide_Bar">
-					<div class="usrTS_tab">
-						<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"><span class="tabLink_icon"> </span>My Tests</button>
-						<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')"><span class="tabLink_icon"> </span>Attempted Tests</button>
-						<button class="usrTS_Tab_links tabLink_upExam"  onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule()"><span class="tabLink_icon"> </span>Upcoming Exams</button>
-						<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions()"><span class="tabLink_icon"> </span>Packages Info</button>
-						<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates()"><span class="tabLink_icon"> </span>My Account</button>
+					<div class="usrTS_sidebarFixed">
+					
+						<div class="usrTS_tab">
+							<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"><span class="tabLink_icon"> </span>My Tests</button>
+							<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')"><span class="tabLink_icon"> </span>Attempted Tests</button>
+							<button class="usrTS_Tab_links tabLink_upExam"  onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule()"><span class="tabLink_icon"> </span>Upcoming Exams</button>
+							<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions()"><span class="tabLink_icon"> </span>Packages Info</button>
+							<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates()"><span class="tabLink_icon"> </span>My Account</button>
+						</div>
+						{% if r_data.get('whitelabel_priviledge_client') %}
+						<div class="usrTS_tab MTSt_downloadApp">
+							<h3 class="ts_MT_textH">Download Our App</h3>
+							<p class="ts_MT_Ptext">Now you can take <span>FREE </span> mock tests and test series anytime anywhere with the help of our free Android App.</p>
+							<a href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en"><img src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive" alt="playstore"></a>
+						</div>
+						{% end %}
 					</div>
-					{% if r_data.get('whitelabel_priviledge_client') %}
-					<div class="usrTS_tab MTSt_downloadApp">
-						<h3 class="ts_MT_textH">Download Our App</h3>
-						<p class="ts_MT_Ptext">Now you can take <span>FREE </span> mock tests and test series anytime anywhere with the help of our free Android App.</p>
-						<a href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en"><img src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive" alt="playstore"></a>
-					</div>
-					{% end %}
 				</div>
 				<div class="col-xs-12 col-sm-6 col-md-6 usrMT_centerDiv">
 					<div class="usrM_rightPart">
@@ -275,10 +278,14 @@
 										        	<td>Validity;</td>
 										        	<td ng-bind="packages[4] + ' days'"></td>
 										      	</tr>
-										      	<!-- <tr>
+										      	<tr>
 											       	<td>Expires On:</td>
-											        <td>Doe</td>
-										      	</tr> -->
+											        <td ng-bind="packages[6]"></td>
+												  </tr>
+												<tr>
+													<td>Remaining Time:</td>
+												 <td ng-bind="(packages[7] < 0)?'Expired':packages[7]+' Days Remaining'"></td>
+											   </tr>
 										      	<tr>
 											       	<td>Transaction ID:</td>
 											        <td ng-bind="packages[5]"></td>
@@ -320,7 +327,7 @@
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_pwd">
 													<div class="form-group">
 														<label>Password</label>
-														<input type="password" class="form-control"><span class="pswChange_text" onclick="document.getElementById('Usr_changePswd').style.display='block'" style="width:auto;">Change</span>
+														<input type="password" placeholder="***********" class="form-control" readonly><span class="pswChange_text" onclick="document.getElementById('Usr_changePswd').style.display='block'" style="width:auto;">Change</span>
 													</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
@@ -473,7 +480,7 @@
 			<div id="exam_preP_Modal" class="usrMT_modal" ng-show="showCOIpopup" style="display: block;"> 
 					<div class="usrMT_modal-content animate" ng-init="show1stdiv = true">
 						<span ng-click="showCOIpopup = false" class="usrMT_close" title="Close Modal" ng-show="userData.coi.length > 0 && !show_prep">×</span> 
-						<div class="exmSlt_blockFirst" ng-show="!show_l2">
+						<div class="exmSlt_blockFirst" ng-show="!show_l2_div">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
 									<h3>Tell us what are the exams you are preparing for...</h3>
@@ -494,7 +501,7 @@
 													<img ng-src="static/images/my_test_page/{{!l0[1]}}.svg" class="img-responsive" alt="examLogo">
 												</span>	
 												<span class="chk_examsNameDesp">
-													<p class="chk_examsMain" ng-bind="l0[1]"></p>
+													<p class="chk_examsMain"><span class="tsmt_mExamName">{{!l0[1]}}</span><span class ="selectedTagsClass" ng-if="selectedTags[l0[0]] > 0">{{!selectedTags[l0[0]]+' Exams Selected'}}</span></p>
 													<p class="chk_SubExams">{{!l0[2]}}</p>
 												</span>	
 												<span class="usrMT_selArrow">
@@ -506,10 +513,10 @@
 								</div>
 							</div>
 						</div>
-						<div class="exmSlt_blockSecond" ng-show="show_l2">
+						<div class="exmSlt_blockSecond" ng-show="show_l2_div">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
-									<p class="chk_examsMain" ng-click="show_l2 = false; show_prep = true;"><i class="fa fa-angle-left" aria-hidden="true"></i>Back </p>
+									<p class="chk_examsMain" ng-click="show_l2_div = false"><i class="fa fa-angle-left" aria-hidden="true"></i>Back </p>
 								</div>
 							</div>
 							<div class="usrMT_exam_select">
@@ -521,7 +528,7 @@
 										<div class="prepExamTags">
 											<ul>
 												<!-- <li class="prepExmSelect"><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-minus" aria-hidden="true"></i></span></li> -->
-												<li ng-repeat="l2 in l1[2].split(',')" ng-click="addCOI(l1[1].split(',')[$index])" ng-class="addRemCOI[l1[1].split(',')[$index]]?'prepExmSelect':''"><span class="ExamNameTag">{{!l2}}</span> <span class="TagIcon"><i class="fa" ng-class="addRemCOI[l1[1].split(',')[$index]]?'fa-minus':'fa-plus'" aria-hidden="true"></i></span></li>
+												<li ng-repeat="l2 in l1[2].split(',')" ng-click="addCOI(l1[1].split(',')[$index], selectedL0)" ng-class="addRemCOI[l1[1].split(',')[$index]]?'prepExmSelect':''"><span class="ExamNameTag">{{!l2}}</span> <span class="TagIcon"><i class="fa" ng-class="addRemCOI[l1[1].split(',')[$index]]?'fa-minus':'fa-plus'" aria-hidden="true"></i></span></li>
 												<!-- <li><span class="ExamNameTag">SBI</span> <span class="TagIcon"><i class="fa fa-plus" aria-hidden="true"></i></span></li> -->
 											</ul>
 										</div>
@@ -530,7 +537,7 @@
 							</div>
 						</div>
 						<div class="PrepFixedBtn" ng-show="show_l2">
-							<button class="btn center-block" ng-show="show_l2" ng-click="updateCOI(); show_prep = true">Add Exams</button>
+							<button class="btn center-block" ng-click="updateCOI(); show_prep = true">Add Exams</button>
 						</div>
 						<div class="PrepFixedBtn" ng-show="show_prep">
 							<a href="/my_profile" target="_self" class="btn center-block">Start Preparation</a>
@@ -569,7 +576,8 @@
 				</div>
 			</div>
 			<!-- password popup end -->
-			
+			<!--scroll top -->
+<a href="#" id="back-to-top" title="Back to top"><i class="fa fa-angle-up"></i></a>	
 		</div>
 	</div>	
 <script type="text/javascript">
@@ -612,10 +620,47 @@
         }
     }
 //select 2
-    $(document).ready(function() {
+    jQuery(document).ready(function($) {
   		$('.Userform_select').select2({
 			placeholder: "Add more exams..."
 		});
+		$('.usrMT_close').on('click', function(e){
+			jQuery('html, body').css('overflowY', '');
+		});
+		if ($('#back-to-top').length) {
+   var scrollTrigger = 100, // px
+       backToTop = function () {
+           var scrollTop = $(window).scrollTop();
+           if (scrollTop > scrollTrigger) {
+               $('#back-to-top').addClass('show');
+           } else {
+               $('#back-to-top').removeClass('show');
+           }
+       };
+   backToTop();
+   $(window).on('scroll', function () {
+       backToTop();
+   });
+   $('#back-to-top').on('click', function (e) {
+       e.preventDefault();
+       $('html,body').animate({
+           scrollTop: 0
+       }, 700);
+   });
+}
+		//fixed sidebar
+		/* $(function () {
+			var sidebar = $('.usrTS_sidebarFixed');
+			var top = sidebar.offset().top - parseFloat(sidebar.css('margin-top'));
+			$(window).scroll(function (event) {
+				var y = $(this).scrollTop();
+				if (y >= top) {
+				sidebar.addClass('fixed');
+				} else {
+				sidebar.removeClass('fixed');
+				}
+			});
+		}); */
   	});
 //mob filterlist
   	$('.Mb_filterOpen').click(function() {
