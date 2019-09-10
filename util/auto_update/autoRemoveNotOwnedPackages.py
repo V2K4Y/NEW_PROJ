@@ -142,6 +142,18 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [937, 938, 1271],                   # L0 packages for Civil Services
                 [1517, 1528]                        # These are L2 packages for Civil Services > Upsc Prelims
             ]
+        },
+        # Youngmind Tutorials Mysuru
+        109: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
+                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
+                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
+                [1532, 1541],                       # Teaching  ->  TET -> ...
+                [1542, 1543]                        # IIT JAM
+            ]
         }
     }
 
