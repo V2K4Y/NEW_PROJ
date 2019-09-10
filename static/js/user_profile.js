@@ -423,6 +423,7 @@
                     $scope.showCity = [...$scope.cityList];
                     // $scope.cityID = $scope.findCityStateID($scope.userData.address.split(',')[0], 'city');
                     $scope.cityID = $scope.userData.address.split(',')[0];
+                    $scope.loadCities($scope.stateID);
                     $scope.ajaxLoading = false;
                 });
             });
