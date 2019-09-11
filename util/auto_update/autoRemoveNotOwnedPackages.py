@@ -154,6 +154,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1532, 1541],                       # Teaching  ->  TET -> ...
                 [1542, 1543]                        # IIT JAM
             ]
+        },
+        # test.warriorsdefenceacademy.com
+        110: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1544, 1549]                        # All L2 packages in L0 "Defence & Police"
+            ]
         }
     }
 
