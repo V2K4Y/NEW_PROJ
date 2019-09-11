@@ -419,11 +419,11 @@ function initializeDateRangePicker() {
            'This Month': [moment().startOf('month'), moment().endOf('month')],
            'This Year': [moment().startOf('year'), moment().endOf('year')],
         },
-        opens: 'right',
+        opens: 'right',                     // Date range picker will appear left side of the element it is attached to
         locale: {
             "format": "MMMM D, YYYY",       // User friendly format to be used throughout
         },
-        linkedCalendars: false
+        linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
     });
 }
 
