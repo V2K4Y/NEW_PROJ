@@ -517,7 +517,8 @@ function initializeDateRangePicker() {
         opens: 'right',
         locale: {
             "format": "MMMM D, YYYY",       // User friendly format to be used throughout
-        }
+        },
+        linkedCalendars: false
     });
 }
 
