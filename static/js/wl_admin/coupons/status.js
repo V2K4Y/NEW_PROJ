@@ -54,17 +54,10 @@ function drawCouponUsageGraph() {
         };
         $.each(api_response['data'], function(_, node) {
             LINE_CHART_DATASETS['coupon_usage'].push(node[1]);
+            LINE_CHART_DATASETS['available_coupon'].push(node[2]);
             LINE_CHART_DATASETS['date'].push(node[0]);
         });
-
-        // Getting data for available coupon for each date of coupon usage
-        url = `/api/v1/wl_admin/ajax_coupons?action=get_available_coupon`;
-        $.post(url, JSON.stringify(LINE_CHART_DATASETS['date']), function(resp) {
-            if(resp.status) {
-                LINE_CHART_DATASETS['available_coupon'] = resp.result.data.available_coupon;
-                drawCouponUsageLineChart(unit, date_format);
-            }
-        });
+        drawCouponUsageLineChart(unit, date_format);
     });
 }
 
