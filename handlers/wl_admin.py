@@ -3077,17 +3077,34 @@ class ajaxCoupons(BaseHandler):
                 results = await connection.fetchrow(q)
 
                 if results['from_date'] and results['to_date']:
-                    # Get graph data according to date_unit
+                    # Get coupon usage data according to date_unit
                     date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
                     q = '''
-                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
+                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) AS coupon_count
                         FROM eg_%s_payment_transactions AS PT
                         WHERE PT.coupon_id IS NOT NULL
                         GROUP BY truncated_date
                         ORDER BY truncated_date DESC;
                         ''' % (date_unit, self.eg_hosttable_prefix)
                     res = await connection.fetch(q)
-                    response_ds['data'] = [(_['truncated_date'], _['count']) for _ in res]
+
+                    # Get available coupon data according to coupon_usage data
+                    date_format = 'YYYY-MM-DD'
+                    q = '''
+                        SELECT COUNT(coupon.id)
+                        FROM eg_%s_coupons AS coupon
+                        WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
+                        coupon.id NOT IN (
+                            SELECT coupon_id
+                            FROM eg_%s_payment_transactions AS payment
+                            WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
+                        );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
+                    for x in res:
+                        available_coupon = await connection.fetchval(q, x['truncated_date'], date_format)
+                        response_ds['data'].append((x['truncated_date'], x['coupon_count'], available_coupon))
+
                     response_ds['date_unit'] = date_unit
             self.write_api_response(response_ds)
 
@@ -3273,31 +3290,6 @@ class ajaxCoupons(BaseHandler):
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, payment_response['msg'])
-
-        elif action == "get_available_coupon":
-            # Data for available coupon will be calculated after processing response of coupon_usage api
-            # For each date of coupon_usage_ds, we calculate number of available coupon
-            # Number of dates will never exceed 30 in any case. 
-            dates = escape.json_decode(self.request.body)
-            date_format = 'YYYY-MM-DD'
-
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT COUNT(Coupon.id)
-                    FROM eg_%s_coupons AS coupon 
-                    WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
-                    coupon.id NOT IN (
-                        SELECT coupon_id 
-                        FROM eg_%s_payment_transactions AS payment
-                        WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
-                    );
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                available_coupon = []
-                for date in dates:
-                    res = await connection.fetchval(q, date, date_format)
-                    available_coupon.append(res or 0)
-            response_ds = { 'available_coupon': available_coupon }
-            self.write_api_response(response_ds)
 
 
 async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
