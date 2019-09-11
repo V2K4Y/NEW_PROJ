@@ -320,6 +320,8 @@ CREATE TABLE eg_%s_user_report (
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );
+
+CREATE INDEX ON eg_%s_user_report(user_id);
 '''
 
 
@@ -1116,7 +1118,7 @@ CREATE TABLE eg_current_affair_tags (
 
 '''
 Stores each portal's meta like total_tests, total_exams, total_questions_attempted e.t.c which are updated daily
-The available keys are
+The keys cannot be repeated for a give "origin_wl_id" and currently reserved ones are listed below:
     • total_tests              : L5 count
     • total_exams              : L2 count
     • total_question_attempted : Total count of questions derived from eg_tests and eg_user_report table
@@ -1129,7 +1131,8 @@ CREATE TABLE eg_cached_data_per_portal (
     key_value TEXT NOT NULL,
     origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY(ID),
-    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(key_name, origin_wl_id)
 );
 '''
 
@@ -1274,7 +1277,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_exam_package_wl_client % eg_hosttable_prefix)
             await connection.execute(eg_login_session % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_report_question % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_ranker % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_coupons % eg_hosttable_prefix)
