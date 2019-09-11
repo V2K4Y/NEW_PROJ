@@ -106,12 +106,6 @@ class PaymentOffline(BaseHandler):
         self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
 
 
-class SignupsAnalytics(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/analytics/signups.html", rdata=self.eg_hosttable_meta)
-
-
 class PackagesEditPrice(BaseHandler):
     @userLevel5
     def get(self):
@@ -3652,10 +3646,13 @@ class ajaxPaymentOffline(BaseHandler):
         self.write_api_response(1)
 
 
-class ajaxSignupsAnalytics(BaseHandler):
+class SignupsAnalytics(BaseHandler):
     @userLevel6
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/analytics/signups.html", rdata=self.eg_hosttable_meta)
+
         if action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:

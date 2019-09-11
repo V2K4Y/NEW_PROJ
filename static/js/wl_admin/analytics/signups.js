@@ -30,7 +30,7 @@ function loadGraphAndTableData(page_id = 1) {
         STEP 3: API call to update paginated table in general
     */
 
-    var url = `/api/v1/wl_admin/ajax_signups`;
+    var url = `/wl_admin/analytics/signups`;
 
     // STEP 1: Generate request DS based on values from current filter
     var request_ds = generateRequestDS();
@@ -323,7 +323,7 @@ function generateTableHTML(filter_data, page_id = 1) {
 function getStudentTestReprtsById(user_id, user_name) {
     if (user_id) {
         $("#test_details").html('');
-        var url = '/api/v1/wl_admin/ajax_signups?action=get_student_test_details&user_id=' + user_id;
+        var url = '/wl_admin/analytics/signups?action=get_student_test_details&user_id=' + user_id;
         $.getJSON(url, function (response) {
             var html = '';
             if(response.result.data.length) {
