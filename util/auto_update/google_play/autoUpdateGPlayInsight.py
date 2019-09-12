@@ -2,8 +2,9 @@
 Google Play Android APP Schema
 
 '''
-Stores record of google play developer account.
 The record of this table is already known for sure as we know the account email for which the developer account is linked to.
+Column definitions:
+    • acc_email                     : google play developer accont email
 '''
 eg_googleplay_dev_accounts = '''
 CREATE TABLE eg_googleplay_dev_accounts (
@@ -14,24 +15,29 @@ CREATE TABLE eg_googleplay_dev_accounts (
 '''
 
 '''
-Stores record of app package name of each android device.
 This table is populated by either fetching data from google play console when eg_android_app_package_insights is populated
 or when payment or signup is done on the new app and the record of that app is not present in this table.
 
-"pack_type" is used to stores the type of the android app packages. They are of 3 types:
+Column definitions:
+    • google_dev_account_id         : FOREIGN key, reference to eg_googleplay_dev_accounts. Null constraint allow it to update data from
+                                      the request header where google play developer account email can not be known. Its value will be
+                                      updated when the entry for the same package will be created in "eg_android_app_package_insights".
+    • package_name                  : Name of android app package
+    • pack_type                     : Type of the android app packages. This column will be updated manually and is needed by 
+                                      android automation project to push updates to app, as the codes are different for each package type.
+Android package are of 3 types:
     • Whitelabel app    : code 0
 ‌    • L2 App            : code 1
 ‌    • L3 App            : code 2
-This column will be updated manually and is needed by android automation project to push updates to app, as the codes are different for each package type.
 '''
 eg_android_app_packages = '''
 CREATE TABLE eg_android_app_packages (
     ID SERIAL NOT NULL,
-    acccount_id INTEGER NOT NULL,
+    google_dev_account_id INTEGER,
     package_name TEXT UNIQUE NOT NULL,
     package_type NUMERIC(1),
     PRIMARY KEY(ID),
-    FOREIGN KEY (acccount_id) REFERENCES eg_googleplay_dev_accounts(ID)
+    FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
 );
 '''
 
@@ -64,7 +70,7 @@ CREATE TABLE eg_android_app_package_insights (
     daily_average_rating NUMERIC(3, 2),
     total_average_rating NUMERIC(3, 2),
     PRIMARY KEY(ID),
-    UNIQUE (app_package_id, date_created)
+    UNIQUE (app_package_id, date_created),
     FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
 );
 '''

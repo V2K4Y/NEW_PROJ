@@ -1152,6 +1152,10 @@ CREATE TABLE eg_cached_data_per_portal (
 '''
 Stores record of app version of each android device.
 Version number of each app is obtained from the xda device header.
+
+Column definitions:
+    • version_number            : Android app package version number
+    • first_use_date            : Date when the app is first use for either install, signup or payment.
 '''
 eg_android_app_package_versions = '''
 CREATE TABLE eg_android_app_package_versions (
@@ -1160,7 +1164,7 @@ CREATE TABLE eg_android_app_package_versions (
     version_number INTEGER NOT NULL,
     first_use_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID),
-    UNIQUE (app_package_id, version_number)
+    UNIQUE (app_package_id, version_number),
     FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
 );
 '''
