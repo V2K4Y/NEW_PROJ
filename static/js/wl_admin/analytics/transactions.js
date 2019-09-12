@@ -6,7 +6,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var SEARCH_FIELDS = ['transaction_id', 'user_info', 'xda_device', 'package_name'];
+var SEARCH_FIELDS = ['transaction_id', 'user_info', 'xda_device', 'package_name', 'coupon_code'];
 var TRANSACTION_GRAPH = null;
 
 window.onload = init();
@@ -147,7 +147,10 @@ function generateTableHTML(filter_data, page_id = null) {
                 <td>${da[0]}</td>
                 <td>${da[1]}</td>
                 <td>${da[2]}</td>
-                <td>${da[6]}</td>
+                <td style="min-width: 8em">
+                    <div>${da[6]}</div>
+                    <div class="small text-muted">Validity: ${da[8]} days</div>
+                </td>
                 <td>${da[3]}</td>
                 <td>${da[4]}</td>
                 <td style="min-width: 8em;">
@@ -341,6 +344,13 @@ function generateRequestDS() {
     request_ds['to_date'] = to_date;
     // Convert show_zero_transaction boolean value to integer which is processed by the server easily
     request_ds['show_zero_transaction'] = +$('#no_money_transaction_checkbox').prop('checked');
+
+    if(request_ds['coupon_code'] != null) {
+        // If coupon_code filter is applied make filter independent of date and zero_transactions.
+        request_ds['from_date'] = null;
+        request_ds['to_date'] = null;
+        request_ds['show_zero_transaction'] = 1;
+    }
     return request_ds;
 }
 

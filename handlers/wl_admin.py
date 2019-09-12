@@ -3462,6 +3462,8 @@ class TransactionsAnalytics(BaseHandler):
                 If not passed query will not have this in argument
             • transaction_id
                 If not passed query will not have this in argument
+            • coupon_code
+                If not passed query will not have this in argument
             • page (optional)
                 Default considered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
@@ -3474,7 +3476,10 @@ class TransactionsAnalytics(BaseHandler):
         xda_device = self.get_body_argument('xda_device')
         show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))
         package_name = self.get_body_argument('package_name')
+        coupon_code = self.get_body_argument('coupon_code')
 
+        if coupon_code is not None:
+            coupon_code = coupon_code.lower()
         ###################################################
         optional_q, optional_q_args = [], []
 
@@ -3514,6 +3519,10 @@ class TransactionsAnalytics(BaseHandler):
             package_name = '%' + package_name + '%'
             q ='EEP.pack_name ILIKE $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(package_name)
+        # CASE: Coupon Code
+        if coupon_code:
+            q = '(EC.coupon_code=$%s or EC.local_id::TEXT=$%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1))
+            optional_q.append(q); optional_q_args.append(coupon_code)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
@@ -3532,10 +3541,11 @@ class TransactionsAnalytics(BaseHandler):
                 q = '''
                     SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
                     FROM eg_%s_payment_transactions AS PT
+                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetchrow(q, *optional_q_args)
 
                 if results['from_date'] and results['to_date']:
@@ -3544,11 +3554,12 @@ class TransactionsAnalytics(BaseHandler):
                     q = '''
                         SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
                         FROM eg_%s_payment_transactions AS PT
+                        LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                         INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                         INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
-                        ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                        ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                     results = await connection.fetch(q, *optional_q_args)
                     response_ds['data'] = [(res['truncated_date'], res['amount'], res['count']) for res in results]
                     response_ds['date_unit'] = date_unit
@@ -3561,22 +3572,24 @@ class TransactionsAnalytics(BaseHandler):
                 q_count = '''
                     SELECT COUNT(1) 
                     FROM eg_%s_payment_transactions AS PT
+                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device, EEP.validity::INTEGER
                     FROM eg_%s_payment_transactions AS PT
+                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['date_created'], _['pack_name'], _['xda_device']] for _ in paged_results]
+            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['date_created'], _['pack_name'], _['xda_device'], _['validity']] for _ in paged_results]
             DS['count'] = count
         self.write_api_response(DS)
 
