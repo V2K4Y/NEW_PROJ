@@ -35,7 +35,7 @@ function init() {
 }
 
 function drawCouponUsageGraph() {
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_usage_graph_data";
+    var url = "/wl_admin/coupons/status?action=get_coupon_usage_graph_data";
     $.get(url, function(resp) {
         var api_response = resp.result.data;
         var unit = api_response['date_unit'], date_format;
@@ -154,7 +154,7 @@ function drawCouponUsageLineChart(unit, date_format) {
 
 function getCouponStatus() {
     // Update card showing coupon allotment existing status
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_status_data";
+    var url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.get(url, function(resp) {
         var html = "";
         var data = resp.result.data;
@@ -228,7 +228,7 @@ function getCouponStatus() {
 }
 
 function getAllotedCouponDetails(coupon_group_id, page_id=1) {
-    var url = `/api/v1/wl_admin/ajax_coupons?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}`;
+    var url = `/wl_admin/coupons/status?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
             var json_data = resp.result.data;
@@ -301,7 +301,7 @@ function loadPurchasableCouponGroups() {
     // Update the purchase card
     // Its not obtained from API call: initializePurchasableCouponGroupsDetails()
     // for maximum generalization and also the fact that its resposne needs no grouping.
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_price"
+    var url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_price"
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
@@ -318,7 +318,7 @@ function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_details"
+    var url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -383,7 +383,7 @@ function paymentHandler() {
         quantity = 1;
     }
 
-    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_handler';
+    var url = '/wl_admin/coupons/status?action=payment_handler';
     var coupongroup_id = $('#coupon_group select').val();
 
     var formData = {
@@ -406,7 +406,7 @@ function paymentHandler() {
 function zeroPayHandler(url, formData) {
     $.post(url, formData).done(function(resp) {
         if (resp.status) {
-            var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success&type=zeropay';
+            var url = '/wl_admin/coupons/status?action=payment_success&type=zeropay';
             var formData = {
                 'gateway_txnid': resp.result.data.txnid
             };
@@ -458,7 +458,7 @@ function razorPayHandler(url, formData) {
 
 function razorpay_response(result) {
     // Update backend with details received, to get it verified with razorpay server, and complete the transaction
-    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success';
+    var url = '/wl_admin/coupons/status?action=payment_success';
     var formData = {
         'order_id': result.razorpay_order_id,
         'payment_id': result.razorpay_payment_id,

@@ -82,12 +82,6 @@ class L2SinglePageDescription(BaseHandler):
         return self.render("wl_admin/customize_website/l2_singlepage.html", rdata = self.eg_hosttable_meta)
 
 
-class CouponsStatus(BaseHandler):
-    @userLevel6
-    def get(self):
-        return self.render("wl_admin/coupons/status.html", rdata=self.eg_hosttable_meta)
-
-
 class AllotActivationKey(BaseHandler):
     @userLevel5
     def get(self):
@@ -3050,10 +3044,12 @@ class ajaxPackages(BaseHandler):
             self.write_api_response(1)
 
 
-class ajaxCoupons(BaseHandler):
+class CouponsStatus(BaseHandler):
     @userLevel6
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/coupons/status.html", rdata=self.eg_hosttable_meta)
 
         if action == 'get_coupon_usage_graph_data':
             response_ds = {
