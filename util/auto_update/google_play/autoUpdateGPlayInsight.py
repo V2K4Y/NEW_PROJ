@@ -1,55 +1,58 @@
-'''
+"""
 Google Play Android APP Schema
 
-
+'''
+Stores record of google play developer account.
+The record of this table is already known for sure as we know the account email for which the developer account is linked to.
+'''
+eg_googleplay_dev_accounts = '''
 CREATE TABLE eg_googleplay_dev_accounts (
     ID SERIAL NOT NULL,
     acc_email VARCHAR(50) NOT NULL,
     PRIMARY KEY(ID)
 );
+'''
 
-CREATE TABLE eg_googleplay_android_apps (
+'''
+Stores record of app package name of each android device.
+This table is populated by either fetching data from google play console when eg_android_app_package_insights is populated
+or when payment or signup is done on the new app and the record of that app is not present in this table.
+
+"pack_type" is used to stores the type of the android app packages. They are of 3 types:
+    • Whitelabel app    : code 0
+‌    • L2 App            : code 1
+‌    • L3 App            : code 2
+This column will be updated manually and is needed by android automation project to push updates to app, as the codes are different for each package type.
+'''
+eg_android_app_packages = '''
+CREATE TABLE eg_android_app_packages (
     ID SERIAL NOT NULL,
     acccount_id INTEGER NOT NULL,
-    android_package_name TEXT UNIQUE NOT NULL,
-    curr_app_version INTEGER,
+    package_name TEXT UNIQUE NOT NULL,
+    package_type NUMERIC(1),
     PRIMARY KEY(ID),
     FOREIGN KEY (acccount_id) REFERENCES eg_googleplay_dev_accounts(ID)
 );
+'''
 
+'''
 Column definitions:
-    • daily_user_installs
-        "Unique Users" who installed the app on one or more of their devices for the first time.
-        We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
-
-    • active_device_installations
-        Number of Android devices that have been online at least once in the past 30 days that have your app installed.
-
-    • install_events
-        How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
-
-    • update_events
-        How many times the app has been updated.
-
-    • uninstall_events
-        How many times the app has been uninstalled.
-
-    • daily_crash_count
-        Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data. 
-    
-    • daily_anr_count
-        Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
-
-    • daily_average_rating
-        Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating, 
-        only their most recent rating of the app is counted.
-
-    • total_average_rating
-        Average star rating this app has received across all ratings submitted.
-
-CREATE TABLE eg_googleplay_android_apps_insight (
+    • daily_user_installs           : "Unique Users" who installed the app on one or more of their devices for the first time.
+                                      We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
+    • active_device_installations   : Number of Android devices that have been online at least once in the past 30 days that have your app installed.
+    • install_events                : How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
+    • update_events                 : How many times the app has been updated.
+    • uninstall_events              : How many times the app has been uninstalled.
+    • daily_crash_count             : Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
+    • daily_anr_count               : Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
+    • daily_average_rating          : Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating,
+                                      only their most recent rating of the app is counted.
+    • total_average_rating          : Average star rating this app has received across all ratings submitted.
+'''
+eg_android_app_package_insights = '''
+CREATE TABLE eg_android_app_package_insights (
     ID SERIAL NOT NULL,
-    android_app_id INTEGER NOT NULL,
+    app_package_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE NOT NULL,
     daily_user_installs INTEGER,
     active_device_installations INTEGER,
@@ -59,12 +62,13 @@ CREATE TABLE eg_googleplay_android_apps_insight (
     daily_crash_count INTEGER,
     daily_anr_count INTEGER,
     daily_average_rating NUMERIC(3, 2),
-    total_average_rating NUMERIC(3, 2), 
+    total_average_rating NUMERIC(3, 2),
     PRIMARY KEY(ID),
-    UNIQUE (android_app_id, date_created)
-    FOREIGN KEY (android_app_id) REFERENCES eg_googleplay_android_apps(ID)
+    UNIQUE (app_package_id, date_created)
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
 );
 '''
+"""
 
 import os, re, glob, csv, json, pickle
 from hashlib import md5

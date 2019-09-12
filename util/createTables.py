@@ -227,9 +227,12 @@ CREATE TABLE eg_%s_signup_temp_session (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
     user_phone VARCHAR(10) NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -248,10 +251,13 @@ CREATE TABLE eg_%s_users (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
     user_phone VARCHAR(10) UNIQUE NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -725,12 +731,15 @@ CREATE TABLE eg_%s_payment_temp_session (
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -770,12 +779,15 @@ CREATE TABLE eg_%s_payment_transactions (
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID)
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -817,10 +829,13 @@ CREATE TABLE eg_%s_report_question (
     user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -1134,6 +1149,41 @@ CREATE TABLE eg_cached_data_per_portal (
 );
 '''
 
+'''
+Stores record of app version of each android device.
+Version number of each app is obtained from the xda device header.
+'''
+eg_android_app_package_versions = '''
+CREATE TABLE eg_android_app_package_versions (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    version_number INTEGER NOT NULL,
+    first_use_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, version_number)
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+'''
+Stores record of xda devices
+Right now the table will contain only five rows as there are only five possibilities for device_name:
+    1.  android             : Android app
+    2.  web_desktop         : Desktop Site
+    3.  web_mobile          : Mobile Site
+    4.  sso                 : Single Sign-On
+    5.  unknown_device      : If no device is specified
+eg_xda_devices will be populated at the time of its creation. No device will be inserted from anywhere else in the query
+so as to avoid any issue occur due to this and also to identify the source of this device.
+'''
+eg_xda_devices = '''
+CREATE TABLE eg_xda_devices (
+    ID SERIAL NOT NULL,
+    device_name VARCHAR(255) UNIQUE NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1204,6 +1254,13 @@ async def addMainTables(pool):
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
             await connection.execute(eg_cached_data_per_portal)
+            await connection.execute(eg_xda_devices)
+            await connection.execute(eg_android_app_package_versions)
+
+            # Insert all possible xda device name to eg_xda_devices
+            q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
+            xda_devices = ['android', 'web_desktop', 'web_mobile', 'sso', 'unknown_device']
+            await connection.executemany(xda_devices)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
@@ -1300,9 +1357,10 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                     'user_phone': '1234567890',
                     'access_level': 4
                 }
-                fmt_xda_device = 'web_desktop'
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % eg_hosttable_prefix
-                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], fmt_xda_device)
+                q = 'SELECT ID FROM eg_xda_devices WHERE device_name=$1;'
+                xda_device_id = await connection.fetchval(q, 'web_desktop')
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
+                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
                                                                     ($1, 'state', '_ _ _'), \
                                                                     ($1, 'qualification', '_ _ _'), \
