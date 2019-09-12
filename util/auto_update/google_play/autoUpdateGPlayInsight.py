@@ -25,6 +25,7 @@ Column definitions:
     • package_name                  : Name of android app package
     • pack_type                     : Type of the android app packages. This column will be updated manually and is needed by 
                                       android automation project to push updates to app, as the codes are different for each package type.
+    • origin_wl_id                  : The whitelabel client id who owns android app packages.
 Android package are of 3 types:
     • Whitelabel app    : code 0
 ‌    • L2 App            : code 1
@@ -35,8 +36,10 @@ CREATE TABLE eg_android_app_packages (
     ID SERIAL NOT NULL,
     google_dev_account_id INTEGER,
     package_name TEXT UNIQUE NOT NULL,
+    origin_wl_id INTEGER,
     package_type NUMERIC(1),
     PRIMARY KEY(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
 );
 '''
