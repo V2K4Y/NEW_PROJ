@@ -19,7 +19,7 @@ function getL2Exams(page_id = 1) {
         var json_data = response.result.data;
 
         var html_table = "", html_footer = "";
-        if(json_data['paged_results'].length) {
+        if(json_data['count']) {
             // Draw paginated data on table
             html_table = generateTableHTML(json_data['paged_results'], page_id);
 
@@ -60,14 +60,14 @@ function getL2Exams(page_id = 1) {
 
 function generateTableHTML(filter_data, current_page) {
     var html = "";
-    $.each(filter_data, function (index, node) {
+    $.each(filter_data['exam_data'], function (index, node) {
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
                 <td>${node[0]}</td>
                 <td>${node[1]}</td>
                 <td>${node[2]}</td>
-                <td>${node[4]}</td>
+                <td>${filter_data['test_count_data'][node[4]] || 0}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(node[3])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
@@ -92,6 +92,9 @@ function generateTableHTML(filter_data, current_page) {
         </div>`;
     return html;
 }
+
+
+// ################################### UTILITY FUNCTIONS ##############################################
 
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
