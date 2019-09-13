@@ -3440,15 +3440,18 @@ class TransactionsAnalytics(BaseHandler):
             # Fetch last 30 days payment details
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, XDA.device_name, APP.package_name AS android_package_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     WHERE PT.coupon_id IS NULL AND PT.date_created > current_date - interval '30 day'
                     ORDER BY PT.date_created DESC
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q)
-            DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['xda_device']] for _ in results]
+            DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name']] for _ in results]
         self.write_api_response(DS)
 
     @userLevel5
@@ -3512,7 +3515,7 @@ class TransactionsAnalytics(BaseHandler):
             optional_q.append(q); optional_q_args.append(user_info)
         # CASE: XDA Device
         if xda_device:
-            q = 'PT.xda_device ILIKE $%s' % str(len(optional_q) + 1)
+            q = '(XDA.device_name ILIKE $%s OR APP.package_name ILIKE $%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1))
             xda_device = '%'+xda_device+'%'
             optional_q.append(q); optional_q_args.append(xda_device)
         # CASE: Zero Transaction
@@ -3549,6 +3552,9 @@ class TransactionsAnalytics(BaseHandler):
                     LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetchrow(q, *optional_q_args)
@@ -3562,6 +3568,9 @@ class TransactionsAnalytics(BaseHandler):
                         LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                         INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                         INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                        INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                        LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                        LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
@@ -3580,21 +3589,27 @@ class TransactionsAnalytics(BaseHandler):
                     LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device, EEP.validity::INTEGER
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, XDA.device_name, APP.package_name AS android_package_name
                     FROM eg_%s_payment_transactions AS PT
                     LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['date_created'], _['pack_name'], _['xda_device'], _['validity']] for _ in paged_results]
+            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name']] for _ in paged_results]
             DS['count'] = count
         self.write_api_response(DS)
 

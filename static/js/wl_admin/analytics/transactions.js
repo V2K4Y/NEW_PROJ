@@ -119,7 +119,7 @@ function get30DaysPaymentReport() {
         var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';
         var csvData = csvColumnTitle;
         data.forEach(function(row) {
-            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[4]},${row[5]},"${localDatetimeString(row[6])}","${deviceNameInterpret(row[7])}"\n`;
+            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[4]},${row[5]},"${localDatetimeString(row[6])}","${deviceNameInterpret(row[7], row[8])}"\n`;
         });
 
         // Check if the element is already in DOM
@@ -140,7 +140,7 @@ function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
-       var device_name = deviceNameInterpret(da[7]);
+       var device_name = deviceNameInterpret(da[8], da[9]);
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
@@ -149,7 +149,7 @@ function generateTableHTML(filter_data, page_id = null) {
                 <td>${da[2]}</td>
                 <td style="min-width: 8em">
                     <div>${da[6]}</div>
-                    <div class="small text-muted">Validity: ${da[8]} days</div>
+                    <div class="small text-muted">Validity: ${da[7]} days</div>
                 </td>
                 <td>${da[3]}</td>
                 <td>${da[4]}</td>
@@ -354,27 +354,11 @@ function generateRequestDS() {
     return request_ds;
 }
 
-function deviceNameInterpret(name) {
-    /*
-        This function has following properties:
-            1. If primary name is empty it returns "Unknown Device"
-            2. If secondary name is "-", it returns "unknown_android"
-    */
-    if(!name.trim())
-        return "Unknown Device";
-
-    var device_info_array = name.split('|');
-    var device_name = device_info_array[0].trim();
-    if(device_info_array.length == 1) {
+function deviceNameInterpret(device_name, package_name) {
+    if(package_name == null) {
         return device_name;
     }
-    // Below is needed when we are exclusively interested in secondary name of primary device
-    if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-        device_name += " : " + device_info_array[2];
-    } else {
-        device_name += " : unknown_device";
-    }
-    return device_name;
+    return `${device_name} : ${package_name}`;
 }
 
 function updateFieldsByUrlArguments() {
