@@ -17,6 +17,9 @@ var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for signup-payment bar-chart
 var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
 
+var UNKNOWN_DEVICE = 'unknown_device';
+var UNKNOWN_ANDROID = 'unknown_android';
+
 window.onload = init();
 
 function init() {
@@ -56,19 +59,13 @@ function updateHomepageElements(days) {
 }
 
 function updateGlobalBarChartDataset(api_response) {
-    function deviceNameInterpret(name) {
-        if(!name.trim())
+    function deviceNameInterpret(device_name, package_name) {
+        if(device_name == UNKNOWN_DEVICE) {
             return null;
-
-        var device_info_array = name.split('|');
-        var device = device_info_array[0].trim();
-        if(device_info_array.length == 1) {                                         // Device has only primary name for e.g web_desktop, sso, mobile etc
-            return device;
         }
-        if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-            device = device_info_array[2].trim().split('.')[2];
-        } else {
-            device = "unknown_android";
+        var device = device_name;
+        if(package_name != null) {
+            device = (package_name == '-') ? UNKNOWN_ANDROID: package_name.split('.')[2];
         }
         return device;
     }
@@ -80,7 +77,7 @@ function updateGlobalBarChartDataset(api_response) {
         // We do so here as well to keep the a synchronous idea.
         var dont_consider_unknown_device = false;                                   // Flag to decide whether no-device cases should be considered
         $.each(dataset['signup_distribution'], function (_, node) {
-            if(node[0] != "") {
+            if(node[0] != UNKNOWN_DEVICE) {
                 dont_consider_unknown_device = true;
                 return false;
             }
@@ -88,7 +85,7 @@ function updateGlobalBarChartDataset(api_response) {
 
         var total_signup_volume=0, total_payment_volumne=0;
         $.each(dataset['signup_distribution'], function(_, node) {
-            var device_name = deviceNameInterpret(node[0]);
+            var device_name = deviceNameInterpret(node[0], node[1]);
             // We return when device name is null. This is to keep the idea same as that of "signup_activity" and "dont_consider_unknown_device"
             if(!device_name) {
                 if(dont_consider_unknown_device) {
@@ -99,8 +96,11 @@ function updateGlobalBarChartDataset(api_response) {
                 }
             }
 
-            var signup_value = node[1];
+            var signup_value = node[2];
             var payment_value = (dataset['payment_distribution_transaction'][node[0]] || 0);
+            if(node[1] != null) {
+                payment_value = dataset['payment_distribution_transaction'][node[1]] || 0;
+            }
             total_signup_volume += signup_value;
             total_payment_volumne += payment_value;
 
@@ -411,18 +411,18 @@ function updateGlobalPieChartDataset(api_response) {
         var data_grouped_by_exam = {};
         var total = 0;
         $.each(data, function(idx, node) {
-            var platform = node[1].split("|")[0].trim();
-            if(!platform) return;
+            var platform = node[0].trim();
+            if(platform == UNKNOWN_DEVICE) return;
             platform = getNiceName(platform);
 
             if(!(platform in data_grouped_by_platform)) {
                 data_grouped_by_platform[platform] = 0;
                 data_grouped_by_exam[platform] = {};
             }
-            data_grouped_by_platform[platform] += node[2]
+            data_grouped_by_platform[platform] += node[2];
             total += node[2];
             if(!(node[0] in data_grouped_by_exam[platform])) {
-                data_grouped_by_exam[platform][node[0]] = 0
+                data_grouped_by_exam[platform][node[0]] = 0;
             }
             data_grouped_by_exam[platform][node[0]] += node[2];
         });
@@ -461,15 +461,15 @@ function updateGlobalPieChartDataset(api_response) {
         var dont_consider_unknown_device = false;
 
         $.each(data, function (_, node) {
-            if(node[0] != "") {
+            if(node[0] != UNKNOWN_DEVICE) {
                 dont_consider_unknown_device = true;
                 return false;
             }
         });
         $.each(data, function (_, node) {
-            var device = node[0].split("|");
+            var device = node[0];
             // Device label grouping
-            if(device[0].trim() == '') {
+            if(device.trim() == UNKNOWN_DEVICE) {
                 // EMpty device cases are delat here
                 if(dont_consider_unknown_device) {
                     // Don't entertain these cases when there are devices with names
@@ -477,28 +477,28 @@ function updateGlobalPieChartDataset(api_response) {
                     return;
                 } else {
                     // In these we entertain the empty data because it was concluded there are no devices with a non-empty name.
-                    device[0] = "Unknown Device";
+                    device = "Unknown Device";
                 }
             }
-            device[0] = getNiceName(device[0]);
-            if(!(device[0] in data_grouped_by_device)) {
-                data_grouped_by_device[device[0]] = 0;
+            device = getNiceName(device);
+            if(!(device in data_grouped_by_device)) {
+                data_grouped_by_device[device] = 0;
             }
-            data_grouped_by_device[device[0]] += node[1];
-            total_device += node[1];
+            data_grouped_by_device[device] += node[2];
+            total_device += node[2];
             // device package cannot be empty, if not given there will be '-'. Ignore all these packages  
-            if(device.length < 3 || device[2].trim() == '-') {
+            if(node[1] == null || node[1] == '-') {
                 return;
             }
-            var android_package = getNiceName(device[2].split('.')[2].trim());
+            var android_package = getNiceName(node[1].split('.')[2].trim());
             // Device label grouping
-            if(!(device[0] in data_grouped_by_label)) {
-                data_grouped_by_label[device[0]] = {};
+            if(!(device in data_grouped_by_label)) {
+                data_grouped_by_label[device] = {};
             }
-            if(!(android_package in data_grouped_by_label[device[0]])) {
-                data_grouped_by_label[device[0]][android_package] = 0;
+            if(!(android_package in data_grouped_by_label[device])) {
+                data_grouped_by_label[device][android_package] = 0;
             }
-            data_grouped_by_label[device[0]][android_package] += node[1];
+            data_grouped_by_label[device][android_package] += node[2];
         });
         // Convert the aggregated data in chart.js pie chart consumable format
         var final_device_dist = {
@@ -633,7 +633,10 @@ function backArrowClick(object, level=1) {
     toggleNodes(curr_chart_node, prev_arrow_node);                                  // Toggle arrow display
     toggleNodes(curr_arrow_node, prev_chart_node);                                  // Toggle pie-chart display
     // Destroy the inner pie-chart to clean memory
-    curr_chart_node.find('canvas').data('graph').destroy();
+    var curr_graph_el = curr_chart_node.find('canvas').data('graph');
+    if(curr_graph_el) {
+        curr_graph_el.destroy();        // Destroy graph if exist
+    }
     // Delete saved state of pie chart
     delete PIE_CHART_CLICK_STATE_LABEL[card_id][level-1];
 }
@@ -734,10 +737,11 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
         var chart_element = canvas_wrapper_node.parents('.card');
         if(chart_element.find('.arrow_level_1').is(':visible')) {
             chart_element.find('.arrow_level_1').trigger('click');
+        } else {
+            canvas_wrapper_node.fadeOut(400, function() {
+                chart_element.find('.no_data').fadeIn();                        // Show no-data message
+            });
         }
-        canvas_wrapper_node.fadeOut(400, function() {
-            chart_element.find('.no_data').fadeIn();                            // Show no-data message
-        });
     }
 }
 
