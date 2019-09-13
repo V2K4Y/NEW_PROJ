@@ -14,7 +14,7 @@ import aiohttp
 import asyncpg
 from dateutil import tz
 from dotenv import load_dotenv
-from tornado.web import escape
+from tornado.web import escape, HTTPError
 
 from handlers.services.notifications.main import Mail_Notification
 from handlers import common
@@ -129,10 +129,11 @@ Hence trying to keep it as light as possible. Listed below are those functions:
                                             Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
                                             Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
     17. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
+    18. getDeviceIdsUsingXDAHeaders()     : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
                                             Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
-    18. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
+    19. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
                                             Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
-    19. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
+    20. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
 '''
 
 def seo_transform(x):
@@ -828,6 +829,76 @@ def getFormattedXDAHeaders(self):
     return xda[:255]
 
 
+async def getDeviceIdsUsingXDAHeaders(self):
+    '''
+    This function provides "xda_device_id" and "android_app_package_version_id" ids of the device from from database
+    using XDA Headers (X-Device-Accept, X-Device-App-Version, X-Device-App-package-name) and "User-Agent" Headers present in the incoming request.
+    If the data in these Headers are not present in database, it will create new entries for it in the database.
+
+    Conventions for data incoming in request headers:
+        • If device name is "android" then its mandatory to provide its "version". Otherwise the device
+          will be treated as "unknown_device"
+        • If device name is "android" and "version" is provided but "package" is not provided, then we still count it as
+          "android" and the package name is taken as "-". "-" is choosen because of its aesthetic beauty.
+          The basis of this is based on follwoing:
+                1. Initial historical mistake made by some of the released android apps that sent version headers
+                   without package names, and yet we had to capture the information
+    Note:
+        • "android_app_package_version_id" is relevant only when the device is Android.
+        • Request will be server only if the device_name is recognized in the table: "eg_xda_devices". Below are those devices:
+            1.  android             : Android app
+            2.  web_desktop         : Desktop Site
+            3.  web_mobile          : Mobile Site
+            4.  sso                 : Single Sign-On
+            5.  unknown_device      : If no device is specified
+    '''
+
+    device_name = self.request.headers.get('X-Device-Accept', None)
+    android_app_package, android_app_version = None, None
+
+    if device_name == "android":
+        android_app_version = self.request.headers.get('X-Device-App-Version', None)            # Get "android_app_version" from headers
+        if android_app_version is None:
+            device_name = "unknown_device"
+        else:
+            android_app_package = self.request.headers.get('X-Device-App-package-name', '-')    # Get "android_app_package" from headers
+            android_app_version = int(android_app_version)                                      # Change "android_app_version" to int if it is not None
+    else:
+        device_name = 'web_mobile' if self.isMobile() else 'web_desktop'
+
+    # Structure of the response by this function
+    device_ids_ds = {'xda_device_id': None, 'android_app_package_version_id': None}
+
+    async with self.settings['pool'].acquire() as connection:
+        # Get "xda_device_id" from database
+        q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
+        xda_device_id = await connection.fetchval(q, device_name)
+        if xda_device_id is None:
+            raise HTTPError(403, "Not xda device authenticated")
+        device_ids_ds['xda_device_id'] = xda_device_id
+
+        if android_app_package is not None:
+            # Getting inside this block implies that "android_app_package" and "android_app_version" are known
+            async with connection.transaction():
+                # Add android package if its non-existent in database and get id
+                q = "SELECT ID FROM eg_android_app_packages WHERE package_name=$1;"
+                app_package_id = await connection.fetchval(q, android_app_package)
+                if app_package_id is None:
+                    q = "INSERT INTO eg_android_app_packages (package_name, origin_wl_id) VALUES ($1, $2) RETURNING ID;"
+                    app_package_id = await connection.fetchval(q, android_app_package, self.eg_hosttable_prefix)
+
+                # Add android version if its non-existent in database and get id
+                q = "SELECT ID FROM eg_android_app_package_versions WHERE app_package_id=$1 AND version_number=$2;"
+                android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)
+                if android_app_package_version_id is None:
+                    q = "INSERT INTO eg_android_app_package_versions (app_package_id, version_number) VALUES ($1, $2) RETURNING ID;"
+                    android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)
+                device_ids_ds['android_app_package_version_id'] = android_app_package_version_id
+
+    # Return response DS
+    return device_ids_ds
+
+
 def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
     '''
     This function is used to prepare the arguments for function "awaitPaymentSuccess()" defined in "handlers/api.py".
@@ -848,6 +919,7 @@ def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
         **kwargs
     }
 
+
 def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
     '''
     Function to calculate nearest unit of date from days_gap.
@@ -864,6 +936,7 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
         return 'month'
     else: 
         return 'day'
+
 
 ################################################################################################################################
 
