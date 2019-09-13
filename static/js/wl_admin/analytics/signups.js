@@ -30,7 +30,7 @@ function loadGraphAndTableData(page_id = 1) {
         STEP 3: API call to update paginated table in general
     */
 
-    var url = `/api/v1/wl_admin/ajax_signups`;
+    var url = `/wl_admin/analytics/signups`;
 
     // STEP 1: Generate request DS based on values from current filter
     var request_ds = generateRequestDS();
@@ -111,64 +111,50 @@ function loadGraphAndTableData(page_id = 1) {
     }
 }
 
-function prepareGraphDataset(api_response_data, only_primary_name=true) {
-    /*
-    Dataset is created in following steps:
-        STEP 1: Club api response data by devicename and date: dataset_clubbed_by_device_and_date
-        STEP 2: Aggregating values in "dataset_clubbed_by_device_and_date" by approximating the date to nearest unit based in "max_days_gap"
-    */
+function prepareGraphDataset(api_response, only_primary_name=true) {
+    function pushDataInMultiLineDataset(index, data, label, total_value) {
+        MULTI_LINE_CHART_DS['data'][index].push({
+            label: getNiceName(label),
+            data: data,
+            fill: false,
+            borderWidth: 2,
+            pointRadius: 2,
+            pointHoverRadius: 2,
+            total_value: total_value,
+        });
+    }
 
-    var from_date = null, to_date = null;
-    if(api_response_data.length) {
-        // max_days_gap is calculated from api_response_data as calculating it from filter data is not feasible in the case when date_filter is empty.
-        // Also calculating it from api_response_data will show clear information in the graph, i.e., the graph be less clustered and show info for only 
-        // that timeline for which the data will be available
-        from_date = api_response_data[0][1];
-        to_date = api_response_data[api_response_data.length - 1][1];
-    }
-    var max_days_gap = getDaysGapBetweenDate(from_date, to_date);
-    var unit = null, date_format = null;
-    if (max_days_gap > 365) { 
-        unit = 'year'; 
+    var unit = api_response['date_unit'], date_format = null;
+    if (unit == 'year') { 
         date_format = 'YYYY';
-    }
-    else if (max_days_gap > 31) { 
-        unit = 'month';
+    } else if (unit == 'month') { 
         date_format = 'MMM YYYY';
-    }
-    else { 
-        unit = 'day'; 
+    } else { 
         date_format = 'MMM D';
     }
 
-    /* STEP 1: Club api response data by devicename and date */
-    // "total_signup_key" is used to create dataset for total signup line series. The graph of total_signup line series will show the
-    // same legend as that of "total_signup_key". This is also done to optimize the code i.e., not to iterate the same loop again for 
-    // total_crash dataset and dataset for each individual app. By this key, both dataset will be prepared in a single iteration.
-    var total_signup_key = 'Total Signup';
-    var dataset_clubbed_by_device_and_date = {};
+    // Club api response data by devicename and date. Data is already grouped by device and date but the grouping is done here because
+    // for the same android package, there could be multiple version, which gives multiple signup_count for same date for the same same
+    // package name but different app version
+    var dataset_clubbed_by_device_and_date = {}, total_dataset = {};
     var total_signup = 0;
-    $.each(api_response_data, function(_, node) {
+    $.each(api_response['data'], function(_, node) {
         var device = deviceNameInterpret(node[0], only_primary_name);
         if(!(device in dataset_clubbed_by_device_and_date)) {
             dataset_clubbed_by_device_and_date[device] = {};
         }
-        if(!(total_signup_key in dataset_clubbed_by_device_and_date)) {
-            dataset_clubbed_by_device_and_date[total_signup_key] = {};
+        if(!(node[1] in dataset_clubbed_by_device_and_date[device])) {
+            dataset_clubbed_by_device_and_date[device][node[1]] = 0;
         }
-        var current_date = moment(node[1]).startOf(unit).format('YYYY-MM-DD');
-        if(!(current_date in dataset_clubbed_by_device_and_date[device])) {
-            dataset_clubbed_by_device_and_date[device][current_date] = 0;
+        if(!(node[1] in total_dataset)) {
+            total_dataset[node[1]] = 0;
         }
-        if(!(current_date in dataset_clubbed_by_device_and_date[total_signup_key])) {
-            dataset_clubbed_by_device_and_date[total_signup_key][current_date] = 0;
-        }
-        dataset_clubbed_by_device_and_date[device][current_date] += node[2];
-        dataset_clubbed_by_device_and_date[total_signup_key][current_date] += node[2];
+        dataset_clubbed_by_device_and_date[device][node[1]] += node[2];
+        total_dataset[node[1]] += node[2];
         total_signup += node[2];
     });
 
-    /* STEP 2: Generate multi line chartjs data-structure */
+    /* Generate multi line chartjs data-structure */
     MULTI_LINE_CHART_DS = {
         'data': {
             0: [],                   // Store separate dataset for each app
@@ -184,18 +170,16 @@ function prepareGraphDataset(api_response_data, only_primary_name=true) {
             data.push({ x: date, y: value });
             total_value += value;
         });
-        var idx =  (device == total_signup_key) ? 1: 0;
         // Push to multi-line chartjs DS
-        MULTI_LINE_CHART_DS.data[idx].push({
-            label: getNiceName(device),
-            data: data,
-            fill: false,
-            borderWidth: 2,
-            total_value: total_value,
-            pointRadius: 2,
-            pointHoverRadius: 2,
-        });
+        pushDataInMultiLineDataset(0, data, device, total_value);
     });
+
+    var data = [];
+    $.each(total_dataset, function(date, value) {
+        data.push({ x: date, y: value });
+    });
+    pushDataInMultiLineDataset(1, data, 'Total Signup', total_signup);
+
     // sort line series by total signup value. It will help to draw legends with some sense of ordering
     MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
         return b.total_value - a.total_value;
@@ -339,7 +323,7 @@ function generateTableHTML(filter_data, page_id = 1) {
 function getStudentTestReprtsById(user_id, user_name) {
     if (user_id) {
         $("#test_details").html('');
-        var url = '/api/v1/wl_admin/ajax_signups?action=get_student_test_details&user_id=' + user_id;
+        var url = '/wl_admin/analytics/signups?action=get_student_test_details&user_id=' + user_id;
         $.getJSON(url, function (response) {
             var html = '';
             if(response.result.data.length) {
@@ -530,10 +514,11 @@ function initializeDateRangePicker() {
            'This Month': [moment().startOf('month'), moment().endOf('month')],
            'This Year': [moment().startOf('year'), moment().endOf('year')],
         },
-        opens: 'right',
+        opens: 'right',                     // Date range picker will appear left side of the element it is attached to
         locale: {
             "format": "MMMM D, YYYY",       // User friendly format to be used throughout
-        }
+        },
+        linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
     });
 }
 

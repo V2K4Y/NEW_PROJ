@@ -826,7 +826,6 @@ CREATE TABLE eg_%s_report_question (
     q_id VARCHAR(255) NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     dropdown_code INTEGER NOT NULL,
-    user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
     xda_device_id INTEGER NOT NULL,
@@ -1187,6 +1186,26 @@ CREATE TABLE eg_xda_devices (
     PRIMARY KEY(ID)
 );
 '''
+
+
+'''
+This is a temporary solution to list transactions happening across all wl_clients and plot a corresponding graph in global user dashboard.
+And in this process only the "amount" data gets duplicated and we maintain a refernce of "local_primary_key" of table "eg_payment_transactions"
+for that "origin_wl_id" so that later when we need to get back to the actual details, we can easily do so.
+Again this table will get updated occassionally with a script at day-end.
+'''
+all_wl_clients_transactions = '''
+CREATE TABLE all_wl_client_payment_transactions (
+    ID SERIAL NOT NULL,
+    local_primary_key INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    amount NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
 
 ################################################################################################################
 

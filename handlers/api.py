@@ -1065,7 +1065,7 @@ class QuestionErrorReport(BaseHandler):
                         'phone': user_result['user_phone'],
                         'priority': 1,
                         'status': 2,
-                        'tags': [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]
+                        'tags': [x[:(32-len(x))] if len(x) > 32 else x for x in [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]] # Checking the length of each tag
                     }
                     # Calling FRESHDESK api to create ticket
                     async with aiohttp.ClientSession() as session:
@@ -1435,7 +1435,7 @@ class UserProfileHandler(BaseHandler):
 
                     # Get data of packages bought
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
+                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id, EEPWC.l5_test_count AS total_tests
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
                         LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
@@ -1494,7 +1494,7 @@ class UserProfileHandler(BaseHandler):
                 }
                 # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
-                    DS['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id']])
+                    DS['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id'], pack['total_tests']])
                 # Return final DS
                 self.write_api_response(DS)
             else:
@@ -1606,12 +1606,12 @@ class GetUpdateCOI(BaseHandler):
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
-        coi = self.sanitize_input(data['coi'])
+        coi = escape.json_encode(data['coi'])
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_%s_user_meta SET coi=$1 WHERE user_id=$2" % self.eg_hosttable_prefix
-                await connection.exacute(q, escape.json_encode(coi), self.current_user)
+                q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2" % self.eg_hosttable_prefix
+                await connection.execute(q, coi, self.current_user)
                 self.settings['log'].info(" ## DB_CALL: Updating COI in Mytest")
         self.write_api_response(1)
 

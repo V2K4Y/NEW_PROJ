@@ -175,7 +175,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
                     <div class="textbox_heading">
                         <button class="btn btn-sm btn-primary" type="button" id="toggle_editor_${slide_id}" onclick="toggleEditor(${slide_id});">Toggle to HTML</button>
                     </div>
-                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 400px;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
+                    <textarea class="exam_desc" id="exam_desc_${slide_id}" name="exam_desc_${slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required></textarea>
                     <div class="small text-muted">Supports HTML tags</div>
                 </div>
             </div>

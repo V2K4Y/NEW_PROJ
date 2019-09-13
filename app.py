@@ -122,6 +122,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/settings/social_login_sso", handlers.wl_admin.SocialLogin_SSO),
             (r"/wl_admin/analytics/transactions", handlers.wl_admin.TransactionsAnalytics),
             (r"/wl_admin/payment_offline", handlers.wl_admin.PaymentOffline),
+            (r"/wl_admin/test_series_print_kit", handlers.wl_admin.TestSeriesPrintKit),
             (r"/wl_admin/analytics/signups", handlers.wl_admin.SignupsAnalytics),
             (r"/wl_admin/analytics/revenue", handlers.wl_admin.RevenueAnalytics),
             (r"/wl_admin/analytics/android", handlers.wl_admin.AndroidAnalytics),
@@ -136,10 +137,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/ajax_content_publish_pending", handlers.wl_admin.ajaxPublishPending),
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
             (r"/api/v1/wl_admin/ajax_payment_offline", handlers.wl_admin.ajaxPaymentOffline),
-            (r"/api/v1/wl_admin/ajax_signups", handlers.wl_admin.ajaxSignupsAnalytics),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
-            (r"/api/v1/wl_admin/ajax_coupons", handlers.wl_admin.ajaxCoupons),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
             (r"/api/v1/wl_admin/classroom_assist/schedules", handlers.wl_admin.ajaxClassroomSchedules),
             (r"/api/v1/wl_admin/classroom_assist/users", handlers.wl_admin.ajaxClassroomUsers),
@@ -212,6 +211,7 @@ class Application(tornado.web.Application):
             (r"/global_user/pending_settlements", handlers.global_user_common.ClientsPendingSettlement),
             (r"/global_user/revenue", handlers.global_user_common.Revenue),
             (r"/global_user/add_client", handlers.global_user_common.AddClient),
+            (r"/global_user/transactions", handlers.global_user_common.Transactions),
             # API Handlers
             (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
             (r"/api/v1/global_user/ajax_homepage", handlers.global_user_api.Homepage),
@@ -219,6 +219,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/pending_settlements", handlers.global_user_api.ClientsPendingSettlement),
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
+            (r"/api/v1/global_user/transactions", handlers.global_user_api.Transactions),
             ##########################################################################################
             # SSO Internal use apis
             (r"/sso_client/login_initiate", handlers.openid_client.SSO_Login_Initiate),

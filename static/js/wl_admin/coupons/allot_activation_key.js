@@ -14,7 +14,7 @@ function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: fillCouponDropdownAndShowCard()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_details"
+    var url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -37,7 +37,7 @@ function initializePurchasableCouponGroupsDetails() {
 }
 
 function fillCouponDropdownAndShowCard() {
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_status_data";
+    var url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.getJSON(url, function(resp) {
         var html = "";
         var data = resp.result.data;

@@ -13,7 +13,7 @@ const CONST_MONTH = CONST_DAY*30;
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};    // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_PRICE = {};      // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
 
-var LINE_CHART_DATASETS = {                                     // Dataset to store API data for coupon_usage line-chart
+var LINE_CHART_DATASETS = {                                     // Dataset to store API response data for coupon_usage line-chart
     'coupon_usage': {},
     'available_coupon': {},
 };
@@ -35,117 +35,70 @@ function init() {
 }
 
 function drawCouponUsageGraph() {
-    function getDaysGapBetweenDate(from_date, to_date) {
-        from_date = new Date(from_date);
-        to_date = new Date(to_date);
-        return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
-    }
-
-    function aggregateDataByDate(filter_data, dataset, unit) {
-        // Function to make coupon usage dataset according to unit
-        // Based on the unit passed it aggregates the value for that period, for meaningful data plotting
-        // value is coupon for coupon usage dataset
-        var prev_value = 0;
-        var prev_date = undefined, current_date=undefined;
-        $.each(filter_data, function (_, data) {
-            current_date = moment(data[0]).startOf(unit).format('YYYY-MM-DD');
-            if(prev_date != current_date) {
-                if(prev_date != undefined) {
-                    dataset['data'].push(prev_value);
-                    dataset['date'].push(prev_date);
-                }
-                prev_date = current_date;
-                prev_value = 0;
-            }
-            prev_value += data[1];     // aggregate date of same year/month/day.
-        });
-        dataset['data'].push(prev_value);
-        dataset['date'].push(prev_date);
-    }
-
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_usage_graph_data";
+    var url = "/wl_admin/coupons/status?action=get_coupon_usage_graph_data";
     $.get(url, function(resp) {
         var api_response = resp.result.data;
-        if(api_response.length) {
-            // dataset is sorted in reverse chronological order.
-            var to_date = api_response[0][0];
-            var from_date = api_response[api_response.length - 1][0];
-            // Get days gap between initial & final transaction to decide the unit of x-axis
-            var max_days_gap  = getDaysGapBetweenDate(from_date, to_date);
-            var unit = null, date_format =null;
-
-            if(max_days_gap > 365) {
-                // Graph will be draw according to year;
-                date_format = 'YYYY';
-                unit = 'year';
-            } else if(max_days_gap > 31) {
-                // Graph will be draw according to month
-                date_format = 'MMM YYYY';
-                unit = 'month';
-            } else {
-                // Graph will be draw according to day.
-                date_format = 'MMM D';
-                unit = 'day';
-            }
-
-            var coupon_usage = {
-                'data': [],
-                'date': [],
-            };
-            aggregateDataByDate(api_response, coupon_usage, unit);
-            // Getting data for available coupon for each date of coupon usage
-            url = `/api/v1/wl_admin/ajax_coupons?action=get_available_coupon`;
-            $.post(url, JSON.stringify(coupon_usage['date']), function(resp) {
-                if(resp.status) {
-                    var available_coupon = {
-                        'data': resp.result.data.available_coupon,
-                    };
-                    LINE_CHART_DATASETS = {
-                        'coupon_usage': coupon_usage,
-                        'available_coupon': available_coupon,
-                    };
-                    drawCouponUsageLineChart(unit, date_format);
-                }
-            });
+        var unit = api_response['date_unit'], date_format;
+        if(unit == 'year') {
+            date_format = 'YYYY';
+        } else if(unit == 'month') {
+            date_format = 'MMM YYYY';
         } else {
-            $("#coupon_usage_graph").fadeTo(500, 1);
-            $("#coupon_usage_graph .canvasAreaWrapper").hide();         // Hide canvass
-            $("#coupon_usage_graph .no_data").fadeIn();                 // Show no-data message
+            date_format = 'MMM D';
         }
+
+        LINE_CHART_DATASETS = {
+            'coupon_usage': [],
+            'available_coupon': [],
+            'date': [],
+        };
+        $.each(api_response['data'], function(_, node) {
+            LINE_CHART_DATASETS['coupon_usage'].push(node[1]);
+            LINE_CHART_DATASETS['available_coupon'].push(node[2]);
+            LINE_CHART_DATASETS['date'].push(node[0]);
+        });
+        drawCouponUsageLineChart(unit, date_format);
     });
 }
 
 function drawCouponUsageLineChart(unit, date_format) {
-    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     // Showing graph initially makes the graph animation visible
-    $('#coupon_usage_graph .canvasAreaWrapper').fadeIn();      // Show canvas
-    $('#coupon_usage_graph .no_data').hide();                  // Hide no-data message
-    if (LINE_CHART_INSTANCE != null) {
-        // To update the current graph, its important to destroy the original
-        LINE_CHART_INSTANCE.destroy();
+    $("#coupon_usage_graph").fadeTo(500, 1);
+
+    if(LINE_CHART_INSTANCE != null) {
+        LINE_CHART_INSTANCE.destroy();                              // Destroy graph if already exist
     }
-    // Explicit height setting
-    $('#coupon_usage_graph canvas').prop('height', 200);
+
+    if(!LINE_CHART_DATASETS['date'].length) {
+        $("#coupon_usage_graph .canvasAreaWrapper").hide();         // Hide canvass
+        $("#coupon_usage_graph .no_data").fadeIn();                 // Show no-data message
+        return;
+    }
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+    $('#coupon_usage_graph .canvasAreaWrapper').fadeIn();           // Show canvas
+    $('#coupon_usage_graph .no_data').hide();                       // Hide no-data message
+    $('#coupon_usage_graph canvas').prop('height', 200);            // Explicit height setting
+
     // Prepare chart
     LINE_CHART_INSTANCE = new Chart($('#coupon_usage_graph canvas'), {
         responsive: true,
         type: 'line',
         data: {
-            labels: LINE_CHART_DATASETS.coupon_usage['date'],
+            labels: LINE_CHART_DATASETS['date'],
             datasets: [
                 {
-                    "label": "Coupon Usage",
-                    "data": LINE_CHART_DATASETS.coupon_usage['data'],
-                    "fill": false,
-                    "borderColor": "#ff6384",
-                    'yAxisID': 'y-axis-1',
+                    label: "Coupon Usage",
+                    data: LINE_CHART_DATASETS['coupon_usage'],
+                    fill: false,
+                    borderColor: "#ff6384",
+                    yAxisID: 'y-axis-1'
                 }, 
                 {
-                    "label": "Available Coupons",
-                    "data":  LINE_CHART_DATASETS.available_coupon['data'],
-                    "fill": false,
-                    "borderColor": "#36a2eb",
-                    'yAxisID': 'y-axis-2',
+                    label: "Available Coupons",
+                    data:  LINE_CHART_DATASETS['available_coupon'],
+                    fill: false,
+                    borderColor: "#36a2eb",
+                    yAxisID: 'y-axis-2'
                 },
             ],
         },
@@ -197,12 +150,11 @@ function drawCouponUsageLineChart(unit, date_format) {
             maintainAspectRatio: false,                         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
-    $("#coupon_usage_graph").fadeTo(500, 1);                    // Show Card
 }
 
 function getCouponStatus() {
     // Update card showing coupon allotment existing status
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_status_data";
+    var url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.get(url, function(resp) {
         var html = "";
         var data = resp.result.data;
@@ -276,7 +228,7 @@ function getCouponStatus() {
 }
 
 function getAllotedCouponDetails(coupon_group_id, page_id=1) {
-    var url = `/api/v1/wl_admin/ajax_coupons?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}`;
+    var url = `/wl_admin/coupons/status?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
             var json_data = resp.result.data;
@@ -349,7 +301,7 @@ function loadPurchasableCouponGroups() {
     // Update the purchase card
     // Its not obtained from API call: initializePurchasableCouponGroupsDetails()
     // for maximum generalization and also the fact that its resposne needs no grouping.
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_price"
+    var url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_price"
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
@@ -366,7 +318,7 @@ function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_details"
+    var url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -431,7 +383,7 @@ function paymentHandler() {
         quantity = 1;
     }
 
-    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_handler';
+    var url = '/wl_admin/coupons/status?action=payment_handler';
     var coupongroup_id = $('#coupon_group select').val();
 
     var formData = {
@@ -454,7 +406,7 @@ function paymentHandler() {
 function zeroPayHandler(url, formData) {
     $.post(url, formData).done(function(resp) {
         if (resp.status) {
-            var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success&type=zeropay';
+            var url = '/wl_admin/coupons/status?action=payment_success&type=zeropay';
             var formData = {
                 'gateway_txnid': resp.result.data.txnid
             };
@@ -506,7 +458,7 @@ function razorPayHandler(url, formData) {
 
 function razorpay_response(result) {
     // Update backend with details received, to get it verified with razorpay server, and complete the transaction
-    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success';
+    var url = '/wl_admin/coupons/status?action=payment_success';
     var formData = {
         'order_id': result.razorpay_order_id,
         'payment_id': result.razorpay_payment_id,
