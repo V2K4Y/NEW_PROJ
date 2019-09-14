@@ -832,11 +832,11 @@ def getFormattedXDAHeaders(self):
     return xda[:255]
 
 
-async def getDeviceIdsUsingXDAHeaders(self):
+async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_headers, is_mobile):
     '''
-    This function provides "xda_device_id" and "android_app_package_version_id" ids of the device from from database
+    This function provides "xda_device_id" and "android_app_package_version_id" ids of the device from database
     using XDA Headers (X-Device-Accept, X-Device-App-Version, X-Device-App-package-name) and "User-Agent" Headers present in the incoming request.
-    If the data in these Headers are not present in database, it will create new entries for it in the database.
+    If the data in these Headers are not present, it will create new entries for the data in the database.
 
     Conventions for data incoming in request headers:
         • If device name is "android" then its mandatory to provide its "version". Otherwise the device
@@ -856,47 +856,46 @@ async def getDeviceIdsUsingXDAHeaders(self):
             5.  unknown_device      : If no device is specified
     '''
 
-    device_name = self.request.headers.get('X-Device-Accept', None)
+    device_name = request_headers.get('X-Device-Accept', None)
     android_app_package, android_app_version = None, None
 
     if device_name == "android":
-        android_app_version = self.request.headers.get('X-Device-App-Version', None)            # Get "android_app_version" from headers
+        android_app_version = request_headers.get('X-Device-App-Version', None)            # Get "android_app_version" from headers
         if android_app_version is None:
             device_name = "unknown_device"
         else:
-            android_app_package = self.request.headers.get('X-Device-App-package-name', '-')    # Get "android_app_package" from headers
-            android_app_version = int(android_app_version)                                      # Change "android_app_version" to int if it is not None
+            android_app_package = request_headers.get('X-Device-App-package-name', '-')    # Get "android_app_package" from headers
+            android_app_version = int(android_app_version)                                 # Change "android_app_version" to int if it is not None
     else:
-        device_name = 'web_mobile' if self.isMobile() else 'web_desktop'
+        device_name = 'web_mobile' if is_mobile else 'web_desktop'
 
     # Structure of the response by this function
     device_ids_ds = {'xda_device_id': None, 'android_app_package_version_id': None}
 
-    async with self.settings['pool'].acquire() as connection:
-        # Get "xda_device_id" from database
-        q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
-        xda_device_id = await connection.fetchval(q, device_name)
-        if xda_device_id is None:
-            raise HTTPError(403, "Not xda device authenticated")
-        device_ids_ds['xda_device_id'] = xda_device_id
+    # Get "xda_device_id" from database
+    q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
+    xda_device_id = await connection.fetchval(q, device_name)
+    if xda_device_id is None:
+        raise HTTPError(403, "Not xda device authenticated")
+    device_ids_ds['xda_device_id'] = xda_device_id
 
-        if android_app_package is not None:
-            # Getting inside this block implies that "android_app_package" and "android_app_version" are known
-            async with connection.transaction():
-                # Add android package if its non-existent in database and get id
-                q = "SELECT ID FROM eg_android_app_packages WHERE package_name=$1;"
-                app_package_id = await connection.fetchval(q, android_app_package)
-                if app_package_id is None:
-                    q = "INSERT INTO eg_android_app_packages (package_name, origin_wl_id) VALUES ($1, $2) RETURNING ID;"
-                    app_package_id = await connection.fetchval(q, android_app_package, self.eg_hosttable_prefix)
+    if android_app_package is not None:
+        # Getting inside this block implies that "android_app_package" and "android_app_version" are known
+        async with connection.transaction():
+            # Add android package if its non-existent in database and get id
+            q = "SELECT ID FROM eg_android_app_packages WHERE package_name=$1;"
+            app_package_id = await connection.fetchval(q, android_app_package)
+            if app_package_id is None:
+                q = "INSERT INTO eg_android_app_packages (package_name, origin_wl_id) VALUES ($1, $2) RETURNING ID;"
+                app_package_id = await connection.fetchval(q, android_app_package, eg_hosttable_prefix)
 
-                # Add android version if its non-existent in database and get id
-                q = "SELECT ID FROM eg_android_app_package_versions WHERE app_package_id=$1 AND version_number=$2;"
+            # Add android version if its non-existent in database and get id
+            q = "SELECT ID FROM eg_android_app_package_versions WHERE app_package_id=$1 AND version_number=$2;"
+            android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)
+            if android_app_package_version_id is None:
+                q = "INSERT INTO eg_android_app_package_versions (app_package_id, version_number) VALUES ($1, $2) RETURNING ID;"
                 android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)
-                if android_app_package_version_id is None:
-                    q = "INSERT INTO eg_android_app_package_versions (app_package_id, version_number) VALUES ($1, $2) RETURNING ID;"
-                    android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)
-                device_ids_ds['android_app_package_version_id'] = android_app_package_version_id
+            device_ids_ds['android_app_package_version_id'] = android_app_package_version_id
 
     # Return response DS
     return device_ids_ds
