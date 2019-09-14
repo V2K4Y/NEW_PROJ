@@ -12,8 +12,8 @@ from tornado.web import HTTPError, escape
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle,
-                      seo_transform, updateCouponPopupJSON, updateNewL3packageMap,
-                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders, getDateUnitUsingDaysgap)
+                      seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
+                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -1704,10 +1704,10 @@ class ajaxClassroomCreateUser(BaseHandler):
                     self.settings['log'].info(" >> Email already registered with user.")
                     return self.write_api_response("", False, 'Email already registered with user.')
                 ####################################
-                fmt_xda_device = getFormattedXDAHeaders(self)
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 # Insert into eg_users
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
-                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, fmt_xda_device)
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                 # Insert into eg_usermeta
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', $2), \
                                                                                     ($1, 'state', $3), \

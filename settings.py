@@ -836,14 +836,14 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
     '''
     This function provides "xda_device_id" and "android_app_package_version_id" ids of the device from database
     using XDA Headers (X-Device-Accept, X-Device-App-Version, X-Device-App-package-name) and "User-Agent" Headers present in the incoming request.
-    If the data in these Headers are not present, it will create new entries for the data in the database.
+    If the data from these Headers are not present in the database, it will create new entries for it.
 
     Conventions for data incoming in request headers:
         • If device name is "android" then its mandatory to provide its "version". Otherwise the device
           will be treated as "unknown_device"
         • If device name is "android" and "version" is provided but "package" is not provided, then we still count it as
-          "android" and the package name is taken as "-". "-" is choosen because of its aesthetic beauty.
-          The basis of this is based on follwoing:
+          "android" and the package name is taken as "-". "-" is chosen because of its aesthetic beauty.
+          The basis of this is based on following:
                 1. Initial historical mistake made by some of the released android apps that sent version headers
                    without package names, and yet we had to capture the information
     Note:

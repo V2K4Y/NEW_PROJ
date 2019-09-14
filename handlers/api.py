@@ -19,7 +19,7 @@ from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
-                      sendMailNotification, seo_transform,
+                      sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
                       userTestAccessEligibility)
 
 from .base import BaseHandler
@@ -1027,9 +1027,10 @@ class QuestionErrorReport(BaseHandler):
                     res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
 
                     if not res_count:
+                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                         # Insert the data into the database
-                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), getCurrentTime(), 2, xda_device)
+                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), getCurrentTime(), 2, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         
                         # Fetch user data
                         q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
@@ -1721,11 +1722,11 @@ class ForgotPassword_ST1(BaseHandler):
                         msg = 'No such number exists with any user.'
                         return self.write_api_response("", False, msg)
                     else:
+                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
                         token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                        fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
-                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
-                        await connection.execute(q, token, otp, "", "", "", mobile_no, fmt_xda_device)
+                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                        await connection.execute(q, token, otp, "", "", "", mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
         else:
             msg = 'Invalid phone number.'
@@ -1858,20 +1859,20 @@ class Signup_ST1(BaseHandler):
         # Generating token that will be associated with OTP & email
         token = uuid4().hex
         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-        fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
                 if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                     # For recruitment portal
                     job_profile = await self.sanitize_input(data["job_profile"])
                     emp_type = await self.sanitize_input(data["emp_type"])
                     clg_name = await self.sanitize_input(data["clg_name"])
-                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50], fmt_xda_device)
+                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);" % self.eg_hosttable_prefix
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                 else:
                     # Normal signups
-                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
-                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, fmt_xda_device)
+                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                    await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                 self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
         # Sending OTP / verification link to phone & email
@@ -1908,11 +1909,11 @@ class Signup_ST2(BaseHandler):
                     if res and str(res['otp']) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
                         q = '''
-                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone, xda_device)
-                            VALUES ($1, $2, $3, $4, $5)
+                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6)
                             RETURNING ID;
                             ''' % self.eg_hosttable_prefix
-                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], res['xda_device'])
+                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], res['xda_device_id'], res['android_app_package_version_id'])
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                             q = '''
@@ -1997,9 +1998,9 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                             hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
                             token = hpassword[:10]
                             otp, phone_no = 0, ''                           # Default values. These will get updated in "ST2"
-                            fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
-                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
-                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no, fmt_xda_device)
+                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())        # Get the device type used for this session
+                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                             if res:
                                 DS['status'] = True
                                 DS['token'] = token
@@ -2064,8 +2065,8 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                     res = await connection.fetchrow(q, token)
                     if res:
                         if str(res['otp']) == otp:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
-                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], res['xda_device'])
+                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], res['xda_device_id'], res['android_app_package_version_id'])
                             q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
                                                                                         ($1, 'state', 'Uttar Pradesh'), \
                                                                                         ($1, 'qualification', '_ _ _'), \
@@ -2531,12 +2532,12 @@ class PaymentHandler(BaseHandler):
                     Will be used by webhook to obtain the "origin_wl_id" of the client using the "gateway_txnid"
                     Update this only for non-zero payment gateways as no webhook will be called for zero amount payments.
             '''
-            fmt_xda_device = getFormattedXDAHeaders(self)   # Get the device type used for this session
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
                     # Update "eg_payment_temp_session"
-                    q = "INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7);" % self.eg_hosttable_prefix
-                    await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'], fmt_xda_device)
+                    q = "INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                    await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     if gateway_type != '-':
                         # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
                         q = "INSERT INTO eg_payment_webhook_temp_session(origin_wl_id, gateway_txnid) VALUES($1, $2);"
@@ -3080,8 +3081,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
-                q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['xda_device'])
+                q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ID;" % eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['xda_device_id'], temp_session['android_app_package_version_id'])
                 # Update coupon used count
                 q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['coupon_id'])
@@ -3287,16 +3288,22 @@ class LeadsForm1Submit(BaseHandler):
                 return self.write_api_response("", False, "Arguments value cannot be empty")
 
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+            q = '''
+                SELECT U.ID, U.user_name, U.user_pass, U.user_email, U.user_phone, U.access_level, U.date_created, XDA.device_name, AP.package_name
+                FROM eg_%s_users AS U
+                INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                LEFT JOIN eg_android_app_package_versions AS APV ON U.android_app_package_version_id=APV.ID
+                LEFT JOIN  eg_android_app_packages AS AP ON AP.ID=APV.app_package_id
+                WHERE U.ID=$1;
+                ''' % self.eg_hosttable_prefix
             user_data = await connection.fetchrow(q, self.current_user)
 
-        xda_device_namesplits = user_data['xda_device'].split('|')
         xda_device_primary_names_mapping = {                                                               # Friendly names mapping as expected by the Leadgen Team
             'web_mobile': 'mobile',
             'web_desktop': 'desktop',
             'android': 'android'
         }
-        xda_device_primary_name = xda_device_namesplits[0].strip()                                         # Ensure that only the primary name signifying the device is present
+        xda_device_primary_name = user_data['device_name']                                                 # Ensure that only the primary name signifying the device is present
         device = xda_device_primary_names_mapping.get(xda_device_primary_name, xda_device_primary_name)
         source = "eg_testseries"
         signup_date = user_data['date_created'].strftime("%Y-%m-%d %H:%M:%S")
@@ -3305,8 +3312,8 @@ class LeadsForm1Submit(BaseHandler):
         # Because later this can be extended to form submit from Webpages.
         submit_url = self.eg_hosttable_meta['fqdn']         # Make this the URL of webpage when submission is made by web lead form
         user_agent = ''                                     # Make this the browser user agent when submission is made by web lead form
-        if len(xda_device_namesplits) >= 3:
-            user_agent = xda_device_namesplits[2].strip()   # Put the android package name as user_agent. Otherwise in case of Web use the browser agent name.
+        if user_data['package_name'] is not None:
+            user_agent = user_data['package_name']          # Put the android package name as user_agent. Otherwise in case of Web use the browser agent name.
         verified = True                                     # Might be changed if the autheticated decorator is removed
 
         leadgen_data = {
