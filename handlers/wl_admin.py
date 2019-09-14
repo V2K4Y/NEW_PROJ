@@ -3696,6 +3696,7 @@ class SignupsAnalytics(BaseHandler):
         to_date = self.get_body_argument('to_date')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
+        android_device = self.get_body_argument('android_device')
         if xda_device == 'all':
             xda_device = None               # If no filter is applied on xda_device then all device will be selected
         ###################################################
@@ -3721,8 +3722,13 @@ class SignupsAnalytics(BaseHandler):
         # CASE: XDA Device
         if xda_device:
             xda_device = '%'+xda_device+'%'
-            q = 'U.xda_device ILIKE $%s' % (str(len(optional_q) + 1))
+            q = 'XDA.device_name ILIKE $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(xda_device)
+        # CASE: Android Device
+        if android_device:
+            android_device = '%' + android_device + '%'
+            q = 'APP.package_name ILIKE $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(android_device)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
@@ -3741,6 +3747,9 @@ class SignupsAnalytics(BaseHandler):
                 q = '''
                     SELECT MIN(U.date_created) as from_date, MAX(U.date_created) AS to_date
                     FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetchrow(q, *optional_q_args)
@@ -3749,13 +3758,16 @@ class SignupsAnalytics(BaseHandler):
                     # Get signup data in required timeframe.
                     date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
                     q = '''
-                        SELECT xda_device, date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
+                        SELECT XDA.device_name, APP.package_name, date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
                         FROM eg_%s_users AS U
+                        INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                        LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                        LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                         %s
-                        GROUP BY (truncated_date, xda_device) ORDER BY truncated_date;
+                        GROUP BY (truncated_date, XDA.device_name, APP.package_name) ORDER BY truncated_date;
                         ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
                     results = await connection.fetch(q, *optional_q_args)
-                    response_ds['data'] = [[x['xda_device'], x['truncated_date'], x['count']] for x in results]
+                    response_ds['data'] = [[_['device_name'], _['package_name'], _['truncated_date'], _['count']] for _ in results]
                     response_ds['date_unit'] = date_unit
             return self.write_api_response(response_ds)
 
@@ -3764,10 +3776,20 @@ class SignupsAnalytics(BaseHandler):
             offset = (page_no - 1) * 50
 
             async with self.settings['pool'].acquire() as connection:
-                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s" % (self.eg_hosttable_prefix, mod_optional_q)
-                q_data = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
+                q_count = '''
+                    SELECT COUNT(1)
                     FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                q_data = '''
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, XDA.device_name, APP.package_name
+                    FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     LEFT JOIN 
                     (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                     LEFT JOIN
@@ -3779,7 +3801,7 @@ class SignupsAnalytics(BaseHandler):
                 res = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [(data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']) for data in res]
+            DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name']) for _ in res]
             DS['count'] = count
             self.settings['log'].info(" ## DB_CALL: Gathering data")
             return self.write_api_response(DS)
