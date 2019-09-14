@@ -1465,14 +1465,14 @@ class UserProfileHandler(BaseHandler):
                         free_tests = await connection.fetch(q, exam_ids, allowed_origin_wl_ids)
 
             # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
-            attemped_ds = []
+            response_ds_attemped = []
             for test in user_attempted_tests:
                 sect_data = escape.json_decode(test['sect_data'])
                 questions, marks = 0, 0
                 for val in sect_data.values():
                     questions += val['q_count']
                     marks += val['max_marks']
-                attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+                response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
 
             # Currently "packages bought" & "free tests" don't have pagination because of lack of abundance nature, hence served only on page 1
             if page_no == 1:
@@ -1487,22 +1487,21 @@ class UserProfileHandler(BaseHandler):
                     free_tests_ds.append([free_test['l0_name'], free_test['l2_id'], free_test['test_name'], questions, marks, free_test['test_duration'], '/testapp/%s' % free_test['test_id'], free_test['lang_supported']])
 
                 # General DS resonse for page 1
-                DS = {
-                    'attempted': ['Attempted', attemped_ds, attempted_count],
+                response_ds_page_1 = {
+                    'attempted': ['Attempted', response_ds_attemped, attempted_count],
                     'bought': ['Packages Bought', []],
                     'free_tests': free_tests_ds
                 }
                 # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
-                    DS['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id'], pack['total_tests']])
+                    response_ds_page_1['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id'], pack['total_tests']])
                 # Return final DS
-                self.write_api_response(DS)
+                self.write_api_response(response_ds_page_1)
             else:
                 # Pagination specific DS response
-                self.write_api_response(attemped_ds)
-        
+                self.write_api_response(response_ds_attemped)
+
         elif action == 'packageinfo':
-            DS = []
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT EPT.txnid AS txnid, EPT.amount AS price, EPT.date_created as purchased_date, EEP.pack_name AS pack_name, EEP.validity AS validity, EEPWC.l5_test_count AS total_tests
@@ -1512,43 +1511,43 @@ class UserProfileHandler(BaseHandler):
                     WHERE EPT.user_id = $1
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user)
+            response_ds = []
             if res:
                 #[package_name, package_price, l5_count, parchased_date, validity, txnid]
-                DS = [[x['pack_name'], float(x['price']), x['total_tests'], str(x['purchased_date']), int(x['validity']), x['txnid']] for x in res]
-            self.write_api_response(DS)
-        
+                response_ds = [[x['pack_name'], float(x['price']), x['total_tests'], str(x['purchased_date']), int(x['validity']), x['txnid']] for x in res]
+            self.write_api_response(response_ds)
+
         elif action == 'myaccount':
             async with self.settings['pool'].acquire() as connection:
                 # Getting user data and meta data
                 q = '''
-                    SELECT *
+                    SELECT U.user_name, U.user_email, U.user_phone, UM.meta_key, UM.meta_value
                     FROM eg_%s_users AS U
                     INNER JOIN eg_%s_usermeta AS UM ON U.ID = UM.user_id
                     WHERE U.ID=$1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q, self.current_user)
-                meta = {x['meta_key']: x['meta_value'] for x in res}
-                coi = escape.json_decode(meta['coi'])
+                user_meta = await connection.fetch(q, self.current_user)
+                meta_dictionary = {um['meta_key']: um['meta_value'] for um in user_meta}
+                coi_raw, coi_exam_name_enriched = escape.json_decode(meta_dictionary['coi']), []
+
                 # Getting exam name as we had only ids stored
-                if coi:
+                if coi_raw:
                     q = "SELECT id, exam_name FROM eg_exams WHERE level=2 AND ID = ANY($1::int[]);"
-                    coi = await connection.fetch(q, coi)
+                    coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
-            DS = {
-                'user_id': self.current_user,
-                'name': res[0]['user_name'],
-                'qualification': meta['qualification'],
-                'address': "%s, %s" % (meta['city'], meta['state']),
-                'coi':[[x['id'], x['exam_name']] for x in coi],
-                "profile_image": "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
-                'email': res[0]['user_email'],
-                'phone_no': res[0]['user_phone']
+            response_ds = {
+                'name'          : user_meta[0]['user_name'],
+                'qualification' : meta_dictionary['qualification'],
+                'address'       : "%s, %s" % (meta_dictionary['city'], meta_dictionary['state']),
+                'coi'           : [[_['id'], _['exam_name']] for _ in coi_exam_name_enriched],
+                "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
+                'email'         : user_meta[0]['user_email'],
+                'phone'         : user_meta[0]['user_phone']
             }
-            self.write_api_response(DS)
-        
+            self.write_api_response(response_ds)
+
         elif action == 'live_data':
-            data = dict()
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT key_name, key_value 
@@ -1556,10 +1555,11 @@ class UserProfileHandler(BaseHandler):
                     WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
                     '''
                 res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
+            response_ds = dict()
             if res:
-                data = {x['key_name']: x['key_value'] for x in res}
-            self.write_api_response(data)
-        
+                response_ds = {_['key_name']: _['key_value'] for _ in res}
+            self.write_api_response(response_ds)
+
         else:
             self.write_api_response("", False, "Invalid request!")
 
