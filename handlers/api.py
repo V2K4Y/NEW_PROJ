@@ -1065,7 +1065,8 @@ class QuestionErrorReport(BaseHandler):
                         'phone': user_result['user_phone'],
                         'priority': 1,
                         'status': 2,
-                        'tags': [x[:(32-len(x))] if len(x) > 32 else x for x in [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]] # Checking the length of each tag
+                        # Freshdesk tag length limit is 32 chars max
+                        'tags': list(map(lambda x: x[:32], [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]))
                     }
                     # Calling FRESHDESK api to create ticket
                     async with aiohttp.ClientSession() as session:
