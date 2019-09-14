@@ -131,7 +131,6 @@ class Application(tornado.web.Application):
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             # WL Admin Ajax Handlers
-            (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
             (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
             (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
             (r"/api/v1/wl_admin/ajax_content_publish_pending", handlers.wl_admin.ajaxPublishPending),

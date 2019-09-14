@@ -31,7 +31,7 @@ function init() {
 function updateHomepageElements(days) {
     var payment_graph_type = $('select[name="payment_graph_type"]').val();
     // Update all the homepage elemts at ones
-    var url = `/api/v1/wl_admin/ajax_homepage?action=all&days=${days}&payment_graph_type=${payment_graph_type}`;
+    var url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}`;
     $.get(url, function (resp) {
         // Update card stats 
         var resp_data = resp.result.data;
@@ -142,7 +142,7 @@ function durationChangeUpdateBarChart(el) {
     var card_id = $(el).parents('.card').attr('id');                                // Get current card_id
     var selected_dropdown_days = $(el)[0].value;                                    // Get day value selected in dropdown
 
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}`;
+    var url = `/wl_admin?action=${card_id}&days=${selected_dropdown_days}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
         updateGlobalBarChartDataset(resp_data);
@@ -648,7 +648,7 @@ function updatePieChart(el) {
         var payment_graph_type = $('select[name="payment_graph_type"]').val();
         extra_args = `payment_graph_type=${payment_graph_type}`;
     }
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}&${extra_args}`;
+    var url = `/wl_admin?action=${card_id}&days=${selected_dropdown_days}&${extra_args}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
         updateGlobalPieChartDataset(resp_data);
