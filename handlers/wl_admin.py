@@ -1042,7 +1042,7 @@ class DynamicTestCreation(BaseHandler):
 
 
 class RecentExams(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
