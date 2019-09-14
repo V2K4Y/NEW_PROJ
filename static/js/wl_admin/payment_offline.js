@@ -14,7 +14,7 @@ function init() {
 }
 
 function getOfflinePaymentDetails(){
-    var url = "/api/v1/wl_admin/ajax_payment_offline";
+    var url = "/wl_admin/payment_offline?action=get_offline_payment_details";
     $.getJSON(url, function (response) {
         var html = "";
         var json_data = response.result.data;
@@ -71,35 +71,9 @@ function getOfflinePaymentDetails(){
     });
 }
 
-function nonDevReadableDateTime(date) {
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-    return new Date(date).toLocaleDateString("en-US", options);
-}
-
-function getTimeDifference(date) {
-    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
-    var unit_val = 0;
-    if(difference_ms < CONST_MIN) {
-        unit_val = Math.round(difference_ms / CONST_SEC);
-        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_HOUR) {
-        unit_val = Math.round(difference_ms / CONST_MIN);
-        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_DAY) {
-        unit_val = Math.round(difference_ms / CONST_HOUR);
-        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_MONTH) {
-        unit_val = Math.round(difference_ms / CONST_DAY);
-        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
-    } else {
-        unit_val = Math.round(difference_ms / CONST_MONTH);
-        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
-    }
-}
-
 function getFullDetails(payment_id, status) {
     if(payment_id) {
-        var url = "/api/v1/wl_admin/ajax_payment_offline?id=" + payment_id;
+        var url = `/wl_admin/payment_offline?action=get_offline_payment_detail_by_id&id=${payment_id}`;
         $.getJSON(url, function (response) {
             var html = '';
             var json_data = response.result.data;
@@ -134,7 +108,7 @@ function getFullDetails(payment_id, status) {
                                 <label class="col-md-2 col-form-label">Package Validity:</label>
                                 <label class="col-md-4 col-form-label"><b>${json_data[5]} Days</b></label>
                                 <label class="col-md-2 col-form-label">Coupon Code:</label>
-                                <label class="col-md-4 col-form-label"><b>${json_data[7]}</b></label>
+                                <label class="col-md-4 col-form-label"><b>${json_data[7] || '-'}</b></label>
                             </div>
                         </div>
                         <div class="callout callout-info b-t-1 b-r-1 b-b-1">
@@ -203,7 +177,7 @@ function updateOrder(id, status) {
     }
 
     $.ajax({
-        url: '/api/v1/wl_admin/ajax_payment_offline',
+        url: '/wl_admin/payment_offline',
         type: 'post',
         data: JSON.stringify({'id': parseInt(id), 'status': parseInt(status)}),
         headers: {
@@ -224,6 +198,43 @@ function updateOrder(id, status) {
 
 
 //######## UTILITY FUNCTIONS #################################
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function nonDevReadableDateTime(date) {
+    date = getStandardDate(date);
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return new Date(date).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifference(date) {
+    date = getStandardDate(date);
+    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
+}
 
 function getColorCodeByStatus(status) {
     if(status == 0) {
