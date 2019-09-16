@@ -94,12 +94,6 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
-class PaymentOffline(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
-
-
 class PackagesEditPrice(BaseHandler):
     @userLevel5
     def get(self):
@@ -3598,34 +3592,40 @@ class TransactionsAnalytics(BaseHandler):
             DS['count'] = count
         self.write_api_response(DS)
 
-class ajaxPaymentOffline(BaseHandler):
+
+class PaymentOffline(BaseHandler):
     @userLevel6
     async def get(self):
-        payment_id = self.get_argument('id', None)
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                if payment_id:
-                    # Fetch details using payment_id
-                    q = '''
-                        SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone,
-                        EPWL.pack_name, EOPS.amount AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
-                        FROM eg_%s_offline_payment_session AS EOPS
-                        INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
-                        INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
-                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
-                        LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
-                        WHERE EOPS.id = $1;
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_offline_payment_details':
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch all data to be displayed on offline payment homepage
+                q = '''
+                    SELECT id, txnid, amount::FLOAT, status::INTEGER, date_created::TEXT
+                    FROM eg_%s_offline_payment_session
+                    ORDER BY date_created DESC
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q)
+            data = [[_['id'], _['txnid'], _['amount'], _['status'], _['date_created']] for _ in res]
+
+        if action == 'get_offline_payment_detail_by_id':
+            payment_id = int(self.get_argument('id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch details using payment_id
+                q = '''
+                    SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone, EPWL.pack_name, EOPS.amount::FLOAT AS pack_price, EEP.validity::INTEGER AS pack_validity, EC.coupon_code
+                    FROM eg_%s_offline_payment_session AS EOPS
+                    INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
+                    LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
+                    WHERE EOPS.id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetchrow(q, int(payment_id))
-                else:
-                    # Fetch all data to be displayed on offline payment homepage
-                    q = "SELECT id, txnid, amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
-                    res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Gathering all offline payment data")
-        if payment_id:
-            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], float(res['pack_price']), int(res['pack_validity']), res['full_address'], res['coupon_code']]
-        else:
-            data = [[_['id'], _['txnid'], float(_['amount']), int(_['status']), str(_['date_created'])] for _ in res]
+                res = await connection.fetchrow(q, payment_id)
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code']]
         self.write_api_response(data)
 
     @userLevel6
