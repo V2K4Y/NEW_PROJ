@@ -80,11 +80,12 @@
                                 <div class="col-sm-12 col-md-4">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Device</small><br>
-                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();">
+                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();showAndroidDeviceFilter(this.value);">
                                             <option value="all">All</option>
                                             <option value="android">Android</option>
                                             <option value="desktop">Desktop</option>
                                             <option value="mobile">Mobile</option>
+                                            <option value="sso">SSO</option>
                                         </select>
                                     </div>
                                 </div>
