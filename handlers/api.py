@@ -1514,7 +1514,7 @@ class UserProfileHandler(BaseHandler):
             response_ds = []
             if res:
                 #[package_name, package_price, l5_count, parchased_date, validity, txnid]
-                response_ds = [[x['pack_name'], float(x['price']), x['total_tests'], str(x['purchased_date']), int(x['validity']), x['txnid']] for x in res]
+                response_ds = [[_['pack_name'], float(_['price']), _['total_tests'], str(_['purchased_date']), int(_['validity']), _['txnid']] for _ in res]
             self.write_api_response(response_ds)
 
         elif action == 'myaccount':
@@ -1566,42 +1566,43 @@ class UserProfileHandler(BaseHandler):
 class GetUpdateCOI(BaseHandler):
     '''
     This handler does 2 jobs
-        1. Get L0, L1, L2 data as COI
-        2. Update COI
+        • It serves L0, L1 and L2 data in get request distinguished by 'action' query string
+            1. When 'action' is 'get_l0_l1' then it serves l0_id, l0_name and l1_name
+            2. When 'action' is 'get_l1_l2' then it takes 'id' as l0_id and serves l1_name, l2_id and l2_name which are realted to that l0_id
+        • In post request it updates the COI of an user.
     '''
     @authenticated
     async def get(self):
-        DS = []
-        exam_type = await self.sanitize_input(self.get_argument('type', 'l0'))
-        exam_id = self.get_argument('id', None)
-        if exam_id:
-            exam_id = int(exam_id)
-        async with self.settings['pool'].acquire() as connection:
-            if exam_type == 'l0':
+        action = self.get_argument('action')
+        response_ds = []
+        if action == 'get_all_l0_l1':
+            async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT DISTINCT L0.id AS l0_id, L0.exam_name AS l0_name, STRING_AGG(L1.exam_name, ',') as l1_name
+                    SELECT L0.id AS l0_id, L0.exam_name AS l0_name, ARRAY_AGG(L1.exam_name) as l1_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
-                    WHERE L0.level=0 GROUP BY (L0.id, L0.exam_name) ORDER BY L0.exam_name;
+                    WHERE L0.level=0
+                    GROUP BY L0.id ORDER BY L0.exam_name;
                 ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
-                if res:
-                    DS = [[x['l0_id'], x['l0_name'], x['l1_name']] for x in res]
-            elif exam_type == 'l1':
+            self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
+            response_ds = [[_['l0_id'], _['l0_name'], _['l1_name']] for _ in res]
+        elif action == 'get_l1_l2_for_l0_id':
+            l0_id = int(self.get_argument('l0_id'))
+            async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT DISTINCT L1.exam_name as l1_name, STRING_AGG(L2.id::TEXT, ',') AS l2_id, STRING_AGG(L2.exam_name, ',') AS l2_name
+                    SELECT L1.exam_name as l1_name, ARRAY_AGG(L2.id) AS l2_id, ARRAY_AGG(L2.exam_name) AS l2_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                    WHERE L1.level=1 AND L0.ID = $1 GROUP BY L1.exam_name ORDER BY L1.exam_name;
+                    WHERE L1.level=1 AND L0.ID = $1
+                    GROUP BY L1.id ORDER BY L1.exam_name;
                 '''
-                res = await connection.fetch(q, exam_id)
-                self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
-                if res:
-                    DS = [[x['l1_name'], x['l2_id'], x['l2_name']] for x in res]
-        self.write_api_response(DS)
+                res = await connection.fetch(q, l0_id)
+            self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
+            response_ds = [[_['l1_name'], _['l2_id'], _['l2_name']] for _ in res]
+        self.write_api_response(response_ds)
 
     @authenticated
     async def post(self):

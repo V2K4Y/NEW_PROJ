@@ -144,7 +144,7 @@
         }
         $scope.getL0 = function(){
             jQuery('html, body').css('overflowY', 'hidden');
-            url = '/api/v2/get_update_coi';
+            url = '/api/v2/get_update_coi?action=get_all_l0_l1';
             var req = {
                 method: 'GET',
                 url: url,
@@ -166,7 +166,7 @@
         }
         $scope.getL1 = function(id){
             $scope.selectedL0 = id;
-            url = '/api/v2/get_update_coi?type=l1&id='+id;
+            url = '/api/v2/get_update_coi?action=get_l1_l2_for_l0_id&l0_id='+id;
             var req = {
                 method: 'GET',
                 url: url,
