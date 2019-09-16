@@ -158,7 +158,7 @@ async def main(db_commit):
 
             for wlc in wl_clients:
                 q = '''
-                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device
+                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device_id, U.android_app_package_version_id
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
@@ -171,14 +171,14 @@ async def main(db_commit):
                 if active_mega_users:
                     print('>> Updating for client:', wlc['domain'])
                     for amu in active_mega_users:
-                        user_id, date_created, pack_validity, xda_device = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device']
+                        user_id, date_created, pack_validity, xda_device_id, android_app_package_version_id = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device_id'], amu['android_app_package_version_id']
                         print('  | Updating for user_id:', user_id)
                         print('  | Mega pack_validity:', pack_validity)
                         for pack_id in non_prestigious_variants[pack_validity]:
                             txn_id = 'EG_PRIV_%s' % (uuid4().hex[:6])
-                            q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ID;" % wlc['id']
+                            q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ID;" % wlc['id']
                             if db_commit:
-                                transaction_id = await connection.fetchval(q, user_id, pack_id, None, txn_id, txn_id, '-', 0, date_created, xda_device)
+                                transaction_id = await connection.fetchval(q, user_id, pack_id, None, txn_id, txn_id, '-', 0, date_created, xda_device_id, android_app_package_version_id)
                             q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wlc['id']
                             if db_commit:
                                 await connection.execute(q, user_id, pack_id, transaction_id)
@@ -248,7 +248,7 @@ async def packageAutoAllotFromLastUpdate(db_commit):
 
             for wlc in wl_clients:
                 q = '''
-                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device
+                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device_id, U.android_app_package_version_id
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
@@ -261,14 +261,14 @@ async def packageAutoAllotFromLastUpdate(db_commit):
                 if active_mega_users:
                     print('>> Updating for client:', wlc['domain'])
                     for amu in active_mega_users:
-                        user_id, date_created, pack_validity, xda_device = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device']
+                        user_id, date_created, pack_validity, xda_device_id, android_app_package_version_id = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device_id'], amu['android_app_package_version_id']
                         print('  | Updating for user_id:', user_id)
                         print('  | Mega pack_validity:', pack_validity)
                         for pack_id in non_prestigious_variants[pack_validity]:
                             txn_id = 'EG_PRIV_%s' % (uuid4().hex[:6])
-                            q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ID;" % wlc['id']
+                            q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ID;" % wlc['id']
                             if db_commit:
-                                transaction_id = await connection.fetchval(q, user_id, pack_id, None, txn_id, txn_id, '-', 0, date_created, xda_device)
+                                transaction_id = await connection.fetchval(q, user_id, pack_id, None, txn_id, txn_id, '-', 0, date_created, xda_device_id, android_app_package_version_id)
                             q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wlc['id']
                             if db_commit:
                                 await connection.execute(q, user_id, pack_id, transaction_id)
