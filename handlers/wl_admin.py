@@ -3148,7 +3148,7 @@ class CouponsStatus(BaseHandler):
                     WHERE EC.coupongroup_id=$1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 q_data = '''
-                    SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name
+                    SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name, EU.user_phone
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
@@ -3158,7 +3158,7 @@ class CouponsStatus(BaseHandler):
                 paged_results = await connection.fetch(q_data, coupon_group_id)
                 count = await connection.fetchval(q_count, coupon_group_id)
             DS = dict()
-            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name']) for _ in paged_results]
+            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name'], _['user_phone']) for _ in paged_results]
             DS['count'] = count
             self.write_api_response(DS)
 

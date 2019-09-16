@@ -240,6 +240,7 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1) {
                             <td>${idx + 1 + (page_id - 1) * 10}</td>
                             <td>${node[0]}</td>
                             <td>${node[2]}</td>
+                            <td>${node[3]}</td>
                             <td style="min-width: 8em;">
                                 <div>${localDatetimeString(node[1])}</div>
                                 <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[1])}</div>
@@ -253,6 +254,7 @@ function getAllotedCouponDetails(coupon_group_id, page_id=1) {
                                 <th>#</th>
                                 <th>Coupon Code</th>
                                 <th>User</th>
+                                <th>Phone</th>
                                 <th>Activation Date</th>
                             </tr>
                         </thead>
