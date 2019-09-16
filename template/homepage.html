@@ -775,6 +775,11 @@
 		var popup = document.getElementById("TS_onln_more_modal");
 		 popup.classList.toggle("show");
 	}
+	$(window).click(function(e) {
+		if($("#TS_onln_more_modal").hasClass("show") && e.target.innerHTML != 'more...') {
+			$("#TS_onln_more_modal").removeClass("show");
+		}
+	});
 	$('.selector ul li').click( function() {
   $('.selector ul li').removeClass('selected');
   $(this).addClass('selected');

@@ -631,7 +631,7 @@ h3.tst_banner_text {
   color: #7d7d7d;
   padding: 14px 15px;
   position: absolute;
-  z-index: 9999999;
+  z-index: 9;
   background: #fff;
   box-sizing: border-box;
   margin: 5px auto 0;
