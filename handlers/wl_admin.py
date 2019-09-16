@@ -48,11 +48,6 @@ SETTINGS_META_KEYS = {
 
 ##################################################################################################################
 
-class HomePage(BaseHandler):
-    @userLevel7
-    def get(self):
-        self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
-
 
 class ImportFromEduGorilla(BaseHandler):
     @userLevel6
@@ -2347,10 +2342,13 @@ class ajaxCW_Homepage(BaseHandler):
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
 
-class ajaxHomePage(BaseHandler):
+class HomePage(BaseHandler):
     @userLevel7
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
+
         days = int(self.get_argument('days'))
         response_ds = {
             'user_count': 0,
