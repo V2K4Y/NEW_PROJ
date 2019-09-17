@@ -110,11 +110,6 @@ class CustomizeHomepage(BaseHandler):
 ##############################################################################################
 # Classroom Assistance
 
-class ClassroomAssistUsers(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/classroom_assist/users.html", rdata=self.eg_hosttable_meta)
-
 class ClassroomAssistCreateUser(BaseHandler):
     @userLevel5
     def get(self):
@@ -1510,98 +1505,68 @@ class ajaxClassroomGroups(BaseHandler):
         self.redirect("/wl_admin/classroom_assist/groups")
 
 
-class ajaxClassroomUsers(BaseHandler):
+class ClassroomAssistUsers(BaseHandler):
     @userLevel5
     async def get(self):
-        user_id = self.get_argument('user_id', None)
-        if user_id:
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/classroom_assist/users.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_user_detail_by_user_id':
+            user_id = int(self.get_argument('user_id'))
             # Get info for 1 user
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT G.id, G.name, G.description
-                        FROM eg_%s_user_groups AS G
-                        INNER JOIN eg_%s_group_user_map AS GUP ON GUP.user_group_id = G.id
-                        WHERE GUP.user_id = $1
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q, int(user_id))
-            dt = [ [data['id'], data['name'], data['description'] ] for data in res ]
-            self.write_api_response(dt)
+                q = '''
+                    SELECT G.id, G.name, G.description
+                    FROM eg_%s_user_groups AS G
+                    INNER JOIN eg_%s_group_user_map AS GUP ON GUP.user_group_id = G.id
+                    WHERE GUP.user_id = $1
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, int(user_id))
+            data = [ [_['id'], _['name'], _['description'] ] for _ in res ]
+            self.write_api_response(data)
 
-        else:
+        elif action == 'get_user_details':
+            user = self.get_argument('user', None)
+            page_no = int(self.get_argument('page', 1))
             # Get general info at page load
             DS = {
                 'user_count': None,
                 'data': {},
                 'temp': {}
             }
-            offset = 0
-            user = ""
-            count_q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
-            data_q = '''
+            optional_q = []
+            optional_q_args = []
+            # CASE: User
+            if user:
+                if user.isdigit():
+                    q = 'U.user_phone ILIKE $%s' % str(len(optional_q) + 1)
+                else:
+                    q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+                user = '%'+user+'%'
+                optional_q.append(q); optional_q_args.append(user)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
+            async with self.settings['pool'].acquire() as connection:
+                offset = (page_no - 1) * 50
+                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s;" % (self.eg_hosttable_prefix, mod_optional_q)
+                q_data = '''
                     SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                     FROM eg_%s_users AS U
                     LEFT JOIN 
                     (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
-                    ORDER BY user_name
-                    LIMIT $1 OFFSET $2
-                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            if self.get_argument('page', None) is not None:
-                page_no = int(self.get_argument('page'))
-                offset = (page_no - 1) * 50
-            if self.get_argument('user', None) is not None:
-                user = self.get_argument('user')
-                keyword = '%'+user+'%'
-                if user:
-                    if user.isdigit():
-                        count_q = '''
-                            SELECT COUNT(1) FROM eg_%s_users
-                            WHERE user_phone ILIKE $1
-                            '''% self.eg_hosttable_prefix
-                        data_q = '''
-                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
-                            FROM eg_%s_users AS U
-                            LEFT JOIN 
-                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
-                            LEFT JOIN
-                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
-                            WHERE user_phone ILIKE $1
-                            ORDER BY user_name
-                            LIMIT $2 OFFSET $3
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    else:
-                        count_q = '''
-                            SELECT COUNT(1) FROM eg_%s_users
-                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                            '''% self.eg_hosttable_prefix
-                        data_q = '''
-                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
-                            FROM eg_%s_users AS U
-                            LEFT JOIN 
-                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
-                            LEFT JOIN
-                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
-                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                            ORDER BY user_name
-                            LIMIT $3 OFFSET $4
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    if user:
-                        if user.isdigit():
-                            DS['user_count'] = await connection.fetchval(count_q, keyword)
-                            res = await connection.fetch(data_q, keyword, 50, offset)
-                        else:
-                            DS['user_count'] = await connection.fetchval(count_q, keyword, keyword)
-                            res = await connection.fetch(data_q, keyword, keyword, 50, offset)
-                    else:
-                        DS['user_count'] = await connection.fetchval(count_q)
-                        res = await connection.fetch(data_q, 50, offset)
-                    self.settings['log'].info(" ## DB_CALL: Gathering student count")
-                    self.settings['log'].info(" ## DB_CALL: Gathering student data")
+                    %s
+                    ORDER BY user_name LIMIT %s OFFSET %s
+                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                count = await connection.fetchval(q_count, *optional_q_args)
+                res = await connection.fetch(q_data, *optional_q_args)
+            DS['user_count'] = count
             for data in res:
                 if data['u_id'] in DS['data']:
                     DS['data'][data['u_id']][3].append(data['g_name'])
