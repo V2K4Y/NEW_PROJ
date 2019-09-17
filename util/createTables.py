@@ -255,12 +255,14 @@ CREATE TABLE eg_%s_users (
 );
 '''
 
-# Currently defined meta_keys
-#   • city
-#   • state
-#   • qualification     - Highest Qualification
-#   • coi               - Ids of L1 which user choose
-#   • profile_pic
+'''
+Currently defined meta_keys
+    • city
+    • state
+    • qualification     - Highest Qualification
+    • coi               - Ids of L2s which user choose
+    • profile_pic
+'''
 eg_usermeta = '''
 CREATE TABLE eg_%s_usermeta (
     ID SERIAL NOT NULL,
@@ -270,6 +272,8 @@ CREATE TABLE eg_%s_usermeta (
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
+
+CREATE INDEX ON eg_%s_usermeta(user_id);
 '''
 
 
@@ -1273,7 +1277,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_exam_subscription % eg_hosttable_prefix)
             await connection.execute(eg_section_subscription % eg_hosttable_prefix)
             await connection.execute(eg_users % eg_hosttable_prefix)
-            await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_exam_package_wl_client % eg_hosttable_prefix)
             await connection.execute(eg_login_session % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_session % (eg_hosttable_prefix, eg_hosttable_prefix))
