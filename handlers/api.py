@@ -1574,7 +1574,7 @@ class GetUpdateCOI(BaseHandler):
     @authenticated
     async def get(self):
         action = self.get_argument('action')
-        response_ds = []
+
         if action == 'get_all_l0_l1':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -1589,6 +1589,7 @@ class GetUpdateCOI(BaseHandler):
                 res = await connection.fetch(q)
             self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
             response_ds = [[_['l0_id'], _['l0_name'], _['l1_name']] for _ in res]
+            self.write_api_response(response_ds)
 
         elif action == 'get_l1_l2_for_l0_id':
             l0_id = int(self.get_argument('l0_id'))
@@ -1605,12 +1606,12 @@ class GetUpdateCOI(BaseHandler):
                 res = await connection.fetch(q, l0_id)
             self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
             response_ds = [[_['l1_name'], _['l2_id'], _['l2_name']] for _ in res]
-        self.write_api_response(response_ds)
+            self.write_api_response(response_ds)
 
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
-        coi = escape.json_encode(data['coi'])
+        coi = escape.json_encode(list(map(lambda x: int(x), data['coi'])))
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
