@@ -1625,8 +1625,7 @@ class LoginHandler(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
         username = await self.sanitize_input(data['username'])
-        password = await self.sanitize_input(data['password'])
-        hpassword = self.hash_password(password)
+        hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if username.isdigit():
