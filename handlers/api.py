@@ -1583,11 +1583,13 @@ class GetUpdateCOI(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
                     WHERE L0.level=0
-                    GROUP BY L0.id ORDER BY L0.exam_name;
-                ''' % self.eg_hosttable_prefix
+                    GROUP BY L0.id
+                    ORDER BY L0.exam_name;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
             self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
             response_ds = [[_['l0_id'], _['l0_name'], _['l1_name']] for _ in res]
+
         elif action == 'get_l1_l2_for_l0_id':
             l0_id = int(self.get_argument('l0_id'))
             async with self.settings['pool'].acquire() as connection:
@@ -1597,8 +1599,9 @@ class GetUpdateCOI(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                     WHERE L1.level=1 AND L0.ID = $1
-                    GROUP BY L1.id ORDER BY L1.exam_name;
-                '''
+                    GROUP BY L1.id
+                    ORDER BY L1.exam_name;
+                    '''
                 res = await connection.fetch(q, l0_id)
             self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
             response_ds = [[_['l1_name'], _['l2_id'], _['l2_name']] for _ in res]
