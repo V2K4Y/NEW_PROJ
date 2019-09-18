@@ -1533,7 +1533,13 @@ class UserProfileHandler(BaseHandler):
 
                 # Getting exam name as we had only ids stored
                 if coi_raw:
-                    q = "SELECT id, exam_name FROM eg_exams WHERE level=2 AND ID = ANY($1::int[]);"
+                    q = '''
+                        SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L0.ID AS l0_id
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        WHERE L2.level=2 AND L2.ID = ANY($1::int[]);
+                        '''
                     coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
@@ -1541,7 +1547,7 @@ class UserProfileHandler(BaseHandler):
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
                 'address'       : "%s, %s" % (meta_dictionary['city'], meta_dictionary['state']),
-                'coi'           : [[_['id'], _['exam_name']] for _ in coi_exam_name_enriched],
+                'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone']
