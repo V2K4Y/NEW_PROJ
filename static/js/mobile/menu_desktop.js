@@ -39,10 +39,28 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 }]);
 (function () {
     jQuery(document).ready(function($) {
+        var OSName = "Unknown OS";
+        if (navigator.userAgent.indexOf("Android") != -1) OSName = "Android";
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
+        if(OSName == "Android"){
+            if(getCookie('hide_app_button')){
+                $('.Fixed_app_div').hide();
+            }
+            else
+                $('.Fixed_app_div').css('display', "block");
+        }
+        $('.app_TextClose').click(function (event) {
+            event.preventDefault();
+            $('.Fixed_app_div').hide();
+            var secs = 172800;
+            var now = new Date();
+            var exp = new Date(now.getTime() + secs*1000);
+            document.cookie = 'hide_app_button=1; expires='+exp.toUTCString();
+        });
+            
         if (getCookie('eg_user') !== null) {
             $(".logout_btn").show();
             $(".login_signup").hide();
@@ -78,6 +96,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 $('.menu_overlay').css('display', 'none');
             }
         });
+        
         $("#mobQ_mobSidenav").click(function (e) {
             e.stopPropagation();
         });

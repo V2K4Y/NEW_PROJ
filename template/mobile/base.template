@@ -510,7 +510,10 @@
         </div>
         {% if r_data.get('whitelabel_priviledge_client') %}
         <div class="Fixed_app_div">
-            <a href="intent://edugorilla/#Intent;scheme=testseries;package=com.app.testseries.edugorilla;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en;end" class="open_TSApp_link">Open in app</a>
+            <div class="Fixed_centerDiv ">
+                <a href="intent://edugorilla/#Intent;scheme=testseries;package=com.app.testseries.edugorilla;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en;end" class="open_TSApp_link">Open in app</a>
+                <span class="app_TextClose" title="Close"> &#x2715; </span>
+            </div>
         </div>
         {% end %}
         {% end %}
