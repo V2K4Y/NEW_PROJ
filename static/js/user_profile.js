@@ -649,8 +649,10 @@
             $scope.ajaxLoading = true;
             $scope.showCity = [];
             for (var i = 0; i < $scope.cityList.length; i++) {
-                if (state.id == $scope.cityList[i].state_id) {
-                    $scope.showCity.push($scope.cityList[i]);
+                if (state) {
+                    if (state.id == $scope.cityList[i].state_id) {
+                        $scope.showCity.push($scope.cityList[i]);
+                    }
                 }
             }
             $scope.ajaxLoading = false;
