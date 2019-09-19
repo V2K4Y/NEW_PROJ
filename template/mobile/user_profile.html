@@ -18,7 +18,7 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-3 col-md-3 usrMT_leftSide_Bar">
 						<div class="usrTS_tab">
-								<button style="display: none;" class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"><span class="tabLink_icon"> </span>My Tests</button>
+								<!-- <button style="display: none;" class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"><span class="tabLink_icon"> </span>My Tests</button> -->
 								<!-- <button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')"><span class="tabLink_icon"> </span>Attempted Tests</button>
 								<button class="usrTS_Tab_links tabLink_upExam" onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule()"><span class="tabLink_icon"> </span>Upcoming Exams</button>
 								<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions()"><span class="tabLink_icon"> </span>Packages Info</button>
@@ -30,6 +30,31 @@
 						<a href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en"><img src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive" alt="playstore"></a>
 					</div> -->
 				</div>
+				
+				<div class="Tmt_bottomFixed" id="btm_navbar">
+					<ul class="TSfb_tabList">
+						<li class="Ts_bottomTab TSfbLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen" ng-click="showFilter = true;">
+							<span class="TSfb_icon"></span>
+							<span class="TSfb_text">My Tests</span>
+						</li>
+						<li class="Ts_bottomTab TSfbLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;">
+							<span class="TSfb_icon"></span>
+							<span class="TSfb_text">Attempted</span>
+						</li>
+						<li class="Ts_bottomTab TSfbLink_upExam" onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule(); showFilter = false;">
+							<span class="TSfb_icon"></span>
+							<span class="TSfb_text">Upcoming</span>
+						</li>
+						<li class="Ts_bottomTab TSfbLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions(); showFilter = false;">
+							<span class="TSfb_icon"></span>
+							<span class="TSfb_text">Packages</span>
+						</li>
+						<li class="Ts_bottomTab TSfbLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates(); showFilter = false;">
+							<span class="TSfb_icon"></span>
+							<span class="TSfb_text">Account</span>
+						</li>
+					</ul>
+				</div>
 				<div class="col-xs-12 col-sm-6 col-md-6 usrMT_centerDiv">
 					<div class="usrM_rightPart">
 						<div id="TS_MyTests" class="usrTS_tab_open">
@@ -38,7 +63,7 @@
 									<h3 class="ts_MT_textH">My Tests</h3>
 									<p class="ts_MT_Ptext">The tests are ready. Start practicing!</p>
 								</div>
-								<div class="Mtest_MobileFilter">
+								<div class="Mtest_MobileFilter" ng-show="showFilter">
 									<div class="Mtest_filterSlct" ng-show="userData.coi.length > 0">
 										<p class="Mb_filterOpen">Exam Category <span class="Mb_filterArrow"><i class="fa fa-angle-down" aria-hidden="true"></i></span></p>
 										<div class="MB_filter_listToggle" id="target">
@@ -155,9 +180,7 @@
 									<h3 class="ts_MT_textH">Upcoming Exams</h3>
 									<p class="ts_MT_Ptext">Have a look at the exams approaching soon</p>
 								</div>
-								<div class="no-data-msg" ng-show="upcomingTests.length == 0">
-										<span>No Data Available!!!</span>
-								</div>
+
 								<div class="ts_MT_content">
 									<ul class="nav nav-tabs ts_MT_examTabs">
 										<li ng-show="upcomingTests.length > 0"><a data-toggle="tab" href="#classAssistant">Classroom Assistant</a></li>
@@ -214,19 +237,27 @@
 												</div>
 											</div>
 										</div>
-										<div id="classAssistant" class="tab-pane fade in active" ng-show="upcomingTests.length > 0">
-											<div class="tsMt_exam_details" ng-repeat="tests in upcomingTests">
+										<div id="classAssistant" class="tab-pane fade in active">
+											<div class="UpC_no-data" ng-show="upcomingTests.length == 0">
+												<img ng-src="static/images/my_test_page/no-event.png" class="img-responsive" alt="Find-Image">
+												<p class="no-data-text">
+													No more exams as of now? Some are approaching soon.
+													We will keep you updated with the exam calendar and other notifications.
+												</p>
+											</div>
+											<div class="tsMt_exam_details" ng-repeat="tests in upcomingTests" ng-init="s_index = $index;" ng-show="upcomingTests.length > 0">
 												<div class="tsMt_upcomingTime">
 													<div class="tsMt_UpC_exam">
-														<p class="UpC_examH1">{{!get_Date(tests[3])}} - {{!get_Date(tests[4])}} <span ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'UpC_examTags':'UpC_examTags UpCtag_two'" ng-bind="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'Ongoing':'Upcoming'"></span></p>
+														<p class="UpC_examH1">{{!get_Date(tests[3])}} - {{!get_Date(tests[4])}} <span ng-show="!tests[6]" ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'UpC_examTags':'UpC_examTags UpCtag_two'" ng-bind="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'Ongoing':'Upcoming'"></span></p>
 													</div>
 													<div class="tsMt_UpC_Time">
-														<p class="tsMt_Timer">
+														<p ng-show="!tests[6]" class="tsMt_Timer">
 															<span class="tsMt_TimerBox">{{!days[$index]}}<br> <span class="Timer_Text">Days</span> </span> :
 															<span class="tsMt_TimerBox">{{!hours[$index]}} <br> <span class="Timer_Text">Hours</span> </span> :
 															<span class="tsMt_TimerBox">{{!mins[$index]}} <br> <span class="Timer_Text">Min</span> </span> :
 															<span class="tsMt_TimerBox">{{!secs[$index]}} <br> <span class="Timer_Text">Sec</span> </span> 
 														</p>
+														<h3 ng-show="tests[6]" class="text-danger" style="float: right;">Expired!!</h3>
 													</div>
 													<h3 class="UpC_examH2" ng-bind="tests[1]"></h3>
 												</div>
@@ -236,7 +267,7 @@
 														<!-- <p>100 Question&nbsp;|&nbsp; 100 Marks&nbsp;|&nbsp;60 Mins</p> -->
 													</div>
 													<div class="tsMt_examRight_p">
-															<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink" ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'':'upcomC_attLink'">Attempt</a>
+															<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink" ng-class="(days[s_index] == 0 && hours[s_index] == 0 && mins[s_index] == 0 && secs[s_index] == 0)?'':'upcomC_attLink'">Attempt</a>
 													</div>
 												</div>
 											</div>
@@ -265,10 +296,10 @@
 											<table class="ts_MTpkg_table">
 												<tr>
 											        <td>Purchased Date:</td>
-											        <td ng-bind="packages[3].split(' ')[0]"></td>
+											        <td ng-bind="packages[3].split(', ')[0]"></td>
 										      	</tr>
 										      	<tr>
-										        	<td>Validity;</td>
+										        	<td>Validity:</td>
 										        	<td ng-bind="packages[4] + ' days'"></td>
 										      	</tr>
 										      	<tr>
@@ -353,18 +384,19 @@
 														</select>
 													</div>
 												</div>
-												<!-- <div class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
+												<div class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
 													<div class="form-group usrS_MT_Slct">
 														<label>Course Of Interest</label>
-														  <select class="Userform_select" ng-model="userData.coi" multiple>
-															<option>IIT JEE</option>
-															<option>Government exams</option>
-															<option>Medical</option>
-															<option>Gate</option>
-															<option>IT Placements</option>
-														</select>
+														<ul class="ts_courseIntrList">
+															<li ng-repeat="coi in userData.coi">{{!coi[1]}} <span class="courseIntrRemove" ng-click="remove_coi(coi[0], coi[2])">Remove</span></li>
+															<!-- <li>SSC CGL <span class="courseIntrRemove">Remove</span></li>
+															<li>SBI PO/Clerk <span class="courseIntrRemove">Remove</span></li>
+															<li>JEE (Mains & Advance) <span class="courseIntrRemove">Remove</span></li>
+															<li>SSC CGL <span class="courseIntrRemove">Remove</span></li>
+															<li>SBI PO/Clerk <span class="courseIntrRemove">Remove</span></li> -->
+														</ul>
 													</div>
-												</div> -->
+												</div>
 												<div class="col-xs-12 col-sm-12 col-md-12 usrS_MTEdit_link">
 														<span ng-class="(profileUPdateResult == 'Success!')?'text-success':'text-danger'" ng-bind="profileUPdateResult"></span>
 													<!-- <button type="button" class="btn usrS_MT_formBtn usrS_MT_Discard">Discard Changes</button> -->
@@ -573,7 +605,7 @@
   	for (i = 0; i < tabcontent.length; i++) {
     	tabcontent[i].style.display = "none";
   	}
- 	tablinks = document.getElementsByClassName("usrTS_Tab_links");
+ 	tablinks = document.getElementsByClassName("Ts_bottomTab");
   	for (i = 0; i < tablinks.length; i++) {
     	tablinks[i].className = tablinks[i].className.replace(" active", "");
   	}
@@ -613,6 +645,16 @@
 		$('.usrMT_close').on('click', function(e){
 			jQuery('html, body').css('overflowY', '');
 		});
+		var prevScrollpos = window.pageYOffset;
+		window.onscroll = function() {
+		var currentScrollPos = window.pageYOffset;
+			if (prevScrollpos > currentScrollPos) {
+				document.getElementById("btm_navbar").style.bottom = "0";
+			} else {
+				document.getElementById("btm_navbar").style.bottom = "-55px";
+			}
+			prevScrollpos = currentScrollPos;
+		}
 	});
 	  
 //mob filterlist
