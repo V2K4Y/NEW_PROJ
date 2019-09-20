@@ -2996,7 +2996,7 @@ class PaypalPostPayment(BaseHandler):
 # Webhook for payment confirmation
 class PaymentWebhook(BaseHandler):
     async def post(self, gateway_type):
-        if gateway_type not in ['razor']:
+        if gateway_type not in ['razor', 'paytm']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -3022,7 +3022,31 @@ class PaymentWebhook(BaseHandler):
                     return
             else:
                 return
-        
+        elif gateway_type == 'paytm':
+            status = self.get_body_argument('STATUS')
+            checksumhash = self.get_body_argument('CHECKSUMHASH')
+            gateway_txnid = await self.sanitize_input(self.get_body_argument('ORDERID'))
+            amount = await self.sanitize_input(self.get_body_argument('TXNAMOUNT'))
+            if status == 'TXN_SUCCESS':
+                data = dict()
+                data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
+                data['ORDERID'] = gateway_txnid
+                data['CHECKSUMHASH'] = checksumhash
+                headers = {
+                    'content-type': 'application/json'
+                }
+                # Check the authencity of the transaction
+                async with aiohttp.ClientSession() as session:
+                    res = await session.post(os.getenv('PAYTM_PAYMENT_VERIFY_URL'), data=escape.json_encode(data), headers=headers)
+                if res:
+                    res_data = await res.json()
+                    if res_data['STATUS'] != 'TXN_SUCCESS':
+                        return
+                else:
+                    return
+            else:
+                return
+
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
             q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
