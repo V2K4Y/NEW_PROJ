@@ -29,13 +29,14 @@ function load_body() {
 
     if(already_trumobyw()) {
         // Destroy
+        $('#editable-passage').trumbowyg('empty');
         $('#editable-question').trumbowyg('empty');
         $('#editable-explanation').trumbowyg('empty');
         $('#add_options').html("");
         $('.answer').html("");
         console.log("already_trumbowyg");
     } else {
-        init_trumbowyg(['#editable-question', '#editable-explanation']);
+        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
     }
 
     var hidden_q_obj = $('#hidden_q_no').length;
@@ -63,8 +64,12 @@ function load_body() {
                 $('#max_marks').html(update_slug(resp.result.data.slug_pos, resp.result.data.max_marks));
                 // Updating slug_neg in neg_marks
                 $('#neg_marks').html(update_slug(resp.result.data.slug_neg, resp.result.data.neg_marks));
+                // Updating follows previous checkbox
+                if(resp.result.data.follows_previous) {
+                    $('#follows_previous').prop('checked', true);
+                }
                 // Updating question template
-                set_edit_template(resp.result.data.qtmpl, resp.result.data.q_option, resp.result.data.q_string, resp.result.data.ans_arr);
+                set_edit_template(resp.result.data.qtmpl, resp.result.data.q_option, resp.result.data.q_passage, resp.result.data.q_string, resp.result.data.ans_arr);
                 // Updating Edit Explanation Button if question has explantion part in answer array
                 if (resp.result.data.ans_arr[1]) {
                     $('#btn_add_exp span').html(`Edit Explanation`)
@@ -81,19 +86,26 @@ function load_body() {
     }
 }
 
-function set_edit_template(qtmpl, q_option, q_string, ans_arr) {
-    $('#qa_template').val(qtmpl)
+function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr) {
+    $('#qa_template').val(qtmpl);
+    updateQuestionAndExplanation(q_passage, q_string, ans_arr);
     if( qtmpl == 1 ) {
-        edit_update_template_1(q_option, q_string, ans_arr);
+        edit_update_template_1(q_option, ans_arr);
     } else if( qtmpl == 2 ) {
-        edit_update_template_2(q_option, q_string, ans_arr);
+        edit_update_template_2(q_option, ans_arr);
     } else if( qtmpl == 3 ) {
-        edit_update_template_3(q_string, ans_arr);
+        edit_update_template_3(ans_arr);
     } else if( qtmpl == 4 ) {
-        edit_update_template_4(q_string, ans_arr);
+        edit_update_template_4(ans_arr);
     } else if( qtmpl == 5 ) {
-        edit_update_template_5(q_string, ans_arr);
+        edit_update_template_5(ans_arr);
     }
+}
+
+function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr) {
+    $('#editable-question').trumbowyg('html', q_string);                // Update question string
+    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);         // Update question explanation
+    $('#editable-passage').trumbowyg('html', (q_passage || ''));        // Update question passage
 }
 
 function update_slug(slug_arr, marks) {
@@ -120,10 +132,9 @@ function update_lang_supp(lg_arr, lang_code) {
     });
 }
 
-function edit_update_template_1(options, q_string, q_ans_arr) {
+function edit_update_template_1(options, q_ans_arr) {
     add_template_1();
-    $('#editable-question').trumbowyg('html', q_string);
-    if( options.length == 5) {
+    if(options.length == 5) {
         add5thOption();
     }
     $.each(options, function(idx, opt) {
@@ -132,16 +143,14 @@ function edit_update_template_1(options, q_string, q_ans_arr) {
         }
         $(`#editable-option${idx}`).trumbowyg('html', opt);
     });
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_2(options, q_string, q_ans_arr) {
+function edit_update_template_2(options, q_ans_arr) {
     add_template_2();
-    $('#editable-question').trumbowyg('html', q_string);
     if( options.length == 5) {
         add5thOption();
     }
-    var id = []
+    var id = [];
     $.each(options, function(idx, opt) {
         if( idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx] ) {
             id.push(idx);
@@ -149,32 +158,25 @@ function edit_update_template_2(options, q_string, q_ans_arr) {
         $(`#editable-option${idx}`).trumbowyg('html', opt);
     });
     $("#answer").val(id);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_3(q_string, q_ans_arr) {
+function edit_update_template_3(q_ans_arr) {
     add_template_3();
-    $('#editable-question').trumbowyg('html', q_string);
     $(`input:radio[class=form-check-input][value=${q_ans_arr[0][0]}]`).prop('checked', true);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_4(q_string, q_ans_arr) {
+function edit_update_template_4(q_ans_arr) {
     add_template_4();
-    $('#editable-question').trumbowyg('html', q_string);
     if( q_ans_arr[0][0] != q_ans_arr[0][1] ) {
         $('#allow_range').click();
     }
     $('#min_ans').val(q_ans_arr[0][0]);
     $('#max_ans').val(q_ans_arr[0][1]);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_5(q_string, q_ans_arr) {
+function edit_update_template_5(q_ans_arr) {
     add_template_5();
-    $('#editable-question').trumbowyg('html', q_string);
     $('#ans').val(q_ans_arr[0][0]);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
 function updateQtemplateDropdown() {
