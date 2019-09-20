@@ -3022,11 +3022,13 @@ class PaymentWebhook(BaseHandler):
                     return
             else:
                 return
+
         elif gateway_type == 'paytm':
+            # Webhook Docs:- https://developer.paytm.com/docs/payment-success-webhook/
             status = self.get_body_argument('STATUS')
             checksumhash = self.get_body_argument('CHECKSUMHASH')
             gateway_txnid = await self.sanitize_input(self.get_body_argument('ORDERID'))
-            amount = await self.sanitize_input(self.get_body_argument('TXNAMOUNT'))
+            amount = float(self.get_body_argument('TXNAMOUNT'))
             if status == 'TXN_SUCCESS':
                 data = dict()
                 data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
