@@ -679,7 +679,7 @@ border-radius:10px;
 a.MobTs_Promo_code {
    text-decoration: none;
    position: absolute;
-   top: 48%;
+   top: 83%;
    transform: translateY(-50%);
    right: 60px;
    font-size: 16px;
@@ -794,7 +794,7 @@ a.MobTs_Promo_code {
 .mob_ts_main_menu .mob_ts_Phone_modal {
   border: 0;
   position: absolute;
-  top: 47%;
+  top: 83%;
   transform: translateY(-50%);
   right: 180px;
 }
@@ -1173,4 +1173,65 @@ cursor: pointer;
   text-align: center;
   cursor: pointer;
   margin-left: 6px;
+}
+.mob_app_Div{
+  display: none;
+}
+.mobAppDesp {
+  background: #f4f4f4;
+  padding: 12px 8px;
+}
+.AppDesp-Img, .AppDesp-text, .AppDesp-crossBtn {
+  display: inline-block;
+  vertical-align: middle;
+}
+.AppDesp-Img {
+  width: 15%;
+}
+.AppDesp-text {
+  width: 77%;
+  padding: 0 3px 0 9px;
+}
+.AppDesp-crossBtn {
+  width: 5%;
+}
+.App_text1 {
+  font-family: open sans,sans-serif;
+  margin: 0 0 5px 0;
+  font-size: 14px;
+  color: #282828;
+}
+.App_text2 {
+  color: #868686;
+  font-family: Roboto;
+}
+.AppDesp-rating img, .get_AppLink {
+  display: inline-block;
+}
+.AppDesp-Img img {
+  transform: translateY(-6px);
+}
+.get_AppLink {
+  color: #b3241e;
+  border: 1px solid #b3241e;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 14px;
+}
+.AppRate-count {
+  display: inline-block;
+  color: #3e3e3e;
+}
+.AppRate-count,.get_AppLink {
+  font-family: roboto;
+  margin-left: 5px;
+}
+.Mb_app_Detail {
+  display: block;
+  background: #ffffff;
+  border-radius: 50%;
+  height: 20px;
+  width: 20px;
+  text-align: center;
+  cursor: pointer;
 }

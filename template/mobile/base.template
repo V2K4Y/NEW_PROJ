@@ -108,6 +108,26 @@
     <header ng-controller="MenuCtrl">
         {% block header %}
         <div class="TS_mob_menu">
+                {% if r_data.get('whitelabel_priviledge_client') %}
+                <div class="mob_app_Div">
+                    <div class="mobAppDesp">
+                        <div class="AppDesp-Img">
+                            <img src="static/images/Edugorilla-app-logo1.png" class="img-responsive" alt="app_logo">
+                        </div>
+                        <div class="AppDesp-text">
+                            <h4 class="App_text1">Get the App and Start practicing!</h4>
+                            <p class="App_text2">521+ Exams and Unlimited Tests</p>
+                            <div class="AppDesp-rating">
+                                <img src="static/images/Edugorilla-app-rating.png" class="img-responsive" alt="rating"><span class="AppRate-count">(4.8)</span>
+                                <a href="intent://edugorilla/#Intent;scheme=testseries;package=com.app.testseries.edugorilla;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en;end" class="get_AppLink">Get now</a>
+                            </div>
+                        </div>
+                        <div class="AppDesp-crossBtn">
+                            <span class="Mb_app_Detail app_TextClose" title="Close"> &#x2715; </span>
+                        </div>
+                    </div>
+                </div>
+                {% end %}
             <div class="menu_overlay"></div>
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="mob_ts_main_menu">
@@ -508,14 +528,6 @@
                 </div>
             </div>
         </div>
-        {% if r_data.get('whitelabel_priviledge_client') %}
-        <div class="Fixed_app_div">
-            <div class="Fixed_centerDiv ">
-                <a href="intent://edugorilla/#Intent;scheme=testseries;package=com.app.testseries.edugorilla;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en;end" class="open_TSApp_link">Open in app</a>
-                <span class="app_TextClose" title="Close"> &#x2715; </span>
-            </div>
-        </div>
-        {% end %}
         {% end %}
     </footer>
     {% if r_data.get('social_login_fb_app_id') %}

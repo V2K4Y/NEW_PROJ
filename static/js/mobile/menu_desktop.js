@@ -47,14 +47,18 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         }
         if(OSName == "Android"){
             if(getCookie('hide_app_button')){
-                $('.Fixed_app_div').hide();
+                $('.mob_app_Div').hide();
+                $('.mob_ts_Phone_modal').css('top', '48%');
+                $('.MobTs_Promo_code').css('top', '48%');
             }
             else
-                $('.Fixed_app_div').css('display', "block");
+            $('.mob_app_Div').css('display', "block");
         }
         $('.app_TextClose').click(function (event) {
             event.preventDefault();
-            $('.Fixed_app_div').hide();
+            $('.mob_app_Div').hide();
+            $('.mob_ts_Phone_modal').css('top', '48%');
+            $('.MobTs_Promo_code').css('top', '48%');
             var secs = 172800;
             var now = new Date();
             var exp = new Date(now.getTime() + secs*1000);
