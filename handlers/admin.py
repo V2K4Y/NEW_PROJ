@@ -15,12 +15,12 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel7)
+                   userLevel5, userLevel6, userLevel8)
 
 
 class HomePage(BaseHandler):
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     def get(self):
         self.render("admin/homepage.html")
 
@@ -289,12 +289,12 @@ class RenderTest(BaseHandler):
     that aren't visible to the world, but should be reviewed before it goes live.
     '''
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     def get(self):
         self.render("admin/render_test.html")
 
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     def post(self):
         L5_id = self.get_body_argument('L5')
         if not L5_id.isdigit():
@@ -304,7 +304,7 @@ class RenderTest(BaseHandler):
 
 class GetQueShuffleMap(BaseHandler):
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     async def get(self):
         action = self.get_argument("action", None)
         if action is None:
@@ -1151,7 +1151,7 @@ class GenericHandler(BaseHandler):
 
 
 class UpdateAjaxL0(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1169,7 +1169,7 @@ class UpdateAjaxL0(BaseHandler):
 
 
 class UpdateAjaxL1(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
@@ -1188,7 +1188,7 @@ class UpdateAjaxL1(BaseHandler):
 
 
 class UpdateAjaxL2(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
@@ -1207,7 +1207,7 @@ class UpdateAjaxL2(BaseHandler):
 
 
 class UpdateAjaxL3(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L2_id = self.get_argument('L2_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -1229,7 +1229,7 @@ class UpdateAjaxL3(BaseHandler):
 
 
 class UpdateAjaxL4(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L3_id = self.get_argument('L3_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -1251,7 +1251,7 @@ class UpdateAjaxL4(BaseHandler):
 
 
 class UpdateAjaxL5(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L4_id = self.get_argument('L4_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -1272,7 +1272,7 @@ class UpdateAjaxL5(BaseHandler):
 
 
 class UpdateAjaxL5_Section(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Get all the sections present in the test with their ID and names in all languages
@@ -1295,7 +1295,7 @@ class UpdateAjaxL5_Section(BaseHandler):
 
 
 class UpdateAjaxL5_SectionMarks(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Get the marking data for a section and language supported by the test
@@ -1324,7 +1324,7 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
 
 
 class updateAjaxQuePreload(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Get a question using L5 ID, Section ID and Que ID
@@ -1391,7 +1391,7 @@ class updateAjaxQuePreload(BaseHandler):
 
 
 class UpdateAjaxL5_SectionQuestion(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Retrieve all the question by section id
@@ -1421,7 +1421,7 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
 
 class UpdateAjaxTestMeta(BaseHandler):
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     async def get(self):
         L5_id = self.get_argument('L5_id')
         async with self.settings['pool'].acquire() as connection:

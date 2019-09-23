@@ -17,7 +17,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
-from .base import BaseHandler, userLevel5, userLevel6, userLevel7
+from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8
 from .sso_utils import allotActivationKeyFunc
 
 ##################################################################################################################
@@ -96,7 +96,7 @@ class PackagesEditPrice(BaseHandler):
 
 
 class PublishPending(BaseHandler):
-    @userLevel7
+    @userLevel8
     def get(self):
         self.render("wl_admin/content/publish_pending.html", rdata=self.eg_hosttable_meta)
 
@@ -203,7 +203,7 @@ class TaxonomyCreateL3L4(BaseHandler):
 
 
 class AddQuestion(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         q_no = self.get_argument('q_no', None)
         if q_no is not None:
@@ -222,7 +222,7 @@ class AddQuestion(BaseHandler):
             q_no = int(q_no) - 1
         return self.render("wl_admin/content/add_question.html", q_no=q_no, rdata=self.eg_hosttable_meta)
 
-    @userLevel7
+    @userLevel8
     async def post(self):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
@@ -499,11 +499,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         self.render("wl_admin/content/taxonomy_create_L5.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         '''
         Difference between:
@@ -2343,7 +2343,7 @@ class ajaxCW_Homepage(BaseHandler):
 
 
 class HomePage(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3385,7 +3385,7 @@ class ajaxAllotActivationKey(BaseHandler):
 
 
 class ajaxPublishPending(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
