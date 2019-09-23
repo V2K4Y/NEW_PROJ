@@ -178,8 +178,8 @@
                         {% if r_data.get('whitelabel_priviledge_client') %}
                         <li class="ts_mob_examlist_one" id="ex_exams"><a>Exam Menu</a></li>
                         {% end %}
-                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_profile" ng-show="root_user_data && !showMyTst">My Profile</a></li>
-                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_profile" ng-show="showMyTst">My Test</a></li>
+                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_profile" ng-show="root_user_data">My Profile</a></li>
+                        <!-- <li class="ts_mob_examlist_one"><a target="_self" href="/my_profile" ng-show="showMyTst">My Test</a></li> -->
                         <!-- <li class="ts_mob_examlist_one"><a target="_self" href="/edit_profile" ng-show="root_user_data">Edit Profile</a></li> -->
                         <!-- <li class="ts_mob_examlist_one" ng-show="showMyTst"><a target="_self" class="ts_mob_examlist_one" onclick="openActivity(event, 'TS_AttemptTests')">Attempted Tests</a></li>
                         <li class="ts_mob_examlist_one" ng-show="showMyTst"><a target="_self" class="ts_mob_examlist_one" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions()">Packages Info</a></li>
