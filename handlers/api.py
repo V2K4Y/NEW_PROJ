@@ -742,48 +742,43 @@ class TestReport(BaseHandler):
         rid = int(rid)
 
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Get current report insight from eg_user_report
-                q = '''
-                    SELECT T.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
-                    FROM
-                        eg_tests AS T
-                    INNER JOIN (
-                        SELECT * FROM eg_%s_user_report AS R WHERE R.ID=$1
-                    ) AS UR
-                    ON T.ID = UR.test_id;
-                    ''' % self.eg_hosttable_prefix
-                res_user_report = await connection.fetchrow(q, rid)
-                self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
-                '''
-                Calculate rank for current user for the given test.
-                For users with same score, higher rank is given to the one that submitted lastest
-                This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+            # Get current report insight from eg_user_report
+            q = '''
+                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
+                FROM eg_tests AS ET
+                INNER JOIN eg_%s_user_report AS UR ON ET.ID=UR.test_id
+                WHERE UR.ID=$1;
+                ''' % self.eg_hosttable_prefix
+            res_user_report = await connection.fetchrow(q, rid)
+            self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
+            '''
+            Calculate rank for current user for the given test.
+            For users with same score, higher rank is given to the one that submitted lastest
+            This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
 
-                Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
-                In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
-                '''
-                q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
-                rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
-                self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
-                q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
-                total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
+            Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
+            In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
+            '''
+            q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
+            rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
+            self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
+            q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
+            total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
 
-                # Calculating leaderboard data
-                q = '''
-                    SELECT EU.ID, EU.user_name, ER.marks_scored, ER.report_id
-                    FROM eg_%s_users AS EU
-                    INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
-                    WHERE ER.test_id = $1
-                    ORDER BY ER.marks_scored DESC
-                    LIMIT $2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+            # Calculating leaderboard data
+            q = '''
+                SELECT EU.ID, EU.user_name, ER.marks_scored, ER.report_id
+                FROM eg_%s_users AS EU
+                INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
+                WHERE ER.test_id = $1
+                ORDER BY ER.marks_scored DESC LIMIT $2;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
 
-                # Get topperdata from eg_user_report
-                q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
-                topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
-                self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
+            # Get topperdata from eg_user_report
+            q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
+            topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
+            self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
 
         DS = {
             'test_details' : {
@@ -817,8 +812,7 @@ class TestReport(BaseHandler):
         for sec_id, sec_data in sorted(insight.items(), key=lambda x: x[1]['sec_idx']):
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['scorecard'].append(
-                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
-                 attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
             )
         # Updating leaderboard
         for lead in leaderboard:
@@ -829,8 +823,7 @@ class TestReport(BaseHandler):
         for sec_id, sec_data in topper_insight.items():
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['comparison']['topper'].append(
-                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
-                 attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
             )
         # Updating overall performance
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]
@@ -841,18 +834,17 @@ class TestReport(BaseHandler):
 class TestReportSubmissionData(BaseHandler):
     @authenticated
     async def get(self):
-        report_id = self.get_argument('rid')
+        report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE UR.ID = $1;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, int(report_id))
+            q = '''
+                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                FROM eg_tests AS ET
+                INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE UR.ID = $1;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, report_id)
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
@@ -906,10 +898,12 @@ class TestReportSubmissionData(BaseHandler):
                         orig_ans_arr_mod = orig_ans_arr
                     elif qtmpl in [5]:
                         orig_ans_arr_mod = orig_ans_arr
-                    correct_answer   = orig_ans_arr_mod
+
+                    correct_answer = orig_ans_arr_mod
                     ques_timer = 0
-                    user_input       = None
-                    fname            = que['que'][lang_code].get('fname', None)
+                    user_input = None
+                    fname = que['que'][lang_code].get('fname', None)
+
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
@@ -920,17 +914,16 @@ class TestReportSubmissionData(BaseHandler):
 class TestReportDataForPdf(BaseHandler):
     @authenticated
     async def get(self):
-        report_id = self.get_argument('rid')
+        report_id = int(self.get_argument('rid'))
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE UR.ID = $1;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, int(report_id))
+            q = '''
+                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                FROM eg_tests AS ET
+                INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE UR.ID = $1;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, report_id)
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
