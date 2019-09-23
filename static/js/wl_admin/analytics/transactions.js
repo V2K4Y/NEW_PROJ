@@ -152,7 +152,10 @@ function generateTableHTML(filter_data, page_id = null) {
                     <div class="small text-muted">Validity: ${da[8]} days</div>
                 </td>
                 <td>${da[3]}</td>
-                <td>${da[4]}</td>
+                <td>
+                    <div>${da[4]}</div>
+                    <div class="small text-muted">${getGateWayNameFromType(da[9])}</div>
+                </td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(da[5])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[5])}</div>
@@ -501,6 +504,14 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function getGateWayNameFromType(gateway_type) {
+    gateway_type = gateway_type.trim();
+    if(gateway_type == 'razor') return 'RazorPay';
+    if(gateway_type == 'paytm') return 'PayTM';
+    if(gateway_type == 'payu')  return 'PayU';
+    return gateway_type.charAt(0).toUpperCase() + gateway_type.slice(1);
 }
 
 // ####################################################################################################
