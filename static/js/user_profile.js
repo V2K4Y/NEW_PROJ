@@ -87,6 +87,7 @@
         $scope.show_prep = false;
         $scope.selectedL0 = 0;
         $scope.selectedTags = [];
+        $scope.showFilter = true;
         // $scope.upcomingTestsStruct = [[]];
 
         $scope.load = function(){
@@ -156,7 +157,9 @@
                 if(response.data.status){
                     $scope.allL0 = response.data.result.data;
                     for(var i=0; i < $scope.allL0.length; i++){
-                        $scope.selectedTags[$scope.allL0[i][0]] = 0;
+                        if($scope.selectedTags[$scope.allL0[i][0]] == null)
+                            $scope.selectedTags[$scope.allL0[i][0]] = 0;
+                        
                     }
                 }
                 // console.log($scope.selectedTags);
@@ -380,6 +383,12 @@
                     for(var i = 0; i < $scope.userData.coi.length; i++){
                         $scope.coiID.coi.push($scope.userData.coi[i][0]);
                         $scope.addRemCOI[$scope.userData.coi[i][0]] = true;
+                        if($scope.selectedTags[$scope.userData.coi[i][2]] == null){
+                            $scope.selectedTags[$scope.userData.coi[i][2]] = 1;
+                        } else{
+                            $scope.selectedTags[$scope.userData.coi[i][2]] += 1;
+                        }
+                        // console.log($scope.selectedTags);
                     }
                     if($scope.userData.coi.length == 0){
                         $scope.getL0();
@@ -393,6 +402,65 @@
             }, function(error){
                 console.log(error);
             });
+        }
+
+        $scope.remove_coi = function(id, pid){
+            
+            var index_id = $scope.coiID.coi.findIndex(function(element, index, array){
+                return id == element;
+            });
+            var i = $scope.userData.coi.findIndex(function(element, index, array){
+                return id == element[0];
+            });
+            if(index_id != -1){
+                $scope.coiID.coi.splice(index_id, 1);
+            }
+            if(i != -1){
+                $scope.userData.coi.splice(i, 1);
+
+            }
+            if($scope.selectedTags[pid] != null){
+                $scope.selectedTags[pid] -= 1;
+            }
+            $scope.selectedFilters = [];
+           
+            $scope.addRemCOI[id] = false;
+            var url = '/api/v2/get_update_coi';
+            var req = {
+                method: 'POST',
+                url: url,
+                data: $scope.coiID,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.data.status){
+                    var to_rem = [];
+                    for(var j = ($scope.freeMockTests.length - 1); j >= 0; j--){
+                       if($scope.freeMockTests[j][1] == id){
+                            to_rem.push(j);
+                        }
+                    }
+                    $scope.__freeMockTests = [];
+                    for(var j = 0; j < to_rem.length; j++){
+                        // $scope.__freeMockTests.splice(to_rem[j], 1);
+                        $scope.freeMockTests.splice(to_rem[j], 1);
+                    }
+                    // console.log($scope.freeMockTests.length);       
+                    $scope.__freeMockTests = [...$scope.freeMockTests];
+                   $scope.toFilt = true;
+                   if($scope.coiID.coi.length == 0){
+                        $scope.showCOIpopup = true;
+                        $scope.getL0();
+                    }
+                    // $scope.getAttemptedExams(0);
+                //    console.log(response);
+                }
+            }, function(error){
+                console.log("Something went wrong!!");
+            });
+
         }
 
         $scope.getCitiesStates = function(){
@@ -443,7 +511,7 @@
                 }
             } else {
                 if($scope.cityList.length > 0) {
-                    // console.log(typeof $scope.cityList);
+                    
                     for(var i = 0; i < $scope.cityList.length; i++) {
                         if(name == $scope.cityList[i].name) {
                             return $scope.cityList[i].id;
@@ -455,8 +523,10 @@
 
         $scope.getUserTransactions = function(url) {
             // $scope.ajaxLoading = true;
+            if($scope.purchasedPackages.length > 0)
+                return;
             $http({method: 'GET', url: '/api/v2/userprofile?action=packageinfo', headers: { 'Content-Type': 'application/json' }}).then(function(response){
-                // console.log(response);
+                
                 $scope.purchasedPackages = response.data.result.data;
                 for(var i=0; i < $scope.purchasedPackages.length; i++ ){
                     var option_date = {day: 'numeric', month: '2-digit', year: 'numeric'};
@@ -482,31 +552,6 @@
             });
         }
 
-        $scope.getFreeMockTests = function(url){
-            $http({method: 'GET', url: url, headers: { 'Content-Type': 'application/json' }}).then(function(response){
-                $scope.freeMockTests = [
-                    {
-                        "L0":   "SSC",
-                        "name": "Civil Services",
-                        "no": "100",
-                        "marks": "30",
-                        "time": "3600",
-                        "id":   ""    
-                    },
-                    {
-                        "L0":   "SSC",
-                        "name": "Mega Package",
-                        "no": "100",
-                        "marks": "30",
-                        "time": "3600",
-                        "id":   ""   
-                    }
-                ];
-            }, 
-            function(error){
-                console.log(error);
-            });
-        }
         $scope.filterTests = function(course){
             
             if($scope.selectedFilters.length == 0 && $scope.toFilt){
@@ -526,23 +571,24 @@
             }
             else{
                 var _i = [];
-                // if(!$scope.__freeMockTests){
-                    var i = $scope.__freeMockTests.findIndex(function(element, index, array){
-                        if(array[index][1] == $scope.selectedFilters[index_id][0]){
-                           
-                            _i.push(index);
-                        }
-                    });
-                    
-                    for(var x = _i.length - 1; x >= 0 ; x--){
-                        $scope.__freeMockTests.splice(_i[x], 1);
+            
+                var i = $scope.__freeMockTests.findIndex(function(element, index, array){
+                    if(array[index][1] == $scope.selectedFilters[index_id][0]){
+                        
+                        _i.push(index);
                     }
-                    $scope.selectedFilters.splice(index_id, 1);
-                    if($scope.selectedFilters.length == 0){
+                });
+                
+                for(var x = _i.length - 1; x >= 0 ; x--){
+                    $scope.__freeMockTests.splice(_i[x], 1);
+                }
+                $scope.selectedFilters.splice(index_id, 1);
+                if($scope.selectedFilters.length == 0){
+                    // if($scope.__freeMockTests.length != $scope.freeMockTests.length)
                         $scope.__freeMockTests = [...$scope.freeMockTests];
-                        $scope.toFilt = true;
-                    }
-                // }
+                    $scope.toFilt = true;
+                }
+
             }
         }
 
@@ -565,17 +611,20 @@
             }
             $http(req).then(function(response){
                 $scope.upcomingTests = refreshData(response.data.result.data);
-                
+                // console.log(new Date($scope.upcomingTests[0][4]) - new Date());
                 for(var i = 0; i < $scope.upcomingTests.length; i++){
-                    $scope.getTimer($scope.upcomingTests[i][3], i);
+                    if((new Date($scope.upcomingTests[i][4]) - new Date()) < 0){
+                        $scope.upcomingTests[i][$scope.upcomingTests[i].length] = true;
+                    }
+                    else{
+                        $scope.upcomingTests[i][$scope.upcomingTests[i].length] = false;
+                        $scope.getTimer($scope.upcomingTests[i][3], i);
+                    }
+                    // console.log($scope.upcomingTests);
                 }
-                // $scope.ajaxLoading = false;
-                // $scope.startDate = new Date($scope.upcomingTests[1][3]);
-                // $scope.endDate = new Date($scope.upcomingTests[1][4]);
-
             },            
             function(error){
-                console.log(error);
+                console.log("Something went wrong!!!");
             });
             
         }
@@ -608,7 +657,6 @@
                 coi_ids.push($scope.coiID.coi[i]);
             }
           
-    ($scope.coiID);
             var payload = new FormData();
             ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
             payload.append('name', $scope.userName);
