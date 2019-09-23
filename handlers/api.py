@@ -360,15 +360,14 @@ class EC_L4(BaseHandler):
 class Offers(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEPWC.pack_descr
-                    FROM eg_%s_offers AS EO
-                    INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
-                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                results = await connection.fetch(q)
+            q = '''
+                SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
+                FROM eg_%s_offers AS EO
+                INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            results = await connection.fetch(q)
         DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
         decoded_offer_img_info = dict()         # Useful to extract image using offer_id & package_id
         for res in results:
@@ -382,7 +381,7 @@ class Offers(BaseHandler):
                     'packages': []
                 }
             # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
+            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
             DS[offer_id]['packages'].append(pack_info)
         self.write_api_response(DS)
 
@@ -406,19 +405,16 @@ class ClassroomAssistance(BaseHandler):
         date_end = "%s-%s-%s 23:59:59" % (year, month, end_day_of_month)
         date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S")
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start, ETS.sch_end, T.id as test_id, T.test_name
-                    FROM eg_%s_group_user_map AS GUM
-                    INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
-                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
-                    INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
-                    WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                schedules = await connection.fetch(q, self.current_user, date_start, date_end)
-        DS = []
-        if schedules:
-            DS = [ [data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['test_id'], data['test_name'] ] for data in schedules ]
+            q = '''
+                SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start::TEXT, ETS.sch_end::TEXT, T.id as test_id, T.test_name
+                FROM eg_%s_group_user_map AS GUM
+                INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
+                INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
+                WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            schedules = await connection.fetch(q, self.current_user, date_start, date_end)
+        DS = [ [_['sch_id'], _['sch_name'], _['sch_desp'], _['sch_start'], _['sch_end'], _['test_id'], _['test_name'] ] for _ in schedules ]
         self.write_api_response(DS)
 
 
@@ -443,16 +439,15 @@ class TestLoad(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Check if a previous test exists in test session of same user
-                token = await connection.fetchval("SELECT test_token FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix,
-                                                  self.current_user, test_id)
+                q = "SELECT test_token FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
+                token = await connection.fetchval(q, self.current_user, test_id)
                 ############################################
                 # If an already started test exists, decide what has to be done.
                 # Currently just removing that token.
                 if token:
                     q = "DELETE FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, test_id)
-                    self.settings['log'].info(
-                        " ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
+                    self.settings['log'].info(" ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
                 ############################################
 
                 # Set the test session token in eg-test_session
@@ -478,8 +473,7 @@ class TestLoad(BaseHandler):
         data[0]['test_name'] = res['test_name']
         # Setting cookie
         self.auth_data_set(self.current_user, token, mode=3)
-        self.settings['log'].info(
-            " >> Test session cookie set for user_id = %s and test_id = %s" % (self.current_user, test_id))
+        self.settings['log'].info(" >> Test session cookie set for user_id = %s and test_id = %s" % (self.current_user, test_id))
         self.write_api_response(data)
 
 
@@ -517,10 +511,9 @@ class TestEvaluation(BaseHandler):
         c_user_id, c_token = auth_data
         ################
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT test_token, user_id, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, c_user_id, c_token)
-                self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
+            q = "SELECT test_token, user_id, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, c_user_id, c_token)
+            self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
         if res:
             token, user_id, test_id = res['test_token'], res['user_id'], res['test_id']
             if token != c_token or user_id != c_user_id:
@@ -536,10 +529,9 @@ class TestEvaluation(BaseHandler):
         ##########################
         # 1. test evaluation : db call to get qdata & answers
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
-                res = await connection.fetchrow(q, test_id)
-                self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
+            q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
+            res = await connection.fetchrow(q, test_id)
+            self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
         ##########################
         # 2. test evaluation: date reshaping for quick evaluation
         default_language = str(submitted_data['default_language'])
@@ -550,17 +542,12 @@ class TestEvaluation(BaseHandler):
         sec_id_order_idx_map = {sec['sec_id']: idx_sec for idx_sec, sec in enumerate(qdata_decoded['sec_details'])}
         # This will make the test evaluation easy
         qdata_reformed = {
-                            x['sec_id']: {
-                                        'sec_name': x['sec_name'][default_language],
-                                        'sec_questions': {
-                                            y['qid']: [y['max_marks'], y['neg_marks'], y['qtmpl']]
-                                            for y in x['sec_questions']
-                                        }
-                            }
-                            for x in qdata_decoded['sec_details']
-                        }
-        submitted_data_reformed = {x['sec_id']: {y['qid']: y for y in x['sec_data']}
-                                   for x in submitted_data['user_input']}
+            x['sec_id']: {
+                'sec_name': x['sec_name'][default_language],
+                'sec_questions': { y['qid']: [ y['max_marks'], y['neg_marks'], y['qtmpl'] ] for y in x['sec_questions'] }
+            } for x in qdata_decoded['sec_details']
+        }
+        submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
         ##########################
         # 3. test evaluation: started
         insight, marks_scored_total = dict(), 0
@@ -676,9 +663,15 @@ class TestEvaluation(BaseHandler):
                 q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;"
                 await connection.execute(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
-                q = "INSERT INTO eg_%s_user_report (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted) VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
+                q = '''
+                    INSERT INTO eg_%s_user_report
+                        (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted)
+                    VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC')
+                    RETURNING ID, date_submitted;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language)
-                report_id, date_submitted = res['id'], res['date_submitted']        #  The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
+                # The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
+                report_id, date_submitted = res['id'], res['date_submitted']
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
                 #######################################################################
                 # TASK 4
