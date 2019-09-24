@@ -196,7 +196,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         DS = dict()
         DS['descendents'] = breakdown_candidates
         DS['description'] = "Buy the best online tests available for %s in the lowest price. This will cover all the exams listed below:" % pack_name
-        DS = escape.json_encode(DS)
+        DS = json.dumps(DS)
         #######################################################################################
         # Update database
         q = "UPDATE eg_%s_exam_package_wl_client SET pack_descr=$1, l5_test_count=$2 WHERE ID=$3;" % eg_hosttable_prefix
@@ -448,20 +448,20 @@ async def main():
 
     ################################################################################
     PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[3]
-    visibility = 0                                                  # Package visibility
+    visibility = 9                                                  # Package visibility
     COUPON_GRP_CODES_TO_UPDATE = ['1008']                           # "1008" is by default added as it covers all the packages
-    flavours = [(visibility, 90, 398, 199), (visibility, 365, 998, 499)]                       # [visibility, validity, original_price, current_price]
+    flavours = [(visibility, 30, 198, 99), (visibility, 90, 398, 199), (visibility, 365, 798, 399)]                       # [visibility, validity, original_price, current_price]
     ################################################################################
     PACKAGE_NAME = None                                             # When left None, the 1st exam_id name will be taken
     ################################################################################
-    client_id = 110                                                 # Client id for which the package will be auto-updated. When left None, its updated for all
+    client_id = 100                                                 # Client id for which the package will be auto-updated. When left None, its updated for all
 
     pack_level = 2                                                  # It will be used only for the function "autoSubscribeClients()"
 
     all_packs_created = []
     async with pool.acquire() as connection:
         async with connection.transaction():
-            for exam_ids in [[587], [711], [87]]:
+            for exam_ids in [[921]]:
                 # TASK 1: Generate Package
                 packages_created = await createPackL2(connection, PACKAGE_NAME, exam_ids, PACKAGE_TYPE, flavours)
                 all_packs_created.extend(packages_created)
