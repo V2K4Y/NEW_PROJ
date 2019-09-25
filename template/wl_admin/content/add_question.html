@@ -2,6 +2,7 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
+<!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/plugins/mathml/ui/trumbowyg.mathml.css"> -->
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/content/add_question.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <style>
@@ -11,6 +12,22 @@
 
     select {
         border: none;
+    }
+    .trumbowyg-modal {
+        display: none !important;
+    }
+    .mathMlContainer {
+        position: relative;
+        border: 1px dotted;
+        padding: 1px 4px;
+    }
+    .mathMlContainer[inline="false"] {
+        display: block;
+        width: 100%;
+    }
+    .mathMlContainer:hover {
+        pointer-events: none;
+        cursor: pointer;
     }
 </style>
 {% end %}
@@ -315,19 +332,66 @@
         </div>
     </div>
 </div>
+
+<div id="mathEditorCointainerDiv" class="modal fade docs-example-modal-lg" style="display: none; opacity: unset;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalCenterTitle">Math Equation Editor</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeMathModel()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="mathEditorCointainer" style="height: 300px;"></div>
+                <button type="button" class="btn btn-md btn-primary" onclick="insertIntoEditor(editor.getMathML())">Insert</button>
+            </div>
+        </div>
+    </div>
+    </div>
 {% end %}
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
+<script src="{{ static_url('node_modules/trumbowyg/trumbowyg.mathml.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=default"></script>
+<script src="https://www.wiris.net/demo/editor/editor"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/add_question.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/edit_question.js') }}"></script>
 <script>
-/*
-Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
-This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
-Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
-*/
+    /*
+    Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
+    This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
+    Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
+    */
+
+    // MathJax inline configuration
+    MathJax.Hub.Config({
+        mml: {
+            parseAs: 'xml',
+            forceReparse: false,
+            parseError: function (node) {
+            this.error(this.adaptor.textContent(node).replace(/\n.*/g, ''));
+            }
+        }
+    });
+    var editor;
+    window.onload = function () {
+        editor = com.wiris.jsEditor.JsEditor.newInstance({
+            'language': 'en'
+        });
+        editor.insertInto(document.getElementById('mathEditorCointainer'));
+    }
+    function insertIntoEditor(arg) {
+        document.getElementsByName("formulas")[0].value = arg.replace(/<([a-zA-Z0-9 ]+)(?:xml)ns=\".*\"(.*)>/g, "<$1$2>");;
+        $(".trumbowyg-modal-submit").trigger('click');
+        document.getElementById('mathEditorCointainerDiv').style.display = 'none';
+    }
+    function closeMathModel() {
+        $('.trumbowyg-modal-reset').trigger('click');
+        document.getElementById('mathEditorCointainerDiv').style.display = 'none';
+    }
 </script>
 {% end %}
