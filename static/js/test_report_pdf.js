@@ -35,6 +35,7 @@ function pdf_init() {
     if(sessionStorageDataCheckAndRestore()) {
         // Start rendering remaining part
         generateQuestionsHTML();
+        MathJax.typesetPromise();
     } else {
         var report_id = getReportIdFromUrl();
         var url_report_page = "/api/v1/testapp/testreport/" + report_id
@@ -46,6 +47,7 @@ function pdf_init() {
                 // Reform data before starting the process
                 REFORMED_DATA = splitDataByQueCount(json_data.result.data);
                 generateQuestionsHTML();
+                MathJax.typesetPromise();
             });
         });
     }

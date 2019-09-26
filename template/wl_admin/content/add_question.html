@@ -384,7 +384,7 @@
         editor.insertInto(document.getElementById('mathEditorCointainer'));
     }
     function insertIntoEditor(arg) {
-        document.getElementsByName("formulas")[0].value = arg.replace(/<([a-zA-Z0-9 ]+)(?:xml)ns=\".*\"(.*)>/g, "<$1$2>");;
+        document.getElementsByName("formulas")[0].value = arg;
         $(".trumbowyg-modal-submit").trigger('click');
         document.getElementById('mathEditorCointainerDiv').style.display = 'none';
     }
