@@ -679,7 +679,7 @@ border-radius:10px;
 a.MobTs_Promo_code {
    text-decoration: none;
    position: absolute;
-   top: 48%;
+   top: 83%;
    transform: translateY(-50%);
    right: 60px;
    font-size: 16px;
@@ -794,7 +794,7 @@ a.MobTs_Promo_code {
 .mob_ts_main_menu .mob_ts_Phone_modal {
   border: 0;
   position: absolute;
-  top: 47%;
+  top: 83%;
   transform: translateY(-50%);
   right: 180px;
 }
@@ -1131,4 +1131,107 @@ cursor: pointer;
 .open_TSApp_link:focus, .open_TSApp_link:hover {
   text-decoration: unset;
   color: unset;
+}
+
+.Fixed_app_div {
+  display: none;
+  position: fixed;
+  bottom: 64px;
+  z-index: 99;
+  width: 100%;
+  text-align: left;
+}
+.Fixed_centerDiv {
+  margin: 0px auto 0px;
+  width: -moz-max-content;
+  width: max-content;
+  box-shadow: 0 4px 8px 0 rgba(128, 127, 127, 0.24), 0 6px 20px 0 rgba(146,146,146,.2);
+  padding: 12px 10px;
+  background: #fff;
+  border-radius: 6px;
+}
+.open_TSApp_link {
+  box-shadow: 0 0 4px 2px rgba( 0,0,0,.2 );
+  color: #fff;
+  padding: 7px 13px 8px 13px;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  margin: 0px auto 0px;
+  background: #e54d48;
+  font-size: 15px;
+  font-family: open sans,sans-serif;
+  text-align: center;
+}
+.open_TSApp_link:hover{
+  color: #fff;
+}
+.app_TextClose {
+  display: inline-block;
+  font-size: 17px;
+  color: #919191;
+  text-align: center;
+  cursor: pointer;
+  margin-left: 6px;
+}
+.mob_app_Div{
+  display: none;
+}
+.mobAppDesp {
+  background: #f4f4f4;
+  padding: 12px 8px;
+}
+.AppDesp-Img, .AppDesp-text, .AppDesp-crossBtn {
+  display: inline-block;
+  vertical-align: middle;
+}
+.AppDesp-Img {
+  width: 15%;
+}
+.AppDesp-text {
+  width: 77%;
+  padding: 0 3px 0 9px;
+}
+.AppDesp-crossBtn {
+  width: 5%;
+}
+.App_text1 {
+  font-family: open sans,sans-serif;
+  margin: 0 0 5px 0;
+  font-size: 14px;
+  color: #282828;
+}
+.App_text2 {
+  color: #868686;
+  font-family: Roboto;
+}
+.AppDesp-rating img, .get_AppLink {
+  display: inline-block;
+}
+.AppDesp-Img img {
+  transform: translateY(-6px);
+}
+.get_AppLink {
+  color: #b3241e;
+  border: 1px solid #b3241e;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 14px;
+}
+.AppRate-count {
+  display: inline-block;
+  color: #3e3e3e;
+}
+.AppRate-count,.get_AppLink {
+  font-family: roboto;
+  margin-left: 5px;
+}
+.Mb_app_Detail {
+  display: block;
+  background: #ffffff;
+  border-radius: 50%;
+  height: 20px;
+  width: 20px;
+  text-align: center;
+  cursor: pointer;
 }
