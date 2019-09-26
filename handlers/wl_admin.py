@@ -49,12 +49,6 @@ SETTINGS_META_KEYS = {
 ##################################################################################################################
 
 
-class ImportFromEduGorilla(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
-
-
 class ContentDelete(BaseHandler):
     @userLevel6
     def get(self):
@@ -2726,11 +2720,15 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
 
 
-class ajaxContentImport(BaseHandler):
+class ImportFromEduGorilla(BaseHandler):
     @userLevel6
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_exam_names':
+            async with self.settings['pool'].acquire() as connection:
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity, exam_name;"
@@ -2755,8 +2753,8 @@ class ajaxContentImport(BaseHandler):
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
-        data = [(x['id'], x['name']) for x in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
+            data = [(x['id'], x['name']) for x in res]
+            self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
     @userLevel6
