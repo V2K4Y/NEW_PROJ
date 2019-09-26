@@ -2,16 +2,16 @@
 
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<title>Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more.</title>
-	<meta name="description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<title>All-India Online Test Series for Bank, SSC, JEE, CAT, GATE</title>
+	<meta name="description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
-	<meta name="classification" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
-	<meta property="og:title" content="Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
-	<meta property="og:description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta property="og:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
-	<meta name="twitter:title" content=" Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
-	<meta name="twitter:description" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	{% else %}
@@ -88,7 +88,7 @@
 {% block body %}
 	<div class="testSeries" ng-controller="AllTestCtrl" ng-cloak ng-init="load()">
 		<div ng-if="homeAjaxLoading" class="ajax_loading">
-			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="testseries_loader" /></center>
 		</div>
 		<div class="ts_header_seriesName" ng-init="examPanelStatus=true" ng-show="examPanelStatus && homeStripData.length > 0">
 			<span class="header_seriesClose" ng-click="examPanelStatus=!examPanelStatus">&times;</span>
