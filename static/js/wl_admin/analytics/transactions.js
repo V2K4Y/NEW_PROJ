@@ -92,7 +92,7 @@ function getPaymentDetails(page_id=1) {
             });
             html_footer = `
                 <nav aria-label="..." style="float:right;">
-                    <ul class="pagination">
+                    <ul class="pagination flex-wrap">
                         ${html_footer}
                     </ul>
                 </nav>`;
@@ -164,8 +164,8 @@ function generateTableHTML(filter_data, page_id = null) {
             </tr>`;
     });
     html = `
-        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+        <div class="col-12 table-responsive">
+            <table class="table table-bordered animated fadeIn text-center">
                 <thead class="thead-light">
                     <tr>
                         <th>#</th>

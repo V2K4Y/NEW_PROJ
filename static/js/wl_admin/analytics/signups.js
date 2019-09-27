@@ -81,7 +81,7 @@ function loadGraphAndTableData(page_id = 1) {
             });
             html_footer = `
                 <nav aria-label="..." style="float:right;">
-                    <ul class="pagination">
+                    <ul class="pagination flex-wrap">
                         ${html_footer}
                     </ul>
                 </nav>`;
@@ -301,7 +301,7 @@ function generateTableHTML(filter_data, page_id = 1) {
             </tr>`;
     });
     html = `
-        <table class="table table-responsive-xl table-bordered" style="text-align: center;">
+        <table class="table table-bordered text-center">
             <thead class="thead-light">
                 <tr>
                     <th>#</th>
@@ -344,7 +344,7 @@ function getStudentTestReprtsById(user_id, user_name) {
                         </tr>`;
                 });
                 html = `
-                    <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+                    <table class="table table-bordered animated fadeIn text-center">
                         <thead class="thead-light">
                             <tr>
                                 <th>#</th>
