@@ -1006,8 +1006,6 @@ class QuestionErrorReport(BaseHandler):
         comment = "No Description"
         user_result = ""
         data = escape.json_decode(self.request.body)
-        sec_id = data.get('sec_id', '-')
-        qid = data.get('qid', '-')
         # Get device data
         xda_device = getFormattedXDAHeaders(self)
         freshdesk_dev_name_tags = [xda_device]
@@ -1017,8 +1015,6 @@ class QuestionErrorReport(BaseHandler):
         # Check if comment is null or not
         if 'comment' in data:
             comment = data['comment']
-            # Add section id and question id at the end of the comment which is used for getting question details in admin panel
-            comment += "<br /><br /><b>Section &nbsp;&nbsp;&nbsp;Id :</b> %s<br /><b>Question Id :</b> %s" % (sec_id, qid)
         # Check question id, test id and report key null or not
         if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
@@ -3253,8 +3249,8 @@ class TakeFeedBack_FromUsers(BaseHandler):
     async def post(self):
         DS = dict()
         data = escape.json_decode(self.request.body)
-        sub = data['sub']
-        desc = data['desc']
+        sub = await self.sanitize_input(data['sub'])
+        desc = await self.sanitize_input(data['desc'])
         if sub and desc:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
