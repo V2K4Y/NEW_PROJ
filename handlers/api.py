@@ -3249,7 +3249,7 @@ class TakeFeedBack_FromUsers(BaseHandler):
     async def post(self):
         DS = dict()
         data = escape.json_decode(self.request.body)
-        sub, desc = data.get('sub'), data.get('sub')
+        sub, desc = data.get('sub'), data.get('desc')
         if sub and desc:
             async with self.settings['pool'].acquire() as connection:
                 # Fetch user data
