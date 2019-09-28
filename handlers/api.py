@@ -3249,14 +3249,12 @@ class TakeFeedBack_FromUsers(BaseHandler):
     async def post(self):
         DS = dict()
         data = escape.json_decode(self.request.body)
-        sub = await self.sanitize_input(data['sub'])
-        desc = await self.sanitize_input(data['desc'])
+        sub, desc = data.get('sub'), data.get('sub')
         if sub and desc:
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Fetch user data
-                    q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
-                    user_result = await connection.fetchrow(q, self.current_user)
+                # Fetch user data
+                q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
+                user_result = await connection.fetchrow(q, self.current_user)
             if user_result:
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
