@@ -1269,3 +1269,6 @@ img.ins_image {
   overflow-y: auto;
   padding-right: 10px;
 }
+.CtxtMenu_MenuFrame{
+  display: none !important;
+}
