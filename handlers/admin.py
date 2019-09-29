@@ -283,6 +283,44 @@ class TaxonomyCreateHome(BaseHandler):
         self.render("admin/taxonomy_home.html")
 
 
+class FreshDeskGetQuestionDetails(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/freshdesk_get_question_details.html")
+
+        if action == 'get_question_details':
+            test_id = int(self.get_argument('test_id'))
+            qid = self.get_argument('qid')
+            sec_id = self.get_argument('sec_id')
+            response_ds = {
+                'sec_name': None,
+                'idx_que': None,
+                'q_data': None,
+                'q_ans': None
+            }
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT qdata, answer FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchrow(q, test_id)
+
+            if res:
+                qdata = escape.json_decode(res['qdata'])
+                answer = escape.json_decode(res['answer'])
+                for section in qdata['sec_details']:
+                    if section['sec_id'] == sec_id:
+                        for idx_que, question in enumerate(section['sec_questions']):
+                            if question['qid'] == qid:
+                                response_ds['sec_name'] = section['sec_name']
+                                response_ds['idx_que'] = idx_que
+                                response_ds['q_data'] = question['que']
+                                response_ds['q_ans'] = answer[section['sec_id']][qid]
+                                break
+                        break
+            self.write_api_response(response_ds)
+
+
 class RenderTest(BaseHandler):
     '''
     The main idea behind this is to assist the content team in viewing tests,

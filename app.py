@@ -180,6 +180,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_duplicate", handlers.admin.TaxonomyDuplicate),
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
+            (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
