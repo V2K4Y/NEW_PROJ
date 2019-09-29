@@ -1,6 +1,6 @@
 import calendar
 import hmac
-import os
+import os, re
 import random
 import urllib
 import imghdr
@@ -1060,8 +1060,14 @@ class QuestionErrorReport(BaseHandler):
                     Create a ticket in Freshdesk
                     To understand the parameters, please read the freshdesk api documentation
                     '''
+                    ###################################################
                     url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                     headers = {'Content-Type':'application/json'}
+                    ###################################################
+                    # Prepare freshdesk tags. They should be max 32 characters, and shouldn't contain special characters (based on practical experience of failing API calls)
+                    tags = [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]         # Aggregate tags
+                    tags = list(map(lambda x: re.sub(r'\W+', '', x)[:32], tags))                                                # Sanitize tags
+                    ###################################################
                     ticket = {
                         'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
                         'description': comment,
@@ -1071,7 +1077,7 @@ class QuestionErrorReport(BaseHandler):
                         'priority': 1,
                         'status': 2,
                         # Freshdesk tag length limit is 32 chars max
-                        'tags': list(map(lambda x: x[:32], [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]))
+                        'tags': tags
                     }
                     # Calling FRESHDESK api to create ticket
                     async with aiohttp.ClientSession() as session:
