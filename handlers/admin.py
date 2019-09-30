@@ -296,16 +296,33 @@ class FreshDeskGetQuestionDetails(BaseHandler):
             qid = self.get_argument('qid')
             sec_id = self.get_argument('sec_id')
             response_ds = {
+                'test_location': None,
                 'sec_name': None,
                 'idx_que': None,
                 'q_data': None,
                 'q_ans': None
             }
+
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT qdata, answer FROM eg_tests WHERE ID=$1;"
+                # Get test data and location
+                q = '''
+                    SELECT L5.qdata, L5.answer,
+                           L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L5.ID = $1;
+                    '''
                 res = await connection.fetchrow(q, test_id)
 
             if res:
+                # Update test location
+                response_ds['test_location'] = [res['l0_name'], res['l1_name'], res['l2_name'], res['l3_name'], res['l4_name'], res['l5_name']]
+
+                # Update question related data
                 qdata = escape.json_decode(res['qdata'])
                 answer = escape.json_decode(res['answer'])
                 for section in qdata['sec_details']:

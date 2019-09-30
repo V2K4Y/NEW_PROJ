@@ -35,6 +35,9 @@ function init() {
 
     // Update UI if all promises succeed
     Promise.all([promise_1, promise_2]).then(function() {
+        // Update test location
+        $('#test_location').html(QUESTION_DATA['test_location'].join('&nbsp;&nbsp;&rarr;&nbsp;&nbsp;'));
+
         // Update language dropdown
         var html = "";
         $.each(QUESTION_DATA['q_data'], function(lang_code, _) {
