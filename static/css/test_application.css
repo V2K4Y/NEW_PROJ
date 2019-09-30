@@ -1255,3 +1255,20 @@ img.ins_image {
     width: 500px;
   }
 }
+.NwQs_FormatLeftPart::-webkit-scrollbar {
+  display: block;
+}
+.NwQs_FormatLeftPart::-webkit-scrollbar {
+  width: 6px;
+  background-color: #ececec;
+}
+.NwQs_FormatLeftPart::-webkit-scrollbar-thumb {
+  background-color: #b3b3b3;
+}
+.NwQs_FormatLeftPart {
+  overflow-y: auto;
+  padding-right: 10px;
+}
+.CtxtMenu_MenuFrame{
+  display: none !important;
+}

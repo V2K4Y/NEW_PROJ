@@ -7,6 +7,8 @@
 	<script src="{{ static_url('js/shuffle.js') }}"></script>
 	<script src="{{ static_url('js/test_report.js') }}"></script>
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 {% end %}
 
 {% block body %}
@@ -389,6 +391,8 @@
 <script type="text/javascript">function user_study_M_more(){var popup=document.getElementById("user_Study_M_popup");popup.classList.toggle("show");}</script>
 <script>
 	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
-	
+	setInterval(function() {
+		MathJax.typesetPromise();
+	}, 500);
 </script>
 {% end %}
