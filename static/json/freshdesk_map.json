@@ -1,8 +1,1 @@
-{
-	"query_type":[
-		"Question",
-		"Problem",
-		"Feedback",
-		"Other"
-	]
-}
+{"query_type":["Question","Problem","Feedback","Other"]}
