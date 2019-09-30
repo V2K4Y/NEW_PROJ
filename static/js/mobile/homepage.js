@@ -123,10 +123,10 @@
                             $scope.currentL0id = L0_indexId;
                             $scope.getL1Data(L0_indexId);
                         }
-                        history.pushState(null,"",'?pid='+$scope.allData.L0[L0_indexId].id);     
+                        // history.pushState(null,"",'?pid='+$scope.allData.L0[L0_indexId].id);     
                     }
                     else if (type == 'L1') {
-                        $scope.allData.L0[L0_indexId].L1 = data;
+                        $scope.allData.L0[L0_indexId].L1 = data; 
                         history.pushState(null,"",'?pid='+$scope.allData.L0[L0_indexId].id+"#scroll");
                     }
                     else if (type =='L2') {

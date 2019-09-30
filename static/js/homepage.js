@@ -169,7 +169,8 @@
                     else if (type == 'L2') {
                         $scope.allData.L0[$scope.currentL0Index].L1[indexId].L2 = data;
                         $scope.activeL1 = $scope.allData.L0[$scope.currentL0Index].L1[indexId];
-                        history.pushState(null,"",'?pid='+$scope.activeL0.id+'&id='+$scope.activeL1.id);
+                        if($scope.currentL0Index > 0)
+                            history.pushState(null,"",'?pid='+$scope.activeL0.id+'&id='+$scope.activeL1.id);
                     }
                     $scope.homeAjaxLoading = false;
                 }
