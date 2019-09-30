@@ -90,6 +90,7 @@
         $scope.homeStripData = [];
         $scope.currentAffairsData = [];
         $scope.singleCAdata = [];
+        $scope.currentL0id = 0;
         $scope.load = function () {
             getFrontStripData(document.getElementById('homePageStripUrl').innerText);
             $scope.getOfferData();
@@ -112,6 +113,17 @@
                     if (type == 'all') {
                         $scope.allData = data;
                         $rootScope.root_user_data = response.data.result.user;
+
+                        var pid =  $location.search().pid;
+                        if(pid){
+                            L0_indexId = $scope.allData.L0.findIndex(function(element, index, array){
+                                return pid == element.id;
+                            });
+                            L0_indexId = 0(L0_indexId == -1)?0:L0_indexId;
+                            $scope.currentL0id = L0_indexId;
+                            $scope.getL1Data(L0_indexId);
+                        }
+                        history.pushState(null,"",'?pid='+$scope.allData.L0[L0_indexId].id);     
                     }
                     else if (type == 'L1') {
                         $scope.allData.L0[L0_indexId].L1 = data;
@@ -129,6 +141,7 @@
             if ($scope.allData.L0[L0_indexId].L1.length == 0) {
                 $scope.getData("GET", "/api/v1/ecatalog/L1/"+$scope.allData.L0[L0_indexId].id, "L1", L0_indexId, 0);
             }
+            history.pushState(null,"",'?pid='+$scope.allData.L0[L0_indexId].id+"#scroll");
         }
         $scope.getL2Data = function (L0_indexId, L1_indexId) {
             $scope.activeL1Name = $scope.allData.L0[L0_indexId].L1[L1_indexId].name;

@@ -306,12 +306,12 @@
          <div class="row mbH_mobile_ts_exam_view">
             <div class="col-xs-12">
                <ul class="mbH_mobts_exam_list">
-                  <li class="mbH_Ts_coupon_exm_name" ng-repeat="x in allData.L0" ng-init="$index==0?showL1=true:showL1=false;L0Index=$index">
+                  <li class="mbH_Ts_coupon_exm_name" ng-repeat="x in allData.L0" ng-init="$index==currentL0id?showL1=true:showL1=false;L0Index=$index">
                      <span ng-click="getL1Data($index);showL1=!showL1">
-                     <a href="javascript:void(0);">
-                     <span class="mob_list_open" ng-bind="x.name"></span>
-                     <i ng-class="showL1 && x.L1.length>0?'fa fa-angle-up':'fa fa-angle-down'"></i>
-                     </a>
+                        <a href="javascript:void(0);">
+                           <span class="mob_list_open" ng-bind="x.name"></span>
+                           <i ng-class="showL1 && x.L1.length>0?'fa fa-angle-up':'fa fa-angle-down'"></i>
+                        </a>
                      </span>
                      <ul class="mbH_ts_unlock_test_open" ng-show="showL1">
                         <li ng-repeat="y in x.L1">
