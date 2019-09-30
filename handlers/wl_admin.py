@@ -227,6 +227,7 @@ class AddQuestion(BaseHandler):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
         neg_marks = self.get_body_argument('neg_marks')
+        passage = self.get_body_argument('passage')
         qstring = self.get_body_argument('question')
         explanation = self.get_body_argument('explanation')
         L1 = self.get_body_argument('L1')
@@ -239,6 +240,8 @@ class AddQuestion(BaseHandler):
         follows_previous = self.get_body_argument('follows_previous', None)
         files = self.request.files.get('attachments')
         qa_template = int(self.get_body_argument('qa_template'))
+        edit_delete_passage = self.get_body_argument('edit_delete_passage')
+        edit_delete_passage = int(edit_delete_passage) if edit_delete_passage else None
         options = []
         q_answer_array = []
         '''
@@ -330,12 +333,14 @@ class AddQuestion(BaseHandler):
                     f.write(filehandle['body'])
                 self.settings['log'].info(" >> Saved new file at location: %s" % new_path)
                 ############################
+                passage = replaceImage(passage, filename, new_path)
                 qstring = replaceImage(qstring, filename, new_path)
                 options = [replaceImage(opt, filename, new_path) for opt in options]
                 explanation = replaceImage(explanation, filename, new_path)
                 ############################
 
         # General superscript / subscript replacements
+        passage = replaceSupSub(passage)
         qstring = replaceSupSub(qstring)
         options = [replaceSupSub(opt) for opt in options]
         explanation = replaceSupSub(explanation)
@@ -346,7 +351,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
+                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -358,7 +363,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -397,11 +402,107 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # For editing a question ('q_no' is not 'None' in these cases)
                 if 0 <= q_no < len(section['sec_questions']):
                     que = section['sec_questions'][q_no]
+                    prev_que = None
+                    if q_no > 0:
+                        prev_que = section['sec_questions'][q_no-1]
+
                     que['max_marks'] = max_marks
                     que['neg_marks'] = neg_marks
                     que['que'][lang_code]['q_string'] = qstring
                     que['que'][lang_code]['q_option'] = options
                     answer[sec_id][que['qid']][lang_code] = [q_answer_array, explanation]
+
+                    if prev_que is not None:
+                        # Update group of current question according to follows_previous flag
+                        if follows_previous:
+                            # if the current question is following the previous question then its group will be the same as that of previous question
+                            # and all the question which previously belong to the group of the current question will also get updated
+                            current_group_code = que['order_sign'][1]
+                            new_group_code = prev_que['order_sign'][1]
+                            for i in range(q_no, len(section['sec_questions'])):
+                                if section['sec_questions'][i]['order_sign'][1] == current_group_code:
+                                    section['sec_questions'][i]['order_sign'][1] = new_group_code
+
+                            passage_id = None
+                            for i in range(0, len(section['sec_questions'])):
+                                if section['sec_questions'][i]['order_sign'][1] == new_group_code and 'pid' in section['sec_questions'][i]:
+                                    passage_id = section['sec_questions'][i]['pid']
+                                    break
+
+                            if passage_id is not None:
+                                # Update passage_id for all the predecessor of the passage
+                                for i in range(0, len(section['sec_questions'])):
+                                    if section['sec_questions'][i]['order_sign'][1] == new_group_code:
+                                        section['sec_questions'][i]['pid'] = passage_id
+
+                        else:
+                            if que['order_sign'][1] == prev_que['order_sign'][1]:
+                                # if the current question is no longer following the previous question then its group will differ from the previous questions
+                                # and all its successor should have the same group as that of the this question
+                                prev_group_code = que['order_sign'][1]
+                                new_group_code = prev_group_code + 1
+                                old_passage_id = None
+                                for i in range(q_no, len(section['sec_questions'])):
+                                    if section['sec_questions'][i]['order_sign'][1] == prev_que['order_sign'][1]:
+                                        # Update group id of all question which are in the same group of current question
+                                        section['sec_questions'][i]['order_sign'][1] = new_group_code
+                                        if 'pid' in section['sec_questions'][i]:
+                                            old_passage_id = section['sec_questions'][i]['pid']
+                                    else:
+                                        # Update group id of all subsequent question
+                                        if section['sec_questions'][i]['order_sign'][1] != prev_group_code:
+                                            prev_group_code = section['sec_questions'][i]['order_sign'][1]
+                                            new_group_code += 1
+                                        section['sec_questions'][i]['order_sign'][1] = new_group_code
+
+                                if old_passage_id:
+                                    # Since the current question does not follows the previous question hence it gets mandatory to update passage id of the current questions
+                                    # as well as passage_id of all those questions who belongs to same group as that of current question
+                                    new_passage_id = len(section['passages']) + 1
+                                    new_passage_data = None
+                                    for psg in section['passages']:
+                                        if psg['pid'] == old_passage_id:
+                                            new_passage_data = psg['data']
+
+                                    section['passages'].append({
+                                        'pid': new_passage_id,
+                                        'data': new_passage_data
+                                    })
+                                    for i in range(q_no, len(section['sec_questions'])):
+                                        if section['sec_questions'][i]['order_sign'][1] == que['order_sign'][1]:
+                                            section['sec_questions'][i]['pid'] = new_passage_id
+
+                    if passage:
+                        # Create / Update an entry for the passage in the passage_ds
+                        if 'passages' not in section:
+                            section['passages'] = []
+
+                        if 'pid' not in que:
+                            passage_id = len(section['passages']) + 1
+                            que['pid'] = passage_id
+                            section['passages'].append({
+                                'pid': passage_id,
+                                'data': { lang_code: passage }
+                            })
+                        else:
+                            for psg in section['passages']:
+                                if que['pid'] == psg['pid']:
+                                    psg['data'][lang_code] = passage
+                                    break
+
+                    elif edit_delete_passage == 2:
+                        # Delete passage_id from all the question which belong to the group of current question
+                        passage_id_to_delete = None
+                        for ques in section['sec_questions']:
+                            if ques['order_sign'][1] == que['order_sign'][1] and 'pid' in ques:
+                                # passage_id will be same for the same group of questions hence no need to worry about re-assignment
+                                passage_id_to_delete = ques['pid']
+                                del ques['pid']
+
+                        for psg in section['passages']:
+                            if psg['pid'] == passage_id_to_delete:
+                                section['passages'].remove(psg)
+                                break
                 else:
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
@@ -431,22 +532,25 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 qid = uuid4().hex
 
                 # While inserting the question, generate DS for all supported languages
-                que_dict, ans_dict = dict(), dict()
+                que_dict, ans_dict, passage_dict = dict(), dict(), dict()
                 for lg in lang_supported:
                     if duplicate_into_other:
                         # Duplicate data
                         que_dict[lg] = {'q_string': qstring, 'q_option': options}
                         ans_dict[lg] = [q_answer_array, explanation]
+                        passage_dict[lg] = passage
                     else:
                         if lg == lang_code:
                             # True value for language choosen
                             que_dict[lg] = {'q_string': qstring, 'q_option': options}
                             ans_dict[lg] = [q_answer_array, explanation]
+                            passage_dict[lg] = passage
                         else:
                             # Default value for rest
                             que_dict[lg] = {'q_string': "", 'q_option': ["" for _ in options]}
                             # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
                             ans_dict[lg] = [[0 for _ in options], ""]
+                            passage_dict[lg] = passage
 
                 # Order Signature
                 if len(section['sec_questions']):
@@ -460,6 +564,40 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     # For first question in the section (convention is followed)
                     order_sign = [0, 0]
 
+                if follows_previous:
+                    # If the current question is followed by last question then for this question passage_id will be same as that of last question
+                    if 'pid' in section['sec_questions'][-1]:
+                        passage_id = section['sec_questions'][-1]['pid']
+                        for psg in section['passages']:
+                            if psg['pid'] == passage_id and passage:
+                                psg['data'][lang_code] = passage
+                else:
+                    if passage:
+                        # Insert new passage DS only if passage exist and it is not followed by last question.
+                        if 'passages' not in section:
+                            section['passages'] = []
+                        passage_id = len(section['passages']) + 1
+                        section['passages'].append({
+                            'pid': passage_id,
+                            'data': passage_dict
+                        })
+                    else:
+                        # When there is no passage and also it is not followed by last question. Then for this passage_id should be None
+                        passage_id = None
+                        if edit_delete_passage == 2:
+                            # Delete passage_id from all the question which belong to the group of current question
+                            passage_id_to_delete = None
+                            for ques in section['sec_questions']:
+                                if ques['order_sign'][1] == que['order_sign'][1] and 'pid' in ques:
+                                    # passage_id will be same for the same group of questions hence no need to worry about re-assignment
+                                    passage_id_to_delete = ques['pid']
+                                    del ques['pid']
+
+                            for psg in section['passages']:
+                                if psg['pid'] == passage_id_to_delete:
+                                    section['passages'].remove(psg)
+                                    break
+
                 # Update question DS
                 section['sec_questions'].append({
                     'qid': qid,
@@ -469,6 +607,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     'que': que_dict,
                     'qtmpl': qa_template
                 })
+                if passage_id is not None:
+                    # Create an entry for passage_id in the question DS if pasage_id exist
+                    section['sec_questions'][-1]['pid'] = passage_id
+
                 # Update answer DS
                 answer[sec_id][qid] = ans_dict
                 # Update 'q_count' & 'max_marks' in sect_data

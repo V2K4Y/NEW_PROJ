@@ -1338,6 +1338,8 @@ class updateAjaxQuePreload(BaseHandler):
             'neg_marks': None,
             'slug_pos': None,
             'slug_neg': None,
+            'follows_previous': 0,
+            'q_passage': None,
             'q_string': None,
             'q_option': None,
             'qtmpl': None
@@ -1369,6 +1371,10 @@ class updateAjaxQuePreload(BaseHandler):
                     if sec['sec_id'] == L5_Section:
                         if 0 <= q_no < len(sec['sec_questions']):
                             que = sec['sec_questions'][q_no]
+                            if q_no > 0:
+                                # Check if the current question belongs to the same group as that of previous
+                                q_data['follows_previous'] = (sec['sec_questions'][q_no - 1]['order_sign'][1] == que['order_sign'][1])
+
                             q_data['lang_supported'] = lang_supported
                             q_data['last_q_no'] = len(sec['sec_questions']) 
                             q_data['lang_code'] = lang_code
@@ -1380,6 +1386,18 @@ class updateAjaxQuePreload(BaseHandler):
                             q_data['q_string'] = que['que'][lang_code]['q_string']
                             q_data['q_option'] = que['que'][lang_code]['q_option']
                             q_data['ans_arr'] = answer[L5_Section][que['qid']][lang_code]
+                            # Get passage data from the first predecessor including itself of the current question which contains passage_id
+                            passage_id = None
+                            for i in range(0, len(sec['sec_questions'])):
+                                if 'pid' in sec['sec_questions'][i] and (sec['sec_questions'][i]['order_sign'][1] == que['order_sign'][1]):
+                                    passage_id = sec['sec_questions'][i]['pid']
+                                    break
+
+                            if 'passages' in sec:
+                                for psg in sec['passages']:
+                                    if passage_id == psg['pid']:
+                                        q_data['q_passage'] = psg['data'][lang_code]
+                                        break
                             break
                         else:
                             return  self.write_api_response("", False, "<h1>Invalid Question</h1>")

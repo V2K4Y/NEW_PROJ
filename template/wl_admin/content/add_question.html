@@ -128,10 +128,10 @@
                                             </div>
                                         </span>
                                         <!-- For grouping questions -->
-                                        <div class="btn btn-outline-secondary taxonomy_body mt-1" style="display:none" type="button" data-toggle="tooltip" title="This makes the question have the same group as of previous. Questions in same group are shuffled within the group. Others are shuffled within the section.">
+                                        <div class="btn btn-outline-secondary taxonomy_body mt-1" type="button" data-toggle="tooltip" title="This makes the question have the same group as of previous. Questions in same group are shuffled within the group. Others are shuffled within the section.">
                                             &nbsp;&nbsp;&nbsp;
-                                            <input class="form-check-input" id="follows_previous" name="follows_previous" type="checkbox" value="1">
-                                            <label class="form-check-label" for="follows_previous" style="color: black; cursor: pointer;">Follows last question</label>
+                                            <input class="form-check-input" id="follows_previous" name="follows_previous" type="checkbox" value="1" onclick="updatePassageEditorFromPreviousQuestion(this.checked)">
+                                            <label class="form-check-label" for="follows_previous" style="color: black; cursor: pointer;">Follows Previous question</label>
                                         </div>
                                         <div class="btn btn-outline-secondary taxonomy_body mt-1" type="button">
                                             <!-- For language -->
@@ -200,11 +200,24 @@
                         <div class="card-body">
                             <div class="question">
                                 <div class="textbox_heading">
-                                    <button class="ques_button btn btn-sm btn-danger" type="button" disabled>Question</button> 
+                                    <button class="ques_button btn btn-sm btn-danger active btn-danger-inactive" type="button" onclick="showQuestionEditor(this)">Question</button>
+                                    <button class="passage_button btn btn-sm btn-danger btn-danger-inactive" type="button" onclick="showPassageEditor(this)" style="margin: -3px;">Passage</button>
                                 </div>
-                                <!-- Question area -->
-                                <div>
+                                <div style="display: none; margin-left:-2.1em;margin-top:1.3em">
+                                    <button class="btn btn-sm btn-primary btn-square" id="edit_passage_btn" type="button" onclick="editDeletePassage(1)" title="This will edit passage of all related questions">
+                                        <i class="icons cui-pencil"></i>
+                                    </button>
+                                    <br>
+                                    <button class="btn btn-sm btn-danger btn-square" style="margin-top:0.1em" id="delete_passage_btn" type="button" onclick="editDeletePassage(2)" title="This will delete passage for all languages and related questions">
+                                        <i class="icons cui-delete"></i>
+                                    </button>
+                                </div>
+                                <!-- Passage and Question area -->
+                                <div class="question_container">
                                     <textarea id="editable-question" name="question" required></textarea>
+                                </div>
+                                <div class="passage_container" style="display: none;margin-top:-5.4em">
+                                    <textarea id="editable-passage" name="passage" disabled></textarea>
                                 </div>
                             </div>
                             <!--
@@ -254,7 +267,7 @@
                             </div>
                         </div>
                         <div class="card-footer text-center">
-                            <button class="btn btn-sm btn-primary" type="submit">
+                            <button class="btn btn-sm btn-primary" type="submit" onclick="checkQuestionEditorValidity();">
                                 <i class="fa fa-dot-circle-o"></i> Submit
                             </button>
                             <button class="btn btn-sm btn-warning" id="submit_n_edit_next" style="display:none" type="button" onclick="editNext()">
@@ -279,6 +292,13 @@
                 <input type="text" name='edit_next' id="edit_next" value="0">
                 {% end %}
             </div>
+            <input type="submit" style="display: none;">
+            <!-- 
+            "edit_delete_passag" is used to signify whether the passage will be edited or deleted.
+            If the value of this field is 1 then the changes in the passage has been done hence edit operation will be performed on the server side.
+            If the value is 2 then the passage will be deleted for every language hence delete operation will be performed on the server side.
+             -->
+            <input type="text" id="edit_delete_passage" name = "edit_delete_passage" style="display: none;">
         </form>
     </div>
 </div>
