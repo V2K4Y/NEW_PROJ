@@ -3260,7 +3260,7 @@ class TakeFeedBack_FromUsers(BaseHandler):
     async def post(self):
         DS = dict()
         data = escape.json_decode(self.request.body)
-        sub, desc, feedback_type = data.get('sub'), data.get('desc'), data.get('type')
+        sub, desc, query_type = data.get('sub'), data.get('desc'), data.get('type')
         if sub and desc:
             async with self.settings['pool'].acquire() as connection:
                 # Fetch user data
@@ -3275,7 +3275,7 @@ class TakeFeedBack_FromUsers(BaseHandler):
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],
                     'phone': user_result['user_phone'],
-                    'type': feedback_type,
+                    'type': query_type,
                     'priority': 1,
                     'status': 2
                 }
