@@ -913,7 +913,7 @@ class TestReportSubmissionData(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
-                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid']])
+                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], lang_code])
         self.write_api_response(DS)
 
 
@@ -1008,6 +1008,8 @@ class QuestionErrorReport(BaseHandler):
         data = escape.json_decode(self.request.body)
         sec_id = data.get('sec_id', None)
         qid = data.get('qid', None)
+        lang = data.get('lang')
+        comment_lang = "&lang=%s" % lang if lang else ""
         # Get device data
         xda_device = getFormattedXDAHeaders(self)
         freshdesk_dev_name_tags = [xda_device]
@@ -1019,7 +1021,7 @@ class QuestionErrorReport(BaseHandler):
             comment = data['comment']
             if sec_id is not None and qid is not None:
                 # Show url at the end of the comment which is used to redirect to admin panel for question details
-                comment += '<br /><br /><a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s">Open Question</a>' % (data['test_id'], sec_id, qid)
+                comment += '<br /><br /><a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s%s">Open Question</a>' % (data['test_id'], sec_id, qid, comment_lang)             
         # Check question id, test id and report key null or not
         if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
