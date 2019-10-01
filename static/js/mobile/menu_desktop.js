@@ -51,14 +51,17 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 $('.mob_ts_Phone_modal').css('top', '48%');
                 $('.MobTs_Promo_code').css('top', '48%');
             }
-            else
-            $('.mob_app_Div').css('display', "block");
+            else{
+                $('.mob_app_Div').css('display', "block");
+                $('header').css('margin-bottom', "150px");
+            }
         }
         $('.app_TextClose').click(function (event) {
             event.preventDefault();
             $('.mob_app_Div').hide();
             $('.mob_ts_Phone_modal').css('top', '48%');
             $('.MobTs_Promo_code').css('top', '48%');
+            $('header').css('margin-bottom', "");
             var secs = 172800;
             var now = new Date();
             var exp = new Date(now.getTime() + secs*1000);

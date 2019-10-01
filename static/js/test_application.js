@@ -126,7 +126,7 @@
 		$scope.optional_sec_error = false;
 		$scope.test_time_default = 0;
 		$scope.all_lang_instructions = {}; //Instructions in all Language
-
+		$scope.allLangStruct = {};
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
@@ -137,6 +137,7 @@
 		var fetchLang = function () {
 			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
 				$scope.allLang = Object.values(response.data);
+				$scope.allLangStruct = response.data;
 			});
 		}
 
@@ -907,7 +908,8 @@
 					'comment': commentBox,
 					'sec_id': $scope.show_questions.sec_id,
 					'sec_name': $scope.show_questions.sec_name[$scope.viewLangInt],
-					'q_no': $scope.q_no_count
+					'q_no': $scope.q_no_count,
+					'lang': $scope.allLangStruct[$scope.viewLangInt].lang_code
 				},
 				headers: {
 					'Content-Type': 'application/json'

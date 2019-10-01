@@ -91,6 +91,7 @@
         $scope.commentBox = "";
         $scope.errorMSG = "";
         $scope.reportOn = false;
+        $scope.allLangStruct = {};
         /* Assigning Default values to remove NaN */
         $scope.your_data['Overall'] = {
             accuracy: 0,
@@ -218,6 +219,7 @@
             }
             $http(req).then(function (response) {
                 if (response.data.status) {
+                    $scope.fetchLang();
                     var data = response.data.result.data;
                     shuffle(data);
                     $scope.p_analytics_data[index_id].data = data.sec_questions;
@@ -305,9 +307,17 @@
             $scope.initializeSelect2();
             // $scope.reportOn = false;
         }
+
+        /* Fetch all Languages */
+        $scope.fetchLang = function () {
+			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
+				$scope.allLangStruct = response.data;
+			});
+		}
         /* Report Question */
         $scope.reportQuestion = function (q_index, reportType, commentBox) {
             var qid = $scope.show_single_data[12];
+            var lang = $scope.allLangStruct[$scope.show_single_data[13]].lang_code;
 			$scope.onGoingReport = true;
 			$scope.reportOn = false;
             $scope.reportStatus = false;
@@ -321,7 +331,8 @@
 					'comment': commentBox,
 					'sec_id': $scope.sec_id,
 					'sec_name': $scope.sec_name,
-					'q_no': q_index+1
+                    'q_no': q_index+1,
+                    'lang': lang
 				},
 				headers: {
 					'Content-Type': 'application/json'
