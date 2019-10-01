@@ -117,7 +117,6 @@
 		$scope.showReport = false;
 		$scope.questionTimer = "00:00";
 		$scope.allLang = [];
-		$scope.allLangStruct = {};
 		$scope.allSectionsID = [];
 		var json_data = [];
 		$scope.optionalCats = [];
@@ -140,7 +139,6 @@
 		var fetchLang = function () {
 			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
 				$scope.allLang = Object.values(response.data);
-				$scope.allLangStruct = response.data;
 			});
 		}
 
@@ -929,8 +927,7 @@
 					'comment': commentBox,
 					'sec_id': $scope.show_questions.sec_id,
 					'sec_name': $scope.show_questions.sec_name[$scope.viewLangInt],
-					'q_no': $scope.q_no_count,
-					'lang': $scope.allLangStruct[$scope.viewLangInt].lang_code
+					'q_no': $scope.q_no_count
 				},
 				headers: {
 					'Content-Type': 'application/json'
