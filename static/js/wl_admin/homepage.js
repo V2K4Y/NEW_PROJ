@@ -12,6 +12,8 @@ var CARD_ID_URL_MAP = {                                         // Map card_id t
     'payment_distribution': '/wl_admin/analytics/transactions',
     'signup_distribution': '/wl_admin/analytics/signups',
 };
+var MULTI_LINE_CHART_DS = {};                                   // Dataset to store API data for l2 exam analytics
+var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js refernce for bar chart
 
 var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar chart on single page of signup-payment bar-chart
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for signup-payment bar-chart
@@ -36,12 +38,13 @@ function updateHomepageElements(days) {
         // Update card stats 
         var resp_data = resp.result.data;
     
-        // Prepare dataset for bar-chart & pie-charts
+        // Prepare dataset for bar-chart, line-chart & pie-charts
         updateGlobalBarChartDataset(resp_data);
         updateGlobalPieChartDataset(resp_data);
-
+        updateGlobalLineChartDataset(resp_data['user_test_attempted']);
         // Update all homepage elements
         drawSignupPaymentBarChart();                                                      // Bar-chart
+        drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
         directDrawPieChart('exam_distribution');                                          // Pie-Chart
         directDrawPieChart('signup_distribution');                                        // Pie-Chart
         directDrawPieChart('payment_distribution');                                       // Pie-Chart
@@ -54,6 +57,196 @@ function updateHomepageElements(days) {
         $('#total_earnings').parents('.card').fadeTo(400, 1);                             // Show total_earnings card
     });
 }
+
+function updateGlobalLineChartDataset(api_response) {
+    function pushDataInMultiLineDataset(index, data, label, total_value) {
+        if(!data.length) return;
+        MULTI_LINE_CHART_DS['data'][index].push({
+            label: getNiceName(label),
+            data: data,
+            fill: false,
+            borderWidth: 2,
+            pointRadius: 2,
+            pointHoverRadius: 2,
+            total_value: total_value,
+        });
+    }
+
+    function createDatasetOfUniqueLabels(dataset) {
+        // Dataset may contain L2 exams of same name but they belongs to different L1 exam. That's why it gets necessary to make
+        // each L2 exam name unique by appending L1 exam name next to it enclosed in brackets, for e.g., L2_exam (L1_exam)
+        var label_cnt_ds = {};
+        $.each(dataset, function(_, node) {
+            if(!(node[1] in label_cnt_ds)) {
+                label_cnt_ds[node[1]] = [];
+            }
+            if($.inArray(node[0], label_cnt_ds[node[1]]) == -1) {
+                // Know how many L1 exam are there for the same L2 exam name
+                label_cnt_ds[node[1]].push(node[0]);
+            }
+        });
+        // Create a dataset for unique label of structure, similar to [ [new_unique_label, date, count] ]
+        var unique_label_dataset = [];
+        $.each(dataset, function(_, node) {
+            var new_label = node[1];
+            if(label_cnt_ds[node[1]].length > 1) {
+                // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
+                new_label += ` (${node[0]})`;
+            }
+            unique_label_dataset.push([new_label, node[2], node[3]]);
+        });
+        return unique_label_dataset;
+    }
+
+    // process data of api_response to replace duplicate L2 exam by unique name
+    api_response['data'] = createDatasetOfUniqueLabels(api_response['data']);
+    var unit = api_response['date_unit'], date_format = null;
+    if (unit == 'year') {
+        date_format = 'YYYY';
+    } else if (unit == 'month') {
+        date_format = 'MMM YYYY';
+    } else {
+        date_format = 'MMM D';
+    }
+    var dataset_clubbed_by_exam = {}, total_dataset = {}, total_count = 0;
+    $.each(api_response['data'], function(_, node) {
+        if(!(node[0] in dataset_clubbed_by_exam)) {
+            dataset_clubbed_by_exam[node[0]] = [];
+        }
+        if(!(node[1] in total_dataset)) {
+            total_dataset[node[1]] = 0;
+        }
+        dataset_clubbed_by_exam[node[0]].push([node[1], node[2]]);
+        total_dataset[node[1]] += node[2];
+        total_count += node[2];
+    });
+    /* Generate multi line chartjs data-structure */
+    MULTI_LINE_CHART_DS = {
+        'data': {
+            0: [],                   // Store separate dataset for each app
+            1: [],                   // Store dataset for "total_test_attempted" line series
+        },
+        'unit': unit,
+        'date_format': date_format,
+        'total_count': total_count,
+    };
+    $.each(dataset_clubbed_by_exam, function(exam_name, node) {
+        var total_value = 0, data = [];
+        $.each(node, function (_, value) {
+            data.push({ x: value[0], y: value[1] });
+            total_value += value[1];
+        });
+        // Push to multi-line chartjs DS
+        pushDataInMultiLineDataset(0, data, exam_name, total_value);
+    });
+
+    var data = [];
+    $.each(total_dataset, function(date, value) {
+        data.push({ x: date, y: value });
+    });
+    pushDataInMultiLineDataset(1, data, 'Total Test Attempted', total_count);
+
+    // sort line series by total signup value. It will help to draw legends with some sense of ordering
+    MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
+        return b.total_value - a.total_value;
+    });
+}
+
+function drawExamAnalyticsLineGraph(card_id, show_trend_graph = false) {
+    // Showing graph initially makes the graph animation visible
+    $(`#${card_id}`).fadeTo(500, 1);
+    // Get dataset index for which the line chart should be drawn.
+    var dataset_index = show_trend_graph ? 0: 1;
+
+    if(MULTI_LINE_CHART_INSTANCE != null) {
+        MULTI_LINE_CHART_INSTANCE.destroy();
+    }
+
+    if(!MULTI_LINE_CHART_DS['data'][dataset_index].length) {
+        $(`#${card_id} .canvasAreaWrapper`).hide();
+        $(`#${card_id} .chart-legend`).hide();
+        $(`#${card_id} .no_data`).fadeIn(500);
+        return;
+    }
+
+    $(`#${card_id} .canvasAreaWrapper`).fadeIn(500);     // Show Canvas
+    $(`#${card_id} .no_data`).hide();                    // Hide no-data message
+    $(`#${card_id} .chart-legend`).css('height', "");    // Reset Height of legend div
+    $(`#${card_id} .chart-legend`).fadeIn(500)           // Show legend div
+
+    MULTI_LINE_CHART_INSTANCE = new Chart($(`#${card_id} canvas`), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: MULTI_LINE_CHART_DS['data'][dataset_index],
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: MULTI_LINE_CHART_DS['date_format'],
+                        unit: MULTI_LINE_CHART_DS['unit'],
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0           // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,
+            },
+            legend: {
+                display: false,
+            },
+            legendCallback: function(chart) {
+                var text = [];
+                if(chart.legend.legendItems.length > 15) {
+                    $(`#${card_id} .chart-legend`).css('height', "85px");
+                }
+                $(chart.legend.legendItems).each(function(index, legend) {
+                    text.push(`<div class="legend-${index}" style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(${index})">`);
+                    text.push('<span style="background-color:' + legend.strokeStyle + ';"></span>');
+                    text.push(legend.text);
+                    text.push("</div> ");
+                });
+                return text.join("");
+            },
+            hover: {
+                animationDuration: 0,           // duration of animations when hovering an item
+            },
+            animation: {
+                duration: 0,                    // general animation time
+            },
+            plugins: {
+                colorschemes: {
+                  scheme: 'tableau.Classic10',
+                }
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+    $(`#${card_id} .chart-legend`).html(MULTI_LINE_CHART_INSTANCE.generateLegend());    // Update legend
+}
+
+function toggleLineShow(dataset_index) {
+    var meta = MULTI_LINE_CHART_INSTANCE.getDatasetMeta(dataset_index);
+    meta.hidden = meta.hidden === null? !MULTI_LINE_CHART_INSTANCE.data.datasets[dataset_index].hidden : null;
+    MULTI_LINE_CHART_INSTANCE.update();
+    $(`.legend-${dataset_index}`).toggleClass('strike-through-text');
+}
+
+function toggleTotalLineSeries(el, value) {
+    // function to toggle between exam trend graph and total graph
+    var card_id = $(el).parents('.card')[0].id;
+    drawExamAnalyticsLineGraph(card_id, value);
+}
+
+//################################################### BAR CHART #####################################################
 
 function updateGlobalBarChartDataset(api_response) {
     function deviceNameInterpret(name) {
@@ -138,15 +331,21 @@ function updateGlobalBarChartDataset(api_response) {
     $("#signup_payment_chart_pagination_display").html('');
 }
 
-function durationChangeUpdateBarChart(el) {
+function durationChangeUpdateChart(el) {
     var card_id = $(el).parents('.card').attr('id');                                // Get current card_id
     var selected_dropdown_days = $(el)[0].value;                                    // Get day value selected in dropdown
 
     var url = `/wl_admin?action=${card_id}&days=${selected_dropdown_days}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
-        updateGlobalBarChartDataset(resp_data);
-        drawSignupPaymentBarChart();
+        if(card_id == 'user_test_attempted') {
+            var show_trend_graph = $('#exam_trend_checkbox').prop('checked');
+            updateGlobalLineChartDataset(resp_data[card_id]);
+            drawExamAnalyticsLineGraph(card_id, show_trend_graph);
+        } else {
+            updateGlobalBarChartDataset(resp_data);
+            drawSignupPaymentBarChart();
+        }
     });
 }
 
@@ -302,12 +501,12 @@ function drawSignupPaymentBarChart(plot_direction=0) {
         var container_width = $('#payment_vs_signup_graph .card-body').width();
 
         if (canvass_width > container_width) {
-            $('.canvasAreaWrapper').css('width', canvass_width);
+            $('#payment_vs_signup_graph .canvasAreaWrapper').css('width', canvass_width);
         } else {
             // This is also important when graph is re-drawn, so that original bigger width can be reduced
-            $('.canvasAreaWrapper').css('width', container_width);
+            $('#payment_vs_signup_graph .canvasAreaWrapper').css('width', container_width);
         }
-        $('.canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
+        $('#payment_vs_signup_graph .canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
 
         // Showing graph initially makes the graph animation visible
         $('#payment_vs_signup_graph').fadeIn();                         // Show card
@@ -397,6 +596,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
     }
 }
 
+//################################################### PIE CHART #####################################################
 function updateGlobalPieChartDataset(api_response) {
     /* This is one of the most crucial function that aggregates all the child functions used to generate PieChart DS for various situations */
 
