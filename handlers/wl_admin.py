@@ -2371,37 +2371,23 @@ class HomePage(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
                 user_count = await connection.fetchval(q)
                 q = '''
-                    SELECT L0.exam_name, L1_x.total 
-                    FROM eg_exams AS L0 
-                    INNER JOIN (
-                            SELECT L1.parent_id, SUM(L1_x.total) AS total 
-                            FROM eg_exams AS L1 
-                            INNER JOIN (
-                                SELECT L2.parent_id, SUM(L3.total) AS total 
-                                FROM eg_exams AS L2 
-                                INNER JOIN (
-                                    SELECT L4.exam_id, SUM(L5.total) AS total 
-                                    FROM eg_sections AS L4
-                                    INNER JOIN(
-                                        SELECT section_id, COUNT(*) AS total 
-                                        FROM eg_tests 
-                                        GROUP BY section_id
-                                    ) AS L5 ON L4.ID = L5.section_id 
-                                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                                    WHERE L4.origin_wl_id = ANY($1::int[])
-                                    GROUP BY L4.exam_id
-                                ) AS L3 ON L2.ID = L3.exam_id 
-                                GROUP BY L2.parent_id
-                            ) AS L1_x ON L1_x.parent_id = L1.ID 
-                            GROUP BY L1.parent_id
-                    ) AS L1_x ON L1_x.parent_id = L0.id 
+                    SELECT L0.exam_name, COUNT(1) AS total
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
+                    INNER JOIN eg_exams AS L2 ON L4.exam_id=L2.ID
+                    INNER JOIN eg_exams AS L1 ON L2.parent_id=L1.ID
+                    INNER JOIN eg_exams AS L0 ON L1.parent_id=L0.ID
+                    INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID=ESS.ID
+                    WHERE ETM.origin_wl_id = ANY($1::int[])
+                    GROUP BY L0.ID
                     ORDER BY L0.popularity;
                     ''' % self.eg_hosttable_prefix
                 resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
 
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
-            response_ds['exam_distribution'] = [(_['exam_name'], int(_['total'])) for _ in resp]
+            response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
 
         if action in ['signup_distribution', 'payment_vs_signup_graph', 'all']:
             async with self.settings['pool'].acquire() as connection:
