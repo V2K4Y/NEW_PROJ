@@ -140,7 +140,7 @@ function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
-       var device_name = deviceNameInterpret(da[8], da[9]);
+       var device_name = deviceNameInterpret(da[9], da[10]);
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
@@ -148,17 +148,17 @@ function generateTableHTML(filter_data, page_id = null) {
                 <td>${da[1]}</td>
                 <td>${da[2]}</td>
                 <td style="min-width: 8em">
-                    <div>${da[6]}</div>
-                    <div class="small text-muted">Validity: ${da[7]} days</div>
+                    <div>${da[7]}</div>
+                    <div class="small text-muted">Validity: ${da[8]} days</div>
                 </td>
                 <td>${da[3]}</td>
                 <td>
                     <div>${da[4]}</div>
-                    <div class="small text-muted">${getGateWayNameFromType(da[9])}</div>
+                    <div class="small text-muted">${getGateWayNameFromType(da[5])}</div>
                 </td>
                 <td style="min-width: 8em;">
-                    <div>${localDatetimeString(da[5])}</div>
-                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[5])}</div>
+                    <div>${localDatetimeString(da[6])}</div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[6])}</div>
                 </td>
                 <td>${device_name}</td>
             </tr>`;
