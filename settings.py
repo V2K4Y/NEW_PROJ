@@ -674,7 +674,7 @@ async def userTestAccessEligibility(self, test_id):
         # These are elevated users like admin and content publishers
         q = "SELECT COUNT(1) FROM eg_test_meta WHERE ID=$1 AND origin_wl_id=$2;"
         test_owner_domain = await connection.fetchval(q, test_id, self.eg_hosttable_prefix)
-        if test_owner_domain and self.access_level <= 7:
+        if test_owner_domain and self.access_level <= 8:
             return (True, "", "")
         ##############################################################################
         # Limit users to open max unique tests in 24 hrs. This will prevent scrappers from opening new tests.

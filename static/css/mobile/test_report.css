@@ -816,3 +816,6 @@ label.star:before {
     text-align: right;
     padding: 12px 15px;
 }
+.CtxtMenu_MenuFrame{
+	display: none !important;
+}

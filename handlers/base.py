@@ -326,9 +326,24 @@ def adminauthenticated(method):
 
 
 '''
-level 7: For content team with only responsibility to:
+level 8: Content Uploaders
    01. QuestionSubmit
    02. RenderTest
+'''
+def userLevel8(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if self.current_user and int(self.access_level) <= 8:
+            return method(self, *args, **kwargs)
+        raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+'''
+level 7: Assistant Content Managers
+   01. QuestionSubmit
+   02. RenderTest
+   03. Testcreate
 '''
 def userLevel7(method):
     @functools.wraps(method)
@@ -340,7 +355,7 @@ def userLevel7(method):
 
 
 '''
-level 6: For content team head with reponsibility to:
+level 6: Managers (CSM, Content, DM)
    01. SpecialPassStat
    02. QuestionDelete
    03. QuestionSubmit
@@ -370,6 +385,7 @@ def userLevel6(method):
             return method(self, *args, **kwargs)
         raise HTTPError(403, "Not admin authenticated")
     return wrapper
+
 
 def userLevel5(method):
     @functools.wraps(method)

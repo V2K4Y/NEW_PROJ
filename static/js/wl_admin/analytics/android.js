@@ -22,7 +22,7 @@ var MULTI_LINE_CHART_INSTANCE = {                               // Holds the cha
 window.onload = init();
 
 function init() {
-    var default_days = 7;
+    var default_days = 30;
     updateNoActivityHTML();                                     // Update the no data HTML case
     updateDaysDropdown();                                       // Update the select dropdown values
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all graphs

@@ -1,6 +1,6 @@
 import calendar
 import hmac
-import os
+import os, re
 import random
 import urllib
 import imghdr
@@ -1006,6 +1006,8 @@ class QuestionErrorReport(BaseHandler):
         comment = "No Description"
         user_result = ""
         data = escape.json_decode(self.request.body)
+        sec_id = data.get('sec_id', None)
+        qid = data.get('qid', None)
         # Get device data
         xda_device = getFormattedXDAHeaders(self)
         freshdesk_dev_name_tags = [xda_device]
@@ -1015,6 +1017,9 @@ class QuestionErrorReport(BaseHandler):
         # Check if comment is null or not
         if 'comment' in data:
             comment = data['comment']
+            if sec_id is not None and qid is not None:
+                # Show url at the end of the comment which is used to redirect to admin panel for question details
+                comment += '<br /><br /><a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s">Open Question</a>' % (data['test_id'], sec_id, qid)
         # Check question id, test id and report key null or not
         if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
@@ -1056,8 +1061,14 @@ class QuestionErrorReport(BaseHandler):
                     Create a ticket in Freshdesk
                     To understand the parameters, please read the freshdesk api documentation
                     '''
+                    ###################################################
                     url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                     headers = {'Content-Type':'application/json'}
+                    ###################################################
+                    # Prepare freshdesk tags. They should be max 32 characters, and shouldn't contain special characters (based on practical experience of failing API calls)
+                    tags = [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]         # Aggregate tags
+                    tags = list(map(lambda x: re.sub(r'\W+', '', x)[:32], tags))                                                # Sanitize tags
+                    ###################################################
                     ticket = {
                         'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
                         'description': comment,
@@ -1066,7 +1077,8 @@ class QuestionErrorReport(BaseHandler):
                         'phone': user_result['user_phone'],
                         'priority': 1,
                         'status': 2,
-                        'tags': [x[:(32-len(x))] if len(x) > 32 else x for x in [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]] # Checking the length of each tag
+                        # Freshdesk tag length limit is 32 chars max
+                        'tags': tags
                     }
                     # Calling FRESHDESK api to create ticket
                     async with aiohttp.ClientSession() as session:
@@ -1466,14 +1478,14 @@ class UserProfileHandler(BaseHandler):
                         free_tests = await connection.fetch(q, exam_ids, allowed_origin_wl_ids)
 
             # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
-            attemped_ds = []
+            response_ds_attemped = []
             for test in user_attempted_tests:
                 sect_data = escape.json_decode(test['sect_data'])
                 questions, marks = 0, 0
                 for val in sect_data.values():
                     questions += val['q_count']
                     marks += val['max_marks']
-                attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+                response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
 
             # Currently "packages bought" & "free tests" don't have pagination because of lack of abundance nature, hence served only on page 1
             if page_no == 1:
@@ -1488,22 +1500,21 @@ class UserProfileHandler(BaseHandler):
                     free_tests_ds.append([free_test['l0_name'], free_test['l2_id'], free_test['test_name'], questions, marks, free_test['test_duration'], '/testapp/%s' % free_test['test_id'], free_test['lang_supported']])
 
                 # General DS resonse for page 1
-                DS = {
-                    'attempted': ['Attempted', attemped_ds, attempted_count],
+                response_ds_page_1 = {
+                    'attempted': ['Attempted', response_ds_attemped, attempted_count],
                     'bought': ['Packages Bought', []],
                     'free_tests': free_tests_ds
                 }
                 # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
-                    DS['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id'], pack['total_tests']])
+                    response_ds_page_1['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id'], pack['total_tests']])
                 # Return final DS
-                self.write_api_response(DS)
+                self.write_api_response(response_ds_page_1)
             else:
                 # Pagination specific DS response
-                self.write_api_response(attemped_ds)
-        
+                self.write_api_response(response_ds_attemped)
+
         elif action == 'packageinfo':
-            DS = []
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT EPT.txnid AS txnid, EPT.amount AS price, EPT.date_created as purchased_date, EEP.pack_name AS pack_name, EEP.validity AS validity, EEPWC.l5_test_count AS total_tests
@@ -1513,43 +1524,49 @@ class UserProfileHandler(BaseHandler):
                     WHERE EPT.user_id = $1
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, self.current_user)
+            response_ds = []
             if res:
                 #[package_name, package_price, l5_count, parchased_date, validity, txnid]
-                DS = [[x['pack_name'], float(x['price']), x['total_tests'], str(x['purchased_date']), int(x['validity']), x['txnid']] for x in res]
-            self.write_api_response(DS)
-        
+                response_ds = [[_['pack_name'], float(_['price']), _['total_tests'], str(_['purchased_date']), int(_['validity']), _['txnid']] for _ in res]
+            self.write_api_response(response_ds)
+
         elif action == 'myaccount':
             async with self.settings['pool'].acquire() as connection:
                 # Getting user data and meta data
                 q = '''
-                    SELECT *
+                    SELECT U.user_name, U.user_email, U.user_phone, UM.meta_key, UM.meta_value
                     FROM eg_%s_users AS U
                     INNER JOIN eg_%s_usermeta AS UM ON U.ID = UM.user_id
                     WHERE U.ID=$1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q, self.current_user)
-                meta = {x['meta_key']: x['meta_value'] for x in res}
-                coi = escape.json_decode(meta['coi'])
+                user_meta = await connection.fetch(q, self.current_user)
+                meta_dictionary = {um['meta_key']: um['meta_value'] for um in user_meta}
+                coi_raw, coi_exam_name_enriched = escape.json_decode(meta_dictionary['coi']), []
+
                 # Getting exam name as we had only ids stored
-                if coi:
-                    q = "SELECT id, exam_name FROM eg_exams WHERE level=2 AND ID = ANY($1::int[]);"
-                    coi = await connection.fetch(q, coi)
+                if coi_raw:
+                    q = '''
+                        SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L0.ID AS l0_id
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        WHERE L2.level=2 AND L2.ID = ANY($1::int[]);
+                        '''
+                    coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
-            DS = {
-                'user_id': self.current_user,
-                'name': res[0]['user_name'],
-                'qualification': meta['qualification'],
-                'address': "%s, %s" % (meta['city'], meta['state']),
-                'coi':[[x['id'], x['exam_name']] for x in coi],
-                "profile_image": "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
-                'email': res[0]['user_email'],
-                'phone_no': res[0]['user_phone']
+            response_ds = {
+                'name'          : user_meta[0]['user_name'],
+                'qualification' : meta_dictionary['qualification'],
+                'address'       : "%s, %s" % (meta_dictionary['city'], meta_dictionary['state']),
+                'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id']] for _ in coi_exam_name_enriched],
+                "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
+                'email'         : user_meta[0]['user_email'],
+                'phone'         : user_meta[0]['user_phone']
             }
-            self.write_api_response(DS)
-        
+            self.write_api_response(response_ds)
+
         elif action == 'live_data':
-            data = dict()
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT key_name, key_value 
@@ -1557,57 +1574,63 @@ class UserProfileHandler(BaseHandler):
                     WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
                     '''
                 res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
+            response_ds = dict()
             if res:
-                data = {x['key_name']: x['key_value'] for x in res}
-            self.write_api_response(data)
-        
+                response_ds = {_['key_name']: _['key_value'] for _ in res}
+            self.write_api_response(response_ds)
+
         else:
             self.write_api_response("", False, "Invalid request!")
 
 class GetUpdateCOI(BaseHandler):
     '''
     This handler does 2 jobs
-        1. Get L0, L1, L2 data as COI
-        2. Update COI
+        • It serves L0, L1 and L2 data in get request distinguished by 'action' query string
+            1. When 'action' is 'get_l0_l1' then it serves l0_id, l0_name and l1_name
+            2. When 'action' is 'get_l1_l2' then it takes 'id' as l0_id and serves l1_name, l2_id and l2_name which are realted to that l0_id
+        • In post request it updates the COI of an user.
     '''
     @authenticated
     async def get(self):
-        DS = []
-        exam_type = await self.sanitize_input(self.get_argument('type', 'l0'))
-        exam_id = self.get_argument('id', None)
-        if exam_id:
-            exam_id = int(exam_id)
-        async with self.settings['pool'].acquire() as connection:
-            if exam_type == 'l0':
+        action = self.get_argument('action')
+
+        if action == 'get_all_l0_l1':
+            async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT DISTINCT L0.id AS l0_id, L0.exam_name AS l0_name, STRING_AGG(L1.exam_name, ',') as l1_name
+                    SELECT L0.id AS l0_id, L0.exam_name AS l0_name, ARRAY_AGG(L1.exam_name) as l1_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
-                    WHERE L0.level=0 GROUP BY (L0.id, L0.exam_name) ORDER BY L0.exam_name;
-                ''' % self.eg_hosttable_prefix
+                    WHERE L0.level=0
+                    GROUP BY L0.id
+                    ORDER BY L0.exam_name;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
-                if res:
-                    DS = [[x['l0_id'], x['l0_name'], x['l1_name']] for x in res]
-            elif exam_type == 'l1':
+            self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
+            response_ds = [[_['l0_id'], _['l0_name'], _['l1_name']] for _ in res]
+            self.write_api_response(response_ds)
+
+        elif action == 'get_l1_l2_for_l0_id':
+            l0_id = int(self.get_argument('l0_id'))
+            async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT DISTINCT L1.exam_name as l1_name, STRING_AGG(L2.id::TEXT, ',') AS l2_id, STRING_AGG(L2.exam_name, ',') AS l2_name
+                    SELECT L1.exam_name as l1_name, ARRAY_AGG(L2.id) AS l2_id, ARRAY_AGG(L2.exam_name) AS l2_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                    WHERE L1.level=1 AND L0.ID = $1 GROUP BY L1.exam_name ORDER BY L1.exam_name;
-                '''
-                res = await connection.fetch(q, exam_id)
-                self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
-                if res:
-                    DS = [[x['l1_name'], x['l2_id'], x['l2_name']] for x in res]
-        self.write_api_response(DS)
+                    WHERE L1.level=1 AND L0.ID = $1
+                    GROUP BY L1.id
+                    ORDER BY L1.exam_name;
+                    '''
+                res = await connection.fetch(q, l0_id)
+            self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
+            response_ds = [[_['l1_name'], _['l2_id'], _['l2_name']] for _ in res]
+            self.write_api_response(response_ds)
 
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
-        coi = escape.json_encode(data['coi'])
+        coi = escape.json_encode(list(map(lambda x: int(x), data['coi'])))
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1625,8 +1648,7 @@ class LoginHandler(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
         username = await self.sanitize_input(data['username'])
-        password = await self.sanitize_input(data['password'])
-        hpassword = self.hash_password(password)
+        hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if username.isdigit():
@@ -2986,7 +3008,7 @@ class PaypalPostPayment(BaseHandler):
 # Webhook for payment confirmation
 class PaymentWebhook(BaseHandler):
     async def post(self, gateway_type):
-        if gateway_type not in ['razor']:
+        if gateway_type not in ['razor', 'paytm']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -3012,7 +3034,33 @@ class PaymentWebhook(BaseHandler):
                     return
             else:
                 return
-        
+
+        elif gateway_type == 'paytm':
+            # Webhook Docs:- https://developer.paytm.com/docs/payment-success-webhook/
+            status = self.get_body_argument('STATUS')
+            checksumhash = self.get_body_argument('CHECKSUMHASH')
+            gateway_txnid = await self.sanitize_input(self.get_body_argument('ORDERID'))
+            amount = float(self.get_body_argument('TXNAMOUNT'))
+            if status == 'TXN_SUCCESS':
+                data = dict()
+                data['MID'] = os.getenv('PAYTM_MERCHANT_ID')
+                data['ORDERID'] = gateway_txnid
+                data['CHECKSUMHASH'] = checksumhash
+                headers = {
+                    'content-type': 'application/json'
+                }
+                # Check the authencity of the transaction
+                async with aiohttp.ClientSession() as session:
+                    res = await session.post(os.getenv('PAYTM_PAYMENT_VERIFY_URL'), data=escape.json_encode(data), headers=headers)
+                if res:
+                    res_data = await res.json()
+                    if res_data['STATUS'] != 'TXN_SUCCESS':
+                        return
+                else:
+                    return
+            else:
+                return
+
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
             q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
@@ -3213,14 +3261,12 @@ class TakeFeedBack_FromUsers(BaseHandler):
     async def post(self):
         DS = dict()
         data = escape.json_decode(self.request.body)
-        sub = await self.sanitize_input(data['sub'])
-        desc = await self.sanitize_input(data['desc'])
+        sub, desc, query_type = data.get('sub'), data.get('desc'), data.get('type')
         if sub and desc:
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Fetch user data
-                    q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
-                    user_result = await connection.fetchrow(q, self.current_user)
+                # Fetch user data
+                q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
+                user_result = await connection.fetchrow(q, self.current_user)
             if user_result:
                 url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
                 headers = {'Content-Type':'application/json'}
@@ -3230,6 +3276,7 @@ class TakeFeedBack_FromUsers(BaseHandler):
                     'name': user_result['user_name'],
                     'email': user_result['user_email'],
                     'phone': user_result['user_phone'],
+                    'type': query_type,
                     'priority': 1,
                     'status': 2
                 }

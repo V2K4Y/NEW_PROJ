@@ -23,8 +23,74 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+async def duplicateLanguage(db_commit):
+    '''
+    Idea of this function is to duplicate a given L5 "l5_ids" having from only 1 language "curr_lang_code",
+    into into a test of languages: [curr_lang_code, new_lang_code] 
+    '''
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    l5_ids = []
+    curr_lang_code = "1"
+    new_lang_code = "2"
+
+    origin_wl_id = 1
+    current_user = str(1)
+    final_test_lang_supported = json.dumps([curr_lang_code, new_lang_code])
+
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT ET.test_name, ET.qdata, ET.answer, ET.sect_data, ET.duration, ET.section_id
+            FROM eg_tests AS ET
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+            WHERE ET.ID = ANY($1::int[]) AND ETM.lang_supported = $2 AND origin_wl_id=$3;
+            '''
+        response = await connection.fetch(q, l5_ids, json.dumps([curr_lang_code]), origin_wl_id)
+
+    if not response or len(response) != len(l5_ids):
+        raise Exception("L5 not found")
+
+    for l5_test in response:
+        qdata = json.loads(l5_test['qdata'])
+        answers = json.loads(l5_test['answer'])
+
+        for sec_node in qdata['sec_details']:
+            # Duplicate section name
+            sec_node['sec_name'][new_lang_code] = sec_node['sec_name'][curr_lang_code]
+            # Duplicate question level data
+            for que_node in sec_node['sec_questions']:
+                # Duplicate question
+                existing_que = que_node['que'][curr_lang_code]
+                que_node['que'][new_lang_code] = existing_que
+                # Duplicate answer
+                existing_ans = answers[sec_node['sec_id']][que_node['qid']][curr_lang_code]
+                answers[sec_node['sec_id']][que_node['qid']][new_lang_code] = existing_ans
+
+        qdata = json.dumps(qdata)
+        answers = json.dumps(answers)
+
+        if db_commit:
+            async with pool.acquire() as connection:
+                async with connection.transaction():
+                    # Create new test
+                    q = '''
+                        INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                        VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;
+                        '''
+                    new_l5_id = await connection.fetchval(q, l5_test['test_name'], qdata, answers, l5_test['sect_data'], l5_test['duration'], l5_test['section_id'])
+
+                    # Create test_meta
+                    q = '''
+                        INSERT INTO eg_test_meta(ID, visible, origin_source, lang_supported, origin_wl_id)
+                        VALUES($1, $2, $3, $4, $5)
+                        '''
+                    await connection.execute(q, new_l5_id, False, current_user, final_test_lang_supported, origin_wl_id)
+
+
 async def main(db_commit):
-    # Conversion allowed for test existing in only 1 language
+    '''
+    Idea of this function is to change the language of the test from "curr_lang_code" to "target_lang_code"
+    '''
 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -77,4 +143,4 @@ async def main(db_commit):
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(db_commit=False))
+    loop.run_until_complete(duplicateLanguage(db_commit=True))

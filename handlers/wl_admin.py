@@ -17,7 +17,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
-from .base import BaseHandler, userLevel5, userLevel6, userLevel7
+from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8
 from .sso_utils import allotActivationKeyFunc
 
 ##################################################################################################################
@@ -47,17 +47,6 @@ SETTINGS_META_KEYS = {
 }
 
 ##################################################################################################################
-
-class HomePage(BaseHandler):
-    @userLevel7
-    def get(self):
-        self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
-
-
-class ImportFromEduGorilla(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
 
 
 class ContentDelete(BaseHandler):
@@ -94,12 +83,6 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
-class PaymentOffline(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
-
-
 class PackagesEditPrice(BaseHandler):
     @userLevel5
     def get(self):
@@ -107,7 +90,7 @@ class PackagesEditPrice(BaseHandler):
 
 
 class PublishPending(BaseHandler):
-    @userLevel7
+    @userLevel8
     def get(self):
         self.render("wl_admin/content/publish_pending.html", rdata=self.eg_hosttable_meta)
 
@@ -214,7 +197,7 @@ class TaxonomyCreateL3L4(BaseHandler):
 
 
 class AddQuestion(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         q_no = self.get_argument('q_no', None)
         if q_no is not None:
@@ -233,7 +216,7 @@ class AddQuestion(BaseHandler):
             q_no = int(q_no) - 1
         return self.render("wl_admin/content/add_question.html", q_no=q_no, rdata=self.eg_hosttable_meta)
 
-    @userLevel7
+    @userLevel8
     async def post(self):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
@@ -510,11 +493,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         self.render("wl_admin/content/taxonomy_create_L5.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         '''
         Difference between:
@@ -1042,7 +1025,7 @@ class DynamicTestCreation(BaseHandler):
 
 
 class RecentExams(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -2353,10 +2336,13 @@ class ajaxCW_Homepage(BaseHandler):
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
 
-class ajaxHomePage(BaseHandler):
-    @userLevel7
+class HomePage(BaseHandler):
+    @userLevel8
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
+
         days = int(self.get_argument('days'))
         response_ds = {
             'user_count': 0,
@@ -2385,37 +2371,23 @@ class ajaxHomePage(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
                 user_count = await connection.fetchval(q)
                 q = '''
-                    SELECT L0.exam_name, L1_x.total 
-                    FROM eg_exams AS L0 
-                    INNER JOIN (
-                            SELECT L1.parent_id, SUM(L1_x.total) AS total 
-                            FROM eg_exams AS L1 
-                            INNER JOIN (
-                                SELECT L2.parent_id, SUM(L3.total) AS total 
-                                FROM eg_exams AS L2 
-                                INNER JOIN (
-                                    SELECT L4.exam_id, SUM(L5.total) AS total 
-                                    FROM eg_sections AS L4
-                                    INNER JOIN(
-                                        SELECT section_id, COUNT(*) AS total 
-                                        FROM eg_tests 
-                                        GROUP BY section_id
-                                    ) AS L5 ON L4.ID = L5.section_id 
-                                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                                    WHERE L4.origin_wl_id = ANY($1::int[])
-                                    GROUP BY L4.exam_id
-                                ) AS L3 ON L2.ID = L3.exam_id 
-                                GROUP BY L2.parent_id
-                            ) AS L1_x ON L1_x.parent_id = L1.ID 
-                            GROUP BY L1.parent_id
-                    ) AS L1_x ON L1_x.parent_id = L0.id 
+                    SELECT L0.exam_name, COUNT(1) AS total
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
+                    INNER JOIN eg_exams AS L2 ON L4.exam_id=L2.ID
+                    INNER JOIN eg_exams AS L1 ON L2.parent_id=L1.ID
+                    INNER JOIN eg_exams AS L0 ON L1.parent_id=L0.ID
+                    INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID=ESS.ID
+                    WHERE ETM.origin_wl_id = ANY($1::int[])
+                    GROUP BY L0.ID
                     ORDER BY L0.popularity;
                     ''' % self.eg_hosttable_prefix
                 resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
 
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
-            response_ds['exam_distribution'] = [(_['exam_name'], int(_['total'])) for _ in resp]
+            response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
 
         if action in ['signup_distribution', 'payment_vs_signup_graph', 'all']:
             async with self.settings['pool'].acquire() as connection:
@@ -2734,11 +2706,15 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
 
 
-class ajaxContentImport(BaseHandler):
+class ImportFromEduGorilla(BaseHandler):
     @userLevel6
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_exam_names':
+            async with self.settings['pool'].acquire() as connection:
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity, exam_name;"
@@ -2763,8 +2739,8 @@ class ajaxContentImport(BaseHandler):
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
-        data = [(x['id'], x['name']) for x in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
+            data = [(x['id'], x['name']) for x in res]
+            self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
     @userLevel6
@@ -3148,7 +3124,7 @@ class CouponsStatus(BaseHandler):
                     WHERE EC.coupongroup_id=$1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 q_data = '''
-                    SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name
+                    SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name, EU.user_phone
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
@@ -3158,7 +3134,7 @@ class CouponsStatus(BaseHandler):
                 paged_results = await connection.fetch(q_data, coupon_group_id)
                 count = await connection.fetchval(q_count, coupon_group_id)
             DS = dict()
-            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name']) for _ in paged_results]
+            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name'], _['user_phone']) for _ in paged_results]
             DS['count'] = count
             self.write_api_response(DS)
 
@@ -3393,7 +3369,7 @@ class ajaxAllotActivationKey(BaseHandler):
 
 
 class ajaxPublishPending(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -3595,7 +3571,7 @@ class TransactionsAnalytics(BaseHandler):
                     %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_data = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, XDA.device_name, APP.package_name AS android_package_name
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name
                     FROM eg_%s_payment_transactions AS PT
                     LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
@@ -3609,38 +3585,44 @@ class TransactionsAnalytics(BaseHandler):
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name']] for _ in paged_results]
+            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name']] for _ in paged_results]
             DS['count'] = count
         self.write_api_response(DS)
 
-class ajaxPaymentOffline(BaseHandler):
+
+class PaymentOffline(BaseHandler):
     @userLevel6
     async def get(self):
-        payment_id = self.get_argument('id', None)
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                if payment_id:
-                    # Fetch details using payment_id
-                    q = '''
-                        SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone,
-                        EPWL.pack_name, EOPS.amount AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
-                        FROM eg_%s_offline_payment_session AS EOPS
-                        INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
-                        INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
-                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
-                        LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
-                        WHERE EOPS.id = $1;
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_offline_payment_details':
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch all data to be displayed on offline payment homepage
+                q = '''
+                    SELECT id, txnid, amount::FLOAT, status::INTEGER, date_created::TEXT
+                    FROM eg_%s_offline_payment_session
+                    ORDER BY date_created DESC
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q)
+            data = [[_['id'], _['txnid'], _['amount'], _['status'], _['date_created']] for _ in res]
+
+        if action == 'get_offline_payment_detail_by_id':
+            payment_id = int(self.get_argument('id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch details using payment_id
+                q = '''
+                    SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone, EPWL.pack_name, EOPS.amount::FLOAT AS pack_price, EEP.validity::INTEGER AS pack_validity, EC.coupon_code
+                    FROM eg_%s_offline_payment_session AS EOPS
+                    INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
+                    LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
+                    WHERE EOPS.id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetchrow(q, int(payment_id))
-                else:
-                    # Fetch all data to be displayed on offline payment homepage
-                    q = "SELECT id, txnid, amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
-                    res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Gathering all offline payment data")
-        if payment_id:
-            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], float(res['pack_price']), int(res['pack_validity']), res['full_address'], res['coupon_code']]
-        else:
-            data = [[_['id'], _['txnid'], float(_['amount']), int(_['status']), str(_['date_created'])] for _ in res]
+                res = await connection.fetchrow(q, payment_id)
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code']]
         self.write_api_response(data)
 
     @userLevel6

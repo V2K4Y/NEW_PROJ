@@ -140,7 +140,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 [937, 938, 1271],                   # L0 packages for Civil Services
-                [1517, 1528]                        # These are L2 packages for Civil Services > Upsc Prelims
+                [1517, 1528],                       # These are L2 packages for Civil Services > Upsc Prelims (Mock Tests, Papaer I, Paper II, Previous Year Papers)
+                [1553, 1555]                        # These are L2 packages for Civil Services > Upsc Prelims (NCERT)
             ]
         },
         # Youngmind Tutorials Mysuru

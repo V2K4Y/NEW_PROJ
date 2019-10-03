@@ -22,6 +22,7 @@ class Application(tornado.web.Application):
             (r"/testapp/(\d+)", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
+            (r"/my_profile", handlers.common.MyProfile),
             (r"/my_report/\d+/(\d+)", handlers.common.MyReport),
             (r"/my_report/pdf/(\d+)", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
@@ -131,12 +132,9 @@ class Application(tornado.web.Application):
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             # WL Admin Ajax Handlers
-            (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
-            (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
             (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
             (r"/api/v1/wl_admin/ajax_content_publish_pending", handlers.wl_admin.ajaxPublishPending),
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
-            (r"/api/v1/wl_admin/ajax_payment_offline", handlers.wl_admin.ajaxPaymentOffline),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
@@ -182,6 +180,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_duplicate", handlers.admin.TaxonomyDuplicate),
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
+            (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),

@@ -15,12 +15,12 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel7)
+                   userLevel5, userLevel6, userLevel8)
 
 
 class HomePage(BaseHandler):
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     def get(self):
         self.render("admin/homepage.html")
 
@@ -283,18 +283,73 @@ class TaxonomyCreateHome(BaseHandler):
         self.render("admin/taxonomy_home.html")
 
 
+class FreshDeskGetQuestionDetails(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/freshdesk_get_question_details.html")
+
+        if action == 'get_question_details':
+            test_id = int(self.get_argument('test_id'))
+            qid = self.get_argument('qid')
+            sec_id = self.get_argument('sec_id')
+            response_ds = {
+                'test_location': None,
+                'sec_name': None,
+                'idx_que': None,
+                'q_data': None,
+                'q_ans': None
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                # Get test data and location
+                q = '''
+                    SELECT L5.qdata, L5.answer,
+                           L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L5.ID = $1;
+                    '''
+                res = await connection.fetchrow(q, test_id)
+
+            if res:
+                # Update test location
+                response_ds['test_location'] = [res['l0_name'], res['l1_name'], res['l2_name'], res['l3_name'], res['l4_name'], res['l5_name']]
+
+                # Update question related data
+                qdata = escape.json_decode(res['qdata'])
+                answer = escape.json_decode(res['answer'])
+                for section in qdata['sec_details']:
+                    if section['sec_id'] == sec_id:
+                        for idx_que, question in enumerate(section['sec_questions']):
+                            if question['qid'] == qid:
+                                response_ds['sec_name'] = section['sec_name']
+                                response_ds['idx_que'] = idx_que
+                                response_ds['q_data'] = question['que']
+                                response_ds['q_ans'] = answer[section['sec_id']][qid]
+                                break
+                        break
+            self.write_api_response(response_ds)
+
+
 class RenderTest(BaseHandler):
     '''
     The main idea behind this is to assist the content team in viewing tests,
     that aren't visible to the world, but should be reviewed before it goes live.
     '''
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     def get(self):
         self.render("admin/render_test.html")
 
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     def post(self):
         L5_id = self.get_body_argument('L5')
         if not L5_id.isdigit():
@@ -304,7 +359,7 @@ class RenderTest(BaseHandler):
 
 class GetQueShuffleMap(BaseHandler):
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     async def get(self):
         action = self.get_argument("action", None)
         if action is None:
@@ -1151,7 +1206,7 @@ class GenericHandler(BaseHandler):
 
 
 class UpdateAjaxL0(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1169,7 +1224,7 @@ class UpdateAjaxL0(BaseHandler):
 
 
 class UpdateAjaxL1(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
@@ -1188,7 +1243,7 @@ class UpdateAjaxL1(BaseHandler):
 
 
 class UpdateAjaxL2(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
@@ -1207,7 +1262,7 @@ class UpdateAjaxL2(BaseHandler):
 
 
 class UpdateAjaxL3(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L2_id = self.get_argument('L2_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -1229,7 +1284,7 @@ class UpdateAjaxL3(BaseHandler):
 
 
 class UpdateAjaxL4(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L3_id = self.get_argument('L3_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -1251,7 +1306,7 @@ class UpdateAjaxL4(BaseHandler):
 
 
 class UpdateAjaxL5(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         L4_id = self.get_argument('L4_id')
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
@@ -1272,7 +1327,7 @@ class UpdateAjaxL5(BaseHandler):
 
 
 class UpdateAjaxL5_Section(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Get all the sections present in the test with their ID and names in all languages
@@ -1295,7 +1350,7 @@ class UpdateAjaxL5_Section(BaseHandler):
 
 
 class UpdateAjaxL5_SectionMarks(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Get the marking data for a section and language supported by the test
@@ -1324,7 +1379,7 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
 
 
 class updateAjaxQuePreload(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Get a question using L5 ID, Section ID and Que ID
@@ -1391,7 +1446,7 @@ class updateAjaxQuePreload(BaseHandler):
 
 
 class UpdateAjaxL5_SectionQuestion(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         '''
         Retrieve all the question by section id
@@ -1421,7 +1476,7 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
 
 class UpdateAjaxTestMeta(BaseHandler):
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     async def get(self):
         L5_id = self.get_argument('L5_id')
         async with self.settings['pool'].acquire() as connection:

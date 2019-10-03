@@ -969,3 +969,6 @@ ul.TS_breadcrumb_div li a:hover {
 span.select2-container.select2-container--default.select2-container--open {
     text-align: left;
 }
+.CtxtMenu_MenuFrame{
+	display: none !important;
+}
