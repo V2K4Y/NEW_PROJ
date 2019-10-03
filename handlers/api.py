@@ -1988,8 +1988,26 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         name_r = await self.sanitize_input(self.get_body_argument('name'))
         email_r = await self.sanitize_input(self.get_body_argument('email'))
         idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
+        
         FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
         FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+        # Get FB app_id and app_secret from database
+        async with self.settings['pool'].acquire() as connection:
+            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+            android_package_name = xda_device_ids_ds['android_app_package_version_id']
+
+            if android_package_name is not None:
+                q ='''
+                    SELECT social_signin_credentials
+                    FROM eg_android_app_packages AS EAAP
+                    INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                    WHERE EAAPV.ID=$1
+                    '''
+                res = await connection.fetchval(q, int(android_package_name))
+                if res:
+                    social_sign_data = escape.json_decode(res)
+                    FB_ID = social_sign_data['fb_app_id']
+                    FB_SECRET = social_sign_data['fb_app_secret']
         # saving email in lower format
         email_r = email_r.lower()
 
@@ -2009,6 +2027,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         if result:
             if from_r == 'fb':
                 result_cnf_data = await result.json()
+                print(FB_ID)
             if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
                 # Check if user already exists
                 async with self.settings['pool'].acquire() as connection:
@@ -3407,3 +3426,28 @@ class CurrentAffair(BaseHandler):
             res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
         self.write_api_response(data)
+
+
+# get social signin credientials
+class SocialSigninCredentials(BaseHandler):
+    async def get(self):
+        response_ds = dict()
+        async with self.settings['pool'].acquire() as connection:
+            # get device details
+            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+            android_package_name = xda_device_ids_ds['android_app_package_version_id']
+
+            if android_package_name is not None:
+                q ='''
+                    SELECT social_signin_credentials
+                    FROM eg_android_app_packages AS EAAP
+                    INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                    WHERE EAAPV.ID=$1
+                    '''
+                res = await connection.fetchval(q, int(android_package_name))
+                if res:
+                    social_sign_data = escape.json_decode(res)
+                    response_ds['google_client_id'] = social_sign_data.get('google_client_id')
+                    response_ds['fb_app_id'] = social_sign_data.get('fb_app_id')
+
+        return self.write_api_response(response_ds)

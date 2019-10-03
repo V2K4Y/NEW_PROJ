@@ -1180,6 +1180,8 @@ Column definitions:
     • pack_type                     : Type of the android app packages. This column will be updated manually and is needed by 
                                       android automation project to push updates to app, as the codes are different for each package type.
     • origin_wl_id                  : The whitelabel client id who owns android app packages.
+    social_signin_credientials      : Google and Facebook credientials in JSON formate and the structure should be this type
+                                      {"google_client_id": "", "fb_app_id": "", "fb_app_secret": ""}
 Android package are of 3 types:
     • Whitelabel app    : code 0
 ‌    • L2 App            : code 1
@@ -1192,6 +1194,7 @@ CREATE TABLE eg_android_app_packages (
     package_name TEXT UNIQUE NOT NULL,
     origin_wl_id INTEGER,
     package_type NUMERIC(1),
+    social_signin_credentials TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)

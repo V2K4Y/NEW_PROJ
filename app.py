@@ -97,6 +97,8 @@ class Application(tornado.web.Application):
             ##################
             # TODO: This was a wrong app route created in android. This has to be removed by 20th June (deadline given to AndroidTeam)
             (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
+            # Social Signin Credentials
+            (r"/api/v1/social_signin_credentials", handlers.api.SocialSigninCredentials),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
