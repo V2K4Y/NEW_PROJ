@@ -11,11 +11,13 @@
     <div class="col-12">
         <div class="card" style="opacity: 0;" id="card_signup_graph">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <strong>Signup Graph</strong>
-                <div class="btn btn-secondary btn-sm pull-right" style="opacity: 0;">
+                <div style="display: inline; vertical-align: middle;">
+                    <i class="fa fa-align-justify"></i>&nbsp;
+                    <strong>Signup Graph</strong>
+                </div>
+                <div class="btn btn-secondary btn-sm pull-right">
                     <label for="signup_trend_checkbox" style="margin-bottom: 0">
-                        <input type="checkbox" id="signup_trend_checkbox" style="vertical-align: middle;" onclick="toggleTotalLineSeries(this.checked)">
+                        <input type="checkbox" id="signup_trend_checkbox" style="vertical-align: middle;" onclick="toggleTotalLineSeries()">
                         <span>Show Trend</span>
                     </label>
                 </div>
@@ -80,11 +82,12 @@
                                 <div class="col-sm-12 col-md-4">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Device</small><br>
-                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();">
+                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();showAndroidDeviceFilter(this.value);">
                                             <option value="all">All</option>
                                             <option value="android">Android</option>
                                             <option value="desktop">Desktop</option>
                                             <option value="mobile">Mobile</option>
+                                            <option value="sso">SSO</option>
                                         </select>
                                     </div>
                                 </div>
