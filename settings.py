@@ -883,12 +883,17 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
         # Getting inside this block implies that "android_app_package" and "android_app_version" are known
         async with connection.transaction():
             # Add android package if its non-existent in database and get id
-            q = "SELECT ID FROM eg_android_app_packages WHERE package_name=$1;"
-            app_package_id = await connection.fetchval(q, android_app_package)
-            if app_package_id is None:
+            q = "SELECT ID, origin_wl_id FROM eg_android_app_packages WHERE package_name=$1;"
+            res = await connection.fetchrow(q, android_app_package)
+            app_package_id = None
+            if res is None:
                 q = "INSERT INTO eg_android_app_packages (package_name, origin_wl_id) VALUES ($1, $2) RETURNING ID;"
                 app_package_id = await connection.fetchval(q, android_app_package, eg_hosttable_prefix)
-
+            else:
+                app_package_id = res['id']
+                if res['origin_wl_id'] is None:
+                    q = "UPDATE eg_android_app_packages SET origin_wl_id=$1 WHERE ID=$2;"
+                    await connection.execute(q, eg_hosttable_prefix, app_package_id)
             # Add android version if its non-existent in database and get id
             q = "SELECT ID FROM eg_android_app_package_versions WHERE app_package_id=$1 AND version_number=$2;"
             android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)

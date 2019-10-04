@@ -1173,14 +1173,17 @@ This table is populated by either fetching data from google play console when eg
 or when payment or signup is done on the new app and the record of that app is not present in this table.
 
 Column definitions:
-    • google_dev_account_id         : FOREIGN key, reference to eg_googleplay_dev_accounts. Null constraint allow it to update data from
-                                      the request header where google play developer account email can not be known. Its value will be
-                                      updated when the entry for the same package will be created in "eg_android_app_package_insights".
+    • google_dev_account_id         : FOREIGN KEY     : Reference to eg_googleplay_dev_accounts. 
+                                      NULL CONSTRAINT : Allow it to update data from the request header where google play developer account email can not be known.
+                                                        Its value will be updated when the entry for the same package will be created in "eg_android_app_package_insights".
     • package_name                  : Name of android app package
     • pack_type                     : Type of the android app packages. This column will be updated manually and is needed by 
                                       android automation project to push updates to app, as the codes are different for each package type.
     • origin_wl_id                  : The whitelabel client id who owns android app packages.
-    social_signin_credientials      : Google and Facebook credientials in JSON formate and the structure should be this type
+                                      NULL CONSTRAINT : Allow it to update data from the google play console for which the origin_wl_id cannot be known.
+                                                        Its value will be updated when the entry for the android package will be created in any table which are refrencing 
+                                                        the "eg_android_packages" for the package_name.
+    • social_signin_credientials    : Google and Facebook credientials in JSON formate and the structure should be this type
                                       {"google_client_id": "", "fb_app_id": "", "fb_app_secret": ""}
 Android package are of 3 types:
     • Whitelabel app    : code 0

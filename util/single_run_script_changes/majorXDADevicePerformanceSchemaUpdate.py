@@ -177,8 +177,8 @@ async def updateDeviceTableAndAppVersionTableSchema(connection):
             ALTER TABLE eg_android_app_packages
                 DROP COLUMN acccount_id,
                 DROP curr_app_version,
-                ADD COLUMN google_dev_account_id INTEGER,
-                ADD COLUMN origin_wl_id INTEGER,
+                ADD COLUMN google_dev_account_id INTEGER REFERENCES eg_googleplay_dev_accounts(ID),
+                ADD COLUMN origin_wl_id INTEGER REFERENCES eg_whitelabel_clients(ID),
                 ADD COLUMN package_type NUMERIC(1);
             '''
         await connection.execute(q)
