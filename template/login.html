@@ -12,7 +12,7 @@
 
 {% block body %}
 <div class="content" ng-controller="loginCtrl" ng-cloak ng-init="load()">
-	<div class="TestSeriesLoginPage">
+	<div class="TestSeriesLoginPage" {% if r_data['id'] == 116 %}style="background:url('{{static_url('images/alternate_slice3.png')}}') no-repeat; background-size: auto; background-position: left bottom;"{% end %}>
 		<div class="container-fluid">
 			<div id="ajaxLoadingSignUp" class="update_loading">
 				<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
@@ -20,9 +20,16 @@
 			<div class="row">
 				<div class="ts_lg_leftPart">
 					<div class="ts_lgSide_image">
+						{% if r_data['id'] != 116 %}
 						<span>Get 24x7 online access to more than 400 exams.
 							Practice unlimited mock tests and evaluate your performance.
 						</span>
+						{% else %}
+						<span>
+							24*7 helpline no. 9953762308
+							<br>
+						</span>
+						{% end %}
 					</div>
 				</div>
 				<div class="ts_lg_rightPart ts_resize_form">
