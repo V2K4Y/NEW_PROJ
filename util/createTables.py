@@ -1194,7 +1194,7 @@ CREATE TABLE eg_android_app_packages (
     package_name TEXT UNIQUE NOT NULL,
     origin_wl_id INTEGER,
     package_type NUMERIC(1),
-    social_signin_credentials TEXT,
+    social_signin_credentials JSONB,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
