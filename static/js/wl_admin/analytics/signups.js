@@ -11,6 +11,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 //#########################################
+var SEARCH_FIELDS = ['user_info', 'xda_device', 'android_device'];
 var MULTI_LINE_CHART_DS = {};
 var MULTI_LINE_CHART_INSTANCE = null;
 
@@ -19,48 +20,49 @@ window.onload = init();
 function init() {
     initializeDateRangePicker();
     updateFieldsByUrlArguments();
-    loadGraphAndTableData();
+    loadGraphData();
+    loadTableData();
 }
 
-function loadGraphAndTableData(page_id = 1) {
+function loadGraphData() {
     /*
-    Loads data for graph and table
+    Loads data for student detail table
         STEP 1: Generate request DS based on values from current filter
-        STEP 2: API call to draw / update graph if page == 1
-        STEP 3: API call to update paginated table in general
+        STEP 2: API call to draw / update graph
     */
 
-    var url = `/wl_admin/analytics/signups`;
+    var url = `/wl_admin/analytics/signups?action=get_graph_data`;
+    // STEP 1: Generate request DS based on values from current filter
+    var request_ds = generateRequestDS();
+    // Post request won't have "show_overall_graph" if we are explicitly interested in "trend_graph"
+    var show_trend_graph = $('#signup_trend_checkbox').prop('checked');
+    if(!show_trend_graph) request_ds['show_overall_graph'] = true;
+
+    // STEP 2: API call to draw / update graph
+    $.post(url, request_ds, function(response) {
+        var json_data = response.result.data;
+        var only_primary_name = (request_ds['xda_device'] != 'android');
+        prepareGraphDataset(json_data, show_trend_graph, only_primary_name);                    // Prepare graph dataset
+        createGraph();
+        $("#total_signup").html(MULTI_LINE_CHART_DS['total_value'].toLocaleString("en-IN"));    // Update total signup value
+    });
+}
+
+function loadTableData(page_id = 1) {
+    /*
+    Loads data for student detail table
+        STEP 1: Generate request DS based on values from current filter
+        STEP 2: API call to update paginated table in general
+    */
+
+    var url = `/wl_admin/analytics/signups?action=get_student_details`;
 
     // STEP 1: Generate request DS based on values from current filter
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
 
-    // STEP 2: API call to draw / update graph if page == 1
-    if(page_id == 1) {
-        // Update graph only if its page 1
-       $.post(url+"?action=get_graph_data", request_ds, function(response) {
-            var json_data = response.result.data;
-            var only_primary_name = $('#xda_device').val() != 'android';
-            prepareGraphDataset(json_data, only_primary_name);                                      // Prepare graph dataset
-            if(MULTI_LINE_CHART_DS['data'][0].length <= 1) {
-                // If there is at most one device, plot trend graph and hide "signup_trend_checkbox"
-                // Plotting total_signup graph for one device doesn't make any sense. That's why we are plotting graph for that device instead of total_signup graph
-                createGraph(0);
-                $('#signup_trend_checkbox').parent().parent().fadeTo(500, 0);
-            } else {
-                // Plot graph according to "signup_trend_checkbox" value
-                // + is added to the value in order to make boolean value integer
-                var value = $('#signup_trend_checkbox').prop("checked");
-                createGraph(+!value);
-                $('#signup_trend_checkbox').parent().parent().fadeTo(500, 1);
-            }
-            $("#total_signup").html(MULTI_LINE_CHART_DS['total_value'].toLocaleString("en-IN"));    // update total signup value
-       });
-    }
-
-    // STEP 3: API call to update paginated table in general
-    $.post(url+"?action=get_student_details", request_ds, function (response) {
+    // STEP 2: API call to update paginated table in general
+    $.post(url, request_ds, function (response) {
         var json_data = response.result.data;
         var html_table = "", html_footer = "";
         if (json_data['paged_results'].length) {
@@ -74,7 +76,7 @@ function loadGraphAndTableData(page_id = 1) {
                     html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     html_footer += `
-                        <li onclick="loadGraphAndTableData(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <li onclick="loadTableData(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
@@ -96,24 +98,12 @@ function loadGraphAndTableData(page_id = 1) {
         $("#card_student_table .card-footer").html(html_footer);                            // Update footer
         $('#card_student_table').fadeTo(500, 1);                                            // Fade-in card
     });
-
-    if($('#xda_device').val() == 'android') {
-        // If android is selected as xda_device, show 'android_device' filter
-        if(request_ds['xda_device'] != 'android') {
-            // if selected device is android and request_ds['xda_device'] is not android then it means device is selected from URL arguments, hence update its value in 'android_device'
-            $("#android_device").val(request_ds['xda_device']);
-        }
-        $("#android_device").parent().parent().fadeIn();
-    } else {
-        // If anyother device is selected, hide 'android_device' filter
-        $("#android_device").val('');
-        $("#android_device").parent().parent().fadeOut();
-    }
 }
 
-function prepareGraphDataset(api_response, only_primary_name=true) {
-    function pushDataInMultiLineDataset(index, data, label, total_value) {
-        MULTI_LINE_CHART_DS['data'][index].push({
+function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=true) {
+    function pushDataInMultiLineDataset(data, label, total_value) {
+        if(!data.length) return;
+        MULTI_LINE_CHART_DS['data'].push({
             label: getNiceName(label),
             data: data,
             fill: false,
@@ -124,6 +114,49 @@ function prepareGraphDataset(api_response, only_primary_name=true) {
         });
     }
 
+    function aggregateDateByDate(dataset) {
+        // Aggregate user signup data according to date
+        var data = [];
+        var total_signup = 0;
+        $.each(dataset, function(_, node) {
+            data.push({ x: node[0], y: node[1] });
+            total_signup += node[1];
+        });
+        pushDataInMultiLineDataset(data, 'Total Signup', total_signup);
+        MULTI_LINE_CHART_DS['total_value'] = total_signup;
+    }
+
+    function aggregateDateByDevice(dataset, only_primary_name) {
+        // Aggregate user signup data according to device name and date
+        var dataset_clubbed_by_device = {};
+        var total_signup = 0;
+        $.each(dataset, function(_, node) {
+            var device = deviceNameInterpret(node[0], only_primary_name);
+            if(!(device in dataset_clubbed_by_device)) {
+                dataset_clubbed_by_device[device] = [];
+            }
+            dataset_clubbed_by_device[device].push([node[1], node[2]]);
+            total_signup += node[2];
+        });
+
+        $.each(dataset_clubbed_by_device, function(device, node) {
+            var total_value = 0, data = [];
+            $.each(node, function (_, obj) {
+                data.push({ x: obj[0], y: obj[1] });
+                total_value += obj[1];
+            });
+            // Push to multi-line chartjs DS
+            pushDataInMultiLineDataset(data, device, total_value);
+        });
+        MULTI_LINE_CHART_DS['total_value'] = total_signup;
+        // sort line series by total signup value. It will help to draw legends with some sense of ordering
+        MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
+            return b.total_value - a.total_value;
+        });
+    }
+
+    // #####################################################################################################
+
     var unit = api_response['date_unit'], date_format = null;
     if (unit == 'year') { 
         date_format = 'YYYY';
@@ -133,64 +166,26 @@ function prepareGraphDataset(api_response, only_primary_name=true) {
         date_format = 'MMM D';
     }
 
-    // Club api response data by devicename and date. Data is already grouped by device and date but the grouping is done here because
-    // for the same android package, there could be multiple version, which gives multiple signup_count for same date for the same same
-    // package name but different app version
-    var dataset_clubbed_by_device_and_date = {}, total_dataset = {};
-    var total_signup = 0;
-    $.each(api_response['data'], function(_, node) {
-        var device = deviceNameInterpret(node[0], only_primary_name);
-        if(!(device in dataset_clubbed_by_device_and_date)) {
-            dataset_clubbed_by_device_and_date[device] = {};
-        }
-        if(!(node[1] in dataset_clubbed_by_device_and_date[device])) {
-            dataset_clubbed_by_device_and_date[device][node[1]] = 0;
-        }
-        if(!(node[1] in total_dataset)) {
-            total_dataset[node[1]] = 0;
-        }
-        dataset_clubbed_by_device_and_date[device][node[1]] += node[2];
-        total_dataset[node[1]] += node[2];
-        total_signup += node[2];
-    });
-
     /* Generate multi line chartjs data-structure */
     MULTI_LINE_CHART_DS = {
-        'data': {
-            0: [],                   // Store separate dataset for each app
-            1: [],                   // Store dataset for "total_signup" line series which is the total sum of signups of all devices
-        },
+        'data': [],
         'unit': unit,
         'date_format': date_format,
         'total_value': total_signup,
     };
-    $.each(dataset_clubbed_by_device_and_date, function(device, node) {
-        var total_value = 0, data = [];
-        $.each(node, function (date, value) {
-            data.push({ x: date, y: value });
-            total_value += value;
-        });
-        // Push to multi-line chartjs DS
-        pushDataInMultiLineDataset(0, data, device, total_value);
-    });
 
-    var data = [];
-    $.each(total_dataset, function(date, value) {
-        data.push({ x: date, y: value });
-    });
-    pushDataInMultiLineDataset(1, data, 'Total Signup', total_signup);
-
-    // sort line series by total signup value. It will help to draw legends with some sense of ordering
-    MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
-        return b.total_value - a.total_value;
-    });
+    if(show_trend_graph) {
+        aggregateDateByDevice(api_response['data'], only_primary_name);
+    } else {
+        aggregateDateByDate(api_response['data']);
+    }
 }
 
-function createGraph(dataset_index) {
+function createGraph() {
     if(MULTI_LINE_CHART_INSTANCE != null) {
         MULTI_LINE_CHART_INSTANCE.destroy();
     }
-    if(!MULTI_LINE_CHART_DS['data'][dataset_index].length) {
+    if(!MULTI_LINE_CHART_DS['data'].length) {
         $("#card_signup_graph .canvasAreaWrapper").hide();
         $("#card_signup_graph .chart-legend").hide();
         $("#card_signup_graph .no_data").fadeIn(500);
@@ -208,7 +203,7 @@ function createGraph(dataset_index) {
         responsive: true,
         type: 'line',
         data: {
-            datasets: MULTI_LINE_CHART_DS['data'][dataset_index],
+            datasets: MULTI_LINE_CHART_DS['data'],
         },
         options: {
             scales: {
@@ -271,15 +266,12 @@ function toggleLineShow(dataset_index) {
 }
 
 function generateTableHTML(filter_data, page_id = 1) {
+    function getXDADeviceName(device_name, package_name) {
+        return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
+    }
+
     var html = "";
     $.each(filter_data, function (index, data) {
-        var device_info_array = data[7].split('|');
-        var device_name = device_info_array[0];
-        if(!device_name) {
-            device_name = "Unknown Device";
-        } else if(device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-            device_name += " : " + device_info_array[2];
-        }
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * 50}</td>
@@ -297,7 +289,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                         ${data[4] == 0 ? 'No Test Given':'Check Report'}
                     </button>
                 </td>
-                <td>${device_name}</td>
+                <td>${getXDADeviceName(data[7], data[8])}</td>
             </tr>`;
     });
     html = `
@@ -374,7 +366,8 @@ function applyFilters() {
     if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
         generateAlert(false, "Please choose at-least 1 filter !");
     } else {
-        loadGraphAndTableData();
+        loadTableData();
+        loadGraphData();
     }
 }
 
@@ -382,20 +375,20 @@ function resetFilters() {
     // Remove query arguments from URL
     window.history.pushState({}, document.title, window.location.pathname);
     // Reset form values
-    $.each(['user_info', 'xda_device'], function(_, html_id) {
+    $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
     // Reset date filter
     updateDatedaterangepickerValue();
     $("#xda_device")[0].selectedIndex = 0;
-    $("#android_device").val('');
-    loadGraphAndTableData();
+    loadTableData();
+    loadGraphData();
 };
 
 function generateRequestDS() {
     // Generate the datastructure that will be sent to the server as part of POST request
     var request_ds = {};
-    $.each(['user_info', 'xda_device'], function(_, html_id) {
+    $.each(SEARCH_FIELDS, function(_, html_id) {
         var cleaned_val = ($(`#${html_id}`).val() || '').trim();
         if(!cleaned_val) {
             // empty should always be null
@@ -412,15 +405,6 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
-    // xda_device of request_device will be changed to android package name if android package is selected in android device
-    // or package name is present in URL (if redirect from homepage).
-
-    // 'android_device' filter should have highest priority. It enables user to select android package from filter even 
-    // when android package is present in the URL.
-    var android_device = $("#android_device").val() ? $("#android_device").val(): getUrlArgument('device');
-    if(android_device && request_ds['xda_device'] == 'android') {
-        request_ds['xda_device'] = android_device;
-    }
     return request_ds;
 }
 
@@ -464,32 +448,25 @@ $('form').on('keypress', function(e) {
 //##################################### UTILITY FUNCTIONS #################################
 
 
-function toggleTotalLineSeries(value) {
-    // function to toggle between signup trend graph and total_signup graph
-    createGraph(+!value);
+function showAndroidDeviceFilter(value) {
+    if(value == 'android') {
+        $("#android_device").parent().parent().fadeIn();
+    } else {
+        $("#android_device").val('');
+        $("#android_device").parent().parent().fadeOut();
+    }
 }
 
-function deviceNameInterpret(name, only_primary_name) {
-    /*
-        This function has following properties:
-            1. If primary name is empty it returns "Unknown Device"
-            2. If secondary name is "-", it returns "unknown_android"
-    */
-    if(!name.trim())
-        return "Unknown Device";
+function toggleTotalLineSeries() {
+    // function to toggle between signup trend graph and total_signup graph
+    loadGraphData();
+}
 
-    var device_info_array = name.split('|');
-    var device = device_info_array[0].trim();
-    if(only_primary_name)
-        return device;
-
-    // Below is needed when we are exclusively interested in secondary name of primary device
-    if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-        device = device_info_array[2].split('.')[2].trim();
-    } else {
-        device = "Unknown Android";
+function deviceNameInterpret(device_name, only_primary_name) {
+    if(only_primary_name) {
+        return device_name;
     }
-    return device;
+    return (device_name == '-') ? 'Unknown Android' : device_name.split('.')[2];
 }
 
 function getDaysGapBetweenDate(from_date, to_date) {
@@ -551,15 +528,25 @@ function getUrlArgument(arg) {
 }
 
 function updateFieldsByUrlArguments() {
-    var user = getUrlArgument('user');
-    var primary_device = getUrlArgument('primary_device');
-    var days = getUrlArgument('days');
-    $("#user_info").val(user);
-    if(primary_device) {
-        $("#xda_device").val(primary_device);
+    // Update search field from url argument
+    var search_field_url_value_ds = {
+        'user_info': getUrlArgument('user'),
+        'xda_device': getUrlArgument('primary_device'),
+        'android_device': getUrlArgument('device'),
     }
+    $.each(search_field_url_value_ds, function(html_id, value) {
+        if(value) {
+            $(`#${html_id}`).val(value);
+        }
+    });
+    // Update date range picker value
+    var days = getUrlArgument('days');
     if(days) {
         updateDatedaterangepickerValue(days);
+    }
+    // Show android_device filter if url contains a value for it
+    if($("#android_device").val()) {
+        $("#android_device").parent().parent().fadeIn();
     }
 }
 

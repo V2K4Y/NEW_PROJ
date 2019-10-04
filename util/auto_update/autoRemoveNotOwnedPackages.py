@@ -31,6 +31,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [1499, 1516]
 
+
     '''
     The idea of various variable found below is:
         • allow_only_owned_packs
@@ -146,6 +147,18 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # Youngmind Tutorials Mysuru
         109: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
+                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
+                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
+                [1532, 1541],                       # Teaching  ->  TET -> ...
+                [1542, 1543]                        # IIT JAM
+            ]
+        },
+        # testseries.ugcnetcoaching.in
+        116: {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
