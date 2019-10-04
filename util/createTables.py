@@ -1158,6 +1158,33 @@ CREATE TABLE all_wl_client_payment_transactions (
 );
 '''
 
+'''
+Stores All tags
+    • display_name  : The tag name will be saved. Which will be visible to the user.
+    • search_name   : The tag name will be saved in lower case. Which will be used for searching. 
+'''
+eg_tags = '''
+CREATE TABLE eg_tags (
+    ID SERIAL NOT NULL,
+    display_name VARCHAR(50) UNIQUE NOT NULL,
+    search_name VARCHAR(50) UNIQUE NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+Holds mapping between "tag id" & "exam id"
+    • tag_id    : tag id Referenced with eg_tags(ID) 
+    • exam_id   : exam id Referenced with eg_exams(ID) 
+'''
+eg_exams_tag_mapping = '''
+CREATE TABLE eg_exams_tag_mapping (
+    tag_id INTEGER NOT NULL,
+    exam_id INTEGER NOT NULL,
+    FOREIGN KEY(tag_id) REFERENCES eg_tags(ID),
+    FOREIGN KEY(exam_id) REFERENCES eg_exams(ID)
+);
+'''
 ################################################################################################################
 
 def getRandomPassword():
@@ -1228,6 +1255,18 @@ async def addMainTables(pool):
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
             await connection.execute(eg_cached_data_per_portal)
+            await connection.execute(eg_xda_devices)
+            await connection.execute(eg_googleplay_dev_accounts)
+            await connection.execute(eg_android_app_packages)
+            await connection.execute(eg_android_app_package_versions)
+            await connection.execute(eg_android_app_package_insights)
+            await connection.execute(eg_tags)
+            await connection.execute(eg_exams_tag_mapping)
+
+            # Insert all possible xda device name to eg_xda_devices
+            q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
+            xda_devices = ['android', 'web_desktop', 'web_mobile', 'sso', 'unknown_device']
+            await connection.executemany(xda_devices)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:

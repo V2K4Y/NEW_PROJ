@@ -3212,13 +3212,17 @@ class ExamNameAjaxSearch(BaseHandler):
         data = escape.json_decode(self.request.body)
         if 'keyword' in data:
             keyword = await self.sanitize_input(data['keyword'])
-            keyword = '%'+keyword.lower()+'%'
+            keyword = keyword.lower()
+            split_keyword = keyword.split(" ")
+            keyword = '%%%s%%'%(keyword)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT EE.ID, EE.exam_name, EE.level
+                        SELECT DISTINCT EE.ID, EE.exam_name, EE.level
                         FROM eg_exams AS EE
                         INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        LEFT JOIN eg_exams_tag_mapping AS ETM ON ETM.exam_id = EE.ID
+                        LEFT JOIN eg_tags AS ET ON ET.ID = ETM.tag_id
                         WHERE (
                             EE.exam_name ILIKE $1
                             AND ( 
@@ -3227,10 +3231,13 @@ class ExamNameAjaxSearch(BaseHandler):
                                 (EE.level = 1 AND EE.parent_id IS NOT NULL)
                                 )
                             ) 
+                        OR (
+                                ET.search_name = ANY($2::text[])
+                            )
                         AND
-                        EE.ID != ANY($2::int[]);
+                        EE.ID != ANY($3::int[]);
                         ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, keyword, IDS_TO_SKIP)
+                    res = await connection.fetch(q, keyword, split_keyword, IDS_TO_SKIP)
             if res:
                 for match in res:
                     url = ""

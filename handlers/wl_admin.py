@@ -1264,41 +1264,124 @@ class SEO_L2PageTitleExamname(BaseHandler):
                     WHERE L2.level=2 %s
                     ''' % mod_optional_q
                 q_data = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.seo_page_title, L2.seo_exam_name
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.seo_page_title, L2.seo_exam_name, ARRAY_AGG(ET.display_name) AS tags
                     FROM eg_exams AS L2 
                     INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
+                    LEFT JOIN eg_exams_tag_mapping AS ETM ON ETM.exam_id = L2.ID
+                    LEFT JOIN eg_tags AS ET ON ET.ID = ETM.tag_id
                     WHERE L2.level=2 %s
+                    GROUP BY (L0.ID, L1.ID, L2.ID)
                     ORDER BY L0.popularity, L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, 50, offset)
                 count = await connection.fetchval(q_count, *optional_q_args)
                 res = await connection.fetch(q_data, *optional_q_args)
             DS = dict()
             DS['count'] = count
-            DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name']) for _ in res]
+            DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name'], _['tags']) for _ in res]
             self.write_api_response(DS)
 
     @userLevel6
     async def post(self):
-        seo_page_title = self.get_body_argument('seo_page_title', None)
-        seo_exam_name = self.get_body_argument('seo_exam_name', None)
-        l2_id = int(self.get_body_argument('l2_id'))
+        action = self.get_argument('action')
 
-        ###################################################
-        if seo_page_title:
-            attribute_name = 'seo_page_title'
-            attribute_value = seo_page_title
-        elif seo_exam_name:
-            attribute_name = 'seo_exam_name'
-            attribute_value = seo_exam_name
-        else:
-            return self.write_api_response("", False, "Missing expected argument")
+        if action == "save_exam_tag":       #When save tags from admin panel
+            response_ds = dict()
+            l2_id = int(self.get_body_argument('l2_id'))
+            tags = escape.json_decode(self.get_body_argument('tags'))
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_exams SET %s=$1 WHERE id=$2" % (attribute_name)
-                await connection.execute(q, attribute_value, l2_id)
-        self.write_api_response(1)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT ET.display_name 
+                        FROM eg_tags AS ET 
+                        INNER JOIN eg_exams_tag_mapping AS ETM ON ET.ID = ETM.tag_id 
+                        WHERE ETM.exam_id = $1
+                        '''
+                    mapped_tags = await connection.fetch(q , l2_id)
+
+                    removed_tags = []
+                    for mapped_tag in mapped_tags:
+                        if mapped_tag['display_name'] in tags:
+                            # remove from "tags array" if tag already available in eg_exams_tag_mapping table
+                            tags.remove(mapped_tag['display_name']) 
+                        else:
+                            # append in "removed_tags array" if tag deleted
+                            removed_tags.append(mapped_tag['display_name'])
+
+                    q = "SELECT display_name FROM eg_tags WHERE display_name = ANY($1::text[])"
+                    raw_saved_tags = await connection.fetch(q, tags)
+                    saved_tags = [(tag['display_name']) for tag in raw_saved_tags]
+
+                    new_tags = []
+                    for tag in tags:    # Get list of new tags
+                        if tag not in saved_tags:
+                            new_tags.append(tag)
+
+                    data = [(tag, tag.lower()) for tag in new_tags]
+                    if len(data):
+                        # create new tags in eg_tags table
+                        q = "INSERT INTO eg_tags (display_name, search_name) VALUES ($1, $2)"
+                        await connection.executemany(q, data)
+
+                    if len(tags):
+                        q = "SELECT ID FROM eg_tags WHERE display_name = ANY($1::text[])"
+                        tagids = await connection.fetch(q, tags)
+
+                        # create mapping for exam_id and tag_id
+                        data = [(tagid['id'] , l2_id) for tagid in tagids]
+                        q1 = "INSERT INTO eg_exams_tag_mapping (tag_id, exam_id) VALUES ($1, $2)"
+                        await connection.executemany(q1, data)
+
+                    if len(removed_tags):
+                        # delete mapping
+                        q = '''
+                            DELETE FROM eg_exams_tag_mapping AS ETM 
+                            WHERE tag_id = ANY(
+                                SELECT ID 
+                                FROM eg_tags AS ET 
+                                WHERE ET.display_name =  ANY($1::text[])) AND ETM.exam_id = $2
+                            '''
+                        await connection.execute(q, removed_tags, l2_id)
+
+            response_ds['status'] = True
+            response_ds['msg'] = "Tag Added."
+
+            self.write_api_response(response_ds)
+
+        elif action == "search_exam_tag":   # This action is used to search the tags from eg_tags table.
+            keyword = self.get_body_argument('keyword')+"%"
+
+            async with self.settings['pool'].acquire() as connection:
+                sql = "SELECT display_name FROM eg_tags WHERE search_name LIKE $1"
+                keyword_hints = await connection.fetch(sql , keyword.lower())
+
+            keywords = []
+            for name in keyword_hints:
+                keywords.append({"id":name['display_name'],"tag_name":name['display_name']})
+
+            self.write_api_response(keywords)
+
+        elif action == "submit_L2_exam_details":    #This action is used to save or update the exam details like Exam Name & Page Title.
+            seo_page_title = self.get_body_argument('seo_page_title', None)
+            seo_exam_name = self.get_body_argument('seo_exam_name', None)
+            l2_id = int(self.get_body_argument('l2_id'))
+
+            ###################################################
+            if seo_page_title:
+                attribute_name = 'seo_page_title'
+                attribute_value = seo_page_title
+            elif seo_exam_name:
+                attribute_name = 'seo_exam_name'
+                attribute_value = seo_exam_name
+            else:
+                return self.write_api_response("", False, "Missing expected argument")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_exams SET %s=$1 WHERE id=$2" % (attribute_name)
+                    await connection.execute(q, attribute_value, l2_id)
+            self.write_api_response(1)
 
 
 class AndroidAnalytics(BaseHandler):
