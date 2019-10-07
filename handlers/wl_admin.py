@@ -2353,6 +2353,7 @@ class HomePage(BaseHandler):
             'exam_count': 0,
             'total_earnings': 0,
             'exam_distribution': None,
+            'user_test_attempted': None,
             'signup_distribution': None,
             'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
             'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
@@ -2458,6 +2459,38 @@ class HomePage(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['free_tests_attempted_distribution'] = [(_['exam_name'], _['device_name'], _['count']) for _ in resp]
+
+        if action in ['user_test_attempted', 'all']:
+            local_resp_ds = {
+                'date_unit': None,
+                'data': []
+            }
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT MIN(date_submitted) AS from_date, MAX(date_submitted) AS to_date
+                    FROM eg_%s_user_report
+                    WHERE date_submitted BETWEEN $1 AND $2;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, datetime_start, datetime_end)
+                if res['from_date'] and res['to_date']:
+                    # Get data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [res['from_date'], res['to_date']])
+                    q = '''
+                        SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, DATE_TRUNC('%s', UR.date_submitted at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
+                        FROM eg_%s_user_report AS UR
+                        INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                        INNER JOIN eg_sections AS L3 ON L3.ID=L4.parent_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                        WHERE UR.date_submitted BETWEEN $1 AND $2
+                        GROUP BY L1.ID, L2.ID, truncated_date
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    resp = await connection.fetch(q, res['from_date'], res['to_date'])
+                    local_resp_ds['data'] = [(_['l1_name'], _['l2_name'], _['truncated_date'], _['count']) for _ in resp]
+                    local_resp_ds['date_unit'] = date_unit
+            response_ds['user_test_attempted'] = local_resp_ds
 
         self.write_api_response(response_ds)
 
