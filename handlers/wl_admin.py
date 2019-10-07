@@ -1337,9 +1337,9 @@ class AndroidAnalytics(BaseHandler):
                 q = '''
                     SELECT MIN(LAST_UPDATED_TABLE.last_updated_date) FROM (
                         SELECT MAX(date_created) AS last_updated_date
-                        FROM eg_googleplay_android_apps_insight
+                        FROM eg_android_app_package_insights
                         WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2
-                        GROUP BY android_app_id
+                        GROUP BY app_package_id
                     ) AS LAST_UPDATED_TABLE;
                     '''
                 earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
@@ -1353,47 +1353,51 @@ class AndroidAnalytics(BaseHandler):
                 if chart_type == 'bar_graph' and earliest_last_update:
                     # Extract user install insight of all apps in given timeframe
                     q = '''
-                        SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs
-                        FROM eg_googleplay_android_apps AS APP
-                        INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
+                        SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs
+                        FROM eg_android_app_packages AS APP
+                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
                         WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
                         GROUP BY APP.ID;
                         '''
                     results_user_installs = await connection.fetch(q, datetime_start, earliest_last_update)
-                    response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
+                    response_ds['user_installs'] = [(_['package_name'], _['user_installs']) for _ in results_user_installs]
                     # Extract user signup of all apps in given timeframe
                     q = '''
-                        SELECT xda_device, COUNT(1) AS user_signups
+                        SELECT APP.package_name, COUNT(1) AS user_signups
                         FROM eg_%s_users AS EU
+                        INNER JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
+                        INNER JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                         WHERE date_created BETWEEN $1 AND $2
-                        GROUP BY xda_device;
+                        GROUP BY APP.ID;
                         ''' % (self.eg_hosttable_prefix)
                     results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
-                    response_ds['user_signups'] = [(_['xda_device'], _['user_signups']) for _ in results_user_signup]
+                    response_ds['user_signups'] = [(_['package_name'], _['user_signups']) for _ in results_user_signup]
                     response_ds['earliest_last_update'] = str(earliest_last_update)
 
                 elif chart_type == 'line_graph' and earliest_last_update:
                     date_unit = getDateUnitUsingDaysgap(None, [datetime_start, earliest_last_update])
                     # Extract user install insight of all apps in given timeframe
                     q = '''
-                        SELECT APP.android_package_name, SUM(APPI.daily_user_installs) AS user_installs, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
-                        FROM eg_googleplay_android_apps AS APP
-                        INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
+                        SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                        FROM eg_android_app_packages AS APP
+                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
                         WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
                         GROUP BY (APP.ID, truncated_date)
                         ORDER BY truncated_date;
                         ''' % date_unit
                     res = await connection.fetch(q, datetime_start, earliest_last_update)
-                    response_ds['user_installs'] = [(_['android_package_name'], _['truncated_date'], _['user_installs']) for _ in res]
+                    response_ds['user_installs'] = [(_['package_name'], _['truncated_date'], _['user_installs']) for _ in res]
                     # Extract user signup of all apps in given timeframe
                     q = '''
-                        SELECT xda_device, COUNT(1) AS user_signups, date_trunc('%s', EU.date_created at time zone '-05:30')::TEXT AS truncated_date
+                        SELECT APP.package_name, COUNT(1) AS user_signups, date_trunc('%s', EU.date_created at time zone '-05:30')::TEXT AS truncated_date
                         FROM eg_%s_users AS EU
-                        WHERE date_created BETWEEN $1 AND $2
-                        GROUP BY xda_device, truncated_date;
+                        INNER JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
+                        INNER JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        WHERE EU.date_created BETWEEN $1 AND $2
+                        GROUP BY (APP.ID, truncated_date);
                         ''' % (date_unit, self.eg_hosttable_prefix)
                     results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
-                    response_ds['user_signups'] = [(_['xda_device'], _['truncated_date'], _['user_signups']) for _ in results_user_signup]
+                    response_ds['user_signups'] = [(_['package_name'], _['truncated_date'], _['user_signups']) for _ in results_user_signup]
                     response_ds['earliest_last_update'] = str(earliest_last_update)
                     response_ds['date_unit'] = date_unit
                 global_response_ds['signup_install_graph'] = response_ds
@@ -1407,20 +1411,20 @@ class AndroidAnalytics(BaseHandler):
                     'earliest_last_update': None,
                 }
                 q = '''
-                    SELECT APP.android_package_name, SUM(APPI.daily_crash_count) AS crash_count,  date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
-                    FROM eg_googleplay_android_apps AS APP
-                    INNER JOIN eg_googleplay_android_apps_insight AS APPI ON APP.ID=APPI.android_app_id
+                    SELECT APP.package_name, SUM(APPI.daily_crash_count) AS crash_count, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                    FROM eg_android_app_packages AS APP
+                    INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
                     WHERE APPI.daily_crash_count IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
-                    GROUP BY (APP.ID, truncated_date) 
+                    GROUP BY (APP.ID, truncated_date)
                     ORDER BY truncated_date;
                     ''' % date_unit
                 results = await connection.fetch(q, datetime_start, datetime_end)
 
                 # Get earliest last update time
-                q = "SELECT MAX(date_created)::TEXT FROM eg_googleplay_android_apps_insight WHERE date_created BETWEEN $1 AND $2;"
+                q = "SELECT MAX(date_created)::TEXT FROM eg_android_app_package_insights WHERE date_created BETWEEN $1 AND $2;"
                 earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
 
-                response_ds['app_crash_data'] = [[_['android_package_name'], _['truncated_date'], _['crash_count']] for _ in results]
+                response_ds['app_crash_data'] = [[_['package_name'], _['truncated_date'], _['crash_count']] for _ in results]
                 response_ds['earliest_last_update'] = earliest_last_update
             global_response_ds['app_crash_graph'] = response_ds
 
