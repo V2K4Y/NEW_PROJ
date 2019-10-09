@@ -56,7 +56,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1018, 1018],                   # Mega package 90 days
                     [1164, 1164],                   # Specimen Copy
                     [1270, 1272],                   # Prestigious 90 days
-                    [1488, 1490]                    # Normal L0
+                    [1488, 1490],                   # Normal L0
+                    [1556, 2114]                    # Complimentary packages with 4 days validity
             ]
         },
         # Shortnotes
