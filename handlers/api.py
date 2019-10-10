@@ -1989,28 +1989,35 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
         email_r = await self.sanitize_input(self.get_body_argument('email'))
         idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
         
-        FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
-        FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
-        # Get FB app_id and app_secret from database
+        # saving email in lower format
+        email_r = email_r.lower()
+
+        '''
+        Extract FB client credentials based on request origin device. If the request originates from:
+            1. Andorid  : Get the app package specific version of FB app id and secret from table "eg_android_app_packages"
+            2. Web      : Get the website version of stored FB credentials
+        '''
         async with self.settings['pool'].acquire() as connection:
-            # Get the device data to fetch the package name of the app
             xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
             android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
 
             if android_package_version_id is not None:
-                q ='''
+                # FB credentials for android app while registering app
+                q = '''
                     SELECT social_signin_credentials
                     FROM eg_android_app_packages AS EAAP
                     INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
                     WHERE EAAPV.ID=$1
                     '''
-                res = await connection.fetchval(q, int(android_package_version_id))
-                if res:
-                    social_sign_data = escape.json_decode(res)
-                    FB_ID = social_sign_data['fb_app_id']
-                    FB_SECRET = social_sign_data['fb_app_secret']
-        # saving email in lower format
-        email_r = email_r.lower()
+                social_signin_credentials = await connection.fetchval(q, android_package_version_id)
+                social_signin_credentials = escape.json_decode(social_signin_credentials)
+                if social_signin_credentials and social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
+                    FB_ID = social_signin_credentials['fb_app_id']
+                    FB_SECRET = social_signin_credentials['fb_app_secret']
+            else:
+                # FB credentials for web set from wl_admim
+                FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+                FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
 
         # Ensure token authenticity with back-end server
         params = dict()
@@ -3436,21 +3443,26 @@ class SocialSigninCredentials(BaseHandler):
     async def get(self):
         response_ds = dict()
         async with self.settings['pool'].acquire() as connection:
-            # Get the device data to fetch the package name of the app
+            # Get the xda_device_ids_ds from request header
             xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
             android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
 
+            # If the device is recognized get the social login credentials registered with it
             if android_package_version_id is not None:
-                q ='''
+                q = '''
                     SELECT social_signin_credentials
                     FROM eg_android_app_packages AS EAAP
                     INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
                     WHERE EAAPV.ID=$1
                     '''
-                res = await connection.fetchval(q, int(android_package_version_id))
-                if res:
-                    social_sign_data = escape.json_decode(res)
-                    response_ds['google_client_id'] = social_sign_data.get('google_client_id')
-                    response_ds['fb_app_id'] = social_sign_data.get('fb_app_id')
+                social_signin_credentials = await connection.fetchval(q, android_package_version_id)
+                social_signin_credentials = escape.json_decode(social_signin_credentials)
+
+                # The idea of "response_ds" is very critical with following idea and should be ensured.
+                # If the value of the key is "None" / empty, then the key shouldn't be sent to the app
+                if social_signin_credentials and social_signin_credentials.get('google_client_id'):
+                    response_ds['google_client_id'] = social_signin_credentials['google_client_id']
+                if social_signin_credentials and social_signin_credentials.get('fb_app_id'):
+                    response_ds['fb_app_id'] = social_signin_credentials['fb_app_id']
 
         return self.write_api_response(response_ds)
