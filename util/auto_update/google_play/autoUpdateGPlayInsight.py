@@ -55,6 +55,8 @@ ANDROID_BUCKET_IDS = OrderedDict((
     ('android3@edugorilla.org',  'pubsite_prod_8933876543153055702'),
     ('android4@edugorilla.org',  'pubsite_prod_8289385629146726672'),
     ('android5@edugorilla.org',  'pubsite_prod_7927921140104315807'),
+    ('android6@edugorilla.org',  'pubsite_prod_8739965022471755293'),
+    ('android8@edugorilla.org',  'pubsite_prod_5183732136118116267'),
     ('developer@edugorilla.com', 'pubsite_prod_rev_04030663689129646551')
 ))
 
