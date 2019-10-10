@@ -611,7 +611,7 @@ function updateGlobalPieChartDataset(api_response) {
         var data_grouped_by_exam = {};
         var total = 0;
         $.each(data, function(idx, node) {
-            var platform = node[0].trim();
+            var platform = node[1].trim();
             if(platform == UNKNOWN_DEVICE) return;
             platform = getNiceName(platform);
 
