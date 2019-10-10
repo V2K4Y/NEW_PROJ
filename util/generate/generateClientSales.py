@@ -67,7 +67,7 @@ async def perClient(connection, wl_client_id, client_domain):
     my_month = lambda x: datetime_UTC_ToLocal(x['date_created']).strftime('%b_%Y')
     safe_filename = lambda x: "".join([_ for _ in x if _.isalpha() or _.isdigit() or _==' ' or _ == '.']).rstrip()
 
-    overall_total, gst_total, gateway_charges_total, revenue_settlement_total = 0, 0, 0, 0
+    overall_total = 0
     last_month, month_wise = None, OrderedDict()
 
     for res in results:
@@ -79,6 +79,9 @@ async def perClient(connection, wl_client_id, client_domain):
         if last_month != curr_month:
             month_wise[my_month(res)] = {
                 'total': 0,
+                'gst_total': 0,
+                'gateway_charges_total': 0,
+                'revenue_settlement_total': 0,
                 'data': []
             }
         month_wise[curr_month]['data'].append([
@@ -95,11 +98,12 @@ async def perClient(connection, wl_client_id, client_domain):
             revenue_settlement
         ])
         month_wise[curr_month]['total'] += res['amount']
+        month_wise[curr_month]['gst_total'] += gst
+        month_wise[curr_month]['gateway_charges_total'] += gateway_charges
+        month_wise[curr_month]['revenue_settlement_total'] += revenue_settlement
+
         last_month = curr_month
         overall_total += res['amount']
-        gst_total += gst
-        gateway_charges_total += gateway_charges
-        revenue_settlement_total += revenue_settlement
 
     if overall_total == 0:
         return
@@ -115,7 +119,7 @@ async def perClient(connection, wl_client_id, client_domain):
             writer = csv.writer(f, lineterminator='\n')
             writer.writerow(['user_name', 'user_phone', 'package_name', 'amount', 'transaction_date', 'payment_gateway', 'gateway_txnid', '', 'GST (18%)', 'Gateway Charges (2%)', 'Revenue Settlement (50%)'])
             writer.writerows(value['data'])
-            writer.writerows([[], ['', '', 'Total', value['total'], '', '', '', '', gst_total, gateway_charges_total, revenue_settlement_total]])
+            writer.writerows([[], ['', '', 'Total', value['total'], '', '', '', '', value['gst_total'], value['gateway_charges_total'], value['revenue_settlement_total']]])
         prefix += 1
         with open('%s/%s' % (folder_path, summary_filename), 'a') as f:
             f.write("%s - %s\n" % (month, value['total']))
