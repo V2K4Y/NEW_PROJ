@@ -1183,6 +1183,8 @@ Column definitions:
                                       NULL CONSTRAINT : Allow it to update data from the google play console for which the origin_wl_id cannot be known.
                                                         Its value will be updated when the entry for the android package will be created in any table which are refrencing 
                                                         the "eg_android_packages" for the package_name.
+    • social_signin_credientials    : Google and Facebook credientials in JSON formate and the structure should be this type
+                                      {"google_client_id": "", "fb_app_id": "", "fb_app_secret": ""}
 Android package are of 3 types:
     • Whitelabel app    : code 0
 ‌    • L2 App            : code 1
@@ -1195,6 +1197,7 @@ CREATE TABLE eg_android_app_packages (
     package_name TEXT UNIQUE NOT NULL,
     origin_wl_id INTEGER,
     package_type NUMERIC(1),
+    social_signin_credentials JSONB,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
