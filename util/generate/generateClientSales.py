@@ -39,11 +39,11 @@ def datetime_Readable(datetime_object):
 def datetime_UTC_ToLocal(utc_time):
     return utc_time.astimezone(tz=tz.gettz('Asia/Kolkata'))
 
-def calculateGST(amount):
+def reduceGSTCharge(amount):
     # GST Charges: 18% of amount
     return amount - (amount * 0.18)
 
-def calculateGateWayCharges(amount):
+def reduceGatewayCharge(amount):
     # GateWay Charges: 2% of amount
     return amount - (amount * 0.02)
 
@@ -72,9 +72,11 @@ async def perClient(connection, wl_client_id, client_domain):
 
     for res in results:
         curr_month = my_month(res)
-        gst = calculateGST(res['amount'])
-        gateway_charges = calculateGateWayCharges(gst)
-        revenue_settlement = calculateRevenueSettlement(gateway_charges)
+
+        amount_0 = res['amount']
+        amount_1 = reduceGatewayCharge(amount_0)
+        amount_2 = reduceGSTCharge(amount_1)
+        amount_3 = calculateRevenueSettlement(amount_2)
 
         if last_month != curr_month:
             month_wise[my_month(res)] = {
@@ -88,19 +90,19 @@ async def perClient(connection, wl_client_id, client_domain):
             res['user_name'],
             res['user_phone'],
             res['pack_name'],
-            res['amount'],
+            amount_0,
             datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
             GATEWAYTYPE_FULLNAMES[res['gateway_type']],
             res['gateway_txnid'],
             '',
-            gst,
-            gateway_charges,
-            revenue_settlement
+            amount_1,
+            amount_2,
+            amount_3
         ])
-        month_wise[curr_month]['total'] += res['amount']
-        month_wise[curr_month]['gst_total'] += gst
-        month_wise[curr_month]['gateway_charges_total'] += gateway_charges
-        month_wise[curr_month]['revenue_settlement_total'] += revenue_settlement
+        month_wise[curr_month]['total'] += amount_0
+        month_wise[curr_month]['gateway_charges_total'] += amount_1
+        month_wise[curr_month]['gst_total'] += amount_2
+        month_wise[curr_month]['revenue_settlement_total'] += amount_3
 
         last_month = curr_month
         overall_total += res['amount']
@@ -117,9 +119,9 @@ async def perClient(connection, wl_client_id, client_domain):
             continue
         with open('%s/%s. %s.csv' % (folder_path, '{0:0>2}'.format(prefix), month), 'w') as f:
             writer = csv.writer(f, lineterminator='\n')
-            writer.writerow(['user_name', 'user_phone', 'package_name', 'amount', 'transaction_date', 'payment_gateway', 'gateway_txnid', '', 'GST (18%)', 'Gateway Charges (2%)', 'Revenue Settlement (50%)'])
+            writer.writerow(['user_name', 'user_phone', 'package_name', 'amount', 'transaction_date', 'payment_gateway', 'gateway_txnid', '', 'Gateway Charges (2%)', 'GST (18%)', 'Revenue Settlement (50%)'])
             writer.writerows(value['data'])
-            writer.writerows([[], ['', '', 'Total', value['total'], '', '', '', '', value['gst_total'], value['gateway_charges_total'], value['revenue_settlement_total']]])
+            writer.writerows([[], ['', '', 'Total', value['total'], '', '', '', '', value['gateway_charges_total'], value['gst_total'], value['revenue_settlement_total']]])
         prefix += 1
         with open('%s/%s' % (folder_path, summary_filename), 'a') as f:
             f.write("%s - %s\n" % (month, value['total']))
