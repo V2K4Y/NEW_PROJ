@@ -258,6 +258,7 @@ class EC_L3(BaseHandler):
         if not L2_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L2_id = int(L2_id)
+        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
 
         data = {
             'name': '',
@@ -283,18 +284,12 @@ class EC_L3(BaseHandler):
                 q = '''
                 SELECT x1.tests_available::INTEGER, x2.tests_taken::INTEGER, x3.total_users::INTEGER FROM
                     (
-                        SELECT SUM(L5.total) AS tests_available
+                        SELECT COUNT(1) AS tests_available
                         FROM eg_sections AS L4
                         INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                        INNER JOIN(
-                            SELECT ET.section_id, COUNT(*) AS total
-                            FROM eg_tests AS ET
-                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                            WHERE ETM.visible = true
-                            GROUP BY ET.section_id
-                        ) AS L5 ON L4.ID = L5.section_id
-                        WHERE L4.exam_id = $1
-                        GROUP BY L4.exam_id
+                        INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                        WHERE ETM.visible=true AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
                     ) AS x1,
                     (
                         SELECT SUM(test_submitted_count) AS tests_taken
@@ -312,7 +307,7 @@ class EC_L3(BaseHandler):
                     ) AS x2,
                     (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res_stat = await connection.fetchrow(q, L2_id)
+                res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
                 if res_stat is None:
                     # This happens when the L2 is newly created and we don't have any L5s listed in it.
                     stat = [0, 0, 0]
