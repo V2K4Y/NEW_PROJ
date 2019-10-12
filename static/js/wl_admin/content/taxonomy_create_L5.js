@@ -170,11 +170,42 @@ function submitCheck() {
     if ($('#enable_optional_sec').prop("checked")) {
         $('#mn_non_comp').prop('required', true);
         $('#mx_non_comp').prop('required', true);
+        var mn_non_comp = parseInt($('#mn_non_comp').val() || 0);
+        var mx_non_comp = parseInt($('#mx_non_comp').val() || 0);
+        if(mn_non_comp > SEC_COUNT) {
+            generateAlert(false, "Minimum non compulsory sections can not exceed total sections");
+            $('#mn_non_comp').focus();
+            return;
+        }
+        if(mx_non_comp > SEC_COUNT) {
+            generateAlert(false, "Maximum non compulsory sections can not exceed total sections");
+            $('#mx_non_comp').focus();
+            return;
+        }
+        if(mn_non_comp > mx_non_comp) {
+            generateAlert(false, "Maximum non compulsory sections can not exceed minimum non compulsory sections");
+            $('#mx_non_comp').focus();
+            return;
+        }
     }
+
     if ( !$('form')[0].checkValidity() ) {
         $("form input[type='submit']").click();
         $('html, body').animate({scrollTop: '0px'}, 500);
     } else {
         $('#submitModal').modal("show");
     }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
