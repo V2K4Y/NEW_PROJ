@@ -39,13 +39,13 @@ def datetime_Readable(datetime_object):
 def datetime_UTC_ToLocal(utc_time):
     return utc_time.astimezone(tz=tz.gettz('Asia/Kolkata'))
 
-def reduceGSTCharge(amount):
+def getGSTCharge(amount):
     # GST Charges: 18% of amount
-    return amount - (amount * 0.18)
+    return amount - (amount / 1.18)
 
-def reduceGatewayCharge(amount):
+def getGatewayCharge(amount):
     # GateWay Charges: 2% of amount
-    return amount - (amount * 0.02)
+    return amount * 0.02
 
 def calculateRevenueSettlement(amount):
     # Revenue Settlement Charges: 50% of amount
@@ -73,60 +73,77 @@ async def perClient(connection, wl_client_id, client_domain):
     for res in results:
         curr_month = my_month(res)
 
-        amount_0 = res['amount']
-        amount_1 = reduceGatewayCharge(amount_0)
-        amount_2 = reduceGSTCharge(amount_1)
-        amount_3 = calculateRevenueSettlement(amount_2)
+        gst_charge                      = getGSTCharge(res['amount'])
+        gateway_charge                  = getGatewayCharge(res['amount'])
+        overall_revenue                 = res['amount'] - gst_charge - gateway_charge
+        client_revenue                  = overall_revenue / 2
+        client_gst                      = 0.18*client_revenue
+        client_revenue_with_gst_invoice = client_revenue + client_gst
 
         if last_month != curr_month:
-            month_wise[my_month(res)] = {
-                'total': 0,
-                'gst_total': 0,
-                'gateway_charges_total': 0,
-                'revenue_settlement_total': 0,
-                'data': []
-            }
-        month_wise[curr_month]['data'].append([
+            month_wise[my_month(res)] = []
+
+        month_wise[curr_month].append([
             res['user_name'],
             res['user_phone'],
             res['pack_name'],
-            amount_0,
             datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
             GATEWAYTYPE_FULLNAMES[res['gateway_type']],
             res['gateway_txnid'],
+            res['amount'],
             '',
-            amount_1,
-            amount_2,
-            amount_3
+            gateway_charge,
+            gst_charge,
+            overall_revenue,
+            client_revenue,
+            client_gst,
+            client_revenue_with_gst_invoice
         ])
-        month_wise[curr_month]['total'] += amount_0
-        month_wise[curr_month]['gateway_charges_total'] += amount_1
-        month_wise[curr_month]['gst_total'] += amount_2
-        month_wise[curr_month]['revenue_settlement_total'] += amount_3
 
         last_month = curr_month
         overall_total += res['amount']
 
+    # We don't wan't to generate financial data for clients with no revenue
     if overall_total == 0:
         return
 
     folder_path = "%s/%s" % (BASE_FOLDER, safe_filename(client_domain))
     summary_filename = 'summary.txt'
     os.mkdir(folder_path)
+    total_ds_in_summary = [0, 0]
     prefix = 1
-    for month, value in month_wise.items():
-        if value['total'] == 0:
+    for month, rows_data in month_wise.items():
+        #########################################################################
+        total_sales                     = sum(map(lambda row: row[6], rows_data))
+        total_gateway_charges           = sum(map(lambda row: row[8], rows_data))
+        total_gst_charges               = sum(map(lambda row: row[9], rows_data))
+        total_revenue                   = sum(map(lambda row: row[10], rows_data))
+        total_client_revenue            = sum(map(lambda row: row[11], rows_data))
+        total_client_gst                = sum(map(lambda row: row[12], rows_data))
+        total_client_revenue_with_gst   = sum(map(lambda row: row[13], rows_data))
+        #########################################################################
+        # We don't wan't to generate financial data for month with no sales
+        if total_sales == 0:
             continue
+
         with open('%s/%s. %s.csv' % (folder_path, '{0:0>2}'.format(prefix), month), 'w') as f:
             writer = csv.writer(f, lineterminator='\n')
-            writer.writerow(['user_name', 'user_phone', 'package_name', 'amount', 'transaction_date', 'payment_gateway', 'gateway_txnid', '', 'Gateway Charges (2%)', 'GST (18%)', 'Revenue Settlement (50%)'])
-            writer.writerows(value['data'])
-            writer.writerows([[], ['', '', 'Total', value['total'], '', '', '', '', value['gateway_charges_total'], value['gst_total'], value['revenue_settlement_total']]])
-        prefix += 1
+            writer.writerow(['user_name', 'user_phone', 'package_name', 'transaction_date', 'payment_gateway', 'gateway_txnid', 'amount', '', 'Gateway Charges (2%)', 'GST (18%)', 'Total Revenue', 'Client Revenue (50%)', 'Extra Client GST', 'Client Revenue with GST Invoice'])
+            writer.writerows(rows_data)
+            writer.writerows([[], ['', '', '', '', '', 'Total', total_sales, '', total_gateway_charges, total_gst_charges, total_revenue, total_client_revenue, total_client_gst, total_client_revenue_with_gst]])
+
         with open('%s/%s' % (folder_path, summary_filename), 'a') as f:
-            f.write("%s - %s\n" % (month, value['total']))
+            if prefix == 1:
+                f.write("{0:<15} {1:<25} {2:<25}\n\n".format("MONTH", "TOTAL CLIENT REVENUE", "TOTAL CLIENT REVENUE + GST"))
+            f.write("{0:<15} {1:<25} {2:<25}\n".format(month, total_client_revenue, total_client_revenue_with_gst))
+
+        total_ds_in_summary[0] += total_client_revenue
+        total_ds_in_summary[1] += total_client_revenue_with_gst
+        prefix += 1
+
     with open('%s/%s' % (folder_path, summary_filename), 'a') as f:
-        f.write("\nTotal: %s" % overall_total)
+        f.write("\n{0:<15} {1:<25} {2:<25}".format("TOTAL", total_ds_in_summary[0], total_ds_in_summary[1]))
+
 
 async def main():
     list(map(lambda x: rmtree(x), glob.glob("%s/*" % BASE_FOLDER)))
@@ -138,6 +155,7 @@ async def main():
             for wlc in wl_clients:
                 print('>> Calculating for client:', wlc['domain'])
                 await perClient(connection, wlc['id'], wlc['domain'])
+
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
