@@ -7,28 +7,19 @@ function init() {
     updateModalGroupDropdown();
 }
 
-function updateCard1(page_id = null, user = null) {
+function updateCard1(page_id = 1, user = null) {
     // Hiding Bulk Update Button and Multi_update_button during pagination call
     $('#multi_update_button').fadeOut(500);
     $('#bulk_update').fadeIn(500);
     // Fills the Users table with groups and action
     var html = "";
-    var ext = "";
-    if (user == null && page_id == null) {
-        ext = "";
+    var request_ds = {
+        'user': user,
+        'page': page_id
     }
-    else if (user == null) {
-        ext = "page="+page_id;
-    }
-    else if (page_id == null) {
-        ext = "page="+user;
-    }
-    else if (user != null && page_id != null) {
-        ext = "page="+page_id+"&user="+user;
-    }
-    var url = "/api/v1/wl_admin/classroom_assist/users?" + ext;
-    var current_page = page_id ? page_id : 1;
-    $.getJSON(url, function(resp) {
+    var url = "/wl_admin/classroom_assist/users?action=get_user_details";
+    var current_page = page_id;
+    $.get(url, request_ds, function(resp) {
         var json_data = resp.result.data;
         if (json_data.user_count) {
             var count = 0;
@@ -96,6 +87,7 @@ function updateCard1(page_id = null, user = null) {
     });
 }
 
+
 function updateModalGroupDropdown() {
     // Filling group dropdown
     var url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
@@ -128,11 +120,11 @@ function addGroupToUser(bulk_update) {
         $('#group_id').val($('#st_group').val());
         if(bulk_update) {
             // bulk_update is used to differentiate single And multiple update of group to users
-            var url = "/api/v1/wl_admin/classroom_assist/users?action=bulk_update";
+            var url = "/wl_admin/classroom_assist/users?action=bulk_update";
         } else {
             // Update the group for particular student
             $('#user_id').val($('#modal_user_id').val());
-            var url = "/api/v1/wl_admin/classroom_assist/users?action=grp_add";
+            var url = "/wl_admin/classroom_assist/users?action=grp_add";
         }
         var formData = new FormData($('#form_1')[0] );
         $.ajax({
@@ -172,7 +164,7 @@ function modalUpdateForUserGroupEdit(obj) {
     var user_name = $(obj).parent().parent().find('td:eq(2)').html();
     $('#modal_user_id').val(user_id);
     $('.modal .modal-title').html(`Edit Batch for <u>${user_name}</u>`);
-    var url = "/api/v1/wl_admin/classroom_assist/users?user_id=" + user_id;
+    var url = `/wl_admin/classroom_assist/users?action=get_user_detail_by_user_id&user_id=${user_id}`;
     var html = ""
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
@@ -218,7 +210,7 @@ function modalUpdateForUserGroupEdit(obj) {
 function deleteGroup(group_id){
     // for delete particular student from group
     var user_id = $('#modal_user_id').val();
-    var url = "/api/v1/wl_admin/classroom_assist/users?action=grp_del";
+    var url = "/wl_admin/classroom_assist/users?action=grp_del";
     var formData = new FormData();
     formData.append('user_id', user_id);
     formData.append('group_id', group_id);
