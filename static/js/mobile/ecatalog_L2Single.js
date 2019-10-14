@@ -124,7 +124,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.quest_paper_tab_clientWidth = "";
 	$scope.quest_paper_tab_button = false;
 	$scope.quest_paper_tab_l_button = false;
-	$scope.quest_paper_tab_r_button = true;
+	$scope.quest_paper_tab_r_button = false;
 	$scope.scrollClickName = "";
 	$scope.ft_allow_package_l5_test_limit = false;
 	$scope.normal_test_count_pack = 0;
@@ -543,6 +543,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
 				}
 			});
+			$timeout(function(){
+				$scope.quest_paper_tab_r_button = true;
+			}, 500);
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);

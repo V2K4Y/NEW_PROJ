@@ -56,6 +56,10 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 $('header').css('margin-bottom', "150px");
             }
         }
+        else {
+            $('.mob_ts_Phone_modal').css('top', '48%');
+            $('.MobTs_Promo_code').css('top', '48%');
+        }
         $('.app_TextClose').click(function (event) {
             event.preventDefault();
             $('.mob_app_Div').hide();
