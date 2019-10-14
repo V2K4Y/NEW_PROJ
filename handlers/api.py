@@ -2462,7 +2462,11 @@ class OfflineModePrePayment(BaseHandler):
                 '''
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = "INSERT INTO eg_%s_offline_payment_session (user_id, coupon_id, package_id, txnid, amount, status, pay_type, full_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                        q = '''
+                            INSERT INTO eg_%s_offline_payment_session
+                                (user_id, coupon_id, package_id, txnid, amount, status, pay_type, full_address)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                            ''' % self.eg_hosttable_prefix
                         await connection.execute(q, self.current_user, coupon_id, package['id'], txnid, final_amount, 0, pay_type, escape.json_encode(full_address))
                 self.write_api_response({'txnid': txnid})
             else:
@@ -2579,7 +2583,11 @@ class PaymentHandler(BaseHandler):
                 async with connection.transaction():
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
                     # Update "eg_payment_temp_session"
-                    q = "INSERT INTO eg_%s_payment_temp_session (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                    q = '''
+                        INSERT INTO eg_%s_payment_temp_session
+                            (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                        ''' % self.eg_hosttable_prefix
                     await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     if gateway_type != '-':
                         # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
@@ -2989,9 +2997,8 @@ class PaypalPostPayment(BaseHandler):
         basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
         # Get txnid from payment_temp_session table
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT txnid FROM eg_%s_payment_temp_session WHERE gateway_txnid = $1" % self.eg_hosttable_prefix
-                txn = await connection.fetchrow(q, order_id)
+            q = "SELECT txnid FROM eg_%s_payment_temp_session WHERE gateway_txnid = $1" % self.eg_hosttable_prefix
+            txn = await connection.fetchrow(q, order_id)
         headers = {
             'Content-Type': 'application/x-www-form-urlencoded',
             'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
@@ -3150,7 +3157,12 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
-                q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING ID;" % eg_hosttable_prefix
+                q = '''
+                    INSERT INTO eg_%s_payment_transactions
+                        (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, android_app_package_version_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                    RETURNING ID;
+                    ''' % eg_hosttable_prefix
                 transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['xda_device_id'], temp_session['android_app_package_version_id'])
                 # Update coupon used count
                 q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % eg_hosttable_prefix
@@ -3241,16 +3253,7 @@ class ExamNameAjaxSearch(BaseHandler):
                         SELECT EE.ID, EE.exam_name, EE.level
                         FROM eg_exams AS EE
                         INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
-                        WHERE (
-                            EE.exam_name ILIKE $1
-                            AND ( 
-                                (EE.level  <> 1) 
-                                OR
-                                (EE.level = 1 AND EE.parent_id IS NOT NULL)
-                                )
-                            ) 
-                        AND
-                        EE.ID != ANY($2::int[]);
+                        WHERE EE.exam_name ILIKE $1 AND (EE.level <> 1 OR (EE.level=1 AND EE.parent_id IS NOT NULL)) AND EE.ID != ANY($2::int[]);
                         ''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, keyword, IDS_TO_SKIP)
             if res:
@@ -3419,14 +3422,14 @@ class CurrentAffair(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT id, title, content, date_created
+                SELECT id, title, content, date_created::TEXT
                 FROM eg_current_affairs
                 WHERE origin_wl_id=$1
                 GROUP BY id
                 ORDER BY date_created DESC LIMIT 10;
                 '''
             res = await connection.fetch(q, self.eg_hosttable_prefix)
-        data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
+        data = [[x['id'], x['title'], x['content'], x['date_created']] for x in res]
         self.write_api_response(data)
 
 
