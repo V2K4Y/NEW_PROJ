@@ -109,10 +109,6 @@ class ClassroomAssistCreateUser(BaseHandler):
     def get(self):
         self.render("wl_admin/classroom_assist/create_user.html", rdata=self.eg_hosttable_meta)
 
-class ClassroomAssistSchedules(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/classroom_assist/schedules.html", rdata=self.eg_hosttable_meta)
 
 class ClassroomAssistGroups(BaseHandler):
     @userLevel5
@@ -1700,110 +1696,106 @@ class ajaxClassroomCreateUser(BaseHandler):
         return self.write_api_response(1)
 
 
-class ajaxClassroomSchedules(BaseHandler):
+class ClassroomAssistSchedules(BaseHandler):
     @userLevel5
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/classroom_assist/schedules.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'sch_get':
-            sch_id = self.get_argument('sch_id', None)
-            if sch_id is None:
-                # Useful to get a general list of all test schedules on page load
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = '''
-                            SELECT TS.id AS sch_id, TS.name as sch_name, TS.description AS sch_descr, TS.sch_start, TS.sch_end,
-                                   UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
-                            FROM eg_%s_test_schedules AS TS
-                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
-                            ORDER BY TS.sch_start, TS.sch_end;
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                        res = await connection.fetch(q)
-                DS = [[data['grp_id'], data['grp_name'], data['grp_descr'], data['sch_id'], data['sch_name'], data['sch_descr'], str(data['sch_start']), str(data['sch_end'])] for data in res]
-                self.write_api_response(DS)
-            else:
-                # Get specific schedule details to be edited
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = '''
-                            SELECT TS.name as sch_name, TS.description, TS.sch_start, TS.sch_end,
-                                   TS.user_group_id, UG.name AS group_name, TSL5M.l5_id, L5.test_name
-                            FROM eg_%s_test_schedules AS TS
-                            INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
-                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
-                            INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
-                            WHERE TS.id = $1
-                            ORDER BY TS.sch_start, TS.sch_end;
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                        res = await connection.fetch(q, int(sch_id))
-                DS = [
-                    res[0]['sch_name'],
-                    res[0]['description'],
-                    str(res[0]['sch_start']),
-                    str(res[0]['sch_end']),
-                    res[0]['user_group_id'],
-                    res[0]['group_name'],
-                    [],                         # L5_ids
-                    []                          # L5 names
-                ]
-                for data in res:
-                    DS[6].append(data['l5_id'])
-                    DS[7].append(data['test_name'])
-                self.write_api_response(DS)
+        if action == 'get_all_schedules':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT TS.id AS sch_id, TS.name AS sch_name, TS.description AS sch_descr, TS.sch_start::TEXT, TS.sch_end::TEXT, UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
+                    FROM eg_%s_test_schedules AS TS
+                    INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
+                    ORDER BY TS.sch_start, TS.sch_end;
+                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q)
+            data = [[_['grp_id'], _['grp_name'], _['grp_descr'], _['sch_id'], _['sch_name'], _['sch_descr'], _['sch_start'], _['sch_end']] for _ in res]
+            return self.write_api_response(data)
 
-        elif action == 'sch_tests_get':
+        if action == 'get_schedule_by_sch_id':
+            sch_id = int(self.get_argument('sch_id'))
+            # Get specific schedule details to be edited
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT TS.name as sch_name, TS.description, TS.sch_start::TEXT, TS.sch_end::TEXT, TS.user_group_id, UG.name AS group_name, TSL5M.l5_id, L5.test_name
+                    FROM eg_%s_test_schedules AS TS
+                    INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
+                    INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
+                    INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
+                    WHERE TS.id = $1
+                    ORDER BY TS.sch_start, TS.sch_end;
+                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, sch_id)
+            DS = [
+                res[0]['sch_name'],
+                res[0]['description'],
+                res[0]['sch_start'],
+                res[0]['sch_end'],
+                res[0]['user_group_id'],
+                res[0]['group_name'],
+                [],                         # L5_ids
+                []                          # L5 names
+            ]
+            for data in res:
+                DS[6].append(data['l5_id'])
+                DS[7].append(data['test_name'])
+            return self.write_api_response(DS)
+
+        if action == 'sch_tests_get':
             # Useful to get a general list of all tests linked to specific schedule
             sch_id = int(self.get_argument('sch_id'))
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT L5.id, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name, L2.exam_name AS l2_name, L1.exam_name AS l1_name, L0.exam_name AS l0_name
-                        FROM eg_tests AS L5
-                        INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = L5.ID
-                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                        WHERE ETSLM.sch_id = $1;
-                        '''% self.eg_hosttable_prefix
-                    res = await connection.fetch(q, sch_id)
-            data = [[dt['id'], dt['l5_name'], dt['l4_name'], dt['l3_name'], dt['l2_name'], dt['l1_name'], dt['l0_name']] for dt in res ]
-            self.write_api_response(data)
+                q = '''
+                    SELECT L5.id, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name, L2.exam_name AS l2_name, L1.exam_name AS l1_name, L0.exam_name AS l0_name
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE ETSLM.sch_id = $1;
+                    '''% self.eg_hosttable_prefix
+                res = await connection.fetch(q, sch_id)
+            data = [[_['id'], _['l5_name'], _['l4_name'], _['l3_name'], _['l2_name'], _['l1_name'], _['l0_name']] for _ in res ]
+            return self.write_api_response(data)
 
-        elif action == 'sch_report_data':
+        if action == 'sch_report_data':
             # Useful to get report data of test for specific schedule
             sch_id = int(self.get_argument('sch_id'))
             test_id = int(self.get_argument('test_id'))
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Pick Only the latest test given by student in the schedule interval
-                    q = '''
-                        SELECT DISTINCT on (EGUM.user_id) ET.test_name, ETS.name AS sch_name, UG.name AS grp_name, ETS.id AS sch_id, ETS.sch_start, ETS.sch_end, EU.user_name, ETS.user_group_id, EGUM.user_id, EUR.marks_scored, EUR.time_taken, EUR.test_id, EUR.date_submitted, EUR.report_insight
-                        FROM eg_%s_test_schedules AS ETS
-                        INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
-                        INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
-                        INNER JOIN eg_%s_users AS EU ON EU.id = EGUM.user_id
-                        INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
-                        INNER JOIN eg_tests AS ET ON ET.id = ETSLM.l5_id
-                        INNER JOIN eg_%s_user_groups AS UG ON UG.id = ETS.user_group_id
-                        WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end
-                        ORDER BY EGUM.user_id, EUR.date_submitted DESC
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q, sch_id, test_id)
+                # Pick Only the latest test given by student in the schedule interval
+                q = '''
+                    SELECT DISTINCT ON (EGUM.user_id) EGUM.user_id, ET.test_name, ETS.name AS sch_name, ETS.id AS sch_id, ETS.sch_start::TEXT, ETS.sch_end::TEXT, ETS.user_group_id,
+                        EUR.marks_scored::FLOAT, EUR.time_taken::INTEGER, EUR.test_id, EUR.date_submitted::TEXT, EUR.report_insight, UG.name AS grp_name, EU.user_name
+                    FROM eg_%s_test_schedules AS ETS
+                    INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
+                    INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
+                    INNER JOIN eg_%s_users AS EU ON EU.id = EGUM.user_id
+                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                    INNER JOIN eg_tests AS ET ON ET.id = ETSLM.l5_id
+                    INNER JOIN eg_%s_user_groups AS UG ON UG.id = ETS.user_group_id
+                    WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end
+                    ORDER BY EGUM.user_id, EUR.date_submitted DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, sch_id, test_id)
             data = {'details': dict(), 'users': dict()}
             for dt in res:
                 data['details'] = {
                     'sch_name': dt['sch_name'],
                     'test_name': dt['test_name'],
-                    'start_time': str(dt['sch_start']),
-                    'end_time': str(dt['sch_end']),
+                    'start_time': dt['sch_start'],
+                    'end_time': dt['sch_end'],
                     'batch_name': dt['grp_name']
                 }
-                data['users'][dt['user_id']] = [ dt['user_name'], str(dt['marks_scored']), str(dt['time_taken']), str(dt['date_submitted']), dt['report_insight'] ]
-            self.write_api_response(data)
+                data['users'][dt['user_id']] = [ dt['user_name'], dt['marks_scored'], dt['time_taken'], dt['date_submitted'], dt['report_insight'] ]
+            return self.write_api_response(data)
 
-        elif action == 'sch_del':
+        if action == 'sch_del':
             sch_id = int(self.get_argument('sch_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -1814,8 +1806,7 @@ class ajaxClassroomSchedules(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: SCHEDULE DELETED WITH SCHEDULE_ID : " + str(sch_id) )
             return self.write_api_response("1")
 
-        else:
-            raise HTTPError(500)
+        raise HTTPError(500)
 
     @userLevel5
     async def post(self):

@@ -140,7 +140,6 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
-            (r"/api/v1/wl_admin/classroom_assist/schedules", handlers.wl_admin.ajaxClassroomSchedules),
             (r"/api/v1/wl_admin/classroom_assist/create_user", handlers.wl_admin.ajaxClassroomCreateUser),
             (r"/api/v1/wl_admin/classroom_assist/groups", handlers.wl_admin.ajaxClassroomGroups),
             (r"/api/v1/wl_admin/ajax_offers", handlers.wl_admin.ajaxOffers),
