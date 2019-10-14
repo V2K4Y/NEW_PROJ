@@ -1416,13 +1416,11 @@ class UserProfileHandler(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Aggregate tests given by user based on page numnber and offset
                 q = '''
-                    SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id, report.date_submitted
-                    FROM eg_tests AS test
-                    INNER JOIN (
-                        SELECT ID, test_id, date_submitted FROM eg_%s_user_report
-                        WHERE user_id=$1
-                    ) AS report ON report.test_id = test.ID
-                    ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
+                    SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                    WHERE UR.user_id=$1
+                    ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
                     ''' % self.eg_hosttable_prefix
                 user_attempted_tests = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
@@ -1432,11 +1430,10 @@ class UserProfileHandler(BaseHandler):
                 if page_no == 1:
                     # Get total no of tests given by user
                     q = '''
-                        SELECT COUNT(1) FROM eg_tests AS test
-                        INNER JOIN (
-                            SELECT test_id FROM eg_%s_user_report
-                            WHERE user_id=$1
-                        ) AS report ON report.test_id = test.ID;
+                        SELECT COUNT(1)
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                        WHERE UR.user_id=$1;
                         ''' % self.eg_hosttable_prefix
                     attempted_count = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
@@ -1569,9 +1566,7 @@ class UserProfileHandler(BaseHandler):
                     WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
                     '''
                 res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
-            response_ds = dict()
-            if res:
-                response_ds = {_['key_name']: _['key_value'] for _ in res}
+            response_ds = {_['key_name']: _['key_value'] for _ in res}
             self.write_api_response(response_ds)
 
         else:
@@ -1645,17 +1640,16 @@ class LoginHandler(BaseHandler):
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                if username.isdigit():
-                    # Login using mobile number
-                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_phone=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, username, hpassword)
-                    self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
-                else:
-                    # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, username.lower(), hpassword)
-                    self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
+            if username.isdigit():
+                # Login using mobile number
+                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_phone=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, username, hpassword)
+                self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
+            else:
+                # Login using email
+                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, username.lower(), hpassword)
+                self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
             return self.write_api_response(1)
@@ -1742,7 +1736,11 @@ class ForgotPassword_ST1(BaseHandler):
                         xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
                         token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                            ''' % self.eg_hosttable_prefix
                         await connection.execute(q, token, otp, "", "", "", mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
         else:
